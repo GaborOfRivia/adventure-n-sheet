@@ -7,7 +7,7 @@
   "icon": "/icon.svg",
   "action": {
     "title": "Karakterlap",
-    "icon": "/icon.svg",
+    "icon": "https://TE-CIMED.lovable.app/icon.svg",
     "popover": "/",
     "width": 440,
     "height": 720
