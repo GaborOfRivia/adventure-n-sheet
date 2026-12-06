@@ -10,6 +10,7 @@ import {
   type RollResult,
 } from "@/lib/roller";
 import type { DiceTerm } from "@/lib/dice";
+import { getOBR } from "@/lib/obr";
 
 interface DiceBoxInstance {
   init(): Promise<void>;
@@ -159,45 +160,62 @@ export function DiceAnimationOverlay() {
   const [fading, setFading] = useState(false);
 
   useEffect(() => {
-    const host = stageRef.current;
-    if (!host) return;
-    const unregisterDisplay = registerRollDisplay();
-    const unsubscribeActivity = subscribeToRollActivity((isActive) => {
-      setActive(isActive);
-      if (isActive) setFading(false);
-    });
-    const unsubscribeRolls = subscribeToRolls((nextResult) => {
-      clearTimers(fadeTimerRef, clearTimerRef);
-      setFading(false);
-      setResult(nextResult);
-      setActive(true);
-      fadeTimerRef.current = setTimeout(() => setFading(true), SHOW_MS);
-      clearTimerRef.current = setTimeout(() => {
-        try {
-          diceBox?.clear();
-        } catch (error) {
-          console.error("A kockadoboz ürítése nem sikerült.", error);
-        } finally {
-          setResult(null);
-          setFading(false);
-          completeCurrentRoll();
-        }
-      }, SHOW_MS + FADE_MS);
-    });
-    void initializeDiceBox(host).catch((error: unknown) => {
-      console.error("A 3D kockadoboz inicializálása nem sikerült.", error);
-      updateDiceStatus({
-        loading: false,
-        available: false,
-        error: "A 3D kocka nem érhető el; a dobások véletlen eredményt használnak.",
+    let cancelled = false;
+    let cleanup = () => {};
+    void getOBR().then((OBR) => {
+      if (cancelled) return;
+      // Owlbear uses the dedicated transparent /dice modal. The in-page overlay is
+      // retained only for standalone browser mode.
+      if (OBR) {
+        updateDiceStatus({ loading: false, available: true });
+        return;
+      }
+      const host = stageRef.current;
+      if (!host) return;
+      const unregisterDisplay = registerRollDisplay();
+      const unsubscribeActivity = subscribeToRollActivity((isActive) => {
+        setActive(isActive);
+        if (isActive) setFading(false);
       });
+      const unsubscribeRolls = subscribeToRolls((nextResult) => {
+        clearTimers(fadeTimerRef, clearTimerRef);
+        setFading(false);
+        setResult(nextResult);
+        setActive(true);
+        fadeTimerRef.current = setTimeout(() => setFading(true), SHOW_MS);
+        clearTimerRef.current = setTimeout(() => {
+          try {
+            diceBox?.clear();
+          } catch (error) {
+            console.error("A kockadoboz ürítése nem sikerült.", error);
+          } finally {
+            setResult(null);
+            setFading(false);
+            completeCurrentRoll();
+          }
+        }, SHOW_MS + FADE_MS);
+      });
+      void initializeDiceBox(host).catch((error: unknown) => {
+        console.error("A 3D kockadoboz inicializálása nem sikerült.", error);
+        updateDiceStatus({
+          loading: false,
+          available: false,
+          error: "A 3D kocka nem érhető el; a dobások véletlen eredményt használnak.",
+        });
+      });
+      cleanup = () => {
+        clearTimers(fadeTimerRef, clearTimerRef);
+        unsubscribeRolls();
+        unsubscribeActivity();
+        unregisterDisplay();
+      };
+    }).catch((error) => {
+      console.error("Az Owlbear környezet ellenőrzése nem sikerült.", error);
+      updateDiceStatus({ loading: false, available: false });
     });
-
     return () => {
-      clearTimers(fadeTimerRef, clearTimerRef);
-      unsubscribeRolls();
-      unsubscribeActivity();
-      unregisterDisplay();
+      cancelled = true;
+      cleanup();
     };
   }, []);
 
