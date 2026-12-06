@@ -3,19 +3,19 @@ import OBR from "@owlbear-rodeo/sdk";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "Owlbear Sheet – Kalandornapló" }, { name: "description", content: "D&D 5e (2024) kalandor karakterlap Owlbear Rodeo-hoz." }] }),
+  head: () => ({ meta: [{ title: "Owlbear Sheet – D&D karakterlap" }, { name: "description", content: "D&D 5e (2024) karakterlap Owlbear Rodeo-hoz." }] }),
   component: Index,
 });
 
-function AdventurerCrest() {
-  return <svg className="adventurer-crest" viewBox="0 0 100 112" aria-hidden="true">
-    <path d="M50 5 88 19v34c0 25-16 42-38 54C28 95 12 78 12 53V19Z" />
-    <path d="M50 13 80 24v29c0 20-12 34-30 45C32 87 20 73 20 53V24Z" />
-    <path d="m50 27 5 16 16 5-16 5-5 16-5-16-16-5 16-5Z" />
-    <path d="M50 27v-8M50 69v14M29 48h-8M79 48h-8" />
-    <path d="m36 82 14-9 14 9" />
-  </svg>;
-}
+const abilities = [
+  ["ERŐ", "STR"], ["ÜGYESSÉG", "DEX"], ["ÁLLÓKÉPESSÉG", "CON"],
+  ["INTELLIGENCIA", "INT"], ["BÖLCSESSÉG", "WIS"], ["KARIZMA", "CHA"],
+] as const;
+
+const skills = [
+  "Akrobatika", "Állatidomítás", "Arcana", "Atlétika", "Átverés", "Észlelés",
+  "Előadás", "Fenyegetés", "Gyógyítás", "Idegenvezetés", "Megérzés", "Megtévesztés",
+];
 
 function Index() {
   const [obrReady, setObrReady] = useState(false);
@@ -24,58 +24,69 @@ function Index() {
     return OBR.onReady(() => setObrReady(true));
   }, []);
 
-  return <main className="sheet-app adventurer-theme">
-    <div className="map-contour contour-one" aria-hidden="true" />
-    <div className="map-contour contour-two" aria-hidden="true" />
-    <header className="sheet-header">
-      <div className="sheet-brand">
-        <div className="crest-holder"><AdventurerCrest /></div>
-        <div>
-          <p className="sheet-kicker">KALANDOROK SZÖVETSÉGE</p>
-          <h1>Owlbear <span>Adventurer's Ledger</span></h1>
-        </div>
-      </div>
-      <span className={`obr-status ${obrReady ? "is-ready" : ""}`}>
-        <span className="status-dot" />
-        {obrReady ? "Csatlakoztatva az asztalhoz" : OBR.isAvailable ? "Kapcsolódás…" : "Önálló előnézet"}
-      </span>
+  return <main className="ddb-app">
+    <header className="ddb-topbar">
+      <div className="ddb-brand"><span className="ddb-brand-mark">✦</span><span>OWLBEAR <b>SHEET</b></span></div>
+      <nav className="ddb-nav"><span className="active">KARAKTERLAP</span><span>KÉPESSÉGEK</span><span>FELSZERELÉS</span><span>VARÁZSLATOK</span></nav>
+      <div className="ddb-connection"><i className={obrReady ? "connected" : ""} />{obrReady ? "Owlbear csatlakoztatva" : "Önálló mód"}</div>
     </header>
 
-    <section className="sheet-intro">
-      <div className="compass-mark" aria-hidden="true">
-        <span className="compass-ring" /><span className="compass-needle">✦</span><span className="compass-north">N</span>
+    <section className="ddb-character-banner">
+      <div className="ddb-avatar">?</div>
+      <div className="ddb-character-title">
+        <span className="ddb-eyebrow">KARAKTER ÁTTEKINTÉS</span>
+        <h1>Új kalandor</h1>
+        <p>Válaszd ki a kasztodat, fajodat és hátteredet a karakterlap beállításához.</p>
       </div>
-      <p className="sheet-kicker">DUNGEONS & DRAGONS · 5. KIADÁS · 2024</p>
-      <h2>Felkészülni a <em>kalandra.</em></h2>
-      <p>Jegyezd fel, ki vagy, honnan indultál, és mire vagy képes. Minden nagy történet egy jól felszerelt kalandorral kezdődik.</p>
-      <div className="intro-tags">
-        <span>⚔ Karakteradatok</span><span>⬡ Képességek és jártasságok</span><span>◈ Dobások az asztalnál</span>
+      <div className="ddb-character-meta">
+        <div><small>KASZT ÉS SZINT</small><strong>—</strong></div>
+        <div><small>FAJ</small><strong>—</strong></div>
+        <div><small>HÁTTÉR</small><strong>—</strong></div>
       </div>
+      <button className="ddb-primary-button" type="button" disabled>Karakter szerkesztése</button>
     </section>
 
-    <section className="sheet-placeholder" aria-label="Karakterlap előnézet">
-      <div className="ledger-topline"><span>✦</span><span>KALANDORI NYILVÁNTARTÁS</span><span>✦</span></div>
-      <div className="placeholder-heading">
-        <div><span className="sheet-kicker">SZEMÉLYAZONOSSÁG</span><h3>A kalandor adatai</h3></div>
-        <div className="level-seal"><span>Ⅰ</span><small>1. SZINT</small></div>
-      </div>
-      <div className="placeholder-grid">
-        <div className="placeholder-field"><span>◈ &nbsp; NÉV</span><strong>Ismeretlen kalandor</strong></div>
-        <div className="placeholder-field"><span>⚔ &nbsp; KASZT</span><strong>—</strong></div>
-        <div className="placeholder-field"><span>⬡ &nbsp; FAJ</span><strong>—</strong></div>
-        <div className="placeholder-field"><span>⌖ &nbsp; HÁTTÉR</span><strong>—</strong></div>
-      </div>
-      <div className="coming-soon">
-        <div className="coming-icon"><AdventurerCrest /></div>
-        <div>
-          <strong>A felszerelés és az adatlap előkészítés alatt</strong>
-          <p>Hamarosan: hat képesség, képzettségek, mentődobások, életerő, védelem, fegyverek és 3D kockadobások.</p>
+    <div className="ddb-layout">
+      <aside className="ddb-sidebar">
+        <div className="ddb-sidebar-heading">KARAKTER</div>
+        <a className="selected">Áttekintés</a><a>Képességek</a><a>Képzettségek</a>
+        <a>Felszerelés</a><a>Varázslatok</a><a>Jegyzetek</a>
+        <div className="ddb-sidebar-note"><span>✦</span><strong>Úton a kaland felé</strong><p>A karakterlap funkciói fokozatosan válnak elérhetővé.</p></div>
+      </aside>
+
+      <section className="ddb-main">
+        <div className="ddb-section-heading"><div><span className="ddb-eyebrow">ALAPADATOK</span><h2>Képességpontok</h2></div><span className="ddb-section-hint">D&D 5. KIADÁS · 2024</span></div>
+        <div className="ddb-ability-grid">
+          {abilities.map(([name, short]) => <article className="ddb-ability-card" key={short}>
+            <span>{name}</span><strong>—</strong><small>{short}</small><b>MÓDOSÍTÓ</b>
+          </article>)}
         </div>
-        <span className="coming-star">⚔</span>
-      </div>
-      <div className="ledger-bottomline"><span>VIGYÁZZ AZ UTAKON</span><span>✦</span><span>ÉS JÓ SZERENCSÉT</span></div>
-    </section>
 
-    <footer className="sheet-footer"><span>OWLBEAR · KALANDORI NYILVÁNTARTÁS</span><span>Az út a térképen túl kezdődik.</span></footer>
+        <div className="ddb-combat-grid">
+          <article className="ddb-panel">
+            <div className="ddb-panel-heading"><h3>HARC ÉS VÉDELEM</h3><span>⚔</span></div>
+            <div className="ddb-combat-stats">
+              <div><small>PÁNCÉLOSZTÁLY</small><strong>—</strong></div>
+              <div><small>KEZDEMÉNYEZÉS</small><strong>—</strong></div>
+              <div><small>SEBESSÉG</small><strong>—</strong></div>
+            </div>
+            <div className="ddb-hp"><div><small>ÉLETERŐ</small><strong>— <em>/ —</em></strong></div><div className="ddb-hp-track"><i /></div><small>TEMPORÁLIS HP: —</small></div>
+          </article>
+          <article className="ddb-panel">
+            <div className="ddb-panel-heading"><h3>JÁRTASSÁGI BÓNUSZ</h3><span>⬡</span></div>
+            <div className="ddb-proficiency"><strong>—</strong><span>PROFICIENCY BONUS</span></div>
+            <p className="ddb-muted">A karakter szintje alapján automatikusan számolódik.</p>
+          </article>
+        </div>
+
+        <article className="ddb-panel ddb-skills-panel">
+          <div className="ddb-panel-heading"><div><span className="ddb-eyebrow">PRÓBÁK ÉS MENTŐDOBÁSOK</span><h3>Képzettségek</h3></div><span>◈</span></div>
+          <div className="ddb-skills-grid">{skills.map(skill => <div className="ddb-skill-row" key={skill}><i /> <span>{skill}</span><b>—</b></div>)}</div>
+        </article>
+
+        <div className="ddb-coming"><span>✦</span><div><strong>A karakterlap fejlesztés alatt áll</strong><p>Következőként érkeznek a szerkeszthető karakteradatok, támadások, mentődobások és a közös 3D kockadobás.</p></div></div>
+      </section>
+    </div>
+    <footer className="ddb-footer"><span>OWLBEAR SHEET</span><span>Karakterlap D&D 5e (2024) szabályokhoz</span></footer>
   </main>;
 }
