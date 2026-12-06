@@ -14,6 +14,8 @@ import {
   type ProfLevel,
 } from "@/lib/character";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
+import { computeResult, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
+import { getOBR, getPlayerName, loadPlayerCharacter, openDiceModal, ROLL_CHANNEL, savePlayerCharacter, type OBR } from "@/lib/obr";
 import {
   ABILITIES,
   ABILITY_IDS,
@@ -118,6 +120,7 @@ function selectedClassSkills(character: Character, classes = CLASSES): string[] 
 
 function Index() {
   const [character, setCharacter] = useState(defaultCharacter);
+  const [obr, setObr] = useState<OBR | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState(false);
   const [contentEditorOpen, setContentEditorOpen] = useState(false);
@@ -161,25 +164,78 @@ function Index() {
   );
 
   useEffect(() => {
-    const stored = loadContentPacks();
-    const allPacks = [BUILTIN_CONTENT, ...stored.packs];
-    setContentPacks(stored.packs);
-    setContentErrors(stored.errors);
-    setCharacter(loadCharacter(allPacks) ?? defaultCharacter());
-    const editorPack = stored.packs.at(-1) ?? EMPTY_CONTENT_PACK;
-    setEditingPackId(stored.packs.at(-1)?.id ?? null);
-    setContentJson(JSON.stringify(editorPack, null, 2));
-    setContentId(editorPack.id);
-    setContentName(editorPack.name);
-    setContentSource(editorPack.source);
-    setHydrated(true);
+    let cancelled = false;
+    const initialize = async () => {
+      const stored = loadContentPacks();
+      const allPacks = [BUILTIN_CONTENT, ...stored.packs];
+      const OBR = await getOBR();
+      if (cancelled) return;
+      setObr(OBR);
+      if (OBR) {
+        await OBR.action.setWidth(440);
+        await OBR.action.setHeight(720);
+      }
+      setContentPacks(stored.packs);
+      setContentErrors(stored.errors);
+      const playerCharacter = OBR ? await loadPlayerCharacter<Character>(OBR) : null;
+      if (cancelled) return;
+      setCharacter(playerCharacter ? normalizeCharacter(playerCharacter, allPacks) ?? defaultCharacter() : loadCharacter(allPacks) ?? defaultCharacter());
+      const editorPack = stored.packs.at(-1) ?? EMPTY_CONTENT_PACK;
+      setEditingPackId(stored.packs.at(-1)?.id ?? null);
+      setContentJson(JSON.stringify(editorPack, null, 2));
+      setContentId(editorPack.id);
+      setContentName(editorPack.name);
+      setContentSource(editorPack.source);
+      setHydrated(true);
+    };
+    void initialize().catch((error) => {
+      console.error("Az Owlbear integráció inicializálása nem sikerült.", error);
+      if (!cancelled) {
+        const stored = loadContentPacks();
+        setContentPacks(stored.packs);
+        setContentErrors(stored.errors);
+        setCharacter(loadCharacter([BUILTIN_CONTENT, ...stored.packs]) ?? defaultCharacter());
+        setHydrated(true);
+      }
+    });
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => subscribeToDiceStatus(setDiceStatus), []);
 
   useEffect(() => {
-    if (hydrated) saveCharacter(character);
-  }, [character, hydrated]);
+    if (!hydrated) return;
+    if (obr) void savePlayerCharacter(obr, character).catch((error) => console.error("Karakter mentése Owlbear metaadatba nem sikerült.", error));
+    else saveCharacter(character);
+  }, [character, hydrated, obr]);
+
+  useEffect(() => {
+    if (!obr) return;
+    let off: (() => void) | undefined;
+    let cancelled = false;
+    void obr.player.getConnectionId().then((connectionId) => {
+      if (cancelled) return;
+      off = obr.broadcast.onMessage(ROLL_CHANNEL, (event) => {
+        if (event.connectionId === connectionId) return;
+        const shared = event.data as DiceRollResult;
+        const incoming: RollResult = {
+          label: shared.who ? `${shared.who} · ${shared.label}` : shared.label,
+          playerName: shared.who || "Játékos",
+          formula: shared.formula,
+          dice: shared.dice.map((die, index) => ({ ...die, values: shared.values[index] ?? [] })),
+          modifier: shared.modifier,
+          total: shared.total,
+          kind: shared.kind === "check" ? "check" : shared.kind,
+          mode: shared.mode === "adv" ? "advantage" : shared.mode === "dis" ? "disadvantage" : "normal",
+          critical: shared.crit,
+          ...(shared.natural === undefined ? {} : { natural: shared.natural }),
+          time: shared.time,
+        };
+        setRollLog((previous) => [incoming, ...previous].slice(0, 20));
+      });
+    }).catch((error) => console.error("Közös dobások figyelése nem sikerült.", error));
+    return () => { cancelled = true; off?.(); };
+  }, [obr]);
 
   const characterClass = classes.find((item) => item.id === character.classId) ?? classes[0]!;
   const classSubclasses = subclasses.filter((item) => item.classId === character.classId);
@@ -540,12 +596,28 @@ function Index() {
     setPendingRolls((count) => count + 1);
     setRollError("");
     try {
-      const result = await roll(formula, label, {
-        kind,
-        mode:
-          kind === "damage" ? "normal" : resolveRollMode(derived.rollAdjustments, target, rollMode),
-        critical,
-      });
+      const mode = kind === "damage" ? "normal" : resolveRollMode(derived.rollAdjustments, target, rollMode);
+      const rawResult = await roll(formula, label, { kind, mode, critical });
+      let result: RollResult = rawResult;
+      if (obr) {
+        const [who, rollerId] = await Promise.all([getPlayerName(obr), obr.player.getConnectionId()]);
+        result = { ...rawResult, playerName: who, label: `${who} · ${rawResult.label}` };
+        const sharedRequest: RollRequest = {
+          id: globalThis.crypto.randomUUID(),
+          rollerId,
+          who,
+          color: "#2b83b4",
+          label,
+          kind: kind === "attack" || kind === "damage" ? kind : "check",
+          mode: mode === "advantage" ? "adv" : mode === "disadvantage" ? "dis" : "normal",
+          crit: rawResult.critical,
+          dice: rawResult.dice.map(({ qty, sides }) => ({ qty, sides })),
+          modifier: rawResult.modifier,
+        };
+        const sharedResult = computeResult(sharedRequest, rawResult.dice.map((die) => die.values));
+        await obr.broadcast.sendMessage(ROLL_CHANNEL, sharedResult, { destination: "ALL" });
+        await openDiceModal(obr, "show", sharedResult);
+      }
       setRollLog((previous) => [result, ...previous].slice(0, 20));
       return result;
     } catch (error) {
@@ -1465,7 +1537,7 @@ function Index() {
                 {rollLog.map((entry, index) => (
                   <li key={`${entry.time}-${index}`}>
                     <span>
-                      <strong>{entry.label}</strong>
+                      <strong>{entry.playerName ? `${entry.playerName} · ${entry.label.replace(`${entry.playerName} · `, "")}` : entry.label}</strong>
                       <small>{entry.formula}</small>
                     </span>
                     <b>{entry.total}</b>
