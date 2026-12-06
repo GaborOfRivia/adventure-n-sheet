@@ -4,13 +4,13 @@
   "manifest_version": 1,
   "description": "Magyar nyelvű D&D 5e (2024) karakterlap és 3D kockadobások.",
   "author": "GaborOfRivia",
-  "icon": "/icon.svg",
+  "icon": "https://owlbearsheet.lovable.app/icon.svg",
   "action": {
     "title": "Karakterlap",
-    "icon": "https://TE-CIMED.lovable.app/icon.svg",
-    "popover": "/",
+    "icon": "https://owlbearsheet.lovable.app/icon.svg",
+    "popover": "https://owlbearsheet.lovable.app/",
     "width": 440,
     "height": 720
   },
-  "background_url": "/background"
+  "background_url": "https://owlbearsheet.lovable.app/background"
 }
