@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   abilityMod,
+  attackBonus,
   defaultCharacter,
+  damageFormula,
   effectiveAbilities,
   initiative,
   maximumHitPoints,
@@ -25,7 +27,15 @@ import {
   SPECIES,
   type AbilityId,
 } from "@/lib/rules";
-import { getOBR } from "@/lib/obr";
+import {
+  getDiceStatus,
+  roll,
+  subscribeToDiceStatus,
+  type DiceStatus,
+  type RollKind,
+  type RollMode,
+  type RollResult,
+} from "@/lib/roller";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -46,18 +56,27 @@ function selectedClassSkills(character: Character): string[] {
 function Index() {
   const [character, setCharacter] = useState(defaultCharacter);
   const [hydrated, setHydrated] = useState(false);
-  const [obrReady, setObrReady] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Character | null>(null);
   const [step, setStep] = useState(0);
   const [importMessage, setImportMessage] = useState("");
   const importRef = useRef<HTMLInputElement>(null);
+  const [rollMode, setRollMode] = useState<RollMode>("normal");
+  const [diceStatus, setDiceStatus] = useState<DiceStatus>(getDiceStatus);
+  const [pendingRolls, setPendingRolls] = useState(0);
+  const [rollError, setRollError] = useState("");
+  const [rollLog, setRollLog] = useState<RollResult[]>([]);
+  const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
+
+  const isRolling = pendingRolls > 0;
+  const rollReady = !diceStatus.loading;
 
   useEffect(() => {
     setCharacter(loadCharacter() ?? defaultCharacter());
     setHydrated(true);
-    void getOBR().then((obr) => setObrReady(Boolean(obr)));
   }, []);
+
+  useEffect(() => subscribeToDiceStatus(setDiceStatus), []);
 
   useEffect(() => {
     if (hydrated) saveCharacter(character);
@@ -178,6 +197,54 @@ function Index() {
     return next;
   }
 
+  async function performRoll(
+    formula: string,
+    label: string,
+    kind: RollKind,
+    critical = false,
+  ): Promise<RollResult | null> {
+    if (!rollReady) return null;
+    setPendingRolls((count) => count + 1);
+    setRollError("");
+    try {
+      const result = await roll(formula, label, {
+        kind,
+        mode: kind === "damage" ? "normal" : rollMode,
+        critical,
+      });
+      setRollLog((previous) => [result, ...previous].slice(0, 20));
+      return result;
+    } catch (error) {
+      console.error("A dobás nem sikerült.", error);
+      setRollError(error instanceof Error ? error.message : "A dobás nem sikerült.");
+      return null;
+    } finally {
+      setPendingRolls((count) => Math.max(0, count - 1));
+    }
+  }
+
+  async function performAttackRoll(attack: Character["attacks"][number]) {
+    const result = await performRoll(
+      `1d20${signed(attackBonus(character, attack))}`,
+      `${attack.name} támadása`,
+      "attack",
+    );
+    setPendingCritical((previous) => ({ ...previous, [attack.id]: result?.natural === 20 }));
+  }
+
+  async function performDamageRoll(attack: Character["attacks"][number]) {
+    const critical = pendingCritical[attack.id] ?? false;
+    await performRoll(
+      damageFormula(character, attack),
+      `${attack.name} sebzése`,
+      "damage",
+      critical,
+    );
+    if (critical) {
+      setPendingCritical((previous) => ({ ...previous, [attack.id]: false }));
+    }
+  }
+
   function exportCharacter() {
     const blob = new Blob([JSON.stringify(character, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -219,8 +286,8 @@ function Index() {
           <span>VARÁZSLATOK</span>
         </nav>
         <div className="ddb-connection">
-          <i className={obrReady ? "connected" : ""} />
-          {obrReady ? "Owlbear csatlakoztatva" : "Önálló mód"}
+          <i />
+          Önálló mód
         </div>
       </header>
 
@@ -297,6 +364,42 @@ function Index() {
             </div>
             <span className="ddb-section-hint">D&D 5. KIADÁS · 2024</span>
           </div>
+          <div className="ddb-roll-toolbar" aria-label="Dobás módja">
+            <span>Dobás módja</span>
+            <div>
+              {(
+                [
+                  ["advantage", "Előny"],
+                  ["normal", "Normál"],
+                  ["disadvantage", "Hátrány"],
+                ] as const
+              ).map(([mode, title]) => (
+                <button
+                  type="button"
+                  key={mode}
+                  className={rollMode === mode ? "active" : ""}
+                  aria-pressed={rollMode === mode}
+                  onClick={() => setRollMode(mode)}
+                >
+                  {title}
+                </button>
+              ))}
+            </div>
+            <small>
+              {isRolling
+                ? "Dobás folyamatban…"
+                : diceStatus.loading
+                  ? "Kocka betöltése…"
+                  : diceStatus.available
+                    ? "3D kocka kész"
+                    : "3D kocka nélkül"}
+            </small>
+          </div>
+          {(rollError || diceStatus.error) && (
+            <p className="ddb-roll-error" role="alert">
+              {rollError || diceStatus.error}
+            </p>
+          )}
           <div className="ddb-ability-grid">
             {ABILITIES.map(({ id, name, short }) => (
               <article className="ddb-ability-card" key={id}>
@@ -304,6 +407,20 @@ function Index() {
                 <strong>{scores[id]}</strong>
                 <small>{short}</small>
                 <b>{signed(abilityMod(scores[id]))} MÓDOSÍTÓ</b>
+                <button
+                  className="ddb-roll-button"
+                  type="button"
+                  disabled={!rollReady}
+                  onClick={() =>
+                    void performRoll(
+                      `1d20${signed(abilityMod(scores[id]))}`,
+                      `${name} próba`,
+                      "check",
+                    )
+                  }
+                >
+                  Dobás
+                </button>
               </article>
             ))}
           </div>
@@ -343,6 +460,20 @@ function Index() {
                 <div>
                   <small>KEZDEMÉNYEZÉS</small>
                   <strong>{signed(initiative(character))}</strong>
+                  <button
+                    className="ddb-row-roll"
+                    type="button"
+                    disabled={!rollReady}
+                    onClick={() =>
+                      void performRoll(
+                        `1d20${signed(initiative(character))}`,
+                        "Kezdeményezés",
+                        "initiative",
+                      )
+                    }
+                  >
+                    Dobás
+                  </button>
                 </div>
                 <div>
                   <small>SEBESSÉG</small>
@@ -395,7 +526,21 @@ function Index() {
                       {character.saves[id] ? "J" : "·"}
                     </button>
                     <span>{name}</span>
-                    <b>{signed(saveBonus(character, id))}</b>
+                    <button
+                      className="ddb-row-roll"
+                      type="button"
+                      disabled={!rollReady}
+                      aria-label={`${name} mentődobás: ${signed(saveBonus(character, id))}`}
+                      onClick={() =>
+                        void performRoll(
+                          `1d20${signed(saveBonus(character, id))}`,
+                          `${name} mentődobás`,
+                          "save",
+                        )
+                      }
+                    >
+                      {signed(saveBonus(character, id))}
+                    </button>
                   </div>
                 ))}
               </div>
@@ -440,10 +585,88 @@ function Index() {
                       ({ABILITIES.find((ability) => ability.id === skill.ability)?.short})
                     </small>
                   </span>
-                  <b>{signed(skillBonus(character, skill.id))}</b>
+                  <button
+                    className="ddb-row-roll"
+                    type="button"
+                    disabled={!rollReady}
+                    aria-label={`${skill.name}: ${signed(skillBonus(character, skill.id))}`}
+                    onClick={() =>
+                      void performRoll(
+                        `1d20${signed(skillBonus(character, skill.id))}`,
+                        skill.name,
+                        "skill",
+                      )
+                    }
+                  >
+                    {signed(skillBonus(character, skill.id))}
+                  </button>
                 </div>
               ))}
             </div>
+          </article>
+          <article className="ddb-panel ddb-attacks-panel">
+            <div className="ddb-panel-heading">
+              <div>
+                <span className="ddb-eyebrow">DOBÁSOK</span>
+                <h3>Támadások</h3>
+              </div>
+              <span>⚔</span>
+            </div>
+            {character.attacks.length === 0 ? (
+              <p className="ddb-muted">Ehhez a karakterhez még nincs támadás felvéve.</p>
+            ) : (
+              <div className="ddb-attack-list">
+                {character.attacks.map((attack) => (
+                  <div className="ddb-attack-row" key={attack.id}>
+                    <div>
+                      <strong>{attack.name}</strong>
+                      <small>
+                        Támadás {signed(attackBonus(character, attack))} ·{" "}
+                        {damageFormula(character, attack)} {attack.damageType}
+                      </small>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!rollReady}
+                      onClick={() => void performAttackRoll(attack)}
+                    >
+                      Támadás
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!rollReady}
+                      onClick={() => void performDamageRoll(attack)}
+                    >
+                      Sebzés{pendingCritical[attack.id] ? " · kritikus" : ""}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </article>
+          <article className="ddb-panel ddb-roll-log">
+            <div className="ddb-panel-heading">
+              <div>
+                <span className="ddb-eyebrow">ELŐZMÉNYEK</span>
+                <h3>Dobásnapló</h3>
+              </div>
+              <span>{rollLog.length}/20</span>
+            </div>
+            {rollLog.length === 0 ? (
+              <p className="ddb-muted">A dobások itt jelennek meg.</p>
+            ) : (
+              <ol>
+                {rollLog.map((entry, index) => (
+                  <li key={`${entry.time}-${index}`}>
+                    <span>
+                      <strong>{entry.label}</strong>
+                      <small>{entry.formula}</small>
+                    </span>
+                    <b>{entry.total}</b>
+                  </li>
+                ))}
+              </ol>
+            )}
           </article>
           {character.notes && (
             <article className="ddb-panel ddb-notes" id="jegyzetek">
