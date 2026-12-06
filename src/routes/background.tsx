@@ -37,6 +37,8 @@ function Background() {
           await new Promise((resolve) => setTimeout(resolve, 3700));
         }).catch((error) => console.error("A közös dobás megjelenítése nem sikerült.", error));
       });
+    }).catch((error) => {
+      if (!disposed) console.error("Az Owlbear háttérfolyamat inicializálása nem sikerült.", error);
     });
     return () => {
       disposed = true;
