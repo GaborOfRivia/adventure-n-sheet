@@ -166,7 +166,7 @@ export function DiceAnimationOverlay() {
       if (cancelled) return;
       // Owlbear uses the dedicated transparent /dice modal. The in-page overlay is
       // retained only for standalone browser mode.
-      if (OBR) {
+      if (OBR && window.location.pathname !== "/dice") {
         updateDiceStatus({ loading: false, available: true });
         return;
       }
