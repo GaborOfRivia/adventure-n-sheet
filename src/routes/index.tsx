@@ -14,6 +14,8 @@ import {
   type ProfLevel,
 } from "@/lib/character";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
+import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
+import { appendRoomLog, getOBR, getPlayerName, loadPlayerCharacter, openDiceModal, ROLL_CHANNEL, savePlayerCharacter, type OBR } from "@/lib/obr";
 import {
   ABILITIES,
   ABILITY_IDS,
@@ -105,6 +107,8 @@ const entityCollections = [
 ] as const;
 type EntityCollection = (typeof entityCollections)[number][0];
 
+let localOwlbearModalQueue: Promise<void> = Promise.resolve();
+
 function uniqueRules<T extends { id: string }>(lists: T[][]): T[] {
   const rules = new Map<string, T>();
   for (const rule of lists.flat()) rules.set(rule.id, rule);
@@ -118,6 +122,7 @@ function selectedClassSkills(character: Character, classes = CLASSES): string[] 
 
 function Index() {
   const [character, setCharacter] = useState(defaultCharacter);
+  const [obr, setObr] = useState<OBR | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState(false);
   const [contentEditorOpen, setContentEditorOpen] = useState(false);
@@ -161,25 +166,78 @@ function Index() {
   );
 
   useEffect(() => {
-    const stored = loadContentPacks();
-    const allPacks = [BUILTIN_CONTENT, ...stored.packs];
-    setContentPacks(stored.packs);
-    setContentErrors(stored.errors);
-    setCharacter(loadCharacter(allPacks) ?? defaultCharacter());
-    const editorPack = stored.packs.at(-1) ?? EMPTY_CONTENT_PACK;
-    setEditingPackId(stored.packs.at(-1)?.id ?? null);
-    setContentJson(JSON.stringify(editorPack, null, 2));
-    setContentId(editorPack.id);
-    setContentName(editorPack.name);
-    setContentSource(editorPack.source);
-    setHydrated(true);
+    let cancelled = false;
+    const initialize = async () => {
+      const stored = loadContentPacks();
+      const allPacks = [BUILTIN_CONTENT, ...stored.packs];
+      const OBR = await getOBR();
+      if (cancelled) return;
+      setObr(OBR);
+      if (OBR) {
+        await OBR.action.setWidth(440);
+        await OBR.action.setHeight(720);
+      }
+      setContentPacks(stored.packs);
+      setContentErrors(stored.errors);
+      const playerCharacter = OBR ? await loadPlayerCharacter<Character>(OBR) : null;
+      if (cancelled) return;
+      setCharacter(OBR ? (playerCharacter ? normalizeCharacter(playerCharacter, allPacks) ?? defaultCharacter() : defaultCharacter()) : loadCharacter(allPacks) ?? defaultCharacter());
+      const editorPack = stored.packs.at(-1) ?? EMPTY_CONTENT_PACK;
+      setEditingPackId(stored.packs.at(-1)?.id ?? null);
+      setContentJson(JSON.stringify(editorPack, null, 2));
+      setContentId(editorPack.id);
+      setContentName(editorPack.name);
+      setContentSource(editorPack.source);
+      setHydrated(true);
+    };
+    void initialize().catch((error) => {
+      console.error("Az Owlbear integráció inicializálása nem sikerült.", error);
+      if (!cancelled) {
+        const stored = loadContentPacks();
+        setContentPacks(stored.packs);
+        setContentErrors(stored.errors);
+        setCharacter(loadCharacter([BUILTIN_CONTENT, ...stored.packs]) ?? defaultCharacter());
+        setHydrated(true);
+      }
+    });
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => subscribeToDiceStatus(setDiceStatus), []);
 
   useEffect(() => {
-    if (hydrated) saveCharacter(character);
-  }, [character, hydrated]);
+    if (!hydrated) return;
+    if (obr) void savePlayerCharacter(obr, character).catch((error) => console.error("Karakter mentése Owlbear metaadatba nem sikerült.", error));
+    else saveCharacter(character);
+  }, [character, hydrated, obr]);
+
+  useEffect(() => {
+    if (!obr) return;
+    let off: (() => void) | undefined;
+    let cancelled = false;
+    void obr.player.getConnectionId().then((connectionId) => {
+      if (cancelled) return;
+      off = obr.broadcast.onMessage(ROLL_CHANNEL, (event) => {
+        if (event.connectionId === connectionId) return;
+        const shared = event.data as DiceRollResult;
+        const incoming: RollResult = {
+          label: shared.who ? `${shared.who} · ${shared.label}` : shared.label,
+          playerName: shared.who || "Játékos",
+          formula: shared.formula,
+          dice: shared.dice.map((die, index) => ({ ...die, values: shared.values[index] ?? [] })),
+          modifier: shared.modifier,
+          total: shared.total,
+          kind: shared.kind === "check" ? "check" : shared.kind,
+          mode: shared.mode === "adv" ? "advantage" : shared.mode === "dis" ? "disadvantage" : "normal",
+          critical: shared.crit,
+          ...(shared.natural === undefined ? {} : { natural: shared.natural }),
+          time: shared.time,
+        };
+        setRollLog((previous) => [incoming, ...previous].slice(0, 20));
+      });
+    }).catch((error) => console.error("Közös dobások figyelése nem sikerült.", error));
+    return () => { cancelled = true; off?.(); };
+  }, [obr]);
 
   const characterClass = classes.find((item) => item.id === character.classId) ?? classes[0]!;
   const classSubclasses = subclasses.filter((item) => item.classId === character.classId);
@@ -540,12 +598,45 @@ function Index() {
     setPendingRolls((count) => count + 1);
     setRollError("");
     try {
-      const result = await roll(formula, label, {
-        kind,
-        mode:
-          kind === "damage" ? "normal" : resolveRollMode(derived.rollAdjustments, target, rollMode),
-        critical,
-      });
+      const mode = kind === "damage" ? "normal" : resolveRollMode(derived.rollAdjustments, target, rollMode);
+      const rawResult = await roll(formula, label, { kind, mode, critical });
+      let result: RollResult = rawResult;
+      if (obr) {
+        const [who, rollerId, color] = await Promise.all([getPlayerName(obr), obr.player.getConnectionId(), obr.player.getColor()]);
+        result = { ...rawResult, playerName: who, label: `${who} · ${rawResult.label}` };
+        const parsed = parseFormula(formula);
+        if (!parsed) throw new Error("Érvénytelen dobásképlet.");
+        const sharedRequest: RollRequest = {
+          id: globalThis.crypto.randomUUID(),
+          rollerId,
+          who,
+          color,
+          label,
+          kind: kind === "attack" || kind === "damage" ? kind : "check",
+          mode: mode === "advantage" ? "adv" : mode === "disadvantage" ? "dis" : "normal",
+          crit: rawResult.critical,
+          dice: parsed.dice,
+          modifier: parsed.modifier,
+        };
+        const sharedResult: DiceRollResult = {
+          ...sharedRequest,
+          dice: rawResult.dice.map(({ qty, sides }) => ({ qty, sides })),
+          values: rawResult.dice.map((die) => die.values),
+          ...(rawResult.natural === undefined ? {} : { natural: rawResult.natural }),
+          total: rawResult.total,
+          formula: rawResult.formula,
+          time: rawResult.time,
+        };
+        await obr.broadcast.sendMessage(ROLL_CHANNEL, sharedResult, { destination: "ALL" });
+        await appendRoomLog(obr, sharedResult).catch((error) =>
+          console.warn("A közös dobás naplózása nem sikerült.", error),
+        );
+        localOwlbearModalQueue = localOwlbearModalQueue.then(async () => {
+          await openDiceModal(obr, "show", sharedResult);
+          await new Promise((resolve) => setTimeout(resolve, 3700));
+        }).catch((error) => console.error("A saját dobás megjelenítése nem sikerült.", error));
+        await localOwlbearModalQueue;
+      }
       setRollLog((previous) => [result, ...previous].slice(0, 20));
       return result;
     } catch (error) {
@@ -1465,7 +1556,7 @@ function Index() {
                 {rollLog.map((entry, index) => (
                   <li key={`${entry.time}-${index}`}>
                     <span>
-                      <strong>{entry.label}</strong>
+                      <strong>{entry.playerName ? `${entry.playerName} · ${entry.label.replace(`${entry.playerName} · `, "")}` : entry.label}</strong>
                       <small>{entry.formula}</small>
                     </span>
                     <b>{entry.total}</b>

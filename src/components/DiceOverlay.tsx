@@ -51,6 +51,7 @@ export function DiceOverlay({ request, preset, onResult, onDone }: Props) {
               : request.mode === "dis"
                 ? "disadvantage"
                 : "normal",
+          critical: request.crit,
           ...(preset ? { displayResult: toRollerResult(preset) } : {}),
         });
         if (!cancelled && !preset) {
