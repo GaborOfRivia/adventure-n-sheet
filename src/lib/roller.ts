@@ -20,6 +20,7 @@ export interface RollResult {
   critical: boolean;
   natural?: number;
   time: number;
+  playerName?: string;
 }
 
 export interface RollOptions {
