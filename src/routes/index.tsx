@@ -15,7 +15,7 @@ import {
 } from "@/lib/character";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
-import { getOBR, getPlayerName, loadPlayerCharacter, openDiceModal, ROLL_CHANNEL, savePlayerCharacter, type OBR } from "@/lib/obr";
+import { appendRoomLog, getOBR, getPlayerName, loadPlayerCharacter, openDiceModal, ROLL_CHANNEL, savePlayerCharacter, type OBR } from "@/lib/obr";
 import {
   ABILITIES,
   ABILITY_IDS,
@@ -628,6 +628,9 @@ function Index() {
           time: rawResult.time,
         };
         await obr.broadcast.sendMessage(ROLL_CHANNEL, sharedResult, { destination: "ALL" });
+        await appendRoomLog(obr, sharedResult).catch((error) =>
+          console.warn("A közös dobás naplózása nem sikerült.", error),
+        );
         localOwlbearModalQueue = localOwlbearModalQueue.then(async () => {
           await openDiceModal(obr, "show", sharedResult);
           await new Promise((resolve) => setTimeout(resolve, 3700));
