@@ -11,7 +11,6 @@ export const Route = createFileRoute("/")({
         content: "Magyar nyelvű D&D 5e (2024) karakterlap Owlbear Rodeo-hoz.",
       },
     ],
-    component: Index,
   }),
   component: Index,
 });
