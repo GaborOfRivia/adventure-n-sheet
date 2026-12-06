@@ -11,12 +11,7 @@ interface Props {
 }
 
 function requestFormula(request: RollRequest): string {
-  const terms = request.dice.map(({ qty: originalQty, sides }) => {
-    let qty = originalQty;
-    if (request.crit) qty = Math.max(1, Math.floor(qty / 2));
-    if (request.kind !== "damage" && request.mode !== "normal" && sides === 20) qty = 1;
-    return `${qty}d${sides}`;
-  }).join("+");
+  const terms = request.dice.map(({ qty, sides }) => `${qty}d${sides}`).join("+");
   if (!request.modifier) return terms || "0";
   const modifier = `${request.modifier > 0 ? (terms ? "+" : "") : "-"}${Math.abs(request.modifier)}`;
   return `${terms}${modifier}`;
