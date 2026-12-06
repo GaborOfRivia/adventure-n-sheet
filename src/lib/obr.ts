@@ -9,6 +9,8 @@ export const SHEET_KEY = `${NS}/character`;
 export const LOG_KEY = `${NS}/log`;
 export const ROLL_CHANNEL = `${NS}/roll`;
 export const DICE_MODAL_ID = `${NS}/dice`;
+export const ROLL_ACK_CHANNEL = `${NS}/roll-ack`;
+export const PLAYER_CHARACTER_KEY = `${NS}/player-character`;
 const LOG_LIMIT = 25;
 
 let ready: Promise<OBR | null> | null = null;
@@ -41,6 +43,25 @@ export async function openDiceModal(OBR: OBR, param: "roll" | "show", data: Roll
     hideBackdrop: true,
     disablePointerEvents: true,
   });
+}
+
+export async function loadPlayerCharacter<T>(OBR: OBR): Promise<T | null> {
+  const metadata = await OBR.player.getMetadata();
+  const value = metadata[PLAYER_CHARACTER_KEY];
+  return value && typeof value === "object" ? (value as T) : null;
+}
+
+export async function savePlayerCharacter(OBR: OBR, character: unknown): Promise<void> {
+  const current = await OBR.player.getMetadata();
+  await OBR.player.setMetadata({ ...current, [PLAYER_CHARACTER_KEY]: character });
+}
+
+export async function getPlayerName(OBR: OBR): Promise<string> {
+  try {
+    return (await OBR.player.getName()) || "Játékos";
+  } catch {
+    return "Játékos";
+  }
 }
 
 export async function appendRoomLog(OBR: OBR, result: RollResult) {
