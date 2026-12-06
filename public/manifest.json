@@ -9,7 +9,8 @@
     "title": "Karakterlap",
     "icon": "/icon.svg",
     "popover": "/",
-    "width": 720,
-    "height": 760
-  }
+    "width": 440,
+    "height": 720
+  },
+  "background_url": "/background"
 }
