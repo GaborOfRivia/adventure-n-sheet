@@ -30,7 +30,18 @@ function DicePage() {
       const roll = p.get("roll");
       if (show) {
         const r = JSON.parse(show) as RollResult;
-        setState({ request: r, preset: r });
+        const request: RollRequest = {
+          ...r,
+          dice: r.dice.map((die) => ({
+            qty: r.kind !== "damage" && r.mode !== "normal" && die.sides === 20
+              ? Math.max(1, Math.floor(die.qty / 2))
+              : r.crit
+                ? Math.max(1, Math.floor(die.qty / 2))
+                : die.qty,
+            sides: die.sides,
+          })),
+        };
+        setState({ request, preset: r });
       } else if (roll) setState({ request: JSON.parse(roll) as RollRequest });
     } catch (e) {
       console.error("Invalid roll payload", e);
