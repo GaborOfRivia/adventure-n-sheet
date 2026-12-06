@@ -1,0 +1,8 @@
+[
+  {"id":"str","name":"Erő","short":"ERŐ"},
+  {"id":"dex","name":"Ügyesség","short":"ÜGY"},
+  {"id":"con","name":"Állóképesség","short":"ÁLL"},
+  {"id":"int","name":"Intelligencia","short":"INT"},
+  {"id":"wis","name":"Bölcsesség","short":"BÖL"},
+  {"id":"cha","name":"Karizma","short":"KAR"}
+]

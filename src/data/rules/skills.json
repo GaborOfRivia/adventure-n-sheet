@@ -1,0 +1,20 @@
+[
+  {"id":"acrobatics","name":"Akrobatika","ability":"dex"},
+  {"id":"animal-handling","name":"Állatkezelés","ability":"wis"},
+  {"id":"arcana","name":"Mágiaismeret","ability":"int"},
+  {"id":"athletics","name":"Atlétika","ability":"str"},
+  {"id":"deception","name":"Megtévesztés","ability":"cha"},
+  {"id":"history","name":"Történelem","ability":"int"},
+  {"id":"insight","name":"Éleslátás","ability":"wis"},
+  {"id":"intimidation","name":"Megfélemlítés","ability":"cha"},
+  {"id":"investigation","name":"Nyomozás","ability":"int"},
+  {"id":"medicine","name":"Orvoslás","ability":"wis"},
+  {"id":"nature","name":"Természetismeret","ability":"int"},
+  {"id":"perception","name":"Észlelés","ability":"wis"},
+  {"id":"performance","name":"Előadás","ability":"cha"},
+  {"id":"persuasion","name":"Meggyőzés","ability":"cha"},
+  {"id":"religion","name":"Vallás","ability":"int"},
+  {"id":"sleight-of-hand","name":"Kézügyesség","ability":"dex"},
+  {"id":"stealth","name":"Lopakodás","ability":"dex"},
+  {"id":"survival","name":"Túlélés","ability":"wis"}
+]
