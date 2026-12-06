@@ -107,6 +107,8 @@ const entityCollections = [
 ] as const;
 type EntityCollection = (typeof entityCollections)[number][0];
 
+let localOwlbearModalQueue: Promise<void> = Promise.resolve();
+
 function uniqueRules<T extends { id: string }>(lists: T[][]): T[] {
   const rules = new Map<string, T>();
   for (const rule of lists.flat()) rules.set(rule.id, rule);
@@ -626,7 +628,11 @@ function Index() {
           time: rawResult.time,
         };
         await obr.broadcast.sendMessage(ROLL_CHANNEL, sharedResult, { destination: "ALL" });
-        await openDiceModal(obr, "show", sharedResult);
+        localOwlbearModalQueue = localOwlbearModalQueue.then(async () => {
+          await openDiceModal(obr, "show", sharedResult);
+          await new Promise((resolve) => setTimeout(resolve, 3700));
+        }).catch((error) => console.error("A saját dobás megjelenítése nem sikerült.", error));
+        await localOwlbearModalQueue;
       }
       setRollLog((previous) => [result, ...previous].slice(0, 20));
       return result;
