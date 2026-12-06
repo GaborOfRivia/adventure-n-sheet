@@ -22,15 +22,26 @@ export const Route = createFileRoute("/background")({
 function Background() {
   useEffect(() => {
     let off: (() => void) | undefined;
+    let disposed = false;
+    let queue = Promise.resolve();
     void getOBR().then(async (OBR) => {
-      if (!OBR) return;
+      if (!OBR || disposed) return;
       const me = await OBR.player.getConnectionId();
       off = OBR.broadcast.onMessage(ROLL_CHANNEL, (ev) => {
         if (ev.connectionId === me) return;
-        void openDiceModal(OBR, "show", ev.data as RollResult);
+        const result = ev.data as RollResult;
+        queue = queue.then(async () => {
+          if (disposed) return;
+          await openDiceModal(OBR, "show", result);
+          // The modal's dice animation and fade-out take approximately 3.6 seconds.
+          await new Promise((resolve) => setTimeout(resolve, 3700));
+        }).catch((error) => console.error("A közös dobás megjelenítése nem sikerült.", error));
       });
     });
-    return () => off?.();
+    return () => {
+      disposed = true;
+      off?.();
+    };
   }, []);
   return null;
 }
