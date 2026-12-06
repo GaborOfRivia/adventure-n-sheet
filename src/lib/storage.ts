@@ -1,37 +1,25 @@
 import { normalizeCharacter, type Character } from "./character";
-import { getOBR, SHEET_KEY } from "./obr";
 
 const LOCAL_KEY = "dnd5e-karakterlap/character";
 
-export async function loadCharacter(): Promise<Character | null> {
+export function loadCharacter(): Character | null {
+  if (typeof window === "undefined") return null;
   try {
-    const OBR = await getOBR();
-    if (OBR) {
-      const meta = await OBR.player.getMetadata();
-      const c = normalizeCharacter(meta[SHEET_KEY]);
-      if (c) return c;
-    }
-  } catch (e) {
-    console.warn("OBR metadata read failed, using localStorage", e);
-  }
-  try {
-    const raw = localStorage.getItem(LOCAL_KEY);
+    const raw = window.localStorage.getItem(LOCAL_KEY);
     return raw ? normalizeCharacter(JSON.parse(raw)) : null;
-  } catch {
+  } catch (error) {
+    console.warn("A karakter betöltése nem sikerült.", error);
     return null;
   }
 }
 
-export async function saveCharacter(c: Character) {
+export function saveCharacter(c: Character): boolean {
+  if (typeof window === "undefined") return false;
   try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(c));
-  } catch {
-    /* storage may be blocked in iframes */
-  }
-  try {
-    const OBR = await getOBR();
-    if (OBR) await OBR.player.setMetadata({ [SHEET_KEY]: c });
-  } catch (e) {
-    console.warn("OBR metadata write failed", e);
+    window.localStorage.setItem(LOCAL_KEY, JSON.stringify(c));
+    return true;
+  } catch (error) {
+    console.warn("A karakter mentése nem sikerült.", error);
+    return false;
   }
 }

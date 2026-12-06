@@ -1,0 +1,25 @@
+{
+  "alignments": [
+    { "id": "lawful-good", "name": "Törvényes jó" },
+    { "id": "neutral-good", "name": "Semleges jó" },
+    { "id": "chaotic-good", "name": "Kaotikus jó" },
+    { "id": "lawful-neutral", "name": "Törvényes semleges" },
+    { "id": "neutral", "name": "Semleges" },
+    { "id": "chaotic-neutral", "name": "Kaotikus semleges" },
+    { "id": "lawful-evil", "name": "Törvényes gonosz" },
+    { "id": "neutral-evil", "name": "Semleges gonosz" },
+    { "id": "chaotic-evil", "name": "Kaotikus gonosz" }
+  ],
+  "standardArray": [15, 14, 13, 12, 10, 8],
+  "pointBuyCosts": {
+    "8": 0,
+    "9": 1,
+    "10": 2,
+    "11": 3,
+    "12": 4,
+    "13": 5,
+    "14": 7,
+    "15": 9
+  },
+  "pointBuyBudget": 27
+}
