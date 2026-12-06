@@ -14,7 +14,7 @@ import {
   type ProfLevel,
 } from "@/lib/character";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
-import { computeResult, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
+import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
 import { getOBR, getPlayerName, loadPlayerCharacter, openDiceModal, ROLL_CHANNEL, savePlayerCharacter, type OBR } from "@/lib/obr";
 import {
   ABILITIES,
@@ -600,21 +600,31 @@ function Index() {
       const rawResult = await roll(formula, label, { kind, mode, critical });
       let result: RollResult = rawResult;
       if (obr) {
-        const [who, rollerId] = await Promise.all([getPlayerName(obr), obr.player.getConnectionId()]);
+        const [who, rollerId, color] = await Promise.all([getPlayerName(obr), obr.player.getConnectionId(), obr.player.getColor()]);
         result = { ...rawResult, playerName: who, label: `${who} · ${rawResult.label}` };
+        const parsed = parseFormula(formula);
+        if (!parsed) throw new Error("Érvénytelen dobásképlet.");
         const sharedRequest: RollRequest = {
           id: globalThis.crypto.randomUUID(),
           rollerId,
           who,
-          color: "#2b83b4",
+          color,
           label,
           kind: kind === "attack" || kind === "damage" ? kind : "check",
           mode: mode === "advantage" ? "adv" : mode === "disadvantage" ? "dis" : "normal",
           crit: rawResult.critical,
-          dice: rawResult.dice.map(({ qty, sides }) => ({ qty, sides })),
-          modifier: rawResult.modifier,
+          dice: parsed.dice,
+          modifier: parsed.modifier,
         };
-        const sharedResult = computeResult(sharedRequest, rawResult.dice.map((die) => die.values));
+        const sharedResult: DiceRollResult = {
+          ...sharedRequest,
+          dice: rawResult.dice.map(({ qty, sides }) => ({ qty, sides })),
+          values: rawResult.dice.map((die) => die.values),
+          ...(rawResult.natural === undefined ? {} : { natural: rawResult.natural }),
+          total: rawResult.total,
+          formula: rawResult.formula,
+          time: rawResult.time,
+        };
         await obr.broadcast.sendMessage(ROLL_CHANNEL, sharedResult, { destination: "ALL" });
         await openDiceModal(obr, "show", sharedResult);
       }
