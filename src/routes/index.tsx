@@ -179,7 +179,7 @@ function Index() {
       setContentErrors(stored.errors);
       const playerCharacter = OBR ? await loadPlayerCharacter<Character>(OBR) : null;
       if (cancelled) return;
-      setCharacter(playerCharacter ? normalizeCharacter(playerCharacter, allPacks) ?? defaultCharacter() : loadCharacter(allPacks) ?? defaultCharacter());
+      setCharacter(OBR ? (playerCharacter ? normalizeCharacter(playerCharacter, allPacks) ?? defaultCharacter() : defaultCharacter()) : loadCharacter(allPacks) ?? defaultCharacter());
       const editorPack = stored.packs.at(-1) ?? EMPTY_CONTENT_PACK;
       setEditingPackId(stored.packs.at(-1)?.id ?? null);
       setContentJson(JSON.stringify(editorPack, null, 2));
