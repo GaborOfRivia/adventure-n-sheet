@@ -1,6 +1,0 @@
-[
-  {"id":"acolyte","name":"Akolitus","abilities":["int","wis","cha"],"skills":["insight","religion"],"feat":"Mágikus kezdő (Pap)"},
-  {"id":"criminal","name":"Bűnöző","abilities":["dex","con","int"],"skills":["sleight-of-hand","stealth"],"feat":"Ezermester"},
-  {"id":"sage","name":"Bölcs","abilities":["con","int","wis"],"skills":["arcana","history"],"feat":"Mágikus kezdő (Mágus)"},
-  {"id":"soldier","name":"Katona","abilities":["str","dex","con"],"skills":["athletics","intimidation"],"feat":"Vad támadó"}
-]

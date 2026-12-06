@@ -1,32 +1,49 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { Heart, Skull } from "lucide-react";
 import {
   abilityMod,
   attackBonus,
+  CONDITION_IDS,
   defaultCharacter,
   damageFormula,
-  effectiveAbilities,
-  initiative,
-  maximumHitPoints,
   normalizeCharacter,
-  proficiencyBonus,
-  saveBonus,
   signed,
-  skillBonus,
   type Character,
+  type ConditionId,
   type ProfLevel,
 } from "@/lib/character";
-import { loadCharacter, saveCharacter } from "@/lib/storage";
+import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import {
   ABILITIES,
   ABILITY_IDS,
-  BACKGROUNDS,
   CHARACTER_OPTIONS,
   CLASSES,
   SKILLS,
-  SPECIES,
+  toBackgroundDef,
+  toClassDef,
+  toSpeciesDef,
   type AbilityId,
 } from "@/lib/rules";
+import {
+  applyRest,
+  CONDITION_LABELS,
+  deriveSheet,
+  evaluateFormula,
+  formulaContextFor,
+  resolveFormula,
+  resolveRollMode,
+  spellDamageFormulaAtLevel,
+  type DerivedFeature,
+  type DerivedSpellSlot,
+} from "@/lib/engine";
+import { BUILTIN_CONTENT } from "@/lib/content";
+import {
+  validateContentPack,
+  type ContentPack,
+  type FeatureEffect,
+  type SpellRule,
+} from "@/types/rules";
 import {
   getDiceStatus,
   roll,
@@ -48,8 +65,54 @@ export const Route = createFileRoute("/")({
 });
 
 const steps = ["Kaszt és szint", "Eredet", "Képességpontok", "Részletek"];
-function selectedClassSkills(character: Character): string[] {
-  const options = CLASSES.find((item) => item.id === character.classId)?.skillOptions;
+const activationLabels: Record<DerivedFeature["feature"]["activation"], string> = {
+  passive: "Passzív",
+  action: "Akció",
+  bonus: "Bónuszakció",
+  reaction: "Reakció",
+  free: "Ingyenes",
+};
+const featureOwnerLabels: Record<DerivedFeature["ownerType"], string> = {
+  class: "Kaszt",
+  subclass: "Alkaszt",
+  species: "Faj",
+  background: "Háttér",
+  feat: "Képesség",
+  item: "Tárgy",
+  spell: "Varázslat",
+};
+const EMPTY_CONTENT_PACK: ContentPack = {
+  schemaVersion: 1,
+  id: "custom-content",
+  name: "Egyedi tartalom",
+  source: "custom",
+  classes: [],
+  subclasses: [],
+  species: [],
+  backgrounds: [],
+  feats: [],
+  items: [],
+  spells: [],
+};
+const entityCollections = [
+  ["classes", "Kaszt"],
+  ["subclasses", "Alkaszt"],
+  ["species", "Faj"],
+  ["backgrounds", "Háttér"],
+  ["feats", "Képesség"],
+  ["items", "Tárgy"],
+  ["spells", "Varázslat"],
+] as const;
+type EntityCollection = (typeof entityCollections)[number][0];
+
+function uniqueRules<T extends { id: string }>(lists: T[][]): T[] {
+  const rules = new Map<string, T>();
+  for (const rule of lists.flat()) rules.set(rule.id, rule);
+  return [...rules.values()];
+}
+
+function selectedClassSkills(character: Character, classes = CLASSES): string[] {
+  const options = classes.find((item) => item.id === character.classId)?.skillOptions;
   return !options || options === "any" ? SKILLS.map((skill) => skill.id) : options;
 }
 
@@ -57,22 +120,58 @@ function Index() {
   const [character, setCharacter] = useState(defaultCharacter);
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [contentEditorOpen, setContentEditorOpen] = useState(false);
   const [draft, setDraft] = useState<Character | null>(null);
   const [step, setStep] = useState(0);
   const [importMessage, setImportMessage] = useState("");
   const importRef = useRef<HTMLInputElement>(null);
+  const contentImportRef = useRef<HTMLInputElement>(null);
+  const [contentPacks, setContentPacks] = useState<ContentPack[]>([]);
+  const [contentErrors, setContentErrors] = useState<string[]>([]);
+  const [contentMessage, setContentMessage] = useState("");
+  const [contentJson, setContentJson] = useState(JSON.stringify(EMPTY_CONTENT_PACK, null, 2));
+  const [editingPackId, setEditingPackId] = useState<string | null>(null);
+  const [contentId, setContentId] = useState(EMPTY_CONTENT_PACK.id);
+  const [contentName, setContentName] = useState(EMPTY_CONTENT_PACK.name);
+  const [contentSource, setContentSource] = useState(EMPTY_CONTENT_PACK.source);
+  const [entityCollection, setEntityCollection] = useState<EntityCollection>("feats");
+  const [entityId, setEntityId] = useState("");
+  const [entityName, setEntityName] = useState("");
+  const [entityClassId, setEntityClassId] = useState("fighter");
   const [rollMode, setRollMode] = useState<RollMode>("normal");
   const [diceStatus, setDiceStatus] = useState<DiceStatus>(getDiceStatus);
   const [pendingRolls, setPendingRolls] = useState(0);
   const [rollError, setRollError] = useState("");
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
+  const reservedResources = useRef(new Set<string>());
 
   const isRolling = pendingRolls > 0;
   const rollReady = !diceStatus.loading;
+  const loadedContent = [BUILTIN_CONTENT, ...contentPacks];
+  const classes = uniqueRules(loadedContent.map((pack) => pack.classes)).map(toClassDef);
+  const subclasses = uniqueRules(loadedContent.map((pack) => pack.subclasses));
+  const speciesRules = uniqueRules(loadedContent.map((pack) => pack.species)).map(toSpeciesDef);
+  const contentForBackgrounds = {
+    ...BUILTIN_CONTENT,
+    feats: uniqueRules(loadedContent.map((pack) => pack.feats)),
+  };
+  const backgrounds = uniqueRules(loadedContent.map((pack) => pack.backgrounds)).map((rule) =>
+    toBackgroundDef(rule, contentForBackgrounds),
+  );
 
   useEffect(() => {
-    setCharacter(loadCharacter() ?? defaultCharacter());
+    const stored = loadContentPacks();
+    const allPacks = [BUILTIN_CONTENT, ...stored.packs];
+    setContentPacks(stored.packs);
+    setContentErrors(stored.errors);
+    setCharacter(loadCharacter(allPacks) ?? defaultCharacter());
+    const editorPack = stored.packs.at(-1) ?? EMPTY_CONTENT_PACK;
+    setEditingPackId(stored.packs.at(-1)?.id ?? null);
+    setContentJson(JSON.stringify(editorPack, null, 2));
+    setContentId(editorPack.id);
+    setContentName(editorPack.name);
+    setContentSource(editorPack.source);
     setHydrated(true);
   }, []);
 
@@ -82,13 +181,22 @@ function Index() {
     if (hydrated) saveCharacter(character);
   }, [character, hydrated]);
 
-  const characterClass = CLASSES.find((item) => item.id === character.classId) ?? CLASSES[0]!;
-  const species = SPECIES.find((item) => item.id === character.speciesId) ?? SPECIES[0]!;
+  const characterClass = classes.find((item) => item.id === character.classId) ?? classes[0]!;
+  const classSubclasses = subclasses.filter((item) => item.classId === character.classId);
+  const characterSubclass = classSubclasses.find(
+    (item) => item.id === character.subclasses?.[character.classId],
+  );
+  const species = speciesRules.find((item) => item.id === character.speciesId) ?? speciesRules[0]!;
   const background =
-    BACKGROUNDS.find((item) => item.id === character.backgroundId) ?? BACKGROUNDS[0]!;
-  const scores = effectiveAbilities(character);
-  const maxHp = maximumHitPoints(character);
-  const armorClass = character.acOverride ?? 10 + abilityMod(scores.dex);
+    backgrounds.find((item) => item.id === character.backgroundId) ?? backgrounds[0]!;
+  const derived = deriveSheet(character, loadedContent);
+  const formulaContext = formulaContextFor(character, derived);
+  const scores = Object.fromEntries(
+    ABILITY_IDS.map((ability) => [ability, derived.abilities[ability].score]),
+  ) as Record<AbilityId, number>;
+  const maxHp = derived.hitPoints.max;
+  const armorClass = derived.armorClass;
+  const deathSaves = character.resources?.deathSaves ?? { successes: 0, failures: 0 };
 
   function openEditor() {
     setDraft({
@@ -104,15 +212,15 @@ function Index() {
   function finishEditing(event: FormEvent) {
     event.preventDefault();
     if (!draft) return;
-    const newMax = maximumHitPoints(draft);
+    const newMax = deriveSheet(draft, loadedContent).hitPoints.max;
     setCharacter({
       ...draft,
-      speed: SPECIES.find((item) => item.id === draft.speciesId)?.speed ?? 30,
+      speed: speciesRules.find((item) => item.id === draft.speciesId)?.speed ?? 30,
       hp: {
         ...draft.hp,
         max: newMax,
         current:
-          draft.hp.current >= maximumHitPoints(character)
+          draft.hp.current >= deriveSheet(character, loadedContent).hitPoints.max
             ? newMax
             : Math.min(draft.hp.current, newMax),
       },
@@ -123,10 +231,10 @@ function Index() {
 
   function updateClass(classId: string) {
     if (!draft) return;
-    const nextClass = CLASSES.find((item) => item.id === classId);
+    const nextClass = classes.find((item) => item.id === classId);
     if (!nextClass) return;
     const backgroundSkills =
-      BACKGROUNDS.find((item) => item.id === draft.backgroundId)?.skills ?? [];
+      backgrounds.find((item) => item.id === draft.backgroundId)?.skills ?? [];
     const options =
       nextClass.skillOptions === "any" ? SKILLS.map((skill) => skill.id) : nextClass.skillOptions;
     const nextSkills = options
@@ -135,6 +243,7 @@ function Index() {
     setDraft({
       ...draft,
       classId,
+      classLevels: [{ classId, level: draft.level }],
       classSkills: nextSkills,
       saves: Object.fromEntries(
         ABILITY_IDS.map((ability) => [ability, nextClass.saves.includes(ability) ? 1 : 0]),
@@ -143,17 +252,25 @@ function Index() {
     });
   }
 
+  function updateSubclass(subclassId: string) {
+    if (!draft) return;
+    const selected = { ...(draft.subclasses ?? {}) };
+    if (subclassId) selected[draft.classId] = subclassId;
+    else delete selected[draft.classId];
+    setDraft({ ...draft, subclasses: selected });
+  }
+
   function updateBackground(backgroundId: string) {
     if (!draft) return;
-    const nextBackground = BACKGROUNDS.find((item) => item.id === backgroundId);
+    const nextBackground = backgrounds.find((item) => item.id === backgroundId);
     if (!nextBackground) return;
     const previousBackgroundSkills =
-      BACKGROUNDS.find((item) => item.id === draft.backgroundId)?.skills ?? [];
-    const options = selectedClassSkills(draft);
+      backgrounds.find((item) => item.id === draft.backgroundId)?.skills ?? [];
+    const options = selectedClassSkills(draft, classes);
     const nextClassSkills = draft.classSkills.filter(
       (skill) => options.includes(skill) && !nextBackground.skills.includes(skill),
     );
-    const nextClass = CLASSES.find((item) => item.id === draft.classId)!;
+    const nextClass = classes.find((item) => item.id === draft.classId)!;
     const filledClassSkills = [
       ...nextClassSkills,
       ...options.filter(
@@ -197,11 +314,227 @@ function Index() {
     return next;
   }
 
+  function takeRest(rest: "short" | "long") {
+    setCharacter((current) => applyRest(current, deriveSheet(current, loadedContent), rest));
+  }
+
+  function toggleCondition(condition: ConditionId) {
+    setCharacter((current) => ({
+      ...current,
+      conditions: current.conditions.includes(condition)
+        ? current.conditions.filter((item) => item !== condition)
+        : [...current.conditions, condition],
+    }));
+  }
+
+  function updateDeathSave(type: "successes" | "failures", value: number) {
+    setCharacter((current) => {
+      const deathSaves = current.resources?.deathSaves ?? { successes: 0, failures: 0 };
+      return {
+        ...current,
+        resources: {
+          ...current.resources,
+          deathSaves: {
+            ...deathSaves,
+            [type]: Math.min(3, Math.max(0, value)),
+          },
+        },
+      };
+    });
+  }
+
+  function featureResource(entry: DerivedFeature) {
+    const usesId = `${entry.ownerId}.${entry.feature.id}`;
+    return (
+      derived.resources.find((resource) => resource.id === usesId) ??
+      entry.feature.effects
+        .filter((effect) => effect.type === "grantResource")
+        .map((effect) => derived.resources.find((resource) => resource.id === effect.id))
+        .find((resource) => resource !== undefined)
+    );
+  }
+
+  function spendFeatureResource(resource: NonNullable<ReturnType<typeof featureResource>>) {
+    setCharacter((current) => {
+      const featureUses = current.resources?.featureUses ?? {};
+      const currentValue = featureUses[resource.id] ?? resource.max;
+      if (currentValue <= 0) return current;
+      return {
+        ...current,
+        resources: {
+          ...current.resources,
+          featureUses: { ...featureUses, [resource.id]: currentValue - 1 },
+        },
+      };
+    });
+  }
+
+  function spendSpellSlot(slot: DerivedSpellSlot) {
+    setCharacter((current) => {
+      const spellSlots = current.resources?.spellSlots ?? {};
+      const currentValue = spellSlots[slot.id] ?? slot.max;
+      if (currentValue <= 0) return current;
+      return {
+        ...current,
+        resources: {
+          ...current.resources,
+          spellSlots: { ...spellSlots, [slot.id]: currentValue - 1 },
+        },
+      };
+    });
+  }
+
+  function reserveResource(id: string): boolean {
+    if (reservedResources.current.has(id)) return false;
+    reservedResources.current.add(id);
+    return true;
+  }
+
+  function releaseResource(id: string) {
+    reservedResources.current.delete(id);
+  }
+
+  async function executeRollEffect(
+    effect: Extract<FeatureEffect, { type: "roll" }>,
+    prefix: string,
+    context = formulaContext,
+  ) {
+    const dc = effect.saveDC ? Math.floor(evaluateFormula(effect.saveDC, context)) : undefined;
+    const label = `${prefix}${effect.label}${dc === undefined ? "" : ` · Mentő DC ${dc}`}`;
+    if (effect.attackBonus) {
+      const bonus = Math.floor(evaluateFormula(effect.attackBonus, context));
+      const attack = await performRoll(
+        `1d20${signed(bonus)}`,
+        `${label} · Támadás`,
+        "attack",
+        false,
+        "attack",
+      );
+      if (effect.damageType) {
+        await performRoll(
+          resolveFormula(effect.formula, context),
+          `${label} · Sebzés${effect.damageType ? ` (${effect.damageType})` : ""}`,
+          "damage",
+          attack?.natural === 20,
+        );
+      }
+      return;
+    }
+    await performRoll(
+      resolveFormula(effect.formula, context),
+      label,
+      effect.damageType ? "damage" : "check",
+      false,
+      dc === undefined ? "ability-check" : "save",
+    );
+  }
+
+  async function activateFeature(entry: DerivedFeature) {
+    if (!rollReady || entry.feature.activation === "passive") return;
+    const resource = featureResource(entry);
+    if (resource && (resource.current <= 0 || !reserveResource(resource.id))) return;
+    if (resource) spendFeatureResource(resource);
+    try {
+      const rollEffects = entry.feature.effects.filter(
+        (effect): effect is Extract<FeatureEffect, { type: "roll" }> => effect.type === "roll",
+      );
+      for (const effect of rollEffects) {
+        await executeRollEffect(effect, `${entry.feature.name} · `);
+      }
+    } finally {
+      if (resource) releaseResource(resource.id);
+    }
+  }
+
+  function availableSpellSlot(spell: SpellRule): DerivedSpellSlot | undefined {
+    if (spell.level === 0) return undefined;
+    return derived.spellSlots
+      .filter((slot) => slot.current > 0 && slot.level >= spell.level)
+      .sort((left, right) => left.level - right.level || (left.casterType === "spell" ? -1 : 1))
+      .find((slot) => !reservedResources.current.has(slot.id));
+  }
+
+  async function castSpell(spell: SpellRule) {
+    if (!rollReady) return;
+    const slot = availableSpellSlot(spell);
+    if (spell.level > 0 && !slot) {
+      setRollError("Nincs elérhető varázslathely ehhez a varázslathoz.");
+      return;
+    }
+    if (slot && !reserveResource(slot.id)) return;
+    if (slot) spendSpellSlot(slot);
+    try {
+      const casterClass = character.classLevels
+        .map((entry) =>
+          loadedContent
+            .flatMap((pack) => pack.classes)
+            .reverse()
+            .find((item) => item.id === entry.classId),
+        )
+        .find((rule) => rule?.spellcasting?.casterType !== "none");
+      const ability = casterClass?.spellcasting?.ability;
+      const abilityModifier =
+        ability && ABILITY_IDS.includes(ability as AbilityId)
+          ? derived.abilities[ability as AbilityId].modifier
+          : 0;
+      const slotLevel = slot?.level ?? spell.level;
+      const spellContext = formulaContextFor(character, derived, slotLevel);
+      const damageFormula = spellDamageFormulaAtLevel(spell, slotLevel);
+      const formula = damageFormula ? resolveFormula(damageFormula, spellContext) : undefined;
+      const saveLabel =
+        spell.saveOrAttack?.type === "save"
+          ? ` · Mentő DC ${8 + derived.proficiencyBonus + abilityModifier}${
+              spell.saveOrAttack.ability ? ` (${spell.saveOrAttack.ability})` : ""
+            }`
+          : "";
+      const spellRollFeatures = derived.features
+        .filter((entry) => entry.ownerType === "spell" && entry.ownerId === spell.id)
+        .flatMap((entry) =>
+          entry.feature.effects.filter(
+            (effect): effect is Extract<FeatureEffect, { type: "roll" }> => effect.type === "roll",
+          ),
+        );
+
+      if (spellRollFeatures.length > 0) {
+        for (const effect of spellRollFeatures) {
+          await executeRollEffect(effect, `${spell.name} · `, spellContext);
+        }
+      } else if (spell.saveOrAttack?.type === "attack") {
+        const attack = await performRoll(
+          `1d20${signed(derived.proficiencyBonus + abilityModifier)}`,
+          `${spell.name} · Támadás`,
+          "attack",
+          false,
+          "attack",
+        );
+        if (formula && spell.damageType) {
+          await performRoll(
+            formula,
+            `${spell.name} · Sebzés (${spell.damageType})`,
+            "damage",
+            attack?.natural === 20,
+          );
+        }
+      } else if (formula) {
+        await performRoll(
+          formula,
+          `${spell.name}${saveLabel}${spell.damageType ? ` · ${spell.damageType}` : ""}`,
+          spell.damageType ? "damage" : "check",
+          false,
+          saveLabel ? "save" : "ability-check",
+        );
+      }
+    } finally {
+      if (slot) releaseResource(slot.id);
+    }
+  }
+
   async function performRoll(
     formula: string,
     label: string,
     kind: RollKind,
     critical = false,
+    target: string = kind,
   ): Promise<RollResult | null> {
     if (!rollReady) return null;
     setPendingRolls((count) => count + 1);
@@ -209,7 +542,8 @@ function Index() {
     try {
       const result = await roll(formula, label, {
         kind,
-        mode: kind === "damage" ? "normal" : rollMode,
+        mode:
+          kind === "damage" ? "normal" : resolveRollMode(derived.rollAdjustments, target, rollMode),
         critical,
       });
       setRollLog((previous) => [result, ...previous].slice(0, 20));
@@ -258,7 +592,7 @@ function Index() {
   async function importCharacter(file?: File) {
     if (!file) return;
     try {
-      const imported = normalizeCharacter(JSON.parse(await file.text()));
+      const imported = normalizeCharacter(JSON.parse(await file.text()), loadedContent);
       if (!imported) throw new Error("Érvénytelen karakteradat.");
       setCharacter(imported);
       setImportMessage("A karakter importálása sikerült.");
@@ -267,6 +601,207 @@ function Index() {
       setImportMessage("A fájl nem olvasható karakteradatként.");
     } finally {
       if (importRef.current) importRef.current.value = "";
+    }
+  }
+
+  function readEditorPack(): ContentPack | null {
+    try {
+      const raw: unknown = JSON.parse(contentJson);
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+        setContentErrors(["A tartalomcsomag gyökere JSON-objektum legyen."]);
+        return null;
+      }
+      const result = validateContentPack({
+        ...(raw as Record<string, unknown>),
+        id: contentId,
+        name: contentName,
+        source: contentSource,
+      });
+      if (!result.success) {
+        setContentErrors(result.errors);
+        return null;
+      }
+      setContentErrors([]);
+      return result.data;
+    } catch (error) {
+      console.error("A tartalomcsomag JSON feldolgozása nem sikerült.", error);
+      setContentErrors(["A JSON szintaktikailag hibás."]);
+      return null;
+    }
+  }
+
+  function saveContentPack(event: FormEvent) {
+    event.preventDefault();
+    const pack = readEditorPack();
+    if (!pack) return;
+    const next = [
+      ...contentPacks.filter((item) => item.id !== editingPackId && item.id !== pack.id),
+      pack,
+    ];
+    if (!saveContentPacks(next)) {
+      setContentMessage("A tartalomcsomag mentése nem sikerült.");
+      return;
+    }
+    setContentPacks(next);
+    setEditingPackId(pack.id);
+    setContentJson(JSON.stringify(pack, null, 2));
+    setContentMessage("A tartalomcsomag mentése sikerült.");
+  }
+
+  async function importContentPack(file?: File) {
+    if (!file) return;
+    try {
+      const raw: unknown = JSON.parse(await file.text());
+      const result = validateContentPack(raw);
+      if (!result.success) {
+        setContentErrors(result.errors);
+        setContentMessage("A tartalomcsomag nem felel meg a sémának.");
+        return;
+      }
+      const pack = result.data;
+      const next = [...contentPacks.filter((item) => item.id !== pack.id), pack];
+      if (!saveContentPacks(next)) {
+        setContentMessage("A tartalomcsomag mentése nem sikerült.");
+        return;
+      }
+      setContentPacks(next);
+      setEditingPackId(pack.id);
+      setContentId(pack.id);
+      setContentName(pack.name);
+      setContentSource(pack.source);
+      setContentJson(JSON.stringify(pack, null, 2));
+      setContentErrors([]);
+      setContentMessage("A tartalomcsomag importálása sikerült.");
+    } catch (error) {
+      console.error("Tartalomcsomag importálása nem sikerült.", error);
+      setContentErrors(["A fájl nem olvasható érvényes JSON-ként."]);
+      setContentMessage("A tartalomcsomag importálása nem sikerült.");
+    } finally {
+      if (contentImportRef.current) contentImportRef.current.value = "";
+    }
+  }
+
+  function exportContentPack() {
+    const pack = readEditorPack();
+    if (!pack) return;
+    const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `${pack.id}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function selectContentPack(id: string) {
+    const pack = contentPacks.find((item) => item.id === id);
+    if (!pack) {
+      setEditingPackId(null);
+      setContentId(EMPTY_CONTENT_PACK.id);
+      setContentName(EMPTY_CONTENT_PACK.name);
+      setContentSource(EMPTY_CONTENT_PACK.source);
+      setContentJson(JSON.stringify(EMPTY_CONTENT_PACK, null, 2));
+      setContentErrors([]);
+      setContentMessage("");
+      return;
+    }
+    setEditingPackId(pack.id);
+    setContentId(pack.id);
+    setContentName(pack.name);
+    setContentSource(pack.source);
+    setContentJson(JSON.stringify(pack, null, 2));
+    setContentErrors([]);
+    setContentMessage("");
+  }
+
+  function deleteContentPack() {
+    if (!editingPackId) return;
+    const next = contentPacks.filter((pack) => pack.id !== editingPackId);
+    try {
+      deriveSheet(character, [BUILTIN_CONTENT, ...next]);
+    } catch (error) {
+      console.error("A használt tartalomcsomag nem törölhető.", error);
+      setContentMessage(
+        "A csomag a karakter által használt szabályt tartalmaz. Előbb módosítsd a karaktert.",
+      );
+      return;
+    }
+    if (!saveContentPacks(next)) {
+      setContentMessage("A tartalomcsomag törlése nem sikerült.");
+      return;
+    }
+    setContentPacks(next);
+    selectContentPack("");
+    setContentMessage("A helyi tartalomcsomag törölve.");
+  }
+
+  function addContentEntity() {
+    if (!entityId.trim() || !entityName.trim()) {
+      setContentErrors(["Az új elem azonosítója és neve kötelező."]);
+      return;
+    }
+    try {
+      const parsed: unknown = JSON.parse(contentJson);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("A tartalomcsomag JSON-objektum legyen.");
+      }
+      const pack = parsed as Record<string, unknown>;
+      const existing = pack[entityCollection];
+      if (!Array.isArray(existing)) {
+        throw new Error(`A(z) ${entityCollection} mezőnek tömbnek kell lennie.`);
+      }
+      if (
+        existing.some(
+          (entity) =>
+            entity && typeof entity === "object" && "id" in entity && entity.id === entityId.trim(),
+        )
+      ) {
+        setContentErrors(["Ez az azonosító már szerepel ebben a tartalomcsomagban."]);
+        return;
+      }
+      const base = {
+        id: entityId.trim(),
+        name: entityName.trim(),
+        source: contentSource,
+        features: [],
+      };
+      const newEntity: Record<string, unknown> = {
+        classes: {
+          ...base,
+          hitDie: 8,
+          primaryAbilities: [],
+          savingThrows: [],
+          skillChoices: 0,
+          skillOptions: [],
+          spellcasting: { casterType: "none" },
+        },
+        subclasses: { ...base, classId: entityClassId },
+        species: { ...base, size: "medium", speed: 30 },
+        backgrounds: { ...base, abilityOptions: [], skills: [] },
+        feats: base,
+        items: { ...base, category: "other" },
+        spells: {
+          ...base,
+          level: 0,
+          castingTime: "1 akció",
+          range: "Önmagad",
+          components: { verbal: false, somatic: false, material: false, materialDescription: "" },
+        },
+      }[entityCollection] as Record<string, unknown>;
+      setContentJson(
+        JSON.stringify({ ...pack, [entityCollection]: [...existing, newEntity] }, null, 2),
+      );
+      setEntityId("");
+      setEntityName("");
+      setContentErrors([]);
+      setContentMessage(
+        "Az elem bekerült a JSON-szerkesztőbe. Mentés előtt egészítsd ki szükség szerint.",
+      );
+    } catch (error) {
+      console.error("Az új tartalomelem hozzáadása nem sikerült.", error);
+      setContentErrors([
+        error instanceof Error ? error.message : "A tartalomelem hozzáadása nem sikerült.",
+      ]);
     }
   }
 
@@ -313,6 +848,10 @@ function Index() {
             </strong>
           </div>
           <div>
+            <small>ALKASZT</small>
+            <strong>{characterSubclass?.name ?? "Nincs kiválasztva"}</strong>
+          </div>
+          <div>
             <small>FAJ</small>
             <strong>{species.name}</strong>
           </div>
@@ -345,12 +884,22 @@ function Index() {
             <button type="button" onClick={() => importRef.current?.click()}>
               JSON importálása
             </button>
+            <button type="button" onClick={() => setContentEditorOpen(true)}>
+              Egyedi tartalom
+            </button>
             <input
               ref={importRef}
               className="ddb-visually-hidden"
               type="file"
               accept="application/json,.json"
               onChange={(event) => void importCharacter(event.currentTarget.files?.[0])}
+            />
+            <input
+              ref={contentImportRef}
+              className="ddb-visually-hidden"
+              type="file"
+              accept="application/json,.json"
+              onChange={(event) => void importContentPack(event.currentTarget.files?.[0])}
             />
             {importMessage && <small role="status">{importMessage}</small>}
           </div>
@@ -416,6 +965,8 @@ function Index() {
                       `1d20${signed(abilityMod(scores[id]))}`,
                       `${name} próba`,
                       "check",
+                      false,
+                      `ability-check.${id}`,
                     )
                   }
                 >
@@ -459,15 +1010,17 @@ function Index() {
                 </div>
                 <div>
                   <small>KEZDEMÉNYEZÉS</small>
-                  <strong>{signed(initiative(character))}</strong>
+                  <strong>{signed(derived.initiative)}</strong>
                   <button
                     className="ddb-row-roll"
                     type="button"
                     disabled={!rollReady}
                     onClick={() =>
                       void performRoll(
-                        `1d20${signed(initiative(character))}`,
+                        `1d20${signed(derived.initiative)}`,
                         "Kezdeményezés",
+                        "initiative",
+                        false,
                         "initiative",
                       )
                     }
@@ -477,7 +1030,7 @@ function Index() {
                 </div>
                 <div>
                   <small>SEBESSÉG</small>
-                  <strong>{species.speed} láb</strong>
+                  <strong>{derived.speed} láb</strong>
                 </div>
               </div>
               <div className="ddb-hp">
@@ -490,11 +1043,52 @@ function Index() {
                 <div className="ddb-hp-track">
                   <i
                     style={{
-                      width: `${Math.min(100, Math.max(0, (character.hp.current / maxHp) * 100))}%`,
+                      width: `${Math.min(100, Math.max(0, (derived.hitPoints.current / maxHp) * 100))}%`,
                     }}
                   />
                 </div>
-                <small>TEMPORÁLIS ÉLETERŐ: {character.hp.temp}</small>
+                <label className="ddb-inline-edit">
+                  Jelenlegi életerő
+                  <input
+                    aria-label="Jelenlegi életerő"
+                    type="number"
+                    min="0"
+                    max={maxHp}
+                    value={derived.hitPoints.current}
+                    onChange={(event) => {
+                      const current = Math.min(
+                        maxHp,
+                        Math.max(0, Math.floor(Number(event.target.value) || 0)),
+                      );
+                      setCharacter({
+                        ...character,
+                        hp: { ...character.hp, current },
+                        resources: {
+                          ...character.resources,
+                          ...(current > 0 ? { deathSaves: { successes: 0, failures: 0 } } : {}),
+                        },
+                      });
+                    }}
+                  />
+                </label>
+                <label className="ddb-inline-edit">
+                  Ideiglenes életerő
+                  <input
+                    aria-label="Ideiglenes életerő"
+                    type="number"
+                    min="0"
+                    value={derived.hitPoints.temporary}
+                    onChange={(event) =>
+                      setCharacter({
+                        ...character,
+                        hp: {
+                          ...character.hp,
+                          temp: Math.max(0, Math.floor(Number(event.target.value) || 0)),
+                        },
+                      })
+                    }
+                  />
+                </label>
               </div>
             </article>
             <article className="ddb-panel">
@@ -503,7 +1097,7 @@ function Index() {
                 <span>⬡</span>
               </div>
               <div className="ddb-proficiency">
-                <strong>{signed(proficiencyBonus(character.level))}</strong>
+                <strong>{signed(derived.proficiencyBonus)}</strong>
                 <span>JÁRTASSÁGI BÓNUSZ</span>
               </div>
               <p className="ddb-muted">A karakter szintje alapján automatikusan számolódik.</p>
@@ -530,22 +1124,232 @@ function Index() {
                       className="ddb-row-roll"
                       type="button"
                       disabled={!rollReady}
-                      aria-label={`${name} mentődobás: ${signed(saveBonus(character, id))}`}
+                      aria-label={`${name} mentődobás: ${signed(derived.savingThrows[id].bonus)}`}
                       onClick={() =>
                         void performRoll(
-                          `1d20${signed(saveBonus(character, id))}`,
+                          `1d20${signed(derived.savingThrows[id].bonus)}`,
                           `${name} mentődobás`,
                           "save",
+                          false,
+                          `save.${id}`,
                         )
                       }
                     >
-                      {signed(saveBonus(character, id))}
+                      {signed(derived.savingThrows[id].bonus)}
                     </button>
                   </div>
                 ))}
               </div>
             </article>
           </div>
+
+          <article className="ddb-panel ddb-rest-panel">
+            <div className="ddb-panel-heading">
+              <h3>ERŐFORRÁSOK ÉS ÁLLAPOTOK</h3>
+              <span>✦</span>
+            </div>
+            <div className="ddb-rest-actions">
+              <button type="button" onClick={() => takeRest("short")}>
+                Rövid pihenő
+              </button>
+              <button type="button" onClick={() => takeRest("long")}>
+                Hosszú pihenő
+              </button>
+            </div>
+            <div className="ddb-resource-grid">
+              <section>
+                <h4>Halálmentők</h4>
+                <div className="ddb-death-save-counters">
+                  <div className="ddb-death-save-track">
+                    <span>Sikeres · {deathSaves.successes}/3</span>
+                    <div role="group" aria-label="Sikeres halálmentések">
+                      {Array.from({ length: 3 }, (_, index) => {
+                        const filled = index < deathSaves.successes;
+                        return (
+                          <button
+                            key={index}
+                            type="button"
+                            className={`ddb-death-save-symbol success${filled ? " filled" : ""}`}
+                            aria-label={`${index + 1}. sikeres jelölés`}
+                            aria-pressed={filled}
+                            onClick={() => updateDeathSave("successes", filled ? index : index + 1)}
+                          >
+                            <Heart
+                              aria-hidden="true"
+                              size={22}
+                              fill={filled ? "currentColor" : "none"}
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="ddb-death-save-track">
+                    <span>Sikertelen · {deathSaves.failures}/3</span>
+                    <div role="group" aria-label="Sikertelen halálmentések">
+                      {Array.from({ length: 3 }, (_, index) => {
+                        const filled = index < deathSaves.failures;
+                        return (
+                          <button
+                            key={index}
+                            type="button"
+                            className={`ddb-death-save-symbol failure${filled ? " filled" : ""}`}
+                            aria-label={`${index + 1}. sikertelen jelölés`}
+                            aria-pressed={filled}
+                            onClick={() => updateDeathSave("failures", filled ? index : index + 1)}
+                          >
+                            <Skull
+                              aria-hidden="true"
+                              size={22}
+                              fill={filled ? "currentColor" : "none"}
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section>
+                <h4>Életerőkockák</h4>
+                {derived.hitDice.length ? (
+                  derived.hitDice.map((hitDie) => (
+                    <p key={hitDie.classId}>
+                      {classes.find((item) => item.id === hitDie.classId)?.name ?? hitDie.classId}:{" "}
+                      {hitDie.current}/{hitDie.max} d{hitDie.die}
+                    </p>
+                  ))
+                ) : (
+                  <p>Nincs életerőkocka.</p>
+                )}
+              </section>
+              <section>
+                <h4>Varázslathelyek</h4>
+                {derived.spellSlots.length ? (
+                  derived.spellSlots.map((slot) => (
+                    <p key={slot.id}>
+                      {slot.casterType === "pact" ? "Paktum" : `${slot.level}. szint`}:{" "}
+                      {slot.current}/{slot.max}
+                    </p>
+                  ))
+                ) : (
+                  <p>Nincsenek varázslathelyek.</p>
+                )}
+              </section>
+              <section>
+                <h4>Képességhasználatok</h4>
+                {derived.resources.length ? (
+                  derived.resources.map((resource) => (
+                    <p key={resource.id}>
+                      {resource.name}: {resource.current}/{resource.max}
+                    </p>
+                  ))
+                ) : (
+                  <p>Nincs korlátozott használatú képesség.</p>
+                )}
+              </section>
+            </div>
+            <div className="ddb-defense-heading">ÁLLAPOTOK</div>
+            <div className="ddb-condition-list">
+              {CONDITION_IDS.map((condition) => (
+                <button
+                  key={condition}
+                  type="button"
+                  aria-pressed={character.conditions.includes(condition)}
+                  className={character.conditions.includes(condition) ? "active" : ""}
+                  onClick={() => toggleCondition(condition)}
+                >
+                  {CONDITION_LABELS[condition]}
+                </button>
+              ))}
+            </div>
+          </article>
+
+          {derived.features.length > 0 && (
+            <article className="ddb-panel ddb-features-panel">
+              <div className="ddb-panel-heading">
+                <h3>KÉPESSÉGEK ÉS JELLEMZŐK</h3>
+                <span>✦</span>
+              </div>
+              <div className="ddb-content-list">
+                {derived.features.map((entry) => {
+                  const resource = featureResource(entry);
+                  const rollCount = entry.feature.effects.filter(
+                    (effect) => effect.type === "roll",
+                  ).length;
+                  return (
+                    <div
+                      className="ddb-content-row"
+                      key={`${entry.ownerType}-${entry.ownerId}-${entry.feature.id}`}
+                    >
+                      <div>
+                        <strong>{entry.feature.name}</strong>
+                        <small>
+                          {featureOwnerLabels[entry.ownerType]} ·{" "}
+                          {activationLabels[entry.feature.activation]}
+                          {resource ? ` · ${resource.current}/${resource.max}` : ""}
+                        </small>
+                        {entry.feature.description && <p>{entry.feature.description}</p>}
+                      </div>
+                      {entry.feature.activation !== "passive" && (
+                        <button
+                          type="button"
+                          disabled={
+                            !rollReady ||
+                            (resource !== undefined &&
+                              (resource.current <= 0 || reservedResources.current.has(resource.id)))
+                          }
+                          onClick={() => void activateFeature(entry)}
+                        >
+                          {rollCount ? "Használat / dobás" : "Használat"}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </article>
+          )}
+
+          {derived.spells.length > 0 && (
+            <article className="ddb-panel ddb-spells-panel">
+              <div className="ddb-panel-heading">
+                <h3>VARÁZSLATOK</h3>
+                <span>✧</span>
+              </div>
+              <div className="ddb-content-list">
+                {derived.spells.map((spell) => {
+                  const slot = availableSpellSlot(spell);
+                  const components = [
+                    spell.components.verbal ? "V" : "",
+                    spell.components.somatic ? "S" : "",
+                    spell.components.material ? "M" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(", ");
+                  return (
+                    <div className="ddb-content-row" key={spell.id}>
+                      <div>
+                        <strong>{spell.name}</strong>
+                        <small>
+                          {spell.level === 0 ? "Varázstrükk" : `${spell.level}. szint`} ·{" "}
+                          {spell.castingTime} · {spell.range}
+                          {components ? ` · ${components}` : ""}
+                        </small>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={!rollReady || (spell.level > 0 && slot === undefined)}
+                        onClick={() => void castSpell(spell)}
+                      >
+                        Elmondás{slot ? ` · ${slot.level}. szint` : ""}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </article>
+          )}
 
           <article className="ddb-panel ddb-skills-panel" id="kepzettsegek">
             <div className="ddb-panel-heading">
@@ -589,16 +1393,18 @@ function Index() {
                     className="ddb-row-roll"
                     type="button"
                     disabled={!rollReady}
-                    aria-label={`${skill.name}: ${signed(skillBonus(character, skill.id))}`}
+                    aria-label={`${skill.name}: ${signed(derived.skills[skill.id]?.bonus ?? 0)}`}
                     onClick={() =>
                       void performRoll(
-                        `1d20${signed(skillBonus(character, skill.id))}`,
+                        `1d20${signed(derived.skills[skill.id]?.bonus ?? 0)}`,
                         skill.name,
                         "skill",
+                        false,
+                        `skill.${skill.id}`,
                       )
                     }
                   >
-                    {signed(skillBonus(character, skill.id))}
+                    {signed(derived.skills[skill.id]?.bonus ?? 0)}
                   </button>
                 </div>
               ))}
@@ -683,6 +1489,159 @@ function Index() {
         <span>Karakterlap D&D 5e (2024) szabályokhoz</span>
       </footer>
 
+      {contentEditorOpen && (
+        <div
+          className="ddb-dialog-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setContentEditorOpen(false);
+          }}
+        >
+          <form
+            className="ddb-editor ddb-content-editor"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ddb-content-editor-title"
+            onSubmit={saveContentPack}
+          >
+            <header className="ddb-editor-header">
+              <div>
+                <span className="ddb-eyebrow">HELYI TARTALOMCSOMAGOK</span>
+                <h2 id="ddb-content-editor-title">Egyedi tartalom</h2>
+              </div>
+              <button
+                type="button"
+                className="ddb-close-button"
+                aria-label="Tartalomszerkesztő bezárása"
+                onClick={() => setContentEditorOpen(false)}
+              >
+                ×
+              </button>
+            </header>
+            <div className="ddb-editor-content">
+              <label className="ddb-field">
+                Helyi csomag szerkesztése
+                <select
+                  value={editingPackId ?? ""}
+                  onChange={(event) => selectContentPack(event.target.value)}
+                >
+                  <option value="">Új tartalomcsomag</option>
+                  {contentPacks.map((pack) => (
+                    <option key={pack.id} value={pack.id}>
+                      {pack.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="ddb-field">
+                Csomag azonosítója
+                <input value={contentId} onChange={(event) => setContentId(event.target.value)} />
+              </label>
+              <label className="ddb-field">
+                Csomag neve
+                <input
+                  value={contentName}
+                  onChange={(event) => setContentName(event.target.value)}
+                />
+              </label>
+              <label className="ddb-field">
+                Forrás neve
+                <input
+                  value={contentSource}
+                  onChange={(event) => setContentSource(event.target.value)}
+                  placeholder="custom vagy csomagnév"
+                />
+              </label>
+              <fieldset className="ddb-choice-group">
+                <legend>Űrlap új elem gyors hozzáadásához</legend>
+                <label className="ddb-field">
+                  Elemtípus
+                  <select
+                    value={entityCollection}
+                    onChange={(event) =>
+                      setEntityCollection(event.target.value as EntityCollection)
+                    }
+                  >
+                    {entityCollections.map(([id, label]) => (
+                      <option key={id} value={id}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {entityCollection === "subclasses" && (
+                  <label className="ddb-field">
+                    Alaposztály
+                    <select
+                      value={entityClassId}
+                      onChange={(event) => setEntityClassId(event.target.value)}
+                    >
+                      {classes.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <label className="ddb-field">
+                  Elem azonosítója
+                  <input value={entityId} onChange={(event) => setEntityId(event.target.value)} />
+                </label>
+                <label className="ddb-field">
+                  Elem neve
+                  <input
+                    value={entityName}
+                    onChange={(event) => setEntityName(event.target.value)}
+                  />
+                </label>
+                <button type="button" className="ddb-secondary-button" onClick={addContentEntity}>
+                  Elem hozzáadása a JSON-hoz
+                </button>
+              </fieldset>
+              <label className="ddb-field">
+                Nyers JSON
+                <textarea
+                  rows={18}
+                  spellCheck={false}
+                  value={contentJson}
+                  onChange={(event) => setContentJson(event.target.value)}
+                />
+              </label>
+              {contentErrors.map((error, index) => (
+                <p className="ddb-validation" key={`${index}-${error}`}>
+                  {error}
+                </p>
+              ))}
+              {contentMessage && (
+                <p className="ddb-muted" role="status">
+                  {contentMessage}
+                </p>
+              )}
+            </div>
+            <footer className="ddb-editor-footer">
+              {editingPackId && (
+                <button type="button" className="ddb-secondary-button" onClick={deleteContentPack}>
+                  Csomag törlése
+                </button>
+              )}
+              <button
+                type="button"
+                className="ddb-secondary-button"
+                onClick={() => contentImportRef.current?.click()}
+              >
+                JSON importálása
+              </button>
+              <button type="button" className="ddb-secondary-button" onClick={exportContentPack}>
+                JSON exportálása
+              </button>
+              <button type="submit" className="ddb-primary-button">
+                Ellenőrzés és mentés
+              </button>
+            </footer>
+          </form>
+        </div>
+      )}
+
       {editing && draft && (
         <div
           className="ddb-dialog-backdrop"
@@ -733,7 +1692,7 @@ function Index() {
                       value={draft.classId}
                       onChange={(event) => updateClass(event.target.value)}
                     >
-                      {CLASSES.map((item) => (
+                      {classes.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.name}
                         </option>
@@ -747,23 +1706,41 @@ function Index() {
                       min="1"
                       max="20"
                       value={draft.level}
-                      onChange={(event) =>
+                      onChange={(event) => {
+                        const level = Math.min(20, Math.max(1, Number(event.target.value) || 1));
                         setDraft({
                           ...draft,
-                          level: Math.min(20, Math.max(1, Number(event.target.value) || 1)),
-                        })
-                      }
+                          level,
+                          classLevels: [{ classId: draft.classId, level }],
+                        });
+                      }}
                     />
+                  </label>
+                  <label className="ddb-field">
+                    Alkaszt
+                    <select
+                      value={draft.subclasses?.[draft.classId] ?? ""}
+                      onChange={(event) => updateSubclass(event.target.value)}
+                    >
+                      <option value="">Nincs kiválasztva</option>
+                      {subclasses
+                        .filter((item) => item.classId === draft.classId)
+                        .map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.name}
+                          </option>
+                        ))}
+                    </select>
                   </label>
                   <fieldset className="ddb-choice-group">
                     <legend>
-                      Válassz {CLASSES.find((item) => item.id === draft.classId)?.skillChoices}{" "}
+                      Válassz {classes.find((item) => item.id === draft.classId)?.skillChoices}{" "}
                       kasztképzettséget
                     </legend>
-                    {selectedClassSkills(draft).map((id) => {
+                    {selectedClassSkills(draft, classes).map((id) => {
                       const skill = SKILLS.find((item) => item.id === id);
                       const bgSkills =
-                        BACKGROUNDS.find((item) => item.id === draft.backgroundId)?.skills ?? [];
+                        backgrounds.find((item) => item.id === draft.backgroundId)?.skills ?? [];
                       const checked = draft.classSkills.includes(id);
                       return skill ? (
                         <label
@@ -778,7 +1755,7 @@ function Index() {
                               if (
                                 !checked &&
                                 draft.classSkills.length >=
-                                  (CLASSES.find((item) => item.id === draft.classId)
+                                  (classes.find((item) => item.id === draft.classId)
                                     ?.skillChoices ?? 0)
                               )
                                 return;
@@ -814,7 +1791,7 @@ function Index() {
                       value={draft.backgroundId}
                       onChange={(event) => updateBackground(event.target.value)}
                     >
-                      {BACKGROUNDS.map((item) => (
+                      {backgrounds.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.name}
                         </option>
@@ -823,7 +1800,7 @@ function Index() {
                   </label>
                   <div className="ddb-origin-info">
                     <strong>Származási adottság</strong>
-                    <span>{BACKGROUNDS.find((item) => item.id === draft.backgroundId)?.feat}</span>
+                    <span>{backgrounds.find((item) => item.id === draft.backgroundId)?.feat}</span>
                   </div>
                   <fieldset className="ddb-choice-group">
                     <legend>Képességnövelés (csak a háttér képességeiből)</legend>
@@ -837,9 +1814,9 @@ function Index() {
                             setDraft({
                               ...draft,
                               boostMode: "two",
-                              backgroundBoosts: BACKGROUNDS.find(
-                                (item) => item.id === draft.backgroundId,
-                              )!.abilities.slice(0, 2),
+                              backgroundBoosts: backgrounds
+                                .find((item) => item.id === draft.backgroundId)!
+                                .abilities.slice(0, 2),
                             })
                           }
                         />
@@ -854,9 +1831,9 @@ function Index() {
                             setDraft({
                               ...draft,
                               boostMode: "three",
-                              backgroundBoosts: BACKGROUNDS.find(
-                                (item) => item.id === draft.backgroundId,
-                              )!.abilities.slice(0, 3),
+                              backgroundBoosts: backgrounds
+                                .find((item) => item.id === draft.backgroundId)!
+                                .abilities.slice(0, 3),
                             })
                           }
                         />
@@ -878,7 +1855,8 @@ function Index() {
                             setDraft({ ...draft, backgroundBoosts: boosts });
                           }}
                         >
-                          {BACKGROUNDS.find((item) => item.id === draft.backgroundId)!
+                          {backgrounds
+                            .find((item) => item.id === draft.backgroundId)!
                             .abilities.filter(
                               (ability) =>
                                 ability === selected || !draft.backgroundBoosts.includes(ability),
@@ -901,11 +1879,12 @@ function Index() {
                           ...draft,
                           speciesId: event.target.value,
                           speed:
-                            SPECIES.find((item) => item.id === event.target.value)?.speed ?? 30,
+                            speciesRules.find((item) => item.id === event.target.value)?.speed ??
+                            30,
                         })
                       }
                     >
-                      {SPECIES.map((item) => (
+                      {speciesRules.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.name} · {item.speed} láb
                         </option>
@@ -1123,7 +2102,7 @@ function Index() {
                 disabled={
                   (step === 0 &&
                     draft.classSkills.length !==
-                      (CLASSES.find((item) => item.id === draft.classId)?.skillChoices ?? 0)) ||
+                      (classes.find((item) => item.id === draft.classId)?.skillChoices ?? 0)) ||
                   (step === 2 &&
                     draft.abilityMethod === "point-buy" &&
                     ABILITY_IDS.reduce(

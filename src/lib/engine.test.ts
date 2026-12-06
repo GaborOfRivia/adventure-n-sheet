@@ -1,0 +1,323 @@
+import { describe, expect, it } from "vitest";
+import { defaultCharacter } from "./character";
+import {
+  applyRest,
+  deriveSheet,
+  evaluateFormula,
+  resolveFormula,
+  resolveRollMode,
+  spellDamageFormulaAtLevel,
+} from "./engine";
+import { ABILITY_IDS, SRD_CONTENT, type AbilityId } from "./rules";
+import { contentPackSchema, type ContentPack } from "@/types/rules";
+
+const srd = contentPackSchema.parse({
+  schemaVersion: 1,
+  id: "srd-test",
+  name: "SRD tesztadat",
+  source: "SRD5.2",
+  classes: [
+    {
+      id: "fighter",
+      name: "Harcos",
+      source: "SRD5.2",
+      hitDie: 10,
+      savingThrows: ["str", "con"],
+      spellcasting: { casterType: "none" },
+      features: [
+        {
+          id: "second-wind",
+          name: "Második szél",
+          level: 1,
+          activation: "bonus",
+          uses: { max: "@prof", recharge: "short" },
+          effects: [
+            {
+              type: "grantResource",
+              id: "second-wind",
+              name: "Második szél",
+              max: "@prof",
+              recharge: "short",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "wizard",
+      name: "Mágus",
+      source: "SRD5.2",
+      hitDie: 6,
+      savingThrows: ["int", "wis"],
+      spellcasting: { casterType: "full", ability: "int" },
+    },
+  ],
+  subclasses: [
+    {
+      id: "champion",
+      name: "Bajnok",
+      source: "SRD5.2",
+      classId: "fighter",
+      features: [
+        {
+          id: "remarkable-athlete",
+          name: "Kiváló atléta",
+          level: 3,
+          activation: "passive",
+          effects: [{ type: "modifier", target: "initiative", value: "@prof/2" }],
+        },
+      ],
+    },
+  ],
+  species: [{ id: "human", name: "Ember", source: "SRD5.2", size: "medium", speed: 30 }],
+  backgrounds: [
+    {
+      id: "soldier",
+      name: "Katona",
+      source: "SRD5.2",
+      abilityOptions: ["str", "dex", "con"],
+      skills: ["athletics", "intimidation"],
+    },
+  ],
+});
+
+function characterWithClass(classId: string, level: number) {
+  const character = defaultCharacter();
+  character.classId = classId;
+  character.level = level;
+  character.classLevels = [{ classId, level }];
+  character.abilities.con = 14;
+  character.hp = { current: 100, max: 100, temp: 0 };
+  character.saves = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+  const classRule = srd.classes.find((item) => item.id === classId);
+  for (const ability of classRule?.savingThrows ?? []) {
+    if (ABILITY_IDS.includes(ability as AbilityId)) character.saves[ability as AbilityId] = 1;
+  }
+  return character;
+}
+
+describe("data-driven rules engine", () => {
+  it("applies the background feat and avoids duplicate feature resources", () => {
+    const sheet = deriveSheet(defaultCharacter(), SRD_CONTENT);
+
+    expect(
+      sheet.features.some(
+        (entry) => entry.ownerType === "feat" && entry.ownerId === "savage-attacker",
+      ),
+    ).toBe(true);
+    expect(sheet.rollAdjustments).toContainEqual(
+      expect.objectContaining({ type: "advantage", on: "damage" }),
+    );
+    expect(sheet.resources.filter((resource) => resource.name === "Második szél")).toHaveLength(1);
+  });
+
+  it("derives a level 1 fighter, hit die, saves, and feature resources", () => {
+    const sheet = deriveSheet(characterWithClass("fighter", 1), srd);
+
+    expect(sheet.proficiencyBonus).toBe(2);
+    expect(sheet.hitPoints.max).toBe(12);
+    expect(sheet.savingThrows.str?.proficiency).toBe(1);
+    expect(sheet.resources).toContainEqual(
+      expect.objectContaining({ id: "fighter.second-wind", name: "Második szél", max: 2 }),
+    );
+    expect(sheet.hitDice).toEqual([{ classId: "fighter", current: 1, max: 1, die: 10 }]);
+  });
+
+  it("derives a level 5 wizard and full-caster spell slots", () => {
+    const character = characterWithClass("wizard", 5);
+    character.abilities.int = 16;
+    const sheet = deriveSheet(character, srd);
+
+    expect(sheet.proficiencyBonus).toBe(3);
+    expect(sheet.hitPoints.max).toBe(32);
+    expect(sheet.abilities.int).toEqual({ score: 16, modifier: 3 });
+    expect(sheet.spellSlots.map(({ level, max }) => [level, max])).toEqual([
+      [1, 4],
+      [2, 3],
+      [3, 2],
+    ]);
+  });
+
+  it("applies the selected class-matched subclass features at their level", () => {
+    const character = characterWithClass("fighter", 3);
+    character.subclasses = { fighter: "champion" };
+
+    const sheet = deriveSheet(character, srd);
+
+    expect(sheet.features).toContainEqual(
+      expect.objectContaining({ ownerType: "subclass", ownerId: "champion" }),
+    );
+    expect(sheet.initiative).toBe(3);
+  });
+
+  it("combines class levels and caster progression for multiclass characters", () => {
+    const character = characterWithClass("fighter", 5);
+    character.classLevels = [
+      { classId: "fighter", level: 2 },
+      { classId: "wizard", level: 3 },
+    ];
+    const sheet = deriveSheet(character, srd);
+
+    expect(sheet.level).toBe(5);
+    expect(sheet.hitPoints.max).toBe(38);
+    expect(sheet.proficiencyBonus).toBe(3);
+    expect(sheet.spellSlots.map(({ level, max }) => [level, max])).toEqual([
+      [1, 4],
+      [2, 2],
+    ]);
+    expect(sheet.hitDice.map(({ classId, max }) => [classId, max])).toEqual([
+      ["fighter", 2],
+      ["wizard", 3],
+    ]);
+  });
+
+  it("runs a custom JSON class through the same engine without code changes", () => {
+    const customContent: ContentPack = contentPackSchema.parse({
+      schemaVersion: 1,
+      id: "custom-pack",
+      name: "Saját kaszt",
+      source: "custom",
+      classes: [
+        {
+          id: "storm-warden",
+          name: "Vih őr",
+          source: "custom",
+          hitDie: 12,
+          features: [
+            {
+              id: "storm-step",
+              name: "Viharlépés",
+              level: 1,
+              activation: "passive",
+              effects: [
+                { type: "setValue", target: "speed", value: "40" },
+                { type: "grantProficiency", target: "skill.athletics", level: "expertise" },
+              ],
+            },
+          ],
+        },
+      ],
+      species: [{ id: "human", name: "Ember", source: "SRD5.2", speed: 30 }],
+      backgrounds: [
+        {
+          id: "soldier",
+          name: "Katona",
+          source: "SRD5.2",
+          abilityOptions: ["str", "dex", "con"],
+          skills: [],
+        },
+      ],
+    });
+    const sheet = deriveSheet(characterWithClass("storm-warden", 1), customContent);
+
+    expect(sheet.hitPoints.max).toBe(14);
+    expect(sheet.speed).toBe(40);
+    expect(sheet.skills["athletics"]?.proficiency).toBe(2);
+    expect(sheet.features[0]?.feature.name).toBe("Viharlépés");
+  });
+
+  it("evaluates variables and arithmetic without executing arbitrary code", () => {
+    expect(
+      evaluateFormula("(@str.mod + @prof) * 2 + @class.fighter.level", {
+        abilities: { str: 16, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+        proficiencyBonus: 3,
+        level: 5,
+        classLevels: { fighter: 2 },
+      }),
+    ).toBe(14);
+    expect(() =>
+      evaluateFormula("@unknown + 1", {
+        abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+        proficiencyBonus: 2,
+        level: 1,
+        classLevels: {},
+      }),
+    ).toThrow("Ismeretlen képletváltozó");
+  });
+
+  it("resolves variables in roll formulas and scales damage when upcast", () => {
+    const spell = contentPackSchema.parse({
+      schemaVersion: 1,
+      id: "spell-test",
+      name: "Varázslatteszt",
+      source: "custom",
+      spells: [
+        {
+          id: "spark",
+          name: "Szikra",
+          source: "custom",
+          level: 1,
+          castingTime: "action",
+          range: "30 láb",
+          components: {},
+          damageFormula: "1d6+@int.mod",
+          damageType: "fire",
+          upcast: { formulaPerLevel: "1d6", startsAtLevel: 1 },
+        },
+      ],
+    }).spells[0]!;
+    const character = characterWithClass("wizard", 5);
+    character.abilities.int = 16;
+    const derived = deriveSheet(character, srd);
+    const context = {
+      abilities: { str: 10, dex: 10, con: 10, int: 16, wis: 10, cha: 10 },
+      proficiencyBonus: 3,
+      level: 5,
+      classLevels: { wizard: 5 },
+    };
+
+    expect(resolveFormula(spellDamageFormulaAtLevel(spell, 3)!, context)).toBe("1d6+3+1d6+1d6");
+    expect(derived.level).toBe(5);
+  });
+
+  it("restores only short-rest resources on a short rest", () => {
+    const character = characterWithClass("fighter", 1);
+    character.hp.current = 8;
+    character.resources = {
+      hitDice: { fighter: 0 },
+      featureUses: { "fighter.second-wind": 0, "long-feature": 0 },
+      spellSlots: {},
+      deathSaves: { successes: 2, failures: 1 },
+    };
+    const derived = deriveSheet(character, srd);
+    const rested = applyRest(character, derived, "short");
+
+    expect(rested.resources?.featureUses?.["fighter.second-wind"]).toBe(2);
+    expect(rested.resources?.featureUses?.["long-feature"]).toBe(0);
+    expect(rested.resources?.hitDice?.["fighter"]).toBe(0);
+    expect(rested.resources?.deathSaves).toEqual({ successes: 2, failures: 1 });
+    expect(rested.hp.current).toBe(character.hp.current);
+  });
+
+  it("restores long-rest resources, HP, hit dice, and death saves", () => {
+    const character = characterWithClass("fighter", 1);
+    character.resources = {
+      hitDice: { fighter: 0 },
+      featureUses: { "fighter.second-wind": 0 },
+      spellSlots: {},
+      deathSaves: { successes: 2, failures: 1 },
+    };
+    character.hp.current = 1;
+    const derived = deriveSheet(character, srd);
+    const rested = applyRest(character, derived, "long");
+
+    expect(rested.hp.current).toBe(derived.hitPoints.max);
+    expect(rested.resources?.hitDice?.["fighter"]).toBe(1);
+    expect(rested.resources?.featureUses?.["fighter.second-wind"]).toBe(2);
+    expect(rested.resources?.deathSaves).toEqual({ successes: 0, failures: 0 });
+  });
+
+  it("applies condition roll adjustments and resolves advantage conflicts", () => {
+    const character = characterWithClass("fighter", 1);
+    character.conditions = ["restrained", "poisoned"];
+    const sheet = deriveSheet(character, srd);
+
+    expect(sheet.speed).toBe(0);
+    expect(resolveRollMode(sheet.rollAdjustments, "attack", "normal")).toBe("disadvantage");
+    expect(resolveRollMode(sheet.rollAdjustments, "attack.against", "normal")).toBe("advantage");
+
+    character.conditions.push("invisible");
+    const invisibleSheet = deriveSheet(character, srd);
+    expect(resolveRollMode(invisibleSheet.rollAdjustments, "attack", "normal")).toBe("normal");
+  });
+});

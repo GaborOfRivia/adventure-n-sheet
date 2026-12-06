@@ -3,11 +3,60 @@ import {
   defaultCharacter,
   effectiveAbilities,
   maximumHitPoints,
+  normalizeCharacter,
   proficiencyBonus,
   skillBonus,
 } from "./character";
+import { SRD_CONTENT } from "./rules";
+import { contentPackSchema } from "@/types/rules";
 
 describe("2024 character calculations", () => {
+  it("keeps custom rule IDs when normalizing with loaded content packs", () => {
+    const customPack = contentPackSchema.parse({
+      schemaVersion: 1,
+      id: "local-rules",
+      name: "Helyi szabályok",
+      source: "custom",
+      classes: [
+        {
+          id: "custom-class",
+          name: "Egyedi kaszt",
+          source: "custom",
+          hitDie: 8,
+          skillChoices: 0,
+          skillOptions: [],
+        },
+      ],
+      subclasses: [
+        {
+          id: "custom-subclass",
+          name: "Egyedi alosztály",
+          source: "custom",
+          classId: "custom-class",
+        },
+      ],
+      species: [
+        { id: "custom-species", name: "Egyedi faj", source: "custom", size: "small", speed: 25 },
+      ],
+      backgrounds: [
+        { id: "custom-background", name: "Egyedi háttér", source: "custom", abilityOptions: [] },
+      ],
+    });
+    const character = defaultCharacter();
+    character.classId = "custom-class";
+    character.classLevels = [{ classId: "custom-class", level: 1 }];
+    character.speciesId = "custom-species";
+    character.backgroundId = "custom-background";
+    character.subclasses = { "custom-class": "custom-subclass", fighter: "not-a-subclass" };
+
+    const normalized = normalizeCharacter(character, [SRD_CONTENT, customPack]);
+
+    expect(normalized?.classId).toBe("custom-class");
+    expect(normalized?.speciesId).toBe("custom-species");
+    expect(normalized?.backgroundId).toBe("custom-background");
+    expect(normalized?.subclasses).toEqual({ "custom-class": "custom-subclass" });
+  });
+
   it("applies background boosts and recalculates dependent values", () => {
     const character = defaultCharacter();
     character.boostMode = "three";

@@ -1,8 +1,22 @@
 import { ABILITY_IDS, SKILLS, type AbilityId } from "./rules";
-import { BACKGROUNDS, CLASSES, SPECIES } from "./rules";
+import { BACKGROUNDS, CLASSES, SPECIES, SRD_CONTENT } from "./rules";
+import type { ContentPack } from "@/types/rules";
 
 /** 0 = none, 1 = proficient, 2 = expertise */
 export type ProfLevel = 0 | 1 | 2;
+export const CONDITION_IDS = [
+  "blinded",
+  "frightened",
+  "grappled",
+  "invisible",
+  "paralyzed",
+  "poisoned",
+  "prone",
+  "restrained",
+  "stunned",
+  "unconscious",
+] as const;
+export type ConditionId = (typeof CONDITION_IDS)[number];
 
 export interface Attack {
   id: string;
@@ -14,6 +28,18 @@ export interface Attack {
   damageType: string;
 }
 
+export interface ClassLevel {
+  classId: string;
+  level: number;
+}
+
+export interface CharacterResourceState {
+  hitDice?: Record<string, number>;
+  featureUses?: Record<string, number>;
+  spellSlots?: Record<string, number>;
+  deathSaves?: { successes: number; failures: number };
+}
+
 export interface Character {
   version: 1;
   name: string;
@@ -21,6 +47,13 @@ export interface Character {
   notes: string;
   classId: string;
   level: number;
+  classLevels: ClassLevel[];
+  subclasses?: Record<string, string>;
+  featIds?: string[];
+  itemIds?: string[];
+  spellIds?: string[];
+  resources?: CharacterResourceState;
+  conditions: ConditionId[];
   speciesId: string;
   backgroundId: string;
   abilityMethod: "standard" | "point-buy" | "manual";
@@ -67,6 +100,18 @@ export function defaultCharacter(): Character {
     notes: "",
     classId: characterClass.id,
     level: 1,
+    classLevels: [{ classId: characterClass.id, level: 1 }],
+    subclasses: {},
+    featIds: [],
+    itemIds: [],
+    spellIds: [],
+    conditions: [],
+    resources: {
+      hitDice: { [characterClass.id]: 1 },
+      featureUses: {},
+      spellSlots: {},
+      deathSaves: { successes: 0, failures: 0 },
+    },
     speciesId: "human",
     backgroundId: background.id,
     abilityMethod: "standard",
@@ -129,11 +174,22 @@ export function effectiveAbilities(c: Character): Record<AbilityId, number> {
 }
 
 export function maximumHitPoints(c: Character): number {
-  const hitDie = CLASSES.find((item) => item.id === c.classId)?.hitDie ?? 8;
   const conModifier = abilityMod(effectiveAbilities(c).con);
-  const firstLevel = Math.max(1, hitDie + conModifier);
-  const laterLevels = Math.max(1, Math.ceil(hitDie / 2) + 1 + conModifier);
-  return firstLevel + (c.level - 1) * laterLevels;
+  const classLevelTotal = c.classLevels?.reduce((sum, item) => sum + item.level, 0) ?? 0;
+  const classLevels =
+    c.classLevels?.length > 0 && classLevelTotal === c.level
+      ? c.classLevels
+      : [{ classId: c.classId, level: c.level }];
+  let total = 0;
+  let isFirstLevel = true;
+  for (const classLevel of classLevels) {
+    const hitDie = CLASSES.find((item) => item.id === classLevel.classId)?.hitDie ?? 8;
+    for (let level = 0; level < classLevel.level; level += 1) {
+      total += Math.max(1, (isFirstLevel ? hitDie : Math.ceil(hitDie / 2) + 1) + conModifier);
+      isFirstLevel = false;
+    }
+  }
+  return total;
 }
 
 export function saveBonus(c: Character, a: AbilityId) {
@@ -165,17 +221,73 @@ export function damageFormula(c: Character, atk: Attack) {
 }
 export const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
 
+function normalizeResourceMap(value: unknown): Record<string, number> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([key, amount]) =>
+      typeof amount === "number" && Number.isFinite(amount)
+        ? [[key, Math.max(0, Math.floor(amount))]]
+        : [],
+    ),
+  );
+}
+
 /** Merge unknown/partial data (imports, old saves) onto defaults. */
-export function normalizeCharacter(raw: unknown): Character | null {
+export function normalizeCharacter(
+  raw: unknown,
+  contentPacks: ContentPack[] = [SRD_CONTENT],
+): Character | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Partial<Character>;
   const d = defaultCharacter();
-  const classId = CLASSES.some((item) => item.id === r.classId) ? r.classId! : d.classId;
-  const speciesId = SPECIES.some((item) => item.id === r.speciesId) ? r.speciesId! : d.speciesId;
-  const backgroundId = BACKGROUNDS.some((item) => item.id === r.backgroundId)
+  const classes = contentPacks.flatMap((pack) => pack.classes);
+  const speciesRules = contentPacks.flatMap((pack) => pack.species);
+  const backgroundRules = contentPacks.flatMap((pack) => pack.backgrounds);
+  const subclassRules = contentPacks.flatMap((pack) => pack.subclasses);
+  const fallbackClassId = classes.some((item) => item.id === r.classId) ? r.classId! : d.classId;
+  const classLevels = Array.isArray(r.classLevels)
+    ? r.classLevels
+        .filter(
+          (entry): entry is ClassLevel =>
+            Boolean(entry) &&
+            typeof entry.classId === "string" &&
+            classes.some((rule) => rule.id === entry.classId) &&
+            entry.classId.trim().length > 0 &&
+            Number.isFinite(entry.level) &&
+            entry.level >= 1,
+        )
+        .map((entry) => ({ classId: entry.classId, level: Math.floor(entry.level) }))
+        .reduce<ClassLevel[]>((levels, entry) => {
+          const remaining = 20 - levels.reduce((sum, item) => sum + item.level, 0);
+          if (remaining > 0) levels.push({ ...entry, level: Math.min(entry.level, remaining) });
+          return levels;
+        }, [])
+    : [];
+  if (classLevels.length === 0) {
+    classLevels.push({
+      classId: fallbackClassId,
+      level: clampLevel(Number(r.level ?? d.level)),
+    });
+  }
+  const classId = classLevels[0]!.classId;
+  const level = classLevels.reduce((sum, entry) => sum + entry.level, 0);
+  const subclasses =
+    r.subclasses && typeof r.subclasses === "object" && !Array.isArray(r.subclasses)
+      ? Object.fromEntries(
+          Object.entries(r.subclasses).filter(
+            ([classKey, subclassId]) =>
+              typeof subclassId === "string" &&
+              subclassRules.some((rule) => rule.id === subclassId && rule.classId === classKey),
+          ),
+        )
+      : {};
+  const speciesId = speciesRules.some((item) => item.id === r.speciesId)
+    ? r.speciesId!
+    : d.speciesId;
+  const backgroundId = backgroundRules.some((item) => item.id === r.backgroundId)
     ? r.backgroundId!
     : d.backgroundId;
-  const background = BACKGROUNDS.find((item) => item.id === backgroundId)!;
+  const background = backgroundRules.find((item) => item.id === backgroundId)!;
   const validLevels = (value: unknown, fallback: Record<string, ProfLevel>) =>
     Object.fromEntries(
       Object.entries(fallback).map(([key, defaultValue]) => {
@@ -207,12 +319,12 @@ export function normalizeCharacter(raw: unknown): Character | null {
     ? [
         ...new Set(
           r.backgroundBoosts.filter((a): a is AbilityId =>
-            background.abilities.includes(a as AbilityId),
+            background.abilityOptions.includes(a as AbilityId),
           ),
         ),
       ].slice(0, boostMode === "three" ? 3 : 2)
     : d.backgroundBoosts;
-  const selectedClass = CLASSES.find((item) => item.id === classId)!;
+  const selectedClass = classes.find((item) => item.id === classId) ?? classes[0]!;
   const availableClassSkills =
     selectedClass.skillOptions === "any"
       ? SKILLS.map((skill) => skill.id)
@@ -241,14 +353,46 @@ export function normalizeCharacter(raw: unknown): Character | null {
     alignment: typeof r.alignment === "string" ? r.alignment : d.alignment,
     notes: typeof r.notes === "string" ? r.notes : d.notes,
     classId,
+    level,
+    classLevels,
+    subclasses,
+    featIds: Array.isArray(r.featIds)
+      ? r.featIds.filter((id): id is string => typeof id === "string")
+      : [],
+    itemIds: Array.isArray(r.itemIds)
+      ? r.itemIds.filter((id): id is string => typeof id === "string")
+      : [],
+    spellIds: Array.isArray(r.spellIds)
+      ? r.spellIds.filter((id): id is string => typeof id === "string")
+      : [],
+    conditions: Array.isArray(r.conditions)
+      ? r.conditions.filter(
+          (condition): condition is ConditionId =>
+            typeof condition === "string" && CONDITION_IDS.includes(condition as ConditionId),
+        )
+      : [],
+    resources: {
+      hitDice: normalizeResourceMap(r.resources?.hitDice),
+      featureUses: normalizeResourceMap(r.resources?.featureUses),
+      spellSlots: normalizeResourceMap(r.resources?.spellSlots),
+      deathSaves: {
+        successes: Math.min(
+          3,
+          normalizeResourceMap({ value: r.resources?.deathSaves?.successes })["value"] ?? 0,
+        ),
+        failures: Math.min(
+          3,
+          normalizeResourceMap({ value: r.resources?.deathSaves?.failures })["value"] ?? 0,
+        ),
+      },
+    },
     speciesId,
     backgroundId,
-    level: clampLevel(Number(r.level ?? d.level)),
     abilityMethod,
     boostMode,
     backgroundBoosts: backgroundBoosts.length
       ? backgroundBoosts
-      : background.abilities.slice(0, boostMode === "three" ? 3 : 2),
+      : background.abilityOptions.slice(0, boostMode === "three" ? 3 : 2),
     classSkills,
     abilities,
     saves: validLevels(r.saves, d.saves) as Record<AbilityId, ProfLevel>,
@@ -259,7 +403,7 @@ export function normalizeCharacter(raw: unknown): Character | null {
         : typeof (r as { ac?: unknown }).ac === "number" && (r as { ac: number }).ac !== 10
           ? Math.min(40, Math.max(1, Math.floor((r as { ac: number }).ac)))
           : null,
-    speed: SPECIES.find((item) => item.id === speciesId)?.speed ?? d.speed,
+    speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
     hp: {
       ...d.hp,
       current:

@@ -1,0 +1,759 @@
+import { ABILITY_IDS, SKILLS, type AbilityId } from "./rules";
+import type { Character, ClassLevel, ConditionId, ProfLevel } from "./character";
+import type { ClassRule, ContentPack, FeatureEffect, RuleFeature, SpellRule } from "@/types/rules";
+
+export interface FormulaContext {
+  abilities: Record<AbilityId, number>;
+  proficiencyBonus: number;
+  level: number;
+  classLevels: Record<string, number>;
+  spellLevel?: number;
+}
+
+export function formulaContextFor(
+  character: Character,
+  derived: DerivedSheet,
+  spellLevel = 0,
+): FormulaContext {
+  const classLevels = normalizeClassLevels(character);
+  return {
+    abilities: Object.fromEntries(
+      ABILITY_IDS.map((id) => [id, derived.abilities[id].score]),
+    ) as Record<AbilityId, number>,
+    proficiencyBonus: derived.proficiencyBonus,
+    level: derived.level,
+    classLevels: Object.fromEntries(classLevels.map((item) => [item.classId, item.level])),
+    spellLevel,
+  };
+}
+
+export function spellDamageFormulaAtLevel(spell: SpellRule, slotLevel: number): string | undefined {
+  const formula = spell.damageFormula;
+  const upcast = spell.upcast;
+  if (!formula || !upcast || slotLevel <= upcast.startsAtLevel) return formula;
+  const count = slotLevel - upcast.startsAtLevel;
+  return [formula, ...Array.from({ length: count }, () => upcast.formulaPerLevel)].join("+");
+}
+
+export interface DerivedFeature {
+  ownerType: "class" | "subclass" | "species" | "background" | "feat" | "item" | "spell";
+  ownerId: string;
+  feature: RuleFeature;
+}
+
+export interface DerivedResource {
+  id: string;
+  name: string;
+  current: number;
+  max: number;
+  recharge: "short" | "long" | "dawn" | "none";
+}
+
+export interface DerivedSpellSlot {
+  id: string;
+  level: number;
+  current: number;
+  max: number;
+  casterType: "spell" | "pact";
+  recharge: "short" | "long";
+}
+
+export interface DerivedSheet {
+  level: number;
+  proficiencyBonus: number;
+  abilities: Record<AbilityId, { score: number; modifier: number }>;
+  armorClass: number;
+  initiative: number;
+  speed: number;
+  hitPoints: { current: number; max: number; temporary: number };
+  savingThrows: Record<AbilityId, { proficiency: ProfLevel; bonus: number }>;
+  skills: Record<string, { proficiency: ProfLevel; bonus: number }>;
+  otherProficiencies: Record<string, ProfLevel>;
+  features: DerivedFeature[];
+  resources: DerivedResource[];
+  hitDice: Array<{ classId: string; current: number; max: number; die: number }>;
+  spellSlots: DerivedSpellSlot[];
+  spells: SpellRule[];
+  rollAdjustments: Array<{ type: "advantage" | "disadvantage"; on: string; source: string }>;
+  attackModifier: number;
+  damageModifier: number;
+}
+
+export const CONDITION_LABELS: Record<ConditionId, string> = {
+  blinded: "Vak",
+  frightened: "Megrémült",
+  grappled: "Megragadott",
+  invisible: "Láthatatlan",
+  paralyzed: "Bénult",
+  poisoned: "Mérgezett",
+  prone: "Földre került",
+  restrained: "Lefogott",
+  stunned: "Kábult",
+  unconscious: "Eszméletlen",
+};
+
+const CONDITION_ADJUSTMENTS: Record<
+  ConditionId,
+  Array<{ type: "advantage" | "disadvantage"; on: string }>
+> = {
+  blinded: [
+    { type: "disadvantage", on: "attack" },
+    { type: "advantage", on: "attack.against" },
+  ],
+  frightened: [
+    { type: "disadvantage", on: "attack" },
+    { type: "disadvantage", on: "ability-check" },
+  ],
+  grappled: [],
+  invisible: [
+    { type: "advantage", on: "attack" },
+    { type: "disadvantage", on: "attack.against" },
+  ],
+  paralyzed: [
+    { type: "advantage", on: "attack.against" },
+    { type: "disadvantage", on: "ability-check" },
+  ],
+  poisoned: [
+    { type: "disadvantage", on: "attack" },
+    { type: "disadvantage", on: "ability-check" },
+  ],
+  prone: [
+    { type: "disadvantage", on: "attack" },
+    { type: "advantage", on: "attack.against" },
+  ],
+  restrained: [
+    { type: "disadvantage", on: "attack" },
+    { type: "advantage", on: "attack.against" },
+  ],
+  stunned: [
+    { type: "advantage", on: "attack.against" },
+    { type: "disadvantage", on: "ability-check" },
+  ],
+  unconscious: [
+    { type: "advantage", on: "attack.against" },
+    { type: "disadvantage", on: "ability-check" },
+  ],
+};
+
+const FULL_CASTER_SLOTS: number[][] = [
+  [],
+  [2],
+  [3],
+  [4, 2],
+  [4, 3],
+  [4, 3, 2],
+  [4, 3, 3],
+  [4, 3, 3, 1],
+  [4, 3, 3, 2],
+  [4, 3, 3, 3, 1],
+  [4, 3, 3, 3, 2],
+  [4, 3, 3, 3, 2, 1],
+  [4, 3, 3, 3, 2, 1],
+  [4, 3, 3, 3, 2, 1, 1],
+  [4, 3, 3, 3, 2, 1, 1],
+  [4, 3, 3, 3, 2, 1, 1, 1],
+  [4, 3, 3, 3, 2, 1, 1, 1],
+  [4, 3, 3, 3, 2, 1, 1, 1, 1],
+  [4, 3, 3, 3, 3, 1, 1, 1, 1],
+  [4, 3, 3, 3, 3, 2, 1, 1, 1],
+  [4, 3, 3, 3, 3, 2, 2, 1, 1],
+];
+
+const PACT_SLOTS: Array<{ count: number; level: number }> = [
+  { count: 0, level: 0 },
+  { count: 1, level: 1 },
+  { count: 2, level: 1 },
+  { count: 2, level: 2 },
+  { count: 2, level: 2 },
+  { count: 2, level: 3 },
+  { count: 2, level: 3 },
+  { count: 2, level: 4 },
+  { count: 2, level: 4 },
+  { count: 2, level: 5 },
+  { count: 2, level: 5 },
+  { count: 3, level: 5 },
+  { count: 3, level: 5 },
+  { count: 3, level: 5 },
+  { count: 3, level: 5 },
+  { count: 3, level: 5 },
+  { count: 3, level: 5 },
+  { count: 4, level: 5 },
+  { count: 4, level: 5 },
+  { count: 4, level: 5 },
+  { count: 4, level: 5 },
+];
+
+export function evaluateFormula(formula: string, context: FormulaContext): number {
+  const expression = resolveFormula(formula, context);
+  const tokens = expression.match(/\d+(?:\.\d+)?|[()+*/-]/g) ?? [];
+  if (tokens.join("") !== expression.replace(/\s/g, "")) {
+    throw new Error(`Nem értelmezhető képlet: ${formula}`);
+  }
+  let cursor = 0;
+  const peek = () => tokens[cursor];
+  const take = () => tokens[cursor++];
+
+  function parsePrimary(): number {
+    const token = take();
+    if (token === "(") {
+      const value = parseSum();
+      if (take() !== ")") throw new Error(`Hiányzó zárójel a képletben: ${formula}`);
+      return value;
+    }
+    if (token === "+" || token === "-") {
+      const value = parsePrimary();
+      return token === "-" ? -value : value;
+    }
+    const value = Number(token);
+    if (!Number.isFinite(value)) throw new Error(`Nem értelmezhető képlet: ${formula}`);
+    return value;
+  }
+
+  function parseProduct(): number {
+    let value = parsePrimary();
+    while (peek() === "*" || peek() === "/") {
+      const operator = take();
+      const right = parsePrimary();
+      if (operator === "/" && right === 0) throw new Error("Nullával nem lehet osztani.");
+      value = operator === "*" ? value * right : value / right;
+    }
+    return value;
+  }
+
+  function parseSum(): number {
+    let value = parseProduct();
+    while (peek() === "+" || peek() === "-") {
+      const operator = take();
+      const right = parseProduct();
+      value = operator === "+" ? value + right : value - right;
+    }
+    return value;
+  }
+
+  if (tokens.length === 0) throw new Error(`Üres képlet: ${formula}`);
+  const value = parseSum();
+  if (cursor !== tokens.length || !Number.isFinite(value)) {
+    throw new Error(`Nem értelmezhető képlet: ${formula}`);
+  }
+  return value;
+}
+
+export function resolveFormula(formula: string, context: FormulaContext): string {
+  return formula.replace(
+    /@(class\.[a-zA-Z0-9_-]+\.level|[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)?)/g,
+    (variable) => String(resolveVariable(variable.slice(1), context)),
+  );
+}
+
+function resolveVariable(variable: string, context: FormulaContext): number {
+  if (variable === "prof") return context.proficiencyBonus;
+  if (variable === "level") return context.level;
+  if (variable === "spell.level") return context.spellLevel ?? 0;
+  const classMatch = /^class\.([a-zA-Z0-9_-]+)\.level$/.exec(variable);
+  if (classMatch) return context.classLevels[classMatch[1]!] ?? 0;
+  const abilityMatch = /^(str|dex|con|int|wis|cha)\.(mod|score)$/.exec(variable);
+  if (abilityMatch) {
+    const score = context.abilities[abilityMatch[1] as AbilityId];
+    return abilityMatch[2] === "score" ? score : Math.floor((score - 10) / 2);
+  }
+  throw new Error(`Ismeretlen képletváltozó: @${variable}`);
+}
+
+export function deriveSheet(
+  character: Character,
+  loadedContent: ContentPack | ContentPack[],
+): DerivedSheet {
+  const packs = Array.isArray(loadedContent) ? loadedContent : [loadedContent];
+  const rules = {
+    classes: packs.flatMap((pack) => pack.classes),
+    subclasses: packs.flatMap((pack) => pack.subclasses),
+    species: packs.flatMap((pack) => pack.species),
+    backgrounds: packs.flatMap((pack) => pack.backgrounds),
+    feats: packs.flatMap((pack) => pack.feats),
+    items: packs.flatMap((pack) => pack.items),
+    spells: packs.flatMap((pack) => pack.spells),
+  };
+  const findRule = <T extends { id: string }>(items: T[], id: string, kind: string): T => {
+    const found = [...items].reverse().find((item) => item.id === id);
+    if (!found) throw new Error(`A betöltött tartalomban nem található ${kind}: ${id}`);
+    return found;
+  };
+  const classLevels = normalizeClassLevels(character);
+  const level = classLevels.reduce((sum, item) => sum + item.level, 0);
+  if (level < 1 || level > 20) throw new Error("A karakter összszintje 1 és 20 közé essen.");
+  const proficiencyBonus = 2 + Math.floor((level - 1) / 4);
+  const classLevelMap = Object.fromEntries(classLevels.map((item) => [item.classId, item.level]));
+  const classRules: Array<{ classLevel: ClassLevel; rule: ClassRule }> = classLevels.map(
+    (item) => ({
+      classLevel: item,
+      rule: findRule(rules.classes, item.classId, "kaszt"),
+    }),
+  );
+  const species = findRule(rules.species, character.speciesId, "faj");
+  const background = findRule(rules.backgrounds, character.backgroundId, "háttér");
+  const abilities = deriveAbilities(character, background.abilityOptions);
+  const context: FormulaContext = {
+    abilities: Object.fromEntries(ABILITY_IDS.map((id) => [id, abilities[id].score])) as Record<
+      AbilityId,
+      number
+    >,
+    proficiencyBonus,
+    level,
+    classLevels: classLevelMap,
+    spellLevel: 0,
+  };
+  const features: DerivedFeature[] = [];
+  const addFeatures = (
+    ownerType: DerivedFeature["ownerType"],
+    ownerId: string,
+    ownerFeatures: RuleFeature[],
+    ownerLevel: number,
+  ) => {
+    for (const feature of ownerFeatures) {
+      if (feature.level <= ownerLevel) features.push({ ownerType, ownerId, feature });
+    }
+  };
+  for (const { classLevel, rule } of classRules) {
+    addFeatures("class", rule.id, rule.features, classLevel.level);
+    const subclassId = character.subclasses?.[classLevel.classId];
+    if (subclassId) {
+      const subclass = findRule(rules.subclasses, subclassId, "alkaszt");
+      if (subclass.classId !== classLevel.classId) {
+        throw new Error(`Az alkaszt nem ehhez a kaszthoz tartozik: ${subclassId}`);
+      }
+      addFeatures("subclass", subclass.id, subclass.features, classLevel.level);
+    }
+  }
+  addFeatures("species", species.id, species.features, level);
+  addFeatures("background", background.id, background.features, level);
+  for (const featId of new Set([
+    ...(background.featId ? [background.featId] : []),
+    ...(character.featIds ?? []),
+  ])) {
+    const feat = findRule(rules.feats, featId, "képesség");
+    addFeatures("feat", feat.id, feat.features, level);
+  }
+  for (const itemId of character.itemIds ?? []) {
+    const item = findRule(rules.items, itemId, "tárgy");
+    addFeatures("item", item.id, item.features, level);
+  }
+  const spells: SpellRule[] = [];
+  const spellIds = new Set<string>();
+  const addSpell = (spell: SpellRule) => {
+    if (spellIds.has(spell.id)) return;
+    spellIds.add(spell.id);
+    spells.push(spell);
+    addFeatures("spell", spell.id, spell.features, level);
+  };
+  for (const spellId of character.spellIds ?? []) {
+    addSpell(findRule(rules.spells, spellId, "varázslat"));
+  }
+  for (let featureIndex = 0; featureIndex < features.length; featureIndex += 1) {
+    for (const effect of features[featureIndex]!.feature.effects) {
+      if (effect.type === "grantSpell") {
+        addSpell(findRule(rules.spells, effect.spellId, "varázslat"));
+      }
+    }
+  }
+
+  const skillProficiencies: Record<string, ProfLevel> = { ...character.skills };
+  for (const skillId of background.skills) {
+    skillProficiencies[skillId] = Math.max(skillProficiencies[skillId] ?? 0, 1) as ProfLevel;
+  }
+  const saveProficiencies: Record<AbilityId, ProfLevel> = { ...character.saves };
+  const otherProficiencies: Record<string, ProfLevel> = {};
+  const modifiers: Record<string, number> = {};
+  const setValues: Record<string, number> = {};
+  const grantedResources: DerivedResource[] = [];
+  const rollAdjustments: DerivedSheet["rollAdjustments"] = [];
+  const featureResources: DerivedResource[] = [];
+
+  const startingClass = classRules[0]?.rule;
+  for (const ability of startingClass?.savingThrows ?? []) {
+    if (ABILITY_IDS.includes(ability as AbilityId)) {
+      const key = ability as AbilityId;
+      saveProficiencies[key] = Math.max(saveProficiencies[key] ?? 0, 1) as ProfLevel;
+    }
+  }
+  for (const featureEntry of features) {
+    const { feature, ownerId } = featureEntry;
+    if (feature.uses) {
+      const id = `${ownerId}.${feature.id}`;
+      const max = Math.max(0, Math.floor(evaluateFormula(feature.uses.max, context)));
+      featureResources.push({
+        id,
+        name: feature.name,
+        max,
+        current: clampResource(character.resources?.featureUses?.[id], max),
+        recharge: feature.uses.recharge,
+      });
+    }
+    for (const effect of feature.effects) {
+      if (
+        feature.uses &&
+        effect.type === "grantResource" &&
+        effect.name === feature.name &&
+        effect.max === feature.uses.max &&
+        effect.recharge === feature.uses.recharge
+      ) {
+        continue;
+      }
+      applyEffect(effect, feature.name, context, {
+        modifiers,
+        setValues,
+        skillProficiencies,
+        saveProficiencies,
+        otherProficiencies,
+        grantedResources,
+        grantedSpells: spellIds,
+        rollAdjustments,
+      });
+    }
+  }
+  for (const condition of character.conditions ?? []) {
+    for (const adjustment of CONDITION_ADJUSTMENTS[condition]) {
+      rollAdjustments.push({ ...adjustment, source: condition });
+    }
+    if (condition === "grappled" || condition === "restrained") setValues["speed"] = 0;
+  }
+  const armorClass =
+    character.acOverride ?? setValues["ac"] ?? 10 + abilities.dex.modifier + (modifiers["ac"] ?? 0);
+  const initiative =
+    setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0);
+  const speed = setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0);
+  const hitPointsMax =
+    setValues["hp.max"] ??
+    calculateHitPoints(classRules, abilities.con.modifier) + (modifiers["hp.max"] ?? 0);
+  const savingThrows = Object.fromEntries(
+    ABILITY_IDS.map((ability) => {
+      const proficiency = saveProficiencies[ability] ?? 0;
+      return [
+        ability,
+        {
+          proficiency,
+          bonus:
+            setValues[`save.${ability}`] ??
+            abilities[ability].modifier +
+              proficiency * proficiencyBonus +
+              (modifiers[`save.${ability}`] ?? 0),
+        },
+      ];
+    }),
+  ) as DerivedSheet["savingThrows"];
+  const skillIds = new Set([
+    ...SKILLS.map((skill) => skill.id),
+    ...Object.keys(skillProficiencies),
+    ...Object.keys(modifiers)
+      .filter((target) => target.startsWith("skill."))
+      .map((target) => target.slice("skill.".length)),
+  ]);
+  const skills = Object.fromEntries(
+    [...skillIds].map((skillId) => {
+      const definition = SKILLS.find((skill) => skill.id === skillId);
+      const ability = definition?.ability ?? "str";
+      const proficiency = skillProficiencies[skillId] ?? 0;
+      return [
+        skillId,
+        {
+          proficiency,
+          bonus:
+            setValues[`skill.${skillId}`] ??
+            abilities[ability].modifier +
+              proficiency * proficiencyBonus +
+              (modifiers[`skill.${skillId}`] ?? 0),
+        },
+      ];
+    }),
+  ) as DerivedSheet["skills"];
+  const hitDice = classRules.map(({ classLevel, rule }) => ({
+    classId: rule.id,
+    max: classLevel.level,
+    current: clampResource(character.resources?.hitDice?.[rule.id], classLevel.level),
+    die: rule.hitDie,
+  }));
+  const spellSlots = deriveSpellSlots(classRules, character);
+  const featureUses = [
+    ...featureResources,
+    ...grantedResources.map((resource) => ({
+      ...resource,
+      current: clampResource(character.resources?.featureUses?.[resource.id], resource.max),
+    })),
+  ];
+
+  return {
+    level,
+    proficiencyBonus,
+    abilities,
+    armorClass,
+    initiative,
+    speed,
+    hitPoints: {
+      current: Math.min(character.hp.current, hitPointsMax),
+      max: hitPointsMax,
+      temporary: character.hp.temp,
+    },
+    savingThrows,
+    skills,
+    otherProficiencies,
+    features,
+    resources: featureUses,
+    hitDice,
+    spellSlots,
+    spells,
+    rollAdjustments,
+    attackModifier: modifiers["attack"] ?? 0,
+    damageModifier: modifiers["damage"] ?? 0,
+  };
+}
+
+export function resolveRollMode(
+  adjustments: DerivedSheet["rollAdjustments"],
+  target: string,
+  baseMode: "advantage" | "normal" | "disadvantage",
+): "advantage" | "normal" | "disadvantage" {
+  let advantage = baseMode === "advantage";
+  let disadvantage = baseMode === "disadvantage";
+  for (const adjustment of adjustments) {
+    if (!matchesRollTarget(adjustment.on, target)) continue;
+    if (adjustment.type === "advantage") advantage = true;
+    else disadvantage = true;
+  }
+  if (advantage === disadvantage) return "normal";
+  return advantage ? "advantage" : "disadvantage";
+}
+
+function matchesRollTarget(pattern: string, target: string): boolean {
+  if (pattern === target || pattern === "all") return true;
+  if (pattern === "skill") return target.startsWith("skill.");
+  if (pattern === "save") return target.startsWith("save.");
+  if (pattern === "ability-check") return target.startsWith("ability-check");
+  return false;
+}
+
+export function applyRest(
+  character: Character,
+  derived: DerivedSheet,
+  rest: "short" | "long",
+): Character {
+  const featureUses = { ...(character.resources?.featureUses ?? {}) };
+  for (const resource of derived.resources) {
+    if (
+      resource.recharge === "short" ||
+      (rest === "long" && (resource.recharge === "long" || resource.recharge === "dawn"))
+    ) {
+      featureUses[resource.id] = resource.max;
+    }
+  }
+
+  const spellSlots = { ...(character.resources?.spellSlots ?? {}) };
+  for (const slot of derived.spellSlots) {
+    if (rest === "long" || slot.recharge === "short") spellSlots[slot.id] = slot.max;
+  }
+
+  const hitDice = { ...(character.resources?.hitDice ?? {}) };
+  if (rest === "long") {
+    let recover = Math.min(
+      derived.hitDice.reduce((sum, hitDie) => sum + hitDie.max, 0) -
+        derived.hitDice.reduce((sum, hitDie) => sum + hitDie.current, 0),
+      Math.max(1, Math.floor(derived.hitDice.reduce((sum, hitDie) => sum + hitDie.max, 0) / 2)),
+    );
+    for (const hitDie of derived.hitDice) {
+      const restored = Math.min(recover, hitDie.max - hitDie.current);
+      hitDice[hitDie.classId] = hitDie.current + restored;
+      recover -= restored;
+    }
+  }
+
+  return {
+    ...character,
+    hp: {
+      ...character.hp,
+      current:
+        rest === "long"
+          ? derived.hitPoints.max
+          : Math.min(character.hp.current, derived.hitPoints.max),
+      max: derived.hitPoints.max,
+    },
+    resources: {
+      ...character.resources,
+      hitDice,
+      featureUses,
+      spellSlots,
+      deathSaves:
+        rest === "long"
+          ? { successes: 0, failures: 0 }
+          : (character.resources?.deathSaves ?? { successes: 0, failures: 0 }),
+    },
+  };
+}
+
+function normalizeClassLevels(character: Character): ClassLevel[] {
+  if (character.classLevels?.length) return character.classLevels;
+  return [{ classId: character.classId, level: character.level }];
+}
+
+function deriveAbilities(
+  character: Character,
+  backgroundAbilityOptions: string[],
+): DerivedSheet["abilities"] {
+  const chosen = character.backgroundBoosts.filter((ability) =>
+    backgroundAbilityOptions.includes(ability),
+  );
+  const bonuses: Record<AbilityId, number> = {
+    str: 0,
+    dex: 0,
+    con: 0,
+    int: 0,
+    wis: 0,
+    cha: 0,
+  };
+  if (character.boostMode === "three") {
+    chosen.slice(0, 3).forEach((ability) => (bonuses[ability] += 1));
+  } else {
+    if (chosen[0]) bonuses[chosen[0]] += 2;
+    if (chosen[1] && chosen[1] !== chosen[0]) bonuses[chosen[1]] += 1;
+  }
+  return Object.fromEntries(
+    ABILITY_IDS.map((ability) => {
+      const score = character.abilities[ability] + bonuses[ability];
+      return [ability, { score, modifier: Math.floor((score - 10) / 2) }];
+    }),
+  ) as DerivedSheet["abilities"];
+}
+
+function calculateHitPoints(
+  classRules: Array<{ classLevel: ClassLevel; rule: { hitDie: number } }>,
+  constitutionModifier: number,
+): number {
+  let first = true;
+  let total = 0;
+  for (const { classLevel, rule } of classRules) {
+    for (let level = 0; level < classLevel.level; level += 1) {
+      const dieValue = first ? rule.hitDie : Math.floor(rule.hitDie / 2) + 1;
+      total += Math.max(1, dieValue + constitutionModifier);
+      first = false;
+    }
+  }
+  return total;
+}
+
+function deriveSpellSlots(
+  classRules: Array<{ classLevel: ClassLevel; rule: ClassRule }>,
+  character: Character,
+): DerivedSpellSlot[] {
+  let casterLevel = 0;
+  let pactLevel = 0;
+  for (const { classLevel, rule } of classRules) {
+    switch (rule.spellcasting?.casterType ?? "none") {
+      case "full":
+        casterLevel += classLevel.level;
+        break;
+      case "half":
+        casterLevel += Math.floor(classLevel.level / 2);
+        break;
+      case "third":
+        casterLevel += Math.floor(classLevel.level / 3);
+        break;
+      case "pact":
+        pactLevel += classLevel.level;
+        break;
+    }
+  }
+  const slots: DerivedSpellSlot[] = [];
+  const fullTable = FULL_CASTER_SLOTS[Math.min(20, casterLevel)] ?? [];
+  fullTable.forEach((max, index) => {
+    const id = `spell-slot-${index + 1}`;
+    slots.push({
+      id,
+      level: index + 1,
+      max,
+      current: clampResource(character.resources?.spellSlots?.[id], max),
+      casterType: "spell",
+      recharge: "long",
+    });
+  });
+  if (pactLevel > 0) {
+    const pact = PACT_SLOTS[Math.min(20, pactLevel)]!;
+    const id = "pact-slot";
+    slots.push({
+      id,
+      level: pact.level,
+      max: pact.count,
+      current: clampResource(character.resources?.spellSlots?.[id], pact.count),
+      casterType: "pact",
+      recharge: "short",
+    });
+  }
+  return slots;
+}
+
+function clampResource(value: number | undefined, max: number): number {
+  return Number.isFinite(value) ? Math.min(max, Math.max(0, Math.floor(value!))) : max;
+}
+
+function applyEffect(
+  effect: FeatureEffect,
+  source: string,
+  context: FormulaContext,
+  state: {
+    modifiers: Record<string, number>;
+    setValues: Record<string, number>;
+    skillProficiencies: Record<string, ProfLevel>;
+    saveProficiencies: Record<AbilityId, ProfLevel>;
+    otherProficiencies: Record<string, ProfLevel>;
+    grantedResources: DerivedResource[];
+    grantedSpells: Set<string>;
+    rollAdjustments: DerivedSheet["rollAdjustments"];
+  },
+): void {
+  switch (effect.type) {
+    case "modifier":
+      state.modifiers[effect.target] =
+        (state.modifiers[effect.target] ?? 0) + evaluateFormula(effect.value, context);
+      break;
+    case "setValue":
+      state.setValues[effect.target] = evaluateFormula(effect.value, context);
+      break;
+    case "grantProficiency": {
+      const level: ProfLevel = effect.level === "expertise" ? 2 : 1;
+      const save = /^save\.(str|dex|con|int|wis|cha)$/.exec(effect.target);
+      const skill = /^skill\.(.+)$/.exec(effect.target);
+      if (save) {
+        const key = save[1] as AbilityId;
+        state.saveProficiencies[key] = Math.max(state.saveProficiencies[key], level) as ProfLevel;
+      } else if (skill) {
+        const key = skill[1]!;
+        state.skillProficiencies[key] = Math.max(
+          state.skillProficiencies[key] ?? 0,
+          level,
+        ) as ProfLevel;
+      } else {
+        state.otherProficiencies[effect.target] = Math.max(
+          state.otherProficiencies[effect.target] ?? 0,
+          level,
+        ) as ProfLevel;
+      }
+      break;
+    }
+    case "grantSpell":
+      state.grantedSpells.add(effect.spellId);
+      break;
+    case "grantResource": {
+      const max = Math.max(0, Math.floor(evaluateFormula(effect.max, context)));
+      state.grantedResources.push({
+        id: effect.id,
+        name: effect.name,
+        max,
+        current: max,
+        recharge: effect.recharge,
+      });
+      break;
+    }
+    case "roll":
+      break;
+    case "advantage":
+    case "disadvantage":
+      state.rollAdjustments.push({ type: effect.type, on: effect.on, source });
+      break;
+  }
+}

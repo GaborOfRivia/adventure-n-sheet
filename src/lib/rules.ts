@@ -1,9 +1,15 @@
 import skillsData from "@/data/rules/skills.json";
-import classesData from "@/data/rules/classes.json";
-import speciesData from "@/data/rules/species.json";
-import backgroundsData from "@/data/rules/backgrounds.json";
 import abilitiesData from "@/data/rules/abilities.json";
 import characterOptionsData from "@/data/rules/character-options.json";
+import srdContentData from "@/data/rules/srd-content.json";
+import {
+  contentPackSchema,
+  type BackgroundRule,
+  type ClassRule,
+  type ContentPack,
+  type RuleFeature,
+  type SpeciesRule,
+} from "@/types/rules";
 
 export type AbilityId = "str" | "dex" | "con" | "int" | "wis" | "cha";
 export interface SkillDef {
@@ -14,23 +20,32 @@ export interface SkillDef {
 export interface ClassDef {
   id: string;
   name: string;
+  source: string;
+  features: RuleFeature[];
   hitDie: number;
   primary: AbilityId[];
   saves: AbilityId[];
   skillChoices: number;
   skillOptions: string[] | "any";
+  casterType: "full" | "half" | "third" | "pact" | "none";
+  spellcastingAbility?: AbilityId;
 }
 export interface SpeciesDef {
   id: string;
   name: string;
+  source: string;
+  features: RuleFeature[];
   size: string;
   speed: number;
 }
 export interface BackgroundDef {
   id: string;
   name: string;
+  source: string;
+  features: RuleFeature[];
   abilities: AbilityId[];
   skills: string[];
+  featId?: string;
   feat: string;
 }
 export interface AbilityDef {
@@ -45,10 +60,54 @@ export interface CharacterOptions {
   pointBuyBudget: number;
 }
 
+export const SRD_CONTENT: ContentPack = contentPackSchema.parse(srdContentData);
 export const SKILLS = skillsData as SkillDef[];
-export const CLASSES = classesData as ClassDef[];
-export const SPECIES = speciesData as SpeciesDef[];
-export const BACKGROUNDS = backgroundsData as BackgroundDef[];
+export function toClassDef(rule: ClassRule): ClassDef {
+  return {
+    id: rule.id,
+    name: rule.name,
+    source: rule.source,
+    features: rule.features,
+    hitDie: rule.hitDie,
+    primary: rule.primaryAbilities,
+    saves: rule.savingThrows,
+    skillChoices: rule.skillChoices,
+    skillOptions: rule.skillOptions,
+    casterType: rule.spellcasting?.casterType ?? "none",
+    ...(rule.spellcasting?.ability ? { spellcastingAbility: rule.spellcasting.ability } : {}),
+  };
+}
+export function toSpeciesDef(rule: SpeciesRule): SpeciesDef {
+  return {
+    id: rule.id,
+    name: rule.name,
+    source: rule.source,
+    features: rule.features,
+    size: rule.size,
+    speed: rule.speed,
+  };
+}
+export function toBackgroundDef(rule: BackgroundRule, content: ContentPack): BackgroundDef {
+  return {
+    id: rule.id,
+    name: rule.name,
+    source: rule.source,
+    features: rule.features,
+    abilities: rule.abilityOptions,
+    skills: rule.skills,
+    ...(rule.featId ? { featId: rule.featId } : {}),
+    feat: content.feats.find((feat) => feat.id === rule.featId)?.name ?? "",
+  };
+}
+export const CLASSES: ClassDef[] = SRD_CONTENT.classes.map(toClassDef);
+export const SPECIES: SpeciesDef[] = SRD_CONTENT.species.map(toSpeciesDef);
+export const BACKGROUNDS: BackgroundDef[] = SRD_CONTENT.backgrounds.map((rule) =>
+  toBackgroundDef(rule, SRD_CONTENT),
+);
+export const SUBCLASSES = SRD_CONTENT.subclasses;
+export const FEATS = SRD_CONTENT.feats;
+export const ITEMS = SRD_CONTENT.items;
+export const SPELLS = SRD_CONTENT.spells;
 export const ABILITIES = abilitiesData as AbilityDef[];
 export const CHARACTER_OPTIONS = characterOptionsData as CharacterOptions;
 export const ABILITY_IDS: AbilityId[] = ["str", "dex", "con", "int", "wis", "cha"];

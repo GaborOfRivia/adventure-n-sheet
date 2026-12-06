@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "id": "srd-5.2",
+  "name": "SRD 5.2",
+  "source": "SRD5.2",
+  "classes": [
+    {
+      "id": "barbarian", "name": "Barbár", "source": "SRD5.2", "hitDie": 12,
+      "primaryAbilities": ["str"], "savingThrows": ["str", "con"], "skillChoices": 2,
+      "skillOptions": ["animal-handling", "athletics", "intimidation", "nature", "perception", "survival"],
+      "spellcasting": { "casterType": "none" },
+      "features": [{ "id": "rage", "name": "Dühöngés", "level": 1, "description": "", "activation": "bonus", "uses": { "max": "2", "recharge": "long" }, "effects": [{ "type": "grantResource", "id": "rage", "name": "Dühöngés", "max": "2", "recharge": "long" }] }]
+    },
+    {
+      "id": "bard", "name": "Bárd", "source": "SRD5.2", "hitDie": 8,
+      "primaryAbilities": ["cha"], "savingThrows": ["dex", "cha"], "skillChoices": 3, "skillOptions": "any",
+      "spellcasting": { "casterType": "full", "ability": "cha" },
+      "features": [{ "id": "bardic-inspiration", "name": "Bárdi inspiráció", "level": 1, "description": "", "activation": "bonus", "uses": { "max": "@prof", "recharge": "long" }, "effects": [{ "type": "grantResource", "id": "bardic-inspiration", "name": "Bárdi inspiráció", "max": "@prof", "recharge": "long" }] }]
+    },
+    {
+      "id": "cleric", "name": "Pap", "source": "SRD5.2", "hitDie": 8,
+      "primaryAbilities": ["wis"], "savingThrows": ["wis", "cha"], "skillChoices": 2,
+      "skillOptions": ["history", "insight", "medicine", "persuasion", "religion"],
+      "spellcasting": { "casterType": "full", "ability": "wis" },
+      "features": [{ "id": "spellcasting", "name": "Varázslás", "level": 1, "description": "", "activation": "passive", "effects": [] }]
+    },
+    {
+      "id": "druid", "name": "Druida", "source": "SRD5.2", "hitDie": 8,
+      "primaryAbilities": ["wis"], "savingThrows": ["int", "wis"], "skillChoices": 2,
+      "skillOptions": ["arcana", "animal-handling", "insight", "medicine", "nature", "perception", "religion", "survival"],
+      "spellcasting": { "casterType": "full", "ability": "wis" },
+      "features": [{ "id": "druidic", "name": "Druida nyelv", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "grantProficiency", "target": "tool.herbalism" }] }]
+    },
+    {
+      "id": "fighter", "name": "Harcos", "source": "SRD5.2", "hitDie": 10,
+      "primaryAbilities": ["str", "dex"], "savingThrows": ["str", "con"], "skillChoices": 2,
+      "skillOptions": ["acrobatics", "animal-handling", "athletics", "history", "insight", "intimidation", "persuasion", "perception", "survival"],
+      "spellcasting": { "casterType": "none" },
+      "features": [{ "id": "second-wind", "name": "Második szél", "level": 1, "description": "", "activation": "bonus", "uses": { "max": "2", "recharge": "short" }, "effects": [{ "type": "grantResource", "id": "second-wind", "name": "Második szél", "max": "2", "recharge": "short" }, { "type": "roll", "label": "Gyógyítás", "formula": "1d10+@class.fighter.level" }] }]
+    },
+    {
+      "id": "monk", "name": "Szerzetes", "source": "SRD5.2", "hitDie": 8,
+      "primaryAbilities": ["dex", "wis"], "savingThrows": ["str", "dex"], "skillChoices": 2,
+      "skillOptions": ["acrobatics", "athletics", "history", "insight", "religion", "stealth"],
+      "spellcasting": { "casterType": "none" },
+      "features": [{ "id": "martial-arts", "name": "Harcművészet", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "modifier", "target": "damage", "value": "1" }] }]
+    },
+    {
+      "id": "paladin", "name": "Paladin", "source": "SRD5.2", "hitDie": 10,
+      "primaryAbilities": ["str", "cha"], "savingThrows": ["wis", "cha"], "skillChoices": 2,
+      "skillOptions": ["athletics", "insight", "intimidation", "medicine", "persuasion", "religion"],
+      "spellcasting": { "casterType": "half", "ability": "cha" },
+      "features": [{ "id": "lay-on-hands", "name": "Kézrátétel", "level": 1, "description": "", "activation": "action", "uses": { "max": "5*@class.paladin.level", "recharge": "long" }, "effects": [{ "type": "grantResource", "id": "lay-on-hands", "name": "Kézrátétel", "max": "5*@class.paladin.level", "recharge": "long" }] }]
+    },
+    {
+      "id": "ranger", "name": "Vadonjáró", "source": "SRD5.2", "hitDie": 10,
+      "primaryAbilities": ["dex", "wis"], "savingThrows": ["str", "dex"], "skillChoices": 3,
+      "skillOptions": ["animal-handling", "athletics", "insight", "investigation", "nature", "perception", "stealth", "survival"],
+      "spellcasting": { "casterType": "half", "ability": "wis" },
+      "features": [{ "id": "favored-enemy", "name": "Esküdt ellenség", "level": 1, "description": "", "activation": "free", "uses": { "max": "@prof", "recharge": "long" }, "effects": [{ "type": "grantResource", "id": "favored-enemy", "name": "Esküdt ellenség", "max": "@prof", "recharge": "long" }] }]
+    },
+    {
+      "id": "rogue", "name": "Zsivány", "source": "SRD5.2", "hitDie": 8,
+      "primaryAbilities": ["dex"], "savingThrows": ["dex", "int"], "skillChoices": 4,
+      "skillOptions": ["acrobatics", "athletics", "deception", "insight", "intimidation", "investigation", "perception", "persuasion", "sleight-of-hand", "stealth"],
+      "spellcasting": { "casterType": "none" },
+      "features": [{ "id": "expertise", "name": "Szakértelem", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "grantProficiency", "target": "skill.stealth", "level": "expertise" }] }]
+    },
+    {
+      "id": "sorcerer", "name": "Varázsló", "source": "SRD5.2", "hitDie": 6,
+      "primaryAbilities": ["cha"], "savingThrows": ["con", "cha"], "skillChoices": 2,
+      "skillOptions": ["arcana", "deception", "insight", "intimidation", "persuasion", "religion"],
+      "spellcasting": { "casterType": "full", "ability": "cha" },
+      "features": [{ "id": "innate-sorcery", "name": "Ösztönös varázslás", "level": 1, "description": "", "activation": "bonus", "uses": { "max": "2", "recharge": "long" }, "effects": [{ "type": "grantResource", "id": "innate-sorcery", "name": "Ösztönös varázslás", "max": "2", "recharge": "long" }] }]
+    },
+    {
+      "id": "warlock", "name": "Boszorkánymester", "source": "SRD5.2", "hitDie": 8,
+      "primaryAbilities": ["cha"], "savingThrows": ["wis", "cha"], "skillChoices": 2,
+      "skillOptions": ["arcana", "deception", "history", "intimidation", "investigation", "nature", "religion"],
+      "spellcasting": { "casterType": "pact", "ability": "cha" },
+      "features": [{ "id": "pact-magic", "name": "Paktummágia", "level": 1, "description": "", "activation": "passive", "effects": [] }]
+    },
+    {
+      "id": "wizard", "name": "Mágus", "source": "SRD5.2", "hitDie": 6,
+      "primaryAbilities": ["int"], "savingThrows": ["int", "wis"], "skillChoices": 2,
+      "skillOptions": ["arcana", "history", "insight", "investigation", "medicine", "nature", "religion"],
+      "spellcasting": { "casterType": "full", "ability": "int" },
+      "features": [{ "id": "spellcasting", "name": "Varázslás", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "grantSpell", "spellId": "fire-bolt" }] }]
+    }
+  ],
+  "subclasses": [
+    {
+      "id": "champion", "name": "Bajnok", "source": "SRD5.2", "classId": "fighter",
+      "features": [{ "id": "remarkable-athlete", "name": "Kiváló atléta", "level": 3, "description": "", "activation": "passive", "effects": [{ "type": "modifier", "target": "initiative", "value": "@prof/2" }] }]
+    },
+    {
+      "id": "life-domain", "name": "Élet domén", "source": "SRD5.2", "classId": "cleric",
+      "features": [{ "id": "disciple-of-life", "name": "Az élet tanítványa", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "modifier", "target": "healing", "value": "2+@spell.level" }] }]
+    },
+    {
+      "id": "evoker", "name": "Evokációs iskola", "source": "SRD5.2", "classId": "wizard",
+      "features": [{ "id": "evocation-savant", "name": "Evokáció mestere", "level": 2, "description": "", "activation": "passive", "effects": [{ "type": "modifier", "target": "spell.evocation", "value": "1" }] }]
+    }
+  ],
+  "species": [
+    { "id": "dragonborn", "name": "Sárkányszülött", "source": "SRD5.2", "size": "medium", "speed": 30, "features": [{ "id": "breath-weapon", "name": "Leheletfegyver", "level": 1, "description": "", "activation": "action", "uses": { "max": "@prof", "recharge": "short" }, "effects": [{ "type": "grantResource", "id": "breath-weapon", "name": "Leheletfegyver", "max": "@prof", "recharge": "short" }, { "type": "roll", "label": "Leheletfegyver", "formula": "2d6", "damageType": "villám", "saveDC": "8+@prof+@con.mod" }] }] },
+    { "id": "dwarf", "name": "Törpe", "source": "SRD5.2", "size": "medium", "speed": 30, "features": [{ "id": "dwarven-toughness", "name": "Törpe szívósság", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "modifier", "target": "hp.max", "value": "@level" }] }] },
+    { "id": "elf", "name": "Tünde", "source": "SRD5.2", "size": "medium", "speed": 30, "features": [{ "id": "keen-senses", "name": "Éles érzékek", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "grantProficiency", "target": "skill.perception" }] }] },
+    { "id": "gnome", "name": "Gnóm", "source": "SRD5.2", "size": "small", "speed": 30, "features": [{ "id": "gnomish-cunning", "name": "Gnóm ravaszság", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "advantage", "on": "save.int" }, { "type": "advantage", "on": "save.wis" }, { "type": "advantage", "on": "save.cha" }] }] },
+    { "id": "goliath", "name": "Góliát", "source": "SRD5.2", "size": "medium", "speed": 35, "features": [{ "id": "giant-ancestry", "name": "Óriás ős", "level": 1, "description": "", "activation": "free", "uses": { "max": "1", "recharge": "long" }, "effects": [{ "type": "grantResource", "id": "giant-ancestry", "name": "Óriás ős", "max": "1", "recharge": "long" }] }] },
+    { "id": "halfling", "name": "Félszerzet", "source": "SRD5.2", "size": "small", "speed": 30, "features": [{ "id": "brave", "name": "Bátor", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "advantage", "on": "save.frightened" }] }] },
+    { "id": "human", "name": "Ember", "source": "SRD5.2", "size": "medium or small", "speed": 30, "features": [{ "id": "resourceful", "name": "Találékony", "level": 1, "description": "", "activation": "free", "uses": { "max": "1", "recharge": "long" }, "effects": [{ "type": "grantResource", "id": "heroic-inspiration", "name": "Hősi ihlet", "max": "1", "recharge": "long" }] }] },
+    { "id": "orc", "name": "Ork", "source": "SRD5.2", "size": "medium", "speed": 30, "features": [{ "id": "adrenaline-rush", "name": "Adrenalinhullám", "level": 1, "description": "", "activation": "bonus", "uses": { "max": "@prof", "recharge": "long" }, "effects": [{ "type": "grantResource", "id": "adrenaline-rush", "name": "Adrenalinhullám", "max": "@prof", "recharge": "long" }] }] },
+    { "id": "tiefling", "name": "Ördögfajzat", "source": "SRD5.2", "size": "medium or small", "speed": 30, "features": [{ "id": "thaumaturgy", "name": "Thaumaturgia", "level": 1, "description": "", "activation": "action", "effects": [{ "type": "grantSpell", "spellId": "thaumaturgy" }] }] }
+  ],
+  "backgrounds": [
+    { "id": "acolyte", "name": "Akolitus", "source": "SRD5.2", "abilityOptions": ["int", "wis", "cha"], "skills": ["insight", "religion"], "featId": "magic-initiate-cleric", "features": [] },
+    { "id": "criminal", "name": "Bűnöző", "source": "SRD5.2", "abilityOptions": ["dex", "con", "int"], "skills": ["sleight-of-hand", "stealth"], "featId": "skilled", "features": [] },
+    { "id": "sage", "name": "Bölcs", "source": "SRD5.2", "abilityOptions": ["con", "int", "wis"], "skills": ["arcana", "history"], "featId": "magic-initiate-wizard", "features": [] },
+    { "id": "soldier", "name": "Katona", "source": "SRD5.2", "abilityOptions": ["str", "dex", "con"], "skills": ["athletics", "intimidation"], "featId": "savage-attacker", "features": [] }
+  ],
+  "feats": [
+    { "id": "magic-initiate-cleric", "name": "Mágikus kezdő (Pap)", "source": "SRD5.2", "features": [{ "id": "cleric-spells", "name": "Pap varázslatai", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "grantSpell", "spellId": "guidance" }, { "type": "grantSpell", "spellId": "sacred-flame" }] }] },
+    { "id": "magic-initiate-wizard", "name": "Mágikus kezdő (Mágus)", "source": "SRD5.2", "features": [{ "id": "wizard-spells", "name": "Mágus varázslatai", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "grantSpell", "spellId": "fire-bolt" }, { "type": "grantSpell", "spellId": "mage-hand" }] }] },
+    { "id": "savage-attacker", "name": "Vad támadó", "source": "SRD5.2", "features": [{ "id": "savage-attacker-feature", "name": "Vad támadás", "level": 1, "description": "", "activation": "free", "effects": [{ "type": "advantage", "on": "damage" }] }] },
+    { "id": "skilled", "name": "Ezermester", "source": "SRD5.2", "features": [{ "id": "skilled-proficiencies", "name": "Választott jártasságok", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "grantProficiency", "target": "skill.sleight-of-hand" }, { "type": "grantProficiency", "target": "skill.stealth" }, { "type": "grantProficiency", "target": "skill.perception" }] }] },
+    { "id": "tough", "name": "Szívós", "source": "SRD5.2", "features": [{ "id": "tough-hit-points", "name": "Megnövelt életerő", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "modifier", "target": "hp.max", "value": "2*@level" }] }] }
+  ],
+  "items": [
+    { "id": "longsword", "name": "Hosszúkard", "source": "SRD5.2", "category": "weapon", "weight": 3, "features": [{ "id": "longsword-attack", "name": "Hosszúkard támadása", "level": 1, "description": "", "activation": "action", "effects": [{ "type": "roll", "label": "Hosszúkard", "formula": "1d8+@str.mod", "damageType": "vágó", "attackBonus": "@prof+@str.mod" }] }] },
+    { "id": "shield", "name": "Pajzs", "source": "SRD5.2", "category": "armor", "weight": 3, "features": [{ "id": "shield-ac", "name": "Pajzsvédelem", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "modifier", "target": "ac", "value": "2" }] }] },
+    { "id": "chain-mail", "name": "Láncing", "source": "SRD5.2", "category": "armor", "weight": 55, "features": [{ "id": "chain-mail-ac", "name": "Láncing páncélosztálya", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "setValue", "target": "ac", "value": "16" }] }] }
+  ],
+  "spells": [
+    { "id": "fire-bolt", "name": "Tűznyaláb", "source": "SRD5.2", "level": 0, "castingTime": "1 akció", "range": "120 láb", "components": { "verbal": false, "somatic": true, "material": false, "materialDescription": "" }, "saveOrAttack": { "type": "attack" }, "damageFormula": "1d10", "damageType": "tűz", "features": [] },
+    { "id": "burning-hands", "name": "Égő kezek", "source": "SRD5.2", "level": 1, "castingTime": "1 akció", "range": "Önmagad (15 láb kúp)", "components": { "verbal": true, "somatic": true, "material": false, "materialDescription": "" }, "saveOrAttack": { "type": "save", "ability": "dex" }, "damageFormula": "3d6", "damageType": "tűz", "upcast": { "formulaPerLevel": "1d6", "startsAtLevel": 1 }, "features": [] },
+    { "id": "cure-wounds", "name": "Gyógyító érintés", "source": "SRD5.2", "level": 1, "castingTime": "1 akció", "range": "Érintés", "components": { "verbal": true, "somatic": true, "material": false, "materialDescription": "" }, "damageFormula": "1d8+@wis.mod", "damageType": "gyógyítás", "upcast": { "formulaPerLevel": "1d8", "startsAtLevel": 1 }, "features": [] },
+    { "id": "guidance", "name": "Útmutatás", "source": "SRD5.2", "level": 0, "castingTime": "1 akció", "range": "Érintés", "components": { "verbal": true, "somatic": true, "material": false, "materialDescription": "" }, "features": [] },
+    { "id": "mage-hand", "name": "Máguskezek", "source": "SRD5.2", "level": 0, "castingTime": "1 akció", "range": "30 láb", "components": { "verbal": true, "somatic": true, "material": false, "materialDescription": "" }, "features": [] },
+    { "id": "sacred-flame", "name": "Szent láng", "source": "SRD5.2", "level": 0, "castingTime": "1 akció", "range": "60 láb", "components": { "verbal": true, "somatic": true, "material": false, "materialDescription": "" }, "saveOrAttack": { "type": "save", "ability": "dex" }, "damageFormula": "1d8", "damageType": "sugárzó", "features": [] },
+    { "id": "thaumaturgy", "name": "Thaumaturgia", "source": "SRD5.2", "level": 0, "castingTime": "1 akció", "range": "30 láb", "components": { "verbal": true, "somatic": false, "material": false, "materialDescription": "" }, "features": [] }
+  ]
+}
