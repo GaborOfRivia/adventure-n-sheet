@@ -908,11 +908,7 @@ function Index() {
     const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0;
     const usesDivineStrike = clericLevel >= 7 && character.blessedStrikes === "divine-strike" && !divineStrikeUsed;
     const formula = usesDivineStrike
-      ? divineStrikeDamageFormula(
-          damageFormula(character, attack),
-          character.divineStrikeDamageType ?? "radiant",
-          clericLevel,
-        )
+      ? divineStrikeDamageFormula(damageFormula(character, attack), character.divineStrikeDamageType ?? "radiant")
       : damageFormula(character, attack);
     const result = await performRoll(
       formula,
@@ -1912,7 +1908,7 @@ function Index() {
                           <option value="necrotic">Nekrotikus</option>
                         </select>
                       </label>
-                      <p>Találat utáni sebzésdobáskor automatikusan hozzáad {(character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0) >= 14 ? "2d8" : "1d8"} sebzést, körönként egyszer. Kritikus találatnál a kockák duplázódnak.</p>
+                      <p>Találat utáni sebzésdobáskor automatikusan hozzáad 1d8 sebzést, körönként egyszer. Kritikus találatnál a kockák duplázódnak.</p>
                       <p>{divineStrikeUsed ? "Ebben a körben már felhasználtad." : "Ebben a körben még felhasználható."}</p>
                       <button type="button" className="ddb-secondary-button" onClick={() => setDivineStrikeUsed(false)}>Új kör · használat visszaállítása</button>
                     </>
