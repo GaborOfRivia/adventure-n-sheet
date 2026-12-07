@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { defaultCharacter } from "./character";
 import {
   applyRest,
+  divineSparkDiceAtLevel,
+  spellSaveDC,
   deriveSheet,
   evaluateFormula,
   resolveFormula,
@@ -95,6 +97,21 @@ function characterWithClass(classId: string, level: number) {
   }
   return character;
 }
+
+describe("Cleric Channel Divinity", () => {
+  it("calculates the saving throw DC from proficiency and Wisdom", () => {
+    expect(spellSaveDC(2, 3)).toBe(13);
+    expect(spellSaveDC(6, 5)).toBe(19);
+  });
+});
+
+describe("Divine Spark", () => {
+  it("uses the correct number of d8s at Cleric level breakpoints", () => {
+    expect([2, 6, 7, 12, 13, 17, 18, 20].map(divineSparkDiceAtLevel)).toEqual([
+      "1d8", "1d8", "2d8", "2d8", "3d8", "3d8", "4d8", "4d8",
+    ]);
+  });
+});
 
 describe("data-driven rules engine", () => {
   it("applies the background feat and avoids duplicate feature resources", () => {
@@ -352,6 +369,32 @@ describe("data-driven rules engine", () => {
     expect(rested.resources?.hitDice?.["fighter"]).toBe(1);
     expect(rested.resources?.featureUses?.["fighter.second-wind"]).toBe(2);
     expect(rested.resources?.deathSaves).toEqual({ successes: 0, failures: 0 });
+  });
+
+  it("scales Cleric Channel Divinity uses at Cleric levels 2, 6, and 18", () => {
+    for (const [level, uses] of [[2, 2], [5, 2], [6, 3], [17, 3], [18, 4], [20, 4]] as const) {
+      const character = defaultCharacter();
+      character.classId = "cleric";
+      character.level = level;
+      character.classLevels = [{ classId: "cleric", level }];
+      const sheet = deriveSheet(character, SRD_CONTENT);
+      expect(sheet.resources.find((resource) => resource.id === "cleric.channel-divinity")?.max).toBe(uses);
+    }
+  });
+
+  it("restores one Cleric Channel Divinity use on a short rest and all on a long rest", () => {
+    const character = defaultCharacter();
+    character.classId = "cleric";
+    character.level = 6;
+    character.classLevels = [{ classId: "cleric", level: 6 }];
+    character.resources!.featureUses = { "cleric.channel-divinity": 1 };
+    const derived = deriveSheet(character, SRD_CONTENT);
+
+    const shortRested = applyRest(character, derived, "short");
+    expect(shortRested.resources?.featureUses?.["cleric.channel-divinity"]).toBe(2);
+
+    const longRested = applyRest(character, derived, "long");
+    expect(longRested.resources?.featureUses?.["cleric.channel-divinity"]).toBe(3);
   });
 
   it("applies condition roll adjustments and resolves advantage conflicts", () => {

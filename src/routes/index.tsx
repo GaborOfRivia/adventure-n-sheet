@@ -33,6 +33,7 @@ import {
 } from "@/lib/rules";
 import {
   applyRest,
+  divineSparkDiceAtLevel,
   CONDITION_LABELS,
   deriveSheet,
   evaluateFormula,
@@ -40,6 +41,7 @@ import {
   resolveFormula,
   resolveRollMode,
   spellDamageFormulaAtLevel,
+  spellSaveDC,
   type DerivedFeature,
   type DerivedSpellSlot,
 } from "@/lib/engine";
@@ -160,6 +162,10 @@ function Index() {
   const [diceStatus, setDiceStatus] = useState<DiceStatus>(getDiceStatus);
   const [pendingRolls, setPendingRolls] = useState(0);
   const [rollError, setRollError] = useState("");
+  const [divineSparkOpen, setDivineSparkOpen] = useState(false);
+  const [divineSparkTarget, setDivineSparkTarget] = useState("");
+  const [divineSparkDamageType, setDivineSparkDamageType] = useState<"Sugárzó" | "Nekrotikus">("Sugárzó");
+  const [turnUndeadMessage, setTurnUndeadMessage] = useState("");
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
   const reservedResources = useRef(new Set<string>());
@@ -616,6 +622,60 @@ function Index() {
     );
   }
 
+  async function activateDivineSpark(mode: "heal" | "damage") {
+    if (!rollReady) return;
+    const entry = derived.features.find((feature) =>
+      feature.ownerType === "class" && feature.ownerId === "cleric" && feature.feature.id === "channel-divinity",
+    );
+    if (!entry) return;
+    const resource = featureResource(entry);
+    if (!resource || resource.current <= 0 || !reserveResource(resource.id)) {
+      setRollError("Nincs felhasználható Isteni Energia.");
+      return;
+    }
+    if (!divineSparkTarget.trim()) {
+      releaseResource(resource.id);
+      setRollError("Add meg a célpont nevét.");
+      return;
+    }
+    spendFeatureResource(resource);
+    try {
+      const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 1;
+      const formula = divineSparkDiceAtLevel(clericLevel) + signed(derived.abilities.wis.modifier);
+      if (mode === "heal") {
+        await performRoll(formula, "Isteni Szikra · Gyógyítás" + (divineSparkTarget.trim() ? " · " + divineSparkTarget.trim() : ""), "check");
+      } else {
+        const saveDc = spellSaveDC(derived.proficiencyBonus, derived.abilities.wis.modifier);
+        await performRoll(formula, "Isteni Szikra · " + divineSparkTarget.trim() + " · " + divineSparkDamageType + " sebzés · CON mentő DC " + saveDc + " (siker esetén fele)", "damage");
+      }
+      setDivineSparkOpen(false);
+      setDivineSparkTarget("");
+      setRollError("");
+    } finally {
+      releaseResource(resource.id);
+    }
+  }
+  function activateTurnUndead() {
+    const entry = derived.features.find((feature) =>
+      feature.ownerType === "class" && feature.ownerId === "cleric" && feature.feature.id === "channel-divinity",
+    );
+    if (!entry) return;
+    const resource = featureResource(entry);
+    if (!resource || resource.current <= 0 || !reserveResource(resource.id)) {
+      setRollError("Nincs felhasználható Isteni Energia.");
+      return;
+    }
+    try {
+      spendFeatureResource(resource);
+      const saveDc = spellSaveDC(derived.proficiencyBonus, derived.abilities.wis.modifier);
+      setTurnUndeadMessage(
+        "A 30 lábon belüli, általad választott összes élőholt Bölcsesség-mentőt dob DC " + saveDc + " ellen. Sikertelen mentés: 1 percig Rémült és Cselekvőképtelen, és a köre alatt igyekszik minél messzebb kerülni tőled. A hatás korábban véget ér, ha sebzést szenved, te Cselekvőképtelenné válsz vagy meghalsz. A mentődobásokat a mesélő kezeli.",
+      );
+      setRollError("");
+    } finally {
+      releaseResource(resource.id);
+    }
+  }
   async function activateFeature(entry: DerivedFeature) {
     if (!rollReady || entry.feature.activation === "passive") return;
     const resource = featureResource(entry);
@@ -1728,18 +1788,64 @@ function Index() {
                         <button
                           type="button"
                           disabled={
-                            (rollCount > 0 && !rollReady) ||
+                            ((rollCount > 0 || entry.feature.id === "channel-divinity") && !rollReady) ||
                             (resource !== undefined &&
                               (resource.current <= 0 || reservedResources.current.has(resource.id)))
                           }
-                          onClick={() => void activateFeature(entry)}
+                          onClick={() => {
+                            if (entry.feature.id === "channel-divinity") {
+                              setDivineSparkOpen((open) => !open);
+                            } else {
+                              void activateFeature(entry);
+                            }
+                          }}
                         >
-                          {entry.feature.id === "bardic-inspiration"
-                            ? "Felhasználás rögzítése"
-                            : rollCount
-                              ? "Használat / dobás"
-                              : "Használat"}
+                          {entry.feature.id === "channel-divinity"
+                            ? "Isteni Energia"
+                            : entry.feature.id === "bardic-inspiration"
+                              ? "Felhasználás rögzítése"
+                              : rollCount
+                                ? "Használat / dobás"
+                                : "Használat"}
                         </button>
+                      )}
+                      {entry.feature.id === "channel-divinity" && divineSparkOpen && (
+                        <div className="ddb-inline-editor">
+                          <label>
+                            Célpont neve
+                            <input
+                              value={divineSparkTarget}
+                              onChange={(event) => setDivineSparkTarget(event.target.value)}
+                              placeholder="A célpontként választott lény neve"
+                            />
+                          </label>
+                          <div className="ddb-inline-actions">
+                            <button type="button" onClick={() => setDivineSparkDamageType("Sugárzó")} aria-pressed={divineSparkDamageType === "Sugárzó"}>Sugárzó</button>
+                            <button type="button" onClick={() => setDivineSparkDamageType("Nekrotikus")} aria-pressed={divineSparkDamageType === "Nekrotikus"}>Nekrotikus</button>
+                          </div>
+                          <div className="ddb-inline-actions">
+                            <button
+                              type="button"
+                              disabled={!resource || resource.current <= 0 || reservedResources.current.has(resource.id)}
+                              onClick={activateTurnUndead}
+                            >
+                              Élőholtak elűzése
+                            </button>
+                          </div>
+                          {turnUndeadMessage && <p role="status">{turnUndeadMessage}</p>}
+                          <div className="ddb-inline-actions">
+                            <button type="button" disabled={!rollReady || !divineSparkTarget.trim() || !resource || resource.current <= 0} onClick={() => void activateDivineSpark("heal")}>
+                              Gyógyítás
+                            </button>
+                            <button type="button" disabled={!rollReady || !divineSparkTarget.trim() || !resource || resource.current <= 0} onClick={() => void activateDivineSpark("damage")}>
+                              Sebzés
+                            </button>
+                          </div>
+                          <small>
+                            {divineSparkDiceAtLevel(character.classLevels.find((item) => item.classId === "cleric")?.level ?? 1)}
+                            {signed(derived.abilities.wis.modifier)} · Másik, látótávolságban lévő lény 50 lábon belül. Sebzésnél CON mentő a varázslatmentő DC ellen.
+                          </small>
+                        </div>
                       )}
                     </div>
                   );

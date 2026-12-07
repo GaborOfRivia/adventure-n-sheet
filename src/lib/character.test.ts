@@ -225,4 +225,40 @@ describe("2024 character calculations", () => {
     expect(maximumHitPoints(character)).toBe(44);
     expect(skillBonus(character, "athletics")).toBe(6);
   });
+  it("includes the 2024 Cleric class features at their correct class levels", () => {
+    const cleric = SRD_CONTENT.classes.find((entry) => entry.id === "cleric");
+    expect(cleric).toBeDefined();
+    const expected = [
+      ["spellcasting", 1],
+      ["divine-order", 1],
+      ["channel-divinity", 2],
+      ["sear-undead", 5],
+      ["blessed-strikes", 7],
+      ["divine-intervention", 10],
+      ["improved-blessed-strikes", 14],
+      ["greater-divine-intervention", 20],
+    ];
+    for (const [id, level] of expected) {
+      expect(cleric!.features).toContainEqual(
+        expect.objectContaining({ id, level, description: expect.any(String) }),
+      );
+    }
+    expect(cleric!.features.every((feature) => feature.description.trim().length > 0)).toBe(true);
+  });
+
+  it("includes the complete 2024 PHB feature progression for all four Cleric domains", () => {
+    const expected: Record<string, number[]> = {
+      "life-domain": [3, 3, 3, 6, 17],
+      "light-domain": [3, 3, 3, 6, 17],
+      "trickery-domain": [3, 3, 3, 6, 17],
+      "war-domain": [3, 3, 3, 6, 17],
+    };
+    for (const [id, levels] of Object.entries(expected)) {
+      const subclass = SRD_CONTENT.subclasses.find((entry) => entry.id === id);
+      expect(subclass, id).toBeDefined();
+      expect(subclass!.features.map((feature) => feature.level).sort((a, b) => a - b), id).toEqual(levels);
+      expect(subclass!.features.every((feature) => feature.description.trim().length > 0), id).toBe(true);
+    }
+  });
+
 });
