@@ -16,11 +16,16 @@ describe("2024 character calculations", () => {
   it("tracks XP thresholds and normalizes imported XP safely", () => {
     const character = defaultCharacter();
     expect(character.experiencePoints).toBe(0);
-    expect(experienceForLevel(5)).toBe(6500);
-    expect(experienceForNextLevel(4)).toBe(6500);
+    expect(experienceForLevel(5)).toBe(5500);
+    expect(experienceForLevel(15)).toBe(155000);
+    expect(experienceForLevel(18)).toBe(255000);
+    expect(experienceForNextLevel(4)).toBe(5500);
     expect(experienceForNextLevel(20)).toBeNull();
     expect(normalizeCharacter({ ...character, experiencePoints: 1234.9 })?.experiencePoints).toBe(1234);
     expect(normalizeCharacter({ ...character, experiencePoints: -50 })?.experiencePoints).toBe(0);
+    expect(character.advancementMode).toBe("xp");
+    expect(normalizeCharacter({ ...character, advancementMode: "milestone" })?.advancementMode).toBe("milestone");
+    expect(normalizeCharacter({ ...character, advancementMode: "unknown" } as unknown)?.advancementMode).toBe("xp");
   });
 
   it("keeps custom rule IDs when normalizing with loaded content packs", () => {
