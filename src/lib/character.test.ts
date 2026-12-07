@@ -33,6 +33,7 @@ describe("2024 character calculations", () => {
           name: "Egyedi alosztály",
           source: "custom",
           classId: "custom-class",
+          selectionLevel: 1,
         },
       ],
       species: [
