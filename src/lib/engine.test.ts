@@ -4,6 +4,7 @@ import {
   applyRest,
   divineSparkDiceAtLevel,
   spellSaveDC,
+  searUndeadDamageFormula,
   deriveSheet,
   evaluateFormula,
   resolveFormula,
@@ -395,6 +396,13 @@ describe("data-driven rules engine", () => {
 
     const longRested = applyRest(character, derived, "long");
     expect(longRested.resources?.featureUses?.["cleric.channel-divinity"]).toBe(3);
+  });
+
+  it("calculates Sear Undead damage dice from Wisdom modifier with a minimum of one die", () => {
+    expect(searUndeadDamageFormula(-2)).toBe("1d8");
+    expect(searUndeadDamageFormula(0)).toBe("1d8");
+    expect(searUndeadDamageFormula(1)).toBe("1d8");
+    expect(searUndeadDamageFormula(3)).toBe("3d8");
   });
 
   it("applies condition roll adjustments and resolves advantage conflicts", () => {
