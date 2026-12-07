@@ -39,6 +39,7 @@ export interface DerivedFeature {
   ownerType: "class" | "subclass" | "species" | "background" | "feat" | "item" | "spell";
   ownerId: string;
   feature: RuleFeature;
+  scalingValue?: string;
 }
 
 export interface DerivedResource {
@@ -310,7 +311,17 @@ export function deriveSheet(
     ownerLevel: number,
   ) => {
     for (const feature of ownerFeatures) {
-      if (feature.level <= ownerLevel) features.push({ ownerType, ownerId, feature });
+      if (feature.level <= ownerLevel) {
+        const scalingLevel = feature.scaling
+          ? classLevelMap[feature.scaling.classId] ?? 0
+          : ownerLevel;
+        const scalingValue = feature.scaling
+          ? [...feature.scaling.values]
+              .filter((step) => step.level <= scalingLevel)
+              .sort((a, b) => b.level - a.level)[0]?.value
+          : undefined;
+        features.push({ ownerType, ownerId, feature, ...(scalingValue ? { scalingValue } : {}) });
+      }
     }
   };
   for (const { classLevel, rule } of classRules) {
