@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   defaultCharacter,
+  experienceForLevel,
+  experienceForNextLevel,
   effectiveAbilities,
   maximumHitPoints,
   normalizeCharacter,
@@ -11,6 +13,16 @@ import { SRD_CONTENT } from "./rules";
 import { contentPackSchema } from "@/types/rules";
 
 describe("2024 character calculations", () => {
+  it("tracks XP thresholds and normalizes imported XP safely", () => {
+    const character = defaultCharacter();
+    expect(character.experiencePoints).toBe(0);
+    expect(experienceForLevel(5)).toBe(6500);
+    expect(experienceForNextLevel(4)).toBe(6500);
+    expect(experienceForNextLevel(20)).toBeNull();
+    expect(normalizeCharacter({ ...character, experiencePoints: 1234.9 })?.experiencePoints).toBe(1234);
+    expect(normalizeCharacter({ ...character, experiencePoints: -50 })?.experiencePoints).toBe(0);
+  });
+
   it("keeps custom rule IDs when normalizing with loaded content packs", () => {
     const customPack = contentPackSchema.parse({
       schemaVersion: 1,
