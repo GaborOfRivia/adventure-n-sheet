@@ -901,7 +901,7 @@ function Index() {
       : damageFormula(character, attack);
     const result = await performRoll(
       formula,
-      `${attack.name} sebzése${usesDivineStrike ? " · Áldott csapás" : ""}`,
+      `${attack.name} sebzése${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}`,
       "damage",
       critical,
     );
