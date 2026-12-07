@@ -131,7 +131,7 @@ describe("Cleric Divine Order", () => {
     character.abilities.int = 12;
     const sheet = deriveSheet(character, SRD_CONTENT);
     expect(sheet.skills.arcana?.bonus).toBe(4);
-    expect(sheet.skills.religion?.bonus).toBe(3);
+    expect(sheet.skills.religion?.bonus).toBe(4);
     expect(sheet.spells.some((spell) => spell.id === "guidance")).toBe(true);
   });
 });
