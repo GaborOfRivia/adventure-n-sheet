@@ -631,9 +631,9 @@ function Index() {
       setRollError("Nincs felhasználható Isteni Energia.");
       return;
     }
-    if (mode === "damage" && !divineSparkTarget.trim()) {
+    if (!divineSparkTarget.trim()) {
       releaseResource(resource.id);
-      setRollError("Sebzésnél add meg a célpont nevét.");
+      setRollError("Add meg a célpont nevét.");
       return;
     }
     spendFeatureResource(resource);
@@ -1793,7 +1793,7 @@ function Index() {
                             <input
                               value={divineSparkTarget}
                               onChange={(event) => setDivineSparkTarget(event.target.value)}
-                              placeholder="A lény neve (gyógyításnál opcionális)"
+                              placeholder="A célpontként választott lény neve"
                             />
                           </label>
                           <div className="ddb-inline-actions">
@@ -1801,7 +1801,7 @@ function Index() {
                             <button type="button" onClick={() => setDivineSparkDamageType("Nekrotikus")} aria-pressed={divineSparkDamageType === "Nekrotikus"}>Nekrotikus</button>
                           </div>
                           <div className="ddb-inline-actions">
-                            <button type="button" disabled={!rollReady || !resource || resource.current <= 0} onClick={() => void activateDivineSpark("heal")}>
+                            <button type="button" disabled={!rollReady || !divineSparkTarget.trim() || !resource || resource.current <= 0} onClick={() => void activateDivineSpark("heal")}>
                               Gyógyítás
                             </button>
                             <button type="button" disabled={!rollReady || !divineSparkTarget.trim() || !resource || resource.current <= 0} onClick={() => void activateDivineSpark("damage")}>
@@ -1810,7 +1810,7 @@ function Index() {
                           </div>
                           <small>
                             {divineSparkDiceAtLevel(character.classLevels.find((item) => item.classId === "cleric")?.level ?? 1)}
-                            {signed(derived.abilities.wis.modifier)} · 50 láb · Sebzésnél CON mentő a varázslatmentő DC ellen.
+                            {signed(derived.abilities.wis.modifier)} · Másik, látótávolságban lévő lény 50 lábon belül. Sebzésnél CON mentő a varázslatmentő DC ellen.
                           </small>
                         </div>
                       )}
