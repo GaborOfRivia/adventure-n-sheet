@@ -55,6 +55,8 @@ export interface Character {
   subclasses?: Record<string, string>;
   divineOrder?: "protector" | "thaumaturge";
   divineOrderCantripId?: string;
+  blessedStrikes?: "divine-strike" | "potent-spellcasting";
+  divineStrikeDamageType?: "radiant" | "necrotic";
   featIds?: string[];
   itemIds?: string[];
   spellIds?: string[];
@@ -370,6 +372,8 @@ export function normalizeCharacter(
   const divineOrder = clericLevel >= 1 && (r.divineOrder === "protector" || r.divineOrder === "thaumaturge") ? r.divineOrder : undefined;
   const availableCantripIds = contentPacks.flatMap((pack) => pack.spells).filter((spell) => spell.level === 0).map((spell) => spell.id);
   const divineOrderCantripId = divineOrder === "thaumaturge" && typeof r.divineOrderCantripId === "string" && availableCantripIds.includes(r.divineOrderCantripId) ? r.divineOrderCantripId : undefined;
+  const blessedStrikes = clericLevel >= 7 && (r.blessedStrikes === "divine-strike" || r.blessedStrikes === "potent-spellcasting") ? r.blessedStrikes : undefined;
+  const divineStrikeDamageType = r.divineStrikeDamageType === "necrotic" ? "necrotic" : "radiant";
   const speciesId = speciesRules.some((item) => item.id === r.speciesId)
     ? r.speciesId!
     : d.speciesId;
@@ -453,6 +457,8 @@ export function normalizeCharacter(
     subclasses,
     divineOrder,
     divineOrderCantripId,
+    blessedStrikes,
+    divineStrikeDamageType,
     featIds: Array.isArray(r.featIds)
       ? r.featIds.filter((id): id is string => typeof id === "string")
       : [],
