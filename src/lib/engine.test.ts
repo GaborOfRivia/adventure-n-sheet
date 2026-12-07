@@ -3,6 +3,7 @@ import { defaultCharacter } from "./character";
 import {
   applyRest,
   divineSparkDiceAtLevel,
+  spellSaveDC,
   deriveSheet,
   evaluateFormula,
   resolveFormula,
@@ -96,6 +97,13 @@ function characterWithClass(classId: string, level: number) {
   }
   return character;
 }
+
+describe("Cleric Channel Divinity", () => {
+  it("calculates the saving throw DC from proficiency and Wisdom", () => {
+    expect(spellSaveDC(2, 3)).toBe(13);
+    expect(spellSaveDC(6, 5)).toBe(19);
+  });
+});
 
 describe("Divine Spark", () => {
   it("uses the correct number of d8s at Cleric level breakpoints", () => {
