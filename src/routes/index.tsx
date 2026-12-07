@@ -1799,10 +1799,19 @@ function Index() {
                       value={draft.level}
                       onChange={(event) => {
                         const level = Math.min(20, Math.max(1, Number(event.target.value) || 1));
+                        const selectedSubclassId = draft.subclasses?.[draft.classId];
+                        const selectedSubclass = subclasses.find(
+                          (item) => item.id === selectedSubclassId,
+                        );
+                        const nextSubclasses = { ...(draft.subclasses ?? {}) };
+                        if (selectedSubclass && level < selectedSubclass.selectionLevel) {
+                          delete nextSubclasses[draft.classId];
+                        }
                         setDraft({
                           ...draft,
                           level,
                           classLevels: [{ classId: draft.classId, level }],
+                          subclasses: nextSubclasses,
                         });
                       }}
                     />
@@ -1817,11 +1826,25 @@ function Index() {
                       {subclasses
                         .filter((item) => item.classId === draft.classId)
                         .map((item) => (
-                          <option key={item.id} value={item.id}>
+                          <option
+                            key={item.id}
+                            value={item.id}
+                            disabled={draft.level < item.selectionLevel}
+                          >
                             {item.name}
+                            {draft.level < item.selectionLevel
+                              ? ` (${item.selectionLevel}. szinttől)`
+                              : ""}
                           </option>
                         ))}
                     </select>
+                    {subclasses.some(
+                      (item) => item.classId === draft.classId && draft.level < item.selectionLevel,
+                    ) && (
+                      <small className="ddb-muted">
+                        Az alkaszt a megfelelő kasztszint elérésekor választható ki.
+                      </small>
+                    )}
                   </label>
                   <fieldset className="ddb-choice-group">
                     <legend>
