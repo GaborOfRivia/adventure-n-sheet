@@ -82,6 +82,31 @@ describe("2024 character calculations", () => {
     expect(barbarian!.features.every((entry) => entry.description.trim().length > 0)).toBe(true);
   });
 
+  it("includes Bard class features from level 1 through level 20", () => {
+    const bard = SRD_CONTENT.classes.find((entry) => entry.id === "bard");
+    expect(bard).toBeDefined();
+    const levels = new Set(bard!.features.map((entry) => entry.level));
+    for (const level of [1, 2, 5, 7, 9, 10, 18, 20]) {
+      expect(levels.has(level), `Bard level ${level}`).toBe(true);
+    }
+    expect(bard!.features.every((entry) => entry.description.trim().length > 0)).toBe(true);
+  });
+
+  it("includes the complete 2024 PHB subclass feature progression for all four Bard colleges", () => {
+    const expected: Record<string, number[]> = {
+      "college-of-dance": [3, 6, 6, 14],
+      "college-of-glamour": [3, 3, 6, 14],
+      "college-of-lore": [3, 3, 6, 14],
+      "college-of-valor": [3, 3, 6, 14],
+    };
+    for (const [id, levels] of Object.entries(expected)) {
+      const subclass = SRD_CONTENT.subclasses.find((entry) => entry.id === id);
+      expect(subclass, id).toBeDefined();
+      expect(subclass!.features.map((entry) => entry.level).sort((a, b) => a - b), id).toEqual(levels);
+      expect(subclass!.features.every((entry) => entry.description.trim().length > 0), id).toBe(true);
+    }
+  });
+
   it("includes the complete 2024 PHB subclass feature progression for all four Barbarian paths", () => {
     const expected: Record<string, number[]> = {
       "path-of-the-berserker": [3, 6, 10, 14],
