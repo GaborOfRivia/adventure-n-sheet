@@ -123,6 +123,16 @@ describe("data-driven rules engine", () => {
     expect(sheet.hitDice).toEqual([{ classId: "fighter", current: 1, max: 1, die: 10 }]);
   });
 
+  it("uses recorded Hit Die rolls when calculating maximum HP", () => {
+    const character = characterWithClass("fighter", 2);
+    character.hitPointGains = { fighter: [10, 10] };
+    const rolled = deriveSheet(character, srd);
+    const fixedCharacter = characterWithClass("fighter", 2);
+    const fixed = deriveSheet(fixedCharacter, srd);
+
+    expect(rolled.hitPoints.max).toBe(fixed.hitPoints.max + 4);
+  });
+
   it("derives a level 5 wizard and full-caster spell slots", () => {
     const character = characterWithClass("wizard", 5);
     character.abilities.int = 16;
