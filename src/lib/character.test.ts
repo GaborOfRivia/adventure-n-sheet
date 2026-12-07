@@ -122,6 +122,25 @@ describe("2024 character calculations", () => {
     }
   });
 
+  it("persists a valid Cleric Divine Order and its extra cantrip", () => {
+    const character = defaultCharacter();
+    character.classId = "cleric";
+    character.level = 1;
+    character.classLevels = [{ classId: "cleric", level: 1 }];
+    character.divineOrder = "thaumaturge";
+    character.divineOrderCantripId = "guidance";
+    const normalized = normalizeCharacter(character, [SRD_CONTENT]);
+    expect(normalized?.divineOrder).toBe("thaumaturge");
+    expect(normalized?.divineOrderCantripId).toBe("guidance");
+  });
+
+  it("removes Divine Order choices when the character has no Cleric level", () => {
+    const character = defaultCharacter();
+    character.divineOrder = "protector";
+    const normalized = normalizeCharacter(character, [SRD_CONTENT]);
+    expect(normalized?.divineOrder).toBeUndefined();
+  });
+
   it("tracks XP thresholds and normalizes imported XP safely", () => {
     const character = defaultCharacter();
     expect(character.experiencePoints).toBe(0);

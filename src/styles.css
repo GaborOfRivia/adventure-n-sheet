@@ -413,3 +413,49 @@ body {
 /* Cleric: optional Sear Undead rider on Turn Undead */
 .ddb-sear-undead-toggle{display:flex;align-items:center;gap:8px;margin:8px 0;color:#c5d0da;font-size:10px;line-height:1.4;cursor:pointer}
 .ddb-sear-undead-toggle input{width:14px;height:14px;margin:0;accent-color:#c49a52}
+
+/* Clear, consistent feedback for every interactive button. */
+.ddb-app button:not(:disabled) {
+  transition:
+    transform 110ms ease,
+    filter 110ms ease,
+    box-shadow 110ms ease,
+    border-color 110ms ease,
+    background-color 110ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ddb-app button:not(:disabled):hover {
+  filter: brightness(1.16);
+}
+.ddb-app button:not(:disabled):active {
+  transform: translateY(2px) scale(.97);
+  filter: brightness(1.3);
+  box-shadow: inset 0 2px 5px #0008, 0 0 0 2px #d4b47766;
+}
+.ddb-app button:not(:disabled):focus-visible {
+  outline: 2px solid #e1c17d;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px #d4b4772e;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ddb-app button:not(:disabled) {
+    transition: none;
+  }
+}
+
+
+
+/* Cleric Divine Order choice panel */
+.ddb-divine-order{display:grid;gap:9px;margin:0 0 12px;padding:12px;border:1px solid #8e754a88;border-radius:4px;background:linear-gradient(120deg,#c39b5b12,#1b2028)}
+.ddb-divine-order label{display:grid;gap:6px;color:#d9c49a;font-size:10px;font-weight:700}
+.ddb-divine-order select{width:100%;padding:8px 9px;border:1px solid #66583f;border-radius:4px;background:#151b20;color:#e5e7eb;font:inherit}
+.ddb-divine-order p,.ddb-divine-order small{margin:0;color:#aeb9c4;font-size:10px;line-height:1.5}
+
+/* Separate the character sheet and builder into persistent top-level tabs. */
+.ddb-nav button{height:100%;display:flex;align-items:center;padding:0 2px;border:0;border-bottom:2px solid transparent;background:transparent;color:#9ca3af;font:inherit;cursor:pointer}
+.ddb-nav button.active{border-bottom-color:#49a5d6;color:#f4f5f7}
+.ddb-nav button:focus-visible{outline:2px solid #70b9e3;outline-offset:-3px}
+.ddb-builder-view{max-width:980px;margin:28px auto;padding:0 18px 42px}
+.ddb-editor-page{width:100%;max-height:none;min-height:min(720px,calc(100vh - 130px));box-shadow:0 12px 40px #0005}
+.ddb-editor-page .ddb-editor-content{flex:1;min-height:320px}
+@media(max-width:600px){.ddb-builder-view{margin:16px auto;padding:0 10px 24px}.ddb-editor-page{min-height:calc(100vh - 125px)}.ddb-editor-page .ddb-editor-content{min-height:260px}}

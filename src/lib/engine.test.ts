@@ -3,6 +3,9 @@ import { defaultCharacter } from "./character";
 import {
   applyRest,
   divineSparkDiceAtLevel,
+  divineStrikeDamageFormula,
+  potentSpellcastingDamageFormula,
+  isClericCantrip,
   spellSaveDC,
   searUndeadDamageFormula,
   deriveSheet,
@@ -12,7 +15,7 @@ import {
   spellDamageFormulaAtLevel,
 } from "./engine";
 import { ABILITY_IDS, SRD_CONTENT, type AbilityId } from "./rules";
-import { contentPackSchema, type ContentPack } from "@/types/rules";
+import { contentPackSchema, type ContentPack, type SpellRule } from "@/types/rules";
 
 const srd = contentPackSchema.parse({
   schemaVersion: 1,
@@ -106,11 +109,45 @@ describe("Cleric Channel Divinity", () => {
   });
 });
 
+describe("Blessed Strikes", () => {
+  it("adds Divine Strike damage and applies Potent Spellcasting to Cleric cantrips", () => {
+    expect(divineStrikeDamageFormula("1d8+3", "radiant")).toBe("1d8+3+1d8");
+    expect(divineStrikeDamageFormula("1d6+2", "necrotic")).toBe("1d6+2+1d8");
+    expect(potentSpellcastingDamageFormula("1d8", 3)).toBe("1d8+3");
+    expect(potentSpellcastingDamageFormula("1d8", -1)).toBe("1d8-1");
+    expect(potentSpellcastingDamageFormula("1d8", 0)).toBe("1d8");
+    expect(isClericCantrip({ id: "sacred-flame", level: 0 } as unknown as SpellRule)).toBe(true);
+    expect(isClericCantrip({ id: "fire-bolt", level: 0 } as SpellRule)).toBe(false);
+  });
+});
+
 describe("Divine Spark", () => {
   it("uses the correct number of d8s at Cleric level breakpoints", () => {
     expect([2, 6, 7, 12, 13, 17, 18, 20].map(divineSparkDiceAtLevel)).toEqual([
       "1d8", "1d8", "2d8", "2d8", "3d8", "3d8", "4d8", "4d8",
     ]);
+  });
+});
+
+describe("Cleric Divine Order", () => {
+  it("grants martial weapon proficiency and heavy armor training to Protector", () => {
+    const character = characterWithClass("cleric", 1);
+    character.divineOrder = "protector";
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.otherProficiencies["Martial weapons"]).toBe(1);
+    expect(sheet.otherProficiencies["Heavy armor"]).toBe(1);
+  });
+
+  it("adds Wisdom to Arcana and Religion and grants the selected Thaumaturge cantrip", () => {
+    const character = characterWithClass("cleric", 1);
+    character.divineOrder = "thaumaturge";
+    character.divineOrderCantripId = "guidance";
+    character.abilities.wis = 16;
+    character.abilities.int = 12;
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.skills.arcana?.bonus).toBe(4);
+    expect(sheet.skills.religion?.bonus).toBe(4);
+    expect(sheet.spells.some((spell) => spell.id === "guidance")).toBe(true);
   });
 });
 

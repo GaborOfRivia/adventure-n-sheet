@@ -34,6 +34,9 @@ import {
 import {
   applyRest,
   divineSparkDiceAtLevel,
+  divineStrikeDamageFormula,
+  potentSpellcastingDamageFormula,
+  isClericCantrip,
   CONDITION_LABELS,
   deriveSheet,
   evaluateFormula,
@@ -171,6 +174,7 @@ function Index() {
   const [lastResourceUse, setLastResourceUse] = useState<{ id: string; name: string; max: number } | null>(null);
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
+  const [divineStrikeUsed, setDivineStrikeUsed] = useState(false);
   const reservedResources = useRef(new Set<string>());
 
   const isRolling = pendingRolls > 0;
@@ -179,6 +183,8 @@ function Index() {
   const classes = uniqueRules(loadedContent.map((pack) => pack.classes)).map(toClassDef);
   const subclasses = uniqueRules(loadedContent.map((pack) => pack.subclasses));
   const feats = uniqueRules(loadedContent.map((pack) => pack.feats));
+  const contentSpells = uniqueRules(loadedContent.map((pack) => pack.spells));
+  const clericCantrips = contentSpells.filter((spell) => spell.level === 0 && ["guidance", "light", "mending", "resistance", "sacred-flame", "spare-the-dying", "thaumaturgy", "toll-the-dead", "word-of-radiance"].includes(spell.id) && !(character.spellIds ?? []).includes(spell.id));
   const speciesRules = uniqueRules(loadedContent.map((pack) => pack.species)).map(toSpeciesDef);
   const contentForBackgrounds = {
     ...BUILTIN_CONTENT,
@@ -764,7 +770,10 @@ function Index() {
       const slotLevel = slot?.level ?? spell.level;
       const spellContext = formulaContextFor(character, derived, slotLevel);
       const damageFormula = spellDamageFormulaAtLevel(spell, slotLevel);
-      const formula = damageFormula ? resolveFormula(damageFormula, spellContext) : undefined;
+      let formula = damageFormula ? resolveFormula(damageFormula, spellContext) : undefined;
+      if (formula && isClericCantrip(spell) && character.blessedStrikes === "potent-spellcasting") {
+        formula = potentSpellcastingDamageFormula(formula, derived.abilities.wis.modifier);
+      }
       const saveLabel =
         spell.saveOrAttack?.type === "save"
           ? ` · Mentő DC ${8 + derived.proficiencyBonus + abilityModifier}${
@@ -885,12 +894,18 @@ function Index() {
 
   async function performDamageRoll(attack: Character["attacks"][number]) {
     const critical = pendingCritical[attack.id] ?? false;
-    await performRoll(
-      damageFormula(character, attack),
-      `${attack.name} sebzése`,
+    const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0;
+    const usesDivineStrike = clericLevel >= 7 && character.blessedStrikes === "divine-strike" && !divineStrikeUsed;
+    const formula = usesDivineStrike
+      ? divineStrikeDamageFormula(damageFormula(character, attack), character.divineStrikeDamageType ?? "radiant")
+      : damageFormula(character, attack);
+    const result = await performRoll(
+      formula,
+      `${attack.name} sebzése${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}`,
       "damage",
       critical,
     );
+    if (usesDivineStrike && result) setDivineStrikeUsed(true);
     if (critical) {
       setPendingCritical((previous) => ({ ...previous, [attack.id]: false }));
     }
@@ -1131,11 +1146,16 @@ function Index() {
             OWLBEAR <b>KARAKTERLAP</b>
           </span>
         </div>
-        <nav className="ddb-nav">
-          <span className="active">KARAKTERLAP</span>
-          <span>KÉPESSÉGEK</span>
-          <span>FELSZERELÉS</span>
-          <span>VARÁZSLATOK</span>
+        <nav className="ddb-nav" aria-label="Fő nézetek">
+          <button type="button" className={!editing ? "active" : ""} aria-current={!editing ? "page" : undefined} onClick={() => setEditing(false)}>
+            KARAKTERLAP
+          </button>
+          <button type="button" className={editing ? "active" : ""} aria-current={editing ? "page" : undefined} onClick={() => {
+            if (!draft) openEditor();
+            else setEditing(true);
+          }}>
+            KARAKTERALKOTÓ
+          </button>
         </nav>
         <div className="ddb-connection">
           <i />
@@ -1143,7 +1163,9 @@ function Index() {
         </div>
       </header>
 
-      <section className="ddb-character-banner">
+      {!editing && (
+        <>
+<section className="ddb-character-banner">
         <div className="ddb-avatar">
           {character.name.trim().charAt(0).toLocaleUpperCase("hu") || "?"}
         </div>
@@ -1805,6 +1827,86 @@ function Index() {
                   Visszavonás · {lastResourceUse.name}
                 </button>
               )}
+              {(character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0) >= 1 && (
+                <section className="ddb-divine-order">
+                  <label>
+                    Isteni Rend · 1. szint
+                    <select
+                      value={character.divineOrder ?? ""}
+                      onChange={(event) => setCharacter({
+                        ...character,
+                        divineOrder: event.target.value === "protector" || event.target.value === "thaumaturge" ? event.target.value : undefined,
+                        divineOrderCantripId: event.target.value === "thaumaturge" ? character.divineOrderCantripId : undefined,
+                      })}
+                    >
+                      <option value="">Válassz Isteni Rendet</option>
+                      <option value="protector">Védelmező (Protector)</option>
+                      <option value="thaumaturge">Csodatevő (Thaumaturge)</option>
+                    </select>
+                  </label>
+                  {character.divineOrder === "protector" && (
+                    <p>Jártasság: harci fegyverek. Páncéltanítás: nehéz páncél.</p>
+                  )}
+                  {character.divineOrder === "thaumaturge" && (
+                    <>
+                      <p>Az Arkánum és Vallás próbákhoz hozzáadódik a Bölcsesség módosítód ({signed(derived.abilities.wis.modifier)}).</p>
+                      <label>
+                        Isteni Rend varázstrükkje
+                        <select
+                          value={character.divineOrderCantripId ?? ""}
+                          onChange={(event) => setCharacter({ ...character, divineOrderCantripId: event.target.value || undefined })}
+                        >
+                          <option value="">Válassz papi varázstrükköt</option>
+                          {clericCantrips.map((spell) => (
+                            <option key={spell.id} value={spell.id}>{spell.name}</option>
+                          ))}
+                        </select>
+                      </label>
+                      {clericCantrips.length === 0 && !character.divineOrderCantripId && (
+                        <small>A jelenleg betöltött tartalomban nincs további választható papi varázstrükk.</small>
+                      )}
+                    </>
+                  )}
+                </section>
+              )}
+              {(character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0) >= 7 && (
+                <section className="ddb-divine-order">
+                  <label>
+                    Megáldott csapások · 7. szint
+                    <select
+                      value={character.blessedStrikes ?? ""}
+                      onChange={(event) => setCharacter({
+                        ...character,
+                        blessedStrikes: event.target.value === "divine-strike" || event.target.value === "potent-spellcasting" ? event.target.value : undefined,
+                      })}
+                    >
+                      <option value="">Válassz lehetőséget</option>
+                      <option value="divine-strike">Isteni csapás (Divine Strike)</option>
+                      <option value="potent-spellcasting">Erőteljes varázslás (Potent Spellcasting)</option>
+                    </select>
+                  </label>
+                  {character.blessedStrikes === "divine-strike" && (
+                    <>
+                      <label>
+                        Isteni csapás sebzéstípusa
+                        <select
+                          value={character.divineStrikeDamageType ?? "radiant"}
+                          onChange={(event) => setCharacter({ ...character, divineStrikeDamageType: event.target.value === "necrotic" ? "necrotic" : "radiant" })}
+                        >
+                          <option value="radiant">Sugárzó</option>
+                          <option value="necrotic">Nekrotikus</option>
+                        </select>
+                      </label>
+                      <p>Találat utáni fegyversebzés-dobáskor automatikusan hozzáad 1d8 sebzést, körönként egyszer. Kritikus találatnál a kockák duplázódnak.</p>
+                      <p>{divineStrikeUsed ? "Ebben a körben már felhasználtad." : "Ebben a körben még felhasználható."}</p>
+                      <button type="button" className="ddb-secondary-button" onClick={() => setDivineStrikeUsed(false)}>Új kör · használat visszaállítása</button>
+                    </>
+                  )}
+                  {character.blessedStrikes === "potent-spellcasting" && (
+                    <p>A papi varázstrükkök sebzéséhez automatikusan hozzáadódik a Bölcsesség módosítód ({signed(derived.abilities.wis.modifier)}).</p>
+                  )}
+                </section>
+              )}
               <div className="ddb-content-list">
                 {derived.features.map((entry) => {
                   const resource = featureResource(entry);
@@ -2237,18 +2339,13 @@ function Index() {
         </div>
       )}
 
+              </>
+      )}
+
       {editing && draft && (
-        <div
-          className="ddb-dialog-backdrop"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setEditing(false);
-              setDraft(null);
-            }
-          }}
-        >
+        <section className="ddb-builder-view">
           <form
-            className="ddb-editor"
+            className="ddb-editor ddb-editor-page"
             role="dialog"
             aria-modal="true"
             aria-labelledby="ddb-editor-title"
@@ -2269,11 +2366,8 @@ function Index() {
               <button
                 type="button"
                 className="ddb-close-button"
-                aria-label="Szerkesztő bezárása"
-                onClick={() => {
-                  setEditing(false);
-                  setDraft(null);
-                }}
+                aria-label="Vissza a karakterlaphoz"
+                onClick={() => setEditing(false)}
               >
                 ×
               </button>
@@ -2735,7 +2829,7 @@ function Index() {
               </button>
             </footer>
           </form>
-        </div>
+        </section>
       )}
     </main>
   );

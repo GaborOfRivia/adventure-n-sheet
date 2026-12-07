@@ -35,6 +35,25 @@ export function searUndeadDamageFormula(wisdomModifier: number): string {
   return `${Math.max(1, Math.trunc(wisdomModifier))}d8`;
 }
 
+export function divineStrikeDamageFormula(baseFormula: string, damageType: "radiant" | "necrotic" = "radiant"): string {
+  void damageType;
+  return `${baseFormula}+1d8`;
+}
+
+export function potentSpellcastingDamageFormula(baseFormula: string, wisdomModifier: number): string {
+  const modifier = Math.trunc(wisdomModifier);
+  return modifier === 0 ? baseFormula : `${baseFormula}${modifier > 0 ? "+" : ""}${modifier}`;
+}
+
+const CLERIC_CANTRIP_IDS = new Set([
+  "guidance", "light", "mending", "resistance", "sacred-flame",
+  "spare-the-dying", "thaumaturgy", "toll-the-dead", "word-of-radiance",
+]);
+
+export function isClericCantrip(spell: SpellRule): boolean {
+  return spell.level === 0 && CLERIC_CANTRIP_IDS.has(spell.id);
+}
+
 export function divineSparkDiceAtLevel(clericLevel: number): string {
   if (clericLevel >= 18) return "4d8";
   if (clericLevel >= 13) return "3d8";
@@ -369,6 +388,7 @@ export function deriveSheet(
     const item = findRule(rules.items, itemId, "tárgy");
     addFeatures("item", item.id, item.features, level);
   }
+  const clericLevel = classLevelMap.cleric ?? 0;
   const spells: SpellRule[] = [];
   const spellIds = new Set<string>();
   const addSpell = (spell: SpellRule) => {
@@ -377,6 +397,10 @@ export function deriveSheet(
     spells.push(spell);
     addFeatures("spell", spell.id, spell.features, level);
   };
+  if (clericLevel >= 1 && character.divineOrder === "thaumaturge" && character.divineOrderCantripId) {
+    const extraCantrip = rules.spells.find((spell) => spell.id === character.divineOrderCantripId && spell.level === 0);
+    if (extraCantrip) addSpell(extraCantrip);
+  }
   for (const spellId of character.spellIds ?? []) {
     addSpell(findRule(rules.spells, spellId, "varázslat"));
   }
@@ -399,6 +423,16 @@ export function deriveSheet(
   const grantedResources: DerivedResource[] = [];
   const rollAdjustments: DerivedSheet["rollAdjustments"] = [];
   const featureResources: DerivedResource[] = [];
+
+  if (clericLevel >= 1 && character.divineOrder === "protector") {
+    otherProficiencies["Martial weapons"] = 1;
+    otherProficiencies["Heavy armor"] = 1;
+  }
+  if (clericLevel >= 1 && character.divineOrder === "thaumaturge") {
+    const wisdomBonus = abilities.wis.modifier;
+    modifiers["skill.arcana"] = (modifiers["skill.arcana"] ?? 0) + wisdomBonus;
+    modifiers["skill.religion"] = (modifiers["skill.religion"] ?? 0) + wisdomBonus;
+  }
 
   const startingClass = classRules[0]?.rule;
   for (const ability of startingClass?.savingThrows ?? []) {
