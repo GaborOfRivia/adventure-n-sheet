@@ -35,13 +35,9 @@ export function searUndeadDamageFormula(wisdomModifier: number): string {
   return `${Math.max(1, Math.trunc(wisdomModifier))}d8`;
 }
 
-export function divineStrikeDamageFormula(
-  baseFormula: string,
-  damageType: "radiant" | "necrotic" = "radiant",
-  clericLevel = 7,
-): string {
+export function divineStrikeDamageFormula(baseFormula: string, damageType: "radiant" | "necrotic" = "radiant"): string {
   void damageType;
-  return `${baseFormula}+${clericLevel >= 14 ? "2d8" : "1d8"}`;
+  return `${baseFormula}+1d8`;
 }
 
 export function improvedPotentSpellcastingTempHp(wisdomModifier: number): number {
