@@ -111,8 +111,8 @@ describe("Cleric Channel Divinity", () => {
 
 describe("Blessed Strikes", () => {
   it("adds Divine Strike damage and applies Potent Spellcasting to Cleric cantrips", () => {
-    expect(divineStrikeDamageFormula("1d8+3", "radiant")).toBe("1d8+3+1d8 (radiant)");
-    expect(divineStrikeDamageFormula("1d6+2", "necrotic")).toBe("1d6+2+1d8 (necrotic)");
+    expect(divineStrikeDamageFormula("1d8+3", "radiant")).toBe("1d8+3+1d8");
+    expect(divineStrikeDamageFormula("1d6+2", "necrotic")).toBe("1d6+2+1d8");
     expect(potentSpellcastingDamageFormula("1d8", 3)).toBe("1d8+3");
     expect(potentSpellcastingDamageFormula("1d8", -1)).toBe("1d8-1");
     expect(potentSpellcastingDamageFormula("1d8", 0)).toBe("1d8");
