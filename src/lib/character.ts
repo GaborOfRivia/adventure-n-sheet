@@ -170,6 +170,18 @@ export function experienceForLevel(level: number): number {
 export function experienceForNextLevel(level: number): number | null {
   return level >= 20 ? null : EXPERIENCE_THRESHOLDS[clampLevel(level)];
 }
+
+/** 2024 Player's Handbook Ability Score Improvement class levels. */
+export function abilityScoreImprovementLevels(classId: string): number[] {
+  if (classId === "fighter") return [4, 6, 8, 12, 14, 16];
+  if (classId === "rogue") return [4, 8, 10, 12, 16];
+  return [4, 8, 12, 16];
+}
+
+export function grantsAbilityScoreImprovement(classId: string, classLevel: number): boolean {
+  return abilityScoreImprovementLevels(classId).includes(classLevel);
+}
+
 export const abilityMod = (score: number) => Math.floor((score - 10) / 2);
 export const proficiencyBonus = (level: number) => 2 + Math.floor((clampLevel(level) - 1) / 4);
 
