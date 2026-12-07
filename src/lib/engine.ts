@@ -31,6 +31,10 @@ export function spellSaveDC(proficiencyBonus: number, abilityModifier: number): 
   return 8 + proficiencyBonus + abilityModifier;
 }
 
+export function searUndeadDamageFormula(wisdomModifier: number): string {
+  return `${Math.max(1, Math.trunc(wisdomModifier))}d8`;
+}
+
 export function divineSparkDiceAtLevel(clericLevel: number): string {
   if (clericLevel >= 18) return "4d8";
   if (clericLevel >= 13) return "3d8";
