@@ -72,6 +72,21 @@ describe("2024 character calculations", () => {
       .toEqual(["abjurer", "diviner", "evoker", "illusionist"]);
   });
 
+  it("includes the complete 2024 PHB subclass feature progression for all four Barbarian paths", () => {
+    const expected: Record<string, number[]> = {
+      "path-of-the-berserker": [3, 6, 10, 14],
+      "path-of-the-wild-heart": [3, 3, 6, 10, 14],
+      "path-of-the-world-tree": [3, 6, 10, 14],
+      "path-of-the-zealot": [3, 3, 6, 10, 14],
+    };
+    for (const [id, levels] of Object.entries(expected)) {
+      const subclass = SRD_CONTENT.subclasses.find((entry) => entry.id === id);
+      expect(subclass, id).toBeDefined();
+      expect(subclass!.features.map((entry) => entry.level).sort((a, b) => a - b), id).toEqual(levels);
+      expect(subclass!.features.every((entry) => entry.description.trim().length > 0), id).toBe(true);
+    }
+  });
+
   it("tracks XP thresholds and normalizes imported XP safely", () => {
     const character = defaultCharacter();
     expect(character.experiencePoints).toBe(0);
