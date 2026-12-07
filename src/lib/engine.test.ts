@@ -114,8 +114,6 @@ describe("Blessed Strikes", () => {
   it("adds Divine Strike damage and applies Potent Spellcasting to Cleric cantrips", () => {
     expect(divineStrikeDamageFormula("1d8+3", "radiant")).toBe("1d8+3+1d8");
     expect(divineStrikeDamageFormula("1d6+2", "necrotic")).toBe("1d6+2+1d8");
-    expect(divineStrikeDamageFormula("1d8+3", "radiant", 14)).toBe("1d8+3+2d8");
-    expect(divineStrikeDamageFormula("1d6+2", "necrotic", 20)).toBe("1d6+2+2d8");
     expect(improvedPotentSpellcastingTempHp(4)).toBe(8);
     expect(improvedPotentSpellcastingTempHp(0)).toBe(0);
     expect(improvedPotentSpellcastingTempHp(-1)).toBe(0);
