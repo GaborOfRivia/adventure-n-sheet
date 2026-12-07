@@ -41,6 +41,7 @@ import {
   resolveFormula,
   resolveRollMode,
   spellDamageFormulaAtLevel,
+  spellSaveDC,
   type DerivedFeature,
   type DerivedSpellSlot,
 } from "@/lib/engine";
@@ -164,6 +165,7 @@ function Index() {
   const [divineSparkOpen, setDivineSparkOpen] = useState(false);
   const [divineSparkTarget, setDivineSparkTarget] = useState("");
   const [divineSparkDamageType, setDivineSparkDamageType] = useState<"Sugárzó" | "Nekrotikus">("Sugárzó");
+  const [turnUndeadMessage, setTurnUndeadMessage] = useState("");
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
   const reservedResources = useRef(new Set<string>());
@@ -643,11 +645,32 @@ function Index() {
       if (mode === "heal") {
         await performRoll(formula, "Isteni Szikra · Gyógyítás" + (divineSparkTarget.trim() ? " · " + divineSparkTarget.trim() : ""), "check");
       } else {
-        const saveDc = 8 + derived.proficiencyBonus + derived.abilities.wis.modifier;
+        const saveDc = spellSaveDC(derived.proficiencyBonus, derived.abilities.wis.modifier);
         await performRoll(formula, "Isteni Szikra · " + divineSparkTarget.trim() + " · " + divineSparkDamageType + " sebzés · CON mentő DC " + saveDc + " (siker esetén fele)", "damage");
       }
       setDivineSparkOpen(false);
       setDivineSparkTarget("");
+      setRollError("");
+    } finally {
+      releaseResource(resource.id);
+    }
+  }
+  function activateTurnUndead() {
+    const entry = derived.features.find((feature) =>
+      feature.ownerType === "class" && feature.ownerId === "cleric" && feature.feature.id === "channel-divinity",
+    );
+    if (!entry) return;
+    const resource = featureResource(entry);
+    if (!resource || resource.current <= 0 || !reserveResource(resource.id)) {
+      setRollError("Nincs felhasználható Isteni Energia.");
+      return;
+    }
+    try {
+      spendFeatureResource(resource);
+      const saveDc = spellSaveDC(derived.proficiencyBonus, derived.abilities.wis.modifier);
+      setTurnUndeadMessage(
+        "A 30 lábon belüli, általad választott összes élőholt Bölcsesség-mentőt dob DC " + saveDc + " ellen. Sikertelen mentés: 1 percig Rémült és Cselekvőképtelen, és a köre alatt igyekszik minél messzebb kerülni tőled. A hatás korábban véget ér, ha sebzést szenved, te Cselekvőképtelenné válsz vagy meghalsz. A mentődobásokat a mesélő kezeli.",
+      );
       setRollError("");
     } finally {
       releaseResource(resource.id);
@@ -1778,7 +1801,7 @@ function Index() {
                           }}
                         >
                           {entry.feature.id === "channel-divinity"
-                            ? "Isteni Szikra"
+                            ? "Isteni Energia"
                             : entry.feature.id === "bardic-inspiration"
                               ? "Felhasználás rögzítése"
                               : rollCount
@@ -1800,6 +1823,16 @@ function Index() {
                             <button type="button" onClick={() => setDivineSparkDamageType("Sugárzó")} aria-pressed={divineSparkDamageType === "Sugárzó"}>Sugárzó</button>
                             <button type="button" onClick={() => setDivineSparkDamageType("Nekrotikus")} aria-pressed={divineSparkDamageType === "Nekrotikus"}>Nekrotikus</button>
                           </div>
+                          <div className="ddb-inline-actions">
+                            <button
+                              type="button"
+                              disabled={!resource || resource.current <= 0 || reservedResources.current.has(resource.id)}
+                              onClick={activateTurnUndead}
+                            >
+                              Élőholtak elűzése
+                            </button>
+                          </div>
+                          {turnUndeadMessage && <p role="status">{turnUndeadMessage}</p>}
                           <div className="ddb-inline-actions">
                             <button type="button" disabled={!rollReady || !divineSparkTarget.trim() || !resource || resource.current <= 0} onClick={() => void activateDivineSpark("heal")}>
                               Gyógyítás
