@@ -126,7 +126,11 @@ export const backgroundSchema = z.object({
   featId: z.string().trim().min(1).optional(),
 });
 
-export const featSchema = z.object(ruleEntityFields);
+export const featSchema = z.object({
+  ...ruleEntityFields,
+  category: z.enum(["origin", "general", "fighting-style", "epic-boon"]).optional(),
+  prerequisite: z.string().trim().min(1).optional(),
+});
 
 export const itemSchema = z.object({
   ...ruleEntityFields,
