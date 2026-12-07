@@ -110,6 +110,7 @@ export const classSchema = z.object({
 export const subclassSchema = z.object({
   ...ruleEntityFields,
   classId: z.string().trim().min(1, { message: "Az alaposztály azonosítója kötelező." }),
+  selectionLevel: z.number().int().min(1).max(20).default(3),
 });
 
 export const speciesSchema = z.object({
