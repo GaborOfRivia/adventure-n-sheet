@@ -408,3 +408,8 @@ body {
 @media(max-width:600px){.ddb-resource-grid{grid-template-columns:1fr}}
 .ddb-features-panel,.ddb-spells-panel{margin-top:16px}.ddb-content-list{display:grid;gap:8px}.ddb-content-row{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #36424f;border-radius:4px;background:#191e26}.ddb-content-row>div{display:grid;gap:4px;min-width:0;margin-right:auto}.ddb-content-row strong{color:#e0e7ed;font-size:11px}.ddb-content-row small,.ddb-content-row p{margin:0;color:#9aa8b6;font-size:9px;line-height:1.5}.ddb-content-row button{padding:7px 9px;border:1px solid #3c728f;border-radius:4px;background:#1b3444;color:#a9dbf2;font:inherit;font-size:9px;cursor:pointer;white-space:nowrap}.ddb-content-row button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:600px){.ddb-content-row{flex-wrap:wrap}.ddb-content-row>div{width:100%;margin:0}.ddb-content-row button{flex:1}}
+
+
+/* Cleric: optional Sear Undead rider on Turn Undead */
+.ddb-sear-undead-toggle{display:flex;align-items:center;gap:8px;margin:8px 0;color:#c5d0da;font-size:10px;line-height:1.4;cursor:pointer}
+.ddb-sear-undead-toggle input{width:14px;height:14px;margin:0;accent-color:#c49a52}
