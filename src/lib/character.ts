@@ -195,6 +195,16 @@ export function grantsAbilityScoreImprovement(classId: string, classLevel: numbe
   return abilityScoreImprovementLevels(classId).includes(classLevel);
 }
 
+/** The 2024 PHB grants an Epic Boon at class level 19 for all twelve core classes. */
+const CORE_2024_CLASS_IDS = [
+  "barbarian", "bard", "cleric", "druid", "fighter", "monk",
+  "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard",
+] as const;
+
+export function grantsEpicBoon(classId: string, classLevel: number): boolean {
+  return CORE_2024_CLASS_IDS.includes(classId as (typeof CORE_2024_CLASS_IDS)[number]) && classLevel === 19;
+}
+
 export const abilityMod = (score: number) => Math.floor((score - 10) / 2);
 export const proficiencyBonus = (level: number) => 2 + Math.floor((clampLevel(level) - 1) / 4);
 
