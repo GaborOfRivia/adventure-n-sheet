@@ -48,6 +48,7 @@ export interface DerivedResource {
   current: number;
   max: number;
   recharge: "short" | "long" | "dawn" | "none";
+  shortRestRecovery?: number;
 }
 
 export interface DerivedSpellSlot {
@@ -395,9 +396,17 @@ export function deriveSheet(
     const { feature, ownerId } = featureEntry;
     if (feature.uses) {
       const id = `${ownerId}.${feature.id}`;
+      const resourceScaleLevel = feature.uses.scaling
+        ? classLevelMap[feature.uses.scaling.classId] ?? 0
+        : 0;
+      const resourceScaleValue = feature.uses.scaling
+        ? [...feature.uses.scaling.values]
+            .filter((step) => step.level <= resourceScaleLevel)
+            .sort((a, b) => b.level - a.level)[0]?.value
+        : undefined;
       const max = Math.max(
         feature.uses.minimum ?? 0,
-        Math.floor(evaluateFormula(feature.uses.max, context)),
+        Math.floor(evaluateFormula(resourceScaleValue ?? feature.uses.max, context)),
       );
       featureResources.push({
         id,
@@ -405,6 +414,7 @@ export function deriveSheet(
         max,
         current: clampResource(character.resources?.featureUses?.[id], max),
         recharge: feature.uses.recharge,
+        shortRestRecovery: feature.uses.shortRestRecovery,
       });
     }
     for (const effect of feature.effects) {
@@ -556,11 +566,12 @@ export function applyRest(
 ): Character {
   const featureUses = { ...(character.resources?.featureUses ?? {}) };
   for (const resource of derived.resources) {
-    if (
-      resource.recharge === "short" ||
-      (rest === "long" && (resource.recharge === "long" || resource.recharge === "dawn"))
-    ) {
+    if (rest === "long" && resource.recharge !== "none") {
       featureUses[resource.id] = resource.max;
+    } else if (rest === "short" && resource.recharge === "short") {
+      const current = clampResource(featureUses[resource.id], resource.max);
+      const recovered = resource.shortRestRecovery ?? resource.max;
+      featureUses[resource.id] = Math.min(resource.max, current + recovered);
     }
   }
 
