@@ -3,6 +3,9 @@ import { defaultCharacter } from "./character";
 import {
   applyRest,
   divineSparkDiceAtLevel,
+  divineStrikeDamageFormula,
+  potentSpellcastingDamageFormula,
+  isClericCantrip,
   spellSaveDC,
   searUndeadDamageFormula,
   deriveSheet,
@@ -12,7 +15,7 @@ import {
   spellDamageFormulaAtLevel,
 } from "./engine";
 import { ABILITY_IDS, SRD_CONTENT, type AbilityId } from "./rules";
-import { contentPackSchema, type ContentPack } from "@/types/rules";
+import { contentPackSchema, type ContentPack, type SpellRule } from "@/types/rules";
 
 const srd = contentPackSchema.parse({
   schemaVersion: 1,
@@ -103,6 +106,18 @@ describe("Cleric Channel Divinity", () => {
   it("calculates the saving throw DC from proficiency and Wisdom", () => {
     expect(spellSaveDC(2, 3)).toBe(13);
     expect(spellSaveDC(6, 5)).toBe(19);
+  });
+});
+
+describe("Blessed Strikes", () => {
+  it("adds Divine Strike damage and applies Potent Spellcasting to Cleric cantrips", () => {
+    expect(divineStrikeDamageFormula("1d8+3", "radiant")).toBe("1d8+3+1d8 (radiant)");
+    expect(divineStrikeDamageFormula("1d6+2", "necrotic")).toBe("1d6+2+1d8 (necrotic)");
+    expect(potentSpellcastingDamageFormula("1d8", 3)).toBe("1d8+3");
+    expect(potentSpellcastingDamageFormula("1d8", -1)).toBe("1d8-1");
+    expect(potentSpellcastingDamageFormula("1d8", 0)).toBe("1d8");
+    expect(isClericCantrip({ id: "sacred-flame", level: 0 } as SpellRule)).toBe(true);
+    expect(isClericCantrip({ id: "fire-bolt", level: 0 } as SpellRule)).toBe(false);
   });
 });
 
