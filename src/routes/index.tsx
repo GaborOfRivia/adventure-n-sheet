@@ -747,6 +747,39 @@ function Index() {
       .find((slot) => !reservedResources.current.has(slot.id));
   }
 
+  async function castGreaterDivineIntervention() {
+    if (!rollReady) return;
+    const clericLevel = character.classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;
+    const entry = derived.features.find(
+      (feature) => feature.ownerType === "class" && feature.ownerId === "cleric" && feature.feature.id === "divine-intervention",
+    );
+    const resource = entry ? featureResource(entry) : undefined;
+    if (clericLevel < 20 || !resource || resource.current <= 0 || !reserveResource(resource.id)) {
+      setRollError("A Nagyobb isteni közbeavatkozás jelenleg nem használható.");
+      return;
+    }
+    try {
+      const result = await performRoll("2d4", "Nagyobb isteni közbeavatkozás · hosszú pihenők", "check");
+      if (!result) return;
+      spendFeatureResource(resource);
+      setCharacter((current) => ({
+        ...current,
+        divineInterventionCooldown: result.total,
+        resources: {
+          ...current.resources,
+          featureUses: {
+            ...(current.resources?.featureUses ?? {}),
+            [resource.id]: 0,
+          },
+        },
+      }));
+      setDivineInterventionOpen(false);
+      setRollError("");
+    } finally {
+      releaseResource(resource.id);
+    }
+  }
+
   async function castSpell(spell: SpellRule, viaDivineIntervention = false) {
     if (!rollReady) return;
     const interventionEntry = viaDivineIntervention
@@ -2015,7 +2048,15 @@ function Index() {
                       )}
                       {entry.feature.id === "divine-intervention" && divineInterventionOpen && (
                         <div className="ddb-inline-editor">
-                          <p>Válassz egy legfeljebb 5. szintű, nem reakcióként elmondott papi varázslatot. Az Isteni közbeavatkozás nem fogyaszt varázslathelyet vagy anyagi komponenst; a képesség hosszú pihenő után töltődik vissza.</p>
+                          <p>Válassz egy legfeljebb 5. szintű, nem reakcióként elmondott papi varázslatot. Az Isteni közbeavatkozás nem fogyaszt varázslathelyet vagy anyagi komponenst.</p>
+                          {(character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0) >= 20 && (
+                            <div className="ddb-feature-notice">
+                              <strong>Nagyobb isteni közbeavatkozás · Kívánság</strong>
+                              <p>A 20. szintű pap a Kívánság varázslatot is elmondhatja. Használat után 2d4 hosszú pihenőt kell befejezned a képesség újbóli használata előtt.</p>
+                              <button type="button" disabled={!rollReady || !resource || resource.current <= 0 || reservedResources.current.has(resource.id)} onClick={() => void castGreaterDivineIntervention()}>Kívánság elmondása · 2d4 pihenő</button>
+                              {(character.divineInterventionCooldown ?? 0) > 0 && <small>Hátralévő hosszú pihenők: {character.divineInterventionCooldown}</small>}
+                            </div>
+                          )}
                           {derived.spells.filter((spell) => spell.level <= 5 && !/reakció|reaction/i.test(spell.castingTime)).length === 0 ? (
                             <small>Jelenleg nincs megfelelő varázslat felvéve a karakterlapra. A választó egyelőre a karakterhez rögzített varázslatokból dolgozik.</small>
                           ) : (
