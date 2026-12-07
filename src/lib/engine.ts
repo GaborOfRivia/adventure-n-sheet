@@ -636,7 +636,7 @@ function calculateHitPoints(
   for (const { classLevel, rule } of classRules) {
     for (let levelIndex = 0; levelIndex < classLevel.level; levelIndex += 1) {
       const recordedGain = hitPointGains?.[rule.id]?.[levelIndex];
-      const dieValue = first ? rule.hitDie : recordedGain ?? Math.ceil(rule.hitDie / 2);
+      const dieValue = first ? rule.hitDie : recordedGain ?? Math.floor(rule.hitDie / 2) + 1;
       total += Math.max(1, dieValue + constitutionModifier);
       first = false;
     }
