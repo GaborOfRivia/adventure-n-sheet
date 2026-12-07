@@ -274,11 +274,14 @@ export function normalizeCharacter(
   const subclasses =
     r.subclasses && typeof r.subclasses === "object" && !Array.isArray(r.subclasses)
       ? Object.fromEntries(
-          Object.entries(r.subclasses).filter(
-            ([classKey, subclassId]) =>
-              typeof subclassId === "string" &&
-              subclassRules.some((rule) => rule.id === subclassId && rule.classId === classKey),
-          ),
+          Object.entries(r.subclasses).filter(([classKey, subclassId]) => {
+            if (typeof subclassId !== "string") return false;
+            const selectedRule = subclassRules.find(
+              (rule) => rule.id === subclassId && rule.classId === classKey,
+            );
+            const classLevel = classLevels.find((entry) => entry.classId === classKey)?.level ?? 0;
+            return Boolean(selectedRule && classLevel >= selectedRule.selectionLevel);
+          }),
         )
       : {};
   const speciesId = speciesRules.some((item) => item.id === r.speciesId)
