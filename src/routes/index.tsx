@@ -33,6 +33,7 @@ import {
 } from "@/lib/rules";
 import {
   applyRest,
+  divineSparkDiceAtLevel,
   CONDITION_LABELS,
   deriveSheet,
   evaluateFormula,
@@ -160,6 +161,8 @@ function Index() {
   const [diceStatus, setDiceStatus] = useState<DiceStatus>(getDiceStatus);
   const [pendingRolls, setPendingRolls] = useState(0);
   const [rollError, setRollError] = useState("");
+  const [divineSparkOpen, setDivineSparkOpen] = useState(false);
+  const [divineSparkTarget, setDivineSparkTarget] = useState("");
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
   const reservedResources = useRef(new Set<string>());
