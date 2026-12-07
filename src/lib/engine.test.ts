@@ -114,6 +114,28 @@ describe("Divine Spark", () => {
   });
 });
 
+describe("Cleric Divine Order", () => {
+  it("grants martial weapon proficiency and heavy armor training to Protector", () => {
+    const character = characterWithClass("cleric", 1);
+    character.divineOrder = "protector";
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.otherProficiencies["Martial weapons"]).toBe(1);
+    expect(sheet.otherProficiencies["Heavy armor"]).toBe(1);
+  });
+
+  it("adds Wisdom to Arcana and Religion and grants the selected Thaumaturge cantrip", () => {
+    const character = characterWithClass("cleric", 1);
+    character.divineOrder = "thaumaturge";
+    character.divineOrderCantripId = "guidance";
+    character.abilities.wis = 16;
+    character.abilities.int = 12;
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.skills.arcana?.bonus).toBe(3);
+    expect(sheet.skills.religion?.bonus).toBe(3);
+    expect(sheet.spells.some((spell) => spell.id === "guidance")).toBe(true);
+  });
+});
+
 describe("data-driven rules engine", () => {
   it("applies the background feat and avoids duplicate feature resources", () => {
     const sheet = deriveSheet(defaultCharacter(), SRD_CONTENT);
