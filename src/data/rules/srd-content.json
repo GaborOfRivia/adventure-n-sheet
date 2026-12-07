@@ -543,31 +543,65 @@
   ],
   "subclasses": [
     {
-      "id": "champion",
-      "name": "Bajnok",
-      "source": "SRD5.2",
-      "classId": "fighter",
-      "features": [
-        {
-          "id": "remarkable-athlete",
-          "name": "Kiváló atléta",
-          "level": 3,
-          "description": "",
-          "activation": "passive",
-          "effects": [
-            {
-              "type": "modifier",
-              "target": "initiative",
-              "value": "@prof/2"
-            }
-          ]
-        }
-      ]
+      "id": "path-of-the-berserker",
+      "name": "A Berserker útja",
+      "source": "2024 PHB",
+      "classId": "barbarian",
+      "features": []
+    },
+    {
+      "id": "path-of-the-wild-heart",
+      "name": "A Vad Szív útja",
+      "source": "2024 PHB",
+      "classId": "barbarian",
+      "features": []
+    },
+    {
+      "id": "path-of-the-world-tree",
+      "name": "A Világfa útja",
+      "source": "2024 PHB",
+      "classId": "barbarian",
+      "features": []
+    },
+    {
+      "id": "path-of-the-zealot",
+      "name": "A Fanatikus útja",
+      "source": "2024 PHB",
+      "classId": "barbarian",
+      "features": []
+    },
+    {
+      "id": "college-of-dance",
+      "name": "A Tánc kollégiuma",
+      "source": "2024 PHB",
+      "classId": "bard",
+      "features": []
+    },
+    {
+      "id": "college-of-glamour",
+      "name": "A Káprázat kollégiuma",
+      "source": "2024 PHB",
+      "classId": "bard",
+      "features": []
+    },
+    {
+      "id": "college-of-lore",
+      "name": "A Tudás kollégiuma",
+      "source": "2024 PHB",
+      "classId": "bard",
+      "features": []
+    },
+    {
+      "id": "college-of-valor",
+      "name": "A Hősiesség kollégiuma",
+      "source": "2024 PHB",
+      "classId": "bard",
+      "features": []
     },
     {
       "id": "life-domain",
       "name": "Élet domén",
-      "source": "SRD5.2",
+      "source": "2024 PHB",
       "classId": "cleric",
       "features": [
         {
@@ -587,9 +621,283 @@
       ]
     },
     {
+      "id": "light-domain",
+      "name": "Fény domén",
+      "source": "2024 PHB",
+      "classId": "cleric",
+      "features": []
+    },
+    {
+      "id": "trickery-domain",
+      "name": "Cselvetés domén",
+      "source": "2024 PHB",
+      "classId": "cleric",
+      "features": []
+    },
+    {
+      "id": "war-domain",
+      "name": "Háború domén",
+      "source": "2024 PHB",
+      "classId": "cleric",
+      "features": []
+    },
+    {
+      "id": "circle-of-the-land",
+      "name": "A Föld köre",
+      "source": "2024 PHB",
+      "classId": "druid",
+      "features": []
+    },
+    {
+      "id": "circle-of-the-moon",
+      "name": "A Hold köre",
+      "source": "2024 PHB",
+      "classId": "druid",
+      "features": []
+    },
+    {
+      "id": "circle-of-the-sea",
+      "name": "A Tenger köre",
+      "source": "2024 PHB",
+      "classId": "druid",
+      "features": []
+    },
+    {
+      "id": "circle-of-the-stars",
+      "name": "A Csillagok köre",
+      "source": "2024 PHB",
+      "classId": "druid",
+      "features": []
+    },
+    {
+      "id": "battle-master",
+      "name": "Harci mester",
+      "source": "2024 PHB",
+      "classId": "fighter",
+      "features": []
+    },
+    {
+      "id": "champion",
+      "name": "Bajnok",
+      "source": "2024 PHB",
+      "classId": "fighter",
+      "features": [
+        {
+          "id": "remarkable-athlete",
+          "name": "Kiváló atléta",
+          "level": 3,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "modifier",
+              "target": "initiative",
+              "value": "@prof/2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eldritch-knight",
+      "name": "Misztikus lovag",
+      "source": "2024 PHB",
+      "classId": "fighter",
+      "features": []
+    },
+    {
+      "id": "psi-warrior",
+      "name": "Pszí-harcos",
+      "source": "2024 PHB",
+      "classId": "fighter",
+      "features": []
+    },
+    {
+      "id": "warrior-of-mercy",
+      "name": "Az Irgalom harcosa",
+      "source": "2024 PHB",
+      "classId": "monk",
+      "features": []
+    },
+    {
+      "id": "warrior-of-shadow",
+      "name": "Az Árnyék harcosa",
+      "source": "2024 PHB",
+      "classId": "monk",
+      "features": []
+    },
+    {
+      "id": "warrior-of-the-elements",
+      "name": "Az Elemek harcosa",
+      "source": "2024 PHB",
+      "classId": "monk",
+      "features": []
+    },
+    {
+      "id": "warrior-of-the-open-hand",
+      "name": "A Nyitott Kéz harcosa",
+      "source": "2024 PHB",
+      "classId": "monk",
+      "features": []
+    },
+    {
+      "id": "oath-of-devotion",
+      "name": "Az Odaadás esküje",
+      "source": "2024 PHB",
+      "classId": "paladin",
+      "features": []
+    },
+    {
+      "id": "oath-of-glory",
+      "name": "A Dicsőség esküje",
+      "source": "2024 PHB",
+      "classId": "paladin",
+      "features": []
+    },
+    {
+      "id": "oath-of-the-ancients",
+      "name": "Az Ősök esküje",
+      "source": "2024 PHB",
+      "classId": "paladin",
+      "features": []
+    },
+    {
+      "id": "oath-of-vengeance",
+      "name": "A Bosszú esküje",
+      "source": "2024 PHB",
+      "classId": "paladin",
+      "features": []
+    },
+    {
+      "id": "beast-master",
+      "name": "Szörnyeteg-idomár",
+      "source": "2024 PHB",
+      "classId": "ranger",
+      "features": []
+    },
+    {
+      "id": "fey-wanderer",
+      "name": "Tündérvándor",
+      "source": "2024 PHB",
+      "classId": "ranger",
+      "features": []
+    },
+    {
+      "id": "gloom-stalker",
+      "name": "Homályvadász",
+      "source": "2024 PHB",
+      "classId": "ranger",
+      "features": []
+    },
+    {
+      "id": "hunter",
+      "name": "Vadász",
+      "source": "2024 PHB",
+      "classId": "ranger",
+      "features": []
+    },
+    {
+      "id": "arcane-trickster",
+      "name": "Misztikus csaló",
+      "source": "2024 PHB",
+      "classId": "rogue",
+      "features": []
+    },
+    {
+      "id": "assassin",
+      "name": "Orgyilkos",
+      "source": "2024 PHB",
+      "classId": "rogue",
+      "features": []
+    },
+    {
+      "id": "soulknife",
+      "name": "Lélekkés",
+      "source": "2024 PHB",
+      "classId": "rogue",
+      "features": []
+    },
+    {
+      "id": "thief",
+      "name": "Tolvaj",
+      "source": "2024 PHB",
+      "classId": "rogue",
+      "features": []
+    },
+    {
+      "id": "aberrant-sorcery",
+      "name": "Abnormális mágia",
+      "source": "2024 PHB",
+      "classId": "sorcerer",
+      "features": []
+    },
+    {
+      "id": "clockwork-sorcery",
+      "name": "Óraműmágia",
+      "source": "2024 PHB",
+      "classId": "sorcerer",
+      "features": []
+    },
+    {
+      "id": "draconic-sorcery",
+      "name": "Sárkánymágia",
+      "source": "2024 PHB",
+      "classId": "sorcerer",
+      "features": []
+    },
+    {
+      "id": "wild-magic-sorcery",
+      "name": "Vad mágia",
+      "source": "2024 PHB",
+      "classId": "sorcerer",
+      "features": []
+    },
+    {
+      "id": "archfey-patron",
+      "name": "Archfey patrónus",
+      "source": "2024 PHB",
+      "classId": "warlock",
+      "features": []
+    },
+    {
+      "id": "celestial-patron",
+      "name": "Égi patrónus",
+      "source": "2024 PHB",
+      "classId": "warlock",
+      "features": []
+    },
+    {
+      "id": "fiend-patron",
+      "name": "Alvilági patrónus",
+      "source": "2024 PHB",
+      "classId": "warlock",
+      "features": []
+    },
+    {
+      "id": "great-old-one-patron",
+      "name": "Nagy Öreg patrónus",
+      "source": "2024 PHB",
+      "classId": "warlock",
+      "features": []
+    },
+    {
+      "id": "abjurer",
+      "name": "Védelmező iskola",
+      "source": "2024 PHB",
+      "classId": "wizard",
+      "features": []
+    },
+    {
+      "id": "diviner",
+      "name": "Jövendölés iskolája",
+      "source": "2024 PHB",
+      "classId": "wizard",
+      "features": []
+    },
+    {
       "id": "evoker",
       "name": "Evokációs iskola",
-      "source": "SRD5.2",
+      "source": "2024 PHB",
       "classId": "wizard",
       "features": [
         {
@@ -607,6 +915,13 @@
           ]
         }
       ]
+    },
+    {
+      "id": "illusionist",
+      "name": "Illúzió iskolája",
+      "source": "2024 PHB",
+      "classId": "wizard",
+      "features": []
     }
   ],
   "species": [
