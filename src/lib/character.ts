@@ -208,7 +208,7 @@ export function maximumHitPoints(c: Character): number {
       const recordedGain = c.hitPointGains?.[classLevel.classId]?.[levelIndex];
       const dieValue = isFirstLevel
         ? hitDie
-        : recordedGain ?? Math.ceil(hitDie / 2);
+        : recordedGain ?? Math.floor(hitDie / 2) + 1;
       total += Math.max(1, dieValue + conModifier);
       isFirstLevel = false;
     }
@@ -259,7 +259,7 @@ function normalizeHitPointGains(
         gains.slice(0, 20).map((gain) =>
           typeof gain === "number" && Number.isFinite(gain)
             ? Math.min(rule.hitDie, Math.max(1, Math.floor(gain)))
-            : Math.ceil(rule.hitDie / 2),
+            : Math.floor(rule.hitDie / 2) + 1,
         ),
       ]];
     }),
