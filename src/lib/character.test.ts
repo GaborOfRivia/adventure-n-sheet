@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   defaultCharacter,
+  abilityScoreImprovementLevels,
+  grantsAbilityScoreImprovement,
   experienceForLevel,
   experienceForNextLevel,
   effectiveAbilities,
@@ -13,6 +15,15 @@ import { SRD_CONTENT } from "./rules";
 import { contentPackSchema } from "@/types/rules";
 
 describe("2024 character calculations", () => {
+  it("uses the 2024 class-specific Ability Score Improvement levels", () => {
+    expect(abilityScoreImprovementLevels("fighter")).toEqual([4, 6, 8, 12, 14, 16]);
+    expect(abilityScoreImprovementLevels("rogue")).toEqual([4, 8, 10, 12, 16]);
+    expect(grantsAbilityScoreImprovement("wizard", 4)).toBe(true);
+    expect(grantsAbilityScoreImprovement("wizard", 19)).toBe(false);
+    expect(grantsAbilityScoreImprovement("fighter", 6)).toBe(true);
+    expect(grantsAbilityScoreImprovement("rogue", 10)).toBe(true);
+  });
+
   it("tracks XP thresholds and normalizes imported XP safely", () => {
     const character = defaultCharacter();
     expect(character.experiencePoints).toBe(0);
