@@ -1728,13 +1728,17 @@ function Index() {
                         <button
                           type="button"
                           disabled={
-                            !rollReady ||
+                            (rollCount > 0 && !rollReady) ||
                             (resource !== undefined &&
                               (resource.current <= 0 || reservedResources.current.has(resource.id)))
                           }
                           onClick={() => void activateFeature(entry)}
                         >
-                          {rollCount ? "Használat / dobás" : "Használat"}
+                          {entry.feature.id === "bardic-inspiration"
+                            ? "Felhasználás rögzítése"
+                            : rollCount
+                              ? "Használat / dobás"
+                              : "Használat"}
                         </button>
                       )}
                     </div>
