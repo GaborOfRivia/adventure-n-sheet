@@ -207,10 +207,22 @@
           "scaling": {
             "classId": "bard",
             "values": [
-              { "level": 1, "value": "d6" },
-              { "level": 5, "value": "d8" },
-              { "level": 10, "value": "d10" },
-              { "level": 15, "value": "d12" }
+              {
+                "level": 1,
+                "value": "d6"
+              },
+              {
+                "level": 5,
+                "value": "d8"
+              },
+              {
+                "level": 10,
+                "value": "d10"
+              },
+              {
+                "level": 15,
+                "value": "d12"
+              }
             ]
           },
           "uses": {
@@ -331,7 +343,63 @@
           "id": "spellcasting",
           "name": "Varázslás",
           "level": 1,
-          "description": "",
+          "description": "Imádság és meditáció útján tanulsz varázsolni. Három papi varázstrükköt ismersz, és hosszú pihenő után készítheted elő a papi varázslataidat. A varázslás fő tulajdonsága a Bölcsesség.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "divine-order",
+          "name": "Isteni rend",
+          "level": 1,
+          "description": "Válassz a Védelmező és a Csodatévő szerep közül. A Védelmező harci fegyverekkel és nehéz páncéllal való jártasságot kap; a Csodatévő egy további papi varázstrükköt és Bölcsesség-módosítójának megfelelő bónuszt kap bizonyos Intelligencia-próbákra.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "channel-divinity",
+          "name": "Isteni energia közvetítése",
+          "level": 2,
+          "description": "Isteni energiát csatornázol különleges hatások létrehozására. Kezdetben az Isteni szikra és az Élőholtak elűzése közül választhatsz. Két használatod van; rövid pihenő végén egyet, hosszú pihenő végén mindet visszanyered.",
+          "activation": "action",
+          "effects": []
+        },
+        {
+          "id": "sear-undead",
+          "name": "Élőholtak felperzselése",
+          "level": 5,
+          "description": "Amikor az Élőholtak elűzése hatásodat használod, a sikertelen mentődobást végző élőholtak a Bölcsesség-módosítódnak megfelelő számú d8 sugárzó sebzést is elszenvednek (legalább 1d8).",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "blessed-strikes",
+          "name": "Áldott csapások",
+          "level": 7,
+          "description": "Válassz egy lehetőséget: a fegyveres támadásaid egyszer körönként további 1d8 nekrotikus vagy sugárzó sebzést okozhatnak, vagy hozzáadhatod a Bölcsesség-módosítódat a papi varázstrükkjeid sebzéséhez.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "divine-intervention",
+          "name": "Isteni közbeavatkozás",
+          "level": 10,
+          "description": "Mágikus cselekvésként egy legfeljebb 5. szintű papi varázslatot varázsolhatsz el varázslathely és anyagi komponensek nélkül. Hosszú pihenő után használhatod újra.",
+          "activation": "action",
+          "effects": []
+        },
+        {
+          "id": "improved-blessed-strikes",
+          "name": "Továbbfejlesztett áldott csapások",
+          "level": 14,
+          "description": "A választott Áldott csapások lehetőséged erősödik: az extra fegyversebzés 2d8-ra nő, vagy a sebző papi varázstrükköd célpontja után ideiglenes életerőt adhatsz magadnak vagy egy közeli lénynek.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "greater-divine-intervention",
+          "name": "Nagyobb isteni közbeavatkozás",
+          "level": 20,
+          "description": "Az Isteni közbeavatkozásod során a Kívánság varázslatot is választhatod. Ezt követően 2d4 hosszú pihenőt kell befejezned, mielőtt ismét használhatod.",
           "activation": "passive",
           "effects": []
         }
@@ -1097,16 +1165,42 @@
         {
           "id": "disciple-of-life",
           "name": "Az élet tanítványa",
-          "level": 1,
-          "description": "",
+          "level": 3,
+          "description": "Amikor varázslathely felhasználásával olyan varázslatot vetsz be, amely életerőt állít helyre, a célpont további életerőt kap: 2-t és a felhasznált varázslathely szintjét.",
           "activation": "passive",
-          "effects": [
-            {
-              "type": "modifier",
-              "target": "healing",
-              "value": "2+@spell.level"
-            }
-          ]
+          "effects": []
+        },
+        {
+          "id": "life-domain-spells",
+          "name": "Az élet domén varázslatai",
+          "level": 3,
+          "description": "Mindig előkészítve tartod az Élet doménhez tartozó varázslatokat. Ezek a papi szinteddel együtt bővülnek.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "preserve-life",
+          "name": "Élet megőrzése",
+          "level": 3,
+          "description": "Isteni energiát fordíthatsz arra, hogy a közeledben lévő, fél életerő alatt álló lények között összesen a papi szinted ötszörösének megfelelő életerőt ossz szét. Egy lény legfeljebb a maximális életerejének feléig gyógyulhat.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "blessed-healer",
+          "name": "Áldott gyógyító",
+          "level": 6,
+          "description": "Ha varázslathely felhasználásával más lényeket gyógyító varázslatot vetsz be, te is visszanyersz 2 életerőt és a varázslathely szintjével megegyező további mennyiséget.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "supreme-healing",
+          "name": "Legfőbb gyógyítás",
+          "level": 17,
+          "description": "Ha varázslattal vagy Isteni energia közvetítésével életerőt állítasz helyre, a gyógyító dobókockák helyett azok maximális értékét használod.",
+          "activation": "passive",
+          "effects": []
         }
       ]
     },
@@ -1115,21 +1209,144 @@
       "name": "Fény domén",
       "source": "2024 PHB",
       "classId": "cleric",
-      "features": []
+      "features": [
+        {
+          "id": "light-domain-spells",
+          "name": "A Fény domén varázslatai",
+          "level": 3,
+          "description": "Mindig előkészítve tartod a Fény doménhez tartozó varázslatokat. Ezek a papi szinteddel együtt bővülnek.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "radiance-of-the-dawn",
+          "name": "Hajnal ragyogása",
+          "level": 3,
+          "description": "Isteni energiád fényvillanást hoz létre körülötted, eloszlatja a mágikus sötétséget, és sugárzó sebzést okozhat a választott közeli lényeknek.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "warding-flare",
+          "name": "Védelmező felvillanás",
+          "level": 3,
+          "description": "Reakcióként hátrányt adhatsz egy általad látott, közeledben lévő lény támadódobására. Használatainak száma legalább egy, egyébként a Bölcsesség-módosítóddal egyezik; hosszú pihenőkor visszatérnek.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "improved-warding-flare",
+          "name": "Továbbfejlesztett védelmező felvillanás",
+          "level": 6,
+          "description": "Védelmező felvillanásod használatait rövid vagy hosszú pihenő után mind visszanyered. A támadás célpontja ideiglenes életerőt is kap.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "corona-of-light",
+          "name": "Fénykorona",
+          "level": 17,
+          "description": "Egy percig napfényből álló aurát bocsátasz ki. A fényben lévő ellenségeid hátránnyal dobják a mentőket a Hajnal ragyogása és a tűz- vagy sugárzósebzést okozó varázslataid ellen.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "trickery-domain",
       "name": "Cselvetés domén",
       "source": "2024 PHB",
       "classId": "cleric",
-      "features": []
+      "features": [
+        {
+          "id": "blessing-of-the-trickster",
+          "name": "A cselvető áldása",
+          "level": 3,
+          "description": "Egy általad választott készséges lény hosszú pihenőig előnnyel dobhat Ügyesség (Lopakodás) próbákat, vagy amíg újra nem használod ezt a képességet.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "invoke-duplicity",
+          "name": "Kettőzés megidézése",
+          "level": 3,
+          "description": "Isteni energiát felhasználva megjeleníted önmagad tökéletes, illuzórikus mását. A varázslataidat úgy is elhelyezheted, mintha az illúzió terében lennél, és elterelheted vele az ellenfelek figyelmét.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "trickery-domain-spells",
+          "name": "A Cselvetés domén varázslatai",
+          "level": 3,
+          "description": "Mindig előkészítve tartod a Cselvetés doménhez tartozó varázslatokat. Ezek a papi szinteddel együtt bővülnek.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "tricksters-transposition",
+          "name": "A cselvető helycseréje",
+          "level": 6,
+          "description": "Amikor létrehozod vagy mozgatod a Kettőzés megidézése illúzióját, elteleportálhatsz, és helyet cserélhetsz vele.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "improved-duplicity",
+          "name": "Továbbfejlesztett kettőzés",
+          "level": 17,
+          "description": "Az illúziód közelében te és szövetségeseid előnnyel támadhatjátok az ellenfeleket. Amikor az illúzió megszűnik, egy közeli választott lény életerőt nyer vissza.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "war-domain",
       "name": "Háború domén",
       "source": "2024 PHB",
       "classId": "cleric",
-      "features": []
+      "features": [
+        {
+          "id": "guided-strike",
+          "name": "Irányított csapás",
+          "level": 3,
+          "description": "Amikor te vagy egy 30 lábon belüli lény elhibáz egy támadást, felhasználhatod az Isteni energia közvetítésének egyik használatát, hogy +10 bónuszt adj a dobáshoz. Más lény támadásánál reakció szükséges.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "war-domain-spells",
+          "name": "A Háború domén varázslatai",
+          "level": 3,
+          "description": "Mindig előkészítve tartod a Háború doménhez tartozó varázslatokat. Ezek a papi szinteddel együtt bővülnek.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "war-priest",
+          "name": "Hadpap",
+          "level": 3,
+          "description": "Bónuszakcióként végrehajthatsz egy fegyveres támadást vagy pusztakezes csapást. Használatainak száma legalább egy, egyébként a Bölcsesség-módosítóddal egyezik; rövid vagy hosszú pihenőkor visszatérnek.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "war-gods-blessing",
+          "name": "A háború istenének áldása",
+          "level": 6,
+          "description": "Isteni energia közvetítésével varázslathely nélkül varázsolhatod el a Pajzs hitből vagy a Szellemi fegyverből az egyiket. Így a varázslat nem igényel összpontosítást, és legfeljebb egy percig tart.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "avatar-of-battle",
+          "name": "A csata avatárja",
+          "level": 17,
+          "description": "Ellenállást szerzel az ütő-, szúró- és vágósebzéssel szemben.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "circle-of-the-land",
