@@ -27,6 +27,13 @@ export function formulaContextFor(
   };
 }
 
+export function divineSparkDiceAtLevel(clericLevel: number): string {
+  if (clericLevel >= 18) return "4d8";
+  if (clericLevel >= 13) return "3d8";
+  if (clericLevel >= 7) return "2d8";
+  return "1d8";
+}
+
 export function spellDamageFormulaAtLevel(spell: SpellRule, slotLevel: number): string | undefined {
   const formula = spell.damageFormula;
   const upcast = spell.upcast;
