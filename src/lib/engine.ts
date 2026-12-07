@@ -384,7 +384,10 @@ export function deriveSheet(
     const { feature, ownerId } = featureEntry;
     if (feature.uses) {
       const id = `${ownerId}.${feature.id}`;
-      const max = Math.max(0, Math.floor(evaluateFormula(feature.uses.max, context)));
+      const max = Math.max(
+        feature.uses.minimum ?? 0,
+        Math.floor(evaluateFormula(feature.uses.max, context)),
+      );
       featureResources.push({
         id,
         name: feature.name,
