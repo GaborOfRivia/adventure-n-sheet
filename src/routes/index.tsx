@@ -127,6 +127,9 @@ function Index() {
   const [obr, setObr] = useState<OBR | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [levelUpOpen, setLevelUpOpen] = useState(false);
+  const [levelUpClassId, setLevelUpClassId] = useState(character.classId);
+  const [levelUpHpMethod, setLevelUpHpMethod] = useState<"fixed" | "roll">("fixed");
   const [contentEditorOpen, setContentEditorOpen] = useState(false);
   const [draft, setDraft] = useState<Character | null>(null);
   const [step, setStep] = useState(0);
@@ -257,6 +260,17 @@ function Index() {
   const maxHp = derived.hitPoints.max;
   const currentLevelXp = experienceForLevel(character.level);
   const nextLevelXp = experienceForNextLevel(character.level);
+  const levelUpEligible =
+    character.level < 20 &&
+    (character.advancementMode === "milestone" ||
+      (nextLevelXp !== null && character.experiencePoints >= nextLevelXp));
+  const classLevels = character.classLevels?.length
+    ? character.classLevels
+    : [{ classId: character.classId, level: character.level }];
+  const selectedLevelUpClass =
+    classes.find((item) => item.id === levelUpClassId) ?? classes.find((item) => item.id === character.classId);
+  const selectedClassLevel =
+    classLevels.find((item) => item.classId === (selectedLevelUpClass?.id ?? character.classId))?.level ?? 0;
   const xpProgress =
     nextLevelXp === null
       ? 100
@@ -269,6 +283,47 @@ function Index() {
         );
   const armorClass = derived.armorClass;
   const deathSaves = character.resources?.deathSaves ?? { successes: 0, failures: 0 };
+
+  function completeLevelUp() {
+    if (!selectedLevelUpClass || !levelUpEligible || character.level >= 20) return;
+    const hitDie = selectedLevelUpClass.hitDie;
+    const dieResult =
+      levelUpHpMethod === "roll" ? Math.floor(Math.random() * hitDie) + 1 : Math.floor(hitDie / 2) + 1;
+    const conModifier = derived.abilities.con.modifier;
+    const hpGain = Math.max(1, dieResult + conModifier);
+    const nextClassLevels = [...classLevels];
+    const existingIndex = nextClassLevels.findIndex((item) => item.classId === selectedLevelUpClass.id);
+    if (existingIndex >= 0) {
+      nextClassLevels[existingIndex] = {
+        ...nextClassLevels[existingIndex]!,
+        level: nextClassLevels[existingIndex]!.level + 1,
+      };
+    } else {
+      nextClassLevels.push({ classId: selectedLevelUpClass.id, level: 1 });
+    }
+    const nextLevel = nextClassLevels.reduce((sum, item) => sum + item.level, 0);
+    const hitPointGains = { ...(character.hitPointGains ?? {}) };
+    const classGains = [...(hitPointGains[selectedLevelUpClass.id] ?? [])];
+    classGains[selectedClassLevel] = dieResult;
+    hitPointGains[selectedLevelUpClass.id] = classGains;
+    const hitDice = { ...(character.resources?.hitDice ?? {}) };
+    hitDice[selectedLevelUpClass.id] = (hitDice[selectedLevelUpClass.id] ?? selectedClassLevel) + 1;
+    const updated: Character = {
+      ...character,
+      classId: nextClassLevels[0]!.classId,
+      classLevels: nextClassLevels,
+      level: nextLevel,
+      hitPointGains,
+      resources: { ...character.resources, hitDice },
+      hp: {
+        ...character.hp,
+        max: derived.hitPoints.max + hpGain,
+        current: Math.min(derived.hitPoints.max + hpGain, character.hp.current + hpGain),
+      },
+    };
+    setCharacter(updated);
+    setLevelUpOpen(false);
+  }
 
   function openEditor() {
     setDraft({
@@ -996,6 +1051,64 @@ function Index() {
               />
               XP
             </label>
+            {levelUpEligible ? (
+              <button
+                className="ddb-primary-button"
+                type="button"
+                onClick={() => {
+                  setLevelUpClassId(character.classId);
+                  setLevelUpHpMethod("fixed");
+                  setLevelUpOpen(true);
+                }}
+              >
+                Szintlépés indítása
+              </button>
+            ) : character.level >= 20 ? (
+              <small>Elérted a 20. szintet.</small>
+            ) : character.advancementMode === "xp" ? (
+              <small>Még {Math.max(0, (nextLevelXp ?? 0) - character.experiencePoints).toLocaleString("hu-HU")} XP szükséges a szintlépéshez.</small>
+            ) : null}
+            {levelUpOpen && (
+              <div className="ddb-levelup-panel">
+                <strong>{character.level}. szint → {character.level + 1}. szint</strong>
+                <label>
+                  Kaszt
+                  <select
+                    value={levelUpClassId}
+                    onChange={(event) => setLevelUpClassId(event.target.value)}
+                  >
+                    {classes.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name} {classLevels.find((entry) => entry.classId === item.id)?.level
+                          ? `(jelenlegi: ${classLevels.find((entry) => entry.classId === item.id)!.level}. szint)`
+                          : "(új kaszt)"}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  HP-növekedés
+                  <select
+                    value={levelUpHpMethod}
+                    onChange={(event) => setLevelUpHpMethod(event.target.value === "roll" ? "roll" : "fixed")}
+                  >
+                    <option value="fixed">Fix érték (d{selectedLevelUpClass?.hitDie ?? 8} átlaga)</option>
+                    <option value="roll">Kockadobás (d{selectedLevelUpClass?.hitDie ?? 8})</option>
+                  </select>
+                </label>
+                <small>
+                  Constitution módosító: {signed(derived.abilities.con.modifier)} · A HP legalább 1-gyel nő.
+                </small>
+                <div className="ddb-inline-actions">
+                  <button type="button" className="ddb-primary-button" onClick={completeLevelUp}>
+                    Szintlépés véglegesítése
+                  </button>
+                  <button type="button" className="ddb-secondary-button" onClick={() => setLevelUpOpen(false)}>
+                    Mégse
+                  </button>
+                </div>
+              </div>
+            )}
             {character.advancementMode === "xp" ? (
               <>
                 <div className="ddb-hp-track">
