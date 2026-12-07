@@ -34,6 +34,9 @@ import {
 import {
   applyRest,
   divineSparkDiceAtLevel,
+  divineStrikeDamageFormula,
+  potentSpellcastingDamageFormula,
+  isClericCantrip,
   CONDITION_LABELS,
   deriveSheet,
   evaluateFormula,
@@ -171,6 +174,7 @@ function Index() {
   const [lastResourceUse, setLastResourceUse] = useState<{ id: string; name: string; max: number } | null>(null);
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
+  const [divineStrikeUsed, setDivineStrikeUsed] = useState(false);
   const reservedResources = useRef(new Set<string>());
 
   const isRolling = pendingRolls > 0;
@@ -766,7 +770,10 @@ function Index() {
       const slotLevel = slot?.level ?? spell.level;
       const spellContext = formulaContextFor(character, derived, slotLevel);
       const damageFormula = spellDamageFormulaAtLevel(spell, slotLevel);
-      const formula = damageFormula ? resolveFormula(damageFormula, spellContext) : undefined;
+      let formula = damageFormula ? resolveFormula(damageFormula, spellContext) : undefined;
+      if (formula && isClericCantrip(spell) && character.blessedStrikes === "potent-spellcasting") {
+        formula = potentSpellcastingDamageFormula(formula, derived.abilities.wis.modifier);
+      }
       const saveLabel =
         spell.saveOrAttack?.type === "save"
           ? ` · Mentő DC ${8 + derived.proficiencyBonus + abilityModifier}${
@@ -887,12 +894,18 @@ function Index() {
 
   async function performDamageRoll(attack: Character["attacks"][number]) {
     const critical = pendingCritical[attack.id] ?? false;
-    await performRoll(
-      damageFormula(character, attack),
-      `${attack.name} sebzése`,
+    const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0;
+    const usesDivineStrike = clericLevel >= 7 && character.blessedStrikes === "divine-strike" && !divineStrikeUsed;
+    const formula = usesDivineStrike
+      ? divineStrikeDamageFormula(damageFormula(character, attack), character.divineStrikeDamageType ?? "radiant")
+      : damageFormula(character, attack);
+    const result = await performRoll(
+      formula,
+      `${attack.name} sebzése${usesDivineStrike ? " · Áldott csapás" : ""}`,
       "damage",
       critical,
     );
+    if (usesDivineStrike && result) setDivineStrikeUsed(true);
     if (critical) {
       setPendingCritical((previous) => ({ ...previous, [attack.id]: false }));
     }
@@ -1846,6 +1859,44 @@ function Index() {
                         <small>A jelenleg betöltött tartalomban nincs további választható papi varázstrükk.</small>
                       )}
                     </>
+                  )}
+                </section>
+              )}
+              {(character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0) >= 7 && (
+                <section className="ddb-divine-order">
+                  <label>
+                    Megáldott csapások · 7. szint
+                    <select
+                      value={character.blessedStrikes ?? ""}
+                      onChange={(event) => setCharacter({
+                        ...character,
+                        blessedStrikes: event.target.value === "divine-strike" || event.target.value === "potent-spellcasting" ? event.target.value : undefined,
+                      })}
+                    >
+                      <option value="">Válassz lehetőséget</option>
+                      <option value="divine-strike">Isteni csapás (Divine Strike)</option>
+                      <option value="potent-spellcasting">Erőteljes varázslás (Potent Spellcasting)</option>
+                    </select>
+                  </label>
+                  {character.blessedStrikes === "divine-strike" && (
+                    <>
+                      <label>
+                        Isteni csapás sebzéstípusa
+                        <select
+                          value={character.divineStrikeDamageType ?? "radiant"}
+                          onChange={(event) => setCharacter({ ...character, divineStrikeDamageType: event.target.value === "necrotic" ? "necrotic" : "radiant" })}
+                        >
+                          <option value="radiant">Sugárzó</option>
+                          <option value="necrotic">Nekrotikus</option>
+                        </select>
+                      </label>
+                      <p>Találat utáni fegyversebzés-dobáskor automatikusan hozzáad 1d8 sebzést, körönként egyszer. Kritikus találatnál a kockák duplázódnak.</p>
+                      <p>{divineStrikeUsed ? "Ebben a körben már felhasználtad." : "Ebben a körben még felhasználható."}</p>
+                      <button type="button" className="ddb-secondary-button" onClick={() => setDivineStrikeUsed(false)}>Új kör · használat visszaállítása</button>
+                    </>
+                  )}
+                  {character.blessedStrikes === "potent-spellcasting" && (
+                    <p>A papi varázstrükkök sebzéséhez automatikusan hozzáadódik a Bölcsesség módosítód ({signed(derived.abilities.wis.modifier)}).</p>
                   )}
                 </section>
               )}
