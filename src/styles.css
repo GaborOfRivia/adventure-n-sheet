@@ -443,3 +443,10 @@ body {
   }
 }
 
+
+
+/* Cleric Divine Order choice panel */
+.ddb-divine-order{display:grid;gap:9px;margin:0 0 12px;padding:12px;border:1px solid #8e754a88;border-radius:4px;background:linear-gradient(120deg,#c39b5b12,#1b2028)}
+.ddb-divine-order label{display:grid;gap:6px;color:#d9c49a;font-size:10px;font-weight:700}
+.ddb-divine-order select{width:100%;padding:8px 9px;border:1px solid #66583f;border-radius:4px;background:#151b20;color:#e5e7eb;font:inherit}
+.ddb-divine-order p,.ddb-divine-order small{margin:0;color:#aeb9c4;font-size:10px;line-height:1.5}
