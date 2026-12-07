@@ -76,6 +76,13 @@ export const featureSchema = z.object({
   activation: z.enum(["passive", "action", "bonus", "reaction", "free"], {
     message: "Érvénytelen aktiválási mód.",
   }),
+  scaling: z.object({
+    classId: z.string().trim().min(1),
+    values: z.array(z.object({
+      level: z.number().int().min(1).max(20),
+      value: z.string().trim().min(1),
+    })).min(1),
+  }).optional(),
   uses: z
     .object({
       max: formulaSchema,
