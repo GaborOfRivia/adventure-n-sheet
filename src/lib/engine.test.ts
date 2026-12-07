@@ -116,7 +116,7 @@ describe("Blessed Strikes", () => {
     expect(potentSpellcastingDamageFormula("1d8", 3)).toBe("1d8+3");
     expect(potentSpellcastingDamageFormula("1d8", -1)).toBe("1d8-1");
     expect(potentSpellcastingDamageFormula("1d8", 0)).toBe("1d8");
-    expect(isClericCantrip({ id: "sacred-flame", level: 0 } as SpellRule)).toBe(true);
+    expect(isClericCantrip({ id: "sacred-flame", level: 0 } as unknown as SpellRule)).toBe(true);
     expect(isClericCantrip({ id: "fire-bolt", level: 0 } as SpellRule)).toBe(false);
   });
 });
