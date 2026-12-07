@@ -112,8 +112,10 @@ describe("Cleric Channel Divinity", () => {
 
 describe("Blessed Strikes", () => {
   it("adds Divine Strike damage and applies Potent Spellcasting to Cleric cantrips", () => {
-    expect(divineStrikeDamageFormula("1d8+3", "radiant")).toBe("1d8+3+1d8");
-    expect(divineStrikeDamageFormula("1d6+2", "necrotic")).toBe("1d6+2+1d8");
+    expect(divineStrikeDamageFormula("1d8+3", "radiant", 7)).toBe("1d8+3+1d8");
+    expect(divineStrikeDamageFormula("1d6+2", "necrotic", 13)).toBe("1d6+2+1d8");
+    expect(divineStrikeDamageFormula("1d8+3", "radiant", 14)).toBe("1d8+3+2d8");
+    expect(divineStrikeDamageFormula("1d6+2", "necrotic", 20)).toBe("1d6+2+2d8");
     expect(improvedPotentSpellcastingTempHp(4)).toBe(8);
     expect(improvedPotentSpellcastingTempHp(0)).toBe(0);
     expect(improvedPotentSpellcastingTempHp(-1)).toBe(0);
@@ -437,6 +439,24 @@ describe("data-driven rules engine", () => {
 
     const longRested = applyRest(character, derived, "long");
     expect(longRested.resources?.featureUses?.["cleric.channel-divinity"]).toBe(3);
+  });
+
+  it("keeps Greater Divine Intervention unavailable for the rolled number of long rests", () => {
+    const character = defaultCharacter();
+    character.classId = "cleric";
+    character.level = 20;
+    character.classLevels = [{ classId: "cleric", level: 20 }];
+    character.divineInterventionCooldown = 2;
+    character.resources!.featureUses = { "cleric.divine-intervention": 0 };
+    const derived = deriveSheet(character, SRD_CONTENT);
+
+    const firstRest = applyRest(character, derived, "long");
+    expect(firstRest.divineInterventionCooldown).toBe(1);
+    expect(firstRest.resources?.featureUses?.["cleric.divine-intervention"]).toBe(0);
+
+    const secondRest = applyRest(firstRest, derived, "long");
+    expect(secondRest.divineInterventionCooldown).toBe(0);
+    expect(secondRest.resources?.featureUses?.["cleric.divine-intervention"]).toBe(1);
   });
 
   it("calculates Sear Undead damage dice from Wisdom modifier with a minimum of one die", () => {

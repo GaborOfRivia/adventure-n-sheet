@@ -35,9 +35,13 @@ export function searUndeadDamageFormula(wisdomModifier: number): string {
   return `${Math.max(1, Math.trunc(wisdomModifier))}d8`;
 }
 
-export function divineStrikeDamageFormula(baseFormula: string, damageType: "radiant" | "necrotic" = "radiant"): string {
+export function divineStrikeDamageFormula(
+  baseFormula: string,
+  damageType: "radiant" | "necrotic" = "radiant",
+  clericLevel = 7,
+): string {
   void damageType;
-  return `${baseFormula}+1d8`;
+  return `${baseFormula}+${clericLevel >= 14 ? "2d8" : "1d8"}`;
 }
 
 export function improvedPotentSpellcastingTempHp(wisdomModifier: number): number {
@@ -618,9 +622,17 @@ export function applyRest(
   rest: "short" | "long",
 ): Character {
   const featureUses = { ...(character.resources?.featureUses ?? {}) };
+  const clericLevel = character.classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;
+  const interventionCooldown =
+    rest === "long" && (character.divineInterventionCooldown ?? 0) > 0
+      ? Math.max(0, (character.divineInterventionCooldown ?? 0) - 1)
+      : character.divineInterventionCooldown ?? 0;
   for (const resource of derived.resources) {
     if (rest === "long" && resource.recharge !== "none") {
-      featureUses[resource.id] = resource.max;
+      featureUses[resource.id] =
+        resource.id === "cleric.divine-intervention" && clericLevel >= 20 && interventionCooldown > 0
+          ? 0
+          : resource.max;
     } else if (rest === "short" && resource.recharge === "short") {
       const current = clampResource(featureUses[resource.id], resource.max);
       const recovered = resource.shortRestRecovery ?? resource.max;
@@ -649,6 +661,7 @@ export function applyRest(
 
   return {
     ...character,
+    divineInterventionCooldown: interventionCooldown,
     hp: {
       ...character.hp,
       current:

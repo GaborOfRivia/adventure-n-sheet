@@ -57,6 +57,8 @@ export interface Character {
   divineOrderCantripId?: string;
   blessedStrikes?: "divine-strike" | "potent-spellcasting";
   divineStrikeDamageType?: "radiant" | "necrotic";
+  /** Long rests remaining before Divine Intervention recharges after Greater Divine Intervention. */
+  divineInterventionCooldown?: number;
   featIds?: string[];
   itemIds?: string[];
   spellIds?: string[];
@@ -459,6 +461,10 @@ export function normalizeCharacter(
     divineOrderCantripId,
     blessedStrikes,
     divineStrikeDamageType,
+    divineInterventionCooldown:
+      typeof r.divineInterventionCooldown === "number" && Number.isFinite(r.divineInterventionCooldown)
+        ? Math.max(0, Math.min(8, Math.floor(r.divineInterventionCooldown)))
+        : 0,
     featIds: Array.isArray(r.featIds)
       ? r.featIds.filter((id): id is string => typeof id === "string")
       : [],
