@@ -369,6 +369,7 @@ export function deriveSheet(
     const item = findRule(rules.items, itemId, "tárgy");
     addFeatures("item", item.id, item.features, level);
   }
+  const clericLevel = classLevelMap.cleric ?? 0;
   const spells: SpellRule[] = [];
   const spellIds = new Set<string>();
   const addSpell = (spell: SpellRule) => {
@@ -404,7 +405,6 @@ export function deriveSheet(
   const rollAdjustments: DerivedSheet["rollAdjustments"] = [];
   const featureResources: DerivedResource[] = [];
 
-  const clericLevel = classLevelMap.cleric ?? 0;
   if (clericLevel >= 1 && character.divineOrder === "protector") {
     otherProficiencies["Martial weapons"] = 1;
     otherProficiencies["Heavy armor"] = 1;
