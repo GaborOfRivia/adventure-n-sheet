@@ -57,6 +57,35 @@ describe("2024 character calculations", () => {
     expect(normalized?.subclasses).toEqual({ "custom-class": "custom-subclass" });
   });
 
+  it("removes a selected subclass when the character is below its selection level", () => {
+    const character = defaultCharacter();
+    character.classId = "custom-class";
+    character.classLevels = [{ classId: "custom-class", level: 2 }];
+    character.subclasses = { "custom-class": "custom-subclass" };
+    const customPack = contentPackSchema.parse({
+      schemaVersion: 1,
+      id: "subclass-level-test",
+      name: "Alkaszt szintteszt",
+      source: "custom",
+      classes: [
+        { id: "custom-class", name: "Egyedi kaszt", source: "custom", hitDie: 8 },
+      ],
+      subclasses: [
+        {
+          id: "custom-subclass",
+          name: "Egyedi alkaszt",
+          source: "custom",
+          classId: "custom-class",
+          selectionLevel: 3,
+        },
+      ],
+      species: [{ id: "human", name: "Ember", source: "custom" }],
+      backgrounds: [{ id: "soldier", name: "Katona", source: "custom" }],
+    });
+
+    expect(normalizeCharacter(character, [SRD_CONTENT, customPack])?.subclasses).toEqual({});
+  });
+
   it("applies background boosts and recalculates dependent values", () => {
     const character = defaultCharacter();
     character.boostMode = "three";
