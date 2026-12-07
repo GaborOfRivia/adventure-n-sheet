@@ -36,7 +36,8 @@ export function searUndeadDamageFormula(wisdomModifier: number): string {
 }
 
 export function divineStrikeDamageFormula(baseFormula: string, damageType: "radiant" | "necrotic" = "radiant"): string {
-  return `${baseFormula}+1d8 (${damageType})`;
+  void damageType;
+  return `${baseFormula}+1d8`;
 }
 
 export function potentSpellcastingDamageFormula(baseFormula: string, wisdomModifier: number): string {
