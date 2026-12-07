@@ -428,7 +428,7 @@ export function deriveSheet(
   const speed = setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0);
   const hitPointsMax =
     setValues["hp.max"] ??
-    calculateHitPoints(classRules, abilities.con.modifier) + (modifiers["hp.max"] ?? 0);
+    calculateHitPoints(classRules, abilities.con.modifier, character.hitPointGains) + (modifiers["hp.max"] ?? 0);
   const savingThrows = Object.fromEntries(
     ABILITY_IDS.map((ability) => {
       const proficiency = saveProficiencies[ability] ?? 0;
@@ -627,14 +627,16 @@ function deriveAbilities(
 }
 
 function calculateHitPoints(
-  classRules: Array<{ classLevel: ClassLevel; rule: { hitDie: number } }>,
+  classRules: Array<{ classLevel: ClassLevel; rule: { id: string; hitDie: number } }>,
   constitutionModifier: number,
+  hitPointGains: Character["hitPointGains"],
 ): number {
   let first = true;
   let total = 0;
   for (const { classLevel, rule } of classRules) {
-    for (let level = 0; level < classLevel.level; level += 1) {
-      const dieValue = first ? rule.hitDie : Math.floor(rule.hitDie / 2) + 1;
+    for (let levelIndex = 0; levelIndex < classLevel.level; levelIndex += 1) {
+      const recordedGain = hitPointGains?.[rule.id]?.[levelIndex];
+      const dieValue = first ? rule.hitDie : recordedGain ?? Math.floor(rule.hitDie / 2) + 1;
       total += Math.max(1, dieValue + constitutionModifier);
       first = false;
     }

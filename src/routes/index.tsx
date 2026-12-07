@@ -8,6 +8,7 @@ import {
   defaultCharacter,
   experienceForLevel,
   experienceForNextLevel,
+  grantsAbilityScoreImprovement,
   damageFormula,
   normalizeCharacter,
   signed,
@@ -127,6 +128,14 @@ function Index() {
   const [obr, setObr] = useState<OBR | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [levelUpOpen, setLevelUpOpen] = useState(false);
+  const [levelUpClassId, setLevelUpClassId] = useState(character.classId);
+  const [levelUpHpMethod, setLevelUpHpMethod] = useState<"fixed" | "roll">("fixed");
+  const [levelUpReward, setLevelUpReward] = useState<"asi" | "feat">("asi");
+  const [levelUpAsiMode, setLevelUpAsiMode] = useState<"single" | "split">("single");
+  const [levelUpAbilityOne, setLevelUpAbilityOne] = useState<AbilityId>("str");
+  const [levelUpAbilityTwo, setLevelUpAbilityTwo] = useState<AbilityId>("dex");
+  const [levelUpFeatId, setLevelUpFeatId] = useState("");
   const [contentEditorOpen, setContentEditorOpen] = useState(false);
   const [draft, setDraft] = useState<Character | null>(null);
   const [step, setStep] = useState(0);
@@ -158,6 +167,7 @@ function Index() {
   const loadedContent = [BUILTIN_CONTENT, ...contentPacks];
   const classes = uniqueRules(loadedContent.map((pack) => pack.classes)).map(toClassDef);
   const subclasses = uniqueRules(loadedContent.map((pack) => pack.subclasses));
+  const feats = uniqueRules(loadedContent.map((pack) => pack.feats));
   const speciesRules = uniqueRules(loadedContent.map((pack) => pack.species)).map(toSpeciesDef);
   const contentForBackgrounds = {
     ...BUILTIN_CONTENT,
@@ -257,6 +267,37 @@ function Index() {
   const maxHp = derived.hitPoints.max;
   const currentLevelXp = experienceForLevel(character.level);
   const nextLevelXp = experienceForNextLevel(character.level);
+  const levelUpEligible =
+    character.level < 20 &&
+    (character.advancementMode === "milestone" ||
+      (nextLevelXp !== null && character.experiencePoints >= nextLevelXp));
+  const classLevels = character.classLevels?.length
+    ? character.classLevels
+    : [{ classId: character.classId, level: character.level }];
+  const selectedLevelUpClass =
+    classes.find((item) => item.id === levelUpClassId) ?? classes.find((item) => item.id === character.classId);
+  const selectedClassLevel =
+    classLevels.find((item) => item.classId === (selectedLevelUpClass?.id ?? character.classId))?.level ?? 0;
+  const nextClassLevel = selectedClassLevel + 1;
+  const levelUpGrantsAsi = Boolean(
+    selectedLevelUpClass && grantsAbilityScoreImprovement(selectedLevelUpClass.id, nextClassLevel),
+  );
+  const canApplySelectedAsi = (() => {
+    const currentScores = derived.abilities;
+    if (levelUpReward !== "asi" || !levelUpGrantsAsi) return true;
+    if (levelUpAsiMode === "split" && levelUpAbilityOne === levelUpAbilityTwo) return false;
+    const increments = levelUpAsiMode === "single"
+      ? { [levelUpAbilityOne]: 2 }
+      : { [levelUpAbilityOne]: 1, [levelUpAbilityTwo]: 1 };
+    return Object.entries(increments).every(
+      ([ability, amount]) => currentScores[ability as AbilityId].score + amount <= 20,
+    );
+  })();
+  const canCompleteLevelUp =
+    levelUpEligible &&
+    character.level < 20 &&
+    (!levelUpGrantsAsi ||
+      (levelUpReward === "asi" ? canApplySelectedAsi : Boolean(levelUpFeatId)));
   const xpProgress =
     nextLevelXp === null
       ? 100
@@ -269,6 +310,64 @@ function Index() {
         );
   const armorClass = derived.armorClass;
   const deathSaves = character.resources?.deathSaves ?? { successes: 0, failures: 0 };
+
+  function completeLevelUp() {
+    if (!selectedLevelUpClass || !canCompleteLevelUp) return;
+    const hitDie = selectedLevelUpClass.hitDie;
+    const dieResult =
+      levelUpHpMethod === "roll" ? Math.floor(Math.random() * hitDie) + 1 : Math.floor(hitDie / 2) + 1;
+    const nextClassLevels = [...classLevels];
+    const existingIndex = nextClassLevels.findIndex((item) => item.classId === selectedLevelUpClass.id);
+    if (existingIndex >= 0) {
+      nextClassLevels[existingIndex] = {
+        ...nextClassLevels[existingIndex]!,
+        level: nextClassLevels[existingIndex]!.level + 1,
+      };
+    } else {
+      nextClassLevels.push({ classId: selectedLevelUpClass.id, level: 1 });
+    }
+    const hitPointGains = { ...(character.hitPointGains ?? {}) };
+    const classGains = [...(hitPointGains[selectedLevelUpClass.id] ?? [])];
+    classGains[selectedClassLevel] = dieResult;
+    hitPointGains[selectedLevelUpClass.id] = classGains;
+    const hitDice = { ...(character.resources?.hitDice ?? {}) };
+    hitDice[selectedLevelUpClass.id] = (hitDice[selectedLevelUpClass.id] ?? selectedClassLevel) + 1;
+    const abilities = { ...character.abilities };
+    const featIds = [...(character.featIds ?? [])];
+    if (levelUpGrantsAsi) {
+      if (levelUpReward === "feat") {
+        if (!feats.some((feat) => feat.id === levelUpFeatId)) return;
+        featIds.push(levelUpFeatId);
+      } else {
+        const increments: Partial<Record<AbilityId, number>> =
+          levelUpAsiMode === "single"
+            ? { [levelUpAbilityOne]: 2 }
+            : { [levelUpAbilityOne]: 1, [levelUpAbilityTwo]: 1 };
+        for (const [ability, amount] of Object.entries(increments)) {
+          abilities[ability as AbilityId] += amount ?? 0;
+        }
+      }
+    }
+    const updated: Character = {
+      ...character,
+      abilities,
+      featIds,
+      classId: nextClassLevels[0]!.classId,
+      classLevels: nextClassLevels,
+      level: nextClassLevels.reduce((sum, item) => sum + item.level, 0),
+      hitPointGains,
+      resources: { ...character.resources, hitDice },
+    };
+    const newMax = deriveSheet(updated, loadedContent).hitPoints.max;
+    const hpIncrease = newMax - derived.hitPoints.max;
+    updated.hp = {
+      ...character.hp,
+      max: newMax,
+      current: Math.min(newMax, character.hp.current + hpIncrease),
+    };
+    setCharacter(updated);
+    setLevelUpOpen(false);
+  }
 
   function openEditor() {
     setDraft({
@@ -996,6 +1095,145 @@ function Index() {
               />
               XP
             </label>
+            {levelUpEligible ? (
+              <button
+                className="ddb-primary-button"
+                type="button"
+                onClick={() => {
+                  setLevelUpClassId(character.classId);
+                  setLevelUpHpMethod("fixed");
+                  setLevelUpReward("asi");
+                  setLevelUpAsiMode("single");
+                  setLevelUpAbilityOne("str");
+                  setLevelUpAbilityTwo("dex");
+                  setLevelUpFeatId(feats[0]?.id ?? "");
+                  setLevelUpOpen(true);
+                }}
+              >
+                Szintlépés indítása
+              </button>
+            ) : character.level >= 20 ? (
+              <small>Elérted a 20. szintet.</small>
+            ) : character.advancementMode === "xp" ? (
+              <small>Még {Math.max(0, (nextLevelXp ?? 0) - character.experiencePoints).toLocaleString("hu-HU")} XP szükséges a szintlépéshez.</small>
+            ) : null}
+            {levelUpOpen && (
+              <div className="ddb-levelup-panel">
+                <strong>{character.level}. szint → {character.level + 1}. szint</strong>
+                <label>
+                  Kaszt
+                  <select
+                    value={levelUpClassId}
+                    onChange={(event) => setLevelUpClassId(event.target.value)}
+                  >
+                    {classes.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name} {classLevels.find((entry) => entry.classId === item.id)?.level
+                          ? `(jelenlegi: ${classLevels.find((entry) => entry.classId === item.id)!.level}. szint)`
+                          : "(új kaszt)"}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  HP-növekedés
+                  <select
+                    value={levelUpHpMethod}
+                    onChange={(event) => setLevelUpHpMethod(event.target.value === "roll" ? "roll" : "fixed")}
+                  >
+                    <option value="fixed">Fix érték (d{selectedLevelUpClass?.hitDie ?? 8} átlaga)</option>
+                    <option value="roll">Kockadobás (d{selectedLevelUpClass?.hitDie ?? 8})</option>
+                  </select>
+                </label>
+                <small>
+                  Constitution módosító: {signed(derived.abilities.con.modifier)} · A HP legalább 1-gyel nő.
+                </small>
+                {levelUpGrantsAsi && (
+                  <section className="ddb-levelup-reward">
+                    <strong>Kasztfejlődési jutalom · {nextClassLevel}. kasztszint</strong>
+                    <label>
+                      Jutalom típusa
+                      <select
+                        value={levelUpReward}
+                        onChange={(event) => setLevelUpReward(event.target.value === "feat" ? "feat" : "asi")}
+                      >
+                        <option value="asi">Képességpont-növelés</option>
+                        <option value="feat">Másik választható képesség</option>
+                      </select>
+                    </label>
+                    {levelUpReward === "asi" ? (
+                      <>
+                        <label>
+                          Növelés módja
+                          <select
+                            value={levelUpAsiMode}
+                            onChange={(event) => setLevelUpAsiMode(event.target.value === "split" ? "split" : "single")}
+                          >
+                            <option value="single">Egy képesség +2</option>
+                            <option value="split">Két képesség +1 / +1</option>
+                          </select>
+                        </label>
+                        <label>
+                          Első képesség
+                          <select
+                            value={levelUpAbilityOne}
+                            onChange={(event) => setLevelUpAbilityOne(event.target.value as AbilityId)}
+                          >
+                            {ABILITIES.map((ability) => (
+                              <option key={ability.id} value={ability.id} disabled={derived.abilities[ability.id].score >= 20}>
+                                {ability.name} ({derived.abilities[ability.id].score})
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        {levelUpAsiMode === "split" && (
+                          <label>
+                            Második képesség
+                            <select
+                              value={levelUpAbilityTwo}
+                              onChange={(event) => setLevelUpAbilityTwo(event.target.value as AbilityId)}
+                            >
+                              {ABILITIES.map((ability) => (
+                                <option
+                                  key={ability.id}
+                                  value={ability.id}
+                                  disabled={ability.id === levelUpAbilityOne || derived.abilities[ability.id].score >= 20}
+                                >
+                                  {ability.name} ({derived.abilities[ability.id].score})
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
+                        {!canApplySelectedAsi && (
+                          <small className="ddb-levelup-warning">A választás nem lépheti túl a 20-as képességpontot, és a két külön növeléshez két külön képesség kell.</small>
+                        )}
+                      </>
+                    ) : (
+                      <label>
+                        Választható képesség
+                        <select value={levelUpFeatId} onChange={(event) => setLevelUpFeatId(event.target.value)}>
+                          <option value="">Válassz képességet…</option>
+                          {feats.map((feat) => (
+                            <option key={feat.id} value={feat.id}>{feat.name}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    <small>A jelenleg betöltött tartalomban elérhető képességek közül választhatsz.</small>
+                  </section>
+                )}
+
+                <div className="ddb-inline-actions">
+                  <button type="button" className="ddb-primary-button" onClick={completeLevelUp} disabled={!canCompleteLevelUp}>
+                    Szintlépés véglegesítése
+                  </button>
+                  <button type="button" className="ddb-secondary-button" onClick={() => setLevelUpOpen(false)}>
+                    Mégse
+                  </button>
+                </div>
+              </div>
+            )}
             {character.advancementMode === "xp" ? (
               <>
                 <div className="ddb-hp-track">

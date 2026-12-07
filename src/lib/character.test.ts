@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   defaultCharacter,
+  abilityScoreImprovementLevels,
+  grantsAbilityScoreImprovement,
   experienceForLevel,
   experienceForNextLevel,
   effectiveAbilities,
@@ -13,6 +15,33 @@ import { SRD_CONTENT } from "./rules";
 import { contentPackSchema } from "@/types/rules";
 
 describe("2024 character calculations", () => {
+  it("uses the 2024 Ability Score Improvement levels for all twelve classes", () => {
+    const expected: Record<string, number[]> = {
+      barbarian: [4, 8, 12, 16],
+      bard: [4, 8, 12, 16],
+      cleric: [4, 8, 12, 16],
+      druid: [4, 8, 12, 16],
+      fighter: [4, 6, 8, 12, 14, 16],
+      monk: [4, 8, 12, 16],
+      paladin: [4, 8, 12, 16],
+      ranger: [4, 8, 12, 16],
+      rogue: [4, 8, 10, 12, 16],
+      sorcerer: [4, 8, 12, 16],
+      warlock: [4, 8, 12, 16],
+      wizard: [4, 8, 12, 16],
+    };
+
+    for (const [classId, levels] of Object.entries(expected)) {
+      expect(abilityScoreImprovementLevels(classId), classId).toEqual(levels);
+      for (const level of levels) {
+        expect(grantsAbilityScoreImprovement(classId, level), `${classId} level ${level}`).toBe(true);
+      }
+      expect(grantsAbilityScoreImprovement(classId, 19), `${classId} level 19`).toBe(false);
+    }
+    expect(grantsAbilityScoreImprovement("fighter", 6)).toBe(true);
+    expect(grantsAbilityScoreImprovement("rogue", 10)).toBe(true);
+  });
+
   it("tracks XP thresholds and normalizes imported XP safely", () => {
     const character = defaultCharacter();
     expect(character.experiencePoints).toBe(0);
@@ -26,6 +55,7 @@ describe("2024 character calculations", () => {
     expect(character.advancementMode).toBe("xp");
     expect(normalizeCharacter({ ...character, advancementMode: "milestone" })?.advancementMode).toBe("milestone");
     expect(normalizeCharacter({ ...character, advancementMode: "unknown" } as unknown)?.advancementMode).toBe("xp");
+    expect(normalizeCharacter({ ...character, hitPointGains: { fighter: [99, 0, 4], unknown: [5] } })?.hitPointGains).toEqual({ fighter: [10, 1, 4] });
   });
 
   it("keeps custom rule IDs when normalizing with loaded content packs", () => {

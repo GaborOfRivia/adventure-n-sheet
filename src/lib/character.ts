@@ -49,6 +49,8 @@ export interface Character {
   level: number;
   experiencePoints: number;
   advancementMode: "xp" | "milestone";
+  /** Rolled or fixed Hit Die values, indexed by class level (0-based). */
+  hitPointGains?: Record<string, number[]>;
   classLevels: ClassLevel[];
   subclasses?: Record<string, string>;
   featIds?: string[];
@@ -104,6 +106,7 @@ export function defaultCharacter(): Character {
     level: 1,
     experiencePoints: 0,
     advancementMode: "xp",
+    hitPointGains: {},
     classLevels: [{ classId: characterClass.id, level: 1 }],
     subclasses: {},
     featIds: [],
@@ -167,6 +170,31 @@ export function experienceForLevel(level: number): number {
 export function experienceForNextLevel(level: number): number | null {
   return level >= 20 ? null : EXPERIENCE_THRESHOLDS[clampLevel(level)];
 }
+
+/** 2024 Player's Handbook Ability Score Improvement class levels. */
+const ABILITY_SCORE_IMPROVEMENT_LEVELS: Record<string, number[]> = {
+  barbarian: [4, 8, 12, 16],
+  bard: [4, 8, 12, 16],
+  cleric: [4, 8, 12, 16],
+  druid: [4, 8, 12, 16],
+  fighter: [4, 6, 8, 12, 14, 16],
+  monk: [4, 8, 12, 16],
+  paladin: [4, 8, 12, 16],
+  ranger: [4, 8, 12, 16],
+  rogue: [4, 8, 10, 12, 16],
+  sorcerer: [4, 8, 12, 16],
+  warlock: [4, 8, 12, 16],
+  wizard: [4, 8, 12, 16],
+};
+
+export function abilityScoreImprovementLevels(classId: string): number[] {
+  return [...(ABILITY_SCORE_IMPROVEMENT_LEVELS[classId] ?? [4, 8, 12, 16])];
+}
+
+export function grantsAbilityScoreImprovement(classId: string, classLevel: number): boolean {
+  return abilityScoreImprovementLevels(classId).includes(classLevel);
+}
+
 export const abilityMod = (score: number) => Math.floor((score - 10) / 2);
 export const proficiencyBonus = (level: number) => 2 + Math.floor((clampLevel(level) - 1) / 4);
 
@@ -201,8 +229,12 @@ export function maximumHitPoints(c: Character): number {
   let isFirstLevel = true;
   for (const classLevel of classLevels) {
     const hitDie = CLASSES.find((item) => item.id === classLevel.classId)?.hitDie ?? 8;
-    for (let level = 0; level < classLevel.level; level += 1) {
-      total += Math.max(1, (isFirstLevel ? hitDie : Math.ceil(hitDie / 2) + 1) + conModifier);
+    for (let levelIndex = 0; levelIndex < classLevel.level; levelIndex += 1) {
+      const recordedGain = c.hitPointGains?.[classLevel.classId]?.[levelIndex];
+      const dieValue = isFirstLevel
+        ? hitDie
+        : recordedGain ?? Math.floor(hitDie / 2) + 1;
+      total += Math.max(1, dieValue + conModifier);
       isFirstLevel = false;
     }
   }
@@ -237,6 +269,27 @@ export function damageFormula(c: Character, atk: Attack) {
   return mod === 0 ? base : `${base}${mod > 0 ? "+" : ""}${mod}`;
 }
 export const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
+
+function normalizeHitPointGains(
+  value: unknown,
+  classes: Array<{ id: string; hitDie: number }>,
+): Record<string, number[]> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([classId, gains]) => {
+      const rule = classes.find((item) => item.id === classId);
+      if (!rule || !Array.isArray(gains)) return [];
+      return [[
+        classId,
+        gains.slice(0, 20).map((gain) =>
+          typeof gain === "number" && Number.isFinite(gain)
+            ? Math.min(rule.hitDie, Math.max(1, Math.floor(gain)))
+            : Math.floor(rule.hitDie / 2) + 1,
+        ),
+      ]];
+    }),
+  );
+}
 
 function normalizeResourceMap(value: unknown): Record<string, number> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
@@ -379,6 +432,7 @@ export function normalizeCharacter(
         ? Math.max(0, Math.floor(r.experiencePoints))
         : 0,
     advancementMode: r.advancementMode === "milestone" ? "milestone" : "xp",
+    hitPointGains: normalizeHitPointGains(r.hitPointGains, classes),
     classLevels,
     subclasses,
     featIds: Array.isArray(r.featIds)
