@@ -48,6 +48,7 @@ export interface Character {
   classId: string;
   level: number;
   experiencePoints: number;
+  advancementMode: "xp" | "milestone";
   classLevels: ClassLevel[];
   subclasses?: Record<string, string>;
   featIds?: string[];
@@ -102,6 +103,7 @@ export function defaultCharacter(): Character {
     classId: characterClass.id,
     level: 1,
     experiencePoints: 0,
+    advancementMode: "xp",
     classLevels: [{ classId: characterClass.id, level: 1 }],
     subclasses: {},
     featIds: [],
@@ -154,8 +156,8 @@ export function defaultCharacter(): Character {
 export const clampLevel = (l: number) => Math.min(20, Math.max(1, Math.floor(l || 1)));
 
 export const EXPERIENCE_THRESHOLDS = [
-  0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000,
-  85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000,
+  0, 300, 900, 2700, 5500, 14000, 23000, 34000, 48000, 64000,
+  85000, 100000, 120000, 140000, 155000, 195000, 225000, 255000, 305000, 355000,
 ] as const;
 
 export function experienceForLevel(level: number): number {
@@ -376,6 +378,7 @@ export function normalizeCharacter(
       typeof r.experiencePoints === "number" && Number.isFinite(r.experiencePoints)
         ? Math.max(0, Math.floor(r.experiencePoints))
         : 0,
+    advancementMode: r.advancementMode === "milestone" ? "milestone" : "xp",
     classLevels,
     subclasses,
     featIds: Array.isArray(r.featIds)
