@@ -168,6 +168,7 @@ function Index() {
   const [pendingRolls, setPendingRolls] = useState(0);
   const [rollError, setRollError] = useState("");
   const [divineSparkOpen, setDivineSparkOpen] = useState(false);
+  const [divineInterventionOpen, setDivineInterventionOpen] = useState(false);
   const [divineSparkTarget, setDivineSparkTarget] = useState("");
   const [divineSparkDamageType, setDivineSparkDamageType] = useState<"Sugárzó" | "Nekrotikus">("Sugárzó");
   const [turnUndeadMessage, setTurnUndeadMessage] = useState("");
@@ -746,15 +747,29 @@ function Index() {
       .find((slot) => !reservedResources.current.has(slot.id));
   }
 
-  async function castSpell(spell: SpellRule) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false) {
     if (!rollReady) return;
-    const slot = availableSpellSlot(spell);
-    if (spell.level > 0 && !slot) {
+    const interventionEntry = viaDivineIntervention
+      ? derived.features.find((feature) => feature.ownerType === "class" && feature.ownerId === "cleric" && feature.feature.id === "divine-intervention")
+      : undefined;
+    const interventionResource = interventionEntry ? featureResource(interventionEntry) : undefined;
+    if (viaDivineIntervention && (!interventionResource || interventionResource.current <= 0)) {
+      setRollError("Az Isteni közbeavatkozás már felhasználásra került. Hosszú pihenő után töltődik vissza.");
+      return;
+    }
+    if (viaDivineIntervention && (spell.level > 5 || /reakció|reaction/i.test(spell.castingTime))) {
+      setRollError("Az Isteni közbeavatkozás csak legfeljebb 5. szintű, nem reakcióként elmondott varázslatra használható.");
+      return;
+    }
+    const slot = viaDivineIntervention ? undefined : availableSpellSlot(spell);
+    if (!viaDivineIntervention && spell.level > 0 && !slot) {
       setRollError("Nincs elérhető varázslathely ehhez a varázslathoz.");
       return;
     }
     if (slot && !reserveResource(slot.id)) return;
+    if (viaDivineIntervention && interventionResource && !reserveResource(interventionResource.id)) return;
     if (slot) spendSpellSlot(slot);
+    if (viaDivineIntervention && interventionResource) spendFeatureResource(interventionResource);
     try {
       const casterClass = character.classLevels
         .map((entry) =>
@@ -830,6 +845,7 @@ function Index() {
       }
     } finally {
       if (slot) releaseResource(slot.id);
+      if (viaDivineIntervention && interventionResource) releaseResource(interventionResource.id);
     }
   }
 
@@ -1979,6 +1995,8 @@ function Index() {
                           onClick={() => {
                             if (entry.feature.id === "channel-divinity") {
                               setDivineSparkOpen((open) => !open);
+                            } else if (entry.feature.id === "divine-intervention") {
+                              setDivineInterventionOpen((open) => !open);
                             } else {
                               void activateFeature(entry);
                             }
@@ -1986,12 +2004,35 @@ function Index() {
                         >
                           {entry.feature.id === "channel-divinity"
                             ? "Isteni Energia"
-                            : entry.feature.id === "bardic-inspiration"
+                            : entry.feature.id === "divine-intervention"
+                              ? "Varázslat kiválasztása"
+                              : entry.feature.id === "bardic-inspiration"
                               ? "Felhasználás rögzítése"
                               : rollCount
                                 ? "Használat / dobás"
                                 : "Használat"}
                         </button>
+                      )}
+                      {entry.feature.id === "divine-intervention" && divineInterventionOpen && (
+                        <div className="ddb-inline-editor">
+                          <p>Válassz egy legfeljebb 5. szintű, nem reakcióként elmondott papi varázslatot. Az Isteni közbeavatkozás nem fogyaszt varázslathelyet vagy anyagi komponenst; a képesség hosszú pihenő után töltődik vissza.</p>
+                          {derived.spells.filter((spell) => spell.level <= 5 && !/reakció|reaction/i.test(spell.castingTime)).length === 0 ? (
+                            <small>Jelenleg nincs megfelelő varázslat felvéve a karakterlapra. A választó egyelőre a karakterhez rögzített varázslatokból dolgozik.</small>
+                          ) : (
+                            <div className="ddb-content-list">
+                              {derived.spells.filter((spell) => spell.level <= 5 && !/reakció|reaction/i.test(spell.castingTime)).map((spell) => (
+                                <div className="ddb-content-row" key={`divine-intervention-${spell.id}`}>
+                                  <div>
+                                    <strong>{spell.name}</strong>
+                                    <small>{spell.level === 0 ? "Varázstrükk" : `${spell.level}. szint`} · {spell.castingTime}</small>
+                                  </div>
+                                  <button type="button" disabled={!rollReady || !resource || resource.current <= 0 || reservedResources.current.has(resource.id)} onClick={() => void castSpell(spell, true)}>Ingyenes elmondás</button>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                          <small>Fontos: csak a papi varázslistán szereplő varázslat választható. A jelenlegi választó a karakterlapra felvett varázslatokból szűr; a teljes, kasztonkénti varázslista bővítése külön feladat.</small>
+                        </div>
                       )}
                       {entry.feature.id === "channel-divinity" && divineSparkOpen && (
                         <div className="ddb-inline-editor">
