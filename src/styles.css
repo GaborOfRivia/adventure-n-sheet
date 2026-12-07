@@ -413,3 +413,33 @@ body {
 /* Cleric: optional Sear Undead rider on Turn Undead */
 .ddb-sear-undead-toggle{display:flex;align-items:center;gap:8px;margin:8px 0;color:#c5d0da;font-size:10px;line-height:1.4;cursor:pointer}
 .ddb-sear-undead-toggle input{width:14px;height:14px;margin:0;accent-color:#c49a52}
+
+/* Clear, consistent feedback for every interactive button. */
+.ddb-app button:not(:disabled) {
+  transition:
+    transform 110ms ease,
+    filter 110ms ease,
+    box-shadow 110ms ease,
+    border-color 110ms ease,
+    background-color 110ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ddb-app button:not(:disabled):hover {
+  filter: brightness(1.16);
+}
+.ddb-app button:not(:disabled):active {
+  transform: translateY(2px) scale(.97);
+  filter: brightness(1.3);
+  box-shadow: inset 0 2px 5px #0008, 0 0 0 2px #d4b47766;
+}
+.ddb-app button:not(:disabled):focus-visible {
+  outline: 2px solid #e1c17d;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px #d4b4772e;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ddb-app button:not(:disabled) {
+    transition: none;
+  }
+}
+
