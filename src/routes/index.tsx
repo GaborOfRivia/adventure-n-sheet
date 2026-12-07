@@ -1146,11 +1146,16 @@ function Index() {
             OWLBEAR <b>KARAKTERLAP</b>
           </span>
         </div>
-        <nav className="ddb-nav">
-          <span className="active">KARAKTERLAP</span>
-          <span>KÉPESSÉGEK</span>
-          <span>FELSZERELÉS</span>
-          <span>VARÁZSLATOK</span>
+        <nav className="ddb-nav" aria-label="Fő nézetek">
+          <button type="button" className={!editing ? "active" : ""} aria-current={!editing ? "page" : undefined} onClick={() => setEditing(false)}>
+            KARAKTERLAP
+          </button>
+          <button type="button" className={editing ? "active" : ""} aria-current={editing ? "page" : undefined} onClick={() => {
+            if (!draft) openEditor();
+            else setEditing(true);
+          }}>
+            KARAKTERALKOTÓ
+          </button>
         </nav>
         <div className="ddb-connection">
           <i />
@@ -1158,7 +1163,9 @@ function Index() {
         </div>
       </header>
 
-      <section className="ddb-character-banner">
+      {!editing && (
+        <>
+<section className="ddb-character-banner">
         <div className="ddb-avatar">
           {character.name.trim().charAt(0).toLocaleUpperCase("hu") || "?"}
         </div>
@@ -2332,18 +2339,13 @@ function Index() {
         </div>
       )}
 
+              </>
+      )}
+
       {editing && draft && (
-        <div
-          className="ddb-dialog-backdrop"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setEditing(false);
-              setDraft(null);
-            }
-          }}
-        >
+        <section className="ddb-builder-view">
           <form
-            className="ddb-editor"
+            className="ddb-editor ddb-editor-page"
             role="dialog"
             aria-modal="true"
             aria-labelledby="ddb-editor-title"
@@ -2364,11 +2366,8 @@ function Index() {
               <button
                 type="button"
                 className="ddb-close-button"
-                aria-label="Szerkesztő bezárása"
-                onClick={() => {
-                  setEditing(false);
-                  setDraft(null);
-                }}
+                aria-label="Vissza a karakterlaphoz"
+                onClick={() => setEditing(false)}
               >
                 ×
               </button>
@@ -2830,7 +2829,7 @@ function Index() {
               </button>
             </footer>
           </form>
-        </div>
+        </section>
       )}
     </main>
   );
