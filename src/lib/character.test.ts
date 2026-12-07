@@ -3,6 +3,7 @@ import {
   defaultCharacter,
   abilityScoreImprovementLevels,
   grantsAbilityScoreImprovement,
+  grantsEpicBoon,
   experienceForLevel,
   experienceForNextLevel,
   effectiveAbilities,
@@ -40,6 +41,19 @@ describe("2024 character calculations", () => {
     }
     expect(grantsAbilityScoreImprovement("fighter", 6)).toBe(true);
     expect(grantsAbilityScoreImprovement("rogue", 10)).toBe(true);
+  });
+
+  it("grants an Epic Boon at class level 19 for all twelve core classes", () => {
+    const classes = [
+      "barbarian", "bard", "cleric", "druid", "fighter", "monk",
+      "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard",
+    ];
+    for (const classId of classes) {
+      expect(grantsEpicBoon(classId, 19), classId).toBe(true);
+      expect(grantsEpicBoon(classId, 18), classId).toBe(false);
+      expect(grantsEpicBoon(classId, 20), classId).toBe(false);
+    }
+    expect(grantsEpicBoon("custom-class", 19)).toBe(false);
   });
 
   it("tracks XP thresholds and normalizes imported XP safely", () => {
