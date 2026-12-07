@@ -15,11 +15,29 @@ import { SRD_CONTENT } from "./rules";
 import { contentPackSchema } from "@/types/rules";
 
 describe("2024 character calculations", () => {
-  it("uses the 2024 class-specific Ability Score Improvement levels", () => {
-    expect(abilityScoreImprovementLevels("fighter")).toEqual([4, 6, 8, 12, 14, 16]);
-    expect(abilityScoreImprovementLevels("rogue")).toEqual([4, 8, 10, 12, 16]);
-    expect(grantsAbilityScoreImprovement("wizard", 4)).toBe(true);
-    expect(grantsAbilityScoreImprovement("wizard", 19)).toBe(false);
+  it("uses the 2024 Ability Score Improvement levels for all twelve classes", () => {
+    const expected: Record<string, number[]> = {
+      barbarian: [4, 8, 12, 16],
+      bard: [4, 8, 12, 16],
+      cleric: [4, 8, 12, 16],
+      druid: [4, 8, 12, 16],
+      fighter: [4, 6, 8, 12, 14, 16],
+      monk: [4, 8, 12, 16],
+      paladin: [4, 8, 12, 16],
+      ranger: [4, 8, 12, 16],
+      rogue: [4, 8, 10, 12, 16],
+      sorcerer: [4, 8, 12, 16],
+      warlock: [4, 8, 12, 16],
+      wizard: [4, 8, 12, 16],
+    };
+
+    for (const [classId, levels] of Object.entries(expected)) {
+      expect(abilityScoreImprovementLevels(classId), classId).toEqual(levels);
+      for (const level of levels) {
+        expect(grantsAbilityScoreImprovement(classId, level), `${classId} level ${level}`).toBe(true);
+      }
+      expect(grantsAbilityScoreImprovement(classId, 19), `${classId} level 19`).toBe(false);
+    }
     expect(grantsAbilityScoreImprovement("fighter", 6)).toBe(true);
     expect(grantsAbilityScoreImprovement("rogue", 10)).toBe(true);
   });
