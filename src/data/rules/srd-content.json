@@ -48,6 +48,134 @@
               "recharge": "long"
             }
           ]
+        },
+        {
+          "id": "unarmored-defense",
+          "name": "Páncélozatlan védelem",
+          "level": 1,
+          "description": "Páncél viselése nélkül az alap AC-d 10 + Ügyesség módosítód + Állóképesség módosítód. Pajzsot használhatsz ezzel a tulajdonsággal.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "weapon-mastery",
+          "name": "Fegyverjártasság",
+          "level": 1,
+          "description": "Két általad választott egyszerű vagy hadi közelharci fegyver mesteri tulajdonságait használhatod. Hosszú pihenő végén az egyik választásodat lecserélheted.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "danger-sense",
+          "name": "Veszélyérzék",
+          "level": 2,
+          "description": "Előnyöd van az Ügyesség mentődobásokon, kivéve, ha cselekvőképtelen vagy.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "reckless-attack",
+          "name": "Vakmerő támadás",
+          "level": 2,
+          "description": "Az első támadódobásod előtt dönthetsz a vakmerő támadásról: Erő-alapú támadódobásaid előnyt kapnak a következő köröd kezdetéig, de az ellened irányuló támadások is előnnyel történnek.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "primal-knowledge",
+          "name": "Ősi tudás",
+          "level": 3,
+          "description": "Válassz egy további jártasságot a barbár kaszt képességlistájáról. Dühöngés közben bizonyos Ügyesség-, Karizma- és Bölcsesség-alapú próbákat Erővel is végrehajthatsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "extra-attack",
+          "name": "Extra támadás",
+          "level": 5,
+          "description": "A saját körödben a Támadás akcióval egy helyett két támadást hajthatsz végre.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "fast-movement",
+          "name": "Gyors mozgás",
+          "level": 5,
+          "description": "A sebességed 10 lábbal nő, amíg nem viselsz nehéz páncélt.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "feral-instinct",
+          "name": "Vad ösztön",
+          "level": 7,
+          "description": "Előnyt kapsz a kezdeményezésdobásaidra.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "instinctive-pounce",
+          "name": "Ösztönös rávetődés",
+          "level": 7,
+          "description": "Amikor bónuszakcióként dühöngésbe lépsz, a sebességed legfelével mozoghatsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "brutal-strike",
+          "name": "Brutális csapás",
+          "level": 9,
+          "description": "Vakmerő támadáskor lemondhatsz az egyik Erő-alapú támadásod előnyéről. Találat esetén +1d10 sebzést okozol, és választhatsz egy Brutális csapás hatást: eltaszítás vagy lelassítás.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "relentless-rage",
+          "name": "Könyörtelen düh",
+          "level": 11,
+          "description": "Ha aktív dühöngés közben 0 életerőre csökkennél, de nem halsz meg azonnal, DC 10 Állóképesség mentődobással 0 helyett a barbár szinted kétszeresére állíthatod az életerődet. Minden további használat növeli a DC-t; rövid vagy hosszú pihenő visszaállítja.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "improved-brutal-strike",
+          "name": "Továbbfejlesztett brutális csapás",
+          "level": 13,
+          "description": "Két további hatást választhatsz a Brutális csapáshoz: a Megtántorító csapás hátrányt ad a célpont következő mentődobására és megakadályozza a lehetőség támadásait; a Páncéltörő csapás +5 bónuszt ad a következő szövetséges támadódobásra.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "persistent-rage",
+          "name": "Tartós düh",
+          "level": 15,
+          "description": "Kezdeményezésdobáskor visszanyerheted az összes elköltött dühhasználatodat, hosszú pihenőnként egyszer. A dühöd legfeljebb 10 percig tart, és csak eszméletlenség vagy nehéz páncél viselése szakítja meg idő előtt.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "improved-brutal-strike-17",
+          "name": "Továbbfejlesztett brutális csapás",
+          "level": 17,
+          "description": "A Brutális csapás extra sebzése 2d10-re nő, és egy használatkor két különböző hatást is alkalmazhatsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "indomitable-might",
+          "name": "Legyőzhetetlen erő",
+          "level": 18,
+          "description": "Ha egy Erő-próbád vagy Erő-mentődobásod eredménye kisebb az Erő értékednél, az eredmény helyett használhatod az Erő értékedet.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "primal-champion",
+          "name": "Ősi bajnok",
+          "level": 20,
+          "description": "Az Erő és az Állóképesség értéked 4-gyel nő, legfeljebb 25-ig.",
+          "activation": "passive",
+          "effects": []
         }
       ]
     },
