@@ -42,6 +42,7 @@ import {
   resolveRollMode,
   spellDamageFormulaAtLevel,
   spellSaveDC,
+  searUndeadDamageFormula,
   type DerivedFeature,
   type DerivedSpellSlot,
 } from "@/lib/engine";
@@ -166,6 +167,7 @@ function Index() {
   const [divineSparkTarget, setDivineSparkTarget] = useState("");
   const [divineSparkDamageType, setDivineSparkDamageType] = useState<"Sugárzó" | "Nekrotikus">("Sugárzó");
   const [turnUndeadMessage, setTurnUndeadMessage] = useState("");
+  const [searUndeadEnabled, setSearUndeadEnabled] = useState(true);
   const [lastResourceUse, setLastResourceUse] = useState<{ id: string; name: string; max: number } | null>(null);
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
@@ -678,7 +680,10 @@ function Index() {
       releaseResource(resource.id);
     }
   }
-  function activateTurnUndead() {
+  async function activateTurnUndead() {
+    const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 1;
+    const applySearUndead = searUndeadEnabled && clericLevel >= 5;
+    if (applySearUndead && !rollReady) return;
     const entry = derived.features.find((feature) =>
       feature.ownerType === "class" && feature.ownerId === "cleric" && feature.feature.id === "channel-divinity",
     );
@@ -691,8 +696,17 @@ function Index() {
     try {
       spendFeatureResource(resource);
       const saveDc = spellSaveDC(derived.proficiencyBonus, derived.abilities.wis.modifier);
+      const searFormula = searUndeadDamageFormula(derived.abilities.wis.modifier);
+      const searRoll = applySearUndead
+        ? await performRoll(searFormula, "Élőholtak felperzselése · minden sikertelen mentőre", "damage")
+        : null;
+      const searText = applySearUndead
+        ? searRoll
+          ? " Élőholtak felperzselése: minden sikertelen mentőt dobó élőholt " + searRoll.total + " sugárzó sebzést kap. Ez a sebzés nem szünteti meg az elűzés hatását."
+          : " Élőholtak felperzselése sebzésképlete: " + searFormula + " sugárzó sebzés minden sikertelen mentőt dobó élőholtnak; a sebzés nem szünteti meg az elűzés hatását."
+        : "";
       setTurnUndeadMessage(
-        "A 30 lábon belüli, általad választott összes élőholt Bölcsesség-mentőt dob DC " + saveDc + " ellen. Sikertelen mentés: 1 percig Rémült és Cselekvőképtelen, és a köre alatt igyekszik minél messzebb kerülni tőled. A hatás korábban véget ér, ha sebzést szenved, te Cselekvőképtelenné válsz vagy meghalsz. A mentődobásokat a mesélő kezeli.",
+        "A 30 lábon belüli, általad választott összes élőholt Bölcsesség-mentőt dob DC " + saveDc + " ellen. Sikertelen mentés: 1 percig Rémült és Cselekvőképtelen, és a köre alatt igyekszik minél messzebb kerülni tőled. A hatás korábban véget ér, ha sebzést szenved, te Cselekvőképtelenné válsz vagy meghalsz. A mentődobásokat a mesélő kezeli." + searText,
       );
       setRollError("");
     } finally {
@@ -1851,11 +1865,21 @@ function Index() {
                             <button type="button" onClick={() => setDivineSparkDamageType("Sugárzó")} aria-pressed={divineSparkDamageType === "Sugárzó"}>Sugárzó</button>
                             <button type="button" onClick={() => setDivineSparkDamageType("Nekrotikus")} aria-pressed={divineSparkDamageType === "Nekrotikus"}>Nekrotikus</button>
                           </div>
+                          {(character.classLevels.find((item) => item.classId === "cleric")?.level ?? 1) >= 5 && (
+                            <label className="ddb-sear-undead-toggle">
+                              <input
+                                type="checkbox"
+                                checked={searUndeadEnabled}
+                                onChange={(event) => setSearUndeadEnabled(event.target.checked)}
+                              />
+                              Élőholtak felperzselése (sugárzó sebzés)
+                            </label>
+                          )}
                           <div className="ddb-inline-actions">
                             <button
                               type="button"
-                              disabled={!resource || resource.current <= 0 || reservedResources.current.has(resource.id)}
-                              onClick={activateTurnUndead}
+                              disabled={!resource || resource.current <= 0 || reservedResources.current.has(resource.id) || (searUndeadEnabled && (character.classLevels.find((item) => item.classId === "cleric")?.level ?? 1) >= 5 && !rollReady)}
+                              onClick={() => void activateTurnUndead()}
                             >
                               Élőholtak elűzése
                             </button>
