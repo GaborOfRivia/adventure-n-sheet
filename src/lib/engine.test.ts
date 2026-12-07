@@ -142,6 +142,17 @@ describe("data-driven rules engine", () => {
     );
   });
 
+  it("scales Bardic Inspiration die at Bard class levels 1, 5, 10, and 15", () => {
+    for (const [level, die] of [[1, "d6"], [4, "d6"], [5, "d8"], [9, "d8"], [10, "d10"], [14, "d10"], [15, "d12"], [20, "d12"]] as const) {
+      const character = defaultCharacter();
+      character.classId = "bard";
+      character.level = level;
+      character.classLevels = [{ classId: "bard", level }];
+      const sheet = deriveSheet(character, SRD_CONTENT);
+      expect(sheet.features.find((entry) => entry.feature.id === "bardic-inspiration")?.scalingValue).toBe(die);
+    }
+  });
+
   it("uses recorded Hit Die rolls when calculating maximum HP", () => {
     const character = characterWithClass("fighter", 2);
     character.hitPointGains = { fighter: [10, 10] };
