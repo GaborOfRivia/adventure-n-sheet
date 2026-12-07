@@ -2512,13 +2512,10 @@ function Index() {
                   </label>
                   <label className="ddb-field">
                     Szint (1–20)
-                    <input
-                      type="number"
-                      min="1"
-                      max="20"
+                    <select
                       value={draft.level}
                       onChange={(event) => {
-                        const level = Math.min(20, Math.max(1, Number(event.target.value) || 1));
+                        const level = Number(event.target.value);
                         const selectedSubclassId = draft.subclasses?.[draft.classId];
                         const selectedSubclass = subclasses.find(
                           (item) => item.id === selectedSubclassId,
@@ -2534,7 +2531,13 @@ function Index() {
                           subclasses: nextSubclasses,
                         });
                       }}
-                    />
+                    >
+                      {Array.from({ length: 20 }, (_, index) => index + 1).map((level) => (
+                        <option key={level} value={level}>
+                          {level}. szint
+                        </option>
+                      ))}
+                    </select>
                   </label>
                   <label className="ddb-field">
                     Alkaszt
