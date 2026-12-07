@@ -172,10 +172,23 @@ export function experienceForNextLevel(level: number): number | null {
 }
 
 /** 2024 Player's Handbook Ability Score Improvement class levels. */
+const ABILITY_SCORE_IMPROVEMENT_LEVELS: Record<string, number[]> = {
+  barbarian: [4, 8, 12, 16],
+  bard: [4, 8, 12, 16],
+  cleric: [4, 8, 12, 16],
+  druid: [4, 8, 12, 16],
+  fighter: [4, 6, 8, 12, 14, 16],
+  monk: [4, 8, 12, 16],
+  paladin: [4, 8, 12, 16],
+  ranger: [4, 8, 12, 16],
+  rogue: [4, 8, 10, 12, 16],
+  sorcerer: [4, 8, 12, 16],
+  warlock: [4, 8, 12, 16],
+  wizard: [4, 8, 12, 16],
+};
+
 export function abilityScoreImprovementLevels(classId: string): number[] {
-  if (classId === "fighter") return [4, 6, 8, 12, 14, 16];
-  if (classId === "rogue") return [4, 8, 10, 12, 16];
-  return [4, 8, 12, 16];
+  return [...(ABILITY_SCORE_IMPROVEMENT_LEVELS[classId] ?? [4, 8, 12, 16])];
 }
 
 export function grantsAbilityScoreImprovement(classId: string, classLevel: number): boolean {
