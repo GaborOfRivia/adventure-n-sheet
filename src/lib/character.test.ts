@@ -56,6 +56,22 @@ describe("2024 character calculations", () => {
     expect(grantsEpicBoon("custom-class", 19)).toBe(false);
   });
 
+  it("provides all four 2024 PHB subclasses for each core class", () => {
+    const classIds = [
+      "barbarian", "bard", "cleric", "druid", "fighter", "monk",
+      "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard",
+    ];
+    expect(SRD_CONTENT.subclasses).toHaveLength(48);
+    for (const classId of classIds) {
+      const options = SRD_CONTENT.subclasses.filter((subclass) => subclass.classId === classId);
+      expect(options, classId).toHaveLength(4);
+      expect(options.every((subclass) => subclass.source === "2024 PHB"), classId).toBe(true);
+      expect(new Set(options.map((subclass) => subclass.id)).size, classId).toBe(4);
+    }
+    expect(SRD_CONTENT.subclasses.filter((subclass) => subclass.classId === "wizard").map((subclass) => subclass.id))
+      .toEqual(["abjurer", "diviner", "evoker", "illusionist"]);
+  });
+
   it("tracks XP thresholds and normalizes imported XP safely", () => {
     const character = defaultCharacter();
     expect(character.experiencePoints).toBe(0);
