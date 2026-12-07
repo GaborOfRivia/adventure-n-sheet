@@ -163,6 +163,7 @@ function Index() {
   const [rollError, setRollError] = useState("");
   const [divineSparkOpen, setDivineSparkOpen] = useState(false);
   const [divineSparkTarget, setDivineSparkTarget] = useState("");
+  const [divineSparkDamageType, setDivineSparkDamageType] = useState<"Sugárzó" | "Nekrotikus">("Sugárzó");
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
   const reservedResources = useRef(new Set<string>());
@@ -643,7 +644,7 @@ function Index() {
         await performRoll(formula, "Isteni Szikra · Gyógyítás" + (divineSparkTarget.trim() ? " · " + divineSparkTarget.trim() : ""), "check");
       } else {
         const saveDc = 8 + derived.proficiencyBonus + derived.abilities.wis.modifier;
-        await performRoll(formula, "Isteni Szikra · " + divineSparkTarget.trim() + " · Sebzés · CON mentő DC " + saveDc + " (siker esetén fele)", "damage");
+        await performRoll(formula, "Isteni Szikra · " + divineSparkTarget.trim() + " · " + divineSparkDamageType + " sebzés · CON mentő DC " + saveDc + " (siker esetén fele)", "damage");
       }
       setDivineSparkOpen(false);
       setDivineSparkTarget("");
@@ -1795,6 +1796,10 @@ function Index() {
                               placeholder="A lény neve (gyógyításnál opcionális)"
                             />
                           </label>
+                          <div className="ddb-inline-actions">
+                            <button type="button" onClick={() => setDivineSparkDamageType("Sugárzó")} aria-pressed={divineSparkDamageType === "Sugárzó"}>Sugárzó</button>
+                            <button type="button" onClick={() => setDivineSparkDamageType("Nekrotikus")} aria-pressed={divineSparkDamageType === "Nekrotikus"}>Nekrotikus</button>
+                          </div>
                           <div className="ddb-inline-actions">
                             <button type="button" disabled={!rollReady || !resource || resource.current <= 0} onClick={() => void activateDivineSpark("heal")}>
                               Gyógyítás
