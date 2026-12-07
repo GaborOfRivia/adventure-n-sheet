@@ -26,6 +26,7 @@ describe("2024 character calculations", () => {
     expect(character.advancementMode).toBe("xp");
     expect(normalizeCharacter({ ...character, advancementMode: "milestone" })?.advancementMode).toBe("milestone");
     expect(normalizeCharacter({ ...character, advancementMode: "unknown" } as unknown)?.advancementMode).toBe("xp");
+    expect(normalizeCharacter({ ...character, hitPointGains: { fighter: [99, 0, 4], unknown: [5] } })?.hitPointGains).toEqual({ fighter: [10, 1, 4] });
   });
 
   it("keeps custom rule IDs when normalizing with loaded content packs", () => {
