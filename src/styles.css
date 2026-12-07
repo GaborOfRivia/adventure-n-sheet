@@ -450,3 +450,12 @@ body {
 .ddb-divine-order label{display:grid;gap:6px;color:#d9c49a;font-size:10px;font-weight:700}
 .ddb-divine-order select{width:100%;padding:8px 9px;border:1px solid #66583f;border-radius:4px;background:#151b20;color:#e5e7eb;font:inherit}
 .ddb-divine-order p,.ddb-divine-order small{margin:0;color:#aeb9c4;font-size:10px;line-height:1.5}
+
+/* Separate the character sheet and builder into persistent top-level tabs. */
+.ddb-nav button{height:100%;display:flex;align-items:center;padding:0 2px;border:0;border-bottom:2px solid transparent;background:transparent;color:#9ca3af;font:inherit;cursor:pointer}
+.ddb-nav button.active{border-bottom-color:#49a5d6;color:#f4f5f7}
+.ddb-nav button:focus-visible{outline:2px solid #70b9e3;outline-offset:-3px}
+.ddb-builder-view{max-width:980px;margin:28px auto;padding:0 18px 42px}
+.ddb-editor-page{width:100%;max-height:none;min-height:min(720px,calc(100vh - 130px));box-shadow:0 12px 40px #0005}
+.ddb-editor-page .ddb-editor-content{flex:1;min-height:320px}
+@media(max-width:600px){.ddb-builder-view{margin:16px auto;padding:0 10px 24px}.ddb-editor-page{min-height:calc(100vh - 125px)}.ddb-editor-page .ddb-editor-content{min-height:260px}}
