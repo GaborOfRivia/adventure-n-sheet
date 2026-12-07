@@ -9,6 +9,7 @@ import {
   experienceForLevel,
   experienceForNextLevel,
   grantsAbilityScoreImprovement,
+  grantsEpicBoon,
   damageFormula,
   normalizeCharacter,
   signed,
@@ -283,7 +284,7 @@ function Index() {
   const levelUpGrantsAsi = Boolean(
     selectedLevelUpClass && grantsAbilityScoreImprovement(selectedLevelUpClass.id, nextClassLevel),
   );
-  const levelUpGrantsEpicBoon = nextClassLevel === 19;
+  const levelUpGrantsEpicBoon = Boolean(selectedLevelUpClass && grantsEpicBoon(selectedLevelUpClass.id, nextClassLevel));
   const epicBoonFeats = feats.filter((feat) =>
     feat.category === "epic-boon" &&
     (feat.id !== "boon-spell-recall" || selectedLevelUpClass?.casterType !== "none"),
