@@ -79,6 +79,7 @@ export const featureSchema = z.object({
   uses: z
     .object({
       max: formulaSchema,
+      minimum: z.number().int().min(0).optional(),
       recharge: rechargeSchema,
     })
     .optional(),
