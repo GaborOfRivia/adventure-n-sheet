@@ -35,6 +35,24 @@ export function searUndeadDamageFormula(wisdomModifier: number): string {
   return `${Math.max(1, Math.trunc(wisdomModifier))}d8`;
 }
 
+export function divineStrikeDamageFormula(baseFormula: string, damageType: "radiant" | "necrotic" = "radiant"): string {
+  return `${baseFormula}+1d8 (${damageType})`;
+}
+
+export function potentSpellcastingDamageFormula(baseFormula: string, wisdomModifier: number): string {
+  const modifier = Math.trunc(wisdomModifier);
+  return modifier === 0 ? baseFormula : `${baseFormula}${modifier > 0 ? "+" : ""}${modifier}`;
+}
+
+const CLERIC_CANTRIP_IDS = new Set([
+  "guidance", "light", "mending", "resistance", "sacred-flame",
+  "spare-the-dying", "thaumaturgy", "toll-the-dead", "word-of-radiance",
+]);
+
+export function isClericCantrip(spell: SpellRule): boolean {
+  return spell.level === 0 && CLERIC_CANTRIP_IDS.has(spell.id);
+}
+
 export function divineSparkDiceAtLevel(clericLevel: number): string {
   if (clericLevel >= 18) return "4d8";
   if (clericLevel >= 13) return "3d8";
