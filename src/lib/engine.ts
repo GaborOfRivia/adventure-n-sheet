@@ -377,6 +377,10 @@ export function deriveSheet(
     spells.push(spell);
     addFeatures("spell", spell.id, spell.features, level);
   };
+  if (clericLevel >= 1 && character.divineOrder === "thaumaturge" && character.divineOrderCantripId) {
+    const extraCantrip = rules.spells.find((spell) => spell.id === character.divineOrderCantripId && spell.level === 0);
+    if (extraCantrip) addSpell(extraCantrip);
+  }
   for (const spellId of character.spellIds ?? []) {
     addSpell(findRule(rules.spells, spellId, "varázslat"));
   }
@@ -399,6 +403,17 @@ export function deriveSheet(
   const grantedResources: DerivedResource[] = [];
   const rollAdjustments: DerivedSheet["rollAdjustments"] = [];
   const featureResources: DerivedResource[] = [];
+
+  const clericLevel = classLevelMap.cleric ?? 0;
+  if (clericLevel >= 1 && character.divineOrder === "protector") {
+    otherProficiencies["Martial weapons"] = 1;
+    otherProficiencies["Heavy armor"] = 1;
+  }
+  if (clericLevel >= 1 && character.divineOrder === "thaumaturge") {
+    const wisdomBonus = abilities.wis.modifier;
+    modifiers["skill.arcana"] = (modifiers["skill.arcana"] ?? 0) + wisdomBonus;
+    modifiers["skill.religion"] = (modifiers["skill.religion"] ?? 0) + wisdomBonus;
+  }
 
   const startingClass = classRules[0]?.rule;
   for (const ability of startingClass?.savingThrows ?? []) {
