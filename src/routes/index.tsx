@@ -619,6 +619,39 @@ function Index() {
     );
   }
 
+  async function activateDivineSpark(mode: "heal" | "damage") {
+    if (!rollReady) return;
+    const entry = derived.features.find((feature) =>
+      feature.ownerType === "class" && feature.ownerId === "cleric" && feature.feature.id === "channel-divinity",
+    );
+    if (!entry) return;
+    const resource = featureResource(entry);
+    if (!resource || resource.current <= 0 || !reserveResource(resource.id)) {
+      setRollError("Nincs felhasználható Isteni Energia.");
+      return;
+    }
+    if (mode === "damage" && !divineSparkTarget.trim()) {
+      releaseResource(resource.id);
+      setRollError("Sebzésnél add meg a célpont nevét.");
+      return;
+    }
+    spendFeatureResource(resource);
+    try {
+      const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 1;
+      const formula = divineSparkDiceAtLevel(clericLevel) + signed(derived.abilities.wis.modifier);
+      if (mode === "heal") {
+        await performRoll(formula, "Isteni Szikra · Gyógyítás" + (divineSparkTarget.trim() ? " · " + divineSparkTarget.trim() : ""), "check");
+      } else {
+        const saveDc = 8 + derived.proficiencyBonus + derived.abilities.wis.modifier;
+        await performRoll(formula, "Isteni Szikra · " + divineSparkTarget.trim() + " · Sebzés · CON mentő DC " + saveDc + " (siker esetén fele)", "damage");
+      }
+      setDivineSparkOpen(false);
+      setDivineSparkTarget("");
+      setRollError("");
+    } finally {
+      releaseResource(resource.id);
+    }
+  }
   async function activateFeature(entry: DerivedFeature) {
     if (!rollReady || entry.feature.activation === "passive") return;
     const resource = featureResource(entry);
