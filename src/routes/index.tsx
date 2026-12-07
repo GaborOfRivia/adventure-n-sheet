@@ -36,6 +36,7 @@ import {
   divineSparkDiceAtLevel,
   divineStrikeDamageFormula,
   potentSpellcastingDamageFormula,
+  improvedPotentSpellcastingTempHp,
   isClericCantrip,
   CONDITION_LABELS,
   deriveSheet,
@@ -175,6 +176,7 @@ function Index() {
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
   const [divineStrikeUsed, setDivineStrikeUsed] = useState(false);
+  const [pendingBlessedTempHp, setPendingBlessedTempHp] = useState<number | null>(null);
   const reservedResources = useRef(new Set<string>());
 
   const isRolling = pendingRolls > 0;
@@ -768,6 +770,13 @@ function Index() {
           ? derived.abilities[ability as AbilityId].modifier
           : 0;
       const slotLevel = slot?.level ?? spell.level;
+      const clericLevel = character.classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;
+      const canGrantBlessedTempHp =
+        clericLevel >= 14 &&
+        character.blessedStrikes === "potent-spellcasting" &&
+        spell.level === 0 &&
+        isClericCantrip(spell);
+      const blessedTempHp = improvedPotentSpellcastingTempHp(derived.abilities.wis.modifier);
       const spellContext = formulaContextFor(character, derived, slotLevel);
       const damageFormula = spellDamageFormulaAtLevel(spell, slotLevel);
       let formula = damageFormula ? resolveFormula(damageFormula, spellContext) : undefined;
@@ -801,21 +810,23 @@ function Index() {
           "attack",
         );
         if (formula && spell.damageType) {
-          await performRoll(
+          const damage = await performRoll(
             formula,
             `${spell.name} · Sebzés (${spell.damageType})`,
             "damage",
             attack?.natural === 20,
           );
+          if (damage && canGrantBlessedTempHp) setPendingBlessedTempHp(blessedTempHp);
         }
       } else if (formula) {
-        await performRoll(
+        const damage = await performRoll(
           formula,
           `${spell.name}${saveLabel}${spell.damageType ? ` · ${spell.damageType}` : ""}`,
           spell.damageType ? "damage" : "check",
           false,
           saveLabel ? "save" : "ability-check",
         );
+        if (damage && spell.damageType && canGrantBlessedTempHp) setPendingBlessedTempHp(blessedTempHp);
       }
     } finally {
       if (slot) releaseResource(slot.id);
@@ -897,7 +908,11 @@ function Index() {
     const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0;
     const usesDivineStrike = clericLevel >= 7 && character.blessedStrikes === "divine-strike" && !divineStrikeUsed;
     const formula = usesDivineStrike
-      ? divineStrikeDamageFormula(damageFormula(character, attack), character.divineStrikeDamageType ?? "radiant")
+      ? divineStrikeDamageFormula(
+          damageFormula(character, attack),
+          character.divineStrikeDamageType ?? "radiant",
+          clericLevel,
+        )
       : damageFormula(character, attack);
     const result = await performRoll(
       formula,
@@ -1897,13 +1912,42 @@ function Index() {
                           <option value="necrotic">Nekrotikus</option>
                         </select>
                       </label>
-                      <p>Találat utáni fegyversebzés-dobáskor automatikusan hozzáad 1d8 sebzést, körönként egyszer. Kritikus találatnál a kockák duplázódnak.</p>
+                      <p>Találat utáni sebzésdobáskor automatikusan hozzáad ${(character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0) >= 14 ? "2d8" : "1d8"} sebzést, körönként egyszer. Kritikus találatnál a kockák duplázódnak.</p>
                       <p>{divineStrikeUsed ? "Ebben a körben már felhasználtad." : "Ebben a körben még felhasználható."}</p>
                       <button type="button" className="ddb-secondary-button" onClick={() => setDivineStrikeUsed(false)}>Új kör · használat visszaállítása</button>
                     </>
                   )}
                   {character.blessedStrikes === "potent-spellcasting" && (
-                    <p>A papi varázstrükkök sebzéséhez automatikusan hozzáadódik a Bölcsesség módosítód ({signed(derived.abilities.wis.modifier)}).</p>
+                    <>
+                      <p>A papi varázstrükkök sebzéséhez automatikusan hozzáadódik a Bölcsesség módosítód ({signed(derived.abilities.wis.modifier)}).</p>
+                      {(character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0) >= 14 && (
+                        <>
+                          <p>Ha egy papi varázstrükkel sebzést okozol, magadnak vagy egy 60 lábon belüli szövetségesnek {improvedPotentSpellcastingTempHp(derived.abilities.wis.modifier)} ideiglenes életerőt adhatsz.</p>
+                          {pendingBlessedTempHp !== null && (
+                            <div className="ddb-feature-notice" role="status">
+                              <strong>Megáldott csapások · Ideiglenes életerő</strong>
+                              <p>A dobás sikerült. Ha a célpont ténylegesen sebzést szenvedett, a mesélő jóváhagyása után alkalmazd a {pendingBlessedTempHp} ideiglenes életerőt. Szövetséges esetén annak karakterlapján kell rögzíteni.</p>
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                onClick={() => {
+                                  setCharacter({
+                                    ...character,
+                                    hp: { ...character.hp, temp: Math.max(character.hp.temp, pendingBlessedTempHp) },
+                                  });
+                                  setPendingBlessedTempHp(null);
+                                }}
+                              >
+                                Saját karakteremre alkalmazom
+                              </button>
+                              <button type="button" className="ddb-secondary-button" onClick={() => setPendingBlessedTempHp(null)}>
+                                Szövetségesnek adom / bezárás
+                              </button>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </>
                   )}
                 </section>
               )}
