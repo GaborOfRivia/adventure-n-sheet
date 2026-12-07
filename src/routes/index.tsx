@@ -1764,18 +1764,50 @@ function Index() {
                         <button
                           type="button"
                           disabled={
-                            (rollCount > 0 && !rollReady) ||
+                            ((rollCount > 0 || entry.feature.id === "channel-divinity") && !rollReady) ||
                             (resource !== undefined &&
                               (resource.current <= 0 || reservedResources.current.has(resource.id)))
                           }
-                          onClick={() => void activateFeature(entry)}
+                          onClick={() => {
+                            if (entry.feature.id === "channel-divinity") {
+                              setDivineSparkOpen((open) => !open);
+                            } else {
+                              void activateFeature(entry);
+                            }
+                          }}
                         >
-                          {entry.feature.id === "bardic-inspiration"
-                            ? "Felhasználás rögzítése"
-                            : rollCount
-                              ? "Használat / dobás"
-                              : "Használat"}
+                          {entry.feature.id === "channel-divinity"
+                            ? "Isteni Szikra"
+                            : entry.feature.id === "bardic-inspiration"
+                              ? "Felhasználás rögzítése"
+                              : rollCount
+                                ? "Használat / dobás"
+                                : "Használat"}
                         </button>
+                      )}
+                      {entry.feature.id === "channel-divinity" && divineSparkOpen && (
+                        <div className="ddb-inline-editor">
+                          <label>
+                            Célpont neve
+                            <input
+                              value={divineSparkTarget}
+                              onChange={(event) => setDivineSparkTarget(event.target.value)}
+                              placeholder="A lény neve (gyógyításnál opcionális)"
+                            />
+                          </label>
+                          <div className="ddb-inline-actions">
+                            <button type="button" disabled={!rollReady || !resource || resource.current <= 0} onClick={() => void activateDivineSpark("heal")}>
+                              Gyógyítás
+                            </button>
+                            <button type="button" disabled={!rollReady || !divineSparkTarget.trim() || !resource || resource.current <= 0} onClick={() => void activateDivineSpark("damage")}>
+                              Sebzés
+                            </button>
+                          </div>
+                          <small>
+                            {divineSparkDiceAtLevel(character.classLevels.find((item) => item.classId === "cleric")?.level ?? 1)}
+                            {signed(derived.abilities.wis.modifier)} · 50 láb · Sebzésnél CON mentő a varázslatmentő DC ellen.
+                          </small>
+                        </div>
                       )}
                     </div>
                   );
