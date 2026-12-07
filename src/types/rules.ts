@@ -88,6 +88,14 @@ export const featureSchema = z.object({
       max: formulaSchema,
       minimum: z.number().int().min(0).optional(),
       recharge: rechargeSchema,
+      shortRestRecovery: z.number().int().min(0).optional(),
+      scaling: z.object({
+        classId: z.string().trim().min(1),
+        values: z.array(z.object({
+          level: z.number().int().min(1).max(20),
+          value: formulaSchema,
+        })).min(1),
+      }).optional(),
     })
     .optional(),
   effects: z.array(effectSchema).default([]),
