@@ -179,6 +179,8 @@ function Index() {
   const classes = uniqueRules(loadedContent.map((pack) => pack.classes)).map(toClassDef);
   const subclasses = uniqueRules(loadedContent.map((pack) => pack.subclasses));
   const feats = uniqueRules(loadedContent.map((pack) => pack.feats));
+  const contentSpells = uniqueRules(loadedContent.map((pack) => pack.spells));
+  const clericCantrips = contentSpells.filter((spell) => spell.level === 0 && ["guidance", "light", "mending", "resistance", "sacred-flame", "spare-the-dying", "thaumaturgy", "toll-the-dead", "word-of-radiance"].includes(spell.id) && !(character.spellIds ?? []).includes(spell.id));
   const speciesRules = uniqueRules(loadedContent.map((pack) => pack.species)).map(toSpeciesDef);
   const contentForBackgrounds = {
     ...BUILTIN_CONTENT,
@@ -1804,6 +1806,48 @@ function Index() {
                 <button type="button" className="ddb-secondary-button" onClick={undoLastResourceUse}>
                   Visszavonás · {lastResourceUse.name}
                 </button>
+              )}
+              {(character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0) >= 1 && (
+                <section className="ddb-divine-order">
+                  <label>
+                    Isteni Rend · 1. szint
+                    <select
+                      value={character.divineOrder ?? ""}
+                      onChange={(event) => setCharacter({
+                        ...character,
+                        divineOrder: event.target.value === "protector" || event.target.value === "thaumaturge" ? event.target.value : undefined,
+                        divineOrderCantripId: event.target.value === "thaumaturge" ? character.divineOrderCantripId : undefined,
+                      })}
+                    >
+                      <option value="">Válassz Isteni Rendet</option>
+                      <option value="protector">Védelmező (Protector)</option>
+                      <option value="thaumaturge">Csodatevő (Thaumaturge)</option>
+                    </select>
+                  </label>
+                  {character.divineOrder === "protector" && (
+                    <p>Jártasság: harci fegyverek. Páncéltanítás: nehéz páncél.</p>
+                  )}
+                  {character.divineOrder === "thaumaturge" && (
+                    <>
+                      <p>Az Arkánum és Vallás próbákhoz hozzáadódik a Bölcsesség módosítód ({signed(derived.abilities.wis.modifier)}).</p>
+                      <label>
+                        Isteni Rend varázstrükkje
+                        <select
+                          value={character.divineOrderCantripId ?? ""}
+                          onChange={(event) => setCharacter({ ...character, divineOrderCantripId: event.target.value || undefined })}
+                        >
+                          <option value="">Válassz papi varázstrükköt</option>
+                          {clericCantrips.map((spell) => (
+                            <option key={spell.id} value={spell.id}>{spell.name}</option>
+                          ))}
+                        </select>
+                      </label>
+                      {clericCantrips.length === 0 && !character.divineOrderCantripId && (
+                        <small>A jelenleg betöltött tartalomban nincs további választható papi varázstrükk.</small>
+                      )}
+                    </>
+                  )}
+                </section>
               )}
               <div className="ddb-content-list">
                 {derived.features.map((entry) => {
