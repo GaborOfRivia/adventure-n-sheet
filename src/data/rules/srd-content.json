@@ -361,7 +361,29 @@
           "level": 2,
           "description": "Isteni energiát csatornázol különleges hatások létrehozására. Kezdetben az Isteni szikra és az Élőholtak elűzése közül választhatsz. Két használatod van; rövid pihenő végén egyet, hosszú pihenő végén mindet visszanyered.",
           "activation": "action",
-          "effects": []
+          "effects": [],
+          "uses": {
+            "max": "2",
+            "recharge": "short",
+            "shortRestRecovery": 1,
+            "scaling": {
+              "classId": "cleric",
+              "values": [
+                {
+                  "level": 2,
+                  "value": "2"
+                },
+                {
+                  "level": 6,
+                  "value": "3"
+                },
+                {
+                  "level": 18,
+                  "value": "4"
+                }
+              ]
+            }
+          }
         },
         {
           "id": "sear-undead",
