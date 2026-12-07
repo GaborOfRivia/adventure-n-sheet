@@ -150,6 +150,13 @@ describe("data-driven rules engine", () => {
     expect(sheet.initiative).toBe(3);
   });
 
+  it("rejects a subclass before its selection level", () => {
+    const character = characterWithClass("fighter", 2);
+    character.subclasses = { fighter: "champion" };
+
+    expect(() => deriveSheet(character, srd)).toThrow("3. szinttől választható");
+  });
+
   it("combines class levels and caster progression for multiclass characters", () => {
     const character = characterWithClass("fighter", 5);
     character.classLevels = [

@@ -321,6 +321,11 @@ export function deriveSheet(
       if (subclass.classId !== classLevel.classId) {
         throw new Error(`Az alkaszt nem ehhez a kaszthoz tartozik: ${subclassId}`);
       }
+      if (classLevel.level < subclass.selectionLevel) {
+        throw new Error(
+          `Az alkaszt csak ${subclass.selectionLevel}. szinttől választható: ${subclass.name}`,
+        );
+      }
       addFeatures("subclass", subclass.id, subclass.features, classLevel.level);
     }
   }

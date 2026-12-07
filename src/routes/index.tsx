@@ -6,6 +6,8 @@ import {
   attackBonus,
   CONDITION_IDS,
   defaultCharacter,
+  experienceForLevel,
+  experienceForNextLevel,
   damageFormula,
   normalizeCharacter,
   signed,
@@ -253,6 +255,18 @@ function Index() {
     ABILITY_IDS.map((ability) => [ability, derived.abilities[ability].score]),
   ) as Record<AbilityId, number>;
   const maxHp = derived.hitPoints.max;
+  const currentLevelXp = experienceForLevel(character.level);
+  const nextLevelXp = experienceForNextLevel(character.level);
+  const xpProgress =
+    nextLevelXp === null
+      ? 100
+      : Math.min(
+          100,
+          Math.max(
+            0,
+            ((character.experiencePoints - currentLevelXp) / (nextLevelXp - currentLevelXp)) * 100,
+          ),
+        );
   const armorClass = derived.armorClass;
   const deathSaves = character.resources?.deathSaves ?? { successes: 0, failures: 0 };
 
@@ -949,6 +963,53 @@ function Index() {
           <div>
             <small>HÁTTÉR</small>
             <strong>{background.name}</strong>
+          </div>
+          <div>
+            <small>FEJLŐDÉSI MÓD</small>
+            <select
+              aria-label="Fejlődési mód"
+              value={character.advancementMode}
+              onChange={(event) =>
+                setCharacter({
+                  ...character,
+                  advancementMode: event.target.value === "milestone" ? "milestone" : "xp",
+                })
+              }
+            >
+              <option value="xp">Tapasztalati pont (XP)</option>
+              <option value="milestone">Mérföldkő (manuális szintlépés)</option>
+            </select>
+            <small>TAPASZTALATI PONT</small>
+            <label className="ddb-inline-edit">
+              <input
+                aria-label="Tapasztalati pont"
+                type="number"
+                min="0"
+                step="1"
+                value={character.experiencePoints}
+                onChange={(event) =>
+                  setCharacter({
+                    ...character,
+                    experiencePoints: Math.max(0, Math.floor(Number(event.target.value) || 0)),
+                  })
+                }
+              />
+              XP
+            </label>
+            {character.advancementMode === "xp" ? (
+              <>
+                <div className="ddb-hp-track">
+                  <i style={{ width: `${xpProgress}%` }} />
+                </div>
+                <small>
+                  {nextLevelXp === null
+                    ? "Maximális szint"
+                    : `Következő szint: ${nextLevelXp.toLocaleString("hu-HU")} XP`}
+                </small>
+              </>
+            ) : (
+              <small>A szintet a KM vagy a játékos manuálisan állítja a mérföldkövek alapján.</small>
+            )}
           </div>
         </div>
         <button className="ddb-primary-button" type="button" onClick={openEditor}>
@@ -1799,10 +1860,19 @@ function Index() {
                       value={draft.level}
                       onChange={(event) => {
                         const level = Math.min(20, Math.max(1, Number(event.target.value) || 1));
+                        const selectedSubclassId = draft.subclasses?.[draft.classId];
+                        const selectedSubclass = subclasses.find(
+                          (item) => item.id === selectedSubclassId,
+                        );
+                        const nextSubclasses = { ...(draft.subclasses ?? {}) };
+                        if (selectedSubclass && level < selectedSubclass.selectionLevel) {
+                          delete nextSubclasses[draft.classId];
+                        }
                         setDraft({
                           ...draft,
                           level,
                           classLevels: [{ classId: draft.classId, level }],
+                          subclasses: nextSubclasses,
                         });
                       }}
                     />
@@ -1817,11 +1887,25 @@ function Index() {
                       {subclasses
                         .filter((item) => item.classId === draft.classId)
                         .map((item) => (
-                          <option key={item.id} value={item.id}>
+                          <option
+                            key={item.id}
+                            value={item.id}
+                            disabled={draft.level < item.selectionLevel}
+                          >
                             {item.name}
+                            {draft.level < item.selectionLevel
+                              ? ` (${item.selectionLevel}. szinttől)`
+                              : ""}
                           </option>
                         ))}
                     </select>
+                    {subclasses.some(
+                      (item) => item.classId === draft.classId && draft.level < item.selectionLevel,
+                    ) && (
+                      <small className="ddb-muted">
+                        Az alkaszt a megfelelő kasztszint elérésekor választható ki.
+                      </small>
+                    )}
                   </label>
                   <fieldset className="ddb-choice-group">
                     <legend>

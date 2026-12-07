@@ -47,6 +47,8 @@ export interface Character {
   notes: string;
   classId: string;
   level: number;
+  experiencePoints: number;
+  advancementMode: "xp" | "milestone";
   classLevels: ClassLevel[];
   subclasses?: Record<string, string>;
   featIds?: string[];
@@ -100,6 +102,8 @@ export function defaultCharacter(): Character {
     notes: "",
     classId: characterClass.id,
     level: 1,
+    experiencePoints: 0,
+    advancementMode: "xp",
     classLevels: [{ classId: characterClass.id, level: 1 }],
     subclasses: {},
     featIds: [],
@@ -150,6 +154,19 @@ export function defaultCharacter(): Character {
 }
 
 export const clampLevel = (l: number) => Math.min(20, Math.max(1, Math.floor(l || 1)));
+
+export const EXPERIENCE_THRESHOLDS = [
+  0, 300, 900, 2700, 5500, 14000, 23000, 34000, 48000, 64000,
+  85000, 100000, 120000, 140000, 155000, 195000, 225000, 255000, 305000, 355000,
+] as const;
+
+export function experienceForLevel(level: number): number {
+  return EXPERIENCE_THRESHOLDS[clampLevel(level) - 1] ?? 0;
+}
+
+export function experienceForNextLevel(level: number): number | null {
+  return level >= 20 ? null : EXPERIENCE_THRESHOLDS[clampLevel(level)];
+}
 export const abilityMod = (score: number) => Math.floor((score - 10) / 2);
 export const proficiencyBonus = (level: number) => 2 + Math.floor((clampLevel(level) - 1) / 4);
 
@@ -274,11 +291,14 @@ export function normalizeCharacter(
   const subclasses =
     r.subclasses && typeof r.subclasses === "object" && !Array.isArray(r.subclasses)
       ? Object.fromEntries(
-          Object.entries(r.subclasses).filter(
-            ([classKey, subclassId]) =>
-              typeof subclassId === "string" &&
-              subclassRules.some((rule) => rule.id === subclassId && rule.classId === classKey),
-          ),
+          Object.entries(r.subclasses).filter(([classKey, subclassId]) => {
+            if (typeof subclassId !== "string") return false;
+            const selectedRule = subclassRules.find(
+              (rule) => rule.id === subclassId && rule.classId === classKey,
+            );
+            const classLevel = classLevels.find((entry) => entry.classId === classKey)?.level ?? 0;
+            return Boolean(selectedRule && classLevel >= selectedRule.selectionLevel);
+          }),
         )
       : {};
   const speciesId = speciesRules.some((item) => item.id === r.speciesId)
@@ -354,6 +374,11 @@ export function normalizeCharacter(
     notes: typeof r.notes === "string" ? r.notes : d.notes,
     classId,
     level,
+    experiencePoints:
+      typeof r.experiencePoints === "number" && Number.isFinite(r.experiencePoints)
+        ? Math.max(0, Math.floor(r.experiencePoints))
+        : 0,
+    advancementMode: r.advancementMode === "milestone" ? "milestone" : "xp",
     classLevels,
     subclasses,
     featIds: Array.isArray(r.featIds)

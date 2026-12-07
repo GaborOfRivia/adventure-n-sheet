@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   defaultCharacter,
+  experienceForLevel,
+  experienceForNextLevel,
   effectiveAbilities,
   maximumHitPoints,
   normalizeCharacter,
@@ -11,6 +13,21 @@ import { SRD_CONTENT } from "./rules";
 import { contentPackSchema } from "@/types/rules";
 
 describe("2024 character calculations", () => {
+  it("tracks XP thresholds and normalizes imported XP safely", () => {
+    const character = defaultCharacter();
+    expect(character.experiencePoints).toBe(0);
+    expect(experienceForLevel(5)).toBe(5500);
+    expect(experienceForLevel(15)).toBe(155000);
+    expect(experienceForLevel(18)).toBe(255000);
+    expect(experienceForNextLevel(4)).toBe(5500);
+    expect(experienceForNextLevel(20)).toBeNull();
+    expect(normalizeCharacter({ ...character, experiencePoints: 1234.9 })?.experiencePoints).toBe(1234);
+    expect(normalizeCharacter({ ...character, experiencePoints: -50 })?.experiencePoints).toBe(0);
+    expect(character.advancementMode).toBe("xp");
+    expect(normalizeCharacter({ ...character, advancementMode: "milestone" })?.advancementMode).toBe("milestone");
+    expect(normalizeCharacter({ ...character, advancementMode: "unknown" } as unknown)?.advancementMode).toBe("xp");
+  });
+
   it("keeps custom rule IDs when normalizing with loaded content packs", () => {
     const customPack = contentPackSchema.parse({
       schemaVersion: 1,
@@ -33,6 +50,7 @@ describe("2024 character calculations", () => {
           name: "Egyedi alosztály",
           source: "custom",
           classId: "custom-class",
+          selectionLevel: 1,
         },
       ],
       species: [
@@ -55,6 +73,35 @@ describe("2024 character calculations", () => {
     expect(normalized?.speciesId).toBe("custom-species");
     expect(normalized?.backgroundId).toBe("custom-background");
     expect(normalized?.subclasses).toEqual({ "custom-class": "custom-subclass" });
+  });
+
+  it("removes a selected subclass when the character is below its selection level", () => {
+    const character = defaultCharacter();
+    character.classId = "custom-class";
+    character.classLevels = [{ classId: "custom-class", level: 2 }];
+    character.subclasses = { "custom-class": "custom-subclass" };
+    const customPack = contentPackSchema.parse({
+      schemaVersion: 1,
+      id: "subclass-level-test",
+      name: "Alkaszt szintteszt",
+      source: "custom",
+      classes: [
+        { id: "custom-class", name: "Egyedi kaszt", source: "custom", hitDie: 8 },
+      ],
+      subclasses: [
+        {
+          id: "custom-subclass",
+          name: "Egyedi alkaszt",
+          source: "custom",
+          classId: "custom-class",
+          selectionLevel: 3,
+        },
+      ],
+      species: [{ id: "human", name: "Ember", source: "custom" }],
+      backgrounds: [{ id: "soldier", name: "Katona", source: "custom" }],
+    });
+
+    expect(normalizeCharacter(character, [SRD_CONTENT, customPack])?.subclasses).toEqual({});
   });
 
   it("applies background boosts and recalculates dependent values", () => {
