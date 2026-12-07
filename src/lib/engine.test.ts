@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { defaultCharacter } from "./character";
 import {
   applyRest,
+  divineSparkDiceAtLevel,
   deriveSheet,
   evaluateFormula,
   resolveFormula,
@@ -95,6 +96,14 @@ function characterWithClass(classId: string, level: number) {
   }
   return character;
 }
+
+describe("Divine Spark", () => {
+  it("uses the correct number of d8s at Cleric level breakpoints", () => {
+    expect([2, 6, 7, 12, 13, 17, 18, 20].map(divineSparkDiceAtLevel)).toEqual([
+      "1d8", "1d8", "2d8", "2d8", "3d8", "3d8", "4d8", "4d8",
+    ]);
+  });
+});
 
 describe("data-driven rules engine", () => {
   it("applies the background feat and avoids duplicate feature resources", () => {
