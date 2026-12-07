@@ -205,7 +205,8 @@
           "description": "Bónuszakcióként inspirálhatsz egy általad 60 lábon belül látott vagy hallott lényt. A lény egy Bárdi inspiráció kockát kap, amelyet a következő órán belül egy sikertelen d20-próbához adhat hozzá. A kocka mérete 1. szinten d6; 5. szinten d8, 10. szinten d10, 15. szinten d12. Használatainak száma legalább 1, egyébként a Karizma módosítóddal egyezik; hosszú pihenő végén visszatérnek.",
           "activation": "bonus",
           "uses": {
-            "max": "@prof",
+            "max": "@cha.mod",
+            "minimum": 1,
             "recharge": "long"
           },
           "effects": [
@@ -213,7 +214,7 @@
               "type": "grantResource",
               "id": "bardic-inspiration",
               "name": "Bárdi inspiráció",
-              "max": "@prof",
+              "max": "@cha.mod",
               "recharge": "long"
             }
           ]
