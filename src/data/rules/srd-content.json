@@ -407,6 +407,10 @@
           "level": 10,
           "description": "Mágikus cselekvésként egy legfeljebb 5. szintű papi varázslatot varázsolhatsz el varázslathely és anyagi komponensek nélkül. Hosszú pihenő után használhatod újra.",
           "activation": "action",
+          "uses": {
+            "max": "1",
+            "recharge": "long"
+          },
           "effects": []
         },
         {

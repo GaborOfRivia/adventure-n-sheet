@@ -36,6 +36,7 @@ import {
   divineSparkDiceAtLevel,
   divineStrikeDamageFormula,
   potentSpellcastingDamageFormula,
+  improvedPotentSpellcastingTempHp,
   isClericCantrip,
   CONDITION_LABELS,
   deriveSheet,
@@ -167,6 +168,7 @@ function Index() {
   const [pendingRolls, setPendingRolls] = useState(0);
   const [rollError, setRollError] = useState("");
   const [divineSparkOpen, setDivineSparkOpen] = useState(false);
+  const [divineInterventionOpen, setDivineInterventionOpen] = useState(false);
   const [divineSparkTarget, setDivineSparkTarget] = useState("");
   const [divineSparkDamageType, setDivineSparkDamageType] = useState<"Sugárzó" | "Nekrotikus">("Sugárzó");
   const [turnUndeadMessage, setTurnUndeadMessage] = useState("");
@@ -175,6 +177,7 @@ function Index() {
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
   const [divineStrikeUsed, setDivineStrikeUsed] = useState(false);
+  const [pendingBlessedTempHp, setPendingBlessedTempHp] = useState<number | null>(null);
   const reservedResources = useRef(new Set<string>());
 
   const isRolling = pendingRolls > 0;
@@ -744,15 +747,29 @@ function Index() {
       .find((slot) => !reservedResources.current.has(slot.id));
   }
 
-  async function castSpell(spell: SpellRule) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false) {
     if (!rollReady) return;
-    const slot = availableSpellSlot(spell);
-    if (spell.level > 0 && !slot) {
+    const interventionEntry = viaDivineIntervention
+      ? derived.features.find((feature) => feature.ownerType === "class" && feature.ownerId === "cleric" && feature.feature.id === "divine-intervention")
+      : undefined;
+    const interventionResource = interventionEntry ? featureResource(interventionEntry) : undefined;
+    if (viaDivineIntervention && (!interventionResource || interventionResource.current <= 0)) {
+      setRollError("Az Isteni közbeavatkozás már felhasználásra került. Hosszú pihenő után töltődik vissza.");
+      return;
+    }
+    if (viaDivineIntervention && (spell.level > 5 || /reakció|reaction/i.test(spell.castingTime))) {
+      setRollError("Az Isteni közbeavatkozás csak legfeljebb 5. szintű, nem reakcióként elmondott varázslatra használható.");
+      return;
+    }
+    const slot = viaDivineIntervention ? undefined : availableSpellSlot(spell);
+    if (!viaDivineIntervention && spell.level > 0 && !slot) {
       setRollError("Nincs elérhető varázslathely ehhez a varázslathoz.");
       return;
     }
     if (slot && !reserveResource(slot.id)) return;
+    if (viaDivineIntervention && interventionResource && !reserveResource(interventionResource.id)) return;
     if (slot) spendSpellSlot(slot);
+    if (viaDivineIntervention && interventionResource) spendFeatureResource(interventionResource);
     try {
       const casterClass = character.classLevels
         .map((entry) =>
@@ -768,6 +785,13 @@ function Index() {
           ? derived.abilities[ability as AbilityId].modifier
           : 0;
       const slotLevel = slot?.level ?? spell.level;
+      const clericLevel = character.classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;
+      const canGrantBlessedTempHp =
+        clericLevel >= 14 &&
+        character.blessedStrikes === "potent-spellcasting" &&
+        spell.level === 0 &&
+        isClericCantrip(spell);
+      const blessedTempHp = improvedPotentSpellcastingTempHp(derived.abilities.wis.modifier);
       const spellContext = formulaContextFor(character, derived, slotLevel);
       const damageFormula = spellDamageFormulaAtLevel(spell, slotLevel);
       let formula = damageFormula ? resolveFormula(damageFormula, spellContext) : undefined;
@@ -801,24 +825,27 @@ function Index() {
           "attack",
         );
         if (formula && spell.damageType) {
-          await performRoll(
+          const damage = await performRoll(
             formula,
             `${spell.name} · Sebzés (${spell.damageType})`,
             "damage",
             attack?.natural === 20,
           );
+          if (damage && canGrantBlessedTempHp) setPendingBlessedTempHp(blessedTempHp);
         }
       } else if (formula) {
-        await performRoll(
+        const damage = await performRoll(
           formula,
           `${spell.name}${saveLabel}${spell.damageType ? ` · ${spell.damageType}` : ""}`,
           spell.damageType ? "damage" : "check",
           false,
           saveLabel ? "save" : "ability-check",
         );
+        if (damage && spell.damageType && canGrantBlessedTempHp) setPendingBlessedTempHp(blessedTempHp);
       }
     } finally {
       if (slot) releaseResource(slot.id);
+      if (viaDivineIntervention && interventionResource) releaseResource(interventionResource.id);
     }
   }
 
@@ -1897,13 +1924,42 @@ function Index() {
                           <option value="necrotic">Nekrotikus</option>
                         </select>
                       </label>
-                      <p>Találat utáni fegyversebzés-dobáskor automatikusan hozzáad 1d8 sebzést, körönként egyszer. Kritikus találatnál a kockák duplázódnak.</p>
+                      <p>Találat utáni sebzésdobáskor automatikusan hozzáad 1d8 sebzést, körönként egyszer. Kritikus találatnál a kockák duplázódnak.</p>
                       <p>{divineStrikeUsed ? "Ebben a körben már felhasználtad." : "Ebben a körben még felhasználható."}</p>
                       <button type="button" className="ddb-secondary-button" onClick={() => setDivineStrikeUsed(false)}>Új kör · használat visszaállítása</button>
                     </>
                   )}
                   {character.blessedStrikes === "potent-spellcasting" && (
-                    <p>A papi varázstrükkök sebzéséhez automatikusan hozzáadódik a Bölcsesség módosítód ({signed(derived.abilities.wis.modifier)}).</p>
+                    <>
+                      <p>A papi varázstrükkök sebzéséhez automatikusan hozzáadódik a Bölcsesség módosítód ({signed(derived.abilities.wis.modifier)}).</p>
+                      {(character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0) >= 14 && (
+                        <>
+                          <p>Ha egy papi varázstrükkel sebzést okozol, magadnak vagy egy 60 lábon belüli szövetségesnek {improvedPotentSpellcastingTempHp(derived.abilities.wis.modifier)} ideiglenes életerőt adhatsz.</p>
+                          {pendingBlessedTempHp !== null && (
+                            <div className="ddb-feature-notice" role="status">
+                              <strong>Megáldott csapások · Ideiglenes életerő</strong>
+                              <p>A dobás sikerült. Ha a célpont ténylegesen sebzést szenvedett, a mesélő jóváhagyása után alkalmazd a {pendingBlessedTempHp} ideiglenes életerőt. Szövetséges esetén annak karakterlapján kell rögzíteni.</p>
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                onClick={() => {
+                                  setCharacter({
+                                    ...character,
+                                    hp: { ...character.hp, temp: Math.max(character.hp.temp, pendingBlessedTempHp) },
+                                  });
+                                  setPendingBlessedTempHp(null);
+                                }}
+                              >
+                                Saját karakteremre alkalmazom
+                              </button>
+                              <button type="button" className="ddb-secondary-button" onClick={() => setPendingBlessedTempHp(null)}>
+                                Szövetségesnek adom / bezárás
+                              </button>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </>
                   )}
                 </section>
               )}
@@ -1939,6 +1995,8 @@ function Index() {
                           onClick={() => {
                             if (entry.feature.id === "channel-divinity") {
                               setDivineSparkOpen((open) => !open);
+                            } else if (entry.feature.id === "divine-intervention") {
+                              setDivineInterventionOpen((open) => !open);
                             } else {
                               void activateFeature(entry);
                             }
@@ -1946,12 +2004,35 @@ function Index() {
                         >
                           {entry.feature.id === "channel-divinity"
                             ? "Isteni Energia"
-                            : entry.feature.id === "bardic-inspiration"
+                            : entry.feature.id === "divine-intervention"
+                              ? "Varázslat kiválasztása"
+                              : entry.feature.id === "bardic-inspiration"
                               ? "Felhasználás rögzítése"
                               : rollCount
                                 ? "Használat / dobás"
                                 : "Használat"}
                         </button>
+                      )}
+                      {entry.feature.id === "divine-intervention" && divineInterventionOpen && (
+                        <div className="ddb-inline-editor">
+                          <p>Válassz egy legfeljebb 5. szintű, nem reakcióként elmondott papi varázslatot. Az Isteni közbeavatkozás nem fogyaszt varázslathelyet vagy anyagi komponenst; a képesség hosszú pihenő után töltődik vissza.</p>
+                          {derived.spells.filter((spell) => spell.level <= 5 && !/reakció|reaction/i.test(spell.castingTime)).length === 0 ? (
+                            <small>Jelenleg nincs megfelelő varázslat felvéve a karakterlapra. A választó egyelőre a karakterhez rögzített varázslatokból dolgozik.</small>
+                          ) : (
+                            <div className="ddb-content-list">
+                              {derived.spells.filter((spell) => spell.level <= 5 && !/reakció|reaction/i.test(spell.castingTime)).map((spell) => (
+                                <div className="ddb-content-row" key={`divine-intervention-${spell.id}`}>
+                                  <div>
+                                    <strong>{spell.name}</strong>
+                                    <small>{spell.level === 0 ? "Varázstrükk" : `${spell.level}. szint`} · {spell.castingTime}</small>
+                                  </div>
+                                  <button type="button" disabled={!rollReady || !resource || resource.current <= 0 || reservedResources.current.has(resource.id)} onClick={() => void castSpell(spell, true)}>Ingyenes elmondás</button>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                          <small>Fontos: csak a papi varázslistán szereplő varázslat választható. A jelenlegi választó a karakterlapra felvett varázslatokból szűr; a teljes, kasztonkénti varázslista bővítése külön feladat.</small>
+                        </div>
                       )}
                       {entry.feature.id === "channel-divinity" && divineSparkOpen && (
                         <div className="ddb-inline-editor">

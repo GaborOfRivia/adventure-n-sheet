@@ -40,6 +40,10 @@ export function divineStrikeDamageFormula(baseFormula: string, damageType: "radi
   return `${baseFormula}+1d8`;
 }
 
+export function improvedPotentSpellcastingTempHp(wisdomModifier: number): number {
+  return Math.max(0, wisdomModifier * 2);
+}
+
 export function potentSpellcastingDamageFormula(baseFormula: string, wisdomModifier: number): string {
   const modifier = Math.trunc(wisdomModifier);
   return modifier === 0 ? baseFormula : `${baseFormula}${modifier > 0 ? "+" : ""}${modifier}`;
