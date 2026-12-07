@@ -6,6 +6,7 @@ import {
   attackBonus,
   CONDITION_IDS,
   defaultCharacter,
+  experienceForNextLevel,
   damageFormula,
   normalizeCharacter,
   signed,
@@ -253,6 +254,8 @@ function Index() {
     ABILITY_IDS.map((ability) => [ability, derived.abilities[ability].score]),
   ) as Record<AbilityId, number>;
   const maxHp = derived.hitPoints.max;
+  const nextLevelXp = experienceForNextLevel(character.level);
+  const xpProgress = nextLevelXp === null ? 100 : Math.min(100, (character.experiencePoints / nextLevelXp) * 100);
   const armorClass = derived.armorClass;
   const deathSaves = character.resources?.deathSaves ?? { successes: 0, failures: 0 };
 
@@ -949,6 +952,33 @@ function Index() {
           <div>
             <small>HÁTTÉR</small>
             <strong>{background.name}</strong>
+          </div>
+          <div>
+            <small>TAPASZTALATI PONT</small>
+            <label className="ddb-inline-edit">
+              <input
+                aria-label="Tapasztalati pont"
+                type="number"
+                min="0"
+                step="1"
+                value={character.experiencePoints}
+                onChange={(event) =>
+                  setCharacter({
+                    ...character,
+                    experiencePoints: Math.max(0, Math.floor(Number(event.target.value) || 0)),
+                  })
+                }
+              />
+              XP
+            </label>
+            <div className="ddb-hp-track">
+              <i style={{ width: `${xpProgress}%` }} />
+            </div>
+            <small>
+              {nextLevelXp === null
+                ? "Maximális szint"
+                : `Következő szint: ${nextLevelXp.toLocaleString("hu-HU")} XP`}
+            </small>
           </div>
         </div>
         <button className="ddb-primary-button" type="button" onClick={openEditor}>
