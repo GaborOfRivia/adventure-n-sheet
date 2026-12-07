@@ -202,7 +202,7 @@
           "id": "bardic-inspiration",
           "name": "Bárdi inspiráció",
           "level": 1,
-          "description": "",
+          "description": "Bónuszakcióként inspirálhatsz egy általad 60 lábon belül látott vagy hallott lényt. A lény egy Bárdi inspiráció kockát kap, amelyet a következő órán belül egy sikertelen d20-próbához adhat hozzá. A kocka mérete 1. szinten d6; 5. szinten d8, 10. szinten d10, 15. szinten d12. Használatainak száma legalább 1, egyébként a Karizma módosítóddal egyezik; hosszú pihenő végén visszatérnek.",
           "activation": "bonus",
           "uses": {
             "max": "@prof",
@@ -217,6 +217,78 @@
               "recharge": "long"
             }
           ]
+        },
+        {
+          "id": "spellcasting",
+          "name": "Varázslás",
+          "level": 1,
+          "description": "Bárd varázslatokat ismersz és készítesz elő a bárd varázslatlistájáról. Karizmád a varázslási képességed; hangszert használhatsz varázslási fókuszként. A varázslathelyeid és az előkészíthető varázslatok száma a bárd szintedtől függ.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "expertise-2",
+          "name": "Szakértelem",
+          "level": 2,
+          "description": "Válassz két jártasságodat: a jártassági bónuszod megduplázódik az ezekkel végzett képességpróbákon.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "jack-of-all-trades",
+          "name": "Mindenes",
+          "level": 2,
+          "description": "A jártassági bónuszod felét (lefelé kerekítve) hozzáadhatod minden olyan képességpróbához, amelyhez nem rendelkezel jártassággal, és más szabály nem adja hozzá a jártassági bónuszodat.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "font-of-inspiration",
+          "name": "Az inspiráció forrása",
+          "level": 5,
+          "description": "Rövid vagy hosszú pihenő végén visszanyered az összes elköltött Bárdi inspiráció használatodat. Varázslathelyet is elkölthetsz használat visszanyerésére, akció nélkül.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "countercharm",
+          "name": "Ellenvarázs",
+          "level": 7,
+          "description": "Reakcióként újradobathatod egy általad vagy 30 lábon belül lévő lény által elrontott mentődobást, ha az hatás Bűvölt vagy Rémült állapotot okozna. Az új dobás előnnyel történik.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "expertise-9",
+          "name": "Szakértelem (második)",
+          "level": 9,
+          "description": "Válassz további két jártasságodat: a jártassági bónuszod megduplázódik az ezekkel végzett képességpróbákon.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "magical-secrets",
+          "name": "Mágikus titkok",
+          "level": 10,
+          "description": "Amikor a bárd szinted növekedésekor nő az előkészített varázslataid száma, az új varázslatok közül választhatsz a bárd, pap, druida vagy varázsló varázslatlistájáról is. A bárdvarázslataid lecserélésekor is választhatsz ezekről a listákról.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "superior-inspiration",
+          "name": "Felsőbbrendű inspiráció",
+          "level": 18,
+          "description": "Kezdeményezésdobáskor visszanyered az elköltött Bárdi inspiráció használataidat, amíg legalább kettő nem lesz nálad.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "words-of-creation",
+          "name": "A Teremtés szavai",
+          "level": 20,
+          "description": "Mindig előkészítve tartod a Power Word Heal és Power Word Kill varázslatokat. Ha bármelyiket elvarázsolod, egy második, az első célponttól legfeljebb 10 lábra lévő lényt is célba vehetsz.",
+          "activation": "passive",
+          "effects": []
         }
       ]
     },
@@ -851,28 +923,160 @@
       "name": "A Tánc kollégiuma",
       "source": "2024 PHB",
       "classId": "bard",
-      "features": []
+      "features": [
+        {
+          "id": "dazzling-footwork",
+          "name": "Káprázatos lábmunka",
+          "level": 3,
+          "description": "Páncél és pajzs nélkül előnyöd van a táncot is magában foglaló Előadás-próbákon; AC-d 10 + Ügyesség- és Karizma-módosítód. Ha Bárdi inspirációt használsz egy akció, bónuszakció vagy reakció részeként, ugyanannak a műveletnek a részeként pusztakezes csapást is végrehajthatsz. Pusztakezes támadásaidhoz Erő helyett Ügyességet használhatsz, sebzésük pedig az inspirációs kockád + Ügyesség módosítód.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "inspiring-movement",
+          "name": "Inspiráló mozgás",
+          "level": 6,
+          "description": "Ha egy általad látott ellenség 5 lábon belül fejezi be a körét, reakcióként és egy Bárdi inspiráció használat elköltésével legfeljebb fél sebességeddel mozoghatsz. Egy általad választott, 50 lábon belüli szövetségesed a reakciójával szintén legfeljebb fél sebességgel mozoghat. Ez a mozgás egyikőtöknél sem vált ki lehetőség támadást.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "tandem-footwork",
+          "name": "Összehangolt lábmunka",
+          "level": 6,
+          "description": "Kezdeményezésdobáskor, ha nem vagy cselekvőképtelen, elkölthetsz egy Bárdi inspiráció használatot. Dobd el az inspirációs kockát: te és a 30 lábon belüli, téged látó vagy halló szövetségeseid a dobás eredményével megegyező bónuszt kaptok a kezdeményezéshez.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "leading-evasion",
+          "name": "Vezető kitérés",
+          "level": 14,
+          "description": "Ha olyan hatás ér, amely Ügyesség mentődobást enged a fél sebzésért, siker esetén nem szenvedsz sebzést, kudarc esetén pedig csak fél sebzést kapsz. Ha a közeledben, 5 lábon belül más lények is ugyanazt a mentődobást végzik, rájuk is kiterjesztheted ezt az előnyt. Cselekvőképtelenül nem használhatod.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "college-of-glamour",
       "name": "A Káprázat kollégiuma",
       "source": "2024 PHB",
       "classId": "bard",
-      "features": []
+      "features": [
+        {
+          "id": "beguiling-magic",
+          "name": "Bűvölő mágia",
+          "level": 3,
+          "description": "A Charm Person és Mirror Image varázslatok mindig elő vannak készítve számodra. Miután varázshely felhasználásával Elbűvölés vagy Illúzió varázslatot varázsolsz, egy általad látott, 60 lábon belüli lény Bölcsesség mentődobást tesz a varázslatmentő DC-d ellen. Kudarc esetén 1 percre Bűvölt vagy Rémült állapotba kerül (te választod); a mentést minden köre végén megismételheti. Használat után hosszú pihenővel vagy egy Bárdi inspiráció elköltésével töltődik vissza.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "mantle-of-inspiration",
+          "name": "Az inspiráció köpenye",
+          "level": 3,
+          "description": "Bónuszakcióként elkölthetsz egy Bárdi inspirációt, és dobsz az inspirációs kockáddal. Karizma-módosítódnak megfelelő számú (legalább egy) másik, 60 lábon belüli lényt választhatsz. Mindegyikük a dobás kétszeresének megfelelő ideiglenes életerőt kap, és reakcióként a sebességével mozoghat lehetőség támadás kiváltása nélkül.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "mantle-of-majesty",
+          "name": "Fenség köpenye",
+          "level": 6,
+          "description": "A Command varázslat mindig elő van készítve. Bónuszakcióként egyszer varázshely nélkül elvarázsolhatod, és 1 percre természetfeletti megjelenést öltesz; ezalatt koncentráció fenntartása mellett bónuszakcióként is elvarázsolhatod a Commandot varázshely nélkül. Az általad Bűvölt lény automatikusan elbukja az ezzel a tulajdonsággal varázsolt Command elleni mentődobást. Hosszú pihenővel, vagy 5. szintű varázshely elköltésével töltődik vissza.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "unbreakable-majesty",
+          "name": "Megtörhetetlen fenség",
+          "level": 14,
+          "description": "Bónuszakcióként 1 percre vagy cselekvőképtelenné válásodig mágikus fenséget ölthetsz. Körönként első alkalommal, amikor egy lény támadódobással eltalál, Karizma mentődobást kell tennie a varázslatmentő DC-d ellen; kudarc esetén a támadás elhibáz. Rövid vagy hosszú pihenő után használhatod újra.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "college-of-lore",
       "name": "A Tudás kollégiuma",
       "source": "2024 PHB",
       "classId": "bard",
-      "features": []
+      "features": [
+        {
+          "id": "bonus-proficiencies",
+          "name": "Bónusz jártasságok",
+          "level": 3,
+          "description": "Három általad választott képességben jártasságot szerzel.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "cutting-words",
+          "name": "Sebző szavak",
+          "level": 3,
+          "description": "Amikor egy általad látott, 60 lábon belüli lény sebzést dob, vagy sikeres képességpróbát vagy támadódobást hajt végre, reakcióként elkölthetsz egy Bárdi inspirációt. Dobd el az inspirációs kockát, és vond le az eredményt a lény dobásából; ezzel csökkentheted a sebzést vagy a sikert kudarcba fordíthatod.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "magical-discoveries",
+          "name": "Mágikus felfedezések",
+          "level": 6,
+          "description": "Tanulj meg két varázslatot a pap, druida vagy varázsló varázslatlistájáról. Mindkettő lehet cantrip vagy olyan szintű varázslat, amelyhez van varázshelyed. Mindig elő vannak készítve számodra; bárdszintlépéskor az egyiket lecserélheted egy megfelelő másik varázslatra.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "peerless-skill",
+          "name": "Páratlan képesség",
+          "level": 14,
+          "description": "Amikor elrontasz egy képességpróbát vagy támadódobást, elkölthetsz egy Bárdi inspirációt, dobhatsz az inspirációs kockáddal, és hozzáadhatod az eredményt a d20-hoz. Ha így is kudarcot vallasz, az inspirációs kocka nem fogy el.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "college-of-valor",
       "name": "A Hősiesség kollégiuma",
       "source": "2024 PHB",
       "classId": "bard",
-      "features": []
+      "features": [
+        {
+          "id": "combat-inspiration",
+          "name": "Harci inspiráció",
+          "level": 3,
+          "description": "A tőled kapott Bárdi inspirációt birtokló lény a kockát arra is felhasználhatja, hogy reakcióként hozzáadja az eredményt az őt eltaláló támadás elleni AC-jához, vagy közvetlenül egy sikeres támadása után hozzáadja a dobást a támadás sebzéséhez.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "martial-training",
+          "name": "Harci kiképzés",
+          "level": 3,
+          "description": "Jártasságot szerzel a hadi fegyverekkel, valamint közepes páncélzat és pajzs használatában. A bárd varázslatlistájáról származó varázslataidhoz egyszerű vagy hadi fegyvert is használhatsz varázslási fókuszként.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "extra-attack",
+          "name": "Extra támadás",
+          "level": 6,
+          "description": "A Támadás akcióddal egy helyett két támadást hajthatsz végre. E támadások egyikét helyettesítheted egy olyan cantrip elvarázslásával, amelynek varázslási ideje egy akció.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "battle-magic",
+          "name": "Harci mágia",
+          "level": 14,
+          "description": "Miután elvarázsolsz egy akció varázslási idejű varázslatot, bónuszakcióként egy fegyveres támadást hajthatsz végre.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "life-domain",
