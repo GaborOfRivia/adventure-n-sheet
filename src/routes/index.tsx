@@ -1720,6 +1720,7 @@ function Index() {
                           {featureOwnerLabels[entry.ownerType]} ·{" "}
                           {activationLabels[entry.feature.activation]}
                           {resource ? ` · ${resource.current}/${resource.max}` : ""}
+                          {entry.scalingValue ? ` · Kockaméret: ${entry.scalingValue}` : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
                       </div>
