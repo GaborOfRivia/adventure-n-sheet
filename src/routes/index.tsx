@@ -166,6 +166,7 @@ function Index() {
   const [divineSparkTarget, setDivineSparkTarget] = useState("");
   const [divineSparkDamageType, setDivineSparkDamageType] = useState<"Sugárzó" | "Nekrotikus">("Sugárzó");
   const [turnUndeadMessage, setTurnUndeadMessage] = useState("");
+  const [lastResourceUse, setLastResourceUse] = useState<{ id: string; name: string; max: number } | null>(null);
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
   const reservedResources = useRef(new Set<string>());
@@ -508,6 +509,7 @@ function Index() {
   }
 
   function takeRest(rest: "short" | "long") {
+    setLastResourceUse(null);
     setCharacter((current) => applyRest(current, deriveSheet(current, loadedContent), rest));
   }
 
@@ -548,6 +550,7 @@ function Index() {
   }
 
   function spendFeatureResource(resource: NonNullable<ReturnType<typeof featureResource>>) {
+    setLastResourceUse({ id: resource.id, name: resource.name, max: resource.max });
     setCharacter((current) => {
       const featureUses = current.resources?.featureUses ?? {};
       const currentValue = featureUses[resource.id] ?? resource.max;
@@ -560,6 +563,26 @@ function Index() {
         },
       };
     });
+  }
+
+  function undoLastResourceUse() {
+    if (!lastResourceUse) return;
+    setCharacter((current) => {
+      const featureUses = current.resources?.featureUses ?? {};
+      const currentValue = featureUses[lastResourceUse.id] ?? lastResourceUse.max;
+      if (currentValue >= lastResourceUse.max) return current;
+      return {
+        ...current,
+        resources: {
+          ...current.resources,
+          featureUses: {
+            ...featureUses,
+            [lastResourceUse.id]: Math.min(lastResourceUse.max, currentValue + 1),
+          },
+        },
+      };
+    });
+    setLastResourceUse(null);
   }
 
   function spendSpellSlot(slot: DerivedSpellSlot) {
@@ -1763,6 +1786,11 @@ function Index() {
                 <h3>KÉPESSÉGEK ÉS JELLEMZŐK</h3>
                 <span>✦</span>
               </div>
+              {lastResourceUse && (
+                <button type="button" className="ddb-secondary-button" onClick={undoLastResourceUse}>
+                  Visszavonás · {lastResourceUse.name}
+                </button>
+              )}
               <div className="ddb-content-list">
                 {derived.features.map((entry) => {
                   const resource = featureResource(entry);
