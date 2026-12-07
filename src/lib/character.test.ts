@@ -72,6 +72,16 @@ describe("2024 character calculations", () => {
       .toEqual(["abjurer", "diviner", "evoker", "illusionist"]);
   });
 
+  it("includes Barbarian class features from level 1 through level 20", () => {
+    const barbarian = SRD_CONTENT.classes.find((entry) => entry.id === "barbarian");
+    expect(barbarian).toBeDefined();
+    const levels = new Set(barbarian!.features.map((entry) => entry.level));
+    for (const level of [1, 2, 3, 5, 7, 9, 11, 13, 15, 17, 18, 20]) {
+      expect(levels.has(level), `Barbarian level ${level}`).toBe(true);
+    }
+    expect(barbarian!.features.every((entry) => entry.description.trim().length > 0)).toBe(true);
+  });
+
   it("includes the complete 2024 PHB subclass feature progression for all four Barbarian paths", () => {
     const expected: Record<string, number[]> = {
       "path-of-the-berserker": [3, 6, 10, 14],
