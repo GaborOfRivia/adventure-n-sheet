@@ -6,6 +6,7 @@ import {
   attackBonus,
   CONDITION_IDS,
   defaultCharacter,
+  experienceForLevel,
   experienceForNextLevel,
   damageFormula,
   normalizeCharacter,
@@ -254,8 +255,18 @@ function Index() {
     ABILITY_IDS.map((ability) => [ability, derived.abilities[ability].score]),
   ) as Record<AbilityId, number>;
   const maxHp = derived.hitPoints.max;
+  const currentLevelXp = experienceForLevel(character.level);
   const nextLevelXp = experienceForNextLevel(character.level);
-  const xpProgress = nextLevelXp === null ? 100 : Math.min(100, (character.experiencePoints / nextLevelXp) * 100);
+  const xpProgress =
+    nextLevelXp === null
+      ? 100
+      : Math.min(
+          100,
+          Math.max(
+            0,
+            ((character.experiencePoints - currentLevelXp) / (nextLevelXp - currentLevelXp)) * 100,
+          ),
+        );
   const armorClass = derived.armorClass;
   const deathSaves = character.resources?.deathSaves ?? { successes: 0, failures: 0 };
 
