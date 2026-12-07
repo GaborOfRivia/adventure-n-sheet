@@ -965,6 +965,20 @@ function Index() {
             <strong>{background.name}</strong>
           </div>
           <div>
+            <small>FEJLŐDÉSI MÓD</small>
+            <select
+              aria-label="Fejlődési mód"
+              value={character.advancementMode}
+              onChange={(event) =>
+                setCharacter({
+                  ...character,
+                  advancementMode: event.target.value === "milestone" ? "milestone" : "xp",
+                })
+              }
+            >
+              <option value="xp">Tapasztalati pont (XP)</option>
+              <option value="milestone">Mérföldkő (manuális szintlépés)</option>
+            </select>
             <small>TAPASZTALATI PONT</small>
             <label className="ddb-inline-edit">
               <input
@@ -982,14 +996,20 @@ function Index() {
               />
               XP
             </label>
-            <div className="ddb-hp-track">
-              <i style={{ width: `${xpProgress}%` }} />
-            </div>
-            <small>
-              {nextLevelXp === null
-                ? "Maximális szint"
-                : `Következő szint: ${nextLevelXp.toLocaleString("hu-HU")} XP`}
-            </small>
+            {character.advancementMode === "xp" ? (
+              <>
+                <div className="ddb-hp-track">
+                  <i style={{ width: `${xpProgress}%` }} />
+                </div>
+                <small>
+                  {nextLevelXp === null
+                    ? "Maximális szint"
+                    : `Következő szint: ${nextLevelXp.toLocaleString("hu-HU")} XP`}
+                </small>
+              </>
+            ) : (
+              <small>A szintet a KM vagy a játékos manuálisan állítja a mérföldkövek alapján.</small>
+            )}
           </div>
         </div>
         <button className="ddb-primary-button" type="button" onClick={openEditor}>
