@@ -924,7 +924,7 @@ function Index() {
     const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0;
     const usesDivineStrike = clericLevel >= 7 && character.blessedStrikes === "divine-strike" && !divineStrikeUsed;
     const formula = usesDivineStrike
-      ? divineStrikeDamageFormula(damageFormula(character, attack), character.divineStrikeDamageType ?? "radiant")
+      ? divineStrikeDamageFormula(damageFormula(character, attack), character.divineStrikeDamageType ?? "radiant", clericLevel)
       : damageFormula(character, attack);
     const result = await performRoll(
       formula,
