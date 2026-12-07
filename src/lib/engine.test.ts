@@ -123,6 +123,36 @@ describe("data-driven rules engine", () => {
     expect(sheet.hitDice).toEqual([{ classId: "fighter", current: 1, max: 1, die: 10 }]);
   });
 
+  it("calculates Bardic Inspiration uses from Charisma modifier with a minimum of one", () => {
+    const character = defaultCharacter();
+    character.classId = "bard";
+    character.level = 1;
+    character.classLevels = [{ classId: "bard", level: 1 }];
+    character.abilities.cha = 8;
+    let sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.resources).toContainEqual(
+      expect.objectContaining({ id: "bard.bardic-inspiration", max: 1, current: 1 }),
+    );
+
+    character.abilities.cha = 16;
+    character.resources!.featureUses = { "bard.bardic-inspiration": 2 };
+    sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.resources).toContainEqual(
+      expect.objectContaining({ id: "bard.bardic-inspiration", max: 3, current: 2 }),
+    );
+  });
+
+  it("scales Bardic Inspiration die at Bard class levels 1, 5, 10, and 15", () => {
+    for (const [level, die] of [[1, "d6"], [4, "d6"], [5, "d8"], [9, "d8"], [10, "d10"], [14, "d10"], [15, "d12"], [20, "d12"]] as const) {
+      const character = defaultCharacter();
+      character.classId = "bard";
+      character.level = level;
+      character.classLevels = [{ classId: "bard", level }];
+      const sheet = deriveSheet(character, SRD_CONTENT);
+      expect(sheet.features.find((entry) => entry.feature.id === "bardic-inspiration")?.scalingValue).toBe(die);
+    }
+  });
+
   it("uses recorded Hit Die rolls when calculating maximum HP", () => {
     const character = characterWithClass("fighter", 2);
     character.hitPointGains = { fighter: [10, 10] };

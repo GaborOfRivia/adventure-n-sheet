@@ -5,139 +5,2258 @@
   "source": "SRD5.2",
   "classes": [
     {
-      "id": "barbarian", "name": "Barbár", "source": "SRD5.2", "hitDie": 12,
-      "primaryAbilities": ["str"], "savingThrows": ["str", "con"], "skillChoices": 2,
-      "skillOptions": ["animal-handling", "athletics", "intimidation", "nature", "perception", "survival"],
-      "spellcasting": { "casterType": "none" },
-      "features": [{ "id": "rage", "name": "Dühöngés", "level": 1, "description": "", "activation": "bonus", "uses": { "max": "2", "recharge": "long" }, "effects": [{ "type": "grantResource", "id": "rage", "name": "Dühöngés", "max": "2", "recharge": "long" }] }]
+      "id": "barbarian",
+      "name": "Barbár",
+      "source": "SRD5.2",
+      "hitDie": 12,
+      "primaryAbilities": [
+        "str"
+      ],
+      "savingThrows": [
+        "str",
+        "con"
+      ],
+      "skillChoices": 2,
+      "skillOptions": [
+        "animal-handling",
+        "athletics",
+        "intimidation",
+        "nature",
+        "perception",
+        "survival"
+      ],
+      "spellcasting": {
+        "casterType": "none"
+      },
+      "features": [
+        {
+          "id": "rage",
+          "name": "Dühöngés",
+          "level": 1,
+          "description": "Bónuszakcióként dühöngésbe léphetsz, ha nem viselsz nehéz páncélt. Dühöngés közben ellenállásod van az ütő, szúró és vágó sebzéssel szemben, Erő-próbáidon és Erő-mentődobásaidon előnyt kapsz, valamint Erő-alapú fegyveres és pusztakezes támadásaid sebzése a barbárszintednek megfelelő bónusszal nő. Nem tarthatsz fenn koncentrációt és nem varázsolhatsz. A dühöngésedet körönként meghosszabbíthatod támadással, mentődobás kikényszerítésével vagy bónuszakcióval; legfeljebb 10 percig tarthat.",
+          "activation": "bonus",
+          "uses": {
+            "max": "2",
+            "recharge": "long"
+          },
+          "effects": [
+            {
+              "type": "grantResource",
+              "id": "rage",
+              "name": "Dühöngés",
+              "max": "2",
+              "recharge": "long"
+            }
+          ]
+        },
+        {
+          "id": "unarmored-defense",
+          "name": "Páncélozatlan védelem",
+          "level": 1,
+          "description": "Páncél viselése nélkül az alap AC-d 10 + Ügyesség módosítód + Állóképesség módosítód. Pajzsot használhatsz ezzel a tulajdonsággal.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "weapon-mastery",
+          "name": "Fegyverjártasság",
+          "level": 1,
+          "description": "Két általad választott egyszerű vagy hadi közelharci fegyver mesteri tulajdonságait használhatod. Hosszú pihenő végén az egyik választásodat lecserélheted.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "danger-sense",
+          "name": "Veszélyérzék",
+          "level": 2,
+          "description": "Előnyöd van az Ügyesség mentődobásokon, kivéve, ha cselekvőképtelen vagy.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "reckless-attack",
+          "name": "Vakmerő támadás",
+          "level": 2,
+          "description": "Az első támadódobásod előtt dönthetsz a vakmerő támadásról: Erő-alapú támadódobásaid előnyt kapnak a következő köröd kezdetéig, de az ellened irányuló támadások is előnnyel történnek.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "primal-knowledge",
+          "name": "Ősi tudás",
+          "level": 3,
+          "description": "Válassz egy további jártasságot a barbár kaszt képességlistájáról. Dühöngés közben bizonyos Ügyesség-, Karizma- és Bölcsesség-alapú próbákat Erővel is végrehajthatsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "extra-attack",
+          "name": "Extra támadás",
+          "level": 5,
+          "description": "A saját körödben a Támadás akcióval egy helyett két támadást hajthatsz végre.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "fast-movement",
+          "name": "Gyors mozgás",
+          "level": 5,
+          "description": "A sebességed 10 lábbal nő, amíg nem viselsz nehéz páncélt.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "feral-instinct",
+          "name": "Vad ösztön",
+          "level": 7,
+          "description": "Előnyt kapsz a kezdeményezésdobásaidra.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "instinctive-pounce",
+          "name": "Ösztönös rávetődés",
+          "level": 7,
+          "description": "Amikor bónuszakcióként dühöngésbe lépsz, a sebességed legfelével mozoghatsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "brutal-strike",
+          "name": "Brutális csapás",
+          "level": 9,
+          "description": "Vakmerő támadáskor lemondhatsz az egyik Erő-alapú támadásod előnyéről. Találat esetén +1d10 sebzést okozol, és választhatsz egy Brutális csapás hatást: eltaszítás vagy lelassítás.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "relentless-rage",
+          "name": "Könyörtelen düh",
+          "level": 11,
+          "description": "Ha aktív dühöngés közben 0 életerőre csökkennél, de nem halsz meg azonnal, DC 10 Állóképesség mentődobással 0 helyett a barbár szinted kétszeresére állíthatod az életerődet. Minden további használat növeli a DC-t; rövid vagy hosszú pihenő visszaállítja.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "improved-brutal-strike",
+          "name": "Továbbfejlesztett brutális csapás",
+          "level": 13,
+          "description": "Két további hatást választhatsz a Brutális csapáshoz: a Megtántorító csapás hátrányt ad a célpont következő mentődobására és megakadályozza a lehetőség támadásait; a Páncéltörő csapás +5 bónuszt ad a következő szövetséges támadódobásra.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "persistent-rage",
+          "name": "Tartós düh",
+          "level": 15,
+          "description": "Kezdeményezésdobáskor visszanyerheted az összes elköltött dühhasználatodat, hosszú pihenőnként egyszer. A dühöd legfeljebb 10 percig tart, és csak eszméletlenség vagy nehéz páncél viselése szakítja meg idő előtt.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "improved-brutal-strike-17",
+          "name": "Továbbfejlesztett brutális csapás",
+          "level": 17,
+          "description": "A Brutális csapás extra sebzése 2d10-re nő, és egy használatkor két különböző hatást is alkalmazhatsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "indomitable-might",
+          "name": "Legyőzhetetlen erő",
+          "level": 18,
+          "description": "Ha egy Erő-próbád vagy Erő-mentődobásod eredménye kisebb az Erő értékednél, az eredmény helyett használhatod az Erő értékedet.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "primal-champion",
+          "name": "Ősi bajnok",
+          "level": 20,
+          "description": "Az Erő és az Állóképesség értéked 4-gyel nő, legfeljebb 25-ig.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
-      "id": "bard", "name": "Bárd", "source": "SRD5.2", "hitDie": 8,
-      "primaryAbilities": ["cha"], "savingThrows": ["dex", "cha"], "skillChoices": 3, "skillOptions": "any",
-      "spellcasting": { "casterType": "full", "ability": "cha" },
-      "features": [{ "id": "bardic-inspiration", "name": "Bárdi inspiráció", "level": 1, "description": "", "activation": "bonus", "uses": { "max": "@prof", "recharge": "long" }, "effects": [{ "type": "grantResource", "id": "bardic-inspiration", "name": "Bárdi inspiráció", "max": "@prof", "recharge": "long" }] }]
+      "id": "bard",
+      "name": "Bárd",
+      "source": "SRD5.2",
+      "hitDie": 8,
+      "primaryAbilities": [
+        "cha"
+      ],
+      "savingThrows": [
+        "dex",
+        "cha"
+      ],
+      "skillChoices": 3,
+      "skillOptions": "any",
+      "spellcasting": {
+        "casterType": "full",
+        "ability": "cha"
+      },
+      "features": [
+        {
+          "id": "bardic-inspiration",
+          "name": "Bárdi inspiráció",
+          "level": 1,
+          "description": "Bónuszakcióként inspirálhatsz egy általad 60 lábon belül látott vagy hallott lényt. A lény egy Bárdi inspiráció kockát kap, amelyet a következő órán belül egy sikertelen d20-próbához adhat hozzá. A kocka mérete 1. szinten d6; 5. szinten d8, 10. szinten d10, 15. szinten d12. Használatainak száma legalább 1, egyébként a Karizma módosítóddal egyezik; hosszú pihenő végén visszatérnek.",
+          "activation": "bonus",
+          "scaling": {
+            "classId": "bard",
+            "values": [
+              { "level": 1, "value": "d6" },
+              { "level": 5, "value": "d8" },
+              { "level": 10, "value": "d10" },
+              { "level": 15, "value": "d12" }
+            ]
+          },
+          "uses": {
+            "max": "@cha.mod",
+            "minimum": 1,
+            "recharge": "long"
+          },
+          "effects": [
+            {
+              "type": "grantResource",
+              "id": "bardic-inspiration",
+              "name": "Bárdi inspiráció",
+              "max": "@cha.mod",
+              "recharge": "long"
+            }
+          ]
+        },
+        {
+          "id": "spellcasting",
+          "name": "Varázslás",
+          "level": 1,
+          "description": "Bárd varázslatokat ismersz és készítesz elő a bárd varázslatlistájáról. Karizmád a varázslási képességed; hangszert használhatsz varázslási fókuszként. A varázslathelyeid és az előkészíthető varázslatok száma a bárd szintedtől függ.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "expertise-2",
+          "name": "Szakértelem",
+          "level": 2,
+          "description": "Válassz két jártasságodat: a jártassági bónuszod megduplázódik az ezekkel végzett képességpróbákon.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "jack-of-all-trades",
+          "name": "Mindenes",
+          "level": 2,
+          "description": "A jártassági bónuszod felét (lefelé kerekítve) hozzáadhatod minden olyan képességpróbához, amelyhez nem rendelkezel jártassággal, és más szabály nem adja hozzá a jártassági bónuszodat.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "font-of-inspiration",
+          "name": "Az inspiráció forrása",
+          "level": 5,
+          "description": "Rövid vagy hosszú pihenő végén visszanyered az összes elköltött Bárdi inspiráció használatodat. Varázslathelyet is elkölthetsz használat visszanyerésére, akció nélkül.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "countercharm",
+          "name": "Ellenvarázs",
+          "level": 7,
+          "description": "Reakcióként újradobathatod egy általad vagy 30 lábon belül lévő lény által elrontott mentődobást, ha az hatás Bűvölt vagy Rémült állapotot okozna. Az új dobás előnnyel történik.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "expertise-9",
+          "name": "Szakértelem (második)",
+          "level": 9,
+          "description": "Válassz további két jártasságodat: a jártassági bónuszod megduplázódik az ezekkel végzett képességpróbákon.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "magical-secrets",
+          "name": "Mágikus titkok",
+          "level": 10,
+          "description": "Amikor a bárd szinted növekedésekor nő az előkészített varázslataid száma, az új varázslatok közül választhatsz a bárd, pap, druida vagy varázsló varázslatlistájáról is. A bárdvarázslataid lecserélésekor is választhatsz ezekről a listákról.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "superior-inspiration",
+          "name": "Felsőbbrendű inspiráció",
+          "level": 18,
+          "description": "Kezdeményezésdobáskor visszanyered az elköltött Bárdi inspiráció használataidat, amíg legalább kettő nem lesz nálad.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "words-of-creation",
+          "name": "A Teremtés szavai",
+          "level": 20,
+          "description": "Mindig előkészítve tartod a Power Word Heal és Power Word Kill varázslatokat. Ha bármelyiket elvarázsolod, egy második, az első célponttól legfeljebb 10 lábra lévő lényt is célba vehetsz.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
-      "id": "cleric", "name": "Pap", "source": "SRD5.2", "hitDie": 8,
-      "primaryAbilities": ["wis"], "savingThrows": ["wis", "cha"], "skillChoices": 2,
-      "skillOptions": ["history", "insight", "medicine", "persuasion", "religion"],
-      "spellcasting": { "casterType": "full", "ability": "wis" },
-      "features": [{ "id": "spellcasting", "name": "Varázslás", "level": 1, "description": "", "activation": "passive", "effects": [] }]
+      "id": "cleric",
+      "name": "Pap",
+      "source": "SRD5.2",
+      "hitDie": 8,
+      "primaryAbilities": [
+        "wis"
+      ],
+      "savingThrows": [
+        "wis",
+        "cha"
+      ],
+      "skillChoices": 2,
+      "skillOptions": [
+        "history",
+        "insight",
+        "medicine",
+        "persuasion",
+        "religion"
+      ],
+      "spellcasting": {
+        "casterType": "full",
+        "ability": "wis"
+      },
+      "features": [
+        {
+          "id": "spellcasting",
+          "name": "Varázslás",
+          "level": 1,
+          "description": "",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
-      "id": "druid", "name": "Druida", "source": "SRD5.2", "hitDie": 8,
-      "primaryAbilities": ["wis"], "savingThrows": ["int", "wis"], "skillChoices": 2,
-      "skillOptions": ["arcana", "animal-handling", "insight", "medicine", "nature", "perception", "religion", "survival"],
-      "spellcasting": { "casterType": "full", "ability": "wis" },
-      "features": [{ "id": "druidic", "name": "Druida nyelv", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "grantProficiency", "target": "tool.herbalism" }] }]
+      "id": "druid",
+      "name": "Druida",
+      "source": "SRD5.2",
+      "hitDie": 8,
+      "primaryAbilities": [
+        "wis"
+      ],
+      "savingThrows": [
+        "int",
+        "wis"
+      ],
+      "skillChoices": 2,
+      "skillOptions": [
+        "arcana",
+        "animal-handling",
+        "insight",
+        "medicine",
+        "nature",
+        "perception",
+        "religion",
+        "survival"
+      ],
+      "spellcasting": {
+        "casterType": "full",
+        "ability": "wis"
+      },
+      "features": [
+        {
+          "id": "druidic",
+          "name": "Druida nyelv",
+          "level": 1,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "grantProficiency",
+              "target": "tool.herbalism"
+            }
+          ]
+        }
+      ]
     },
     {
-      "id": "fighter", "name": "Harcos", "source": "SRD5.2", "hitDie": 10,
-      "primaryAbilities": ["str", "dex"], "savingThrows": ["str", "con"], "skillChoices": 2,
-      "skillOptions": ["acrobatics", "animal-handling", "athletics", "history", "insight", "intimidation", "persuasion", "perception", "survival"],
-      "spellcasting": { "casterType": "none" },
-      "features": [{ "id": "second-wind", "name": "Második szél", "level": 1, "description": "", "activation": "bonus", "uses": { "max": "2", "recharge": "short" }, "effects": [{ "type": "grantResource", "id": "second-wind", "name": "Második szél", "max": "2", "recharge": "short" }, { "type": "roll", "label": "Gyógyítás", "formula": "1d10+@class.fighter.level" }] }]
+      "id": "fighter",
+      "name": "Harcos",
+      "source": "SRD5.2",
+      "hitDie": 10,
+      "primaryAbilities": [
+        "str",
+        "dex"
+      ],
+      "savingThrows": [
+        "str",
+        "con"
+      ],
+      "skillChoices": 2,
+      "skillOptions": [
+        "acrobatics",
+        "animal-handling",
+        "athletics",
+        "history",
+        "insight",
+        "intimidation",
+        "persuasion",
+        "perception",
+        "survival"
+      ],
+      "spellcasting": {
+        "casterType": "none"
+      },
+      "features": [
+        {
+          "id": "second-wind",
+          "name": "Második szél",
+          "level": 1,
+          "description": "",
+          "activation": "bonus",
+          "uses": {
+            "max": "2",
+            "recharge": "short"
+          },
+          "effects": [
+            {
+              "type": "grantResource",
+              "id": "second-wind",
+              "name": "Második szél",
+              "max": "2",
+              "recharge": "short"
+            },
+            {
+              "type": "roll",
+              "label": "Gyógyítás",
+              "formula": "1d10+@class.fighter.level"
+            }
+          ]
+        }
+      ]
     },
     {
-      "id": "monk", "name": "Szerzetes", "source": "SRD5.2", "hitDie": 8,
-      "primaryAbilities": ["dex", "wis"], "savingThrows": ["str", "dex"], "skillChoices": 2,
-      "skillOptions": ["acrobatics", "athletics", "history", "insight", "religion", "stealth"],
-      "spellcasting": { "casterType": "none" },
-      "features": [{ "id": "martial-arts", "name": "Harcművészet", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "modifier", "target": "damage", "value": "1" }] }]
+      "id": "monk",
+      "name": "Szerzetes",
+      "source": "SRD5.2",
+      "hitDie": 8,
+      "primaryAbilities": [
+        "dex",
+        "wis"
+      ],
+      "savingThrows": [
+        "str",
+        "dex"
+      ],
+      "skillChoices": 2,
+      "skillOptions": [
+        "acrobatics",
+        "athletics",
+        "history",
+        "insight",
+        "religion",
+        "stealth"
+      ],
+      "spellcasting": {
+        "casterType": "none"
+      },
+      "features": [
+        {
+          "id": "martial-arts",
+          "name": "Harcművészet",
+          "level": 1,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "modifier",
+              "target": "damage",
+              "value": "1"
+            }
+          ]
+        }
+      ]
     },
     {
-      "id": "paladin", "name": "Paladin", "source": "SRD5.2", "hitDie": 10,
-      "primaryAbilities": ["str", "cha"], "savingThrows": ["wis", "cha"], "skillChoices": 2,
-      "skillOptions": ["athletics", "insight", "intimidation", "medicine", "persuasion", "religion"],
-      "spellcasting": { "casterType": "half", "ability": "cha" },
-      "features": [{ "id": "lay-on-hands", "name": "Kézrátétel", "level": 1, "description": "", "activation": "action", "uses": { "max": "5*@class.paladin.level", "recharge": "long" }, "effects": [{ "type": "grantResource", "id": "lay-on-hands", "name": "Kézrátétel", "max": "5*@class.paladin.level", "recharge": "long" }] }]
+      "id": "paladin",
+      "name": "Paladin",
+      "source": "SRD5.2",
+      "hitDie": 10,
+      "primaryAbilities": [
+        "str",
+        "cha"
+      ],
+      "savingThrows": [
+        "wis",
+        "cha"
+      ],
+      "skillChoices": 2,
+      "skillOptions": [
+        "athletics",
+        "insight",
+        "intimidation",
+        "medicine",
+        "persuasion",
+        "religion"
+      ],
+      "spellcasting": {
+        "casterType": "half",
+        "ability": "cha"
+      },
+      "features": [
+        {
+          "id": "lay-on-hands",
+          "name": "Kézrátétel",
+          "level": 1,
+          "description": "",
+          "activation": "action",
+          "uses": {
+            "max": "5*@class.paladin.level",
+            "recharge": "long"
+          },
+          "effects": [
+            {
+              "type": "grantResource",
+              "id": "lay-on-hands",
+              "name": "Kézrátétel",
+              "max": "5*@class.paladin.level",
+              "recharge": "long"
+            }
+          ]
+        }
+      ]
     },
     {
-      "id": "ranger", "name": "Vadonjáró", "source": "SRD5.2", "hitDie": 10,
-      "primaryAbilities": ["dex", "wis"], "savingThrows": ["str", "dex"], "skillChoices": 3,
-      "skillOptions": ["animal-handling", "athletics", "insight", "investigation", "nature", "perception", "stealth", "survival"],
-      "spellcasting": { "casterType": "half", "ability": "wis" },
-      "features": [{ "id": "favored-enemy", "name": "Esküdt ellenség", "level": 1, "description": "", "activation": "free", "uses": { "max": "@prof", "recharge": "long" }, "effects": [{ "type": "grantResource", "id": "favored-enemy", "name": "Esküdt ellenség", "max": "@prof", "recharge": "long" }] }]
+      "id": "ranger",
+      "name": "Vadonjáró",
+      "source": "SRD5.2",
+      "hitDie": 10,
+      "primaryAbilities": [
+        "dex",
+        "wis"
+      ],
+      "savingThrows": [
+        "str",
+        "dex"
+      ],
+      "skillChoices": 3,
+      "skillOptions": [
+        "animal-handling",
+        "athletics",
+        "insight",
+        "investigation",
+        "nature",
+        "perception",
+        "stealth",
+        "survival"
+      ],
+      "spellcasting": {
+        "casterType": "half",
+        "ability": "wis"
+      },
+      "features": [
+        {
+          "id": "favored-enemy",
+          "name": "Esküdt ellenség",
+          "level": 1,
+          "description": "",
+          "activation": "free",
+          "uses": {
+            "max": "@prof",
+            "recharge": "long"
+          },
+          "effects": [
+            {
+              "type": "grantResource",
+              "id": "favored-enemy",
+              "name": "Esküdt ellenség",
+              "max": "@prof",
+              "recharge": "long"
+            }
+          ]
+        }
+      ]
     },
     {
-      "id": "rogue", "name": "Zsivány", "source": "SRD5.2", "hitDie": 8,
-      "primaryAbilities": ["dex"], "savingThrows": ["dex", "int"], "skillChoices": 4,
-      "skillOptions": ["acrobatics", "athletics", "deception", "insight", "intimidation", "investigation", "perception", "persuasion", "sleight-of-hand", "stealth"],
-      "spellcasting": { "casterType": "none" },
-      "features": [{ "id": "expertise", "name": "Szakértelem", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "grantProficiency", "target": "skill.stealth", "level": "expertise" }] }]
+      "id": "rogue",
+      "name": "Zsivány",
+      "source": "SRD5.2",
+      "hitDie": 8,
+      "primaryAbilities": [
+        "dex"
+      ],
+      "savingThrows": [
+        "dex",
+        "int"
+      ],
+      "skillChoices": 4,
+      "skillOptions": [
+        "acrobatics",
+        "athletics",
+        "deception",
+        "insight",
+        "intimidation",
+        "investigation",
+        "perception",
+        "persuasion",
+        "sleight-of-hand",
+        "stealth"
+      ],
+      "spellcasting": {
+        "casterType": "none"
+      },
+      "features": [
+        {
+          "id": "expertise",
+          "name": "Szakértelem",
+          "level": 1,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "grantProficiency",
+              "target": "skill.stealth",
+              "level": "expertise"
+            }
+          ]
+        }
+      ]
     },
     {
-      "id": "sorcerer", "name": "Varázsló", "source": "SRD5.2", "hitDie": 6,
-      "primaryAbilities": ["cha"], "savingThrows": ["con", "cha"], "skillChoices": 2,
-      "skillOptions": ["arcana", "deception", "insight", "intimidation", "persuasion", "religion"],
-      "spellcasting": { "casterType": "full", "ability": "cha" },
-      "features": [{ "id": "innate-sorcery", "name": "Ösztönös varázslás", "level": 1, "description": "", "activation": "bonus", "uses": { "max": "2", "recharge": "long" }, "effects": [{ "type": "grantResource", "id": "innate-sorcery", "name": "Ösztönös varázslás", "max": "2", "recharge": "long" }] }]
+      "id": "sorcerer",
+      "name": "Varázsló",
+      "source": "SRD5.2",
+      "hitDie": 6,
+      "primaryAbilities": [
+        "cha"
+      ],
+      "savingThrows": [
+        "con",
+        "cha"
+      ],
+      "skillChoices": 2,
+      "skillOptions": [
+        "arcana",
+        "deception",
+        "insight",
+        "intimidation",
+        "persuasion",
+        "religion"
+      ],
+      "spellcasting": {
+        "casterType": "full",
+        "ability": "cha"
+      },
+      "features": [
+        {
+          "id": "innate-sorcery",
+          "name": "Ösztönös varázslás",
+          "level": 1,
+          "description": "",
+          "activation": "bonus",
+          "uses": {
+            "max": "2",
+            "recharge": "long"
+          },
+          "effects": [
+            {
+              "type": "grantResource",
+              "id": "innate-sorcery",
+              "name": "Ösztönös varázslás",
+              "max": "2",
+              "recharge": "long"
+            }
+          ]
+        }
+      ]
     },
     {
-      "id": "warlock", "name": "Boszorkánymester", "source": "SRD5.2", "hitDie": 8,
-      "primaryAbilities": ["cha"], "savingThrows": ["wis", "cha"], "skillChoices": 2,
-      "skillOptions": ["arcana", "deception", "history", "intimidation", "investigation", "nature", "religion"],
-      "spellcasting": { "casterType": "pact", "ability": "cha" },
-      "features": [{ "id": "pact-magic", "name": "Paktummágia", "level": 1, "description": "", "activation": "passive", "effects": [] }]
+      "id": "warlock",
+      "name": "Boszorkánymester",
+      "source": "SRD5.2",
+      "hitDie": 8,
+      "primaryAbilities": [
+        "cha"
+      ],
+      "savingThrows": [
+        "wis",
+        "cha"
+      ],
+      "skillChoices": 2,
+      "skillOptions": [
+        "arcana",
+        "deception",
+        "history",
+        "intimidation",
+        "investigation",
+        "nature",
+        "religion"
+      ],
+      "spellcasting": {
+        "casterType": "pact",
+        "ability": "cha"
+      },
+      "features": [
+        {
+          "id": "pact-magic",
+          "name": "Paktummágia",
+          "level": 1,
+          "description": "",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
-      "id": "wizard", "name": "Mágus", "source": "SRD5.2", "hitDie": 6,
-      "primaryAbilities": ["int"], "savingThrows": ["int", "wis"], "skillChoices": 2,
-      "skillOptions": ["arcana", "history", "insight", "investigation", "medicine", "nature", "religion"],
-      "spellcasting": { "casterType": "full", "ability": "int" },
-      "features": [{ "id": "spellcasting", "name": "Varázslás", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "grantSpell", "spellId": "fire-bolt" }] }]
+      "id": "wizard",
+      "name": "Mágus",
+      "source": "SRD5.2",
+      "hitDie": 6,
+      "primaryAbilities": [
+        "int"
+      ],
+      "savingThrows": [
+        "int",
+        "wis"
+      ],
+      "skillChoices": 2,
+      "skillOptions": [
+        "arcana",
+        "history",
+        "insight",
+        "investigation",
+        "medicine",
+        "nature",
+        "religion"
+      ],
+      "spellcasting": {
+        "casterType": "full",
+        "ability": "int"
+      },
+      "features": [
+        {
+          "id": "spellcasting",
+          "name": "Varázslás",
+          "level": 1,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "grantSpell",
+              "spellId": "fire-bolt"
+            }
+          ]
+        }
+      ]
     }
   ],
   "subclasses": [
     {
-      "id": "champion", "name": "Bajnok", "source": "SRD5.2", "classId": "fighter",
-      "features": [{ "id": "remarkable-athlete", "name": "Kiváló atléta", "level": 3, "description": "", "activation": "passive", "effects": [{ "type": "modifier", "target": "initiative", "value": "@prof/2" }] }]
+      "id": "path-of-the-berserker",
+      "name": "A Berserker útja",
+      "source": "2024 PHB",
+      "classId": "barbarian",
+      "features": [
+        {
+          "id": "berserker-frenzy",
+          "name": "Őrjöngés",
+          "level": 3,
+          "description": "Dühöngés közben a vakmerő támadásod első, Erő-alapú találata extra sebzést okoz: a dühsebzés bónuszával megegyező számú d6-tal dobj.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "berserker-mindless-rage",
+          "name": "Esztelen düh",
+          "level": 6,
+          "description": "Dühöngés közben immunis vagy a megbűvölt és megrémült állapotra; a düh aktiválásakor ezek az állapotok megszűnnek rajtad.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "berserker-retaliation",
+          "name": "Megtorlás",
+          "level": 10,
+          "description": "Ha egy 5 lábon belüli lény sebzést okoz neked, reakcióként végrehajthatsz ellene egy közelharci támadást.",
+          "activation": "reaction",
+          "effects": []
+        },
+        {
+          "id": "berserker-intimidating-presence",
+          "name": "Félelmetes jelenlét",
+          "level": 14,
+          "description": "Bónuszakcióként 30 láb sugarú kisugárzásban választott lényeket próbára tehetsz Bölcsesség mentődobással. Sikertelenség esetén 1 percig megrémülnek; a mentést a köreik végén megismételhetik.",
+          "activation": "bonus",
+          "effects": []
+        }
+      ]
     },
     {
-      "id": "life-domain", "name": "Élet domén", "source": "SRD5.2", "classId": "cleric",
-      "features": [{ "id": "disciple-of-life", "name": "Az élet tanítványa", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "modifier", "target": "healing", "value": "2+@spell.level" }] }]
+      "id": "path-of-the-wild-heart",
+      "name": "A Vad Szív útja",
+      "source": "2024 PHB",
+      "classId": "barbarian",
+      "features": [
+        {
+          "id": "wild-heart-animal-speaker",
+          "name": "Állatok szószólója",
+          "level": 3,
+          "description": "A Bestiaérzék és az Állatokkal beszélgetés varázslatokat rituáléként el tudod végezni; a varázslási képességed a Bölcsesség.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "wild-heart-rage-of-the-wilds",
+          "name": "A vadon dühe",
+          "level": 3,
+          "description": "Dühöngésed aktiválásakor válassz: Medve – széles körű sebzésellenállás; Sas – gyors helyváltoztatás és kitérés; Farkas – segíted szövetségeseid közeli támadásait.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "wild-heart-aspect-of-the-wilds",
+          "name": "A vadon aspektusa",
+          "level": 6,
+          "description": "Válassz egy állati aspektust: Bagoly – sötétlátás; Párduc – mászási sebesség; Lazac – úszási sebesség. Hosszú pihenő végén megváltoztathatod a választásod.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "wild-heart-nature-speaker",
+          "name": "A természet szószólója",
+          "level": 10,
+          "description": "A Természettel való egyesülés varázslatot rituáléként el tudod végezni; a varázslási képességed a Bölcsesség.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "wild-heart-power-of-the-wilds",
+          "name": "A vadon ereje",
+          "level": 14,
+          "description": "Dühöngésed aktiválásakor válassz: Sólyom – repülési sebesség páncél nélkül; Oroszlán – ellenségeid nehezebben támadnak másokat; Kos – közelharci találattal földre dönthetsz nagy vagy kisebb lényeket.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
-      "id": "evoker", "name": "Evokációs iskola", "source": "SRD5.2", "classId": "wizard",
-      "features": [{ "id": "evocation-savant", "name": "Evokáció mestere", "level": 2, "description": "", "activation": "passive", "effects": [{ "type": "modifier", "target": "spell.evocation", "value": "1" }] }]
+      "id": "path-of-the-world-tree",
+      "name": "A Világfa útja",
+      "source": "2024 PHB",
+      "classId": "barbarian",
+      "features": [
+        {
+          "id": "world-tree-vitality-of-the-tree",
+          "name": "A fa életereje",
+          "level": 3,
+          "description": "Dühöngésed aktiválásakor ideiglenes életerőt kapsz a barbár szinteddel megegyező mennyiségben. Köreid kezdetén egy 10 lábon belüli másik lénynek is adhatsz ideiglenes életerőt.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "world-tree-branches-of-the-tree",
+          "name": "A fa ágai",
+          "level": 6,
+          "description": "Dühöngés közben reakcióként megpróbálhatsz egy 30 lábon belül kezdő körű lényt Erő mentődobásra kényszeríteni; kudarc esetén a közeledbe teleportálódik, és sebessége 0 lehet a kör végéig.",
+          "activation": "reaction",
+          "effects": []
+        },
+        {
+          "id": "world-tree-battering-roots",
+          "name": "Zúzó gyökerek",
+          "level": 10,
+          "description": "A nehéz vagy sokoldalú közelharci fegyverekkel 10 lábbal nagyobb az elérésed. Találatkor a lökés vagy felborítás fegyverjártasságot egy másik mellett is alkalmazhatod.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "world-tree-travel-along-the-tree",
+          "name": "Utazás a fa mentén",
+          "level": 14,
+          "description": "Dühöngésed aktiválásakor és bónuszakcióként teleportálhatsz 60 lábra. Dühöngésenként egyszer 150 lábra is teleportálhatsz, és magaddal vihetsz legfeljebb hat önkéntes lényt.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "path-of-the-zealot",
+      "name": "A Fanatikus útja",
+      "source": "2024 PHB",
+      "classId": "barbarian",
+      "features": [
+        {
+          "id": "zealot-divine-fury",
+          "name": "Isteni düh",
+          "level": 3,
+          "description": "Dühöngés közben körönként az első fegyveres vagy pusztakezes találatod extra nekrotikus vagy sugárzó sebzést okoz: 1d6 + a barbár szinted fele, lefelé kerekítve.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "zealot-warrior-of-the-gods",
+          "name": "Az istenek harcosa",
+          "level": 3,
+          "description": "Négy d12-es gyógyító készleted van, amelyből bónuszakcióként dobhatsz és visszanyerheted az eredménynek megfelelő életerőt. Hosszú pihenővel töltődik vissza; a készlet mérete későbbi barbárszinteken nő.",
+          "activation": "bonus",
+          "effects": []
+        },
+        {
+          "id": "zealot-fanatical-focus",
+          "name": "Fanatikus összpontosítás",
+          "level": 6,
+          "description": "Aktív dühöngésenként egyszer újradobhatsz egy sikertelen mentődobást, és hozzáadod a dühsebzés bónuszát. Az új eredményt kell használnod.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "zealot-zealous-presence",
+          "name": "Buzgó jelenlét",
+          "level": 10,
+          "description": "Bónuszakcióként legfeljebb tíz választott, 60 lábon belüli lény előnyt kap támadódobásaira és mentődobásaira a következő köröd kezdetéig.",
+          "activation": "bonus",
+          "effects": []
+        },
+        {
+          "id": "zealot-rage-of-the-gods",
+          "name": "Az istenek dühe",
+          "level": 14,
+          "description": "Dühöngésed aktiválásakor 1 percre isteni harcos alakját öltheted: repülhetsz, ellenállsz a nekrotikus, pszichikus és sugárzó sebzésnek, és reakcióval megmenthetsz egy 50 lábon belüli lényt a 0 életerőtől.",
+          "activation": "reaction",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "college-of-dance",
+      "name": "A Tánc kollégiuma",
+      "source": "2024 PHB",
+      "classId": "bard",
+      "features": [
+        {
+          "id": "dazzling-footwork",
+          "name": "Káprázatos lábmunka",
+          "level": 3,
+          "description": "Páncél és pajzs nélkül előnyöd van a táncot is magában foglaló Előadás-próbákon; AC-d 10 + Ügyesség- és Karizma-módosítód. Ha Bárdi inspirációt használsz egy akció, bónuszakció vagy reakció részeként, ugyanannak a műveletnek a részeként pusztakezes csapást is végrehajthatsz. Pusztakezes támadásaidhoz Erő helyett Ügyességet használhatsz, sebzésük pedig az inspirációs kockád + Ügyesség módosítód.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "inspiring-movement",
+          "name": "Inspiráló mozgás",
+          "level": 6,
+          "description": "Ha egy általad látott ellenség 5 lábon belül fejezi be a körét, reakcióként és egy Bárdi inspiráció használat elköltésével legfeljebb fél sebességeddel mozoghatsz. Egy általad választott, 50 lábon belüli szövetségesed a reakciójával szintén legfeljebb fél sebességgel mozoghat. Ez a mozgás egyikőtöknél sem vált ki lehetőség támadást.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "tandem-footwork",
+          "name": "Összehangolt lábmunka",
+          "level": 6,
+          "description": "Kezdeményezésdobáskor, ha nem vagy cselekvőképtelen, elkölthetsz egy Bárdi inspiráció használatot. Dobd el az inspirációs kockát: te és a 30 lábon belüli, téged látó vagy halló szövetségeseid a dobás eredményével megegyező bónuszt kaptok a kezdeményezéshez.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "leading-evasion",
+          "name": "Vezető kitérés",
+          "level": 14,
+          "description": "Ha olyan hatás ér, amely Ügyesség mentődobást enged a fél sebzésért, siker esetén nem szenvedsz sebzést, kudarc esetén pedig csak fél sebzést kapsz. Ha a közeledben, 5 lábon belül más lények is ugyanazt a mentődobást végzik, rájuk is kiterjesztheted ezt az előnyt. Cselekvőképtelenül nem használhatod.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "college-of-glamour",
+      "name": "A Káprázat kollégiuma",
+      "source": "2024 PHB",
+      "classId": "bard",
+      "features": [
+        {
+          "id": "beguiling-magic",
+          "name": "Bűvölő mágia",
+          "level": 3,
+          "description": "A Charm Person és Mirror Image varázslatok mindig elő vannak készítve számodra. Miután varázshely felhasználásával Elbűvölés vagy Illúzió varázslatot varázsolsz, egy általad látott, 60 lábon belüli lény Bölcsesség mentődobást tesz a varázslatmentő DC-d ellen. Kudarc esetén 1 percre Bűvölt vagy Rémült állapotba kerül (te választod); a mentést minden köre végén megismételheti. Használat után hosszú pihenővel vagy egy Bárdi inspiráció elköltésével töltődik vissza.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "mantle-of-inspiration",
+          "name": "Az inspiráció köpenye",
+          "level": 3,
+          "description": "Bónuszakcióként elkölthetsz egy Bárdi inspirációt, és dobsz az inspirációs kockáddal. Karizma-módosítódnak megfelelő számú (legalább egy) másik, 60 lábon belüli lényt választhatsz. Mindegyikük a dobás kétszeresének megfelelő ideiglenes életerőt kap, és reakcióként a sebességével mozoghat lehetőség támadás kiváltása nélkül.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "mantle-of-majesty",
+          "name": "Fenség köpenye",
+          "level": 6,
+          "description": "A Command varázslat mindig elő van készítve. Bónuszakcióként egyszer varázshely nélkül elvarázsolhatod, és 1 percre természetfeletti megjelenést öltesz; ezalatt koncentráció fenntartása mellett bónuszakcióként is elvarázsolhatod a Commandot varázshely nélkül. Az általad Bűvölt lény automatikusan elbukja az ezzel a tulajdonsággal varázsolt Command elleni mentődobást. Hosszú pihenővel, vagy 5. szintű varázshely elköltésével töltődik vissza.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "unbreakable-majesty",
+          "name": "Megtörhetetlen fenség",
+          "level": 14,
+          "description": "Bónuszakcióként 1 percre vagy cselekvőképtelenné válásodig mágikus fenséget ölthetsz. Körönként első alkalommal, amikor egy lény támadódobással eltalál, Karizma mentődobást kell tennie a varázslatmentő DC-d ellen; kudarc esetén a támadás elhibáz. Rövid vagy hosszú pihenő után használhatod újra.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "college-of-lore",
+      "name": "A Tudás kollégiuma",
+      "source": "2024 PHB",
+      "classId": "bard",
+      "features": [
+        {
+          "id": "bonus-proficiencies",
+          "name": "Bónusz jártasságok",
+          "level": 3,
+          "description": "Három általad választott képességben jártasságot szerzel.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "cutting-words",
+          "name": "Sebző szavak",
+          "level": 3,
+          "description": "Amikor egy általad látott, 60 lábon belüli lény sebzést dob, vagy sikeres képességpróbát vagy támadódobást hajt végre, reakcióként elkölthetsz egy Bárdi inspirációt. Dobd el az inspirációs kockát, és vond le az eredményt a lény dobásából; ezzel csökkentheted a sebzést vagy a sikert kudarcba fordíthatod.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "magical-discoveries",
+          "name": "Mágikus felfedezések",
+          "level": 6,
+          "description": "Tanulj meg két varázslatot a pap, druida vagy varázsló varázslatlistájáról. Mindkettő lehet cantrip vagy olyan szintű varázslat, amelyhez van varázshelyed. Mindig elő vannak készítve számodra; bárdszintlépéskor az egyiket lecserélheted egy megfelelő másik varázslatra.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "peerless-skill",
+          "name": "Páratlan képesség",
+          "level": 14,
+          "description": "Amikor elrontasz egy képességpróbát vagy támadódobást, elkölthetsz egy Bárdi inspirációt, dobhatsz az inspirációs kockáddal, és hozzáadhatod az eredményt a d20-hoz. Ha így is kudarcot vallasz, az inspirációs kocka nem fogy el.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "college-of-valor",
+      "name": "A Hősiesség kollégiuma",
+      "source": "2024 PHB",
+      "classId": "bard",
+      "features": [
+        {
+          "id": "combat-inspiration",
+          "name": "Harci inspiráció",
+          "level": 3,
+          "description": "A tőled kapott Bárdi inspirációt birtokló lény a kockát arra is felhasználhatja, hogy reakcióként hozzáadja az eredményt az őt eltaláló támadás elleni AC-jához, vagy közvetlenül egy sikeres támadása után hozzáadja a dobást a támadás sebzéséhez.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "martial-training",
+          "name": "Harci kiképzés",
+          "level": 3,
+          "description": "Jártasságot szerzel a hadi fegyverekkel, valamint közepes páncélzat és pajzs használatában. A bárd varázslatlistájáról származó varázslataidhoz egyszerű vagy hadi fegyvert is használhatsz varázslási fókuszként.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "extra-attack",
+          "name": "Extra támadás",
+          "level": 6,
+          "description": "A Támadás akcióddal egy helyett két támadást hajthatsz végre. E támadások egyikét helyettesítheted egy olyan cantrip elvarázslásával, amelynek varázslási ideje egy akció.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "battle-magic",
+          "name": "Harci mágia",
+          "level": 14,
+          "description": "Miután elvarázsolsz egy akció varázslási idejű varázslatot, bónuszakcióként egy fegyveres támadást hajthatsz végre.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "life-domain",
+      "name": "Élet domén",
+      "source": "2024 PHB",
+      "classId": "cleric",
+      "features": [
+        {
+          "id": "disciple-of-life",
+          "name": "Az élet tanítványa",
+          "level": 1,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "modifier",
+              "target": "healing",
+              "value": "2+@spell.level"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light-domain",
+      "name": "Fény domén",
+      "source": "2024 PHB",
+      "classId": "cleric",
+      "features": []
+    },
+    {
+      "id": "trickery-domain",
+      "name": "Cselvetés domén",
+      "source": "2024 PHB",
+      "classId": "cleric",
+      "features": []
+    },
+    {
+      "id": "war-domain",
+      "name": "Háború domén",
+      "source": "2024 PHB",
+      "classId": "cleric",
+      "features": []
+    },
+    {
+      "id": "circle-of-the-land",
+      "name": "A Föld köre",
+      "source": "2024 PHB",
+      "classId": "druid",
+      "features": []
+    },
+    {
+      "id": "circle-of-the-moon",
+      "name": "A Hold köre",
+      "source": "2024 PHB",
+      "classId": "druid",
+      "features": []
+    },
+    {
+      "id": "circle-of-the-sea",
+      "name": "A Tenger köre",
+      "source": "2024 PHB",
+      "classId": "druid",
+      "features": []
+    },
+    {
+      "id": "circle-of-the-stars",
+      "name": "A Csillagok köre",
+      "source": "2024 PHB",
+      "classId": "druid",
+      "features": []
+    },
+    {
+      "id": "battle-master",
+      "name": "Harci mester",
+      "source": "2024 PHB",
+      "classId": "fighter",
+      "features": []
+    },
+    {
+      "id": "champion",
+      "name": "Bajnok",
+      "source": "2024 PHB",
+      "classId": "fighter",
+      "features": [
+        {
+          "id": "remarkable-athlete",
+          "name": "Kiváló atléta",
+          "level": 3,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "modifier",
+              "target": "initiative",
+              "value": "@prof/2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eldritch-knight",
+      "name": "Misztikus lovag",
+      "source": "2024 PHB",
+      "classId": "fighter",
+      "features": []
+    },
+    {
+      "id": "psi-warrior",
+      "name": "Pszí-harcos",
+      "source": "2024 PHB",
+      "classId": "fighter",
+      "features": []
+    },
+    {
+      "id": "warrior-of-mercy",
+      "name": "Az Irgalom harcosa",
+      "source": "2024 PHB",
+      "classId": "monk",
+      "features": []
+    },
+    {
+      "id": "warrior-of-shadow",
+      "name": "Az Árnyék harcosa",
+      "source": "2024 PHB",
+      "classId": "monk",
+      "features": []
+    },
+    {
+      "id": "warrior-of-the-elements",
+      "name": "Az Elemek harcosa",
+      "source": "2024 PHB",
+      "classId": "monk",
+      "features": []
+    },
+    {
+      "id": "warrior-of-the-open-hand",
+      "name": "A Nyitott Kéz harcosa",
+      "source": "2024 PHB",
+      "classId": "monk",
+      "features": []
+    },
+    {
+      "id": "oath-of-devotion",
+      "name": "Az Odaadás esküje",
+      "source": "2024 PHB",
+      "classId": "paladin",
+      "features": []
+    },
+    {
+      "id": "oath-of-glory",
+      "name": "A Dicsőség esküje",
+      "source": "2024 PHB",
+      "classId": "paladin",
+      "features": []
+    },
+    {
+      "id": "oath-of-the-ancients",
+      "name": "Az Ősök esküje",
+      "source": "2024 PHB",
+      "classId": "paladin",
+      "features": []
+    },
+    {
+      "id": "oath-of-vengeance",
+      "name": "A Bosszú esküje",
+      "source": "2024 PHB",
+      "classId": "paladin",
+      "features": []
+    },
+    {
+      "id": "beast-master",
+      "name": "Szörnyeteg-idomár",
+      "source": "2024 PHB",
+      "classId": "ranger",
+      "features": []
+    },
+    {
+      "id": "fey-wanderer",
+      "name": "Tündérvándor",
+      "source": "2024 PHB",
+      "classId": "ranger",
+      "features": []
+    },
+    {
+      "id": "gloom-stalker",
+      "name": "Homályvadász",
+      "source": "2024 PHB",
+      "classId": "ranger",
+      "features": []
+    },
+    {
+      "id": "hunter",
+      "name": "Vadász",
+      "source": "2024 PHB",
+      "classId": "ranger",
+      "features": []
+    },
+    {
+      "id": "arcane-trickster",
+      "name": "Misztikus csaló",
+      "source": "2024 PHB",
+      "classId": "rogue",
+      "features": []
+    },
+    {
+      "id": "assassin",
+      "name": "Orgyilkos",
+      "source": "2024 PHB",
+      "classId": "rogue",
+      "features": []
+    },
+    {
+      "id": "soulknife",
+      "name": "Lélekkés",
+      "source": "2024 PHB",
+      "classId": "rogue",
+      "features": []
+    },
+    {
+      "id": "thief",
+      "name": "Tolvaj",
+      "source": "2024 PHB",
+      "classId": "rogue",
+      "features": []
+    },
+    {
+      "id": "aberrant-sorcery",
+      "name": "Abnormális mágia",
+      "source": "2024 PHB",
+      "classId": "sorcerer",
+      "features": []
+    },
+    {
+      "id": "clockwork-sorcery",
+      "name": "Óraműmágia",
+      "source": "2024 PHB",
+      "classId": "sorcerer",
+      "features": []
+    },
+    {
+      "id": "draconic-sorcery",
+      "name": "Sárkánymágia",
+      "source": "2024 PHB",
+      "classId": "sorcerer",
+      "features": []
+    },
+    {
+      "id": "wild-magic-sorcery",
+      "name": "Vad mágia",
+      "source": "2024 PHB",
+      "classId": "sorcerer",
+      "features": []
+    },
+    {
+      "id": "archfey-patron",
+      "name": "Archfey patrónus",
+      "source": "2024 PHB",
+      "classId": "warlock",
+      "features": []
+    },
+    {
+      "id": "celestial-patron",
+      "name": "Égi patrónus",
+      "source": "2024 PHB",
+      "classId": "warlock",
+      "features": []
+    },
+    {
+      "id": "fiend-patron",
+      "name": "Alvilági patrónus",
+      "source": "2024 PHB",
+      "classId": "warlock",
+      "features": []
+    },
+    {
+      "id": "great-old-one-patron",
+      "name": "Nagy Öreg patrónus",
+      "source": "2024 PHB",
+      "classId": "warlock",
+      "features": []
+    },
+    {
+      "id": "abjurer",
+      "name": "Védelmező iskola",
+      "source": "2024 PHB",
+      "classId": "wizard",
+      "features": []
+    },
+    {
+      "id": "diviner",
+      "name": "Jövendölés iskolája",
+      "source": "2024 PHB",
+      "classId": "wizard",
+      "features": []
+    },
+    {
+      "id": "evoker",
+      "name": "Evokációs iskola",
+      "source": "2024 PHB",
+      "classId": "wizard",
+      "features": [
+        {
+          "id": "evocation-savant",
+          "name": "Evokáció mestere",
+          "level": 2,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "modifier",
+              "target": "spell.evocation",
+              "value": "1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "illusionist",
+      "name": "Illúzió iskolája",
+      "source": "2024 PHB",
+      "classId": "wizard",
+      "features": []
     }
   ],
   "species": [
-    { "id": "dragonborn", "name": "Sárkányszülött", "source": "SRD5.2", "size": "medium", "speed": 30, "features": [{ "id": "breath-weapon", "name": "Leheletfegyver", "level": 1, "description": "", "activation": "action", "uses": { "max": "@prof", "recharge": "short" }, "effects": [{ "type": "grantResource", "id": "breath-weapon", "name": "Leheletfegyver", "max": "@prof", "recharge": "short" }, { "type": "roll", "label": "Leheletfegyver", "formula": "2d6", "damageType": "villám", "saveDC": "8+@prof+@con.mod" }] }] },
-    { "id": "dwarf", "name": "Törpe", "source": "SRD5.2", "size": "medium", "speed": 30, "features": [{ "id": "dwarven-toughness", "name": "Törpe szívósság", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "modifier", "target": "hp.max", "value": "@level" }] }] },
-    { "id": "elf", "name": "Tünde", "source": "SRD5.2", "size": "medium", "speed": 30, "features": [{ "id": "keen-senses", "name": "Éles érzékek", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "grantProficiency", "target": "skill.perception" }] }] },
-    { "id": "gnome", "name": "Gnóm", "source": "SRD5.2", "size": "small", "speed": 30, "features": [{ "id": "gnomish-cunning", "name": "Gnóm ravaszság", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "advantage", "on": "save.int" }, { "type": "advantage", "on": "save.wis" }, { "type": "advantage", "on": "save.cha" }] }] },
-    { "id": "goliath", "name": "Góliát", "source": "SRD5.2", "size": "medium", "speed": 35, "features": [{ "id": "giant-ancestry", "name": "Óriás ős", "level": 1, "description": "", "activation": "free", "uses": { "max": "1", "recharge": "long" }, "effects": [{ "type": "grantResource", "id": "giant-ancestry", "name": "Óriás ős", "max": "1", "recharge": "long" }] }] },
-    { "id": "halfling", "name": "Félszerzet", "source": "SRD5.2", "size": "small", "speed": 30, "features": [{ "id": "brave", "name": "Bátor", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "advantage", "on": "save.frightened" }] }] },
-    { "id": "human", "name": "Ember", "source": "SRD5.2", "size": "medium or small", "speed": 30, "features": [{ "id": "resourceful", "name": "Találékony", "level": 1, "description": "", "activation": "free", "uses": { "max": "1", "recharge": "long" }, "effects": [{ "type": "grantResource", "id": "heroic-inspiration", "name": "Hősi ihlet", "max": "1", "recharge": "long" }] }] },
-    { "id": "orc", "name": "Ork", "source": "SRD5.2", "size": "medium", "speed": 30, "features": [{ "id": "adrenaline-rush", "name": "Adrenalinhullám", "level": 1, "description": "", "activation": "bonus", "uses": { "max": "@prof", "recharge": "long" }, "effects": [{ "type": "grantResource", "id": "adrenaline-rush", "name": "Adrenalinhullám", "max": "@prof", "recharge": "long" }] }] },
-    { "id": "tiefling", "name": "Ördögfajzat", "source": "SRD5.2", "size": "medium or small", "speed": 30, "features": [{ "id": "thaumaturgy", "name": "Thaumaturgia", "level": 1, "description": "", "activation": "action", "effects": [{ "type": "grantSpell", "spellId": "thaumaturgy" }] }] }
+    {
+      "id": "dragonborn",
+      "name": "Sárkányszülött",
+      "source": "SRD5.2",
+      "size": "medium",
+      "speed": 30,
+      "features": [
+        {
+          "id": "breath-weapon",
+          "name": "Leheletfegyver",
+          "level": 1,
+          "description": "",
+          "activation": "action",
+          "uses": {
+            "max": "@prof",
+            "recharge": "short"
+          },
+          "effects": [
+            {
+              "type": "grantResource",
+              "id": "breath-weapon",
+              "name": "Leheletfegyver",
+              "max": "@prof",
+              "recharge": "short"
+            },
+            {
+              "type": "roll",
+              "label": "Leheletfegyver",
+              "formula": "2d6",
+              "damageType": "villám",
+              "saveDC": "8+@prof+@con.mod"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dwarf",
+      "name": "Törpe",
+      "source": "SRD5.2",
+      "size": "medium",
+      "speed": 30,
+      "features": [
+        {
+          "id": "dwarven-toughness",
+          "name": "Törpe szívósság",
+          "level": 1,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "modifier",
+              "target": "hp.max",
+              "value": "@level"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elf",
+      "name": "Tünde",
+      "source": "SRD5.2",
+      "size": "medium",
+      "speed": 30,
+      "features": [
+        {
+          "id": "keen-senses",
+          "name": "Éles érzékek",
+          "level": 1,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "grantProficiency",
+              "target": "skill.perception"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gnome",
+      "name": "Gnóm",
+      "source": "SRD5.2",
+      "size": "small",
+      "speed": 30,
+      "features": [
+        {
+          "id": "gnomish-cunning",
+          "name": "Gnóm ravaszság",
+          "level": 1,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "advantage",
+              "on": "save.int"
+            },
+            {
+              "type": "advantage",
+              "on": "save.wis"
+            },
+            {
+              "type": "advantage",
+              "on": "save.cha"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goliath",
+      "name": "Góliát",
+      "source": "SRD5.2",
+      "size": "medium",
+      "speed": 35,
+      "features": [
+        {
+          "id": "giant-ancestry",
+          "name": "Óriás ős",
+          "level": 1,
+          "description": "",
+          "activation": "free",
+          "uses": {
+            "max": "1",
+            "recharge": "long"
+          },
+          "effects": [
+            {
+              "type": "grantResource",
+              "id": "giant-ancestry",
+              "name": "Óriás ős",
+              "max": "1",
+              "recharge": "long"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "halfling",
+      "name": "Félszerzet",
+      "source": "SRD5.2",
+      "size": "small",
+      "speed": 30,
+      "features": [
+        {
+          "id": "brave",
+          "name": "Bátor",
+          "level": 1,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "advantage",
+              "on": "save.frightened"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "human",
+      "name": "Ember",
+      "source": "SRD5.2",
+      "size": "medium or small",
+      "speed": 30,
+      "features": [
+        {
+          "id": "resourceful",
+          "name": "Találékony",
+          "level": 1,
+          "description": "",
+          "activation": "free",
+          "uses": {
+            "max": "1",
+            "recharge": "long"
+          },
+          "effects": [
+            {
+              "type": "grantResource",
+              "id": "heroic-inspiration",
+              "name": "Hősi ihlet",
+              "max": "1",
+              "recharge": "long"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orc",
+      "name": "Ork",
+      "source": "SRD5.2",
+      "size": "medium",
+      "speed": 30,
+      "features": [
+        {
+          "id": "adrenaline-rush",
+          "name": "Adrenalinhullám",
+          "level": 1,
+          "description": "",
+          "activation": "bonus",
+          "uses": {
+            "max": "@prof",
+            "recharge": "long"
+          },
+          "effects": [
+            {
+              "type": "grantResource",
+              "id": "adrenaline-rush",
+              "name": "Adrenalinhullám",
+              "max": "@prof",
+              "recharge": "long"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiefling",
+      "name": "Ördögfajzat",
+      "source": "SRD5.2",
+      "size": "medium or small",
+      "speed": 30,
+      "features": [
+        {
+          "id": "thaumaturgy",
+          "name": "Thaumaturgia",
+          "level": 1,
+          "description": "",
+          "activation": "action",
+          "effects": [
+            {
+              "type": "grantSpell",
+              "spellId": "thaumaturgy"
+            }
+          ]
+        }
+      ]
+    }
   ],
   "backgrounds": [
-    { "id": "acolyte", "name": "Akolitus", "source": "SRD5.2", "abilityOptions": ["int", "wis", "cha"], "skills": ["insight", "religion"], "featId": "magic-initiate-cleric", "features": [] },
-    { "id": "criminal", "name": "Bűnöző", "source": "SRD5.2", "abilityOptions": ["dex", "con", "int"], "skills": ["sleight-of-hand", "stealth"], "featId": "skilled", "features": [] },
-    { "id": "sage", "name": "Bölcs", "source": "SRD5.2", "abilityOptions": ["con", "int", "wis"], "skills": ["arcana", "history"], "featId": "magic-initiate-wizard", "features": [] },
-    { "id": "soldier", "name": "Katona", "source": "SRD5.2", "abilityOptions": ["str", "dex", "con"], "skills": ["athletics", "intimidation"], "featId": "savage-attacker", "features": [] }
+    {
+      "id": "acolyte",
+      "name": "Akolitus",
+      "source": "SRD5.2",
+      "abilityOptions": [
+        "int",
+        "wis",
+        "cha"
+      ],
+      "skills": [
+        "insight",
+        "religion"
+      ],
+      "featId": "magic-initiate-cleric",
+      "features": []
+    },
+    {
+      "id": "criminal",
+      "name": "Bűnöző",
+      "source": "SRD5.2",
+      "abilityOptions": [
+        "dex",
+        "con",
+        "int"
+      ],
+      "skills": [
+        "sleight-of-hand",
+        "stealth"
+      ],
+      "featId": "skilled",
+      "features": []
+    },
+    {
+      "id": "sage",
+      "name": "Bölcs",
+      "source": "SRD5.2",
+      "abilityOptions": [
+        "con",
+        "int",
+        "wis"
+      ],
+      "skills": [
+        "arcana",
+        "history"
+      ],
+      "featId": "magic-initiate-wizard",
+      "features": []
+    },
+    {
+      "id": "soldier",
+      "name": "Katona",
+      "source": "SRD5.2",
+      "abilityOptions": [
+        "str",
+        "dex",
+        "con"
+      ],
+      "skills": [
+        "athletics",
+        "intimidation"
+      ],
+      "featId": "savage-attacker",
+      "features": []
+    }
   ],
   "feats": [
-    { "id": "magic-initiate-cleric", "name": "Mágikus kezdő (Pap)", "source": "SRD5.2", "features": [{ "id": "cleric-spells", "name": "Pap varázslatai", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "grantSpell", "spellId": "guidance" }, { "type": "grantSpell", "spellId": "sacred-flame" }] }] },
-    { "id": "magic-initiate-wizard", "name": "Mágikus kezdő (Mágus)", "source": "SRD5.2", "features": [{ "id": "wizard-spells", "name": "Mágus varázslatai", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "grantSpell", "spellId": "fire-bolt" }, { "type": "grantSpell", "spellId": "mage-hand" }] }] },
-    { "id": "savage-attacker", "name": "Vad támadó", "source": "SRD5.2", "features": [{ "id": "savage-attacker-feature", "name": "Vad támadás", "level": 1, "description": "", "activation": "free", "effects": [{ "type": "advantage", "on": "damage" }] }] },
-    { "id": "skilled", "name": "Ezermester", "source": "SRD5.2", "features": [{ "id": "skilled-proficiencies", "name": "Választott jártasságok", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "grantProficiency", "target": "skill.sleight-of-hand" }, { "type": "grantProficiency", "target": "skill.stealth" }, { "type": "grantProficiency", "target": "skill.perception" }] }] },
-    { "id": "tough", "name": "Szívós", "source": "SRD5.2", "features": [{ "id": "tough-hit-points", "name": "Megnövelt életerő", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "modifier", "target": "hp.max", "value": "2*@level" }] }] }
+    {
+      "id": "magic-initiate-cleric",
+      "name": "Mágikus kezdő (Pap)",
+      "source": "SRD5.2",
+      "features": [
+        {
+          "id": "cleric-spells",
+          "name": "Pap varázslatai",
+          "level": 1,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "grantSpell",
+              "spellId": "guidance"
+            },
+            {
+              "type": "grantSpell",
+              "spellId": "sacred-flame"
+            }
+          ]
+        }
+      ],
+      "category": "origin"
+    },
+    {
+      "id": "magic-initiate-wizard",
+      "name": "Mágikus kezdő (Mágus)",
+      "source": "SRD5.2",
+      "features": [
+        {
+          "id": "wizard-spells",
+          "name": "Mágus varázslatai",
+          "level": 1,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "grantSpell",
+              "spellId": "fire-bolt"
+            },
+            {
+              "type": "grantSpell",
+              "spellId": "mage-hand"
+            }
+          ]
+        }
+      ],
+      "category": "origin"
+    },
+    {
+      "id": "savage-attacker",
+      "name": "Vad támadó",
+      "source": "SRD5.2",
+      "features": [
+        {
+          "id": "savage-attacker-feature",
+          "name": "Vad támadás",
+          "level": 1,
+          "description": "",
+          "activation": "free",
+          "effects": [
+            {
+              "type": "advantage",
+              "on": "damage"
+            }
+          ]
+        }
+      ],
+      "category": "origin"
+    },
+    {
+      "id": "skilled",
+      "name": "Ezermester",
+      "source": "SRD5.2",
+      "features": [
+        {
+          "id": "skilled-proficiencies",
+          "name": "Választott jártasságok",
+          "level": 1,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "grantProficiency",
+              "target": "skill.sleight-of-hand"
+            },
+            {
+              "type": "grantProficiency",
+              "target": "skill.stealth"
+            },
+            {
+              "type": "grantProficiency",
+              "target": "skill.perception"
+            }
+          ]
+        }
+      ],
+      "category": "general"
+    },
+    {
+      "id": "tough",
+      "name": "Szívós",
+      "source": "SRD5.2",
+      "features": [
+        {
+          "id": "tough-hit-points",
+          "name": "Megnövelt életerő",
+          "level": 1,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "modifier",
+              "target": "hp.max",
+              "value": "2*@level"
+            }
+          ]
+        }
+      ],
+      "category": "general"
+    },
+    {
+      "id": "boon-combat-prowess",
+      "name": "Harci fölény áldása",
+      "source": "2024 PHB",
+      "category": "epic-boon",
+      "prerequisite": "Level 19+",
+      "features": [
+        {
+          "id": "boon-combat-prowess-benefit",
+          "name": "Harci fölény áldása",
+          "level": 1,
+          "description": "Ha elhibázol egy támadódobást, sikeressé teheted; a képesség rövid időn belül újra használható.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "boon-dimensional-travel",
+      "name": "Dimenziójárás áldása",
+      "source": "2024 PHB",
+      "category": "epic-boon",
+      "prerequisite": "Level 19+",
+      "features": [
+        {
+          "id": "boon-dimensional-travel-benefit",
+          "name": "Dimenziójárás áldása",
+          "level": 1,
+          "description": "Támadás vagy varázslás után rövid távolságra teleportálhatsz.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "boon-energy-resistance",
+      "name": "Energiaellenállás áldása",
+      "source": "2024 PHB",
+      "category": "epic-boon",
+      "prerequisite": "Level 19+",
+      "features": [
+        {
+          "id": "boon-energy-resistance-benefit",
+          "name": "Energiaellenállás áldása",
+          "level": 1,
+          "description": "Két választott energiafajtával szemben ellenállást kapsz, és a kapott energiát visszairányíthatod.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "boon-fate",
+      "name": "Sors áldása",
+      "source": "2024 PHB",
+      "category": "epic-boon",
+      "prerequisite": "Level 19+",
+      "features": [
+        {
+          "id": "boon-fate-benefit",
+          "name": "Sors áldása",
+          "level": 1,
+          "description": "Egy közeli d20-próbát bónusszal vagy büntetéssel módosíthatsz.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "boon-fortitude",
+      "name": "Állhatatosság áldása",
+      "source": "2024 PHB",
+      "category": "epic-boon",
+      "prerequisite": "Level 19+",
+      "features": [
+        {
+          "id": "boon-fortitude-benefit",
+          "name": "Állhatatosság áldása",
+          "level": 1,
+          "description": "Jelentősen megnő az életerőmaximumod, és további gyógyulást kapsz.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "boon-irresistible-offense",
+      "name": "Ellenállhatatlan támadás áldása",
+      "source": "2024 PHB",
+      "category": "epic-boon",
+      "prerequisite": "Level 19+",
+      "features": [
+        {
+          "id": "boon-irresistible-offense-benefit",
+          "name": "Ellenállhatatlan támadás áldása",
+          "level": 1,
+          "description": "A zúzó, szúró és vágó sebzésed figyelmen kívül hagyja az ellenállást.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "boon-recovery",
+      "name": "Felépülés áldása",
+      "source": "2024 PHB",
+      "category": "epic-boon",
+      "prerequisite": "Level 19+",
+      "features": [
+        {
+          "id": "boon-recovery-benefit",
+          "name": "Felépülés áldása",
+          "level": 1,
+          "description": "Végzetes helyzetben talpon maradhatsz, és külön életerő-visszanyerési tartalékot kapsz.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "boon-skill",
+      "name": "Jártasság áldása",
+      "source": "2024 PHB",
+      "category": "epic-boon",
+      "prerequisite": "Level 19+",
+      "features": [
+        {
+          "id": "boon-skill-benefit",
+          "name": "Jártasság áldása",
+          "level": 1,
+          "description": "Minden képzettségben jártasságot, valamint egy választott képzettségben szakértelmet kapsz.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "boon-speed",
+      "name": "Sebesség áldása",
+      "source": "2024 PHB",
+      "category": "epic-boon",
+      "prerequisite": "Level 19+",
+      "features": [
+        {
+          "id": "boon-speed-benefit",
+          "name": "Sebesség áldása",
+          "level": 1,
+          "description": "Nő a sebességed, és bónuszakcióval kitérhetsz a közelharcból.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "boon-spell-recall",
+      "name": "Varázslat-visszahívás áldása",
+      "source": "2024 PHB",
+      "category": "epic-boon",
+      "prerequisite": "Level 19+ és varázslás",
+      "features": [
+        {
+          "id": "boon-spell-recall-benefit",
+          "name": "Varázslat-visszahívás áldása",
+          "level": 1,
+          "description": "Intelligencia, Bölcsesség vagy Karizma növelése mellett bizonyos varázslathelyeket megőrizhetsz.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "boon-night-spirit",
+      "name": "Éji szellem áldása",
+      "source": "2024 PHB",
+      "category": "epic-boon",
+      "prerequisite": "Level 19+",
+      "features": [
+        {
+          "id": "boon-night-spirit-benefit",
+          "name": "Éji szellem áldása",
+          "level": 1,
+          "description": "Félhomályban vagy sötétségben láthatatlanná válhatsz, és ellenállóbb leszel.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "boon-truesight",
+      "name": "Igazlátás áldása",
+      "source": "2024 PHB",
+      "category": "epic-boon",
+      "prerequisite": "Level 19+",
+      "features": [
+        {
+          "id": "boon-truesight-benefit",
+          "name": "Igazlátás áldása",
+          "level": 1,
+          "description": "60 láb hatótávú igazlátást kapsz.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    }
   ],
   "items": [
-    { "id": "longsword", "name": "Hosszúkard", "source": "SRD5.2", "category": "weapon", "weight": 3, "features": [{ "id": "longsword-attack", "name": "Hosszúkard támadása", "level": 1, "description": "", "activation": "action", "effects": [{ "type": "roll", "label": "Hosszúkard", "formula": "1d8+@str.mod", "damageType": "vágó", "attackBonus": "@prof+@str.mod" }] }] },
-    { "id": "shield", "name": "Pajzs", "source": "SRD5.2", "category": "armor", "weight": 3, "features": [{ "id": "shield-ac", "name": "Pajzsvédelem", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "modifier", "target": "ac", "value": "2" }] }] },
-    { "id": "chain-mail", "name": "Láncing", "source": "SRD5.2", "category": "armor", "weight": 55, "features": [{ "id": "chain-mail-ac", "name": "Láncing páncélosztálya", "level": 1, "description": "", "activation": "passive", "effects": [{ "type": "setValue", "target": "ac", "value": "16" }] }] }
+    {
+      "id": "longsword",
+      "name": "Hosszúkard",
+      "source": "SRD5.2",
+      "category": "weapon",
+      "weight": 3,
+      "features": [
+        {
+          "id": "longsword-attack",
+          "name": "Hosszúkard támadása",
+          "level": 1,
+          "description": "",
+          "activation": "action",
+          "effects": [
+            {
+              "type": "roll",
+              "label": "Hosszúkard",
+              "formula": "1d8+@str.mod",
+              "damageType": "vágó",
+              "attackBonus": "@prof+@str.mod"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shield",
+      "name": "Pajzs",
+      "source": "SRD5.2",
+      "category": "armor",
+      "weight": 3,
+      "features": [
+        {
+          "id": "shield-ac",
+          "name": "Pajzsvédelem",
+          "level": 1,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "modifier",
+              "target": "ac",
+              "value": "2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chain-mail",
+      "name": "Láncing",
+      "source": "SRD5.2",
+      "category": "armor",
+      "weight": 55,
+      "features": [
+        {
+          "id": "chain-mail-ac",
+          "name": "Láncing páncélosztálya",
+          "level": 1,
+          "description": "",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "setValue",
+              "target": "ac",
+              "value": "16"
+            }
+          ]
+        }
+      ]
+    }
   ],
   "spells": [
-    { "id": "fire-bolt", "name": "Tűznyaláb", "source": "SRD5.2", "level": 0, "castingTime": "1 akció", "range": "120 láb", "components": { "verbal": false, "somatic": true, "material": false, "materialDescription": "" }, "saveOrAttack": { "type": "attack" }, "damageFormula": "1d10", "damageType": "tűz", "features": [] },
-    { "id": "burning-hands", "name": "Égő kezek", "source": "SRD5.2", "level": 1, "castingTime": "1 akció", "range": "Önmagad (15 láb kúp)", "components": { "verbal": true, "somatic": true, "material": false, "materialDescription": "" }, "saveOrAttack": { "type": "save", "ability": "dex" }, "damageFormula": "3d6", "damageType": "tűz", "upcast": { "formulaPerLevel": "1d6", "startsAtLevel": 1 }, "features": [] },
-    { "id": "cure-wounds", "name": "Gyógyító érintés", "source": "SRD5.2", "level": 1, "castingTime": "1 akció", "range": "Érintés", "components": { "verbal": true, "somatic": true, "material": false, "materialDescription": "" }, "damageFormula": "1d8+@wis.mod", "damageType": "gyógyítás", "upcast": { "formulaPerLevel": "1d8", "startsAtLevel": 1 }, "features": [] },
-    { "id": "guidance", "name": "Útmutatás", "source": "SRD5.2", "level": 0, "castingTime": "1 akció", "range": "Érintés", "components": { "verbal": true, "somatic": true, "material": false, "materialDescription": "" }, "features": [] },
-    { "id": "mage-hand", "name": "Máguskezek", "source": "SRD5.2", "level": 0, "castingTime": "1 akció", "range": "30 láb", "components": { "verbal": true, "somatic": true, "material": false, "materialDescription": "" }, "features": [] },
-    { "id": "sacred-flame", "name": "Szent láng", "source": "SRD5.2", "level": 0, "castingTime": "1 akció", "range": "60 láb", "components": { "verbal": true, "somatic": true, "material": false, "materialDescription": "" }, "saveOrAttack": { "type": "save", "ability": "dex" }, "damageFormula": "1d8", "damageType": "sugárzó", "features": [] },
-    { "id": "thaumaturgy", "name": "Thaumaturgia", "source": "SRD5.2", "level": 0, "castingTime": "1 akció", "range": "30 láb", "components": { "verbal": true, "somatic": false, "material": false, "materialDescription": "" }, "features": [] }
+    {
+      "id": "fire-bolt",
+      "name": "Tűznyaláb",
+      "source": "SRD5.2",
+      "level": 0,
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "components": {
+        "verbal": false,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "1d10",
+      "damageType": "tűz",
+      "features": []
+    },
+    {
+      "id": "burning-hands",
+      "name": "Égő kezek",
+      "source": "SRD5.2",
+      "level": 1,
+      "castingTime": "1 akció",
+      "range": "Önmagad (15 láb kúp)",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "3d6",
+      "damageType": "tűz",
+      "upcast": {
+        "formulaPerLevel": "1d6",
+        "startsAtLevel": 1
+      },
+      "features": []
+    },
+    {
+      "id": "cure-wounds",
+      "name": "Gyógyító érintés",
+      "source": "SRD5.2",
+      "level": 1,
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "damageFormula": "1d8+@wis.mod",
+      "damageType": "gyógyítás",
+      "upcast": {
+        "formulaPerLevel": "1d8",
+        "startsAtLevel": 1
+      },
+      "features": []
+    },
+    {
+      "id": "guidance",
+      "name": "Útmutatás",
+      "source": "SRD5.2",
+      "level": 0,
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "features": []
+    },
+    {
+      "id": "mage-hand",
+      "name": "Máguskezek",
+      "source": "SRD5.2",
+      "level": 0,
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "features": []
+    },
+    {
+      "id": "sacred-flame",
+      "name": "Szent láng",
+      "source": "SRD5.2",
+      "level": 0,
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "1d8",
+      "damageType": "sugárzó",
+      "features": []
+    },
+    {
+      "id": "thaumaturgy",
+      "name": "Thaumaturgia",
+      "source": "SRD5.2",
+      "level": 0,
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "features": []
+    }
   ]
 }

@@ -9,6 +9,7 @@ import {
   experienceForLevel,
   experienceForNextLevel,
   grantsAbilityScoreImprovement,
+  grantsEpicBoon,
   damageFormula,
   normalizeCharacter,
   signed,
@@ -136,6 +137,7 @@ function Index() {
   const [levelUpAbilityOne, setLevelUpAbilityOne] = useState<AbilityId>("str");
   const [levelUpAbilityTwo, setLevelUpAbilityTwo] = useState<AbilityId>("dex");
   const [levelUpFeatId, setLevelUpFeatId] = useState("");
+  const [levelUp19Reward, setLevelUp19Reward] = useState<"epic-boon" | "feat">("epic-boon");
   const [contentEditorOpen, setContentEditorOpen] = useState(false);
   const [draft, setDraft] = useState<Character | null>(null);
   const [step, setStep] = useState(0);
@@ -282,6 +284,12 @@ function Index() {
   const levelUpGrantsAsi = Boolean(
     selectedLevelUpClass && grantsAbilityScoreImprovement(selectedLevelUpClass.id, nextClassLevel),
   );
+  const levelUpGrantsEpicBoon = Boolean(selectedLevelUpClass && grantsEpicBoon(selectedLevelUpClass.id, nextClassLevel));
+  const epicBoonFeats = feats.filter((feat) =>
+    feat.category === "epic-boon" &&
+    (feat.id !== "boon-spell-recall" || selectedLevelUpClass?.casterType !== "none"),
+  );
+  const otherLevelUpFeats = feats.filter((feat) => feat.category !== "epic-boon");
   const canApplySelectedAsi = (() => {
     const currentScores = derived.abilities;
     if (levelUpReward !== "asi" || !levelUpGrantsAsi) return true;
@@ -297,7 +305,10 @@ function Index() {
     levelUpEligible &&
     character.level < 20 &&
     (!levelUpGrantsAsi ||
-      (levelUpReward === "asi" ? canApplySelectedAsi : Boolean(levelUpFeatId)));
+      (levelUpReward === "asi" ? canApplySelectedAsi : Boolean(levelUpFeatId))) &&
+    (!levelUpGrantsEpicBoon || Boolean(levelUpFeatId && (levelUp19Reward === "epic-boon"
+      ? epicBoonFeats.some((feat) => feat.id === levelUpFeatId)
+      : otherLevelUpFeats.some((feat) => feat.id === levelUpFeatId))));
   const xpProgress =
     nextLevelXp === null
       ? 100
@@ -347,6 +358,11 @@ function Index() {
           abilities[ability as AbilityId] += amount ?? 0;
         }
       }
+    }
+    if (levelUpGrantsEpicBoon) {
+      const validLevel19Feats = levelUp19Reward === "epic-boon" ? epicBoonFeats : otherLevelUpFeats;
+      if (!validLevel19Feats.some((feat) => feat.id === levelUpFeatId)) return;
+      featIds.push(levelUpFeatId);
     }
     const updated: Character = {
       ...character,
@@ -1106,7 +1122,8 @@ function Index() {
                   setLevelUpAsiMode("single");
                   setLevelUpAbilityOne("str");
                   setLevelUpAbilityTwo("dex");
-                  setLevelUpFeatId(feats[0]?.id ?? "");
+                  setLevelUpFeatId("");
+                  setLevelUp19Reward("epic-boon");
                   setLevelUpOpen(true);
                 }}
               >
@@ -1148,6 +1165,31 @@ function Index() {
                 <small>
                   Constitution módosító: {signed(derived.abilities.con.modifier)} · A HP legalább 1-gyel nő.
                 </small>
+                {levelUpGrantsEpicBoon && (
+                  <section className="ddb-levelup-reward">
+                    <strong>Epic Boon · 19. kasztszint</strong>
+                    <label>
+                      Jutalom típusa
+                      <select value={levelUp19Reward} onChange={(event) => {
+                        setLevelUp19Reward(event.target.value === "feat" ? "feat" : "epic-boon");
+                        setLevelUpFeatId("");
+                      }}>
+                        <option value="epic-boon">Epic Boon képesség</option>
+                        <option value="feat">Másik képesség</option>
+                      </select>
+                    </label>
+                    <label>
+                      Választott képesség
+                      <select value={levelUpFeatId} onChange={(event) => setLevelUpFeatId(event.target.value)}>
+                        <option value="">Válassz képességet…</option>
+                        {(levelUp19Reward === "epic-boon" ? epicBoonFeats : otherLevelUpFeats).map((feat) => (
+                          <option key={feat.id} value={feat.id}>{feat.name}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <small>A Varázslat-visszahívás áldása csak varázslás képességgel rendelkező kasztnál jelenik meg. Más képesség választásakor a feltételeket külön ellenőrizd.</small>
+                  </section>
+                )}
                 {levelUpGrantsAsi && (
                   <section className="ddb-levelup-reward">
                     <strong>Kasztfejlődési jutalom · {nextClassLevel}. kasztszint</strong>
@@ -1678,6 +1720,7 @@ function Index() {
                           {featureOwnerLabels[entry.ownerType]} ·{" "}
                           {activationLabels[entry.feature.activation]}
                           {resource ? ` · ${resource.current}/${resource.max}` : ""}
+                          {entry.scalingValue ? ` · Kockaméret: ${entry.scalingValue}` : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
                       </div>
@@ -1685,13 +1728,17 @@ function Index() {
                         <button
                           type="button"
                           disabled={
-                            !rollReady ||
+                            (rollCount > 0 && !rollReady) ||
                             (resource !== undefined &&
                               (resource.current <= 0 || reservedResources.current.has(resource.id)))
                           }
                           onClick={() => void activateFeature(entry)}
                         >
-                          {rollCount ? "Használat / dobás" : "Használat"}
+                          {entry.feature.id === "bardic-inspiration"
+                            ? "Felhasználás rögzítése"
+                            : rollCount
+                              ? "Használat / dobás"
+                              : "Használat"}
                         </button>
                       )}
                     </div>

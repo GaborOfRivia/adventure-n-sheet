@@ -3,6 +3,7 @@ import {
   defaultCharacter,
   abilityScoreImprovementLevels,
   grantsAbilityScoreImprovement,
+  grantsEpicBoon,
   experienceForLevel,
   experienceForNextLevel,
   effectiveAbilities,
@@ -40,6 +41,85 @@ describe("2024 character calculations", () => {
     }
     expect(grantsAbilityScoreImprovement("fighter", 6)).toBe(true);
     expect(grantsAbilityScoreImprovement("rogue", 10)).toBe(true);
+  });
+
+  it("grants an Epic Boon at class level 19 for all twelve core classes", () => {
+    const classes = [
+      "barbarian", "bard", "cleric", "druid", "fighter", "monk",
+      "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard",
+    ];
+    for (const classId of classes) {
+      expect(grantsEpicBoon(classId, 19), classId).toBe(true);
+      expect(grantsEpicBoon(classId, 18), classId).toBe(false);
+      expect(grantsEpicBoon(classId, 20), classId).toBe(false);
+    }
+    expect(grantsEpicBoon("custom-class", 19)).toBe(false);
+  });
+
+  it("provides all four 2024 PHB subclasses for each core class", () => {
+    const classIds = [
+      "barbarian", "bard", "cleric", "druid", "fighter", "monk",
+      "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard",
+    ];
+    expect(SRD_CONTENT.subclasses).toHaveLength(48);
+    for (const classId of classIds) {
+      const options = SRD_CONTENT.subclasses.filter((subclass) => subclass.classId === classId);
+      expect(options, classId).toHaveLength(4);
+      expect(options.every((subclass) => subclass.source === "2024 PHB"), classId).toBe(true);
+      expect(new Set(options.map((subclass) => subclass.id)).size, classId).toBe(4);
+    }
+    expect(SRD_CONTENT.subclasses.filter((subclass) => subclass.classId === "wizard").map((subclass) => subclass.id))
+      .toEqual(["abjurer", "diviner", "evoker", "illusionist"]);
+  });
+
+  it("includes Barbarian class features from level 1 through level 20", () => {
+    const barbarian = SRD_CONTENT.classes.find((entry) => entry.id === "barbarian");
+    expect(barbarian).toBeDefined();
+    const levels = new Set(barbarian!.features.map((entry) => entry.level));
+    for (const level of [1, 2, 3, 5, 7, 9, 11, 13, 15, 17, 18, 20]) {
+      expect(levels.has(level), `Barbarian level ${level}`).toBe(true);
+    }
+    expect(barbarian!.features.every((entry) => entry.description.trim().length > 0)).toBe(true);
+  });
+
+  it("includes Bard class features from level 1 through level 20", () => {
+    const bard = SRD_CONTENT.classes.find((entry) => entry.id === "bard");
+    expect(bard).toBeDefined();
+    const levels = new Set(bard!.features.map((entry) => entry.level));
+    for (const level of [1, 2, 5, 7, 9, 10, 18, 20]) {
+      expect(levels.has(level), `Bard level ${level}`).toBe(true);
+    }
+    expect(bard!.features.every((entry) => entry.description.trim().length > 0)).toBe(true);
+  });
+
+  it("includes the complete 2024 PHB subclass feature progression for all four Bard colleges", () => {
+    const expected: Record<string, number[]> = {
+      "college-of-dance": [3, 6, 6, 14],
+      "college-of-glamour": [3, 3, 6, 14],
+      "college-of-lore": [3, 3, 6, 14],
+      "college-of-valor": [3, 3, 6, 14],
+    };
+    for (const [id, levels] of Object.entries(expected)) {
+      const subclass = SRD_CONTENT.subclasses.find((entry) => entry.id === id);
+      expect(subclass, id).toBeDefined();
+      expect(subclass!.features.map((entry) => entry.level).sort((a, b) => a - b), id).toEqual(levels);
+      expect(subclass!.features.every((entry) => entry.description.trim().length > 0), id).toBe(true);
+    }
+  });
+
+  it("includes the complete 2024 PHB subclass feature progression for all four Barbarian paths", () => {
+    const expected: Record<string, number[]> = {
+      "path-of-the-berserker": [3, 6, 10, 14],
+      "path-of-the-wild-heart": [3, 3, 6, 10, 14],
+      "path-of-the-world-tree": [3, 6, 10, 14],
+      "path-of-the-zealot": [3, 3, 6, 10, 14],
+    };
+    for (const [id, levels] of Object.entries(expected)) {
+      const subclass = SRD_CONTENT.subclasses.find((entry) => entry.id === id);
+      expect(subclass, id).toBeDefined();
+      expect(subclass!.features.map((entry) => entry.level).sort((a, b) => a - b), id).toEqual(levels);
+      expect(subclass!.features.every((entry) => entry.description.trim().length > 0), id).toBe(true);
+    }
   });
 
   it("tracks XP thresholds and normalizes imported XP safely", () => {
