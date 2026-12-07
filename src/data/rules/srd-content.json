@@ -33,7 +33,7 @@
           "id": "rage",
           "name": "Dühöngés",
           "level": 1,
-          "description": "",
+          "description": "Bónuszakcióként dühöngésbe léphetsz, ha nem viselsz nehéz páncélt. Dühöngés közben ellenállásod van az ütő, szúró és vágó sebzéssel szemben, Erő-próbáidon és Erő-mentődobásaidon előnyt kapsz, valamint Erő-alapú fegyveres és pusztakezes támadásaid sebzése a barbárszintednek megfelelő bónusszal nő. Nem tarthatsz fenn koncentrációt és nem varázsolhatsz. A dühöngésedet körönként meghosszabbíthatod támadással, mentődobás kikényszerítésével vagy bónuszakcióval; legfeljebb 10 percig tarthat.",
           "activation": "bonus",
           "uses": {
             "max": "2",
