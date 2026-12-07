@@ -547,28 +547,176 @@
       "name": "A Berserker útja",
       "source": "2024 PHB",
       "classId": "barbarian",
-      "features": []
+      "features": [
+        {
+          "id": "berserker-frenzy",
+          "name": "Őrjöngés",
+          "level": 3,
+          "description": "Dühöngés közben a vakmerő támadásod első, Erő-alapú találata extra sebzést okoz: a dühsebzés bónuszával megegyező számú d6-tal dobj.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "berserker-mindless-rage",
+          "name": "Esztelen düh",
+          "level": 6,
+          "description": "Dühöngés közben immunis vagy a megbűvölt és megrémült állapotra; a düh aktiválásakor ezek az állapotok megszűnnek rajtad.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "berserker-retaliation",
+          "name": "Megtorlás",
+          "level": 10,
+          "description": "Ha egy 5 lábon belüli lény sebzést okoz neked, reakcióként végrehajthatsz ellene egy közelharci támadást.",
+          "activation": "reaction",
+          "effects": []
+        },
+        {
+          "id": "berserker-intimidating-presence",
+          "name": "Félelmetes jelenlét",
+          "level": 14,
+          "description": "Bónuszakcióként 30 láb sugarú kisugárzásban választott lényeket próbára tehetsz Bölcsesség mentődobással. Sikertelenség esetén 1 percig megrémülnek; a mentést a köreik végén megismételhetik.",
+          "activation": "bonus",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "path-of-the-wild-heart",
       "name": "A Vad Szív útja",
       "source": "2024 PHB",
       "classId": "barbarian",
-      "features": []
+      "features": [
+        {
+          "id": "wild-heart-animal-speaker",
+          "name": "Állatok szószólója",
+          "level": 3,
+          "description": "A Bestiaérzék és az Állatokkal beszélgetés varázslatokat rituáléként el tudod végezni; a varázslási képességed a Bölcsesség.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "wild-heart-rage-of-the-wilds",
+          "name": "A vadon dühe",
+          "level": 3,
+          "description": "Dühöngésed aktiválásakor válassz: Medve – széles körű sebzésellenállás; Sas – gyors helyváltoztatás és kitérés; Farkas – segíted szövetségeseid közeli támadásait.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "wild-heart-aspect-of-the-wilds",
+          "name": "A vadon aspektusa",
+          "level": 6,
+          "description": "Válassz egy állati aspektust: Bagoly – sötétlátás; Párduc – mászási sebesség; Lazac – úszási sebesség. Hosszú pihenő végén megváltoztathatod a választásod.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "wild-heart-nature-speaker",
+          "name": "A természet szószólója",
+          "level": 10,
+          "description": "A Természettel való egyesülés varázslatot rituáléként el tudod végezni; a varázslási képességed a Bölcsesség.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "wild-heart-power-of-the-wilds",
+          "name": "A vadon ereje",
+          "level": 14,
+          "description": "Dühöngésed aktiválásakor válassz: Sólyom – repülési sebesség páncél nélkül; Oroszlán – ellenségeid nehezebben támadnak másokat; Kos – közelharci találattal földre dönthetsz nagy vagy kisebb lényeket.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "path-of-the-world-tree",
       "name": "A Világfa útja",
       "source": "2024 PHB",
       "classId": "barbarian",
-      "features": []
+      "features": [
+        {
+          "id": "world-tree-vitality-of-the-tree",
+          "name": "A fa életereje",
+          "level": 3,
+          "description": "Dühöngésed aktiválásakor ideiglenes életerőt kapsz a barbár szinteddel megegyező mennyiségben. Köreid kezdetén egy 10 lábon belüli másik lénynek is adhatsz ideiglenes életerőt.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "world-tree-branches-of-the-tree",
+          "name": "A fa ágai",
+          "level": 6,
+          "description": "Dühöngés közben reakcióként megpróbálhatsz egy 30 lábon belül kezdő körű lényt Erő mentődobásra kényszeríteni; kudarc esetén a közeledbe teleportálódik, és sebessége 0 lehet a kör végéig.",
+          "activation": "reaction",
+          "effects": []
+        },
+        {
+          "id": "world-tree-battering-roots",
+          "name": "Zúzó gyökerek",
+          "level": 10,
+          "description": "A nehéz vagy sokoldalú közelharci fegyverekkel 10 lábbal nagyobb az elérésed. Találatkor a lökés vagy felborítás fegyverjártasságot egy másik mellett is alkalmazhatod.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "world-tree-travel-along-the-tree",
+          "name": "Utazás a fa mentén",
+          "level": 14,
+          "description": "Dühöngésed aktiválásakor és bónuszakcióként teleportálhatsz 60 lábra. Dühöngésenként egyszer 150 lábra is teleportálhatsz, és magaddal vihetsz legfeljebb hat önkéntes lényt.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "path-of-the-zealot",
       "name": "A Fanatikus útja",
       "source": "2024 PHB",
       "classId": "barbarian",
-      "features": []
+      "features": [
+        {
+          "id": "zealot-divine-fury",
+          "name": "Isteni düh",
+          "level": 3,
+          "description": "Dühöngés közben körönként az első fegyveres vagy pusztakezes találatod extra nekrotikus vagy sugárzó sebzést okoz: 1d6 + a barbár szinted fele, lefelé kerekítve.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "zealot-warrior-of-the-gods",
+          "name": "Az istenek harcosa",
+          "level": 3,
+          "description": "Négy d12-es gyógyító készleted van, amelyből bónuszakcióként dobhatsz és visszanyerheted az eredménynek megfelelő életerőt. Hosszú pihenővel töltődik vissza; a készlet mérete későbbi barbárszinteken nő.",
+          "activation": "bonus",
+          "effects": []
+        },
+        {
+          "id": "zealot-fanatical-focus",
+          "name": "Fanatikus összpontosítás",
+          "level": 6,
+          "description": "Aktív dühöngésenként egyszer újradobhatsz egy sikertelen mentődobást, és hozzáadod a dühsebzés bónuszát. Az új eredményt kell használnod.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "zealot-zealous-presence",
+          "name": "Buzgó jelenlét",
+          "level": 10,
+          "description": "Bónuszakcióként legfeljebb tíz választott, 60 lábon belüli lény előnyt kap támadódobásaira és mentődobásaira a következő köröd kezdetéig.",
+          "activation": "bonus",
+          "effects": []
+        },
+        {
+          "id": "zealot-rage-of-the-gods",
+          "name": "Az istenek dühe",
+          "level": 14,
+          "description": "Dühöngésed aktiválásakor 1 percre isteni harcos alakját öltheted: repülhetsz, ellenállsz a nekrotikus, pszichikus és sugárzó sebzésnek, és reakcióval megmenthetsz egy 50 lábon belüli lényt a 0 életerőtől.",
+          "activation": "reaction",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "college-of-dance",
