@@ -912,7 +912,7 @@ function Index() {
     setTricksterBlessingMessage(
       tricksterBlessingTargetType === "self"
         ? "A szemfényvesztő áldása aktív: előnyöd van az Ügyesség (Lopakodás) próbákra a következő hosszú pihenődig, vagy amíg újra nem használod ezt a képességet."
-        : `A cselvető áldását ${targetName} kapta. A saját karakterlapján kell rögzíteni az előnyt az Ügyesség (Lopakodás) próbákra. Az áldás a következő hosszú pihenődig vagy a képesség újbóli használatáig tart.`,
+        : `A szemfényvesztő áldását ${targetName} kapta. A saját karakterlapján kell rögzíteni az előnyt az Ügyesség (Lopakodás) próbákra. Az áldás a következő hosszú pihenődig vagy a képesség újbóli használatáig tart.`,
     );
     setTricksterBlessingOpen(false);
     setRollError("");
