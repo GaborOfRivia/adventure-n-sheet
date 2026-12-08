@@ -1216,7 +1216,7 @@
           "id": "blessed-healer",
           "name": "Áldott gyógyító",
           "level": 6,
-          "description": "Ha varázslathely felhasználásával más lényeket gyógyító varázslatot vetsz be, te is visszanyersz 2 életerőt és a varázslathely szintjével megegyező további mennyiséget.",
+          "description": "Amikor varázslathely felhasználásával olyan varázslatot vetsz be, amely egy másik lénynek életerőt állít helyre, te is visszanyersz 2 + a varázslat szintjének megfelelő életerőt.",
           "activation": "passive",
           "effects": []
         },
