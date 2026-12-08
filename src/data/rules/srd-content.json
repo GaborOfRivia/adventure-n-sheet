@@ -1248,8 +1248,8 @@
           "id": "radiance-of-the-dawn",
           "name": "Hajnal ragyogása",
           "level": 3,
-          "description": "Isteni energiád fényvillanást hoz létre körülötted, eloszlatja a mágikus sötétséget, és sugárzó sebzést okozhat a választott közeli lényeknek.",
-          "activation": "passive",
+          "description": "Akcióként egy fénykitörést hozol létre. A 30 lábon belüli, általad választott ellenséges lények Állóképesség-mentőt dobnak a varázslatmentő DC-d ellen. Sikertelen mentés esetén 2d10 + pap szintje sugárzó sebzést szenvednek, sikeres mentés esetén ennek felét. A hatás a területen lévő mágikus sötétséget is eloszlatja. Egy Isteni Energia töltetet fogyaszt.",
+          "activation": "action",
           "effects": []
         },
         {
