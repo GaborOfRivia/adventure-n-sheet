@@ -1277,9 +1277,14 @@
           "id": "corona-of-light",
           "name": "Fénykorona",
           "level": 17,
-          "description": "Egy percig napfényből álló aurát bocsátasz ki. A fényben lévő ellenségeid hátránnyal dobják a mentőket a Hajnal ragyogása és a tűz- vagy sugárzósebzést okozó varázslataid ellen.",
-          "activation": "passive",
-          "effects": []
+          "description": "Mágikus akcióként egy percig napfényaurát bocsátasz ki magadból, vagy akció nélkül korábban megszüntetheted. 60 láb sugarú körben ragyogó fényt, további 30 lábon félhomályt árasztasz. A ragyogó fényben lévő ellenségeid hátránnyal dobják a mentőket a Hajnal ragyogása és minden tűz- vagy sugárzósebzést okozó varázslatod ellen. Használatainak száma legalább egy, egyébként a Bölcsesség-módosítóddal egyezik; hosszú pihenő után visszanyered az összeset.",
+          "activation": "action",
+          "effects": [],
+          "uses": {
+            "max": "@wis.mod",
+            "minimum": 1,
+            "recharge": "long"
+          }
         }
       ]
     },
