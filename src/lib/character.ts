@@ -61,6 +61,7 @@ export interface Character {
   divineStrikeDamageType?: "radiant" | "necrotic";
   /** Long rests remaining before Divine Intervention recharges after Greater Divine Intervention. */
   divineInterventionCooldown?: number;
+  warGodsBlessing?: { shieldOfFaith?: { targetName: string; targetIsSelf: boolean; roundsRemaining: number }; spiritualWeapon?: { location: string; roundsRemaining: number } };
   featIds?: string[];
   itemIds?: string[];
   spellIds?: string[];
@@ -467,6 +468,10 @@ export function normalizeCharacter(
       typeof r.divineInterventionCooldown === "number" && Number.isFinite(r.divineInterventionCooldown)
         ? Math.max(0, Math.min(8, Math.floor(r.divineInterventionCooldown)))
         : 0,
+    warGodsBlessing: {
+      ...(r.warGodsBlessing?.shieldOfFaith && typeof r.warGodsBlessing.shieldOfFaith.targetName === "string" && typeof r.warGodsBlessing.shieldOfFaith.targetIsSelf === "boolean" && Number.isFinite(r.warGodsBlessing.shieldOfFaith.roundsRemaining) && r.warGodsBlessing.shieldOfFaith.roundsRemaining > 0 ? { shieldOfFaith: { targetName: r.warGodsBlessing.shieldOfFaith.targetName, targetIsSelf: r.warGodsBlessing.shieldOfFaith.targetIsSelf, roundsRemaining: Math.min(10, Math.floor(r.warGodsBlessing.shieldOfFaith.roundsRemaining)) } } : {}),
+      ...(r.warGodsBlessing?.spiritualWeapon && typeof r.warGodsBlessing.spiritualWeapon.location === "string" && Number.isFinite(r.warGodsBlessing.spiritualWeapon.roundsRemaining) && r.warGodsBlessing.spiritualWeapon.roundsRemaining > 0 ? { spiritualWeapon: { location: r.warGodsBlessing.spiritualWeapon.location, roundsRemaining: Math.min(10, Math.floor(r.warGodsBlessing.spiritualWeapon.roundsRemaining)) } } : {}),
+    },
     featIds: Array.isArray(r.featIds)
       ? r.featIds.filter((id): id is string => typeof id === "string")
       : [],

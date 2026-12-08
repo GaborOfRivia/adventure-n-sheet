@@ -247,6 +247,25 @@ describe("Light Domain · Warding Flare", () => {
   });
 });
 
+describe("War Domain · Hadisten áldása", () => {
+  it("adds +2 AC while Shield of Faith is active on this character", () => {
+    const character = defaultCharacter();
+    character.warGodsBlessing = { shieldOfFaith: { targetName: character.name, targetIsSelf: true, roundsRemaining: 10 } };
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(deriveSheet(defaultCharacter(), SRD_CONTENT).armorClass + 2);
+  });
+  it("does not add AC when Shield of Faith targets an ally", () => {
+    const character = defaultCharacter();
+    character.warGodsBlessing = { shieldOfFaith: { targetName: "Szövetséges", targetIsSelf: false, roundsRemaining: 10 } };
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(deriveSheet(defaultCharacter(), SRD_CONTENT).armorClass);
+  });
+  it("ends active War Gods Blessing spells after a rest", () => {
+    const character = defaultCharacter();
+    character.warGodsBlessing = { shieldOfFaith: { targetName: character.name, targetIsSelf: true, roundsRemaining: 8 }, spiritualWeapon: { location: "a közelben", roundsRemaining: 8 } };
+    const rested = applyRest(character, deriveSheet(character, SRD_CONTENT), "short");
+    expect(rested.warGodsBlessing).toEqual({});
+  });
+});
+
 describe("War Domain · Avatar of Battle", () => {
   it("grants bludgeoning, piercing, and slashing resistance from Cleric level 17", () => {
     const character = characterWithClass("cleric", 16);

@@ -197,6 +197,14 @@ function Index() {
   const [guidedStrikeTargetType, setGuidedStrikeTargetType] = useState<"self" | "ally">("self");
   const [guidedStrikeTargetName, setGuidedStrikeTargetName] = useState("");
   const [guidedStrikeMessage, setGuidedStrikeMessage] = useState("");
+  const [warGodsBlessingOpen, setWarGodsBlessingOpen] = useState(false);
+  const [warGodsBlessingSpell, setWarGodsBlessingSpell] = useState<"shield-of-faith" | "spiritual-weapon">("shield-of-faith");
+  const [warGodsBlessingTargetType, setWarGodsBlessingTargetType] = useState<"self" | "ally">("self");
+  const [warGodsBlessingTargetName, setWarGodsBlessingTargetName] = useState("");
+  const [spiritualWeaponLocation, setSpiritualWeaponLocation] = useState("");
+  const [spiritualWeaponTarget, setSpiritualWeaponTarget] = useState("");
+  const [spiritualWeaponCritical, setSpiritualWeaponCritical] = useState(false);
+  const [warGodsBlessingMessage, setWarGodsBlessingMessage] = useState("");
   const [tricksterBlessingOpen, setTricksterBlessingOpen] = useState(false);
   const [tricksterBlessingTargetType, setTricksterBlessingTargetType] = useState<"self" | "ally">("self");
   const [tricksterBlessingTargetName, setTricksterBlessingTargetName] = useState("");
@@ -930,8 +938,51 @@ function Index() {
     }
   }
 
-  function activateTricksterBlessing() {
-    const targetName = tricksterBlessingTargetType === "self" ? character.name : tricksterBlessingTargetName.trim();
+  function activateWarGodsBlessing(resource: NonNullable<typeof derived.resources[number]>) {
+    if (resource.current <= 0 || !reserveResource(resource.id)) { setRollError("Nincs felhasználható Isteni Energia."); return; }
+    const targetName = warGodsBlessingTargetType === "self" ? character.name : warGodsBlessingTargetName.trim();
+    if (warGodsBlessingSpell === "shield-of-faith" && !targetName) { releaseResource(resource.id); setRollError("Add meg a szövetséges nevét."); return; }
+    try {
+      spendFeatureResource(resource);
+      if (warGodsBlessingSpell === "shield-of-faith") {
+        setCharacter(current => ({ ...current, warGodsBlessing: { ...current.warGodsBlessing, shieldOfFaith: { targetName, targetIsSelf: warGodsBlessingTargetType === "self", roundsRemaining: 10 } } }));
+        setWarGodsBlessingMessage(warGodsBlessingTargetType === "self" ? "A Hit Pajzsa aktív rajtad: +2 Védettség 10 körig. Nem igényel összpontosítást." : "A Hit Pajzsát " + targetName + " kapta: +2 Védettség 10 körig. A hatást a célpont karakterlapján kell vezetni.");
+      } else {
+        const location = spiritualWeaponLocation.trim() || "a karakter közelében";
+        setCharacter(current => ({ ...current, warGodsBlessing: { ...current.warGodsBlessing, spiritualWeapon: { location, roundsRemaining: 10 } } }));
+        setWarGodsBlessingMessage("A Szellemfegyver megjelent " + location + ". 10 körig aktív, nem igényel összpontosítást.");
+      }
+      setWarGodsBlessingOpen(false); setRollError("");
+    } finally { releaseResource(resource.id); }
+  }
+
+  function endWarGodsBlessingRound(spell: "shield-of-faith" | "spiritual-weapon") {
+    setCharacter(current => {
+      const state = current.warGodsBlessing ?? {};
+      if (spell === "shield-of-faith") { const active = state.shieldOfFaith; if (!active) return current; const remaining = active.roundsRemaining - 1; return { ...current, warGodsBlessing: { ...state, shieldOfFaith: remaining > 0 ? { ...active, roundsRemaining: remaining } : undefined } }; }
+      const active = state.spiritualWeapon; if (!active) return current; const remaining = active.roundsRemaining - 1; return { ...current, warGodsBlessing: { ...state, spiritualWeapon: remaining > 0 ? { ...active, roundsRemaining: remaining } : undefined } };
+    });
+  }
+
+  function endWarGodsBlessing(spell: "shield-of-faith" | "spiritual-weapon") {
+    setCharacter(current => { const next = { ...(current.warGodsBlessing ?? {}) }; if (spell === "shield-of-faith") delete next.shieldOfFaith; else delete next.spiritualWeapon; return { ...current, warGodsBlessing: next }; });
+  }
+
+  async function rollSpiritualWeaponAttack() {
+    if (!rollReady) return; if (!spiritualWeaponTarget.trim()) { setRollError("Add meg a Szellemfegyver célpontját."); return; }
+    const bonus = derived.proficiencyBonus + derived.abilities.wis.modifier;
+    const result = await performRoll("1d20" + signed(bonus), "Szellemfegyver támadása · " + spiritualWeaponTarget.trim(), "attack");
+    setSpiritualWeaponCritical(result?.natural === 20);
+  }
+
+  async function rollSpiritualWeaponDamage() {
+    if (!rollReady) return; if (!spiritualWeaponTarget.trim()) { setRollError("Add meg a Szellemfegyver célpontját."); return; }
+    const formula = "1d8" + signed(derived.abilities.wis.modifier);
+    const result = await performRoll(formula, "Szellemfegyver sebzése · " + spiritualWeaponTarget.trim() + " · erő", "damage", spiritualWeaponCritical);
+    if (result) setSpiritualWeaponCritical(false);
+  }
+
+  function activateTricksterBlessing() {    const targetName = tricksterBlessingTargetType === "self" ? character.name : tricksterBlessingTargetName.trim();
     if (!targetName) {
       setRollError("Add meg a szövetséges nevét.");
       return;
@@ -2375,7 +2426,7 @@ function Index() {
                             <small>Hátralévő hosszú pihenők: {character.divineInterventionCooldown}</small>
                           )}
                       </div>
-                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike") && (
+                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing") && (
                         <button
                           type="button"
                           disabled={
@@ -2390,12 +2441,16 @@ function Index() {
                               (!channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id))) ||
                             (entry.feature.id === "guided-strike" &&
                               (!channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id) || rollLog[0]?.kind !== "attack")) ||
+                            (entry.feature.id === "war-gods-blessing" &&
+                              (!channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id))) ||
                             (entry.feature.id === "corona-of-light" && !coronaOfLightActive &&
                               (resource === undefined || resource.current <= 0 || reservedResources.current.has(resource.id)))
                           }
                           onClick={() => {
                             if (entry.feature.id === "guided-strike") {
                               setGuidedStrikeOpen((open) => !open);
+                            } else if (entry.feature.id === "war-gods-blessing") {
+                              setWarGodsBlessingOpen((open) => !open);
                             } else if (entry.feature.id === "blessing-of-the-trickster") {
                               setTricksterBlessingOpen((open) => !open);
                             } else if (entry.feature.id === "channel-divinity") {
@@ -2415,6 +2470,8 @@ function Index() {
                         >
                           {entry.feature.id === "guided-strike"
                             ? "Elhibázott támadás módosítása"
+                            : entry.feature.id === "war-gods-blessing"
+                            ? "Varázslat kiválasztása"
                             : entry.feature.id === "blessing-of-the-trickster"
                             ? "Áldás alkalmazása"
                             : entry.feature.id === "channel-divinity"
@@ -2431,6 +2488,37 @@ function Index() {
                                 ? "Használat / dobás"
                                 : "Használat"}
                         </button>
+                      )}
+                      {entry.feature.id === "war-gods-blessing" && warGodsBlessingOpen && (
+                        <div className="ddb-inline-editor">
+                          <strong>Hadisten áldása</strong>
+                          <p>Az Isteni Energia egy használatával varázslathely nélkül elvarázsolhatod a Hit Pajzsát vagy a Szellemfegyvert. A választott varázslat 10 körig (1 percig) tart, nem igényel összpontosítást, és korábban véget ér, ha újra elvarázsolod ugyanazt a varázslatot, Cselekvőképtelenné válsz vagy meghalsz. Cselekvőképtelenség vagy halál esetén zárd le a hatást a lapon. A varázslat saját varázslási ideje érvényes.</p>
+                          <label className="ddb-inline-edit">Varázslat<select value={warGodsBlessingSpell} onChange={event => setWarGodsBlessingSpell(event.target.value as "shield-of-faith" | "spiritual-weapon")}><option value="shield-of-faith">Hit Pajzsa</option><option value="spiritual-weapon">Szellemfegyver</option></select></label>
+                          {warGodsBlessingSpell === "shield-of-faith" ? <>
+                            <label className="ddb-inline-edit">Célpont<select value={warGodsBlessingTargetType} onChange={event => setWarGodsBlessingTargetType(event.target.value as "self" | "ally")}><option value="self">Saját karakterem</option><option value="ally">Szövetséges</option></select></label>
+                            {warGodsBlessingTargetType === "ally" && <label className="ddb-inline-edit">Szövetséges neve<input value={warGodsBlessingTargetName} onChange={event => setWarGodsBlessingTargetName(event.target.value)} placeholder="Célpont neve" /></label>}
+                            <small>A célpont Védettsége 2-vel nő. Varázslási idő: bónuszakció.</small>
+                          </> : <>
+                            <label className="ddb-inline-edit">Megjelenés helye<input value={spiritualWeaponLocation} onChange={event => setSpiritualWeaponLocation(event.target.value)} placeholder="Például: az ellenfél mellett" /></label>
+                            <small>Varázslási idő: bónuszakció; a varázsláskor azonnal is támadhatsz, későbbi körökben bónuszakcióval mozgathatod és támadhatsz. Támadásbónusz: {signed(derived.proficiencyBonus + derived.abilities.wis.modifier)}; sebzés: 1d8{signed(derived.abilities.wis.modifier)} erő.</small>
+                          </>}
+                          <div className="ddb-inline-actions"><button type="button" disabled={!channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id)} onClick={() => { if (channelDivinityResource) activateWarGodsBlessing(channelDivinityResource); }}>Elvarázsolás · Isteni Energia elköltése</button><button type="button" className="ddb-secondary-button" onClick={() => setWarGodsBlessingOpen(false)}>Mégse</button></div>
+                          {warGodsBlessingMessage && <p role="status">{warGodsBlessingMessage}</p>}
+                        </div>
+                      )}
+                      {entry.feature.id === "war-gods-blessing" && character.warGodsBlessing?.shieldOfFaith && (
+                        <div className="ddb-inline-editor" role="status"><strong>Hit Pajzsa – aktív</strong>
+                          <p>{character.warGodsBlessing.shieldOfFaith.targetIsSelf ? "Rajtad aktív: +2 Védettség." : "Célpont: " + character.warGodsBlessing.shieldOfFaith.targetName + "; a +2 Védettséget a célpont karakterlapján vezesd."} Hátralévő idő: {character.warGodsBlessing.shieldOfFaith.roundsRemaining} kör.</p>
+                          <div className="ddb-inline-actions"><button type="button" onClick={() => endWarGodsBlessingRound("shield-of-faith")}>Kör lezárása (−1)</button><button type="button" className="ddb-secondary-button" onClick={() => endWarGodsBlessing("shield-of-faith")}>Hatás megszüntetése</button></div>
+                        </div>
+                      )}
+                      {entry.feature.id === "war-gods-blessing" && character.warGodsBlessing?.spiritualWeapon && (
+                        <div className="ddb-inline-editor" role="status"><strong>Szellemfegyver – aktív</strong>
+                          <p>Helye: {character.warGodsBlessing.spiritualWeapon.location}. Hátralévő idő: {character.warGodsBlessing.spiritualWeapon.roundsRemaining} kör. a varázsláskor azonnal támadhat; a későbbi körökben bónuszakcióval 20 lábat mozoghat és újra támadhat. Nem igényel összpontosítást. Cselekvőképtelenség vagy halál esetén szüntesd meg.</p>
+                          <label className="ddb-inline-edit">Támadás célpontja<input value={spiritualWeaponTarget} onChange={event => setSpiritualWeaponTarget(event.target.value)} placeholder="Célpont neve" /></label>
+                          <small>Támadásbónusz: {signed(derived.proficiencyBonus + derived.abilities.wis.modifier)} · Sebzés: 1d8{signed(derived.abilities.wis.modifier)} erő. A mesélő ellenőrzi a hatótávot és a találatot.</small>
+                          <div className="ddb-inline-actions"><button type="button" disabled={!rollReady} onClick={() => void rollSpiritualWeaponAttack()}>Támadódobás</button><button type="button" disabled={!rollReady} onClick={() => void rollSpiritualWeaponDamage()}>Sebzés{spiritualWeaponCritical ? " · kritikus" : ""}</button><button type="button" onClick={() => endWarGodsBlessingRound("spiritual-weapon")}>Kör lezárása (−1)</button><button type="button" className="ddb-secondary-button" onClick={() => endWarGodsBlessing("spiritual-weapon")}>Hatás megszüntetése</button></div>
+                        </div>
                       )}
                       {entry.feature.id === "guided-strike" && guidedStrikeOpen && (
                         <div className="ddb-inline-editor">
