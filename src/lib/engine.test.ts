@@ -629,7 +629,7 @@ describe("data-driven rules engine", () => {
     character.subclasses = { cleric: "trickery-domain" };
     character.tricksterBlessingActive = true;
 
-    const blessedSheet = deriveSheet(character, srd);
+    const blessedSheet = deriveSheet(character, SRD_CONTENT);
     expect(resolveRollMode(blessedSheet.rollAdjustments, "skill.stealth", "normal")).toBe("advantage");
     expect(resolveRollMode(blessedSheet.rollAdjustments, "skill.perception", "normal")).toBe("normal");
 
@@ -638,7 +638,7 @@ describe("data-driven rules engine", () => {
 
     const afterLongRest = applyRest(character, blessedSheet, "long");
     expect(afterLongRest.tricksterBlessingActive).toBe(false);
-    expect(resolveRollMode(deriveSheet(afterLongRest, srd).rollAdjustments, "skill.stealth", "normal")).toBe("normal");
+    expect(resolveRollMode(deriveSheet(afterLongRest, SRD_CONTENT).rollAdjustments, "skill.stealth", "normal")).toBe("normal");
   });
 
   it("applies condition roll adjustments and resolves advantage conflicts", () => {
