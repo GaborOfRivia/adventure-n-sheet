@@ -550,8 +550,9 @@ export function deriveSheet(
     }
     if (condition === "grappled" || condition === "restrained") setValues["speed"] = 0;
   }
-  const armorClass =
+  const baseArmorClass =
     character.acOverride ?? setValues["ac"] ?? 10 + abilities.dex.modifier + (modifiers["ac"] ?? 0);
+  const armorClass = baseArmorClass + (character.warGodsBlessing?.shieldOfFaith?.targetIsSelf ? 2 : 0);
   const initiative =
     setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0);
   const speed = setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0);
@@ -721,6 +722,7 @@ export function applyRest(
   return {
     ...character,
     tricksterBlessingActive: rest === "long" ? false : character.tricksterBlessingActive,
+    warGodsBlessing: {},
     divineInterventionCooldown: interventionCooldown,
     hp: {
       ...character.hp,

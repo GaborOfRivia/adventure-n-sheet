@@ -1375,7 +1375,7 @@
           "id": "war-gods-blessing",
           "name": "A háború istenének áldása",
           "level": 6,
-          "description": "Isteni energia közvetítésével varázslathely nélkül varázsolhatod el a Pajzs hitből vagy a Szellemi fegyverből az egyiket. Így a varázslat nem igényel összpontosítást, és legfeljebb egy percig tart.",
+          "description": "Az Isteni Energia egyik használatát elköltve varázslathely nélkül elvarázsolhatod a Hit Pajzsát vagy a Szellemfegyvert. A választott varázslat nem igényel összpontosítást, és 1 percig tart. Korábban véget ér, ha ugyanazt a varázslatot újra elvarázsolod, Cselekvőképtelenné válsz vagy meghalsz.",
           "activation": "passive",
           "effects": []
         },
