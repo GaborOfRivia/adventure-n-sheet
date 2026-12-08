@@ -48,6 +48,10 @@ export function lifeDomainHealingFormula(baseFormula: string, slotLevel: number)
   return `${baseFormula}+2+${Math.max(1, Math.trunc(slotLevel))}`;
 }
 
+export function blessedHealerBonus(spellLevel: number): number {
+  return 2 + Math.max(0, Math.trunc(spellLevel));
+}
+
 export function preserveLifeHealingPool(clericLevel: number): number {
   return Math.max(0, Math.trunc(clericLevel)) * 5;
 }
