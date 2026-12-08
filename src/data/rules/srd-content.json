@@ -1314,7 +1314,7 @@
           "id": "trickery-domain-spells",
           "name": "A Szemfényvesztő domén varázslatai",
           "level": 3,
-          "description": "Mindig előkészítve tartod a Cselvetés doménhez tartozó varázslatokat. Ezek a papi szinteddel együtt bővülnek.",
+          "description": "Mindig előkészítve tartod a Szemfényvesztő doménhez tartozó varázslatokat. Ezek a papi szinteddel együtt bővülnek.",
           "activation": "passive",
           "effects": []
         },
