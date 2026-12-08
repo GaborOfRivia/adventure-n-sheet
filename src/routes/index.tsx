@@ -846,7 +846,6 @@ function Index() {
           result.total +
           " sugárzó sebzés; sikeres mentés: ennek fele (lefelé kerekítve). A területen lévő mágikus sötétség eloszlik. A célpontok és a mentődobások kezelését a mesélő végzi.",
       );
-      setRadianceOfDawnOpen(false);
       setRollError("");
     } finally {
       releaseResource(resource.id);
@@ -2381,7 +2380,7 @@ function Index() {
                         <div className="ddb-inline-editor">
                           <strong>Hajnal ragyogása · Isteni Energia</strong>
                           <p>
-                            Válaszd ki a 30 lábon belüli ellenséges lényeket. Mindegyik Állóképesség-mentőt dob
+                            Válaszd ki a 30 lábon belüli, általad látott lényeket. Mindegyik Állóképesség-mentőt dob
                             DC {spellSaveDC(derived.proficiencyBonus, derived.abilities.wis.modifier)} ellen.
                             Sikertelen mentésnél {radianceOfTheDawnDamageFormula(character.classLevels.find((item) => item.classId === "cleric")?.level ?? 1)}
                             sugárzó sebzést szenvednek, sikeres mentésnél ennek felét. A mágikus sötétség is eloszlik.
