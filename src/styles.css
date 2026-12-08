@@ -463,3 +463,278 @@ body {
 .ddb-editor-page{width:100%;max-height:none;min-height:min(720px,calc(100vh - 130px));box-shadow:0 12px 40px #0005}
 .ddb-editor-page .ddb-editor-content{flex:1;min-height:320px}
 @media(max-width:600px){.ddb-builder-view{margin:16px auto;padding:0 10px 24px}.ddb-editor-page{min-height:calc(100vh - 125px)}.ddb-editor-page .ddb-editor-content{min-height:260px}}
+
+
+/* Character sheet readability pass: clearer section hierarchy and breathing room. */
+.ddb-app {
+  --sheet-panel: #232b35;
+  --sheet-panel-raised: #293441;
+  --sheet-line: #465565;
+  --sheet-line-strong: #607387;
+}
+.ddb-app .ddb-layout {
+  gap: 30px;
+  padding-top: 30px;
+}
+.ddb-app .ddb-main {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.ddb-app .ddb-section-heading {
+  margin: 0 0 -8px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid #536273;
+}
+.ddb-app .ddb-section-heading h2 {
+  font-size: 21px;
+  letter-spacing: -.025em;
+}
+.ddb-app .ddb-section-hint {
+  padding: 6px 9px;
+  border: 1px solid #465565;
+  border-radius: 4px;
+  background: #1a222c;
+}
+.ddb-app .ddb-roll-toolbar {
+  margin: -5px 0 -8px;
+  padding: 9px 11px;
+  border: 1px solid #3e4c5b;
+  border-radius: 5px;
+  background: #1b232d;
+}
+.ddb-app .ddb-ability-grid {
+  gap: 12px;
+}
+.ddb-app .ddb-ability-card {
+  min-height: 138px;
+  padding: 15px 9px 12px;
+  border-color: #4a5969;
+  border-radius: 7px;
+  background: linear-gradient(160deg, #2b3541, #202832 78%);
+  box-shadow: 0 5px 14px #0003, inset 0 1px #ffffff08;
+}
+.ddb-app .ddb-ability-card > span {
+  color: #b6c7d7;
+  font-size: 9px;
+}
+.ddb-app .ddb-ability-card > strong {
+  font-size: 32px;
+}
+.ddb-app .ddb-ability-card > small {
+  width: 35px;
+  height: 28px;
+  border-color: #688096;
+  background: #18232e;
+  color: #a4d8f4;
+}
+.ddb-app .ddb-combat-grid {
+  gap: 16px;
+  margin-top: 0;
+}
+.ddb-app .ddb-panel {
+  padding: 19px;
+  border-color: #4a5868;
+  border-radius: 7px;
+  background: linear-gradient(145deg, #252e39, #202731);
+  box-shadow: 0 5px 16px #0003, inset 0 1px #ffffff08;
+}
+.ddb-app .ddb-panel-heading {
+  min-height: 34px;
+  margin: -2px 0 17px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid #465565;
+}
+.ddb-app .ddb-panel-heading h3 {
+  color: #eaf0f5;
+  font-size: 11px;
+  letter-spacing: .11em;
+}
+.ddb-app .ddb-panel-heading > span {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border: 1px solid #63778a;
+  border-radius: 5px;
+  background: #1a2530;
+  color: #9bd3f1;
+}
+.ddb-app .ddb-combat-stats {
+  gap: 11px;
+}
+.ddb-app .ddb-combat-stats > div {
+  gap: 9px;
+  padding: 12px;
+  border-color: #465666;
+  border-radius: 5px;
+  background: #19222c;
+}
+.ddb-app .ddb-combat-stats small,
+.ddb-app .ddb-hp small {
+  color: #b2c0cd;
+  font-size: 9px;
+}
+.ddb-app .ddb-combat-stats strong {
+  font-size: 25px;
+}
+.ddb-app .ddb-hp {
+  margin-top: 17px;
+  padding-top: 14px;
+  border-top: 1px solid #465565;
+}
+.ddb-app .ddb-defense-heading {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top-color: #536273;
+  color: #b7c8d7;
+}
+.ddb-app .ddb-saving-grid {
+  gap: 0 15px;
+}
+.ddb-app .ddb-skill-row {
+  min-height: 39px;
+  border-bottom-color: #3e4b59;
+  color: #d3dce5;
+  font-size: 11px;
+}
+.ddb-app .ddb-rest-panel,
+.ddb-app .ddb-attacks-panel,
+.ddb-app .ddb-roll-log,
+.ddb-app .ddb-features-panel,
+.ddb-app .ddb-spells-panel,
+.ddb-app .ddb-skills-panel {
+  margin-top: 0;
+}
+.ddb-app .ddb-rest-actions {
+  gap: 9px;
+}
+.ddb-app .ddb-rest-actions button,
+.ddb-app .ddb-condition-list button {
+  padding: 9px 12px;
+  border-color: #596b7d;
+  background: #202b36;
+  color: #dce7f0;
+  font-size: 10px;
+}
+.ddb-app .ddb-resource-grid {
+  gap: 12px;
+  margin-top: 16px;
+}
+.ddb-app .ddb-resource-grid section {
+  padding: 13px;
+  border-color: #465565;
+  border-radius: 5px;
+  background: #19232d;
+}
+.ddb-app .ddb-resource-grid h4 {
+  margin-bottom: 10px;
+  color: #c4d7e5;
+  font-size: 11px;
+}
+.ddb-app .ddb-content-list {
+  gap: 12px;
+}
+.ddb-app .ddb-content-row {
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 15px;
+  border-color: #526274;
+  border-left: 3px solid #718da4;
+  border-radius: 6px;
+  background: linear-gradient(110deg, #2a3541, #202933);
+  box-shadow: 0 3px 9px #0002;
+}
+.ddb-app .ddb-content-row > div {
+  gap: 7px;
+}
+.ddb-app .ddb-content-row strong {
+  color: #f0f4f7;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.ddb-app .ddb-content-row small {
+  color: #b5c5d3;
+  font-size: 10px;
+  line-height: 1.55;
+}
+.ddb-app .ddb-content-row p {
+  color: #d0d9e1;
+  font-size: 11px;
+  line-height: 1.65;
+}
+.ddb-app .ddb-content-row > button {
+  flex: 0 0 auto;
+  padding: 9px 12px;
+  border-color: #4e9ac2;
+  border-radius: 5px;
+  background: #21435a;
+  color: #d4efff;
+  font-size: 10px;
+  font-weight: 700;
+}
+.ddb-app .ddb-inline-editor {
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px solid #8a754f;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #3a3327, #242b32 75%);
+  box-shadow: inset 0 0 0 1px #d4b47712;
+}
+.ddb-app .ddb-inline-editor > strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #f0d9a8;
+  font-size: 13px;
+}
+.ddb-app .ddb-inline-editor p {
+  color: #e0d8c9;
+  font-size: 11px;
+  line-height: 1.65;
+}
+.ddb-app .ddb-inline-editor .ddb-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.ddb-app .ddb-inline-editor .ddb-inline-actions button {
+  min-height: 36px;
+  padding: 8px 11px;
+  border-radius: 5px;
+  font-size: 10px;
+}
+.ddb-app .ddb-roll-log li {
+  padding: 10px 12px;
+  border-color: #465565;
+  background: #1d2731;
+}
+.ddb-app .ddb-notes {
+  padding: 16px;
+  border: 1px solid #465565;
+  border-radius: 6px;
+  background: #1c2630;
+}
+@media (max-width: 850px) {
+  .ddb-app .ddb-layout { gap: 18px; }
+  .ddb-app .ddb-main { gap: 18px; }
+  .ddb-app .ddb-panel { padding: 15px; }
+}
+@media (max-width: 600px) {
+  .ddb-app .ddb-layout { padding: 16px 12px 30px; }
+  .ddb-app .ddb-main { gap: 17px; }
+  .ddb-app .ddb-section-heading { align-items: flex-start; gap: 10px; }
+  .ddb-app .ddb-section-heading h2 { font-size: 18px; }
+  .ddb-app .ddb-section-hint { font-size: 7px; }
+  .ddb-app .ddb-ability-grid { gap: 8px; }
+  .ddb-app .ddb-ability-card { min-height: 124px; padding: 11px 6px 9px; }
+  .ddb-app .ddb-combat-grid { gap: 12px; }
+  .ddb-app .ddb-panel { padding: 14px; }
+  .ddb-app .ddb-panel-heading { margin-bottom: 13px; }
+  .ddb-app .ddb-combat-stats { gap: 7px; }
+  .ddb-app .ddb-combat-stats > div { padding: 9px 7px; }
+  .ddb-app .ddb-combat-stats small { font-size: 7px; }
+  .ddb-app .ddb-content-row { gap: 10px; padding: 12px; }
+  .ddb-app .ddb-content-row > button { flex: 1 1 100%; }
+  .ddb-app .ddb-inline-editor { padding: 11px; }
+}
