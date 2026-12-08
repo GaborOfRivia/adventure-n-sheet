@@ -493,12 +493,18 @@ export function deriveSheet(
         feature.uses.minimum ?? 0,
         Math.floor(evaluateFormula(resourceScaleValue ?? feature.uses.max, context)),
       );
+      const recharge =
+        feature.id === "warding-flare" &&
+        character.subclasses?.cleric === "light-domain" &&
+        (classLevelMap.cleric ?? 0) >= 6
+          ? "short"
+          : feature.uses.recharge;
       featureResources.push({
         id,
         name: feature.name,
         max,
         current: clampResource(character.resources?.featureUses?.[id], max),
-        recharge: feature.uses.recharge,
+        recharge,
         shortRestRecovery: feature.uses.shortRestRecovery,
       });
     }
