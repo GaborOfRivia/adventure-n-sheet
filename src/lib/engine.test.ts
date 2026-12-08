@@ -179,6 +179,42 @@ describe("Divine Spark", () => {
   });
 });
 
+describe("Light Domain · Warding Flare", () => {
+  it("uses Wisdom modifier with a minimum of one and recharges on a long rest before level 6", () => {
+    const character = characterWithClass("cleric", 3);
+    character.subclasses = { cleric: "light-domain" };
+    character.abilities.wis = 14;
+    const derived = deriveSheet(character, SRD_CONTENT);
+    const resource = derived.resources.find((entry) => entry.id === "cleric.warding-flare");
+
+    expect(resource).toMatchObject({ max: 2, current: 2, recharge: "long" });
+    character.resources!.featureUses = { "cleric.warding-flare": 0 };
+    const depleted = deriveSheet(character, SRD_CONTENT);
+    expect(applyRest(character, depleted, "short").resources?.featureUses?.["cleric.warding-flare"]).toBe(0);
+    expect(applyRest(character, depleted, "long").resources?.featureUses?.["cleric.warding-flare"]).toBe(2);
+  });
+
+  it("recharges all Warding Flare uses on a short rest from Cleric level 6", () => {
+    const character = characterWithClass("cleric", 6);
+    character.subclasses = { cleric: "light-domain" };
+    character.abilities.wis = 14;
+    character.resources!.featureUses = { "cleric.warding-flare": 0 };
+    const derived = deriveSheet(character, SRD_CONTENT);
+    const resource = derived.resources.find((entry) => entry.id === "cleric.warding-flare");
+
+    expect(resource).toMatchObject({ max: 2, current: 0, recharge: "short" });
+    expect(applyRest(character, derived, "short").resources?.featureUses?.["cleric.warding-flare"]).toBe(2);
+  });
+
+  it("does not grant more than one use when Wisdom modifier is negative", () => {
+    const character = characterWithClass("cleric", 3);
+    character.subclasses = { cleric: "light-domain" };
+    character.abilities.wis = 8;
+    const derived = deriveSheet(character, SRD_CONTENT);
+    expect(derived.resources.find((entry) => entry.id === "cleric.warding-flare")?.max).toBe(1);
+  });
+});
+
 describe("Cleric Divine Order", () => {
   it("grants martial weapon proficiency and heavy armor training to Protector", () => {
     const character = characterWithClass("cleric", 1);
