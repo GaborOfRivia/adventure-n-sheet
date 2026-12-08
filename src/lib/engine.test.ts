@@ -459,6 +459,24 @@ describe("data-driven rules engine", () => {
     expect(secondRest.resources?.featureUses?.["cleric.divine-intervention"]).toBe(1);
   });
 
+  it("restores Greater Divine Intervention after four completed long rests", () => {
+    const character = defaultCharacter();
+    character.classId = "cleric";
+    character.level = 20;
+    character.classLevels = [{ classId: "cleric", level: 20 }];
+    character.divineInterventionCooldown = 4;
+    character.resources!.featureUses = { "cleric.divine-intervention": 0 };
+    const derived = deriveSheet(character, SRD_CONTENT);
+
+    let rested = character;
+    for (let index = 0; index < 4; index += 1) {
+      rested = applyRest(rested, deriveSheet(rested, SRD_CONTENT), "long");
+    }
+
+    expect(rested.divineInterventionCooldown).toBe(0);
+    expect(rested.resources?.featureUses?.["cleric.divine-intervention"]).toBe(1);
+  });
+
   it("calculates Sear Undead damage dice from Wisdom modifier with a minimum of one die", () => {
     expect(searUndeadDamageFormula(-2)).toBe("1d8");
     expect(searUndeadDamageFormula(0)).toBe("1d8");
