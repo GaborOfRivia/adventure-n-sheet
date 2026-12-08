@@ -1298,8 +1298,8 @@
           "id": "blessing-of-the-trickster",
           "name": "A cselvető áldása",
           "level": 3,
-          "description": "Egy általad választott készséges lény hosszú pihenőig előnnyel dobhat Ügyesség (Lopakodás) próbákat, vagy amíg újra nem használod ezt a képességet.",
-          "activation": "passive",
+          "description": "Mágikus akcióként válassz magadat vagy egy 30 lábon belüli, készséges lényt. A célpont előnnyel dob Ügyesség (Lopakodás) próbákat. Az áldás a következő hosszú pihenődig tart, vagy amíg újra nem használod ezt a képességet.",
+          "activation": "action",
           "effects": []
         },
         {
