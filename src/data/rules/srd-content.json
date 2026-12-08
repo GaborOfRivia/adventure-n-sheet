@@ -1269,7 +1269,7 @@
           "id": "improved-warding-flare",
           "name": "Továbbfejlesztett védelmező felvillanás",
           "level": 6,
-          "description": "Védelmező felvillanásod használatait rövid vagy hosszú pihenő után mind visszanyered. A támadás célpontja ideiglenes életerőt is kap.",
+          "description": "6. szinttől Védelmező felvillanásod minden használatát visszanyered rövid vagy hosszú pihenő után. Amikor használod a Védelmező felvillanást, a kiváltó támadás célpontjának 2d6 + Bölcsesség-módosító ideiglenes életerőt adhatsz.",
           "activation": "passive",
           "effects": []
         },

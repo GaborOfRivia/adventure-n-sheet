@@ -4,6 +4,7 @@ import {
   applyRest,
   divineSparkDiceAtLevel,
   radianceOfTheDawnDamageFormula,
+  improvedWardingFlareTempHpFormula,
   divineStrikeDamageFormula,
   lifeDomainHealingFormula,
   maximizeHealingFormula,
@@ -177,6 +178,21 @@ describe("Divine Spark", () => {
     expect([2, 6, 7, 12, 13, 17, 18, 20].map(divineSparkDiceAtLevel)).toEqual([
       "1d8", "1d8", "2d8", "2d8", "3d8", "3d8", "4d8", "4d8",
     ]);
+  });
+});
+
+describe("Light Domain · Improved Warding Flare", () => {
+  it("calculates temporary hit points as 2d6 plus the Wisdom modifier", () => {
+    expect(improvedWardingFlareTempHpFormula(3)).toBe("2d6+3");
+    expect(improvedWardingFlareTempHpFormula(0)).toBe("2d6+0");
+    expect(improvedWardingFlareTempHpFormula(-2)).toBe("2d6-2");
+
+    const character = characterWithClass("cleric", 6);
+    character.subclasses = { cleric: "light-domain" };
+    const feature = deriveSheet(character, SRD_CONTENT).features.find(
+      (entry) => entry.ownerType === "subclass" && entry.ownerId === "light-domain" && entry.feature.id === "improved-warding-flare",
+    );
+    expect(feature?.feature.activation).toBe("passive");
   });
 });
 
