@@ -48,6 +48,15 @@ export function lifeDomainHealingFormula(baseFormula: string, slotLevel: number)
   return `${baseFormula}+2+${Math.max(1, Math.trunc(slotLevel))}`;
 }
 
+export function preserveLifeHealingPool(clericLevel: number): number {
+  return Math.max(0, Math.trunc(clericLevel)) * 5;
+}
+
+export function preserveLifeTargetLimit(currentHp: number, maxHp: number): number {
+  if (!Number.isFinite(currentHp) || !Number.isFinite(maxHp) || maxHp <= 0 || currentHp < 0 || currentHp > maxHp || currentHp > maxHp / 2) return 0;
+  return Math.max(0, Math.floor(maxHp / 2) - Math.floor(currentHp));
+}
+
 export function improvedPotentSpellcastingTempHp(wisdomModifier: number): number {
   return Math.max(0, wisdomModifier * 2);
 }
