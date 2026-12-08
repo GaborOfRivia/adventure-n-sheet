@@ -1314,7 +1314,7 @@
           "id": "trickery-domain-spells",
           "name": "A Szemfényvesztő domén varázslatai",
           "level": 3,
-          "description": "Mindig előkészítve tartod a Cselvetés doménhez tartozó varázslatokat. Ezek a papi szinteddel együtt bővülnek.",
+          "description": "Mindig előkészítve tartod a Szemfényvesztő doménhez tartozó varázslatokat. Ezek a papi szinteddel együtt bővülnek.",
           "activation": "passive",
           "effects": []
         },
@@ -1363,8 +1363,13 @@
           "name": "Hadpap",
           "level": 3,
           "description": "Bónuszakcióként végrehajthatsz egy fegyveres támadást vagy pusztakezes csapást. Használatainak száma legalább egy, egyébként a Bölcsesség-módosítóddal egyezik; rövid vagy hosszú pihenőkor visszatérnek.",
-          "activation": "passive",
-          "effects": []
+          "activation": "bonus",
+          "effects": [],
+          "uses": {
+            "max": "@wis.mod",
+            "minimum": 1,
+            "recharge": "short"
+          }
         },
         {
           "id": "war-gods-blessing",

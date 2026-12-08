@@ -247,6 +247,35 @@ describe("Light Domain · Warding Flare", () => {
   });
 });
 
+describe("War Domain · War Priest", () => {
+  it("tracks uses based on Wisdom modifier with a minimum of one", () => {
+    const character = characterWithClass("cleric", 3);
+    character.subclasses = { cleric: "war-domain" };
+    character.abilities.wis = 16;
+    const derived = deriveSheet(character, SRD_CONTENT);
+    const feature = derived.features.find(
+      (entry) => entry.ownerType === "subclass" && entry.ownerId === "war-domain" && entry.feature.id === "war-priest",
+    );
+    const resource = derived.resources.find((entry) => entry.id === "war-domain.war-priest");
+
+    expect(feature?.feature.activation).toBe("bonus");
+    expect(resource).toMatchObject({ max: 3, current: 3, recharge: "short" });
+
+    character.resources!.featureUses = { "war-domain.war-priest": 0 };
+    const depleted = deriveSheet(character, SRD_CONTENT);
+    expect(applyRest(character, depleted, "short").resources?.featureUses?.["war-domain.war-priest"]).toBe(3);
+    expect(applyRest(character, depleted, "long").resources?.featureUses?.["war-domain.war-priest"]).toBe(3);
+  });
+
+  it("grants at least one use when the Wisdom modifier is zero or negative", () => {
+    const character = characterWithClass("cleric", 3);
+    character.subclasses = { cleric: "war-domain" };
+    character.abilities.wis = 8;
+    const derived = deriveSheet(character, SRD_CONTENT);
+    expect(derived.resources.find((entry) => entry.id === "war-domain.war-priest")?.max).toBe(1);
+  });
+});
+
 describe("Light Domain · Corona of Light", () => {
   it("uses Wisdom modifier with a minimum of one and recharges on a long rest", () => {
     const character = characterWithClass("cleric", 17);
