@@ -1208,15 +1208,15 @@
           "id": "preserve-life",
           "name": "Élet megőrzése",
           "level": 3,
-          "description": "Isteni energiát fordíthatsz arra, hogy a közeledben lévő, fél életerő alatt álló lények között összesen a papi szinted ötszörösének megfelelő életerőt ossz szét. Egy lény legfeljebb a maximális életerejének feléig gyógyulhat.",
-          "activation": "passive",
+          "description": "Mágikus akcióként felmutatod a szent szimbólumodat, és felhasználsz egy Isteni Energia töltetet. A gyógyító energia összesen a papi szinted ötszörösének megfelelő életerőt állíthat helyre. Válassz 30 lábon belüli, Vérző állapotú lényeket (saját magadat is választhatod), és oszd el közöttük ezt az életerőt. Ezzel a képességgel egy lény legfeljebb a maximális életerejének feléig gyógyulhat.",
+          "activation": "action",
           "effects": []
         },
         {
           "id": "blessed-healer",
           "name": "Áldott gyógyító",
           "level": 6,
-          "description": "Ha varázslathely felhasználásával más lényeket gyógyító varázslatot vetsz be, te is visszanyersz 2 életerőt és a varázslathely szintjével megegyező további mennyiséget.",
+          "description": "Amikor varázslathely felhasználásával olyan varázslatot vetsz be, amely egy másik lénynek életerőt állít helyre, te is visszanyersz 2 + a varázslat szintjének megfelelő életerőt.",
           "activation": "passive",
           "effects": []
         },

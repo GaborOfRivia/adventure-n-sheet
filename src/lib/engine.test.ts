@@ -4,6 +4,11 @@ import {
   applyRest,
   divineSparkDiceAtLevel,
   divineStrikeDamageFormula,
+  lifeDomainHealingFormula,
+  maximizeHealingFormula,
+  blessedHealerBonus,
+  preserveLifeHealingPool,
+  preserveLifeTargetLimit,
   potentSpellcastingDamageFormula,
   improvedPotentSpellcastingTempHp,
   isClericCantrip,
@@ -104,9 +109,48 @@ function characterWithClass(classId: string, level: number) {
 }
 
 describe("Cleric Channel Divinity", () => {
+  it("maximizes all healing dice while preserving flat modifiers", () => {
+    expect(maximizeHealingFormula("2d8+3")).toBe("16+3");
+    expect(maximizeHealingFormula("1d4+2d6-1")).toBe("4+12-1");
+    expect(maximizeHealingFormula("d8+@wis")).toBe("8+@wis");
+  });
+
   it("calculates the saving throw DC from proficiency and Wisdom", () => {
     expect(spellSaveDC(2, 3)).toBe(13);
     expect(spellSaveDC(6, 5)).toBe(19);
+  });
+});
+
+describe("Life Domain · Disciple of Life", () => {
+  it("adds 2 plus the expended spell slot level to healing spells", () => {
+    expect(lifeDomainHealingFormula("1d8+3", 1)).toBe("1d8+3+2+1");
+    expect(lifeDomainHealingFormula("2d8+4", 3)).toBe("2d8+4+2+3");
+    expect(lifeDomainHealingFormula("1d8+3", 0)).toBe("1d8+3+2+1");
+  });
+});
+
+describe("Life Domain · Blessed Healer", () => {
+  it("heals the Cleric for 2 plus the spell level", () => {
+    expect(blessedHealerBonus(1)).toBe(3);
+    expect(blessedHealerBonus(3)).toBe(5);
+    expect(blessedHealerBonus(0)).toBe(2);
+  });
+});
+
+describe("Life Domain · Preserve Life", () => {
+  it("calculates a healing pool equal to five times Cleric level", () => {
+    expect(preserveLifeHealingPool(3)).toBe(15);
+    expect(preserveLifeHealingPool(20)).toBe(100);
+    expect(preserveLifeHealingPool(0)).toBe(0);
+  });
+
+  it("limits each Bloodied target to half its maximum HP", () => {
+    expect(preserveLifeTargetLimit(4, 20)).toBe(6);
+    expect(preserveLifeTargetLimit(9, 21)).toBe(1);
+    expect(preserveLifeTargetLimit(10, 20)).toBe(0);
+    expect(preserveLifeTargetLimit(11, 20)).toBe(0);
+    expect(preserveLifeTargetLimit(21, 20)).toBe(0);
+    expect(preserveLifeTargetLimit(-1, 20)).toBe(0);
   });
 });
 

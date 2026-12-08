@@ -44,6 +44,34 @@ export function divineStrikeDamageFormula(
   return `${baseFormula}+${clericLevel >= 14 ? "2d8" : "1d8"}`;
 }
 
+export function lifeDomainHealingFormula(baseFormula: string, slotLevel: number): string {
+  return `${baseFormula}+2+${Math.max(1, Math.trunc(slotLevel))}`;
+}
+
+export function maximizeHealingFormula(formula: string): string {
+  return formula.replace(/(\d*)d(\d+)/gi, (_match, countText: string, sidesText: string) => {
+    const count = countText ? Number(countText) : 1;
+    const sides = Number(sidesText);
+    if (!Number.isSafeInteger(count) || !Number.isSafeInteger(sides) || count < 1 || sides < 2) {
+      return _match;
+    }
+    return String(count * sides);
+  });
+}
+
+export function blessedHealerBonus(spellLevel: number): number {
+  return 2 + Math.max(0, Math.trunc(spellLevel));
+}
+
+export function preserveLifeHealingPool(clericLevel: number): number {
+  return Math.max(0, Math.trunc(clericLevel)) * 5;
+}
+
+export function preserveLifeTargetLimit(currentHp: number, maxHp: number): number {
+  if (!Number.isFinite(currentHp) || !Number.isFinite(maxHp) || maxHp <= 0 || currentHp < 0 || currentHp > maxHp || currentHp > maxHp / 2) return 0;
+  return Math.max(0, Math.floor(maxHp / 2) - Math.floor(currentHp));
+}
+
 export function improvedPotentSpellcastingTempHp(wisdomModifier: number): number {
   return Math.max(0, wisdomModifier * 2);
 }
