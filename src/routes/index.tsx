@@ -193,6 +193,10 @@ function Index() {
   const [wardingFlareTargetName, setWardingFlareTargetName] = useState("");
   const [pendingWardingFlareTempHp, setPendingWardingFlareTempHp] = useState<{ amount: number; targetName: string; isSelf: boolean } | null>(null);
   const [wardingFlareMessage, setWardingFlareMessage] = useState("");
+  const [guidedStrikeOpen, setGuidedStrikeOpen] = useState(false);
+  const [guidedStrikeTargetType, setGuidedStrikeTargetType] = useState<"self" | "ally">("self");
+  const [guidedStrikeTargetName, setGuidedStrikeTargetName] = useState("");
+  const [guidedStrikeMessage, setGuidedStrikeMessage] = useState("");
   const [tricksterBlessingOpen, setTricksterBlessingOpen] = useState(false);
   const [tricksterBlessingTargetType, setTricksterBlessingTargetType] = useState<"self" | "ally">("self");
   const [tricksterBlessingTargetName, setTricksterBlessingTargetName] = useState("");
@@ -899,6 +903,33 @@ function Index() {
       releaseResource(resource.id);
     }
   }
+  function activateGuidedStrike(channelDivinityResource: NonNullable<typeof derived.resources[number]>) {
+    const targetName = guidedStrikeTargetType === "self" ? character.name : guidedStrikeTargetName.trim();
+    const latestAttack = rollLog[0];
+    if (!latestAttack || latestAttack.kind !== "attack") {
+      setRollError("Előbb végezz el egy támadódobást, majd csak elhibázott támadásnál használd az Irányított csapást.");
+      return;
+    }
+    if (guidedStrikeTargetType === "ally" && !targetName) {
+      setRollError("Add meg a szövetséges nevét.");
+      return;
+    }
+    if (channelDivinityResource.current <= 0 || !reserveResource(channelDivinityResource.id)) return;
+    try {
+      spendFeatureResource(channelDivinityResource);
+      const adjustedTotal = latestAttack.total + 10;
+      setGuidedStrikeMessage(
+        guidedStrikeTargetType === "self"
+          ? `Az Irányított csapás felhasználva. A legutóbbi támadódobásod módosított eredménye: ${latestAttack.total} + 10 = ${adjustedTotal}. A mesélő ellenőrzi, hogy ez már találat-e.`
+          : `Az Irányított csapást ${targetName} támadására használtad fel. Módosított eredmény: ${latestAttack.total} + 10 = ${adjustedTotal}. A használathoz a reakciódat is elköltötted; a mesélő ellenőrzi, hogy ez már találat-e.`,
+      );
+      setGuidedStrikeOpen(false);
+      setRollError("");
+    } finally {
+      releaseResource(channelDivinityResource.id);
+    }
+  }
+
   function activateTricksterBlessing() {
     const targetName = tricksterBlessingTargetType === "self" ? character.name : tricksterBlessingTargetName.trim();
     if (!targetName) {
@@ -2344,7 +2375,7 @@ function Index() {
                             <small>Hátralévő hosszú pihenők: {character.divineInterventionCooldown}</small>
                           )}
                       </div>
-                      {entry.feature.activation !== "passive" && (
+                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike") && (
                         <button
                           type="button"
                           disabled={
@@ -2357,11 +2388,15 @@ function Index() {
                                 reservedResources.current.has(resource.id))) ||
                             (entry.feature.id === "radiance-of-the-dawn" &&
                               (!channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id))) ||
+                            (entry.feature.id === "guided-strike" &&
+                              (!channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id) || rollLog[0]?.kind !== "attack")) ||
                             (entry.feature.id === "corona-of-light" && !coronaOfLightActive &&
                               (resource === undefined || resource.current <= 0 || reservedResources.current.has(resource.id)))
                           }
                           onClick={() => {
-                            if (entry.feature.id === "blessing-of-the-trickster") {
+                            if (entry.feature.id === "guided-strike") {
+                              setGuidedStrikeOpen((open) => !open);
+                            } else if (entry.feature.id === "blessing-of-the-trickster") {
                               setTricksterBlessingOpen((open) => !open);
                             } else if (entry.feature.id === "channel-divinity") {
                               setDivineSparkOpen((open) => !open);
@@ -2378,7 +2413,9 @@ function Index() {
                             }
                           }}
                         >
-                          {entry.feature.id === "blessing-of-the-trickster"
+                          {entry.feature.id === "guided-strike"
+                            ? "Elhibázott támadás módosítása"
+                            : entry.feature.id === "blessing-of-the-trickster"
                             ? "Áldás alkalmazása"
                             : entry.feature.id === "channel-divinity"
                             ? "Isteni Energia"
@@ -2394,6 +2431,41 @@ function Index() {
                                 ? "Használat / dobás"
                                 : "Használat"}
                         </button>
+                      )}
+                      {entry.feature.id === "guided-strike" && guidedStrikeOpen && (
+                        <div className="ddb-inline-editor">
+                          <strong>Irányított csapás</strong>
+                          <p>Csak akkor használd, ha a legutóbbi támadódobás a +10 bónusz nélkül elhibázta a célpontot. Egy Isteni energia használatával +10-et adsz a dobáshoz.</p>
+                          <label className="ddb-inline-edit">
+                            A támadás célpontja
+                            <select
+                              value={guidedStrikeTargetType}
+                              onChange={(event) => setGuidedStrikeTargetType(event.target.value as "self" | "ally")}
+                            >
+                              <option value="self">Saját karakterem</option>
+                              <option value="ally">30 lábon belüli szövetséges</option>
+                            </select>
+                          </label>
+                          {guidedStrikeTargetType === "ally" && (
+                            <label className="ddb-inline-edit">
+                              Szövetséges neve
+                              <input value={guidedStrikeTargetName} onChange={(event) => setGuidedStrikeTargetName(event.target.value)} placeholder="Célpont neve" />
+                            </label>
+                          )}
+                          <div className="ddb-inline-actions">
+                            <button
+                              type="button"
+                              disabled={!channelDivinityResource || channelDivinityResource.current <= 0 || rollLog[0]?.kind !== "attack"}
+                              onClick={() => {
+                                if (channelDivinityResource) activateGuidedStrike(channelDivinityResource);
+                              }}
+                            >
+                              +10 alkalmazása és Isteni energia elköltése
+                            </button>
+                            <button type="button" className="ddb-secondary-button" onClick={() => setGuidedStrikeOpen(false)}>Mégse</button>
+                          </div>
+                          {guidedStrikeMessage && <p role="status">{guidedStrikeMessage}</p>}
+                        </div>
                       )}
                       {entry.feature.id === "blessing-of-the-trickster" && tricksterBlessingOpen && (
                         <div className="ddb-inline-editor">
