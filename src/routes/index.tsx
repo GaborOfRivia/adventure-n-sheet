@@ -982,7 +982,7 @@ function Index() {
     if (result) setSpiritualWeaponCritical(false);
   }
 
-  function activateTricksterBlessing() {    const targetName = tricksterBlessingTargetType === "self" ? character.name : tricksterBlessingTargetName.trim();
+  function activateTricksterBlessing() {\n    const targetName = tricksterBlessingTargetType === "self" ? character.name : tricksterBlessingTargetName.trim();
     if (!targetName) {
       setRollError("Add meg a szövetséges nevét.");
       return;
