@@ -624,6 +624,23 @@ describe("data-driven rules engine", () => {
     expect(searUndeadDamageFormula(3)).toBe("3d8");
   });
 
+  it("applies Trickster's Blessing to Stealth and clears it after a Long Rest", () => {
+    const character = characterWithClass("cleric", 3);
+    character.subclasses = { cleric: "trickery-domain" };
+    character.tricksterBlessingActive = true;
+
+    const blessedSheet = deriveSheet(character, srd);
+    expect(resolveRollMode(blessedSheet.rollAdjustments, "skill.stealth", "normal")).toBe("advantage");
+    expect(resolveRollMode(blessedSheet.rollAdjustments, "skill.perception", "normal")).toBe("normal");
+
+    const afterShortRest = applyRest(character, blessedSheet, "short");
+    expect(afterShortRest.tricksterBlessingActive).toBe(true);
+
+    const afterLongRest = applyRest(character, blessedSheet, "long");
+    expect(afterLongRest.tricksterBlessingActive).toBe(false);
+    expect(resolveRollMode(deriveSheet(afterLongRest, srd).rollAdjustments, "skill.stealth", "normal")).toBe("normal");
+  });
+
   it("applies condition roll adjustments and resolves advantage conflicts", () => {
     const character = characterWithClass("fighter", 1);
     character.conditions = ["restrained", "poisoned"];
