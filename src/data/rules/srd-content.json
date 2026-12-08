@@ -1257,8 +1257,13 @@
           "name": "Védelmező felvillanás",
           "level": 3,
           "description": "Reakcióként hátrányt adhatsz egy általad látott, közeledben lévő lény támadódobására. Használatainak száma legalább egy, egyébként a Bölcsesség-módosítóddal egyezik; hosszú pihenőkor visszatérnek.",
-          "activation": "passive",
-          "effects": []
+          "activation": "reaction",
+          "effects": [],
+          "uses": {
+            "max": "@wis.mod",
+            "minimum": 1,
+            "recharge": "long"
+          }
         },
         {
           "id": "improved-warding-flare",
