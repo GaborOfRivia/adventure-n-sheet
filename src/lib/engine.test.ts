@@ -3,6 +3,7 @@ import { defaultCharacter } from "./character";
 import {
   applyRest,
   divineSparkDiceAtLevel,
+  radianceOfTheDawnDamageFormula,
   divineStrikeDamageFormula,
   lifeDomainHealingFormula,
   maximizeHealingFormula,
@@ -176,6 +177,57 @@ describe("Divine Spark", () => {
     expect([2, 6, 7, 12, 13, 17, 18, 20].map(divineSparkDiceAtLevel)).toEqual([
       "1d8", "1d8", "2d8", "2d8", "3d8", "3d8", "4d8", "4d8",
     ]);
+  });
+});
+
+describe("Light Domain · Radiance of the Dawn", () => {
+  it("deals 2d10 plus Cleric level and appears as an action from level 3", () => {
+    expect(radianceOfTheDawnDamageFormula(3)).toBe("2d10+3");
+    expect(radianceOfTheDawnDamageFormula(20)).toBe("2d10+20");
+    expect(radianceOfTheDawnDamageFormula(0)).toBe("2d10+1");
+
+    const character = characterWithClass("cleric", 3);
+    character.subclasses = { cleric: "light-domain" };
+    const feature = deriveSheet(character, SRD_CONTENT).features.find(
+      (entry) => entry.ownerType === "subclass" && entry.ownerId === "light-domain" && entry.feature.id === "radiance-of-the-dawn",
+    );
+    expect(feature?.feature.activation).toBe("action");
+  });
+});
+
+describe("Light Domain · Warding Flare", () => {
+  it("uses Wisdom modifier with a minimum of one and recharges on a long rest before level 6", () => {
+    const character = characterWithClass("cleric", 3);
+    character.subclasses = { cleric: "light-domain" };
+    character.abilities.wis = 14;
+    const derived = deriveSheet(character, SRD_CONTENT);
+    const resource = derived.resources.find((entry) => entry.id === "light-domain.warding-flare");
+
+    expect(resource).toMatchObject({ max: 2, current: 2, recharge: "long" });
+    character.resources!.featureUses = { "light-domain.warding-flare": 0 };
+    const depleted = deriveSheet(character, SRD_CONTENT);
+    expect(applyRest(character, depleted, "short").resources?.featureUses?.["light-domain.warding-flare"]).toBe(0);
+    expect(applyRest(character, depleted, "long").resources?.featureUses?.["light-domain.warding-flare"]).toBe(2);
+  });
+
+  it("recharges all Warding Flare uses on a short rest from Cleric level 6", () => {
+    const character = characterWithClass("cleric", 6);
+    character.subclasses = { cleric: "light-domain" };
+    character.abilities.wis = 14;
+    character.resources!.featureUses = { "light-domain.warding-flare": 0 };
+    const derived = deriveSheet(character, SRD_CONTENT);
+    const resource = derived.resources.find((entry) => entry.id === "light-domain.warding-flare");
+
+    expect(resource).toMatchObject({ max: 2, current: 0, recharge: "short" });
+    expect(applyRest(character, derived, "short").resources?.featureUses?.["light-domain.warding-flare"]).toBe(2);
+  });
+
+  it("does not grant more than one use when Wisdom modifier is negative", () => {
+    const character = characterWithClass("cleric", 3);
+    character.subclasses = { cleric: "light-domain" };
+    character.abilities.wis = 8;
+    const derived = deriveSheet(character, SRD_CONTENT);
+    expect(derived.resources.find((entry) => entry.id === "light-domain.warding-flare")?.max).toBe(1);
   });
 });
 
