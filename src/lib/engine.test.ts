@@ -247,6 +247,22 @@ describe("Light Domain · Warding Flare", () => {
   });
 });
 
+describe("War Domain · Avatar of Battle", () => {
+  it("grants bludgeoning, piercing, and slashing resistance from Cleric level 17", () => {
+    const character = characterWithClass("cleric", 16);
+    character.subclasses = { cleric: "war-domain" };
+    expect(deriveSheet(character, SRD_CONTENT).damageResistances).toEqual([]);
+
+    character.classLevels = [{ classId: "cleric", level: 17 }];
+    character.level = 17;
+    expect(deriveSheet(character, SRD_CONTENT).damageResistances).toEqual([
+      "bludgeoning",
+      "piercing",
+      "slashing",
+    ]);
+  });
+});
+
 describe("War Domain · War Priest", () => {
   it("tracks uses based on Wisdom modifier with a minimum of one", () => {
     const character = characterWithClass("cleric", 3);

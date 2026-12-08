@@ -1940,6 +1940,32 @@ function Index() {
                   <strong>{derived.speed} láb</strong>
                 </div>
               </div>
+              {derived.damageResistances.length > 0 && (
+                <div className="ddb-resistances">
+                  <small>SEBZÉSELLENÁLLÁS</small>
+                  <div>
+                    {derived.damageResistances.map((damageType) => (
+                      <span key={damageType}>
+                        {{
+                          bludgeoning: "Ütő",
+                          piercing: "Szúró",
+                          slashing: "Vágó",
+                          acid: "Sav",
+                          cold: "Hideg",
+                          fire: "Tűz",
+                          force: "Erő",
+                          lightning: "Villám",
+                          necrotic: "Nekrotikus",
+                          poison: "Méreg",
+                          psychic: "Pszichikus",
+                          radiant: "Sugárzó",
+                          thunder: "Mennydörgés",
+                        }[damageType] ?? damageType}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="ddb-hp">
                 <div>
                   <small>ÉLETERŐ</small>

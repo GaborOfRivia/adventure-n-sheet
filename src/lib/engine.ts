@@ -157,6 +157,7 @@ export interface DerivedSheet {
   rollAdjustments: Array<{ type: "advantage" | "disadvantage"; on: string; source: string }>;
   attackModifier: number;
   damageModifier: number;
+  damageResistances: string[];
 }
 
 export const CONDITION_LABELS: Record<ConditionId, string> = {
@@ -466,6 +467,7 @@ export function deriveSheet(
   const setValues: Record<string, number> = {};
   const grantedResources: DerivedResource[] = [];
   const rollAdjustments: DerivedSheet["rollAdjustments"] = [];
+  const damageResistances: string[] = [];
   const featureResources: DerivedResource[] = [];
 
   if (clericLevel >= 1 && character.divineOrder === "protector") {
@@ -535,6 +537,7 @@ export function deriveSheet(
         grantedResources,
         grantedSpells: spellIds,
         rollAdjustments,
+        damageResistances,
       });
     }
   }
@@ -634,6 +637,7 @@ export function deriveSheet(
     rollAdjustments,
     attackModifier: modifiers["attack"] ?? 0,
     damageModifier: modifiers["damage"] ?? 0,
+    damageResistances: [...new Set(damageResistances)],
   };
 }
 
@@ -858,6 +862,7 @@ function applyEffect(
     grantedResources: DerivedResource[];
     grantedSpells: Set<string>;
     rollAdjustments: DerivedSheet["rollAdjustments"];
+    damageResistances: string[];
   },
 ): void {
   switch (effect.type) {
@@ -908,6 +913,9 @@ function applyEffect(
     case "advantage":
     case "disadvantage":
       state.rollAdjustments.push({ type: effect.type, on: effect.on, source });
+      break;
+    case "resistance":
+      state.damageResistances.push(...effect.damageTypes);
       break;
   }
 }
