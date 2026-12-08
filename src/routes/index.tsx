@@ -37,6 +37,7 @@ import {
   divineSparkDiceAtLevel,
   divineStrikeDamageFormula,
   lifeDomainHealingFormula,
+  maximizeHealingFormula,
   preserveLifeHealingPool,
   preserveLifeTargetLimit,
   potentSpellcastingDamageFormula,
@@ -801,8 +802,11 @@ function Index() {
     spendFeatureResource(resource);
     try {
       const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 1;
-      const formula = divineSparkDiceAtLevel(clericLevel) + signed(derived.abilities.wis.modifier);
+      let formula = divineSparkDiceAtLevel(clericLevel) + signed(derived.abilities.wis.modifier);
       if (mode === "heal") {
+        if (character.subclasses?.cleric === "life-domain" && clericLevel >= 17) {
+          formula = maximizeHealingFormula(formula);
+        }
         await performRoll(formula, "Isteni Szikra · Gyógyítás" + (divineSparkTarget.trim() ? " · " + divineSparkTarget.trim() : ""), "check");
       } else {
         const saveDc = spellSaveDC(derived.proficiencyBonus, derived.abilities.wis.modifier);
@@ -958,6 +962,9 @@ function Index() {
       const isHealingSpell = /gyógyítás|healing/i.test(spell.damageType ?? "");
       if (formula && slot && !viaDivineIntervention && isLifeDomain && isHealingSpell && spell.level > 0) {
         formula = lifeDomainHealingFormula(formula, slotLevel);
+      }
+      if (formula && isLifeDomain && clericLevel >= 17 && isHealingSpell) {
+        formula = maximizeHealingFormula(formula);
       }
       if (formula && isClericCantrip(spell) && character.blessedStrikes === "potent-spellcasting") {
         formula = potentSpellcastingDamageFormula(formula, derived.abilities.wis.modifier);
