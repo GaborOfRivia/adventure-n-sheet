@@ -1363,8 +1363,13 @@
           "name": "Hadpap",
           "level": 3,
           "description": "Bónuszakcióként végrehajthatsz egy fegyveres támadást vagy pusztakezes csapást. Használatainak száma legalább egy, egyébként a Bölcsesség-módosítóddal egyezik; rövid vagy hosszú pihenőkor visszatérnek.",
-          "activation": "passive",
-          "effects": []
+          "activation": "bonus",
+          "effects": [],
+          "uses": {
+            "max": "@wis.mod",
+            "minimum": 1,
+            "recharge": "short"
+          }
         },
         {
           "id": "war-gods-blessing",
