@@ -946,7 +946,7 @@ function Index() {
       spendFeatureResource(resource);
       if (warGodsBlessingSpell === "shield-of-faith") {
         setCharacter(current => ({ ...current, warGodsBlessing: { ...current.warGodsBlessing, shieldOfFaith: { targetName, targetIsSelf: warGodsBlessingTargetType === "self", roundsRemaining: 10 } } }));
-        setWarGodsBlessingMessage(warGodsBlessingTargetType === "self" ? "A Hit Pajzsa aktív rajtad: +2 Védettség 10 körig. Nem igényel összpontosítást." : "A Hit Pajzsát " + targetName + " kapta: +2 Védettség 10 körig. A hatást a célpont karakterlapján kell vezetni.");
+        setWarGodsBlessingMessage(warGodsBlessingTargetType === "self" ? "A Hit Pajzsa aktív rajtad: +2 Páncélosztály 10 körig. Nem igényel összpontosítást." : "A Hit Pajzsát " + targetName + " kapta: +2 Páncélosztály 10 körig. A hatást a célpont karakterlapján kell vezetni.");
       } else {
         const location = spiritualWeaponLocation.trim() || "a karakter közelében";
         setCharacter(current => ({ ...current, warGodsBlessing: { ...current.warGodsBlessing, spiritualWeapon: { location, roundsRemaining: 10 } } }));
@@ -2498,7 +2498,7 @@ function Index() {
                           {warGodsBlessingSpell === "shield-of-faith" ? <>
                             <label className="ddb-inline-edit">Célpont<select value={warGodsBlessingTargetType} onChange={event => setWarGodsBlessingTargetType(event.target.value as "self" | "ally")}><option value="self">Saját karakterem</option><option value="ally">Szövetséges</option></select></label>
                             {warGodsBlessingTargetType === "ally" && <label className="ddb-inline-edit">Szövetséges neve<input value={warGodsBlessingTargetName} onChange={event => setWarGodsBlessingTargetName(event.target.value)} placeholder="Célpont neve" /></label>}
-                            <small>A célpont Védettsége 2-vel nő. Varázslási idő: bónuszakció.</small>
+                            <small>A célpont Páncélosztálya 2-vel nő. Varázslási idő: bónuszakció.</small>
                           </> : <>
                             <label className="ddb-inline-edit">Megjelenés helye<input value={spiritualWeaponLocation} onChange={event => setSpiritualWeaponLocation(event.target.value)} placeholder="Például: az ellenfél mellett" /></label>
                             <small>Varázslási idő: bónuszakció; a varázsláskor azonnal is támadhatsz, későbbi körökben bónuszakcióval mozgathatod és támadhatsz. Támadásbónusz: {signed(derived.proficiencyBonus + derived.abilities.wis.modifier)}; sebzés: 1d8{signed(derived.abilities.wis.modifier)} erő.</small>
@@ -2509,7 +2509,7 @@ function Index() {
                       )}
                       {entry.feature.id === "war-gods-blessing" && character.warGodsBlessing?.shieldOfFaith && (
                         <div className="ddb-inline-editor" role="status"><strong>Hit Pajzsa – aktív</strong>
-                          <p>{character.warGodsBlessing.shieldOfFaith.targetIsSelf ? "Rajtad aktív: +2 Védettség." : "Célpont: " + character.warGodsBlessing.shieldOfFaith.targetName + "; a +2 Védettséget a célpont karakterlapján vezesd."} Hátralévő idő: {character.warGodsBlessing.shieldOfFaith.roundsRemaining} kör.</p>
+                          <p>{character.warGodsBlessing.shieldOfFaith.targetIsSelf ? "Rajtad aktív: +2 Páncélosztály." : "Célpont: " + character.warGodsBlessing.shieldOfFaith.targetName + "; a +2 Páncélosztályet a célpont karakterlapján vezesd."} Hátralévő idő: {character.warGodsBlessing.shieldOfFaith.roundsRemaining} kör.</p>
                           <div className="ddb-inline-actions"><button type="button" onClick={() => endWarGodsBlessingRound("shield-of-faith")}>Kör lezárása (−1)</button><button type="button" className="ddb-secondary-button" onClick={() => endWarGodsBlessing("shield-of-faith")}>Hatás megszüntetése</button></div>
                         </div>
                       )}
