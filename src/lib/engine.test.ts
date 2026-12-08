@@ -179,6 +179,21 @@ describe("Divine Spark", () => {
   });
 });
 
+describe("Light Domain · Radiance of the Dawn", () => {
+  it("deals 2d10 plus Cleric level and appears as an action from level 3", () => {
+    expect(radianceOfTheDawnDamageFormula(3)).toBe("2d10+3");
+    expect(radianceOfTheDawnDamageFormula(20)).toBe("2d10+20");
+    expect(radianceOfTheDawnDamageFormula(0)).toBe("2d10+1");
+
+    const character = characterWithClass("cleric", 3);
+    character.subclasses = { cleric: "light-domain" };
+    const feature = deriveSheet(character, SRD_CONTENT).features.find(
+      (entry) => entry.ownerType === "subclass" && entry.ownerId === "light-domain" && entry.feature.id === "radiance-of-the-dawn",
+    );
+    expect(feature?.feature.activation).toBe("action");
+  });
+});
+
 describe("Light Domain · Warding Flare", () => {
   it("uses Wisdom modifier with a minimum of one and recharges on a long rest before level 6", () => {
     const character = characterWithClass("cleric", 3);
