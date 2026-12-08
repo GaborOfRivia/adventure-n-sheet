@@ -2016,6 +2016,10 @@ function Index() {
                           {entry.scalingValue ? ` · Kockaméret: ${entry.scalingValue}` : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "divine-intervention" &&
+                          (character.divineInterventionCooldown ?? 0) > 0 && (
+                            <small>Hátralévő hosszú pihenők: {character.divineInterventionCooldown}</small>
+                          )}
                       </div>
                       {entry.feature.activation !== "passive" && (
                         <button
@@ -2023,7 +2027,10 @@ function Index() {
                           disabled={
                             ((rollCount > 0 || entry.feature.id === "channel-divinity") && !rollReady) ||
                             (resource !== undefined &&
-                              (resource.current <= 0 || reservedResources.current.has(resource.id)))
+                              ((resource.current <= 0 &&
+                                !(entry.feature.id === "divine-intervention" &&
+                                  (character.divineInterventionCooldown ?? 0) > 0)) ||
+                                reservedResources.current.has(resource.id)))
                           }
                           onClick={() => {
                             if (entry.feature.id === "channel-divinity") {

@@ -639,6 +639,16 @@ export function applyRest(
       featureUses[resource.id] = Math.min(resource.max, current + recovered);
     }
   }
+  // Explicitly restore Greater Divine Intervention when its final long rest is completed.
+  if (
+    rest === "long" &&
+    clericLevel >= 20 &&
+    (character.divineInterventionCooldown ?? 0) > 0 &&
+    interventionCooldown === 0
+  ) {
+    const intervention = derived.resources.find((resource) => resource.id === "cleric.divine-intervention");
+    featureUses["cleric.divine-intervention"] = intervention?.max ?? 1;
+  }
 
   const spellSlots = { ...(character.resources?.spellSlots ?? {}) };
   for (const slot of derived.spellSlots) {
