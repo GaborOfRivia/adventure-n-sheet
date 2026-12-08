@@ -1262,7 +1262,7 @@
           "uses": {
             "max": "@wis.mod",
             "minimum": 1,
-            "recharge": "long"
+            "recharge": "short"
           }
         },
         {
@@ -1362,7 +1362,7 @@
           "id": "war-priest",
           "name": "Hadpap",
           "level": 3,
-          "description": "Bónuszakcióként végrehajthatsz egy fegyveres támadást vagy pusztakezes csapást. Használatainak száma legalább egy, egyébként a Bölcsesség-módosítóddal egyezik; hosszú pihenőkor visszatérnek.",
+          "description": "Bónuszakcióként végrehajthatsz egy fegyveres támadást vagy pusztakezes csapást. Használatainak száma legalább egy, egyébként a Bölcsesség-módosítóddal egyezik; rövid vagy hosszú pihenőkor visszatérnek.",
           "activation": "bonus",
           "effects": [],
           "uses": {
