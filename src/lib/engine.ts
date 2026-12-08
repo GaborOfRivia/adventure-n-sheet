@@ -39,6 +39,10 @@ export function radianceOfTheDawnDamageFormula(clericLevel: number): string {
   return `2d10+${Math.max(1, Math.trunc(clericLevel))}`;
 }
 
+export function improvedWardingFlareTempHpFormula(wisdomModifier: number): string {
+  return `2d6${wisdomModifier < 0 ? "" : "+"}${Math.trunc(wisdomModifier)}`;
+}
+
 export function divineStrikeDamageFormula(
   baseFormula: string,
   damageType: "radiant" | "necrotic" = "radiant",
