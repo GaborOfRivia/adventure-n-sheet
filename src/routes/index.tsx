@@ -35,6 +35,7 @@ import {
   applyRest,
   divineSparkDiceAtLevel,
   divineStrikeDamageFormula,
+  lifeDomainHealingFormula,
   potentSpellcastingDamageFormula,
   improvedPotentSpellcastingTempHp,
   isClericCantrip,
@@ -828,6 +829,11 @@ function Index() {
       const spellContext = formulaContextFor(character, derived, slotLevel);
       const damageFormula = spellDamageFormulaAtLevel(spell, slotLevel);
       let formula = damageFormula ? resolveFormula(damageFormula, spellContext) : undefined;
+      const isLifeDomain = character.subclasses?.cleric === "life-domain";
+      const isHealingSpell = /gyógyítás|healing/i.test(spell.damageType ?? "");
+      if (formula && slot && !viaDivineIntervention && isLifeDomain && isHealingSpell && spell.level > 0) {
+        formula = lifeDomainHealingFormula(formula, slotLevel);
+      }
       if (formula && isClericCantrip(spell) && character.blessedStrikes === "potent-spellcasting") {
         formula = potentSpellcastingDamageFormula(formula, derived.abilities.wis.modifier);
       }
