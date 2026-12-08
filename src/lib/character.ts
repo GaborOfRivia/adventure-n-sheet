@@ -56,6 +56,8 @@ export interface Character {
   divineOrder?: "protector" | "thaumaturge";
   divineOrderCantripId?: string;
   blessedStrikes?: "divine-strike" | "potent-spellcasting";
+  /** Active Trickery Domain Blessing of the Trickster on this character. */
+  tricksterBlessingActive?: boolean;
   divineStrikeDamageType?: "radiant" | "necrotic";
   /** Long rests remaining before Divine Intervention recharges after Greater Divine Intervention. */
   divineInterventionCooldown?: number;
