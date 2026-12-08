@@ -3,6 +3,7 @@ import { defaultCharacter } from "./character";
 import {
   applyRest,
   divineSparkDiceAtLevel,
+  radianceOfTheDawnDamageFormula,
   divineStrikeDamageFormula,
   lifeDomainHealingFormula,
   maximizeHealingFormula,
