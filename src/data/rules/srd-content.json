@@ -1262,7 +1262,7 @@
           "uses": {
             "max": "@wis.mod",
             "minimum": 1,
-            "recharge": "short"
+            "recharge": "long"
           }
         },
         {
@@ -1368,7 +1368,7 @@
           "uses": {
             "max": "@wis.mod",
             "minimum": 1,
-            "recharge": "long"
+            "recharge": "short"
           }
         },
         {
