@@ -259,11 +259,11 @@ describe("War Domain · War Priest", () => {
     const resource = derived.resources.find((entry) => entry.id === "war-domain.war-priest");
 
     expect(feature?.feature.activation).toBe("bonus");
-    expect(resource).toMatchObject({ max: 3, current: 3, recharge: "long" });
+    expect(resource).toMatchObject({ max: 3, current: 3, recharge: "short" });
 
     character.resources!.featureUses = { "war-domain.war-priest": 0 };
     const depleted = deriveSheet(character, SRD_CONTENT);
-    expect(applyRest(character, depleted, "short").resources?.featureUses?.["war-domain.war-priest"]).toBe(0);
+    expect(applyRest(character, depleted, "short").resources?.featureUses?.["war-domain.war-priest"]).toBe(3);
     expect(applyRest(character, depleted, "long").resources?.featureUses?.["war-domain.war-priest"]).toBe(3);
   });
 
