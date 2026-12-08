@@ -48,6 +48,17 @@ export function lifeDomainHealingFormula(baseFormula: string, slotLevel: number)
   return `${baseFormula}+2+${Math.max(1, Math.trunc(slotLevel))}`;
 }
 
+export function maximizeHealingFormula(formula: string): string {
+  return formula.replace(/(\\d*)d(\\d+)/gi, (_match, countText: string, sidesText: string) => {
+    const count = countText ? Number(countText) : 1;
+    const sides = Number(sidesText);
+    if (!Number.isSafeInteger(count) || !Number.isSafeInteger(sides) || count < 1 || sides < 2) {
+      return _match;
+    }
+    return String(count * sides);
+  });
+}
+
 export function blessedHealerBonus(spellLevel: number): number {
   return 2 + Math.max(0, Math.trunc(spellLevel));
 }
