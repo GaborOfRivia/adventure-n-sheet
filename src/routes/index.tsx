@@ -36,6 +36,7 @@ import {
   blessedHealerBonus,
   divineSparkDiceAtLevel,
   radianceOfTheDawnDamageFormula,
+  improvedWardingFlareTempHpFormula,
   divineStrikeDamageFormula,
   lifeDomainHealingFormula,
   maximizeHealingFormula,
@@ -185,6 +186,11 @@ function Index() {
   const [divineSparkOpen, setDivineSparkOpen] = useState(false);
   const [radianceOfDawnOpen, setRadianceOfDawnOpen] = useState(false);
   const [radianceOfDawnMessage, setRadianceOfDawnMessage] = useState("");
+  const [wardingFlareOpen, setWardingFlareOpen] = useState(false);
+  const [wardingFlareTargetType, setWardingFlareTargetType] = useState<"self" | "ally">("self");
+  const [wardingFlareTargetName, setWardingFlareTargetName] = useState("");
+  const [pendingWardingFlareTempHp, setPendingWardingFlareTempHp] = useState<{ amount: number; targetName: string; isSelf: boolean } | null>(null);
+  const [wardingFlareMessage, setWardingFlareMessage] = useState("");
   const [preserveLifeOpen, setPreserveLifeOpen] = useState(false);
   const [preserveLifeTargets, setPreserveLifeTargets] = useState<PreserveLifeTargetDraft[]>([]);
   const [preserveLifeError, setPreserveLifeError] = useState("");
@@ -885,6 +891,55 @@ function Index() {
       releaseResource(resource.id);
     }
   }
+  async function activateWardingFlare() {
+    if (!rollReady) return;
+    const entry = derived.features.find((feature) =>
+      feature.ownerType === "subclass" && feature.ownerId === "light-domain" && feature.feature.id === "warding-flare",
+    );
+    const resource = entry ? featureResource(entry) : undefined;
+    const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0;
+    if (clericLevel < 6 || !resource || resource.current <= 0 || !reserveResource(resource.id)) {
+      setRollError("A Védelmező felvillanás jelenleg nem használható.");
+      return;
+    }
+    const targetName = wardingFlareTargetType === "self" ? character.name : wardingFlareTargetName.trim();
+    if (!targetName) {
+      releaseResource(resource.id);
+      setRollError("Add meg a támadás célpontjának nevét.");
+      return;
+    }
+    try {
+      const formula = improvedWardingFlareTempHpFormula(derived.abilities.wis.modifier);
+      const result = await performRoll(formula, "Továbbfejlesztett védelmező felvillanás · ideiglenes életerő", "check");
+      if (!result) return;
+      spendFeatureResource(resource);
+      setPendingWardingFlareTempHp({
+        amount: Math.max(0, result.total),
+        targetName,
+        isSelf: wardingFlareTargetType === "self",
+      });
+      setWardingFlareMessage("");
+      setWardingFlareOpen(false);
+      setRollError("");
+    } finally {
+      releaseResource(resource.id);
+    }
+  }
+
+  function applyWardingFlareTempHpToSelf() {
+    if (!pendingWardingFlareTempHp?.isSelf) return;
+    setCharacter((current) => ({
+      ...current,
+      hp: { ...current.hp, temp: Math.max(current.hp.temp, pendingWardingFlareTempHp.amount) },
+    }));
+    setWardingFlareMessage(
+      pendingWardingFlareTempHp.amount > 0
+        ? `A saját karaktered ideiglenes életereje ${Math.max(character.hp.temp, pendingWardingFlareTempHp.amount)} lett. Az ideiglenes életerő nem adódik össze.`
+        : "A dobás nem adott pozitív ideiglenes életerőt.",
+    );
+    setPendingWardingFlareTempHp(null);
+  }
+
   async function activateFeature(entry: DerivedFeature) {
     if (!rollReady || entry.feature.activation === "passive") return;
     const resource = featureResource(entry);
@@ -2224,6 +2279,8 @@ function Index() {
                               setDivineSparkOpen((open) => !open);
                             } else if (entry.feature.id === "radiance-of-the-dawn") {
                               setRadianceOfDawnOpen((open) => !open);
+                            } else if (entry.feature.id === "warding-flare" && (character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0) >= 6) {
+                              setWardingFlareOpen((open) => !open);
                             } else if (entry.feature.id === "divine-intervention") {
                               setDivineInterventionOpen((open) => !open);
                             } else {
@@ -2241,6 +2298,50 @@ function Index() {
                                 ? "Használat / dobás"
                                 : "Használat"}
                         </button>
+                      )}
+                      {entry.feature.id === "warding-flare" && wardingFlareOpen && (
+                        <div className="ddb-inline-editor">
+                          <strong>Továbbfejlesztett védelmező felvillanás</strong>
+                          <p>A reakcióddal kiváltott támadás célpontja 2d6 + Bölcsesség-módosító ideiglenes életerőt kaphat. A támadásra hátrányt a mesélő rögzíti.</p>
+                          <label className="ddb-inline-edit">
+                            A támadás célpontja
+                            <select
+                              value={wardingFlareTargetType}
+                              onChange={(event) => setWardingFlareTargetType(event.target.value as "self" | "ally")}
+                            >
+                              <option value="self">Saját karakterem</option>
+                              <option value="ally">Szövetséges</option>
+                            </select>
+                          </label>
+                          {wardingFlareTargetType === "ally" && (
+                            <label className="ddb-inline-edit">
+                              Szövetséges neve
+                              <input value={wardingFlareTargetName} onChange={(event) => setWardingFlareTargetName(event.target.value)} placeholder="Célpont neve" />
+                            </label>
+                          )}
+                          <small>Dobás: {improvedWardingFlareTempHpFormula(derived.abilities.wis.modifier)} ideiglenes életerő. A meglévő ideiglenes életerő nem adódik hozzá.</small>
+                          <div className="ddb-inline-actions">
+                            <button type="button" disabled={!rollReady || !resource || resource.current <= 0 || (wardingFlareTargetType === "ally" && !wardingFlareTargetName.trim())} onClick={() => void activateWardingFlare()}>
+                              Reakció és ideiglenes életerő dobása
+                            </button>
+                            <button type="button" className="ddb-secondary-button" onClick={() => setWardingFlareOpen(false)}>Mégse</button>
+                          </div>
+                        </div>
+                      )}
+                      {entry.feature.id === "warding-flare" && pendingWardingFlareTempHp && (
+                        <div className="ddb-inline-editor" role="status">
+                          <strong>Ideiglenes életerő eredménye</strong>
+                          <p>{pendingWardingFlareTempHp.targetName}: {pendingWardingFlareTempHp.amount} ideiglenes életerő.</p>
+                          {pendingWardingFlareTempHp.isSelf ? (
+                            <button type="button" onClick={applyWardingFlareTempHpToSelf}>Alkalmazás a saját karakteremre</button>
+                          ) : (
+                            <p>Rögzítsd ezt az értéket a szövetséges saját karakterlapján. Az ideiglenes életerő nem adódik össze a meglévővel.</p>
+                          )}
+                          <button type="button" className="ddb-secondary-button" onClick={() => setPendingWardingFlareTempHp(null)}>Bezárás</button>
+                        </div>
+                      )}
+                      {entry.feature.id === "warding-flare" && wardingFlareMessage && (
+                        <p role="status">{wardingFlareMessage}</p>
                       )}
                       {entry.feature.id === "divine-intervention" && divineInterventionOpen && (
                         <div className="ddb-inline-editor">
