@@ -33,6 +33,7 @@ import {
 } from "@/lib/rules";
 import {
   applyRest,
+  blessedHealerBonus,
   divineSparkDiceAtLevel,
   divineStrikeDamageFormula,
   lifeDomainHealingFormula,
@@ -194,6 +195,7 @@ function Index() {
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
   const [divineStrikeUsed, setDivineStrikeUsed] = useState(false);
   const [pendingBlessedTempHp, setPendingBlessedTempHp] = useState<number | null>(null);
+  const [pendingBlessedHealer, setPendingBlessedHealer] = useState<{ spellName: string; bonus: number } | null>(null);
   const reservedResources = useRef(new Set<string>());
 
   const isRolling = pendingRolls > 0;
@@ -1004,6 +1006,19 @@ function Index() {
           saveLabel ? "save" : "ability-check",
         );
         if (damage && spell.damageType && canGrantBlessedTempHp) setPendingBlessedTempHp(blessedTempHp);
+        if (
+          damage &&
+          slot &&
+          !viaDivineIntervention &&
+          isLifeDomain &&
+          clericLevel >= 6 &&
+          isHealingSpell
+        ) {
+          setPendingBlessedHealer({
+            spellName: spell.name,
+            bonus: blessedHealerBonus(spell.level),
+          });
+        }
       }
     } finally {
       if (slot) releaseResource(slot.id);
@@ -2377,6 +2392,36 @@ function Index() {
                 <h3>VARÁZSLATOK</h3>
                 <span>✧</span>
               </div>
+              {pendingBlessedHealer && (
+                <div className="ddb-inline-editor" role="status">
+                  <strong>Áldott gyógyító · {pendingBlessedHealer.spellName}</strong>
+                  <p>
+                    A varázslat varázslathely felhasználásával másik lényt gyógyított?
+                    Ha igen, {pendingBlessedHealer.bonus} ÉP-t visszanyersz.
+                  </p>
+                  <div className="ddb-inline-actions">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const healing = pendingBlessedHealer.bonus;
+                        setCharacter((current) => ({
+                          ...current,
+                          hp: {
+                            ...current.hp,
+                            current: Math.min(current.hp.max, current.hp.current + healing),
+                          },
+                        }));
+                        setPendingBlessedHealer(null);
+                      }}
+                    >
+                      Igen · ÉP visszanyerése
+                    </button>
+                    <button type="button" onClick={() => setPendingBlessedHealer(null)}>
+                      Nem · Elvetés
+                    </button>
+                  </div>
+                </div>
+              )}
               <div className="ddb-content-list">
                 {derived.spells.map((spell) => {
                   const slot = availableSpellSlot(spell);
