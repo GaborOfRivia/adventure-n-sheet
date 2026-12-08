@@ -891,7 +891,7 @@ function Index() {
       releaseResource(resource.id);
     }
   }
-  async function activateWardingFlare() {
+  async function activateWardingFlare(grantTempHp: boolean) {
     if (!rollReady) return;
     const entry = derived.features.find((feature) =>
       feature.ownerType === "subclass" && feature.ownerId === "light-domain" && feature.feature.id === "warding-flare",
@@ -903,22 +903,28 @@ function Index() {
       return;
     }
     const targetName = wardingFlareTargetType === "self" ? character.name : wardingFlareTargetName.trim();
-    if (!targetName) {
+    if (grantTempHp && !targetName) {
       releaseResource(resource.id);
       setRollError("Add meg a támadás célpontjának nevét.");
       return;
     }
     try {
-      const formula = improvedWardingFlareTempHpFormula(derived.abilities.wis.modifier);
-      const result = await performRoll(formula, "Továbbfejlesztett védelmező felvillanás · ideiglenes életerő", "check");
-      if (!result) return;
-      spendFeatureResource(resource);
-      setPendingWardingFlareTempHp({
-        amount: Math.max(0, result.total),
-        targetName,
-        isSelf: wardingFlareTargetType === "self",
-      });
-      setWardingFlareMessage("");
+      if (grantTempHp) {
+        const formula = improvedWardingFlareTempHpFormula(derived.abilities.wis.modifier);
+        const result = await performRoll(formula, "Továbbfejlesztett védelmező felvillanás · ideiglenes életerő", "check");
+        if (!result) return;
+        spendFeatureResource(resource);
+        setPendingWardingFlareTempHp({
+          amount: Math.max(0, result.total),
+          targetName,
+          isSelf: wardingFlareTargetType === "self",
+        });
+        setWardingFlareMessage("");
+      } else {
+        spendFeatureResource(resource);
+        setPendingWardingFlareTempHp(null);
+        setWardingFlareMessage("A Védelmező felvillanás használva. A mesélő hátrányt ad a kiváltó támadódobásra; ideiglenes életerőt most nem osztottál.");
+      }
       setWardingFlareOpen(false);
       setRollError("");
     } finally {
@@ -2294,7 +2300,9 @@ function Index() {
                               ? "Varázslat kiválasztása"
                               : entry.feature.id === "bardic-inspiration"
                               ? "Felhasználás rögzítése"
-                              : rollCount
+                              : entry.feature.id === "warding-flare"
+                                ? "Reakció használata"
+                                : rollCount
                                 ? "Használat / dobás"
                                 : "Használat"}
                         </button>
@@ -2321,8 +2329,11 @@ function Index() {
                           )}
                           <small>Dobás: {improvedWardingFlareTempHpFormula(derived.abilities.wis.modifier)} ideiglenes életerő. A meglévő ideiglenes életerő nem adódik hozzá.</small>
                           <div className="ddb-inline-actions">
-                            <button type="button" disabled={!rollReady || !resource || resource.current <= 0 || (wardingFlareTargetType === "ally" && !wardingFlareTargetName.trim())} onClick={() => void activateWardingFlare()}>
-                              Reakció és ideiglenes életerő dobása
+                            <button type="button" disabled={!rollReady || !resource || resource.current <= 0} onClick={() => void activateWardingFlare(false)}>
+                              Csak a reakció használata
+                            </button>
+                            <button type="button" disabled={!rollReady || !resource || resource.current <= 0 || (wardingFlareTargetType === "ally" && !wardingFlareTargetName.trim())} onClick={() => void activateWardingFlare(true)}>
+                              Reakció + ideiglenes életerő dobása
                             </button>
                             <button type="button" className="ddb-secondary-button" onClick={() => setWardingFlareOpen(false)}>Mégse</button>
                           </div>
