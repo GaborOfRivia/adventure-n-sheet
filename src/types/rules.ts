@@ -62,6 +62,10 @@ export const effectSchema = z.discriminatedUnion("type", [
     on: z.string().trim().min(1, { message: "A hátrány célpontja kötelező." }),
   }),
   z.object({
+    type: z.literal("resistance"),
+    damageTypes: z.array(z.enum(["bludgeoning", "piercing", "slashing", "acid", "cold", "fire", "force", "lightning", "necrotic", "poison", "psychic", "radiant", "thunder"])).min(1),
+  }),
+  z.object({
     type: z.literal("setValue"),
     target: z.string().trim().min(1, { message: "A beállított érték célpontja kötelező." }),
     value: formulaSchema,
