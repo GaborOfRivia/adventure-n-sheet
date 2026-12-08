@@ -35,6 +35,7 @@ import {
   applyRest,
   blessedHealerBonus,
   divineSparkDiceAtLevel,
+  radianceOfTheDawnDamageFormula,
   divineStrikeDamageFormula,
   lifeDomainHealingFormula,
   maximizeHealingFormula,
@@ -182,6 +183,8 @@ function Index() {
   const [pendingRolls, setPendingRolls] = useState(0);
   const [rollError, setRollError] = useState("");
   const [divineSparkOpen, setDivineSparkOpen] = useState(false);
+  const [radianceOfDawnOpen, setRadianceOfDawnOpen] = useState(false);
+  const [radianceOfDawnMessage, setRadianceOfDawnMessage] = useState("");
   const [preserveLifeOpen, setPreserveLifeOpen] = useState(false);
   const [preserveLifeTargets, setPreserveLifeTargets] = useState<PreserveLifeTargetDraft[]>([]);
   const [preserveLifeError, setPreserveLifeError] = useState("");
@@ -819,6 +822,37 @@ function Index() {
       releaseResource(resource.id);
     }
   }
+  async function activateRadianceOfTheDawn() {
+    if (!rollReady) return;
+    const channelDivinityEntry = derived.features.find((feature) =>
+      feature.ownerType === "class" && feature.ownerId === "cleric" && feature.feature.id === "channel-divinity",
+    );
+    const resource = channelDivinityEntry ? featureResource(channelDivinityEntry) : undefined;
+    if (!resource || resource.current <= 0 || !reserveResource(resource.id)) {
+      setRollError("Nincs felhasználható Isteni Energia.");
+      return;
+    }
+    try {
+      const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 1;
+      const saveDc = spellSaveDC(derived.proficiencyBonus, derived.abilities.wis.modifier);
+      const formula = radianceOfTheDawnDamageFormula(clericLevel);
+      const result = await performRoll(formula, "Hajnal ragyogása · sugárzó sebzés", "damage");
+      if (!result) return;
+      spendFeatureResource(resource);
+      setRadianceOfDawnMessage(
+        "A 30 lábon belüli, általad választott ellenséges lények Állóképesség-mentőt dobnak DC " +
+          saveDc +
+          " ellen. Sikertelen mentés: " +
+          result.total +
+          " sugárzó sebzés; sikeres mentés: ennek fele (lefelé kerekítve). A területen lévő mágikus sötétség eloszlik. A célpontok és a mentődobások kezelését a mesélő végzi.",
+      );
+      setRadianceOfDawnOpen(false);
+      setRollError("");
+    } finally {
+      releaseResource(resource.id);
+    }
+  }
+
   async function activateTurnUndead() {
     const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 1;
     const applySearUndead = searUndeadEnabled && clericLevel >= 5;
@@ -2150,6 +2184,7 @@ function Index() {
               <div className="ddb-content-list">
                 {derived.features.map((entry) => {
                   const resource = featureResource(entry);
+                  const channelDivinityResource = derived.resources.find((item) => item.id === "cleric.channel-divinity");
                   const rollCount = entry.feature.effects.filter(
                     (effect) => effect.type === "roll",
                   ).length;
@@ -2181,11 +2216,15 @@ function Index() {
                               ((resource.current <= 0 &&
                                 !(entry.feature.id === "divine-intervention" &&
                                   (character.divineInterventionCooldown ?? 0) > 0)) ||
-                                reservedResources.current.has(resource.id)))
+                                reservedResources.current.has(resource.id))) ||
+                            (entry.feature.id === "radiance-of-the-dawn" &&
+                              (!channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id)))
                           }
                           onClick={() => {
                             if (entry.feature.id === "channel-divinity") {
                               setDivineSparkOpen((open) => !open);
+                            } else if (entry.feature.id === "radiance-of-the-dawn") {
+                              setRadianceOfDawnOpen((open) => !open);
                             } else if (entry.feature.id === "divine-intervention") {
                               setDivineInterventionOpen((open) => !open);
                             } else {
@@ -2336,6 +2375,31 @@ function Index() {
                               </small>
                             </div>
                           )}
+                        </div>
+                      )}
+                      {entry.feature.id === "radiance-of-the-dawn" && radianceOfDawnOpen && (
+                        <div className="ddb-inline-editor">
+                          <strong>Hajnal ragyogása · Isteni Energia</strong>
+                          <p>
+                            Válaszd ki a 30 lábon belüli ellenséges lényeket. Mindegyik Állóképesség-mentőt dob
+                            DC {spellSaveDC(derived.proficiencyBonus, derived.abilities.wis.modifier)} ellen.
+                            Sikertelen mentésnél {radianceOfTheDawnDamageFormula(character.classLevels.find((item) => item.classId === "cleric")?.level ?? 1)}
+                            sugárzó sebzést szenvednek, sikeres mentésnél ennek felét. A mágikus sötétség is eloszlik.
+                          </p>
+                          <div className="ddb-inline-actions">
+                            <button
+                              type="button"
+                              disabled={!rollReady || !channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id)}
+                              onClick={() => void activateRadianceOfTheDawn()}
+                            >
+                              Sebzésdobás és Isteni Energia felhasználása
+                            </button>
+                            <button type="button" className="ddb-secondary-button" onClick={() => setRadianceOfDawnOpen(false)}>
+                              Mégse
+                            </button>
+                          </div>
+                          {radianceOfDawnMessage && <p role="status">{radianceOfDawnMessage}</p>}
+                          <small>A sebzésdobás egyszer történik, eredménye minden célpontra azonos; a mentődobásokat a mesélő kezeli.</small>
                         </div>
                       )}
                       {entry.feature.id === "channel-divinity" && divineSparkOpen && (
