@@ -35,6 +35,10 @@ export function searUndeadDamageFormula(wisdomModifier: number): string {
   return `${Math.max(1, Math.trunc(wisdomModifier))}d8`;
 }
 
+export function radianceOfTheDawnDamageFormula(clericLevel: number): string {
+  return `2d10+${Math.max(1, Math.trunc(clericLevel))}`;
+}
+
 export function divineStrikeDamageFormula(
   baseFormula: string,
   damageType: "radiant" | "necrotic" = "radiant",
