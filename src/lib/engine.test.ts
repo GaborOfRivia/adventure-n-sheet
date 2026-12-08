@@ -5,6 +5,7 @@ import {
   divineSparkDiceAtLevel,
   divineStrikeDamageFormula,
   lifeDomainHealingFormula,
+  blessedHealerBonus,
   preserveLifeHealingPool,
   preserveLifeTargetLimit,
   potentSpellcastingDamageFormula,
@@ -118,6 +119,14 @@ describe("Life Domain · Disciple of Life", () => {
     expect(lifeDomainHealingFormula("1d8+3", 1)).toBe("1d8+3+2+1");
     expect(lifeDomainHealingFormula("2d8+4", 3)).toBe("2d8+4+2+3");
     expect(lifeDomainHealingFormula("1d8+3", 0)).toBe("1d8+3+2+1");
+  });
+});
+
+describe("Life Domain · Blessed Healer", () => {
+  it("heals the Cleric for 2 plus the spell level", () => {
+    expect(blessedHealerBonus(1)).toBe(3);
+    expect(blessedHealerBonus(3)).toBe(5);
+    expect(blessedHealerBonus(0)).toBe(2);
   });
 });
 
