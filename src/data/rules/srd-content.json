@@ -1385,7 +1385,16 @@
           "level": 17,
           "description": "Ellenállást szerzel az ütő-, szúró- és vágósebzéssel szemben.",
           "activation": "passive",
-          "effects": []
+          "effects": [
+            {
+              "type": "resistance",
+              "damageTypes": [
+                "bludgeoning",
+                "piercing",
+                "slashing"
+              ]
+            }
+          ]
         }
       ]
     },
