@@ -193,6 +193,10 @@ function Index() {
   const [wardingFlareTargetName, setWardingFlareTargetName] = useState("");
   const [pendingWardingFlareTempHp, setPendingWardingFlareTempHp] = useState<{ amount: number; targetName: string; isSelf: boolean } | null>(null);
   const [wardingFlareMessage, setWardingFlareMessage] = useState("");
+  const [tricksterBlessingOpen, setTricksterBlessingOpen] = useState(false);
+  const [tricksterBlessingTargetType, setTricksterBlessingTargetType] = useState<"self" | "ally">("self");
+  const [tricksterBlessingTargetName, setTricksterBlessingTargetName] = useState("");
+  const [tricksterBlessingMessage, setTricksterBlessingMessage] = useState("");
   const [preserveLifeOpen, setPreserveLifeOpen] = useState(false);
   const [preserveLifeTargets, setPreserveLifeTargets] = useState<PreserveLifeTargetDraft[]>([]);
   const [preserveLifeError, setPreserveLifeError] = useState("");
@@ -895,6 +899,25 @@ function Index() {
       releaseResource(resource.id);
     }
   }
+  function activateTricksterBlessing() {
+    const targetName = tricksterBlessingTargetType === "self" ? character.name : tricksterBlessingTargetName.trim();
+    if (!targetName) {
+      setRollError("Add meg a szövetséges nevét.");
+      return;
+    }
+    setCharacter((current) => ({
+      ...current,
+      tricksterBlessingActive: tricksterBlessingTargetType === "self",
+    }));
+    setTricksterBlessingMessage(
+      tricksterBlessingTargetType === "self"
+        ? "A cselvető áldása aktív: előnyöd van az Ügyesség (Lopakodás) próbákra a következő hosszú pihenődig, vagy amíg újra nem használod ezt a képességet."
+        : `A cselvető áldását ${targetName} kapta. A saját karakterlapján kell rögzíteni az előnyt az Ügyesség (Lopakodás) próbákra. Az áldás a következő hosszú pihenődig vagy a képesség újbóli használatáig tart.`,
+    );
+    setTricksterBlessingOpen(false);
+    setRollError("");
+  }
+
   async function activateWardingFlare(grantTempHp: boolean) {
     if (!rollReady) return;
     const entry = derived.features.find((feature) =>
@@ -2312,7 +2335,9 @@ function Index() {
                               (resource === undefined || resource.current <= 0 || reservedResources.current.has(resource.id)))
                           }
                           onClick={() => {
-                            if (entry.feature.id === "channel-divinity") {
+                            if (entry.feature.id === "blessing-of-the-trickster") {
+                              setTricksterBlessingOpen((open) => !open);
+                            } else if (entry.feature.id === "channel-divinity") {
                               setDivineSparkOpen((open) => !open);
                             } else if (entry.feature.id === "radiance-of-the-dawn") {
                               setRadianceOfDawnOpen((open) => !open);
@@ -2327,7 +2352,9 @@ function Index() {
                             }
                           }}
                         >
-                          {entry.feature.id === "channel-divinity"
+                          {entry.feature.id === "blessing-of-the-trickster"
+                            ? "Áldás alkalmazása"
+                            : entry.feature.id === "channel-divinity"
                             ? "Isteni Energia"
                             : entry.feature.id === "divine-intervention"
                               ? "Varázslat kiválasztása"
@@ -2341,6 +2368,38 @@ function Index() {
                                 ? "Használat / dobás"
                                 : "Használat"}
                         </button>
+                      )}
+                      {entry.feature.id === "blessing-of-the-trickster" && tricksterBlessingOpen && (
+                        <div className="ddb-inline-editor">
+                          <strong>A cselvető áldása</strong>
+                          <p>Válassz magadat vagy egy 30 lábon belüli, készséges szövetségest. A célpont előnnyel dob Ügyesség (Lopakodás) próbákat a következő hosszú pihenőig, vagy amíg újra nem használod ezt a képességet.</p>
+                          <label className="ddb-inline-edit">
+                            Az áldás célpontja
+                            <select
+                              value={tricksterBlessingTargetType}
+                              onChange={(event) => setTricksterBlessingTargetType(event.target.value as "self" | "ally")}
+                            >
+                              <option value="self">Saját karakterem</option>
+                              <option value="ally">Szövetséges</option>
+                            </select>
+                          </label>
+                          {tricksterBlessingTargetType === "ally" && (
+                            <label className="ddb-inline-edit">
+                              Szövetséges neve
+                              <input value={tricksterBlessingTargetName} onChange={(event) => setTricksterBlessingTargetName(event.target.value)} placeholder="Célpont neve" />
+                            </label>
+                          )}
+                          <div className="ddb-inline-actions">
+                            <button type="button" onClick={activateTricksterBlessing}>Áldás aktiválása</button>
+                            <button type="button" className="ddb-secondary-button" onClick={() => setTricksterBlessingOpen(false)}>Mégse</button>
+                          </div>
+                        </div>
+                      )}
+                      {entry.feature.id === "blessing-of-the-trickster" && character.tricksterBlessingActive && (
+                        <p role="status">A cselvető áldása aktív rajtad: előny az Ügyesség (Lopakodás) próbákra.</p>
+                      )}
+                      {entry.feature.id === "blessing-of-the-trickster" && tricksterBlessingMessage && (
+                        <p role="status">{tricksterBlessingMessage}</p>
                       )}
                       {entry.feature.id === "corona-of-light" && coronaOfLightMessage && (
                         <div className="ddb-inline-editor" role="status">
