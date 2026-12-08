@@ -1290,13 +1290,13 @@
     },
     {
       "id": "trickery-domain",
-      "name": "Cselvetés domén",
+      "name": "Szemfényvesztő domén",
       "source": "2024 PHB",
       "classId": "cleric",
       "features": [
         {
           "id": "blessing-of-the-trickster",
-          "name": "A cselvető áldása",
+          "name": "A szemfényvesztő áldása",
           "level": 3,
           "description": "Mágikus akcióként válassz magadat vagy egy 30 lábon belüli, készséges lényt. A célpont előnnyel dob Ügyesség (Lopakodás) próbákat. Az áldás a következő hosszú pihenődig tart, vagy amíg újra nem használod ezt a képességet.",
           "activation": "action",
@@ -1312,7 +1312,7 @@
         },
         {
           "id": "trickery-domain-spells",
-          "name": "A Cselvetés domén varázslatai",
+          "name": "A Szemfényvesztő domén varázslatai",
           "level": 3,
           "description": "Mindig előkészítve tartod a Cselvetés doménhez tartozó varázslatokat. Ezek a papi szinteddel együtt bővülnek.",
           "activation": "passive",
@@ -1320,7 +1320,7 @@
         },
         {
           "id": "tricksters-transposition",
-          "name": "A cselvető helycseréje",
+          "name": "A szemfényvesztő helycseréje",
           "level": 6,
           "description": "Amikor létrehozod vagy mozgatod a Kettőzés megidézése illúzióját, elteleportálhatsz, és helyet cserélhetsz vele.",
           "activation": "passive",
