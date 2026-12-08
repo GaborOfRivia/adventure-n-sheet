@@ -247,6 +247,34 @@ describe("Light Domain · Warding Flare", () => {
   });
 });
 
+describe("Light Domain · Corona of Light", () => {
+  it("uses Wisdom modifier with a minimum of one and recharges on a long rest", () => {
+    const character = characterWithClass("cleric", 17);
+    character.subclasses = { cleric: "light-domain" };
+    character.abilities.wis = 16;
+    const derived = deriveSheet(character, SRD_CONTENT);
+    const feature = derived.features.find(
+      (entry) => entry.ownerType === "subclass" && entry.ownerId === "light-domain" && entry.feature.id === "corona-of-light",
+    );
+    const resource = derived.resources.find((entry) => entry.id === "light-domain.corona-of-light");
+
+    expect(feature?.feature.activation).toBe("action");
+    expect(resource).toMatchObject({ max: 3, current: 3, recharge: "long" });
+    character.resources!.featureUses = { "light-domain.corona-of-light": 0 };
+    const depleted = deriveSheet(character, SRD_CONTENT);
+    expect(applyRest(character, depleted, "short").resources?.featureUses?.["light-domain.corona-of-light"]).toBe(0);
+    expect(applyRest(character, depleted, "long").resources?.featureUses?.["light-domain.corona-of-light"]).toBe(3);
+  });
+
+  it("grants at least one use when Wisdom modifier is zero or negative", () => {
+    const character = characterWithClass("cleric", 17);
+    character.subclasses = { cleric: "light-domain" };
+    character.abilities.wis = 8;
+    const derived = deriveSheet(character, SRD_CONTENT);
+    expect(derived.resources.find((entry) => entry.id === "light-domain.corona-of-light")?.max).toBe(1);
+  });
+});
+
 describe("Cleric Divine Order", () => {
   it("grants martial weapon proficiency and heavy armor training to Protector", () => {
     const character = characterWithClass("cleric", 1);
@@ -594,6 +622,23 @@ describe("data-driven rules engine", () => {
     expect(searUndeadDamageFormula(0)).toBe("1d8");
     expect(searUndeadDamageFormula(1)).toBe("1d8");
     expect(searUndeadDamageFormula(3)).toBe("3d8");
+  });
+
+  it("applies Trickster's Blessing to Stealth and clears it after a Long Rest", () => {
+    const character = characterWithClass("cleric", 3);
+    character.subclasses = { cleric: "trickery-domain" };
+    character.tricksterBlessingActive = true;
+
+    const blessedSheet = deriveSheet(character, SRD_CONTENT);
+    expect(resolveRollMode(blessedSheet.rollAdjustments, "skill.stealth", "normal")).toBe("advantage");
+    expect(resolveRollMode(blessedSheet.rollAdjustments, "skill.perception", "normal")).toBe("normal");
+
+    const afterShortRest = applyRest(character, blessedSheet, "short");
+    expect(afterShortRest.tricksterBlessingActive).toBe(true);
+
+    const afterLongRest = applyRest(character, blessedSheet, "long");
+    expect(afterLongRest.tricksterBlessingActive).toBe(false);
+    expect(resolveRollMode(deriveSheet(afterLongRest, SRD_CONTENT).rollAdjustments, "skill.stealth", "normal")).toBe("normal");
   });
 
   it("applies condition roll adjustments and resolves advantage conflicts", () => {

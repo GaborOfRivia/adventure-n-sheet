@@ -1277,24 +1277,29 @@
           "id": "corona-of-light",
           "name": "Fénykorona",
           "level": 17,
-          "description": "Egy percig napfényből álló aurát bocsátasz ki. A fényben lévő ellenségeid hátránnyal dobják a mentőket a Hajnal ragyogása és a tűz- vagy sugárzósebzést okozó varázslataid ellen.",
-          "activation": "passive",
-          "effects": []
+          "description": "Mágikus akcióként egy percig napfényaurát bocsátasz ki magadból, vagy akció nélkül korábban megszüntetheted. 60 láb sugarú körben ragyogó fényt, további 30 lábon félhomályt árasztasz. A ragyogó fényben lévő ellenségeid hátránnyal dobják a mentőket a Hajnal ragyogása és minden tűz- vagy sugárzósebzést okozó varázslatod ellen. Használatainak száma legalább egy, egyébként a Bölcsesség-módosítóddal egyezik; hosszú pihenő után visszanyered az összeset.",
+          "activation": "action",
+          "effects": [],
+          "uses": {
+            "max": "@wis.mod",
+            "minimum": 1,
+            "recharge": "long"
+          }
         }
       ]
     },
     {
       "id": "trickery-domain",
-      "name": "Cselvetés domén",
+      "name": "Szemfényvesztő domén",
       "source": "2024 PHB",
       "classId": "cleric",
       "features": [
         {
           "id": "blessing-of-the-trickster",
-          "name": "A cselvető áldása",
+          "name": "A szemfényvesztő áldása",
           "level": 3,
-          "description": "Egy általad választott készséges lény hosszú pihenőig előnnyel dobhat Ügyesség (Lopakodás) próbákat, vagy amíg újra nem használod ezt a képességet.",
-          "activation": "passive",
+          "description": "Mágikus akcióként válassz magadat vagy egy 30 lábon belüli, készséges lényt. A célpont előnnyel dob Ügyesség (Lopakodás) próbákat. Az áldás a következő hosszú pihenődig tart, vagy amíg újra nem használod ezt a képességet.",
+          "activation": "action",
           "effects": []
         },
         {
@@ -1307,7 +1312,7 @@
         },
         {
           "id": "trickery-domain-spells",
-          "name": "A Cselvetés domén varázslatai",
+          "name": "A Szemfényvesztő domén varázslatai",
           "level": 3,
           "description": "Mindig előkészítve tartod a Cselvetés doménhez tartozó varázslatokat. Ezek a papi szinteddel együtt bővülnek.",
           "activation": "passive",
@@ -1315,7 +1320,7 @@
         },
         {
           "id": "tricksters-transposition",
-          "name": "A cselvető helycseréje",
+          "name": "A szemfényvesztő helycseréje",
           "level": 6,
           "description": "Amikor létrehozod vagy mozgatod a Kettőzés megidézése illúzióját, elteleportálhatsz, és helyet cserélhetsz vele.",
           "activation": "passive",

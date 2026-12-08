@@ -186,11 +186,17 @@ function Index() {
   const [divineSparkOpen, setDivineSparkOpen] = useState(false);
   const [radianceOfDawnOpen, setRadianceOfDawnOpen] = useState(false);
   const [radianceOfDawnMessage, setRadianceOfDawnMessage] = useState("");
+  const [coronaOfLightActive, setCoronaOfLightActive] = useState(false);
+  const [coronaOfLightMessage, setCoronaOfLightMessage] = useState("");
   const [wardingFlareOpen, setWardingFlareOpen] = useState(false);
   const [wardingFlareTargetType, setWardingFlareTargetType] = useState<"self" | "ally">("self");
   const [wardingFlareTargetName, setWardingFlareTargetName] = useState("");
   const [pendingWardingFlareTempHp, setPendingWardingFlareTempHp] = useState<{ amount: number; targetName: string; isSelf: boolean } | null>(null);
   const [wardingFlareMessage, setWardingFlareMessage] = useState("");
+  const [tricksterBlessingOpen, setTricksterBlessingOpen] = useState(false);
+  const [tricksterBlessingTargetType, setTricksterBlessingTargetType] = useState<"self" | "ally">("self");
+  const [tricksterBlessingTargetName, setTricksterBlessingTargetName] = useState("");
+  const [tricksterBlessingMessage, setTricksterBlessingMessage] = useState("");
   const [preserveLifeOpen, setPreserveLifeOpen] = useState(false);
   const [preserveLifeTargets, setPreserveLifeTargets] = useState<PreserveLifeTargetDraft[]>([]);
   const [preserveLifeError, setPreserveLifeError] = useState("");
@@ -850,7 +856,9 @@ function Index() {
           saveDc +
           " ellen. Sikertelen mentés: " +
           result.total +
-          " sugárzó sebzés; sikeres mentés: ennek fele (lefelé kerekítve). A területen lévő mágikus sötétség eloszlik. A célpontok és a mentődobások kezelését a mesélő végzi.",
+          " sugárzó sebzés; sikeres mentés: ennek fele (lefelé kerekítve). A területen lévő mágikus sötétség eloszlik. " +
+          (coronaOfLightActive ? "A Fénykorona miatt a ragyogó fényben lévő ellenségek hátránnyal dobják ezt a mentőt. " : "") +
+          "A célpontok és a mentődobások kezelését a mesélő végzi.",
       );
       setRollError("");
     } finally {
@@ -891,6 +899,25 @@ function Index() {
       releaseResource(resource.id);
     }
   }
+  function activateTricksterBlessing() {
+    const targetName = tricksterBlessingTargetType === "self" ? character.name : tricksterBlessingTargetName.trim();
+    if (!targetName) {
+      setRollError("Add meg a szövetséges nevét.");
+      return;
+    }
+    setCharacter((current) => ({
+      ...current,
+      tricksterBlessingActive: tricksterBlessingTargetType === "self",
+    }));
+    setTricksterBlessingMessage(
+      tricksterBlessingTargetType === "self"
+        ? "A cselvető áldása aktív: előnyöd van az Ügyesség (Lopakodás) próbákra a következő hosszú pihenődig, vagy amíg újra nem használod ezt a képességet."
+        : `A cselvető áldását ${targetName} kapta. A saját karakterlapján kell rögzíteni az előnyt az Ügyesség (Lopakodás) próbákra. Az áldás a következő hosszú pihenődig vagy a képesség újbóli használatáig tart.`,
+    );
+    setTricksterBlessingOpen(false);
+    setRollError("");
+  }
+
   async function activateWardingFlare(grantTempHp: boolean) {
     if (!rollReady) return;
     const entry = derived.features.find((feature) =>
@@ -926,6 +953,30 @@ function Index() {
         setWardingFlareMessage("A Védelmező felvillanás használva. A mesélő hátrányt ad a kiváltó támadódobásra; ideiglenes életerőt most nem osztottál.");
       }
       setWardingFlareOpen(false);
+      setRollError("");
+    } finally {
+      releaseResource(resource.id);
+    }
+  }
+
+  function activateCoronaOfLight() {
+    if (coronaOfLightActive) {
+      setCoronaOfLightActive(false);
+      setCoronaOfLightMessage("A Fénykoronát megszüntetted. Ez nem igényel akciót.");
+      return;
+    }
+    const entry = derived.features.find((feature) =>
+      feature.ownerType === "subclass" && feature.ownerId === "light-domain" && feature.feature.id === "corona-of-light",
+    );
+    const resource = entry ? featureResource(entry) : undefined;
+    if (!resource || resource.current <= 0 || !reserveResource(resource.id)) {
+      setRollError("Nincs felhasználható Fénykorona-használatod.");
+      return;
+    }
+    try {
+      spendFeatureResource(resource);
+      setCoronaOfLightActive(true);
+      setCoronaOfLightMessage("A Fénykorona aktív: 1 percig 60 láb sugarú ragyogó fényt és további 30 láb félhomályt árasztasz. A ragyogó fényben lévő ellenségek hátránnyal dobják a mentőket a Hajnal ragyogása és a tűz- vagy sugárzósebzést okozó varázslataid ellen. Az időtartamot a játékasztalnál kövesd.");
       setRollError("");
     } finally {
       releaseResource(resource.id);
@@ -2275,18 +2326,25 @@ function Index() {
                             (resource !== undefined &&
                               ((resource.current <= 0 &&
                                 !(entry.feature.id === "divine-intervention" &&
-                                  (character.divineInterventionCooldown ?? 0) > 0)) ||
+                                  (character.divineInterventionCooldown ?? 0) > 0) &&
+                                !(entry.feature.id === "corona-of-light" && coronaOfLightActive)) ||
                                 reservedResources.current.has(resource.id))) ||
                             (entry.feature.id === "radiance-of-the-dawn" &&
-                              (!channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id)))
+                              (!channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id))) ||
+                            (entry.feature.id === "corona-of-light" && !coronaOfLightActive &&
+                              (resource === undefined || resource.current <= 0 || reservedResources.current.has(resource.id)))
                           }
                           onClick={() => {
-                            if (entry.feature.id === "channel-divinity") {
+                            if (entry.feature.id === "blessing-of-the-trickster") {
+                              setTricksterBlessingOpen((open) => !open);
+                            } else if (entry.feature.id === "channel-divinity") {
                               setDivineSparkOpen((open) => !open);
                             } else if (entry.feature.id === "radiance-of-the-dawn") {
                               setRadianceOfDawnOpen((open) => !open);
                             } else if (entry.feature.id === "warding-flare" && (character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0) >= 6) {
                               setWardingFlareOpen((open) => !open);
+                            } else if (entry.feature.id === "corona-of-light") {
+                              activateCoronaOfLight();
                             } else if (entry.feature.id === "divine-intervention") {
                               setDivineInterventionOpen((open) => !open);
                             } else {
@@ -2294,11 +2352,15 @@ function Index() {
                             }
                           }}
                         >
-                          {entry.feature.id === "channel-divinity"
+                          {entry.feature.id === "blessing-of-the-trickster"
+                            ? "Áldás alkalmazása"
+                            : entry.feature.id === "channel-divinity"
                             ? "Isteni Energia"
                             : entry.feature.id === "divine-intervention"
                               ? "Varázslat kiválasztása"
-                              : entry.feature.id === "bardic-inspiration"
+                              : entry.feature.id === "corona-of-light"
+                                ? (coronaOfLightActive ? "Fénykorona megszüntetése" : "Fénykorona aktiválása")
+                                : entry.feature.id === "bardic-inspiration"
                               ? "Felhasználás rögzítése"
                               : entry.feature.id === "warding-flare"
                                 ? "Reakció használata"
@@ -2306,6 +2368,45 @@ function Index() {
                                 ? "Használat / dobás"
                                 : "Használat"}
                         </button>
+                      )}
+                      {entry.feature.id === "blessing-of-the-trickster" && tricksterBlessingOpen && (
+                        <div className="ddb-inline-editor">
+                          <strong>A cselvető áldása</strong>
+                          <p>Válassz magadat vagy egy 30 lábon belüli, készséges szövetségest. A célpont előnnyel dob Ügyesség (Lopakodás) próbákat a következő hosszú pihenőig, vagy amíg újra nem használod ezt a képességet.</p>
+                          <label className="ddb-inline-edit">
+                            Az áldás célpontja
+                            <select
+                              value={tricksterBlessingTargetType}
+                              onChange={(event) => setTricksterBlessingTargetType(event.target.value as "self" | "ally")}
+                            >
+                              <option value="self">Saját karakterem</option>
+                              <option value="ally">Szövetséges</option>
+                            </select>
+                          </label>
+                          {tricksterBlessingTargetType === "ally" && (
+                            <label className="ddb-inline-edit">
+                              Szövetséges neve
+                              <input value={tricksterBlessingTargetName} onChange={(event) => setTricksterBlessingTargetName(event.target.value)} placeholder="Célpont neve" />
+                            </label>
+                          )}
+                          <div className="ddb-inline-actions">
+                            <button type="button" onClick={activateTricksterBlessing}>Áldás aktiválása</button>
+                            <button type="button" className="ddb-secondary-button" onClick={() => setTricksterBlessingOpen(false)}>Mégse</button>
+                          </div>
+                        </div>
+                      )}
+                      {entry.feature.id === "blessing-of-the-trickster" && character.tricksterBlessingActive && (
+                        <p role="status">A cselvető áldása aktív rajtad: előny az Ügyesség (Lopakodás) próbákra.</p>
+                      )}
+                      {entry.feature.id === "blessing-of-the-trickster" && tricksterBlessingMessage && (
+                        <p role="status">{tricksterBlessingMessage}</p>
+                      )}
+                      {entry.feature.id === "corona-of-light" && coronaOfLightMessage && (
+                        <div className="ddb-inline-editor" role="status">
+                          <strong>{coronaOfLightActive ? "Fénykorona aktív" : "Fénykorona"}</strong>
+                          <p>{coronaOfLightMessage}</p>
+                          {coronaOfLightActive && <small>Fényterület: 60 láb ragyogó fény + további 30 láb félhomály. A mentődobások hátrányát a mesélő alkalmazza az érintett ellenségekre.</small>}
+                        </div>
                       )}
                       {entry.feature.id === "warding-flare" && wardingFlareOpen && (
                         <div className="ddb-inline-editor">
@@ -2510,7 +2611,7 @@ function Index() {
                             </button>
                           </div>
                           {radianceOfDawnMessage && <p role="status">{radianceOfDawnMessage}</p>}
-                          <small>A sebzésdobás egyszer történik, eredménye minden célpontra azonos; a mentődobásokat a mesélő kezeli.</small>
+                          <small>A sebzésdobás egyszer történik, eredménye minden célpontra azonos; a mentődobásokat a mesélő kezeli. {coronaOfLightActive ? "A Fénykorona miatt a ragyogó fényben lévő ellenségek hátránnyal dobják ezt a mentőt." : ""}</small>
                         </div>
                       )}
                       {entry.feature.id === "channel-divinity" && divineSparkOpen && (

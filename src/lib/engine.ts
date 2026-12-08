@@ -538,6 +538,9 @@ export function deriveSheet(
       });
     }
   }
+  if (character.subclasses?.cleric === "trickery-domain" && character.tricksterBlessingActive) {
+    rollAdjustments.push({ type: "advantage", on: "skill.stealth", source: "A cselvető áldása" });
+  }
   for (const condition of character.conditions ?? []) {
     for (const adjustment of CONDITION_ADJUSTMENTS[condition]) {
       rollAdjustments.push({ ...adjustment, source: condition });
@@ -713,6 +716,7 @@ export function applyRest(
 
   return {
     ...character,
+    tricksterBlessingActive: rest === "long" ? false : character.tricksterBlessingActive,
     divineInterventionCooldown: interventionCooldown,
     hp: {
       ...character.hp,
