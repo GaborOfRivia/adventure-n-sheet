@@ -49,7 +49,7 @@ export function lifeDomainHealingFormula(baseFormula: string, slotLevel: number)
 }
 
 export function maximizeHealingFormula(formula: string): string {
-  return formula.replace(/(\\d*)d(\\d+)/gi, (_match, countText: string, sidesText: string) => {
+  return formula.replace(/(\d*)d(\d+)/gi, (_match, countText: string, sidesText: string) => {
     const count = countText ? Number(countText) : 1;
     const sides = Number(sidesText);
     if (!Number.isSafeInteger(count) || !Number.isSafeInteger(sides) || count < 1 || sides < 2) {
