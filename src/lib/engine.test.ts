@@ -5,6 +5,7 @@ import {
   divineSparkDiceAtLevel,
   divineStrikeDamageFormula,
   lifeDomainHealingFormula,
+  maximizeHealingFormula,
   blessedHealerBonus,
   preserveLifeHealingPool,
   preserveLifeTargetLimit,
@@ -108,6 +109,12 @@ function characterWithClass(classId: string, level: number) {
 }
 
 describe("Cleric Channel Divinity", () => {
+  it("maximizes all healing dice while preserving flat modifiers", () => {
+    expect(maximizeHealingFormula("2d8+3")).toBe("16+3");
+    expect(maximizeHealingFormula("1d4+2d6-1")).toBe("4+12-1");
+    expect(maximizeHealingFormula("d8+@wis")).toBe("8+@wis");
+  });
+
   it("calculates the saving throw DC from proficiency and Wisdom", () => {
     expect(spellSaveDC(2, 3)).toBe(13);
     expect(spellSaveDC(6, 5)).toBe(19);
