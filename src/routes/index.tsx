@@ -2303,7 +2303,8 @@ function Index() {
                             (resource !== undefined &&
                               ((resource.current <= 0 &&
                                 !(entry.feature.id === "divine-intervention" &&
-                                  (character.divineInterventionCooldown ?? 0) > 0)) ||
+                                  (character.divineInterventionCooldown ?? 0) > 0) &&
+                                !(entry.feature.id === "corona-of-light" && coronaOfLightActive)) ||
                                 reservedResources.current.has(resource.id))) ||
                             (entry.feature.id === "radiance-of-the-dawn" &&
                               (!channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id))) ||
