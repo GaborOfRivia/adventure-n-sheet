@@ -36,6 +36,8 @@ import {
   divineSparkDiceAtLevel,
   divineStrikeDamageFormula,
   lifeDomainHealingFormula,
+  preserveLifeHealingPool,
+  preserveLifeTargetLimit,
   potentSpellcastingDamageFormula,
   improvedPotentSpellcastingTempHp,
   isClericCantrip,
@@ -119,6 +121,15 @@ const entityCollections = [
 ] as const;
 type EntityCollection = (typeof entityCollections)[number][0];
 
+interface PreserveLifeTargetDraft {
+  id: number;
+  name: string;
+  currentHp: string;
+  maxHp: string;
+  healing: string;
+  isSelf: boolean;
+}
+
 let localOwlbearModalQueue: Promise<void> = Promise.resolve();
 
 function uniqueRules<T extends { id: string }>(lists: T[][]): T[] {
@@ -169,6 +180,10 @@ function Index() {
   const [pendingRolls, setPendingRolls] = useState(0);
   const [rollError, setRollError] = useState("");
   const [divineSparkOpen, setDivineSparkOpen] = useState(false);
+  const [preserveLifeOpen, setPreserveLifeOpen] = useState(false);
+  const [preserveLifeTargets, setPreserveLifeTargets] = useState<PreserveLifeTargetDraft[]>([]);
+  const [preserveLifeError, setPreserveLifeError] = useState("");
+  const [preserveLifeMessage, setPreserveLifeMessage] = useState("");
   const [divineInterventionOpen, setDivineInterventionOpen] = useState(false);
   const [divineSparkTarget, setDivineSparkTarget] = useState("");
   const [divineSparkDamageType, setDivineSparkDamageType] = useState<"Sugárzó" | "Nekrotikus">("Sugárzó");
@@ -655,6 +670,114 @@ function Index() {
       false,
       dc === undefined ? "ability-check" : "save",
     );
+  }
+
+  function openPreserveLife() {
+    setPreserveLifeTargets([{
+      id: 1,
+      name: "",
+      currentHp: "",
+      maxHp: "",
+      healing: "",
+      isSelf: false,
+    }]);
+    setPreserveLifeError("");
+    setPreserveLifeMessage("");
+    setPreserveLifeOpen(true);
+  }
+
+  function addPreserveLifeTarget() {
+    setPreserveLifeTargets((current) => [
+      ...current,
+      {
+        id: Math.max(0, ...current.map((target) => target.id)) + 1,
+        name: "",
+        currentHp: "",
+        maxHp: "",
+        healing: "",
+        isSelf: false,
+      },
+    ]);
+  }
+
+  function updatePreserveLifeTarget(id: number, patch: Partial<PreserveLifeTargetDraft>) {
+    setPreserveLifeTargets((current) =>
+      current.map((target) => {
+        if (target.id === id) return { ...target, ...patch };
+        return patch.isSelf ? { ...target, isSelf: false } : target;
+      }),
+    );
+  }
+
+  function applyPreserveLife() {
+    const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0;
+    const pool = preserveLifeHealingPool(clericLevel);
+    const channelEntry = derived.features.find(
+      (feature) => feature.ownerType === "class" && feature.ownerId === "cleric" && feature.feature.id === "channel-divinity",
+    );
+    const resource = channelEntry ? featureResource(channelEntry) : undefined;
+    if (clericLevel < 3 || character.subclasses?.cleric !== "life-domain" || !resource || resource.current <= 0) {
+      setPreserveLifeError("Az Élet megőrzése most nem használható: nincs elérhető Isteni Energia töltet.");
+      return;
+    }
+    if (!preserveLifeTargets.length) {
+      setPreserveLifeError("Adj hozzá legalább egy célpontot.");
+      return;
+    }
+    const allocations = preserveLifeTargets.map((target) => {
+      const currentHp = target.isSelf ? derived.hitPoints.current : Number(target.currentHp);
+      const maxHp = target.isSelf ? derived.hitPoints.max : Number(target.maxHp);
+      const healing = Number(target.healing);
+      return { ...target, currentHp, maxHp, healing, limit: preserveLifeTargetLimit(currentHp, maxHp) };
+    });
+    for (const target of allocations) {
+      if (!target.name.trim()) {
+        setPreserveLifeError("Minden célpontnak adj meg nevet.");
+        return;
+      }
+      if (!Number.isInteger(target.currentHp) || !Number.isInteger(target.maxHp) || target.maxHp <= 0 || target.currentHp < 0 || target.currentHp > target.maxHp) {
+        setPreserveLifeError(`Érvénytelen ÉP-adat ennél a célpontnál: ${target.name}.`);
+        return;
+      }
+      if (target.currentHp > target.maxHp / 2) {
+        setPreserveLifeError(`${target.name} nem Vérző állapotú; csak legfeljebb fél életerőn lévő célpont választható.`);
+        return;
+      }
+      if (!Number.isInteger(target.healing) || target.healing <= 0 || target.healing > target.limit) {
+        setPreserveLifeError(`${target.name} legfeljebb ${target.limit} ÉP-t kaphat ezzel a képességgel.`);
+        return;
+      }
+    }
+    const total = allocations.reduce((sum, target) => sum + target.healing, 0);
+    if (total > pool) {
+      setPreserveLifeError(`Az elosztott ${total} ÉP meghaladja a rendelkezésre álló ${pool} ÉP-t.`);
+      return;
+    }
+    if (allocations.filter((target) => target.isSelf).length > 1) {
+      setPreserveLifeError("A saját karakter csak egyszer szerepelhet a célpontok között.");
+      return;
+    }
+    if (!reserveResource(resource.id)) {
+      setPreserveLifeError("Az Isteni Energia töltet használata már folyamatban van.");
+      return;
+    }
+    try {
+      spendFeatureResource(resource);
+      const selfHealing = allocations.find((target) => target.isSelf)?.healing ?? 0;
+      if (selfHealing > 0) {
+        setCharacter((current) => ({
+          ...current,
+          hp: { ...current.hp, current: Math.min(current.hp.max, current.hp.current + selfHealing) },
+        }));
+      }
+      setPreserveLifeMessage(
+        `Élet megőrzése: ${allocations.map((target) => `${target.name}: +${target.healing} ÉP`).join(", ")} · összesen ${total}/${pool} ÉP. A többi karakter ÉP-jét a saját karakterlapján kell frissíteni.`,
+      );
+      setPreserveLifeError("");
+      setPreserveLifeOpen(false);
+    } finally {
+      releaseResource(resource.id);
+    }
   }
 
   async function activateDivineSpark(mode: "heal" | "damage") {
@@ -2086,6 +2209,111 @@ function Index() {
                             </div>
                           )}
                           <small>Fontos: csak a papi varázslistán szereplő varázslat választható. A jelenlegi választó a karakterlapra felvett varázslatokból szűr; a teljes, kasztonkénti varázslista bővítése külön feladat.</small>
+                        </div>
+                      )}
+                      {entry.feature.id === "channel-divinity" && character.subclasses?.cleric === "life-domain" && (
+                        <div className="ddb-inline-editor">
+                          <div className="ddb-inline-actions">
+                            <button
+                              type="button"
+                              disabled={!resource || resource.current <= 0}
+                              onClick={openPreserveLife}
+                            >
+                              Élet megőrzése
+                            </button>
+                          </div>
+                          <small>
+                            Mágikus akció · {preserveLifeHealingPool(character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0)} ÉP-s gyógyító keret · 30 láb
+                          </small>
+                          {preserveLifeMessage && <p role="status">{preserveLifeMessage}</p>}
+                          {preserveLifeOpen && (
+                            <div className="ddb-inline-editor">
+                              {preserveLifeTargets.map((target) => (
+                                <div className="ddb-feature-card" key={target.id}>
+                                  <label>
+                                    Célpont neve
+                                    <input
+                                      value={target.name}
+                                      onChange={(event) => updatePreserveLifeTarget(target.id, { name: event.target.value })}
+                                      placeholder="Lény neve"
+                                    />
+                                  </label>
+                                  <label className="ddb-sear-undead-toggle">
+                                    <input
+                                      type="checkbox"
+                                      checked={target.isSelf}
+                                      onChange={(event) => {
+                                        const checked = event.target.checked;
+                                        updatePreserveLifeTarget(target.id, checked
+                                          ? {
+                                              isSelf: true,
+                                              name: character.name,
+                                              currentHp: String(derived.hitPoints.current),
+                                              maxHp: String(derived.hitPoints.max),
+                                            }
+                                          : { isSelf: false });
+                                      }}
+                                    />
+                                    Saját karakter
+                                  </label>
+                                  <div className="ddb-inline-actions">
+                                    <label>
+                                      Jelenlegi ÉP
+                                      <input
+                                        type="number"
+                                        min="0"
+                                        step="1"
+                                        value={target.isSelf ? derived.hitPoints.current : target.currentHp}
+                                        disabled={target.isSelf}
+                                        onChange={(event) => updatePreserveLifeTarget(target.id, { currentHp: event.target.value })}
+                                      />
+                                    </label>
+                                    <label>
+                                      Maximális ÉP
+                                      <input
+                                        type="number"
+                                        min="1"
+                                        step="1"
+                                        value={target.isSelf ? derived.hitPoints.max : target.maxHp}
+                                        disabled={target.isSelf}
+                                        onChange={(event) => updatePreserveLifeTarget(target.id, { maxHp: event.target.value })}
+                                      />
+                                    </label>
+                                    <label>
+                                      Gyógyítás
+                                      <input
+                                        type="number"
+                                        min="0"
+                                        step="1"
+                                        value={target.healing}
+                                        onChange={(event) => updatePreserveLifeTarget(target.id, { healing: event.target.value })}
+                                      />
+                                    </label>
+                                  </div>
+                                  <small>
+                                    Vérző célpont · legfeljebb {preserveLifeTargetLimit(
+                                      target.isSelf ? derived.hitPoints.current : Number(target.currentHp),
+                                      target.isSelf ? derived.hitPoints.max : Number(target.maxHp),
+                                    )} ÉP gyógyítás
+                                  </small>
+                                  <button type="button" onClick={() => setPreserveLifeTargets((current) => current.filter((item) => item.id !== target.id))}>
+                                    Célpont eltávolítása
+                                  </button>
+                                </div>
+                              ))}
+                              <div className="ddb-inline-actions">
+                                <button type="button" onClick={addPreserveLifeTarget}>Célpont hozzáadása</button>
+                                <button type="button" onClick={applyPreserveLife} disabled={!resource || resource.current <= 0}>
+                                  Gyógyítás rögzítése · Isteni Energia felhasználása
+                                </button>
+                                <button type="button" onClick={() => setPreserveLifeOpen(false)}>Mégse</button>
+                              </div>
+                              {preserveLifeError && <p role="alert">{preserveLifeError}</p>}
+                              <small>
+                                Csak a fél maximális ÉP-n vagy az alatt lévő, 30 lábon belüli lényeket válaszd ki. Az elosztott gyógyítás összege nem haladhatja meg a keretet.
+                              </small>
+                            </div>
+                          )}
                         </div>
                       )}
                       {entry.feature.id === "channel-divinity" && divineSparkOpen && (
