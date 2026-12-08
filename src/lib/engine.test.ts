@@ -4,6 +4,7 @@ import {
   applyRest,
   divineSparkDiceAtLevel,
   divineStrikeDamageFormula,
+  lifeDomainHealingFormula,
   potentSpellcastingDamageFormula,
   improvedPotentSpellcastingTempHp,
   isClericCantrip,
@@ -107,6 +108,14 @@ describe("Cleric Channel Divinity", () => {
   it("calculates the saving throw DC from proficiency and Wisdom", () => {
     expect(spellSaveDC(2, 3)).toBe(13);
     expect(spellSaveDC(6, 5)).toBe(19);
+  });
+});
+
+describe("Life Domain · Disciple of Life", () => {
+  it("adds 2 plus the expended spell slot level to healing spells", () => {
+    expect(lifeDomainHealingFormula("1d8+3", 1)).toBe("1d8+3+2+1");
+    expect(lifeDomainHealingFormula("2d8+4", 3)).toBe("2d8+4+2+3");
+    expect(lifeDomainHealingFormula("1d8+3", 0)).toBe("1d8+3+2+1");
   });
 });
 
