@@ -44,6 +44,10 @@ export function divineStrikeDamageFormula(
   return `${baseFormula}+${clericLevel >= 14 ? "2d8" : "1d8"}`;
 }
 
+export function lifeDomainHealingFormula(baseFormula: string, slotLevel: number): string {
+  return `${baseFormula}+2+${Math.max(1, Math.trunc(slotLevel))}`;
+}
+
 export function improvedPotentSpellcastingTempHp(wisdomModifier: number): number {
   return Math.max(0, wisdomModifier * 2);
 }
