@@ -911,7 +911,7 @@ function Index() {
     }));
     setTricksterBlessingMessage(
       tricksterBlessingTargetType === "self"
-        ? "A cselvető áldása aktív: előnyöd van az Ügyesség (Lopakodás) próbákra a következő hosszú pihenődig, vagy amíg újra nem használod ezt a képességet."
+        ? "A szemfényvesztő áldása aktív: előnyöd van az Ügyesség (Lopakodás) próbákra a következő hosszú pihenődig, vagy amíg újra nem használod ezt a képességet."
         : `A cselvető áldását ${targetName} kapta. A saját karakterlapján kell rögzíteni az előnyt az Ügyesség (Lopakodás) próbákra. Az áldás a következő hosszú pihenődig vagy a képesség újbóli használatáig tart.`,
     );
     setTricksterBlessingOpen(false);
@@ -2371,7 +2371,7 @@ function Index() {
                       )}
                       {entry.feature.id === "blessing-of-the-trickster" && tricksterBlessingOpen && (
                         <div className="ddb-inline-editor">
-                          <strong>A cselvető áldása</strong>
+                          <strong>A szemfényvesztő áldása</strong>
                           <p>Válassz magadat vagy egy 30 lábon belüli, készséges szövetségest. A célpont előnnyel dob Ügyesség (Lopakodás) próbákat a következő hosszú pihenőig, vagy amíg újra nem használod ezt a képességet.</p>
                           <label className="ddb-inline-edit">
                             Az áldás célpontja
@@ -2396,7 +2396,7 @@ function Index() {
                         </div>
                       )}
                       {entry.feature.id === "blessing-of-the-trickster" && character.tricksterBlessingActive && (
-                        <p role="status">A cselvető áldása aktív rajtad: előny az Ügyesség (Lopakodás) próbákra.</p>
+                        <p role="status">A szemfényvesztő áldása aktív rajtad: előny az Ügyesség (Lopakodás) próbákra.</p>
                       )}
                       {entry.feature.id === "blessing-of-the-trickster" && tricksterBlessingMessage && (
                         <p role="status">{tricksterBlessingMessage}</p>
