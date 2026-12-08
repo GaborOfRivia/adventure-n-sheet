@@ -186,6 +186,8 @@ function Index() {
   const [divineSparkOpen, setDivineSparkOpen] = useState(false);
   const [radianceOfDawnOpen, setRadianceOfDawnOpen] = useState(false);
   const [radianceOfDawnMessage, setRadianceOfDawnMessage] = useState("");
+  const [coronaOfLightActive, setCoronaOfLightActive] = useState(false);
+  const [coronaOfLightMessage, setCoronaOfLightMessage] = useState("");
   const [wardingFlareOpen, setWardingFlareOpen] = useState(false);
   const [wardingFlareTargetType, setWardingFlareTargetType] = useState<"self" | "ally">("self");
   const [wardingFlareTargetName, setWardingFlareTargetName] = useState("");
@@ -850,7 +852,9 @@ function Index() {
           saveDc +
           " ellen. Sikertelen mentés: " +
           result.total +
-          " sugárzó sebzés; sikeres mentés: ennek fele (lefelé kerekítve). A területen lévő mágikus sötétség eloszlik. A célpontok és a mentődobások kezelését a mesélő végzi.",
+          " sugárzó sebzés; sikeres mentés: ennek fele (lefelé kerekítve). A területen lévő mágikus sötétség eloszlik. " +
+          (coronaOfLightActive ? "A Fénykorona miatt a ragyogó fényben lévő ellenségek hátránnyal dobják ezt a mentőt. " : "") +
+          "A célpontok és a mentődobások kezelését a mesélő végzi.",
       );
       setRollError("");
     } finally {
@@ -926,6 +930,30 @@ function Index() {
         setWardingFlareMessage("A Védelmező felvillanás használva. A mesélő hátrányt ad a kiváltó támadódobásra; ideiglenes életerőt most nem osztottál.");
       }
       setWardingFlareOpen(false);
+      setRollError("");
+    } finally {
+      releaseResource(resource.id);
+    }
+  }
+
+  function activateCoronaOfLight() {
+    if (coronaOfLightActive) {
+      setCoronaOfLightActive(false);
+      setCoronaOfLightMessage("A Fénykoronát megszüntetted. Ez nem igényel akciót.");
+      return;
+    }
+    const entry = derived.features.find((feature) =>
+      feature.ownerType === "subclass" && feature.ownerId === "light-domain" && feature.feature.id === "corona-of-light",
+    );
+    const resource = entry ? featureResource(entry) : undefined;
+    if (!resource || resource.current <= 0 || !reserveResource(resource.id)) {
+      setRollError("Nincs felhasználható Fénykorona-használatod.");
+      return;
+    }
+    try {
+      spendFeatureResource(resource);
+      setCoronaOfLightActive(true);
+      setCoronaOfLightMessage("A Fénykorona aktív: 1 percig 60 láb sugarú ragyogó fényt és további 30 láb félhomályt árasztasz. A ragyogó fényben lévő ellenségek hátránnyal dobják a mentőket a Hajnal ragyogása és a tűz- vagy sugárzósebzést okozó varázslataid ellen. Az időtartamot a játékasztalnál kövesd.");
       setRollError("");
     } finally {
       releaseResource(resource.id);
@@ -2278,7 +2306,9 @@ function Index() {
                                   (character.divineInterventionCooldown ?? 0) > 0)) ||
                                 reservedResources.current.has(resource.id))) ||
                             (entry.feature.id === "radiance-of-the-dawn" &&
-                              (!channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id)))
+                              (!channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id))) ||
+                            (entry.feature.id === "corona-of-light" && !coronaOfLightActive &&
+                              (resource === undefined || resource.current <= 0 || reservedResources.current.has(resource.id)))
                           }
                           onClick={() => {
                             if (entry.feature.id === "channel-divinity") {
@@ -2287,6 +2317,8 @@ function Index() {
                               setRadianceOfDawnOpen((open) => !open);
                             } else if (entry.feature.id === "warding-flare" && (character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0) >= 6) {
                               setWardingFlareOpen((open) => !open);
+                            } else if (entry.feature.id === "corona-of-light") {
+                              activateCoronaOfLight();
                             } else if (entry.feature.id === "divine-intervention") {
                               setDivineInterventionOpen((open) => !open);
                             } else {
@@ -2298,7 +2330,9 @@ function Index() {
                             ? "Isteni Energia"
                             : entry.feature.id === "divine-intervention"
                               ? "Varázslat kiválasztása"
-                              : entry.feature.id === "bardic-inspiration"
+                              : entry.feature.id === "corona-of-light"
+                                ? (coronaOfLightActive ? "Fénykorona megszüntetése" : "Fénykorona aktiválása")
+                                : entry.feature.id === "bardic-inspiration"
                               ? "Felhasználás rögzítése"
                               : entry.feature.id === "warding-flare"
                                 ? "Reakció használata"
@@ -2306,6 +2340,13 @@ function Index() {
                                 ? "Használat / dobás"
                                 : "Használat"}
                         </button>
+                      )}
+                      {entry.feature.id === "corona-of-light" && coronaOfLightMessage && (
+                        <div className="ddb-inline-editor" role="status">
+                          <strong>{coronaOfLightActive ? "Fénykorona aktív" : "Fénykorona"}</strong>
+                          <p>{coronaOfLightMessage}</p>
+                          {coronaOfLightActive && <small>Fényterület: 60 láb ragyogó fény + további 30 láb félhomály. A mentődobások hátrányát a mesélő alkalmazza az érintett ellenségekre.</small>}
+                        </div>
                       )}
                       {entry.feature.id === "warding-flare" && wardingFlareOpen && (
                         <div className="ddb-inline-editor">
@@ -2510,7 +2551,7 @@ function Index() {
                             </button>
                           </div>
                           {radianceOfDawnMessage && <p role="status">{radianceOfDawnMessage}</p>}
-                          <small>A sebzésdobás egyszer történik, eredménye minden célpontra azonos; a mentődobásokat a mesélő kezeli.</small>
+                          <small>A sebzésdobás egyszer történik, eredménye minden célpontra azonos; a mentődobásokat a mesélő kezeli. {coronaOfLightActive ? "A Fénykorona miatt a ragyogó fényben lévő ellenségek hátránnyal dobják ezt a mentőt." : ""}</small>
                         </div>
                       )}
                       {entry.feature.id === "channel-divinity" && divineSparkOpen && (
