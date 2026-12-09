@@ -3168,6 +3168,28 @@ function Index() {
                               </p>
                             </>
                           )}
+                          {character.concentrationSpell.spellId === "detect-evil-and-good" && (
+                            <p className="ddb-muted">
+                              Gonosz és jó érzékelése (Detect Evil and Good): 30 lábon belül érzékeled az Aberrációk,
+                              Égi lények, Elemi lények, Tündérek, Alvilági lények és Élőholtak jelenlétét, valamint
+                              a hozzájuk kapcsolódó mágikus helyeket és tárgyakat. Az érzékeléshez a legtöbb akadály
+                              nem jelent védelmet, de a varázslatot a megfelelő vastagságú föld, kő, fa vagy fém elzárhatja.
+                            </p>
+                          )}
+                          {character.concentrationSpell.spellId === "detect-magic" && (
+                            <p className="ddb-muted">
+                              Mágia érzékelése (Detect Magic): 30 lábon belül érzékeled a mágia jelenlétét.
+                              Akcióként megvizsgálhatod egy látható lény vagy tárgy auráját, és megismerheted
+                              a mágia iskoláját. A vastag kő, közönséges fém, ólom, fa vagy föld elzárhatja az érzékelést.
+                            </p>
+                          )}
+                          {character.concentrationSpell.spellId === "detect-poison-and-disease" && (
+                            <p className="ddb-muted">
+                              Méreg és betegség érzékelése (Detect Poison and Disease): 30 lábon belül érzékeled
+                              a mérgek, mérgező lények és betegségek jelenlétét, és megállapíthatod a méreg vagy
+                              betegség típusát. A legtöbb akadály elzárja az érzékelést.
+                            </p>
+                          )}
                           {["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good"].includes(character.concentrationSpell.spellId) && (
                             <>
                               {character.concentrationSpell.spellId === "calm-emotions" && (
