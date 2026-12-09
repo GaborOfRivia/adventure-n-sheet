@@ -1163,8 +1163,12 @@ function Index() {
     }
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false) {
     if (!rollReady) return;
+    if (asRitual && (viaDivineIntervention || !spell.ritual || spell.level === 0)) {
+      setRollError("Ezt a varázslatot nem lehet rituáléként elmondani.");
+      return;
+    }
     if (!viaDivineIntervention && clericLevel > 0 && isClericSpell(spell) && !canCastClericSpell(character, spell, clericAutomaticSpellIds)) {
       setRollError("Ezt a papi varázslatot előbb ki kell választanod vagy elő kell készítened.");
       return;
@@ -1181,8 +1185,8 @@ function Index() {
       setRollError("Az Isteni közbeavatkozás csak legfeljebb 5. szintű, nem reakcióként elmondott varázslatra használható.");
       return;
     }
-    const slot = viaDivineIntervention ? undefined : availableSpellSlot(spell);
-    if (!viaDivineIntervention && spell.level > 0 && !slot) {
+    const slot = viaDivineIntervention || asRitual ? undefined : availableSpellSlot(spell);
+    if (!viaDivineIntervention && !asRitual && spell.level > 0 && !slot) {
       setRollError("Nincs elérhető varázslathely ehhez a varázslathoz.");
       return;
     }
@@ -3004,6 +3008,16 @@ function Index() {
                             >
                               Elmondás{slot ? ` · ${slot.level}. szint` : ""}
                             </button>
+                            {spell.ritual && spell.level > 0 && (
+                              <button
+                                type="button"
+                                className="ddb-spellbook-ritual-button"
+                                disabled={!rollReady || !canCast}
+                                onClick={() => void castSpell(spell, false, true)}
+                              >
+                                Rituáléként (+10 perc)
+                              </button>
+                            )}
                           </div>
                           {expanded && (
                             <div className="ddb-spellbook-details">
@@ -3012,7 +3026,7 @@ function Index() {
                                 <span>Időtartam: {spell.duration ?? "—"}</span>
                                 <span>Összetevők: {components || "—"}{spell.components.material && spell.components.materialDescription ? ` · ${spell.components.materialDescription}` : ""}</span>
                                 <span>{spell.concentration ? "Összpontosítást igényel" : "Nem igényel összpontosítást"}</span>
-                                {spell.ritual && <span>Rituálé</span>}
+                                {spell.ritual && <span>Rituálé: +10 perc, varázshely nélkül</span>}
                               </div>
                             </div>
                           )}
