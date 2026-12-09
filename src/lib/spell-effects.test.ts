@@ -161,3 +161,22 @@ describe("Aura of Purity spell defense", () => {
     expect(removeSpellDefenses(refreshed, "aura-of-purity")).toEqual([]);
   });
 });
+
+describe("Stoneskin spell defense", () => {
+  it("grants bludgeoning, piercing, and slashing resistance only when self-targeted", () => {
+    const effect = { spellId: "stoneskin", name: "Kőbőr", remainingSeconds: 3600 };
+    expect(syncSpellDefenses([], effect)).toEqual([]);
+    const active = syncSpellDefenses([], { ...effect, targetIsSelf: true });
+    expect(active).toHaveLength(3);
+    expect(active.map((defense) => defense.damageType).sort()).toEqual(["bludgeoning", "piercing", "slashing"]);
+    expect(active.every((defense) => defense.kind === "resistance" && defense.sourceId === "stoneskin")).toBe(true);
+  });
+
+  it("refreshes rather than stacks and removes all Stoneskin defenses when concentration ends", () => {
+    const first = syncSpellDefenses([], { spellId: "stoneskin", name: "Kőbőr", remainingSeconds: 3600, targetIsSelf: true });
+    const refreshed = syncSpellDefenses(first, { spellId: "stoneskin", name: "Kőbőr", remainingSeconds: 1800, targetIsSelf: true });
+    expect(refreshed).toHaveLength(3);
+    expect(refreshed.every((defense) => defense.remainingSeconds === 1800)).toBe(true);
+    expect(removeSpellDefenses(refreshed, "stoneskin")).toEqual([]);
+  });
+});

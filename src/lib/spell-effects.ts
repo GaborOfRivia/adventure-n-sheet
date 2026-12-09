@@ -57,6 +57,7 @@ export function syncSpellDefenses(
 
   let damageTypes: DamageType[] = [];
   if (effect.spellId === "protection-from-poison") damageTypes = ["poison"];
+  if (effect.spellId === "stoneskin") damageTypes = ["bludgeoning", "piercing", "slashing"];
   if (effect.spellId === "aura-of-life") damageTypes = ["necrotic"];
   if (effect.spellId === "aura-of-purity") damageTypes = ["poison"];
   if (effect.spellId === "protection-from-energy" && effect.damageType) damageTypes = [effect.damageType];
