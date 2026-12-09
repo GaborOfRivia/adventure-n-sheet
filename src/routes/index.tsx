@@ -1255,6 +1255,15 @@ function Index() {
         if (spell.concentration && previousConcentration && previousConcentration.spellId !== spell.id) {
           activeDefenses = removeSpellDefenses(activeDefenses, previousConcentration.spellId);
         }
+        if (spell.concentration && nextConcentration?.targetIsSelf) {
+          activeDefenses = syncSpellDefenses(activeDefenses, {
+            spellId: nextConcentration.spellId,
+            name: nextConcentration.name,
+            remainingSeconds: nextConcentration.remainingSeconds ?? spellDurationSeconds(nextConcentration.duration) ?? 3600,
+            targetIsSelf: nextConcentration.targetIsSelf,
+            damageType: nextConcentration.damageType,
+          });
+        }
         if (refreshedEffect) activeDefenses = syncSpellDefenses(activeDefenses, refreshedEffect);
         return {
           ...current,
