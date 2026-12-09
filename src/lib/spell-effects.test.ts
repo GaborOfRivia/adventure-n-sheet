@@ -180,3 +180,26 @@ describe("Stoneskin spell defense", () => {
     expect(removeSpellDefenses(refreshed, "stoneskin")).toEqual([]);
   });
 });
+
+
+describe("Fire Shield spell defense", () => {
+  it("grants the selected resistance only while the self-targeted shield is active", () => {
+    const effect = { spellId: "fire-shield", name: "Tűzpajzs", remainingSeconds: 600, targetIsSelf: true };
+    expect(syncSpellDefenses([], effect)).toEqual([]);
+    const warmShield = syncSpellDefenses([], { ...effect, damageType: "cold" });
+    expect(warmShield).toHaveLength(1);
+    expect(warmShield[0]).toMatchObject({ kind: "resistance", damageType: "cold", sourceId: "fire-shield" });
+    const chillShield = syncSpellDefenses([], { ...effect, damageType: "fire" });
+    expect(chillShield).toHaveLength(1);
+    expect(chillShield[0]).toMatchObject({ kind: "resistance", damageType: "fire", sourceId: "fire-shield" });
+    expect(syncSpellDefenses([], { ...effect, targetIsSelf: false, damageType: "cold" })).toEqual([]);
+  });
+
+  it("refreshes the selected shield resistance and removes it when the effect ends", () => {
+    const first = syncSpellDefenses([], { spellId: "fire-shield", name: "Tűzpajzs", remainingSeconds: 600, targetIsSelf: true, damageType: "cold" });
+    const refreshed = syncSpellDefenses(first, { spellId: "fire-shield", name: "Tűzpajzs", remainingSeconds: 300, targetIsSelf: true, damageType: "fire" });
+    expect(refreshed).toHaveLength(1);
+    expect(refreshed[0]).toMatchObject({ damageType: "fire", remainingSeconds: 300 });
+    expect(removeSpellDefenses(refreshed, "fire-shield")).toEqual([]);
+  });
+});
