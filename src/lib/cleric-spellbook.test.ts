@@ -1,0 +1,143 @@
+import { describe, expect, it } from "vitest";
+import { defaultCharacter, type Character } from "./character";
+import {
+  adjustSpellSlot,
+  canCastClericSpell,
+  clericCantripLimit,
+  clericClassLevel,
+  clericPreparationLimit,
+  isClericSpell,
+  lowestAvailableSlot,
+  preparedClericSpells,
+  selectedClericCantrips,
+  toggleClericSpell,
+} from "./cleric-spellbook";
+import { SRD_CONTENT } from "./rules";
+import type { DerivedSpellSlot } from "./engine";
+
+const clericSpells = SRD_CONTENT.spells.filter((spell) => spell.source === "PHB2024");
+const cantrips = clericSpells.filter((spell) => spell.level === 0);
+const firstLevelSpells = clericSpells.filter((spell) => spell.level === 1);
+
+function makeCleric(level = 1, wisdom = 16): Character {
+  const character = defaultCharacter();
+  return {
+    ...character,
+    classId: "cleric",
+    level,
+    classLevels: [{ classId: "cleric", level }],
+    abilities: { ...character.abilities, wis: wisdom },
+    spellIds: [],
+    preparedSpellIds: [],
+  };
+}
+
+const slot = (id: string, level: number, current: number, max = current, casterType: "spell" | "pact" = "spell"): DerivedSpellSlot => ({
+  id,
+  level,
+  current,
+  max,
+  casterType,
+  recharge: casterType === "pact" ? "short" : "long",
+});
+
+describe("Cleric spellbook rules", () => {
+  it("recognizes the PHB 2024 Cleric ritual spell list", () => {
+    expect(clericSpells.filter((spell) => spell.ritual).map((spell) => spell.id).sort()).toEqual([
+      "augury",
+      "commune",
+      "detect-magic",
+      "detect-poison-and-disease",
+      "divination",
+      "feign-death",
+      "forbiddance",
+      "gentle-repose",
+      "meld-into-stone",
+      "purify-food-and-drink",
+      "silence",
+      "water-walk",
+    ]);
+  });
+
+  it("recognizes all 117 PHB 2024 Cleric spells", () => {
+    expect(clericSpells).toHaveLength(117);
+    expect(clericSpells.every(isClericSpell)).toBe(true);
+  });
+
+  it("uses the Cleric class level in multiclass characters", () => {
+    const character = makeCleric(5);
+    expect(clericClassLevel({
+      ...character,
+      classId: "fighter",
+      level: 7,
+      classLevels: [{ classId: "fighter", level: 4 }, { classId: "cleric", level: 3 }],
+    })).toBe(3);
+  });
+
+  it("uses the character level as a fallback when classLevels are absent", () => {
+    const character = makeCleric(5);
+    expect(clericClassLevel({ ...character, classLevels: [] })).toBe(5);
+  });
+
+  it("enforces the Cleric cantrip progression", () => {
+    expect([1, 3, 4, 9, 10, 20].map(clericCantripLimit)).toEqual([3, 3, 4, 4, 5, 5]);
+  });
+
+  it("limits cantrip selection and allows removal", () => {
+    const spells = cantrips.slice(0, 4);
+    let character = makeCleric(1);
+    for (const spell of spells.slice(0, 3)) character = toggleClericSpell(character, spell, spells);
+    expect(selectedClericCantrips(character, spells)).toHaveLength(3);
+    expect(canCastClericSpell(character, spells[0]!)).toBe(true);
+    const blocked = toggleClericSpell(character, spells[3]!, spells);
+    expect(blocked.spellIds).toEqual(character.spellIds);
+    character = toggleClericSpell(character, spells[0]!, spells);
+    expect(selectedClericCantrips(character, spells)).toHaveLength(2);
+  });
+
+  it("uses the 2024 PHB Cleric Features table for prepared spell limits", () => {
+    expect(Array.from({ length: 20 }, (_, index) => clericPreparationLimit(index + 1))).toEqual([
+      4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22,
+    ]);
+    expect(clericPreparationLimit(0)).toBe(0);
+  });
+
+  it("enforces preparation limits and maximum spell level", () => {
+    const character = makeCleric(1, 8);
+    const spells = firstLevelSpells.slice(0, 5);
+    let selected = character;
+    for (const spell of spells.slice(0, 4)) selected = toggleClericSpell(selected, spell, spells);
+    expect(preparedClericSpells(selected, spells)).toHaveLength(4);
+    expect(canCastClericSpell(selected, spells[0]!)).toBe(true);
+    expect(toggleClericSpell(selected, spells[4]!, spells).preparedSpellIds).toEqual(selected.preparedSpellIds);
+    const higherLevel = clericSpells.find((spell) => spell.level === 2)!;
+    expect(toggleClericSpell(character, higherLevel, clericSpells).preparedSpellIds).toEqual([]);
+  });
+
+  it("keeps automatic domain spells prepared and outside the manual limit", () => {
+    const character = makeCleric(1);
+    const automatic = firstLevelSpells[0]!;
+    const manuallyPrepared = firstLevelSpells[1]!;
+    const selected = toggleClericSpell(character, manuallyPrepared, firstLevelSpells, [automatic.id]);
+    expect(canCastClericSpell(selected, automatic, [automatic.id])).toBe(true);
+    expect(toggleClericSpell(selected, automatic, firstLevelSpells, [automatic.id])).toBe(selected);
+    expect(preparedClericSpells(selected, firstLevelSpells, [automatic.id])).toEqual([manuallyPrepared.id]);
+  });
+
+  it("tracks spell slot use and restoration within bounds", () => {
+    const spellSlot = slot("spell-slot-1", 1, 2, 4);
+    const spent = adjustSpellSlot(makeCleric(), spellSlot, -1);
+    expect(spent.resources?.spellSlots?.[spellSlot.id]).toBe(3);
+    const restored = adjustSpellSlot(spent, spellSlot, 10);
+    expect(restored.resources?.spellSlots?.[spellSlot.id]).toBe(4);
+    const unchanged = adjustSpellSlot(restored, spellSlot, -10);
+    expect(unchanged.resources?.spellSlots?.[spellSlot.id]).toBe(0);
+  });
+
+  it("chooses the lowest eligible unreserved spell slot", () => {
+    const slots = [slot("spell-slot-3", 3, 1), slot("spell-slot-1", 1, 1), slot("pact-slot", 2, 1, 2, "pact")];
+    expect(lowestAvailableSlot(slots, 1)?.id).toBe("spell-slot-1");
+    expect(lowestAvailableSlot(slots, 1, new Set(["spell-slot-1"]))?.id).toBe("pact-slot");
+    expect(lowestAvailableSlot(slots, 4)).toBeUndefined();
+  });
+});

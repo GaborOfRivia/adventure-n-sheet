@@ -1,20 +1,26 @@
 import type { Character } from './character';
-import { abilityMod, effectiveAbilities } from './character';
 import type { DerivedSpellSlot } from './engine';
 import type { SpellRule } from '@/types/rules';
 
 // Compatibility for the small SRD list predating class-list metadata, not a spell database.
 const LEGACY_CLERIC_IDS = new Set(['cure-wounds', 'guidance', 'sacred-flame', 'thaumaturgy', 'light', 'mending', 'resistance', 'spare-the-dying', 'toll-the-dead', 'word-of-radiance']);
 export function isClericSpell(spell: SpellRule): boolean {
+  if (spell.source === 'PHB2024') return true;
   const classes = spell.classes ?? spell.classIds;
   return classes ? classes.some((id) => id.toLowerCase() === 'cleric') : LEGACY_CLERIC_IDS.has(spell.id);
 }
 export function clericClassLevel(character: Character): number {
-  return character.classLevels?.filter((entry) => entry.classId === 'cleric').reduce((sum, entry) => sum + entry.level, 0)
-    ?? (character.classId === 'cleric' ? character.level : 0);
+  const classLevel = character.classLevels
+    ?.filter((entry) => entry.classId === 'cleric')
+    .reduce((sum, entry) => sum + entry.level, 0) ?? 0;
+  return classLevel > 0 ? classLevel : character.classId === 'cleric' ? character.level : 0;
 }
-export function clericPreparationLimit(level: number, wisdomModifier: number): number {
-  return Math.max(1, Math.trunc(level) + Math.trunc(wisdomModifier));
+const CLERIC_PREPARED_SPELLS = [0, 4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22] as const;
+
+/** The 2024 PHB Cleric Features table sets prepared spells by Cleric level; Wisdom doesn't change this count. */
+export function clericPreparationLimit(level: number): number {
+  const clericLevel = Math.min(20, Math.max(0, Math.trunc(level)));
+  return CLERIC_PREPARED_SPELLS[clericLevel] ?? 0;
 }
 export function clericCantripLimit(level: number): number {
   return level >= 10 ? 5 : level >= 4 ? 4 : level >= 1 ? 3 : 0;
@@ -42,7 +48,7 @@ export function toggleClericSpell(character: Character, spell: SpellRule, spells
     if (selectedClericCantrips(character, spells).length >= clericCantripLimit(level)) return character;
   } else {
     if (spell.level > Math.min(9, Math.ceil(level / 2))) return character;
-    if (preparedClericSpells(character, spells, automaticIds).length >= clericPreparationLimit(level, abilityMod(effectiveAbilities(character).wis))) return character;
+    if (preparedClericSpells(character, spells, automaticIds).length >= clericPreparationLimit(level)) return character;
   }
   return { ...character, [key]: [...ids, spell.id] };
 }
