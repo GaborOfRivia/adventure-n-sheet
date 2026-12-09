@@ -65,6 +65,8 @@ export interface Character {
   featIds?: string[];
   itemIds?: string[];
   spellIds?: string[];
+  /** Prepared Cleric leveled spells; cantrips are tracked separately in spellIds. */
+  preparedSpellIds?: string[];
   resources?: CharacterResourceState;
   conditions: ConditionId[];
   speciesId: string;
@@ -166,6 +168,19 @@ export function defaultCharacter(): Character {
 }
 
 export const clampLevel = (l: number) => Math.min(20, Math.max(1, Math.floor(l || 1)));
+
+/** 2024 PHB Cleric prepared leveled spells: Cleric level + Wisdom modifier, minimum one. */
+export function clericPreparedSpellLimit(character: Character): number {
+  const clericLevel = character.classLevels?.find((entry) => entry.classId === "cleric")?.level ?? 0;
+  return clericLevel > 0 ? Math.max(1, clericLevel + abilityMod(effectiveAbilities(character).wis)) : 0;
+}
+
+/** 2024 PHB Cleric cantrip progression. */
+export function clericCantripLimit(clericLevel: number): number {
+  if (clericLevel >= 10) return 5;
+  if (clericLevel >= 4) return 4;
+  return clericLevel >= 1 ? 3 : 0;
+}
 
 export const EXPERIENCE_THRESHOLDS = [
   0, 300, 900, 2700, 5500, 14000, 23000, 34000, 48000, 64000,
@@ -479,7 +494,10 @@ export function normalizeCharacter(
       ? r.itemIds.filter((id): id is string => typeof id === "string")
       : [],
     spellIds: Array.isArray(r.spellIds)
-      ? r.spellIds.filter((id): id is string => typeof id === "string")
+      ? [...new Set(r.spellIds.filter((id): id is string => typeof id === "string" && contentPacks.flatMap((pack) => pack.spells).some((spell) => spell.id === id && spell.level === 0)))].slice(0, clericCantripLimit(clericLevel))
+      : [],
+    preparedSpellIds: Array.isArray(r.preparedSpellIds)
+      ? [...new Set(r.preparedSpellIds.filter((id): id is string => typeof id === "string" && contentPacks.flatMap((pack) => pack.spells).some((spell) => spell.id === id && spell.level > 0)))].slice(0, Math.max(0, clericLevel + abilityMod(abilities.wis + (boostMode === "three" ? (backgroundBoosts.filter((a) => a === "wis").length) : backgroundBoosts[0] === "wis" ? 2 : backgroundBoosts[1] === "wis" ? 1 : 0))))
       : [],
     conditions: Array.isArray(r.conditions)
       ? r.conditions.filter(
