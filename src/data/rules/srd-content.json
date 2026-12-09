@@ -3326,6 +3326,436 @@
         "type": "save",
         "ability": "cha"
       }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "animate-dead",
+      "name": "Holttest megelevenítése",
+      "level": 3,
+      "school": "Nekromancia",
+      "description": "Egy holttestet vagy csontvázat élőhalott szolgává változtatsz, amely engedelmeskedik a parancsaidnak. A varázslat magasabb szintű helyen további holttesteket is megeleveníthet.",
+      "castingTime": "1 perc",
+      "range": "10 láb",
+      "duration": "Azonnali",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy csepp vér, egy darab hús és egy csipet csontpor"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": true,
+      "id": "aura-of-vitality",
+      "name": "Életerő aurája",
+      "level": 3,
+      "school": "Abjuráció",
+      "description": "Gyógyító energia sugárzik belőled 30 láb sugarú aurában. A varázslat ideje alatt bónuszakcióként egy, az aurában lévő lénynek életerőt állíthatsz vissza.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (30 láb aura)",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "components": {
+        "verbal": true,
+        "material": false,
+        "somatic": true,
+        "materialDescription": ""
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": true,
+      "id": "beacon-of-hope",
+      "name": "A remény jelzőfénye",
+      "level": 3,
+      "school": "Abjuráció",
+      "description": "Reményt és kitartást adsz a hatótávon belüli általad választott lényeknek. A célpontok előnyt kapnak a Bölcsesség- és halálmentő dobásaikra, és a rájuk ható gyógyítás maximális értéket állít helyre.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": true,
+      "id": "bestow-curse",
+      "name": "Átok sújtása",
+      "level": 3,
+      "school": "Nekromancia",
+      "description": "Megérintesz egy lényt, amely Bölcsesség mentőt dob. Sikertelenség esetén átkot választasz: hátrányt kap egy választott képességpróbára és mentődobásra, a támadásai hátránnyal történnek ellened, minden körében Bölcsesség mentőt kell dobnia, vagy a te támadásaid és varázslataid extra nekrotikus sebzést okoznak neki.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": true,
+      "id": "clairvoyance",
+      "name": "Tisztánlátás",
+      "level": 3,
+      "school": "Jóslás",
+      "description": "Egy általad ismert vagy nyilvánvaló helyen láthatatlan érzékelőpontot hozol létre. A ponton keresztül úgy látsz vagy hallasz, mintha ott lennél; a két érzékelési mód között akcióként válthatsz.",
+      "castingTime": "10 perc",
+      "range": "1 mérföld",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy legalább 100 arany értékű drágakő, amelyet a varázslat elfogyaszt"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "create-food-and-water",
+      "name": "Étel és víz teremtése",
+      "level": 3,
+      "school": "Megidézés",
+      "description": "Egyszerű, tápláló ételt és tiszta vizet teremtesz, amely elegendő legfeljebb tizenöt Humanoid vagy öt Lovas állat számára egy napra. Az étel 24 óra után megromlik, de a víz nem.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Azonnali",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "daylight",
+      "name": "Napfény",
+      "level": 3,
+      "school": "Evokáció",
+      "description": "Egy tárgyból vagy pontból ragyogó napfény árad 60 láb sugarú körben, további 60 lábnyi félhomállyal. Ha a fény átfed egy mágikus sötétséggel, a varázslat szintjének megfelelően megszüntetheti azt.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "1 óra",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "dispel-magic",
+      "name": "Mágia eloszlatása",
+      "level": 3,
+      "school": "Abjuráció",
+      "description": "Egy hatótávon belüli lényen, tárgyon vagy mágikus hatáson véget vetsz egy varázslatnak. Az alacsonyabb szintű varázslatok automatikusan megszűnnek; magasabb szintű hatás ellen képességpróbát kell tenned a varázslási képességeddel.",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Azonnali",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": true,
+      "concentration": false,
+      "id": "feign-death",
+      "name": "Holtak tettetése",
+      "level": 3,
+      "school": "Nekromancia",
+      "description": "Megérintesz egy készséges lényt, amely kataleptikus állapotba kerül: halottnak tűnik, és a vizsgálatot végzők számára is annak látszik. A célpont ellenállást kap minden sebzéssel szemben a varázslat idejére, és védett bizonyos méreg- és betegség-hatásokkal szemben.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "1 óra",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy csipet temetőföld"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "glyph-of-warding",
+      "name": "Őrző rúna",
+      "level": 3,
+      "school": "Abjuráció",
+      "description": "Rúnát írsz egy felületre vagy lezárható tárgyba. Meghatározol egy kiváltó feltételt, amely aktiválja a rúnát, majd választasz robbanó rúnát vagy varázslatrúnát. Aktiváláskor a rúna a tárolt hatást szabadítja fel.",
+      "castingTime": "1 óra",
+      "range": "Érintés",
+      "duration": "Amíg el nem oszlatják vagy aktiválódik",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "legalább 200 arany értékű tömjén és gyémántpor, amelyet a varázslat elfogyaszt"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "magic-circle",
+      "name": "Mágikus kör",
+      "level": 3,
+      "school": "Abjuráció",
+      "description": "Egy 10 láb sugarú, függőleges mágikus kört hozol létre, amely védi a területet a választott természetfeletti lények ellen. A megfelelő típusú lények nem léphetnek be önként, és a kör akadályozhatja a megidézést vagy a birtokbavételt.",
+      "castingTime": "1 perc",
+      "range": "10 láb",
+      "duration": "1 óra",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "szentelt víz vagy ezüst és vaspor"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "mass-healing-word",
+      "name": "Tömeges gyógyító szó",
+      "level": 3,
+      "school": "Abjuráció",
+      "description": "Legfeljebb hat, általad választott, hatótávon belüli lény hallja gyógyító szavadat, és mindegyikük életerőt nyer vissza. A varázslat nem hat élőhalottakra vagy szerkezetekre.",
+      "castingTime": "1 bónuszakció",
+      "range": "60 láb",
+      "duration": "Azonnali",
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "damageFormula": "2d4+@wis.mod",
+      "damageType": "gyógyítás",
+      "upcast": {
+        "formulaPerLevel": "1d4",
+        "startsAtLevel": 3
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": true,
+      "concentration": false,
+      "id": "meld-into-stone",
+      "name": "Kőbe olvadás",
+      "level": 3,
+      "school": "Transzmutáció",
+      "description": "Belépsz egy olyan kőtárgyba vagy kőfelületbe, amely elég nagy ahhoz, hogy teljesen befogadjon. A varázslat ideje alatt nem érzékelheted a külvilágot, de hallhatod a környezetedet, és a varázslat vége előtt kiléphetsz.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "8 óra",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": true,
+      "id": "protection-from-energy",
+      "name": "Védelem az energiától",
+      "level": 3,
+      "school": "Abjuráció",
+      "description": "Megérintesz egy készséges lényt, és egy választott energiával szemben ellenállást adsz neki: sav, hideg, tűz, villám vagy mennydörgés sebzése ellen.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "remove-curse",
+      "name": "Átok eltávolítása",
+      "level": 3,
+      "school": "Abjuráció",
+      "description": "Érintéseddel megszüntetsz minden átkot, amely egy lényt vagy tárgyat sújt. Egy átkozott mágikus tárgy átka nem szűnik meg, de a viselője ráhangolódása megszakad, így a tárgy levehető vagy eldobható.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "revivify",
+      "name": "Újraélesztés",
+      "level": 3,
+      "school": "Nekromancia",
+      "description": "Megérintesz egy lényt, amely az elmúlt percben halt meg, és visszahozod az életbe 1 életerővel. A varázslat nem távolít el betegséget, mérget vagy más halálos állapotot, és nem állítja helyre a hiányzó testrészeket.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "legalább 300 arany értékű gyémánt, amelyet a varázslat elfogyaszt"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "sending",
+      "name": "Üzenetküldés",
+      "level": 3,
+      "school": "Jóslás",
+      "description": "Legfeljebb 25 szóból álló üzenetet küldesz egy általad ismert lénynek. A célpont fejében hallja az üzenetet, és hasonlóan rövid választ küldhet. A varázslat síkok között is működik, de bizonyos körülmények között meghiúsulhat.",
+      "castingTime": "1 akció",
+      "range": "Korlátlan",
+      "duration": "1 kör",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "speak-with-dead",
+      "name": "Beszéd a holtakkal",
+      "level": 3,
+      "school": "Nekromancia",
+      "description": "Élet és halál közötti rövid kapcsolatot teremtesz egy holttesttel, amelynek szája válaszol a kérdéseidre. Legfeljebb öt kérdést tehetsz fel; a holttest csak azt tudja, amit életében tudott, és nem köteles igazat mondani.",
+      "castingTime": "1 akció",
+      "range": "10 láb",
+      "duration": "10 perc",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "égő tömjén"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": true,
+      "id": "spirit-guardians",
+      "name": "Szellemi őrzők",
+      "level": 3,
+      "school": "Megidézés",
+      "description": "Szellemek vesznek körül 15 láb sugarú térben. A területet általad választott lények akadályozó terepként érzékelik, és amikor egy ellenséges lény először belép a területre vagy ott kezdi a körét, Bölcsesség mentőt dob; sikertelenség esetén sugárzó vagy nekrotikus sebzést szenved.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (15 láb sugár)",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy szent szimbólum"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "tongues",
+      "name": "Nyelvek",
+      "level": 3,
+      "school": "Jóslás",
+      "description": "Megérintesz egy lényt, amely a varázslat ideje alatt megérti bármely beszélt nyelvet. Amikor beszél, minden olyan lény megérti, amely legalább egy nyelvet ismer.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "1 óra",
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": true,
+      "concentration": false,
+      "id": "water-walk",
+      "name": "Vízen járás",
+      "level": 3,
+      "school": "Transzmutáció",
+      "description": "Legfeljebb tíz készséges lény képes folyadékok felszínén járni, mintha szilárd talaj lenne. A célpontok szükség esetén víz alá is süllyedhetnek, hogy áthaladjanak egy akadály alatt.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "1 óra",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy darab parafa"
+      }
     }
   ]
 }
