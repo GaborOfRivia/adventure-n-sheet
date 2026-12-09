@@ -79,7 +79,7 @@ export interface Character {
   divineInterventionCooldown?: number;
   warGodsBlessing?: { shieldOfFaith?: { targetName: string; targetIsSelf: boolean; roundsRemaining: number }; spiritualWeapon?: { location: string; roundsRemaining: number } };
   /** The currently active concentration spell, if any. */
-  concentrationSpell?: { spellId: string; name: string; duration?: string; remainingSeconds?: number; targetIsSelf?: boolean; damageType?: DamageType };
+  concentrationSpell?: { spellId: string; name: string; duration?: string; remainingSeconds?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
   /** Active non-concentration spells with a finite, trackable duration. */
   activeSpellEffects?: Array<{ spellId: string; name: string; duration?: string; remainingSeconds: number; targetIsSelf?: boolean; damageType?: DamageType }>;
   /** Manually selected or automatically granted defenses affecting this character. */
@@ -504,6 +504,8 @@ export function normalizeCharacter(
               ? { remainingSeconds: Math.min(86400, Math.floor(r.concentrationSpell.remainingSeconds)) }
               : {}),
             ...(r.concentrationSpell.targetIsSelf === true ? { targetIsSelf: true } : {}),
+            ...(Array.isArray(r.concentrationSpell.targetNames) ? { targetNames: r.concentrationSpell.targetNames.filter((name): name is string => typeof name === "string").map((name) => name.trim()).filter(Boolean).slice(0, 20) } : {}),
+            ...(typeof r.concentrationSpell.targetLimit === "number" && Number.isFinite(r.concentrationSpell.targetLimit) ? { targetLimit: Math.max(1, Math.min(20, Math.floor(r.concentrationSpell.targetLimit))) } : {}),
             ...(DAMAGE_TYPES.includes(r.concentrationSpell.damageType as DamageType) ? { damageType: r.concentrationSpell.damageType as DamageType } : {}),
           }
         : undefined,
