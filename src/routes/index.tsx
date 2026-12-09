@@ -3134,6 +3134,37 @@ function Index() {
                               </p>
                             </>
                           )}
+                          {character.concentrationSpell.spellId === "beacon-of-hope" && (
+                            <>
+                              <p className="ddb-muted">
+                                A 30 lábon belüli, általad kiválasztott szövetségesek előnnyel dobják a Bölcsesség-mentődobásokat
+                                és a halálmentődobásokat. Bármilyen gyógyítás esetén a lehető legtöbb Életerőpontot kapják vissza.
+                                A varázslat legfeljebb 1 percig tart, összpontosítást igényel.
+                              </p>
+                              <label className="ddb-inline-edit">
+                                A Remény sugara által érintett szövetségesek ({character.concentrationSpell.targetNames?.length ?? 0})
+                                <input
+                                  type="text"
+                                  value={(character.concentrationSpell.targetNames ?? []).join(", ")}
+                                  placeholder="Érintett szövetségesek nevei vesszővel elválasztva"
+                                  onChange={(event) => setCharacter((current) => {
+                                    const active = current.concentrationSpell;
+                                    if (!active || active.spellId !== "beacon-of-hope") return current;
+                                    const targetNames = event.target.value
+                                      .split(",")
+                                      .map((name) => name.trim())
+                                      .filter(Boolean)
+                                      .slice(0, 20);
+                                    return { ...current, concentrationSpell: { ...active, targetNames } };
+                                  })}
+                                />
+                              </label>
+                              <p className="ddb-muted">
+                                A varázslat tetszőleges számú, hatótávon belüli lényt érinthet. A karakterlap legfeljebb 20 nevet tud nyilvántartani.
+                                A mentődobásoknál válaszd az Előny módot, gyógyításkor pedig állítsd be a maximális visszanyert Életerőpontot.
+                              </p>
+                            </>
+                          )}
                           {character.concentrationSpell.spellId === "protection-from-evil-and-good" && (
                             <>
                               <p className="ddb-muted">
