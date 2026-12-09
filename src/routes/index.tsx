@@ -58,6 +58,7 @@ import {
   type DerivedSpellSlot,
 } from "@/lib/engine";
 import { BUILTIN_CONTENT } from "@/lib/content";
+import { advanceSpellDuration, remainingSpellDurationLabel, spellDurationSeconds } from "@/lib/spell-duration";
 import {
   canCastClericSpell,
   clericCantripLimit,
@@ -1212,6 +1213,7 @@ function Index() {
           spellId: spell.id,
           name: spell.name,
           ...(spell.duration ? { duration: spell.duration } : {}),
+          ...(spellDurationSeconds(spell.duration) ? { remainingSeconds: spellDurationSeconds(spell.duration) } : {}),
         },
       }));
     }
@@ -2983,7 +2985,24 @@ function Index() {
                       <span>
                         <strong>Összpontosítás:</strong> {character.concentrationSpell.name}
                         {character.concentrationSpell.duration ? ` · ${character.concentrationSpell.duration}` : ""}
+                        {typeof character.concentrationSpell.remainingSeconds === "number" ? ` · ${remainingSpellDurationLabel(character.concentrationSpell.remainingSeconds)}` : ""}
                       </span>
+                      {typeof character.concentrationSpell.remainingSeconds === "number" && (
+                        <div className="ddb-inline-actions">
+                          <button type="button" onClick={() => setCharacter((current) => {
+                            const active = current.concentrationSpell;
+                            if (!active || typeof active.remainingSeconds !== "number") return current;
+                            const remainingSeconds = advanceSpellDuration(active.remainingSeconds, 6);
+                            return { ...current, concentrationSpell: remainingSeconds > 0 ? { ...active, remainingSeconds } : undefined };
+                          })}>Kör lezárása (−6 mp)</button>
+                          <button type="button" onClick={() => setCharacter((current) => {
+                            const active = current.concentrationSpell;
+                            if (!active || typeof active.remainingSeconds !== "number") return current;
+                            const remainingSeconds = advanceSpellDuration(active.remainingSeconds, 60);
+                            return { ...current, concentrationSpell: remainingSeconds > 0 ? { ...active, remainingSeconds } : undefined };
+                          })}>1 perc eltelt (−1 perc)</button>
+                        </div>
+                      )}
                       <button
                         type="button"
                         onClick={() => setCharacter((current) => ({ ...current, concentrationSpell: undefined }))}
