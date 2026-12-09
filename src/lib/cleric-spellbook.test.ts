@@ -42,6 +42,23 @@ const slot = (id: string, level: number, current: number, max = current, casterT
 });
 
 describe("Cleric spellbook rules", () => {
+  it("recognizes the PHB 2024 Cleric ritual spell list", () => {
+    expect(clericSpells.filter((spell) => spell.ritual).map((spell) => spell.id).sort()).toEqual([
+      "augury",
+      "commune",
+      "detect-magic",
+      "detect-poison-and-disease",
+      "divination",
+      "feign-death",
+      "forbiddance",
+      "gentle-repose",
+      "meld-into-stone",
+      "purify-food-and-drink",
+      "silence",
+      "water-walk",
+    ]);
+  });
+
   it("recognizes all 117 PHB 2024 Cleric spells", () => {
     expect(clericSpells).toHaveLength(117);
     expect(clericSpells.every(isClericSpell)).toBe(true);
