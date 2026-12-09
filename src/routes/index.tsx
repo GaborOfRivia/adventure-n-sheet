@@ -2932,7 +2932,7 @@ function Index() {
             </article>
           )}
 
-          {(derived.spells.length > 0 || clericLevel > 0) && (
+          {(derived.spells.length > 0 || clericLevel > 0 || Boolean(character.concentrationSpell) || (character.activeSpellEffects?.length ?? 0) > 0) && (
             <article className="ddb-panel ddb-spells-panel">
               <div className="ddb-panel-heading">
                 <h3>VARÁZSLATOK</h3>
