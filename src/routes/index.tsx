@@ -3066,6 +3066,29 @@ function Index() {
                                 : "Saját karakterre alkalmazás (+2 Páncélosztály)"}
                             </button>
                           )}
+                          {character.concentrationSpell.spellId === "stoneskin" && (
+                            <button
+                              type="button"
+                              aria-pressed={character.concentrationSpell.targetIsSelf === true}
+                              onClick={() => setCharacter((current) => {
+                                const active = current.concentrationSpell;
+                                if (!active || active.spellId !== "stoneskin") return current;
+                                const updated = { ...active, targetIsSelf: active.targetIsSelf !== true };
+                                return {
+                                  ...current,
+                                  concentrationSpell: updated,
+                                  activeDefenses: syncSpellDefenses(current.activeDefenses ?? [], {
+                                    ...updated,
+                                    remainingSeconds: updated.remainingSeconds ?? spellDurationSeconds(updated.duration) ?? 3600,
+                                  }),
+                                };
+                              })}
+                            >
+                              {character.concentrationSpell.targetIsSelf
+                                ? "Saját Kőbőr-ellenállás kikapcsolása"
+                                : "Saját karakterre alkalmazás (Ütő, Szúró és Vágó ellenállás)"}
+                            </button>
+                          )}
                           {character.concentrationSpell.spellId === "protection-from-energy" && (
                             <>
                               <label className="ddb-inline-edit">
