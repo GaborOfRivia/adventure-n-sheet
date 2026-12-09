@@ -1240,11 +1240,11 @@ function Index() {
                 ? { damageType: previousConcentration.damageType }
                 : {}),
               ...(["bless", "bane"].includes(spell.id) ? { targetLimit: 3 + Math.max(0, (slot?.level ?? spell.level) - 1) } : {}),
-              ...(["protection-from-energy", "locate-creature", "scrying"].includes(spell.id) ? { targetLimit: 1 } : {}),
+              ...(["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial"].includes(spell.id) ? { targetLimit: 1 } : {}),
               ...(spell.id === "enhance-ability" ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 2) } : {}),
               ...(spell.id === "banishment" ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 4) } : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
-                ? { targetNames: previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, (slot?.level ?? spell.level) - 1) : ["enhance-ability", "hold-person"].includes(spell.id) ? 1 + Math.max(0, (slot?.level ?? spell.level) - 2) : ["protection-from-energy", "locate-creature", "scrying"].includes(spell.id) ? 1 : spell.id === "banishment" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 4) : 20) }
+                ? { targetNames: previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, (slot?.level ?? spell.level) - 1) : ["enhance-ability", "hold-person"].includes(spell.id) ? 1 + Math.max(0, (slot?.level ?? spell.level) - 2) : ["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial"].includes(spell.id) ? 1 : spell.id === "banishment" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 4) : 20) }
                 : {}),
             }
           : current.concentrationSpell;
@@ -3168,7 +3168,7 @@ function Index() {
                               </p>
                             </>
                           )}
-                          {["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying"].includes(character.concentrationSpell.spellId) && (
+                          {["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial"].includes(character.concentrationSpell.spellId) && (
                             <>
                               {character.concentrationSpell.spellId === "calm-emotions" && (
                                 <p className="ddb-muted">
@@ -3224,15 +3224,45 @@ function Index() {
                                   dob; a varázslat kimenetelét és az érzékelő hatásait a mesélő kezeli.
                                 </p>
                               )}
+                              {character.concentrationSpell.spellId === "bestow-curse" && (
+                                <p className="ddb-muted">
+                                  Átok sújtása (Bestow Curse): egy megérintett lényre kerül az átok. Jegyezd fel a célpontot és a választott átokhatást; a mentőt és a tényleges hatást a játékos vagy a mesélő kezeli.
+                                </p>
+                              )}
+                              {character.concentrationSpell.spellId === "clairvoyance" && (
+                                <p className="ddb-muted">
+                                  Tisztánlátás (Clairvoyance): jegyezd fel az érzékelőpont helyét, ahol látni vagy hallani szeretnél. Az érzékelőpont nem lény és nem ad célpontot.
+                                </p>
+                              )}
+                              {character.concentrationSpell.spellId === "silence" && (
+                                <p className="ddb-muted">
+                                  Csend (Silence): jegyezd fel a 20 láb sugarú, teljesen hangtalan gömb középpontját. A terület határait és a hangot igénylő varázslatok korlátozását a játékos vagy a mesélő kezeli.
+                                </p>
+                              )}
+                              {character.concentrationSpell.spellId === "insect-plague" && (
+                                <p className="ddb-muted">
+                                  Rovarfelhő (Insect Plague): jegyezd fel a 20 láb sugarú rovarfelhő középpontját. A terület nehéz terep, és a benne lévő lények a varázslat leírása szerint szenvedik el a hatásokat.
+                                </p>
+                              )}
+                              {character.concentrationSpell.spellId === "blade-barrier" && (
+                                <p className="ddb-muted">
+                                  Pengefal (Blade Barrier): jegyezd fel a fal helyét és tájolását. A fal méretét, elhelyezését és az áthaladáskor kiváltott mentőket a mesélővel egyeztesd.
+                                </p>
+                              )}
+                              {character.concentrationSpell.spellId === "summon-celestial" && (
+                                <p className="ddb-muted">
+                                  Égi lény megidézése (Summon Celestial): jegyezd fel a megidézett égi szövetséges nevét. A lény a te kezdeményezésed után cselekszik, és szóbeli parancsokat követ.
+                                </p>
+                              )}
                               <label className="ddb-inline-edit">
-                                Érintett célpontok ({character.concentrationSpell.targetNames?.length ?? 0}/{character.concentrationSpell.targetLimit ?? 20})
+                                Követett elem ({character.concentrationSpell.targetNames?.length ?? 0}/{character.concentrationSpell.targetLimit ?? 20})
                                 <input
                                   type="text"
                                   value={(character.concentrationSpell.targetNames ?? []).join(", ")}
-                                  placeholder="Célpontok nevei vesszővel elválasztva"
+                                  placeholder="Célpont, helyszín vagy idézett lény neve"
                                   onChange={(event) => setCharacter((current) => {
                                     const active = current.concentrationSpell;
-                                    if (!active || !["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying"].includes(active.spellId)) return current;
+                                    if (!active || !["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial"].includes(active.spellId)) return current;
                                     const limit = active.targetLimit ?? 20;
                                     const targetNames = event.target.value
                                       .split(",")
