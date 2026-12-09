@@ -738,3 +738,10 @@ body {
   .ddb-app .ddb-content-row > button { flex: 1 1 100%; }
   .ddb-app .ddb-inline-editor { padding: 11px; }
 }
+
+
+/* Compact spell reference shown beneath the selected Cleric cantrip. */
+.ddb-spell-description{display:grid;gap:6px;margin-top:8px;padding:10px 11px;border:1px solid #53677a;border-radius:5px;background:#17232e}
+.ddb-spell-description strong{color:#eaf3fa;font-size:11px}
+.ddb-spell-description p{margin:0;color:#d0dce6;font-size:10px;line-height:1.6}
+.ddb-spell-description small{color:#a9c1d3;font-size:9px;line-height:1.5}
