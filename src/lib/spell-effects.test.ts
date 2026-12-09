@@ -52,12 +52,15 @@ describe("spell-granted active defenses", () => {
     expect(syncSpellDefenses([], { ...effect, damageType: "fire" })[0]).toMatchObject({ damageType: "fire", sourceId: "protection-from-energy" });
   });
 
-  it("adds all damage resistances for Warding Bond and Feign Death", () => {
-    for (const spellId of ["warding-bond", "feign-death"]) {
-      const result = syncSpellDefenses([], { spellId, name: spellId, remainingSeconds: 3600, targetIsSelf: true });
-      expect(result).toHaveLength(13);
-      expect(result.every((defense) => defense.kind === "resistance")).toBe(true);
-    }
+  it("adds all damage resistances for Warding Bond and all except psychic for Feign Death", () => {
+    const wardingBond = syncSpellDefenses([], { spellId: "warding-bond", name: "Védelmező kötelék", remainingSeconds: 3600, targetIsSelf: true });
+    expect(wardingBond).toHaveLength(13);
+    expect(wardingBond.every((defense) => defense.kind === "resistance")).toBe(true);
+
+    const feignDeath = syncSpellDefenses([], { spellId: "feign-death", name: "Tetszhalott", remainingSeconds: 3600, targetIsSelf: true });
+    expect(feignDeath).toHaveLength(12);
+    expect(feignDeath.every((defense) => defense.kind === "resistance")).toBe(true);
+    expect(feignDeath.some((defense) => defense.damageType === "psychic")).toBe(false);
   });
 
   it("refreshes rather than stacks defenses and removes them when the spell ends", () => {

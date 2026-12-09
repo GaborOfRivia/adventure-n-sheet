@@ -56,7 +56,8 @@ export function syncSpellDefenses(
   let damageTypes: DamageType[] = [];
   if (effect.spellId === "protection-from-poison") damageTypes = ["poison"];
   if (effect.spellId === "protection-from-energy" && effect.damageType) damageTypes = [effect.damageType];
-  if (effect.spellId === "warding-bond" || effect.spellId === "feign-death") damageTypes = [...DAMAGE_TYPES];
+  if (effect.spellId === "warding-bond") damageTypes = [...DAMAGE_TYPES];
+  if (effect.spellId === "feign-death") damageTypes = DAMAGE_TYPES.filter((damageType) => damageType !== "psychic");
 
   const additions: ActiveDefense[] = damageTypes.map((damageType) => ({
     id: `spell:${effect.spellId}:${damageType}`,
