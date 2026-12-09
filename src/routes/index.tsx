@@ -3049,6 +3049,9 @@ function Index() {
                           {character.concentrationSpell.spellId === "aura-of-purity" && (
                             <p className="ddb-muted">30 láb sugarú aura · Előny a Vakult, Bűvölt, Siketült, Rettegett, Bénult, Mérgezett és Kábult állapot elkerülésére vagy megszüntetésére irányuló mentődobásokra. Ezeknél a dobásoknál válaszd az Előny módot.</p>
                           )}
+                          {character.concentrationSpell.spellId === "circle-of-power" && (
+                            <p className="ddb-muted">Védelem aurája · Te és az aurában lévő szövetségeseid előnnyel dobjátok a varázslatok és mágikus hatások elleni mentődobásokat. Ha egy ilyen hatás sikeres mentő esetén fél sebzést okozna, sikeres mentő esetén nem szenvedtek sebzést. A megfelelő mentődobásoknál válaszd az Előny módot; a sebzés alkalmazását továbbra is a mesélő kezeli.</p>
+                          )}
                           {character.concentrationSpell.spellId === "shield-of-faith" && (
                             <button
                               type="button"
