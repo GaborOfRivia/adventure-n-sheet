@@ -63,7 +63,7 @@ export interface Character {
   divineInterventionCooldown?: number;
   warGodsBlessing?: { shieldOfFaith?: { targetName: string; targetIsSelf: boolean; roundsRemaining: number }; spiritualWeapon?: { location: string; roundsRemaining: number } };
   /** The currently active concentration spell, if any. */
-  concentrationSpell?: { spellId: string; name: string; duration?: string; remainingSeconds?: number };
+  concentrationSpell?: { spellId: string; name: string; duration?: string; remainingSeconds?: number; targetIsSelf?: boolean };
   /** Active non-concentration spells with a finite, trackable duration. */
   activeSpellEffects?: Array<{ spellId: string; name: string; duration?: string; remainingSeconds: number }>;
   featIds?: string[];
@@ -484,6 +484,7 @@ export function normalizeCharacter(
             ...(typeof r.concentrationSpell.remainingSeconds === "number" && Number.isFinite(r.concentrationSpell.remainingSeconds) && r.concentrationSpell.remainingSeconds > 0
               ? { remainingSeconds: Math.min(86400, Math.floor(r.concentrationSpell.remainingSeconds)) }
               : {}),
+            ...(r.concentrationSpell.targetIsSelf === true ? { targetIsSelf: true } : {}),
           }
         : undefined,
     activeSpellEffects: Array.isArray(r.activeSpellEffects)

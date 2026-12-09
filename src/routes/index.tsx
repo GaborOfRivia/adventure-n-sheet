@@ -2946,7 +2946,21 @@ function Index() {
                             <strong>Összpontosítás:</strong> {character.concentrationSpell.name}
                             {character.concentrationSpell.duration ? ` · ${character.concentrationSpell.duration}` : ""}
                             {typeof character.concentrationSpell.remainingSeconds === "number" ? ` · ${remainingSpellDurationLabel(character.concentrationSpell.remainingSeconds)}` : ""}
+                            {character.concentrationSpell.spellId === "shield-of-faith" && character.concentrationSpell.targetIsSelf ? " · +2 Páncélosztály" : ""}
                           </span>
+                          {character.concentrationSpell.spellId === "shield-of-faith" && (
+                            <button
+                              type="button"
+                              aria-pressed={character.concentrationSpell.targetIsSelf === true}
+                              onClick={() => setCharacter((current) => current.concentrationSpell?.spellId === "shield-of-faith"
+                                ? { ...current, concentrationSpell: { ...current.concentrationSpell, targetIsSelf: current.concentrationSpell.targetIsSelf !== true } }
+                                : current)}
+                            >
+                              {character.concentrationSpell.targetIsSelf
+                                ? "Saját Páncélosztály-bónusz kikapcsolása"
+                                : "Saját karakterre alkalmazás (+2 Páncélosztály)"}
+                            </button>
+                          )}
                           {typeof character.concentrationSpell.remainingSeconds === "number" && (
                             <div className="ddb-inline-actions">
                               <button type="button" onClick={() => setCharacter((current) => {

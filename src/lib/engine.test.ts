@@ -258,6 +258,25 @@ describe("War Domain · Hadisten áldása", () => {
     character.warGodsBlessing = { shieldOfFaith: { targetName: "Szövetséges", targetIsSelf: false, roundsRemaining: 10 } };
     expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(deriveSheet(defaultCharacter(), SRD_CONTENT).armorClass);
   });
+
+  it("adds +2 AC for a self-targeted concentration Shield of Faith", () => {
+    const character = defaultCharacter();
+    character.concentrationSpell = { spellId: "shield-of-faith", name: "Hit Pajzsa", targetIsSelf: true };
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(deriveSheet(defaultCharacter(), SRD_CONTENT).armorClass + 2);
+  });
+
+  it("does not add AC for a Shield of Faith cast on an ally", () => {
+    const character = defaultCharacter();
+    character.concentrationSpell = { spellId: "shield-of-faith", name: "Hit Pajzsa", targetIsSelf: false };
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(deriveSheet(defaultCharacter(), SRD_CONTENT).armorClass);
+  });
+
+  it("does not stack two Shield of Faith sources on the same character", () => {
+    const character = defaultCharacter();
+    character.concentrationSpell = { spellId: "shield-of-faith", name: "Hit Pajzsa", targetIsSelf: true };
+    character.warGodsBlessing = { shieldOfFaith: { targetName: character.name, targetIsSelf: true, roundsRemaining: 10 } };
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(deriveSheet(defaultCharacter(), SRD_CONTENT).armorClass + 2);
+  });
   it("ends active War Gods Blessing spells after a rest", () => {
     const character = defaultCharacter();
     character.warGodsBlessing = { shieldOfFaith: { targetName: character.name, targetIsSelf: true, roundsRemaining: 8 }, spiritualWeapon: { location: "a közelben", roundsRemaining: 8 } };
