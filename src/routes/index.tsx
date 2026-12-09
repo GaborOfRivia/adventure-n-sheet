@@ -3153,7 +3153,7 @@ function Index() {
                             {effect.duration ? ` · ${effect.duration}` : ""}
                             { ` · ${remainingSpellDurationLabel(effect.remainingSeconds)}` }
                           </span>
-                          {["protection-from-poison", "protection-from-energy", "warding-bond", "feign-death"].includes(effect.spellId) && (
+                          {["protection-from-poison", "protection-from-energy", "warding-bond", "feign-death", "death-ward"].includes(effect.spellId) && (
                             <>
                               {effect.spellId === "protection-from-energy" && (
                                 <label className="ddb-inline-edit">
@@ -3193,6 +3193,15 @@ function Index() {
                               >
                                 {effect.targetIsSelf ? "Saját védelem kikapcsolása" : "Saját karakterre alkalmazás"}
                               </button>
+                              {effect.spellId === "death-ward" && effect.targetIsSelf && (
+                                <div className="ddb-inline-editor" role="status">
+                                  <p>A Halálőrség (Death Ward) 8 órán át véd: az első alkalommal, amikor a karakter 0 Életerőre csökkenne, helyette 1 Életerőn marad, és a varázslat véget ér. Az azonnali halált okozó, sebzés nélküli hatást is semlegesíti, majd véget ér.</p>
+                                  <button type="button" onClick={() => setCharacter((current) => ({
+                                    ...current,
+                                    activeSpellEffects: removeActiveSpellEffect(current.activeSpellEffects ?? [], effect.spellId),
+                                  }))}>Halálőrség elhasználása</button>
+                                </div>
+                              )}
                             </>
                           )}
                           <div className="ddb-inline-actions">
