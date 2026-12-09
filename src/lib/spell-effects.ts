@@ -1,10 +1,13 @@
 import { advanceSpellDuration } from "./spell-duration";
+import { DAMAGE_TYPES, type ActiveDefense, type DamageType } from "./character";
 
 export interface ActiveSpellEffect {
   spellId: string;
   name: string;
   duration?: string;
   remainingSeconds: number;
+  targetIsSelf?: boolean;
+  damageType?: DamageType;
 }
 
 /** Keep one tracked instance per spell; recasting refreshes its duration instead of stacking it. */
@@ -12,7 +15,13 @@ export function addActiveSpellEffect(
   effects: ActiveSpellEffect[] = [],
   effect: ActiveSpellEffect,
 ): ActiveSpellEffect[] {
-  return [...effects.filter((active) => active.spellId !== effect.spellId), effect].slice(-30);
+  const previous = effects.find((active) => active.spellId === effect.spellId);
+  const refreshed: ActiveSpellEffect = {
+    ...effect,
+    ...(effect.targetIsSelf === undefined && previous?.targetIsSelf === true ? { targetIsSelf: true } : {}),
+    ...(effect.damageType === undefined && previous?.damageType ? { damageType: previous.damageType } : {}),
+  };
+  return [...effects.filter((active) => active.spellId !== effect.spellId), refreshed].slice(-30);
 }
 
 export function advanceActiveSpellEffect(
@@ -32,4 +41,37 @@ export function removeActiveSpellEffect(
   spellId: string,
 ): ActiveSpellEffect[] {
   return effects.filter((effect) => effect.spellId !== spellId);
+}
+
+/** Build spell-granted defenses for effects explicitly applied to this character. */
+export function syncSpellDefenses(
+  defenses: ActiveDefense[] = [],
+  effect: ActiveSpellEffect,
+): ActiveDefense[] {
+  const withoutThisSpell = defenses.filter(
+    (defense) => !(defense.source === "spell" && defense.sourceId === effect.spellId),
+  );
+  if (!effect.targetIsSelf) return withoutThisSpell;
+
+  let damageTypes: DamageType[] = [];
+  if (effect.spellId === "protection-from-poison") damageTypes = ["poison"];
+  if (effect.spellId === "protection-from-energy" && effect.damageType) damageTypes = [effect.damageType];
+  if (effect.spellId === "warding-bond") damageTypes = [...DAMAGE_TYPES];
+  if (effect.spellId === "feign-death") damageTypes = DAMAGE_TYPES.filter((damageType) => damageType !== "psychic");
+
+  const additions: ActiveDefense[] = damageTypes.map((damageType) => ({
+    id: `spell:${effect.spellId}:${damageType}`,
+    kind: "resistance",
+    damageType,
+    active: true,
+    source: "spell",
+    sourceId: effect.spellId,
+    remainingSeconds: effect.remainingSeconds,
+  }));
+  return [...withoutThisSpell, ...additions].slice(-40);
+}
+
+/** Remove defenses created by a spell when its effect ends. */
+export function removeSpellDefenses(defenses: ActiveDefense[] = [], spellId: string): ActiveDefense[] {
+  return defenses.filter((defense) => !(defense.source === "spell" && defense.sourceId === spellId));
 }

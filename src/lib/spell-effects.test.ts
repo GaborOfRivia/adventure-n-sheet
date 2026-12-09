@@ -3,6 +3,8 @@ import {
   addActiveSpellEffect,
   advanceActiveSpellEffect,
   removeActiveSpellEffect,
+  syncSpellDefenses,
+  removeSpellDefenses,
   type ActiveSpellEffect,
 } from "./spell-effects";
 
@@ -34,3 +36,56 @@ describe("active timed spell effects", () => {
     expect(removeActiveSpellEffect([bless], "bless")).toEqual([]);
   });
 });
+
+describe("spell-granted active defenses", () => {
+  it("adds poison resistance only when Protection from Poison targets this character", () => {
+    const effect = { spellId: "protection-from-poison", name: "Védelem a méregtől", remainingSeconds: 3600 };
+    expect(syncSpellDefenses([], effect)).toEqual([]);
+    const active = syncSpellDefenses([], { ...effect, targetIsSelf: true });
+    expect(active).toHaveLength(1);
+    expect(active[0]).toMatchObject({ kind: "resistance", damageType: "poison", source: "spell", active: true });
+  });
+
+  it("requires a selected damage type for Protection from Energy", () => {
+    const effect = { spellId: "protection-from-energy", name: "Védelem az energiától", remainingSeconds: 3600, targetIsSelf: true };
+    expect(syncSpellDefenses([], effect)).toEqual([]);
+    expect(syncSpellDefenses([], { ...effect, damageType: "fire" })[0]).toMatchObject({ damageType: "fire", sourceId: "protection-from-energy" });
+  });
+
+  it("adds all damage resistances for Warding Bond and all except psychic for Feign Death", () => {
+    const wardingBond = syncSpellDefenses([], { spellId: "warding-bond", name: "Védelmező kötelék", remainingSeconds: 3600, targetIsSelf: true });
+    expect(wardingBond).toHaveLength(13);
+    expect(wardingBond.every((defense) => defense.kind === "resistance")).toBe(true);
+
+    const feignDeath = syncSpellDefenses([], { spellId: "feign-death", name: "Tetszhalott", remainingSeconds: 3600, targetIsSelf: true });
+    expect(feignDeath).toHaveLength(12);
+    expect(feignDeath.every((defense) => defense.kind === "resistance")).toBe(true);
+    expect(feignDeath.some((defense) => defense.damageType === "psychic")).toBe(false);
+  });
+
+  it("refreshes rather than stacks defenses and removes them when the spell ends", () => {
+    const effect = { spellId: "protection-from-poison", name: "Védelem a méregtől", remainingSeconds: 3600, targetIsSelf: true };
+    const first = syncSpellDefenses([], effect);
+    const refreshed = syncSpellDefenses(first, { ...effect, remainingSeconds: 120 });
+    expect(refreshed).toHaveLength(1);
+    expect(refreshed[0]?.remainingSeconds).toBe(120);
+    expect(removeSpellDefenses(refreshed, effect.spellId)).toEqual([]);
+  });
+});
+
+  it("preserves self-targeting and selected damage type when a timed spell is refreshed", () => {
+    const active = addActiveSpellEffect([], {
+      spellId: "protection-from-energy",
+      name: "Védelem az energiától",
+      remainingSeconds: 1800,
+      targetIsSelf: true,
+      damageType: "cold",
+    });
+    const refreshed = addActiveSpellEffect(active, {
+      spellId: "protection-from-energy",
+      name: "Védelem az energiától",
+      remainingSeconds: 3600,
+    });
+    expect(refreshed).toHaveLength(1);
+    expect(refreshed[0]).toMatchObject({ targetIsSelf: true, damageType: "cold", remainingSeconds: 3600 });
+  });
