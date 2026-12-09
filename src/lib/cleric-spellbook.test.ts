@@ -77,9 +77,11 @@ describe("Cleric spellbook rules", () => {
     expect(selectedClericCantrips(character, spells)).toHaveLength(2);
   });
 
-  it("calculates prepared spell limits from Cleric level and Wisdom modifier", () => {
-    expect(clericPreparationLimit(3, 3)).toBe(6);
-    expect(clericPreparationLimit(1, -2)).toBe(1);
+  it("uses the 2024 PHB Cleric Features table for prepared spell limits", () => {
+    expect(Array.from({ length: 20 }, (_, index) => clericPreparationLimit(index + 1))).toEqual([
+      4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22,
+    ]);
+    expect(clericPreparationLimit(0)).toBe(0);
   });
 
   it("enforces preparation limits and maximum spell level", () => {
