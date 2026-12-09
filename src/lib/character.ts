@@ -62,6 +62,8 @@ export interface Character {
   /** Long rests remaining before Divine Intervention recharges after Greater Divine Intervention. */
   divineInterventionCooldown?: number;
   warGodsBlessing?: { shieldOfFaith?: { targetName: string; targetIsSelf: boolean; roundsRemaining: number }; spiritualWeapon?: { location: string; roundsRemaining: number } };
+  /** The currently active concentration spell, if any. */
+  concentrationSpell?: { spellId: string; name: string; duration?: string };
   featIds?: string[];
   itemIds?: string[];
   spellIds?: string[];
@@ -467,6 +469,18 @@ export function normalizeCharacter(
     divineOrderCantripId,
     blessedStrikes,
     divineStrikeDamageType,
+    concentrationSpell:
+      r.concentrationSpell &&
+      typeof r.concentrationSpell.spellId === "string" &&
+      typeof r.concentrationSpell.name === "string" &&
+      r.concentrationSpell.spellId.trim().length > 0 &&
+      r.concentrationSpell.name.trim().length > 0
+        ? {
+            spellId: r.concentrationSpell.spellId.trim(),
+            name: r.concentrationSpell.name.trim(),
+            ...(typeof r.concentrationSpell.duration === "string" ? { duration: r.concentrationSpell.duration } : {}),
+          }
+        : undefined,
     divineInterventionCooldown:
       typeof r.divineInterventionCooldown === "number" && Number.isFinite(r.divineInterventionCooldown)
         ? Math.max(0, Math.min(8, Math.floor(r.divineInterventionCooldown)))
