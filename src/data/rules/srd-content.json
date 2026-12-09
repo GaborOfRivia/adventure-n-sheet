@@ -2440,8 +2440,8 @@
     },
     {
       "id": "cure-wounds",
-      "name": "Gyógyító érintés",
-      "source": "SRD5.2",
+      "name": "Sebek gyógyítása",
+      "source": "PHB2024",
       "level": 1,
       "castingTime": "1 akció",
       "range": "Érintés",
@@ -2451,13 +2451,18 @@
         "material": false,
         "materialDescription": ""
       },
-      "damageFormula": "1d8+@wis.mod",
+      "damageFormula": "2d8+@wis.mod",
       "damageType": "gyógyítás",
       "upcast": {
-        "formulaPerLevel": "1d8",
+        "formulaPerLevel": "2d8",
         "startsAtLevel": 1
       },
-      "features": []
+      "features": [],
+      "school": "Abjuráció",
+      "description": "Megérintesz egy lényt, amely életerőt nyer vissza. A varázslat nem hat élőhalottakra vagy szerkezetekre.",
+      "duration": "Azonnali",
+      "concentration": false,
+      "ritual": false
     },
     {
       "id": "mage-hand",
