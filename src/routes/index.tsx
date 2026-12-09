@@ -234,6 +234,7 @@ function Index() {
   const feats = uniqueRules(loadedContent.map((pack) => pack.feats));
   const contentSpells = uniqueRules(loadedContent.map((pack) => pack.spells));
   const clericCantrips = contentSpells.filter((spell) => spell.level === 0 && ["guidance", "light", "mending", "resistance", "sacred-flame", "spare-the-dying", "thaumaturgy", "toll-the-dead", "word-of-radiance"].includes(spell.id) && !(character.spellIds ?? []).includes(spell.id));
+  const selectedDivineOrderCantrip = contentSpells.find((spell) => spell.id === character.divineOrderCantripId);
   const speciesRules = uniqueRules(loadedContent.map((pack) => pack.species)).map(toSpeciesDef);
   const contentForBackgrounds = {
     ...BUILTIN_CONTENT,
@@ -2327,6 +2328,15 @@ function Index() {
                           ))}
                         </select>
                       </label>
+                      {selectedDivineOrderCantrip && (
+                        <div className="ddb-spell-description">
+                          <strong>{selectedDivineOrderCantrip.name}</strong>
+                          <p>{selectedDivineOrderCantrip.description || "Ehhez a varázslathoz még nincs leírás."}</p>
+                          <small>
+                            {selectedDivineOrderCantrip.castingTime} · {selectedDivineOrderCantrip.range} · {selectedDivineOrderCantrip.duration ?? "Időtartam nincs megadva"}
+                          </small>
+                        </div>
+                      )}
                       {clericCantrips.length === 0 && !character.divineOrderCantripId && (
                         <small>A jelenleg betöltött tartalomban nincs további választható papi varázstrükk.</small>
                       )}
