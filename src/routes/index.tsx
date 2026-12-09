@@ -347,7 +347,7 @@ function Index() {
   const selectedCantripIds = selectedClericCantrips(character, clericSpellList);
   const preparedSpellIds = preparedClericSpells(character, clericSpellList, clericAutomaticSpellIds);
   const clericCantripMax = clericCantripLimit(clericLevel);
-  const clericPreparedMax = clericPreparationLimit(clericLevel, derived.abilities.wis.modifier);
+  const clericPreparedMax = clericPreparationLimit(clericLevel);
   const filteredClericSpells = clericSpellList.filter((spell) => {
     const query = clericSpellSearch.trim().toLocaleLowerCase("hu-HU");
     const matchesQuery = !query || [spell.name, spell.description, spell.school].some((value) => value?.toLocaleLowerCase("hu-HU").includes(query));
