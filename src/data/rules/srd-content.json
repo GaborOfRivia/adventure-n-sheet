@@ -2719,6 +2719,250 @@
         "ability": "wis"
       },
       "features": []
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "create-or-destroy-water",
+      "name": "Víz teremtése vagy elpusztítása",
+      "level": 1,
+      "school": "Transzmutáció",
+      "description": "Vizet teremtesz vagy távolítasz el a hatótávon belül. Teremtéskor legfeljebb 10 gallon tiszta víz jelenik meg egy nyitott edényben, vagy esőként hullik egy területen; elpusztításkor ugyanekkora mennyiséget semmisítesz meg, illetve ködöt oszlathatsz fel.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Azonnali",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy csepp víz teremtéshez vagy néhány homokszem elpusztításhoz"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": true,
+      "id": "detect-evil-and-good",
+      "name": "Gonosz és jó érzékelése",
+      "level": 1,
+      "school": "Jóslás",
+      "description": "A varázslat végéig érzékeled a közeledben lévő Abberációk, Égi lények, Elemi lények, Tündérek, Alvilági lények és Élőholtak jelenlétét, valamint a hozzájuk kapcsolódó mágikus helyeket vagy tárgyakat.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": true,
+      "concentration": true,
+      "id": "detect-magic",
+      "name": "Mágia érzékelése",
+      "level": 1,
+      "school": "Jóslás",
+      "description": "A varázslat végéig mágikus jelenlétet érzékelsz 30 lábon belül. Akadályokon keresztül is észlelheted, de 1 láb kő, 1 hüvelyk közönséges fém, vékony ólomlemez vagy 3 láb fa vagy föld elzárja az érzékelést. Akcióként megvizsgálhatod egy látható lény vagy tárgy auráját, és megismerheted a mágia iskoláját.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (30 láb)",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": true,
+      "concentration": true,
+      "id": "detect-poison-and-disease",
+      "name": "Méreg és betegség érzékelése",
+      "level": 1,
+      "school": "Jóslás",
+      "description": "A varázslat végéig érzékeled a mérgek, mérgező lények és betegségek jelenlétét 30 lábon belül, és megállapíthatod a méreg, illetve betegség típusát. A legtöbb akadály elzárja az érzékelést.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (30 láb)",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "tiszafa levél"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "guiding-bolt",
+      "name": "Vezető sugár",
+      "level": 1,
+      "school": "Evokáció",
+      "description": "Fénylő energiát lövellsz egy hatótávon belüli lényre. Végezz távolsági varázslattámadást. Találat esetén a célpont sugárzó sebzést szenved, és a következő köröd végéig a következő ellene végrehajtott támadódobás előnnyel történik.",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "1 körig tartó jelölő hatás",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "4d6",
+      "damageType": "sugárzó",
+      "upcast": {
+        "formulaPerLevel": "1d6",
+        "startsAtLevel": 1
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "healing-word",
+      "name": "Gyógyító szó",
+      "level": 1,
+      "school": "Abjuráció",
+      "description": "Egy hatótávon belül látható lény visszanyer életerőt. A varázslat nem hat élőhalottakra vagy szerkezetekre.",
+      "castingTime": "1 bónuszakció",
+      "range": "60 láb",
+      "duration": "Azonnali",
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "damageFormula": "2d4+@wis.mod",
+      "damageType": "gyógyítás",
+      "upcast": {
+        "formulaPerLevel": "2d4",
+        "startsAtLevel": 1
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "inflict-wounds",
+      "name": "Sebek okozása",
+      "level": 1,
+      "school": "Nekromancia",
+      "description": "Nekrotikus energia árad az érintésedből. Végezz közelharci varázslattámadást a célpont ellen; találat esetén nekrotikus sebzést okozol.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "2d10",
+      "damageType": "nekrotikus",
+      "upcast": {
+        "formulaPerLevel": "1d10",
+        "startsAtLevel": 1
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": true,
+      "id": "protection-from-evil-and-good",
+      "name": "Védelem a gonosztól és jótól",
+      "level": 1,
+      "school": "Abjuráció",
+      "description": "Megérintesz egy készséges lényt. A varázslat végéig a meghatározott természetfeletti lények támadásai hátránnyal történnek ellene, és a célpont nem bűvölhető el, rémíthető meg vagy szállható meg általuk. Ha már ilyen hatás alatt áll, előnnyel dobhat az új mentődobásokra.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "szentelt víz vagy ezüst és vaspor"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": true,
+      "concentration": false,
+      "id": "purify-food-and-drink",
+      "name": "Étel és ital megtisztítása",
+      "level": 1,
+      "school": "Transzmutáció",
+      "description": "A hatótávon belüli, nem mágikus étel és ital megtisztul a méregtől és a betegségektől.",
+      "castingTime": "1 akció",
+      "range": "10 láb (5 láb sugarú gömb)",
+      "duration": "Azonnali",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "sanctuary",
+      "name": "Menedék",
+      "level": 1,
+      "school": "Abjuráció",
+      "description": "Megvédsz egy hatótávon belüli lényt. Aki közvetlenül megtámadná vagy ártó varázslattal megcélozná, Bölcsesség mentőt dob; sikertelenség esetén másik célpontot kell választania, vagy elveszíti a támadást vagy varázslatot. A hatás véget ér, ha a védett lény támadást hajt végre, sebzést okozó varázslatot idéz vagy más módon árt egy lénynek.",
+      "castingTime": "1 bónuszakció",
+      "range": "30 láb",
+      "duration": "1 perc",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy kis ezüsttükör"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": true,
+      "id": "shield-of-faith",
+      "name": "Hit Pajzsa",
+      "level": 1,
+      "school": "Abjuráció",
+      "description": "Egy ragyogó mágikus mező jelenik meg egy hatótávon belül választott lény körül, és a varázslat végéig +2 bónuszt ad a célpont Páncélosztályához.",
+      "castingTime": "1 bónuszakció",
+      "range": "60 láb",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy kis pergamen, amelyre szent szöveget írtak"
+      }
     }
   ]
 }
