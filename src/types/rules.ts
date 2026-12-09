@@ -160,6 +160,7 @@ export const itemSchema = z.object({
 
 export const spellSchema = z.object({
   ...ruleEntityFields,
+  englishName: z.string().trim().min(1).optional(),
   classes: z.array(z.string()).optional(),
   classIds: z.array(z.string()).optional(),
   description: z.string().trim().default(""),
