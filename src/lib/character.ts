@@ -65,6 +65,8 @@ export interface Character {
   featIds?: string[];
   itemIds?: string[];
   spellIds?: string[];
+  /** Prepared leveled spells; spellIds still stores selected/known spells. */
+  preparedSpellIds?: string[];
   resources?: CharacterResourceState;
   conditions: ConditionId[];
   speciesId: string;
@@ -121,6 +123,7 @@ export function defaultCharacter(): Character {
     featIds: [],
     itemIds: [],
     spellIds: [],
+    preparedSpellIds: [],
     conditions: [],
     resources: {
       hitDice: { [characterClass.id]: 1 },
@@ -177,7 +180,7 @@ export function experienceForLevel(level: number): number {
 }
 
 export function experienceForNextLevel(level: number): number | null {
-  return level >= 20 ? null : EXPERIENCE_THRESHOLDS[clampLevel(level)];
+  return level >= 20 ? null : EXPERIENCE_THRESHOLDS[clampLevel(level)] ?? null;
 }
 
 /** 2024 Player's Handbook Ability Score Improvement class levels. */
@@ -480,6 +483,9 @@ export function normalizeCharacter(
       : [],
     spellIds: Array.isArray(r.spellIds)
       ? r.spellIds.filter((id): id is string => typeof id === "string")
+      : [],
+    preparedSpellIds: Array.isArray(r.preparedSpellIds)
+      ? [...new Set(r.preparedSpellIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0).map((id) => id.trim()))]
       : [],
     conditions: Array.isArray(r.conditions)
       ? r.conditions.filter(

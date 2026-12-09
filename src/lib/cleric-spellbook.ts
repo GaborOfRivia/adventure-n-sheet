@@ -1,0 +1,57 @@
+import type { Character } from './character';
+import { abilityMod, effectiveAbilities } from './character';
+import type { DerivedSpellSlot } from './engine';
+import type { SpellRule } from '@/types/rules';
+
+// Compatibility for the small SRD list predating class-list metadata, not a spell database.
+const LEGACY_CLERIC_IDS = new Set(['cure-wounds', 'guidance', 'sacred-flame', 'thaumaturgy', 'light', 'mending', 'resistance', 'spare-the-dying', 'toll-the-dead', 'word-of-radiance']);
+export function isClericSpell(spell: SpellRule): boolean {
+  const classes = spell.classes ?? spell.classIds;
+  return classes ? classes.some((id) => id.toLowerCase() === 'cleric') : LEGACY_CLERIC_IDS.has(spell.id);
+}
+export function clericClassLevel(character: Character): number {
+  return character.classLevels?.filter((entry) => entry.classId === 'cleric').reduce((sum, entry) => sum + entry.level, 0)
+    ?? (character.classId === 'cleric' ? character.level : 0);
+}
+export function clericPreparationLimit(level: number, wisdomModifier: number): number {
+  return Math.max(1, Math.trunc(level) + Math.trunc(wisdomModifier));
+}
+export function clericCantripLimit(level: number): number {
+  return level >= 10 ? 5 : level >= 4 ? 4 : level >= 1 ? 3 : 0;
+}
+export function extraClericCantrip(character: Character): string | undefined {
+  return clericClassLevel(character) > 0 && character.divineOrder === 'thaumaturge' ? character.divineOrderCantripId : undefined;
+}
+export function selectedClericCantrips(character: Character, spells: SpellRule[]): string[] {
+  return spells.filter((spell) => isClericSpell(spell) && spell.level === 0 && (character.spellIds ?? []).includes(spell.id) && spell.id !== extraClericCantrip(character)).map((spell) => spell.id);
+}
+export function preparedClericSpells(character: Character, spells: SpellRule[], automaticIds: string[] = []): string[] {
+  return spells.filter((spell) => isClericSpell(spell) && spell.level > 0 && (character.preparedSpellIds ?? []).includes(spell.id) && !automaticIds.includes(spell.id)).map((spell) => spell.id);
+}
+export function canCastClericSpell(character: Character, spell: SpellRule, automaticIds: string[] = []): boolean {
+  if (spell.level === 0) return (character.spellIds ?? []).includes(spell.id) || extraClericCantrip(character) === spell.id || automaticIds.includes(spell.id);
+  return (character.preparedSpellIds ?? []).includes(spell.id) || automaticIds.includes(spell.id);
+}
+export function toggleClericSpell(character: Character, spell: SpellRule, spells: SpellRule[], automaticIds: string[] = []): Character {
+  const level = clericClassLevel(character);
+  if (!level || !isClericSpell(spell) || automaticIds.includes(spell.id) || extraClericCantrip(character) === spell.id) return character;
+  const key = spell.level === 0 ? 'spellIds' : 'preparedSpellIds';
+  const ids = character[key] ?? [];
+  if (ids.includes(spell.id)) return { ...character, [key]: ids.filter((id) => id !== spell.id) };
+  if (spell.level === 0) {
+    if (selectedClericCantrips(character, spells).length >= clericCantripLimit(level)) return character;
+  } else {
+    if (spell.level > Math.min(9, Math.ceil(level / 2))) return character;
+    if (preparedClericSpells(character, spells, automaticIds).length >= clericPreparationLimit(level, abilityMod(effectiveAbilities(character).wis))) return character;
+  }
+  return { ...character, [key]: [...ids, spell.id] };
+}
+export function adjustSpellSlot(character: Character, slot: DerivedSpellSlot, delta: number): Character {
+  const value = character.resources?.spellSlots?.[slot.id] ?? slot.max;
+  const current = Number.isFinite(value) ? Math.min(slot.max, Math.max(0, Math.floor(value))) : slot.max;
+  return { ...character, resources: { ...character.resources, spellSlots: { ...character.resources?.spellSlots, [slot.id]: Math.min(slot.max, Math.max(0, current + delta)) } } };
+}
+export function lowestAvailableSlot(slots: DerivedSpellSlot[], spellLevel: number, reserved: ReadonlySet<string> = new Set()): DerivedSpellSlot | undefined {
+  if (spellLevel === 0) return undefined;
+  return slots.filter((slot) => slot.current > 0 && slot.level >= spellLevel && !reserved.has(slot.id)).sort((a, b) => a.level - b.level || (a.casterType === b.casterType ? 0 : a.casterType === 'spell' ? -1 : 1))[0];
+}

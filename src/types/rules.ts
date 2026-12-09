@@ -160,6 +160,13 @@ export const itemSchema = z.object({
 
 export const spellSchema = z.object({
   ...ruleEntityFields,
+  classes: z.array(z.string()).optional(),
+  classIds: z.array(z.string()).optional(),
+  description: z.string().optional(),
+  school: z.string().optional(),
+  duration: z.string().optional(),
+  ritual: z.boolean().optional(),
+  concentration: z.boolean().optional(),
   level: z.number().int().min(0).max(9),
   castingTime: z.string().trim().min(1, { message: "A varázslási idő kötelező." }),
   range: z.string().trim().min(1, { message: "A hatótáv kötelező." }),
