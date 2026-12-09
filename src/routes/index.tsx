@@ -2957,7 +2957,8 @@ function Index() {
                   </div>
                   <div className="ddb-spellbook-list">
                     {filteredClericSpells.map((spell) => {
-                      const automatic = clericAutomaticSpellIds.includes(spell.id);
+                      const extraCantrip = spell.level === 0 && character.divineOrder === "thaumaturge" && character.divineOrderCantripId === spell.id;
+                      const automatic = clericAutomaticSpellIds.includes(spell.id) || extraCantrip;
                       const canCast = canCastClericSpell(character, spell, clericAutomaticSpellIds);
                       const manuallySelected = spell.level === 0
                         ? (character.spellIds ?? []).includes(spell.id)
@@ -2983,7 +2984,7 @@ function Index() {
                               </small>
                             </div>
                             <span className={automatic ? "ddb-spell-status automatic" : canCast ? "ddb-spell-status prepared" : "ddb-spell-status"}>
-                              {automatic ? "Doménvarázslat" : canCast ? (spell.level === 0 ? "Kiválasztva" : "Előkészítve") : "Nincs előkészítve"}
+                              {extraCantrip ? "Isteni Rend bónusz" : clericAutomaticSpellIds.includes(spell.id) ? "Doménvarázslat" : canCast ? (spell.level === 0 ? "Kiválasztva" : "Előkészítve") : "Nincs előkészítve"}
                             </span>
                           </div>
                           <div className="ddb-spellbook-entry-actions">
