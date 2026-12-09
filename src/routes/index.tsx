@@ -1247,6 +1247,7 @@ function Index() {
               name: spellDisplayName(spell),
               ...(spell.duration ? { duration: spell.duration } : {}),
               remainingSeconds: timedDurationSeconds,
+              ...(spell.id === "fire-shield" ? { targetIsSelf: true } : {}),
             })
           : current.activeSpellEffects;
         const refreshedEffect = timedDurationSeconds
@@ -3176,8 +3177,30 @@ function Index() {
                             {effect.duration ? ` · ${effect.duration}` : ""}
                             { ` · ${remainingSpellDurationLabel(effect.remainingSeconds)}` }
                           </span>
-                          {["protection-from-poison", "protection-from-energy", "warding-bond", "feign-death", "death-ward"].includes(effect.spellId) && (
+                          {["protection-from-poison", "protection-from-energy", "warding-bond", "feign-death", "death-ward", "fire-shield"].includes(effect.spellId) && (
                             <>
+                              {effect.spellId === "fire-shield" && (
+                                <label className="ddb-inline-edit">
+                                  Pajzstípus
+                                  <select
+                                    value={effect.damageType ?? ""}
+                                    onChange={(event) => setCharacter((current) => {
+                                      const active = (current.activeSpellEffects ?? []).find((item) => item.spellId === effect.spellId);
+                                      if (!active) return current;
+                                      const updated = { ...active, damageType: event.target.value ? event.target.value as DamageType : undefined };
+                                      return {
+                                        ...current,
+                                        activeSpellEffects: (current.activeSpellEffects ?? []).map((item) => item.spellId === effect.spellId ? updated : item),
+                                        activeDefenses: syncSpellDefenses(current.activeDefenses ?? [], updated),
+                                      };
+                                    })}
+                                  >
+                                    <option value="">Válassz pajzstípust</option>
+                                    <option value="cold">Meleg pajzs – Hideg ellenállás, 2d8 Tűz sebzés</option>
+                                    <option value="fire">Hideg pajzs – Tűz ellenállás, 2d8 Hideg sebzés</option>
+                                  </select>
+                                </label>
+                              )}
                               {effect.spellId === "protection-from-energy" && (
                                 <label className="ddb-inline-edit">
                                   Választott sebzéstípus
@@ -3214,7 +3237,7 @@ function Index() {
                                   };
                                 })}
                               >
-                                {effect.targetIsSelf ? "Saját védelem kikapcsolása" : "Saját karakterre alkalmazás"}
+                                {effect.targetIsSelf ? (effect.spellId === "fire-shield" ? "Saját Tűzpajzs kikapcsolása" : "Saját védelem kikapcsolása") : "Saját karakterre alkalmazás"}
                               </button>
                               {effect.spellId === "death-ward" && effect.targetIsSelf && (
                                 <div className="ddb-inline-editor" role="status">
