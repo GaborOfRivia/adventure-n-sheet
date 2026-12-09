@@ -1224,29 +1224,45 @@ function Index() {
     if (viaDivineIntervention && interventionResource) spendFeatureResource(interventionResource);
     const timedDurationSeconds = spell.concentration ? undefined : spellDurationSeconds(spell.duration);
     if (spell.concentration || timedDurationSeconds) {
-      setCharacter((current) => ({
-        ...current,
-        ...(spell.concentration
+      setCharacter((current) => {
+        const previousConcentration = current.concentrationSpell;
+        const nextConcentration = spell.concentration
           ? {
-              concentrationSpell: {
-                spellId: spell.id,
-                name: spell.name,
-                ...(spell.duration ? { duration: spell.duration } : {}),
-                ...(spellDurationSeconds(spell.duration) ? { remainingSeconds: spellDurationSeconds(spell.duration) } : {}),
-              },
+              spellId: spell.id,
+              name: spell.name,
+              ...(spell.duration ? { duration: spell.duration } : {}),
+              ...(spellDurationSeconds(spell.duration) ? { remainingSeconds: spellDurationSeconds(spell.duration) } : {}),
+              ...(previousConcentration?.spellId === spell.id && previousConcentration.targetIsSelf
+                ? { targetIsSelf: true }
+                : {}),
+              ...(previousConcentration?.spellId === spell.id && previousConcentration.damageType
+                ? { damageType: previousConcentration.damageType }
+                : {}),
             }
-          : {}),
-        ...(timedDurationSeconds
-          ? {
-              activeSpellEffects: addActiveSpellEffect(current.activeSpellEffects ?? [], {
-                spellId: spell.id,
-                name: spell.name,
-                ...(spell.duration ? { duration: spell.duration } : {}),
-                remainingSeconds: timedDurationSeconds,
-              }),
-            }
-          : {}),
-      }));
+          : current.concentrationSpell;
+        const nextEffects = timedDurationSeconds
+          ? addActiveSpellEffect(current.activeSpellEffects ?? [], {
+              spellId: spell.id,
+              name: spell.name,
+              ...(spell.duration ? { duration: spell.duration } : {}),
+              remainingSeconds: timedDurationSeconds,
+            })
+          : current.activeSpellEffects;
+        const refreshedEffect = timedDurationSeconds
+          ? nextEffects?.find((effect) => effect.spellId === spell.id)
+          : undefined;
+        let activeDefenses = current.activeDefenses ?? [];
+        if (spell.concentration && previousConcentration && previousConcentration.spellId !== spell.id) {
+          activeDefenses = removeSpellDefenses(activeDefenses, previousConcentration.spellId);
+        }
+        if (refreshedEffect) activeDefenses = syncSpellDefenses(activeDefenses, refreshedEffect);
+        return {
+          ...current,
+          ...(spell.concentration ? { concentrationSpell: nextConcentration } : {}),
+          ...(timedDurationSeconds ? { activeSpellEffects: nextEffects } : {}),
+          activeDefenses,
+        };
+      });
     }
     try {
       const classRulesForCasting = loadedContent.flatMap((pack) => pack.classes);

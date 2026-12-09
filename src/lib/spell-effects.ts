@@ -15,7 +15,13 @@ export function addActiveSpellEffect(
   effects: ActiveSpellEffect[] = [],
   effect: ActiveSpellEffect,
 ): ActiveSpellEffect[] {
-  return [...effects.filter((active) => active.spellId !== effect.spellId), effect].slice(-30);
+  const previous = effects.find((active) => active.spellId === effect.spellId);
+  const refreshed: ActiveSpellEffect = {
+    ...effect,
+    ...(effect.targetIsSelf === undefined && previous?.targetIsSelf === true ? { targetIsSelf: true } : {}),
+    ...(effect.damageType === undefined && previous?.damageType ? { damageType: previous.damageType } : {}),
+  };
+  return [...effects.filter((active) => active.spellId !== effect.spellId), refreshed].slice(-30);
 }
 
 export function advanceActiveSpellEffect(

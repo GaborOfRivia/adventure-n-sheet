@@ -69,3 +69,20 @@ describe("spell-granted active defenses", () => {
     expect(removeSpellDefenses(refreshed, effect.spellId)).toEqual([]);
   });
 });
+
+  it("preserves self-targeting and selected damage type when a timed spell is refreshed", () => {
+    const active = addActiveSpellEffect([], {
+      spellId: "protection-from-energy",
+      name: "Védelem az energiától",
+      remainingSeconds: 1800,
+      targetIsSelf: true,
+      damageType: "cold",
+    });
+    const refreshed = addActiveSpellEffect(active, {
+      spellId: "protection-from-energy",
+      name: "Védelem az energiától",
+      remainingSeconds: 3600,
+    });
+    expect(refreshed).toHaveLength(1);
+    expect(refreshed[0]).toMatchObject({ targetIsSelf: true, damageType: "cold", remainingSeconds: 3600 });
+  });
