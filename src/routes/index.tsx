@@ -1239,6 +1239,10 @@ function Index() {
               ...(previousConcentration?.spellId === spell.id && previousConcentration.damageType
                 ? { damageType: previousConcentration.damageType }
                 : {}),
+              ...(spell.id === "bless" ? { targetLimit: 3 + Math.max(0, (slot?.level ?? spell.level) - 1) } : {}),
+              ...(previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
+                ? { targetNames: previousConcentration.targetNames.slice(0, 3 + Math.max(0, (slot?.level ?? spell.level) - 1)) }
+                : {}),
             }
           : current.concentrationSpell;
         const nextEffects = timedDurationSeconds
@@ -3066,6 +3070,37 @@ function Index() {
                                 ? "Saját Kéregbőr-páncélosztály kikapcsolása"
                                 : "Saját karakterre alkalmazás (legalább 17 Páncélosztály)"}
                             </button>
+                          )}
+                          {character.concentrationSpell.spellId === "bless" && (
+                            <>
+                              <p className="ddb-muted">
+                                A 30 lábon belül kiválasztott célpontok minden támadódobásukhoz és mentődobásukhoz +1d4-et adnak.
+                                Ez a bónusz nem vonatkozik a képességpróbákra. A dobásoknál add hozzá külön az 1d4-et.
+                              </p>
+                              <label className="ddb-inline-edit">
+                                Áldás célpontjai ({character.concentrationSpell.targetNames?.length ?? 0}/{character.concentrationSpell.targetLimit ?? 3})
+                                <input
+                                  type="text"
+                                  value={(character.concentrationSpell.targetNames ?? []).join(", ")}
+                                  placeholder="Karakternevek vesszővel elválasztva"
+                                  onChange={(event) => setCharacter((current) => {
+                                    const active = current.concentrationSpell;
+                                    if (!active || active.spellId !== "bless") return current;
+                                    const limit = active.targetLimit ?? 3;
+                                    const targetNames = event.target.value
+                                      .split(",")
+                                      .map((name) => name.trim())
+                                      .filter(Boolean)
+                                      .slice(0, limit);
+                                    return { ...current, concentrationSpell: { ...active, targetNames } };
+                                  })}
+                                />
+                              </label>
+                              <p className="ddb-muted">
+                                Legfeljebb {character.concentrationSpell.targetLimit ?? 3} célpont választható.
+                                Magasabb szintű varázshely esetén a célpontkeret automatikusan nő.
+                              </p>
+                            </>
                           )}
                           {character.concentrationSpell.spellId === "protection-from-evil-and-good" && (
                             <>
