@@ -3,6 +3,8 @@ import {
   addActiveSpellEffect,
   advanceActiveSpellEffect,
   removeActiveSpellEffect,
+  syncSpellDefenses,
+  removeSpellDefenses,
   type ActiveSpellEffect,
 } from "./spell-effects";
 
@@ -32,5 +34,38 @@ describe("active timed spell effects", () => {
 
   it("can end an effect manually", () => {
     expect(removeActiveSpellEffect([bless], "bless")).toEqual([]);
+  });
+});
+
+describe("spell-granted active defenses", () => {
+  it("adds poison resistance only when Protection from Poison targets this character", () => {
+    const effect = { spellId: "protection-from-poison", name: "Védelem a méregtől", remainingSeconds: 3600 };
+    expect(syncSpellDefenses([], effect)).toEqual([]);
+    const active = syncSpellDefenses([], { ...effect, targetIsSelf: true });
+    expect(active).toHaveLength(1);
+    expect(active[0]).toMatchObject({ kind: "resistance", damageType: "poison", source: "spell", active: true });
+  });
+
+  it("requires a selected damage type for Protection from Energy", () => {
+    const effect = { spellId: "protection-from-energy", name: "Védelem az energiától", remainingSeconds: 3600, targetIsSelf: true };
+    expect(syncSpellDefenses([], effect)).toEqual([]);
+    expect(syncSpellDefenses([], { ...effect, damageType: "fire" })[0]).toMatchObject({ damageType: "fire", sourceId: "protection-from-energy" });
+  });
+
+  it("adds all damage resistances for Warding Bond and Feign Death", () => {
+    for (const spellId of ["warding-bond", "feign-death"]) {
+      const result = syncSpellDefenses([], { spellId, name: spellId, remainingSeconds: 3600, targetIsSelf: true });
+      expect(result).toHaveLength(13);
+      expect(result.every((defense) => defense.kind === "resistance")).toBe(true);
+    }
+  });
+
+  it("refreshes rather than stacks defenses and removes them when the spell ends", () => {
+    const effect = { spellId: "protection-from-poison", name: "Védelem a méregtől", remainingSeconds: 3600, targetIsSelf: true };
+    const first = syncSpellDefenses([], effect);
+    const refreshed = syncSpellDefenses(first, { ...effect, remainingSeconds: 120 });
+    expect(refreshed).toHaveLength(1);
+    expect(refreshed[0]?.remainingSeconds).toBe(120);
+    expect(removeSpellDefenses(refreshed, effect.spellId)).toEqual([]);
   });
 });

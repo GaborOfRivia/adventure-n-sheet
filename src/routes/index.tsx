@@ -3038,13 +3038,25 @@ function Index() {
                                 const active = current.concentrationSpell;
                                 if (!active || typeof active.remainingSeconds !== "number") return current;
                                 const remainingSeconds = advanceSpellDuration(active.remainingSeconds, 6);
-                                return { ...current, concentrationSpell: remainingSeconds > 0 ? { ...active, remainingSeconds } : undefined };
+                                return {
+                                  ...current,
+                                  concentrationSpell: remainingSeconds > 0 ? { ...active, remainingSeconds } : undefined,
+                                  activeDefenses: remainingSeconds > 0
+                                    ? syncSpellDefenses(current.activeDefenses ?? [], { spellId: active.spellId, name: active.name, remainingSeconds, targetIsSelf: active.targetIsSelf, damageType: active.damageType })
+                                    : removeSpellDefenses(current.activeDefenses ?? [], active.spellId),
+                                };
                               })}>Kör lezárása (−6 mp)</button>
                               <button type="button" onClick={() => setCharacter((current) => {
                                 const active = current.concentrationSpell;
                                 if (!active || typeof active.remainingSeconds !== "number") return current;
                                 const remainingSeconds = advanceSpellDuration(active.remainingSeconds, 60);
-                                return { ...current, concentrationSpell: remainingSeconds > 0 ? { ...active, remainingSeconds } : undefined };
+                                return {
+                                  ...current,
+                                  concentrationSpell: remainingSeconds > 0 ? { ...active, remainingSeconds } : undefined,
+                                  activeDefenses: remainingSeconds > 0
+                                    ? syncSpellDefenses(current.activeDefenses ?? [], { spellId: active.spellId, name: active.name, remainingSeconds, targetIsSelf: active.targetIsSelf, damageType: active.damageType })
+                                    : removeSpellDefenses(current.activeDefenses ?? [], active.spellId),
+                                };
                               })}>1 perc eltelt (−1 perc)</button>
                             </div>
                           )}
