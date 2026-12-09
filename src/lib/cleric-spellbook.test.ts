@@ -71,6 +71,7 @@ describe("Cleric spellbook rules", () => {
     let character = makeCleric(1);
     for (const spell of spells.slice(0, 3)) character = toggleClericSpell(character, spell, spells);
     expect(selectedClericCantrips(character, spells)).toHaveLength(3);
+    expect(canCastClericSpell(character, spells[0]!)).toBe(true);
     const blocked = toggleClericSpell(character, spells[3]!, spells);
     expect(blocked.spellIds).toEqual(character.spellIds);
     character = toggleClericSpell(character, spells[0]!, spells);
@@ -90,6 +91,7 @@ describe("Cleric spellbook rules", () => {
     let selected = character;
     for (const spell of spells.slice(0, 4)) selected = toggleClericSpell(selected, spell, spells);
     expect(preparedClericSpells(selected, spells)).toHaveLength(4);
+    expect(canCastClericSpell(selected, spells[0]!)).toBe(true);
     expect(toggleClericSpell(selected, spells[4]!, spells).preparedSpellIds).toEqual(selected.preparedSpellIds);
     const higherLevel = clericSpells.find((spell) => spell.level === 2)!;
     expect(toggleClericSpell(character, higherLevel, clericSpells).preparedSpellIds).toEqual([]);
