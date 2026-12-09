@@ -1254,7 +1254,7 @@ function Index() {
               name: spell.name,
               ...(spell.duration ? { duration: spell.duration } : {}),
               ...(spellDurationSeconds(spell.duration) ? { remainingSeconds: spellDurationSeconds(spell.duration) } : {}),
-              ...(target ? { targetIsSelf: target.isSelf } : previousConcentration?.spellId === spell.id && previousConcentration.targetIsSelf ? { targetIsSelf: true } : {}),
+              ...(target ? { targetIsSelf: target.isSelf, targetName: target.name || character.name } : previousConcentration?.spellId === spell.id ? { ...(previousConcentration.targetIsSelf ? { targetIsSelf: true } : {}), ...(previousConcentration.targetName ? { targetName: previousConcentration.targetName } : {}) } : {}),
               ...(target && spell.id === "protection-from-energy" ? { damageType: target.damageType } : previousConcentration?.spellId === spell.id && previousConcentration.damageType ? { damageType: previousConcentration.damageType } : {}),
             }
           : current.concentrationSpell;
@@ -1264,7 +1264,7 @@ function Index() {
               name: spell.name,
               ...(spell.duration ? { duration: spell.duration } : {}),
               remainingSeconds: timedDurationSeconds,
-              ...(target ? { targetIsSelf: target.isSelf } : {}),
+              ...(target ? { targetIsSelf: target.isSelf, targetName: target.name || character.name } : {}),
               ...(target && spell.id === "protection-from-energy" ? { damageType: target.damageType } : {}),
             })
           : current.activeSpellEffects;

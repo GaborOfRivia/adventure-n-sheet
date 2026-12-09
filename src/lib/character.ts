@@ -79,9 +79,9 @@ export interface Character {
   divineInterventionCooldown?: number;
   warGodsBlessing?: { shieldOfFaith?: { targetName: string; targetIsSelf: boolean; roundsRemaining: number }; spiritualWeapon?: { location: string; roundsRemaining: number } };
   /** The currently active concentration spell, if any. */
-  concentrationSpell?: { spellId: string; name: string; duration?: string; remainingSeconds?: number; targetIsSelf?: boolean; damageType?: DamageType };
+  concentrationSpell?: { spellId: string; name: string; duration?: string; remainingSeconds?: number; targetIsSelf?: boolean; targetName?: string; damageType?: DamageType };
   /** Active non-concentration spells with a finite, trackable duration. */
-  activeSpellEffects?: Array<{ spellId: string; name: string; duration?: string; remainingSeconds: number; targetIsSelf?: boolean; damageType?: DamageType }>;
+  activeSpellEffects?: Array<{ spellId: string; name: string; duration?: string; remainingSeconds: number; targetIsSelf?: boolean; targetName?: string; damageType?: DamageType }>;
   /** Manually selected or automatically granted defenses affecting this character. */
   activeDefenses?: ActiveDefense[];
   featIds?: string[];
@@ -504,6 +504,7 @@ export function normalizeCharacter(
               ? { remainingSeconds: Math.min(86400, Math.floor(r.concentrationSpell.remainingSeconds)) }
               : {}),
             ...(r.concentrationSpell.targetIsSelf === true ? { targetIsSelf: true } : {}),
+            ...(typeof r.concentrationSpell.targetName === "string" && r.concentrationSpell.targetName.trim() ? { targetName: r.concentrationSpell.targetName.trim().slice(0, 80) } : {}),
             ...(DAMAGE_TYPES.includes(r.concentrationSpell.damageType as DamageType) ? { damageType: r.concentrationSpell.damageType as DamageType } : {}),
           }
         : undefined,
@@ -526,6 +527,7 @@ export function normalizeCharacter(
             ...(typeof effect.duration === "string" ? { duration: effect.duration } : {}),
             remainingSeconds: Math.min(86400, Math.floor(effect.remainingSeconds)),
             ...(effect.targetIsSelf === true ? { targetIsSelf: true } : {}),
+            ...(typeof effect.targetName === "string" && effect.targetName.trim() ? { targetName: effect.targetName.trim().slice(0, 80) } : {}),
             ...(DAMAGE_TYPES.includes(effect.damageType as DamageType) ? { damageType: effect.damageType as DamageType } : {}),
           }))
           .filter((effect) => effect.remainingSeconds > 0)
