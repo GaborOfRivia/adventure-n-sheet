@@ -125,3 +125,39 @@ describe("Aura of Life spell defense", () => {
     expect(removeSpellDefenses(refreshed, "aura-of-life")).toEqual([]);
   });
 });
+
+
+describe("Aura of Purity spell defense", () => {
+  it("automatically grants poison resistance because the aura is centered on the caster", () => {
+    const active = syncSpellDefenses([], {
+      spellId: "aura-of-purity",
+      name: "Tisztaság aurája",
+      remainingSeconds: 600,
+    });
+    expect(active).toHaveLength(1);
+    expect(active[0]).toMatchObject({
+      kind: "resistance",
+      damageType: "poison",
+      source: "spell",
+      sourceId: "aura-of-purity",
+      active: true,
+      remainingSeconds: 600,
+    });
+  });
+
+  it("refreshes and removes Aura of Purity poison resistance with concentration", () => {
+    const first = syncSpellDefenses([], {
+      spellId: "aura-of-purity",
+      name: "Tisztaság aurája",
+      remainingSeconds: 600,
+    });
+    const refreshed = syncSpellDefenses(first, {
+      spellId: "aura-of-purity",
+      name: "Tisztaság aurája",
+      remainingSeconds: 300,
+    });
+    expect(refreshed).toHaveLength(1);
+    expect(refreshed[0]?.remainingSeconds).toBe(300);
+    expect(removeSpellDefenses(refreshed, "aura-of-purity")).toEqual([]);
+  });
+});

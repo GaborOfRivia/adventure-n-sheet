@@ -1255,7 +1255,7 @@ function Index() {
         if (spell.concentration && previousConcentration && previousConcentration.spellId !== spell.id) {
           activeDefenses = removeSpellDefenses(activeDefenses, previousConcentration.spellId);
         }
-        if (spell.concentration && (nextConcentration?.targetIsSelf || nextConcentration?.spellId === "aura-of-life")) {
+        if (spell.concentration && (nextConcentration?.targetIsSelf || (nextConcentration?.spellId === "aura-of-life" || nextConcentration?.spellId === "aura-of-purity"))) {
           activeDefenses = syncSpellDefenses(activeDefenses, {
             spellId: nextConcentration.spellId,
             name: nextConcentration.name,
@@ -3044,7 +3044,11 @@ function Index() {
                             {character.concentrationSpell.duration ? ` · ${character.concentrationSpell.duration}` : ""}
                             {typeof character.concentrationSpell.remainingSeconds === "number" ? ` · ${remainingSpellDurationLabel(character.concentrationSpell.remainingSeconds)}` : ""}
                             {character.concentrationSpell.spellId === "shield-of-faith" && character.concentrationSpell.targetIsSelf ? " · +2 Páncélosztály" : ""}
+                            {character.concentrationSpell.spellId === "aura-of-purity" ? " · Méregellenállás" : ""}
                           </span>
+                          {character.concentrationSpell.spellId === "aura-of-purity" && (
+                            <p className="ddb-muted">30 láb sugarú aura · Előny a Vakult, Bűvölt, Siketült, Rettegett, Bénult, Mérgezett és Kábult állapot elkerülésére vagy megszüntetésére irányuló mentődobásokra. Ezeknél a dobásoknál válaszd az Előny módot.</p>
+                          )}
                           {character.concentrationSpell.spellId === "shield-of-faith" && (
                             <button
                               type="button"
