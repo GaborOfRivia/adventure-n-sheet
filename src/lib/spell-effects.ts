@@ -53,10 +53,11 @@ export function syncSpellDefenses(
   const withoutThisSpell = defenses.filter(
     (defense) => !(defense.source === "spell" && defense.sourceId === effect.spellId),
   );
-  if (!effect.targetIsSelf) return withoutThisSpell;
+  if (!effect.targetIsSelf && effect.spellId !== "aura-of-life") return withoutThisSpell;
 
   let damageTypes: DamageType[] = [];
   if (effect.spellId === "protection-from-poison") damageTypes = ["poison"];
+  if (effect.spellId === "aura-of-life") damageTypes = ["necrotic"];
   if (effect.spellId === "protection-from-energy" && effect.damageType) damageTypes = [effect.damageType];
   if (effect.spellId === "warding-bond") damageTypes = [...DAMAGE_TYPES];
   if (effect.spellId === "feign-death") damageTypes = DAMAGE_TYPES.filter((damageType) => damageType !== "psychic");

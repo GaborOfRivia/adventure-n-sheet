@@ -1255,7 +1255,7 @@ function Index() {
         if (spell.concentration && previousConcentration && previousConcentration.spellId !== spell.id) {
           activeDefenses = removeSpellDefenses(activeDefenses, previousConcentration.spellId);
         }
-        if (spell.concentration && nextConcentration?.targetIsSelf) {
+        if (spell.concentration && (nextConcentration?.targetIsSelf || nextConcentration?.spellId === "aura-of-life")) {
           activeDefenses = syncSpellDefenses(activeDefenses, {
             spellId: nextConcentration.spellId,
             name: nextConcentration.name,

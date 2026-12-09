@@ -89,3 +89,39 @@ describe("spell-granted active defenses", () => {
     expect(refreshed).toHaveLength(1);
     expect(refreshed[0]).toMatchObject({ targetIsSelf: true, damageType: "cold", remainingSeconds: 3600 });
   });
+
+
+describe("Aura of Life spell defense", () => {
+  it("automatically grants the caster necrotic resistance because the spell is self-centered", () => {
+    const active = syncSpellDefenses([], {
+      spellId: "aura-of-life",
+      name: "Életerő aurája",
+      remainingSeconds: 600,
+    });
+    expect(active).toHaveLength(1);
+    expect(active[0]).toMatchObject({
+      kind: "resistance",
+      damageType: "necrotic",
+      source: "spell",
+      sourceId: "aura-of-life",
+      active: true,
+      remainingSeconds: 600,
+    });
+  });
+
+  it("refreshes and removes Aura of Life resistance with the spell duration", () => {
+    const first = syncSpellDefenses([], {
+      spellId: "aura-of-life",
+      name: "Életerő aurája",
+      remainingSeconds: 600,
+    });
+    const refreshed = syncSpellDefenses(first, {
+      spellId: "aura-of-life",
+      name: "Életerő aurája",
+      remainingSeconds: 300,
+    });
+    expect(refreshed).toHaveLength(1);
+    expect(refreshed[0]?.remainingSeconds).toBe(300);
+    expect(removeSpellDefenses(refreshed, "aura-of-life")).toEqual([]);
+  });
+});
