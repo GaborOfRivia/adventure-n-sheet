@@ -902,3 +902,9 @@ body {
   .ddb-app .ddb-spellbook-entry-heading { flex-wrap: wrap; }
   .ddb-app .ddb-spellbook-entry-actions button { flex: 1 1 auto; }
 }
+
+.ddb-app .ddb-spellbook-entry-actions .ddb-spellbook-ritual-button {
+  border-color: #7866a5;
+  background: #302943;
+  color: #e3d8ff;
+}
