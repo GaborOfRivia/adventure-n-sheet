@@ -59,6 +59,7 @@ import {
 } from "@/lib/engine";
 import { BUILTIN_CONTENT } from "@/lib/content";
 import { advanceSpellDuration, remainingSpellDurationLabel, spellDurationSeconds } from "@/lib/spell-duration";
+import { addActiveSpellEffect, advanceActiveSpellEffect, removeActiveSpellEffect } from "@/lib/spell-effects";
 import {
   canCastClericSpell,
   clericCantripLimit,
@@ -1206,15 +1207,30 @@ function Index() {
     );
     if (slot) spendSpellSlot(slot);
     if (viaDivineIntervention && interventionResource) spendFeatureResource(interventionResource);
-    if (spell.concentration) {
+    const timedDurationSeconds = spell.concentration ? undefined : spellDurationSeconds(spell.duration);
+    if (spell.concentration || timedDurationSeconds) {
       setCharacter((current) => ({
         ...current,
-        concentrationSpell: {
-          spellId: spell.id,
-          name: spell.name,
-          ...(spell.duration ? { duration: spell.duration } : {}),
-          ...(spellDurationSeconds(spell.duration) ? { remainingSeconds: spellDurationSeconds(spell.duration) } : {}),
-        },
+        ...(spell.concentration
+          ? {
+              concentrationSpell: {
+                spellId: spell.id,
+                name: spell.name,
+                ...(spell.duration ? { duration: spell.duration } : {}),
+                ...(spellDurationSeconds(spell.duration) ? { remainingSeconds: spellDurationSeconds(spell.duration) } : {}),
+              },
+            }
+          : {}),
+        ...(timedDurationSeconds
+          ? {
+              activeSpellEffects: addActiveSpellEffect(current.activeSpellEffects ?? [], {
+                spellId: spell.id,
+                name: spell.name,
+                ...(spell.duration ? { duration: spell.duration } : {}),
+                remainingSeconds: timedDurationSeconds,
+              }),
+            }
+          : {}),
       }));
     }
     try {
@@ -2922,6 +2938,61 @@ function Index() {
                 <h3>VARÁZSLATOK</h3>
                 <span>✧</span>
               </div>
+                  {(character.concentrationSpell || (character.activeSpellEffects?.length ?? 0) > 0) && (
+                    <div className="ddb-active-spell-effects" aria-label="Aktív varázslathatások">
+                      {character.concentrationSpell && (
+                        <div className="ddb-spellbook-cast-notice" role="status">
+                          <span>
+                            <strong>Összpontosítás:</strong> {character.concentrationSpell.name}
+                            {character.concentrationSpell.duration ? ` · ${character.concentrationSpell.duration}` : ""}
+                            {typeof character.concentrationSpell.remainingSeconds === "number" ? ` · ${remainingSpellDurationLabel(character.concentrationSpell.remainingSeconds)}` : ""}
+                          </span>
+                          {typeof character.concentrationSpell.remainingSeconds === "number" && (
+                            <div className="ddb-inline-actions">
+                              <button type="button" onClick={() => setCharacter((current) => {
+                                const active = current.concentrationSpell;
+                                if (!active || typeof active.remainingSeconds !== "number") return current;
+                                const remainingSeconds = advanceSpellDuration(active.remainingSeconds, 6);
+                                return { ...current, concentrationSpell: remainingSeconds > 0 ? { ...active, remainingSeconds } : undefined };
+                              })}>Kör lezárása (−6 mp)</button>
+                              <button type="button" onClick={() => setCharacter((current) => {
+                                const active = current.concentrationSpell;
+                                if (!active || typeof active.remainingSeconds !== "number") return current;
+                                const remainingSeconds = advanceSpellDuration(active.remainingSeconds, 60);
+                                return { ...current, concentrationSpell: remainingSeconds > 0 ? { ...active, remainingSeconds } : undefined };
+                              })}>1 perc eltelt (−1 perc)</button>
+                            </div>
+                          )}
+                          <button type="button" onClick={() => setCharacter((current) => ({ ...current, concentrationSpell: undefined }))}>
+                            Összpontosítás befejezése
+                          </button>
+                        </div>
+                      )}
+                      {(character.activeSpellEffects ?? []).map((effect) => (
+                        <div className="ddb-spellbook-cast-notice" role="status" key={effect.spellId}>
+                          <span>
+                            <strong>{effect.name}</strong>
+                            {effect.duration ? ` · ${effect.duration}` : ""}
+                            { ` · ${remainingSpellDurationLabel(effect.remainingSeconds)}` }
+                          </span>
+                          <div className="ddb-inline-actions">
+                            <button type="button" onClick={() => setCharacter((current) => ({
+                              ...current,
+                              activeSpellEffects: advanceActiveSpellEffect(current.activeSpellEffects ?? [], effect.spellId, 6),
+                            }))}>Kör lezárása (−6 mp)</button>
+                            <button type="button" onClick={() => setCharacter((current) => ({
+                              ...current,
+                              activeSpellEffects: advanceActiveSpellEffect(current.activeSpellEffects ?? [], effect.spellId, 60),
+                            }))}>1 perc eltelt (−1 perc)</button>
+                            <button type="button" onClick={() => setCharacter((current) => ({
+                              ...current,
+                              activeSpellEffects: removeActiveSpellEffect(current.activeSpellEffects ?? [], effect.spellId),
+                            }))}>Hatás megszüntetése</button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
               {pendingBlessedHealer && (
                 <div className="ddb-inline-editor" role="status">
                   <strong>Áldott gyógyító · {pendingBlessedHealer.spellName}</strong>
@@ -2980,37 +3051,7 @@ function Index() {
                       <button type="button" aria-label="Üzenet bezárása" onClick={() => setSpellCastNotice(null)}>×</button>
                     </div>
                   )}
-                  {character.concentrationSpell && (
-                    <div className="ddb-spellbook-cast-notice" role="status">
-                      <span>
-                        <strong>Összpontosítás:</strong> {character.concentrationSpell.name}
-                        {character.concentrationSpell.duration ? ` · ${character.concentrationSpell.duration}` : ""}
-                        {typeof character.concentrationSpell.remainingSeconds === "number" ? ` · ${remainingSpellDurationLabel(character.concentrationSpell.remainingSeconds)}` : ""}
-                      </span>
-                      {typeof character.concentrationSpell.remainingSeconds === "number" && (
-                        <div className="ddb-inline-actions">
-                          <button type="button" onClick={() => setCharacter((current) => {
-                            const active = current.concentrationSpell;
-                            if (!active || typeof active.remainingSeconds !== "number") return current;
-                            const remainingSeconds = advanceSpellDuration(active.remainingSeconds, 6);
-                            return { ...current, concentrationSpell: remainingSeconds > 0 ? { ...active, remainingSeconds } : undefined };
-                          })}>Kör lezárása (−6 mp)</button>
-                          <button type="button" onClick={() => setCharacter((current) => {
-                            const active = current.concentrationSpell;
-                            if (!active || typeof active.remainingSeconds !== "number") return current;
-                            const remainingSeconds = advanceSpellDuration(active.remainingSeconds, 60);
-                            return { ...current, concentrationSpell: remainingSeconds > 0 ? { ...active, remainingSeconds } : undefined };
-                          })}>1 perc eltelt (−1 perc)</button>
-                        </div>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setCharacter((current) => ({ ...current, concentrationSpell: undefined }))}
-                      >
-                        Összpontosítás befejezése
-                      </button>
-                    </div>
-                  )}
+
                   <div className="ddb-spellbook-limits">
                     <span>Varázstrükkök: {selectedCantripIds.length}/{clericCantripMax}</span>
                     <span>Előkészített varázslatok: {preparedSpellIds.length}/{clericPreparedMax}</span>

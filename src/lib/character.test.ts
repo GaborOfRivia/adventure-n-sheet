@@ -294,4 +294,22 @@ describe("2024 character calculations", () => {
     expect(invalid?.concentrationSpell).toBeUndefined();
   });
 
+  it("persists valid timed spell effects and rejects malformed imported values", () => {
+    const character = defaultCharacter();
+    const active = normalizeCharacter({
+      ...character,
+      activeSpellEffects: [
+        { spellId: "bless", name: "Áldás", duration: "1 perc", remainingSeconds: 42.8 },
+        { spellId: "aid", name: "Segítség", remainingSeconds: 0 },
+        { spellId: "", name: "Hibás", remainingSeconds: 20 },
+        { spellId: "shield", name: 42, remainingSeconds: 20 },
+        { spellId: "long", name: "Túl hosszú", remainingSeconds: 90000 },
+      ],
+    }, [SRD_CONTENT]);
+    expect(active?.activeSpellEffects).toEqual([
+      { spellId: "bless", name: "Áldás", duration: "1 perc", remainingSeconds: 42 },
+      { spellId: "long", name: "Túl hosszú", remainingSeconds: 86400 },
+    ]);
+  });
+
 });

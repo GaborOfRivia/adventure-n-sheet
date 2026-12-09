@@ -1,6 +1,7 @@
 import { ABILITY_IDS, SKILLS, type AbilityId } from "./rules";
 import { BACKGROUNDS, CLASSES, SPECIES, SRD_CONTENT } from "./rules";
 import type { ContentPack } from "@/types/rules";
+import { spellDurationSeconds } from "./spell-duration";
 
 /** 0 = none, 1 = proficient, 2 = expertise */
 export type ProfLevel = 0 | 1 | 2;
@@ -64,6 +65,8 @@ export interface Character {
   warGodsBlessing?: { shieldOfFaith?: { targetName: string; targetIsSelf: boolean; roundsRemaining: number }; spiritualWeapon?: { location: string; roundsRemaining: number } };
   /** The currently active concentration spell, if any. */
   concentrationSpell?: { spellId: string; name: string; duration?: string; remainingSeconds?: number };
+  /** Active non-concentration spells with a finite, trackable duration. */
+  activeSpellEffects?: Array<{ spellId: string; name: string; duration?: string; remainingSeconds: number }>;
   featIds?: string[];
   itemIds?: string[];
   spellIds?: string[];
@@ -484,6 +487,28 @@ export function normalizeCharacter(
               : {}),
           }
         : undefined,
+    activeSpellEffects: Array.isArray(r.activeSpellEffects)
+      ? r.activeSpellEffects
+          .filter((effect) =>
+            Boolean(effect) &&
+            typeof effect.spellId === "string" &&
+            effect.spellId.trim().length > 0 &&
+            typeof effect.name === "string" &&
+            effect.name.trim().length > 0 &&
+            typeof effect.remainingSeconds === "number" &&
+            Number.isFinite(effect.remainingSeconds) &&
+            effect.remainingSeconds > 0,
+          )
+          .slice(0, 30)
+          .map((effect) => ({
+            spellId: effect.spellId.trim(),
+            name: effect.name.trim(),
+            ...(typeof effect.duration === "string" ? { duration: effect.duration } : {}),
+            remainingSeconds: Math.min(86400, Math.floor(effect.remainingSeconds)),
+          }))
+          .filter((effect) => effect.remainingSeconds > 0)
+          .filter((effect, index, effects) => effects.findIndex((candidate) => candidate.spellId === effect.spellId) === index)
+      : [],
     divineInterventionCooldown:
       typeof r.divineInterventionCooldown === "number" && Number.isFinite(r.divineInterventionCooldown)
         ? Math.max(0, Math.min(8, Math.floor(r.divineInterventionCooldown)))
