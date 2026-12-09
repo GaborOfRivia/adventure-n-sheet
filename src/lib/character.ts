@@ -494,10 +494,10 @@ export function normalizeCharacter(
       ? r.itemIds.filter((id): id is string => typeof id === "string")
       : [],
     spellIds: Array.isArray(r.spellIds)
-      ? [...new Set(r.spellIds.filter((id): id is string => typeof id === "string" && contentPacks.flatMap((pack) => pack.spells).some((spell) => spell.id === id && spell.level === 0)))].slice(0, clericCantripLimit(clericLevel))
+      ? [...new Set(r.spellIds.filter((id): id is string => typeof id === "string" && (clericLevel === 0 || contentPacks.flatMap((pack) => pack.spells).some((spell) => spell.id === id && spell.level === 0))))].slice(0, clericLevel > 0 ? clericCantripLimit(clericLevel) : undefined)
       : [],
     preparedSpellIds: Array.isArray(r.preparedSpellIds)
-      ? [...new Set(r.preparedSpellIds.filter((id): id is string => typeof id === "string" && contentPacks.flatMap((pack) => pack.spells).some((spell) => spell.id === id && spell.level > 0)))].slice(0, Math.max(0, clericLevel + abilityMod(abilities.wis + (boostMode === "three" ? (backgroundBoosts.filter((a) => a === "wis").length) : backgroundBoosts[0] === "wis" ? 2 : backgroundBoosts[1] === "wis" ? 1 : 0))))
+      ? [...new Set(r.preparedSpellIds.filter((id): id is string => typeof id === "string" && contentPacks.flatMap((pack) => pack.spells).some((spell) => spell.id === id && spell.level > 0)))].slice(0, clericLevel > 0 ? Math.max(1, clericLevel + abilityMod(abilities.wis + (boostMode === "three" ? backgroundBoosts.filter((a) => a === "wis").length : backgroundBoosts[0] === "wis" ? 2 : backgroundBoosts[1] === "wis" ? 1 : 0))) : undefined)
       : [],
     conditions: Array.isArray(r.conditions)
       ? r.conditions.filter(
