@@ -3040,6 +3040,7 @@ function Index() {
                         <div className="ddb-spellbook-cast-notice" role="status">
                           <span>
                             <strong>Összpontosítás:</strong> {character.concentrationSpell.name}
+                            {character.concentrationSpell.targetName ? ` · Célpont: ${character.concentrationSpell.targetName}` : ""}
                             {character.concentrationSpell.duration ? ` · ${character.concentrationSpell.duration}` : ""}
                             {typeof character.concentrationSpell.remainingSeconds === "number" ? ` · ${remainingSpellDurationLabel(character.concentrationSpell.remainingSeconds)}` : ""}
                             {character.concentrationSpell.spellId === "shield-of-faith" && character.concentrationSpell.targetIsSelf ? " · +2 Páncélosztály" : ""}
@@ -3140,6 +3141,7 @@ function Index() {
                         <div className="ddb-spellbook-cast-notice" role="status" key={effect.spellId}>
                           <span>
                             <strong>{effect.name}</strong>
+                            {effect.targetName ? ` · Célpont: ${effect.targetName}` : ""}
                             {effect.duration ? ` · ${effect.duration}` : ""}
                             { ` · ${remainingSpellDurationLabel(effect.remainingSeconds)}` }
                           </span>
