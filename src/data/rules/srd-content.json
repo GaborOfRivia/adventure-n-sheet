@@ -2655,6 +2655,70 @@
       "damageFormula": "1d6",
       "damageType": "sugárzó",
       "features": []
+    },
+    {
+      "id": "bane",
+      "name": "Rontás",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Bűbáj",
+      "description": "Legfeljebb három általad választott, látótávolságon belüli lény Karizma mentőt dob. Aki elbukja, a varázslat időtartama alatt 1d4-et levon a támadódobásaiból és mentődobásaiból.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy csepp vér"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "cha"
+      },
+      "features": []
+    },
+    {
+      "id": "bless",
+      "name": "Áldás",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Bűbáj",
+      "description": "Legfeljebb három lényt áldasz meg. Amíg a varázslat tart, a célpontok 1d4-et adhatnak minden támadódobásukhoz és mentődobásukhoz.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "legalább 5 réz értékű szent szimbólum"
+      },
+      "features": []
+    },
+    {
+      "id": "command",
+      "name": "Parancs",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Bűbáj",
+      "description": "Egy általad látott lénynek egyszavas parancsot adsz. Ha elbukja a Bölcsesség mentőt, a következő körében a választott parancs szerint cselekszik: Közelíts, Dobd el, Menekülj, Fetrengj vagy Állj.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Azonnali",
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "features": []
     }
   ]
 }
