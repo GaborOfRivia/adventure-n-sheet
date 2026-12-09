@@ -294,6 +294,20 @@ describe("2024 character calculations", () => {
     expect(invalid?.concentrationSpell).toBeUndefined();
   });
 
+  it("persists the self-target flag for Shield of Faith and ignores invalid flag values", () => {
+    const character = defaultCharacter();
+    const active = normalizeCharacter({
+      ...character,
+      concentrationSpell: { spellId: "shield-of-faith", name: "Hit Pajzsa", targetIsSelf: true },
+    }, [SRD_CONTENT]);
+    expect(active?.concentrationSpell?.targetIsSelf).toBe(true);
+    const invalid = normalizeCharacter({
+      ...character,
+      concentrationSpell: { spellId: "shield-of-faith", name: "Hit Pajzsa", targetIsSelf: "true" },
+    }, [SRD_CONTENT]);
+    expect(invalid?.concentrationSpell?.targetIsSelf).toBeUndefined();
+  });
+
   it("persists valid timed spell effects and rejects malformed imported values", () => {
     const character = defaultCharacter();
     const active = normalizeCharacter({

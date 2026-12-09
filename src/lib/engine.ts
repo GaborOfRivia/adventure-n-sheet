@@ -552,7 +552,10 @@ export function deriveSheet(
   }
   const baseArmorClass =
     character.acOverride ?? setValues["ac"] ?? 10 + abilities.dex.modifier + (modifiers["ac"] ?? 0);
-  const armorClass = baseArmorClass + (character.warGodsBlessing?.shieldOfFaith?.targetIsSelf ? 2 : 0);
+  const shieldOfFaithOnSelf =
+    (character.concentrationSpell?.spellId === "shield-of-faith" && character.concentrationSpell.targetIsSelf === true) ||
+    character.warGodsBlessing?.shieldOfFaith?.targetIsSelf === true;
+  const armorClass = baseArmorClass + (shieldOfFaithOnSelf ? 2 : 0);
   const initiative =
     setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0);
   const speed = setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0);
