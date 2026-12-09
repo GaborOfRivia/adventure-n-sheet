@@ -908,3 +908,25 @@ body {
   background: #302943;
   color: #e3d8ff;
 }
+
+.ddb-app .ddb-spellbook-cast-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid #4f8d70;
+  border-radius: 5px;
+  background: #1d382d;
+  color: #d3f0de;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.ddb-app .ddb-spellbook-cast-notice button {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
