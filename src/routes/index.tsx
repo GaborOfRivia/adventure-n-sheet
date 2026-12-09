@@ -3054,6 +3054,19 @@ function Index() {
                           {character.concentrationSpell.spellId === "circle-of-power" && (
                             <p className="ddb-muted">Védelem aurája · Te és az aurában lévő szövetségeseid előnnyel dobjátok a varázslatok és mágikus hatások elleni mentődobásokat. Ha egy ilyen hatás sikeres mentő esetén fél sebzést okozna, sikeres mentő esetén nem szenvedtek sebzést. A megfelelő mentődobásoknál válaszd az Előny módot; a sebzés alkalmazását továbbra is a mesélő kezeli.</p>
                           )}
+                          {character.concentrationSpell.spellId === "barkskin" && (
+                            <button
+                              type="button"
+                              aria-pressed={character.concentrationSpell.targetIsSelf === true}
+                              onClick={() => setCharacter((current) => current.concentrationSpell?.spellId === "barkskin"
+                                ? { ...current, concentrationSpell: { ...current.concentrationSpell, targetIsSelf: current.concentrationSpell.targetIsSelf !== true } }
+                                : current)}
+                            >
+                              {character.concentrationSpell.targetIsSelf
+                                ? "Saját Kéregbőr-páncélosztály kikapcsolása"
+                                : "Saját karakterre alkalmazás (legalább 17 Páncélosztály)"}
+                            </button>
+                          )}
                           {character.concentrationSpell.spellId === "shield-of-faith" && (
                             <button
                               type="button"

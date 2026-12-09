@@ -738,3 +738,29 @@ describe("data-driven rules engine", () => {
     expect(resolveRollMode(invisibleSheet.rollAdjustments, "attack", "normal")).toBe("normal");
   });
 });
+
+
+describe("Barkskin · Armor Class", () => {
+  it("sets AC to at least 17 while self-targeted concentration is active", () => {
+    const character = defaultCharacter();
+    character.acOverride = 14;
+    character.concentrationSpell = { spellId: "barkskin", name: "Kéregbőr", targetIsSelf: true };
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(17);
+  });
+
+  it("does not lower an AC already above 17", () => {
+    const character = defaultCharacter();
+    character.acOverride = 19;
+    character.concentrationSpell = { spellId: "barkskin", name: "Kéregbőr", targetIsSelf: true };
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(19);
+  });
+
+  it("does not change AC when Barkskin targets another creature or ends", () => {
+    const character = defaultCharacter();
+    character.acOverride = 14;
+    character.concentrationSpell = { spellId: "barkskin", name: "Kéregbőr", targetIsSelf: false };
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(14);
+    character.concentrationSpell = undefined;
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(14);
+  });
+});

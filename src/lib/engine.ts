@@ -555,7 +555,8 @@ export function deriveSheet(
   const shieldOfFaithOnSelf =
     (character.concentrationSpell?.spellId === "shield-of-faith" && character.concentrationSpell.targetIsSelf === true) ||
     character.warGodsBlessing?.shieldOfFaith?.targetIsSelf === true;
-  const armorClass = baseArmorClass + (shieldOfFaithOnSelf ? 2 : 0);
+  const barkskinOnSelf = character.concentrationSpell?.spellId === "barkskin" && character.concentrationSpell.targetIsSelf === true;
+  const armorClass = Math.max(baseArmorClass + (shieldOfFaithOnSelf ? 2 : 0), barkskinOnSelf ? 17 : 0);
   const initiative =
     setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0);
   const speed = setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0);
