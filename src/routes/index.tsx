@@ -1239,9 +1239,9 @@ function Index() {
               ...(previousConcentration?.spellId === spell.id && previousConcentration.damageType
                 ? { damageType: previousConcentration.damageType }
                 : {}),
-              ...(spell.id === "bless" ? { targetLimit: 3 + Math.max(0, (slot?.level ?? spell.level) - 1) } : {}),
+              ...(["bless", "bane"].includes(spell.id) ? { targetLimit: 3 + Math.max(0, (slot?.level ?? spell.level) - 1) } : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
-                ? { targetNames: previousConcentration.targetNames.slice(0, 3 + Math.max(0, (slot?.level ?? spell.level) - 1)) }
+                ? { targetNames: previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, (slot?.level ?? spell.level) - 1) : 20) }
                 : {}),
             }
           : current.concentrationSpell;
@@ -3098,6 +3098,38 @@ function Index() {
                               </label>
                               <p className="ddb-muted">
                                 Legfeljebb {character.concentrationSpell.targetLimit ?? 3} célpont választható.
+                                Magasabb szintű varázshely esetén a célpontkeret automatikusan nő.
+                              </p>
+                            </>
+                          )}
+                          {character.concentrationSpell.spellId === "bane" && (
+                            <>
+                              <p className="ddb-muted">
+                                A 30 lábon belül kiválasztott, sikertelen Karizma mentődobást végző célpontok
+                                minden támadódobásukból és mentődobásukból 1d4-et vonnak le a varázslat végéig.
+                                A hatás nem érinti a képességpróbákat. A dobásoknál vond le külön az 1d4-et.
+                              </p>
+                              <label className="ddb-inline-edit">
+                                Rontás által sújtott célpontok ({character.concentrationSpell.targetNames?.length ?? 0}/{character.concentrationSpell.targetLimit ?? 3})
+                                <input
+                                  type="text"
+                                  value={(character.concentrationSpell.targetNames ?? []).join(", ")}
+                                  placeholder="Sikertelen mentődobású célpontok nevei"
+                                  onChange={(event) => setCharacter((current) => {
+                                    const active = current.concentrationSpell;
+                                    if (!active || active.spellId !== "bane") return current;
+                                    const limit = active.targetLimit ?? 3;
+                                    const targetNames = event.target.value
+                                      .split(",")
+                                      .map((name) => name.trim())
+                                      .filter(Boolean)
+                                      .slice(0, limit);
+                                    return { ...current, concentrationSpell: { ...active, targetNames } };
+                                  })}
+                                />
+                              </label>
+                              <p className="ddb-muted">
+                                Legfeljebb {character.concentrationSpell.targetLimit ?? 3} sikertelen mentődobású célpont jelölhető.
                                 Magasabb szintű varázshely esetén a célpontkeret automatikusan nő.
                               </p>
                             </>
