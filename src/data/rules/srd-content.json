@@ -4627,7 +4627,7 @@
       "description": "Egy égi lény jelenik meg egy szabad helyen, és a varázslat idejére szövetségesként segít. Követi a szóbeli parancsaidat, és a varázslat végén eltűnik.",
       "castingTime": "1 akció",
       "range": "90 láb",
-      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
       "components": {
         "verbal": true,
         "somatic": true,
@@ -4841,7 +4841,7 @@
       "level": 8,
       "school": "Transzmutáció",
       "description": "Megváltoztatod az időjárást a környezetedben. Fokozatosan módosíthatod a felhőzetet, hőmérsékletet, szelet és csapadékot; a változás a varázslat ideje alatt fokozatosan alakul ki.",
-      "castingTime": "1 akció",
+      "castingTime": "10 perc",
       "range": "Önmagad (5 mérföld)",
       "duration": "Összpontosítás, legfeljebb 8 óra",
       "components": {

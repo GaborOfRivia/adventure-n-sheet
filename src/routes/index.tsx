@@ -1240,7 +1240,7 @@ function Index() {
                 ? { damageType: previousConcentration.damageType }
                 : {}),
               ...(["bless", "bane"].includes(spell.id) ? { targetLimit: 3 + Math.max(0, (slot?.level ?? spell.level) - 1) } : {}),
-              ...(["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura"].includes(spell.id) ? { targetLimit: 1 } : {}),
+              ...(["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake"].includes(spell.id) ? { targetLimit: 1 } : {}),
               ...(spell.id === "enhance-ability" ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 2) } : {}),
               ...(spell.id === "banishment" ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 4) } : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
@@ -3190,6 +3190,13 @@ function Index() {
                               betegség típusát. A legtöbb akadály elzárja az érzékelést.
                             </p>
                           )}
+                          {character.concentrationSpell.spellId === "antimagic-field" && (
+                            <p className="ddb-muted">
+                              Mágiaellenes mező (Antimagic Field): 10 láb sugarú, veled együtt mozgó mező.
+                              A mezőn belül a mágia és a mágikus tulajdonságok elnyomódnak; a határon áthaladó
+                              mágikus hatásokra és mágikus tárgyakra is alkalmazd a varázslat szabályait.
+                            </p>
+                          )}
                           {["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura"].includes(character.concentrationSpell.spellId) && (
                             <>
                               {character.concentrationSpell.spellId === "calm-emotions" && (
@@ -3280,20 +3287,13 @@ function Index() {
                                 <p className="ddb-muted">
                                   Égi lény megidézése (Conjure Celestial): jegyezd fel a megidézett égi lény nevét.
                                   A lény a varázslat hatótávján belüli szabad helyen jelenik meg, és szövetségesként
-                                  követi a szóbeli parancsaidat. A varázslat legfeljebb 1 óráig tarthat.
-                                </p>
-                              )}
-                              {character.concentrationSpell.spellId === "antimagic-field" && (
-                                <p className="ddb-muted">
-                                  Mágiaellenes mező (Antimagic Field): 10 láb sugarú, veled együtt mozgó mező.
-                                  A mezőn belül a mágia és a mágikus tulajdonságok elnyomódnak; a határon áthaladó
-                                  mágikus hatásokra és mágikus tárgyakra is alkalmazd a varázslat szabályait.
+                                  követi a szóbeli parancsaidat. A varázslat legfeljebb 10 percig tarthat.
                                 </p>
                               )}
                               {character.concentrationSpell.spellId === "control-weather" && (
                                 <p className="ddb-muted">
                                   Időjárás irányítása (Control Weather): jegyezd fel a módosított időjárás jellemzőit
-                                  (felhőzet, hőmérséklet, szél és csapadék). A hatás 5 mérföldes környezetre terjed ki,
+                                  (csapadék, hőmérséklet és szél). A hatás 5 mérföldes környezetre terjed ki,
                                   fokozatosan, 1d4 × 10 perc alatt változik meg, és legfeljebb 8 óráig tarthat.
                                 </p>
                               )}
