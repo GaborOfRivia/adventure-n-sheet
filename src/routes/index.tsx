@@ -238,6 +238,7 @@ function Index() {
   const [clericSpellSearch, setClericSpellSearch] = useState("");
   const [clericSpellLevelFilter, setClericSpellLevelFilter] = useState("all");
   const [expandedClericSpellId, setExpandedClericSpellId] = useState<string | null>(null);
+  const [spellCastNotice, setSpellCastNotice] = useState<string | null>(null);
   const reservedResources = useRef(new Set<string>());
 
   const isRolling = pendingRolls > 0;
@@ -1165,6 +1166,7 @@ function Index() {
 
   async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false) {
     if (!rollReady) return;
+    setRollError("");
     if (asRitual && (viaDivineIntervention || !spell.ritual || spell.level === 0)) {
       setRollError("Ezt a varázslatot nem lehet rituáléként elmondani.");
       return;
@@ -1192,6 +1194,15 @@ function Index() {
     }
     if (slot && !reserveResource(slot.id)) return;
     if (viaDivineIntervention && interventionResource && !reserveResource(interventionResource.id)) return;
+    setSpellCastNotice(
+      asRitual
+        ? `${spell.name}: rituáléként elmondva, varázshely felhasználása nélkül.`
+        : viaDivineIntervention
+          ? `${spell.name}: elmondva az Isteni közbeavatkozással.`
+          : slot
+            ? `${spell.name}: elmondva, ${slot.level}. szintű varázshely felhasználásával.`
+            : `${spell.name}: varázstrükk elmondva.`,
+    );
     if (slot) spendSpellSlot(slot);
     if (viaDivineIntervention && interventionResource) spendFeatureResource(interventionResource);
     try {
@@ -2951,6 +2962,12 @@ function Index() {
                       ))}
                     </select>
                   </div>
+                  {spellCastNotice && (
+                    <div className="ddb-spellbook-cast-notice" role="status">
+                      <span>{spellCastNotice}</span>
+                      <button type="button" aria-label="Üzenet bezárása" onClick={() => setSpellCastNotice(null)}>×</button>
+                    </div>
+                  )}
                   <div className="ddb-spellbook-limits">
                     <span>Varázstrükkök: {selectedCantripIds.length}/{clericCantripMax}</span>
                     <span>Előkészített varázslatok: {preparedSpellIds.length}/{clericPreparedMax}</span>
