@@ -1,7 +1,6 @@
 import { ABILITY_IDS, SKILLS, type AbilityId } from "./rules";
 import { BACKGROUNDS, CLASSES, SPECIES, SRD_CONTENT } from "./rules";
 import type { ContentPack } from "@/types/rules";
-import { spellDurationSeconds } from "./spell-duration";
 
 /** 0 = none, 1 = proficient, 2 = expertise */
 export type ProfLevel = 0 | 1 | 2;
