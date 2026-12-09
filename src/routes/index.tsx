@@ -1240,10 +1240,11 @@ function Index() {
                 ? { damageType: previousConcentration.damageType }
                 : {}),
               ...(["bless", "bane"].includes(spell.id) ? { targetLimit: 3 + Math.max(0, (slot?.level ?? spell.level) - 1) } : {}),
-              ...(["hold-person"].includes(spell.id) ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 2) } : {}),
+              ...(["hold-person", "protection-from-energy", "locate-creature", "scrying"].includes(spell.id) ? { targetLimit: 1 } : {}),
+              ...(spell.id === "enhance-ability" ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 2) } : {}),
               ...(spell.id === "banishment" ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 4) } : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
-                ? { targetNames: previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, (slot?.level ?? spell.level) - 1) : spell.id === "hold-person" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 2) : spell.id === "banishment" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 4) : 20) }
+                ? { targetNames: previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, (slot?.level ?? spell.level) - 1) : spell.id === "enhance-ability" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 2) : ["hold-person", "protection-from-energy", "locate-creature", "scrying"].includes(spell.id) ? 1 : spell.id === "banishment" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 4) : 20) }
                 : {}),
             }
           : current.concentrationSpell;
@@ -3167,7 +3168,7 @@ function Index() {
                               </p>
                             </>
                           )}
-                          {["calm-emotions", "hold-person", "banishment", "spirit-guardians"].includes(character.concentrationSpell.spellId) && (
+                          {["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying"].includes(character.concentrationSpell.spellId) && (
                             <>
                               {character.concentrationSpell.spellId === "calm-emotions" && (
                                 <p className="ddb-muted">
@@ -3198,6 +3199,31 @@ function Index() {
                                   szintje felett minden szinttel 1d8-cal nő.
                                 </p>
                               )}
+                              {character.concentrationSpell.spellId === "enhance-ability" && (
+                                <p className="ddb-muted">
+                                  Képesség fokozása (Enhance Ability): érintéssel válassz egy lényt és egy képességet.
+                                  A célpont előnyt kap a választott képességpróbákra. Minden 2. szint feletti varázshelyszint
+                                  egy további célpontot enged; célpontonként külön képességet választhatsz.
+                                </p>
+                              )}
+                              {character.concentrationSpell.spellId === "protection-from-energy" && (
+                                <p className="ddb-muted">
+                                  Védelem az energiától (Protection from Energy): egy lény ellenállást kap a választott
+                                  sav-, hideg-, tűz-, villám- vagy mennydörgéssebzéssel szemben.
+                                </p>
+                              )}
+                              {character.concentrationSpell.spellId === "locate-creature" && (
+                                <p className="ddb-muted">
+                                  Lény megkeresése (Locate Creature): jegyezd fel a keresett lény nevét vagy leírását.
+                                  A varázslat a megfelelő feltételek mellett jelzi az irányát és távolságát.
+                                </p>
+                              )}
+                              {character.concentrationSpell.spellId === "scrying" && (
+                                <p className="ddb-muted">
+                                  Távolbalátás (Scrying): jegyezd fel a megfigyelt lény nevét. A célpont Bölcsesség-mentőt
+                                  dob; a varázslat kimenetelét és az érzékelő hatásait a mesélő kezeli.
+                                </p>
+                              )}
                               <label className="ddb-inline-edit">
                                 Érintett célpontok ({character.concentrationSpell.targetNames?.length ?? 0}/{character.concentrationSpell.targetLimit ?? 20})
                                 <input
@@ -3206,7 +3232,7 @@ function Index() {
                                   placeholder="Célpontok nevei vesszővel elválasztva"
                                   onChange={(event) => setCharacter((current) => {
                                     const active = current.concentrationSpell;
-                                    if (!active || !["calm-emotions", "hold-person", "banishment", "spirit-guardians"].includes(active.spellId)) return current;
+                                    if (!active || !["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying"].includes(active.spellId)) return current;
                                     const limit = active.targetLimit ?? 20;
                                     const targetNames = event.target.value
                                       .split(",")
