@@ -3067,6 +3067,37 @@ function Index() {
                                 : "Saját karakterre alkalmazás (legalább 17 Páncélosztály)"}
                             </button>
                           )}
+                          {character.concentrationSpell.spellId === "protection-from-evil-and-good" && (
+                            <>
+                              <p className="ddb-muted">
+                                Az Aberrációk (Aberrations), Égi lények (Celestials), Elemi lények (Elementals),
+                                Tündérek (Fey), Alvilági lények (Fiends) és Élőholtak (Undead) hátránnyal támadnak
+                                a védett célpont ellen. A célpontot ezek a lények nem bűvölhetik el, nem rémíthetik
+                                meg és nem szállhatják meg. Ha már ilyen hatás alatt áll, az új mentődobásokat előnnyel
+                                teheti meg.
+                              </p>
+                              <button
+                                type="button"
+                                aria-pressed={character.concentrationSpell.targetIsSelf === true}
+                                onClick={() => setCharacter((current) =>
+                                  current.concentrationSpell?.spellId === "protection-from-evil-and-good"
+                                    ? { ...current, concentrationSpell: { ...current.concentrationSpell, targetIsSelf: current.concentrationSpell.targetIsSelf !== true } }
+                                    : current
+                                )}
+                              >
+                                {character.concentrationSpell.targetIsSelf
+                                  ? "Saját karakter védelmének kikapcsolása"
+                                  : "Saját karakter a célpont"}
+                              </button>
+                              {character.concentrationSpell.targetIsSelf === true && (
+                                <p className="ddb-muted">
+                                  A védelem a saját karakteredre van beállítva. Az érintett lénytípusok támadásainál
+                                  válaszd a Hátrány módot; a már fennálló Bűvölt, Rettegett vagy megszállt állapot
+                                  megszüntetésére irányuló új mentődobásnál pedig az Előny módot.
+                                </p>
+                              )}
+                            </>
+                          )}
                           {character.concentrationSpell.spellId === "shield-of-faith" && (
                             <button
                               type="button"
