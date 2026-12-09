@@ -18,6 +18,22 @@ export const CONDITION_IDS = [
 ] as const;
 export type ConditionId = (typeof CONDITION_IDS)[number];
 
+export const DAMAGE_TYPES = [
+  "bludgeoning", "piercing", "slashing", "acid", "cold", "fire", "force",
+  "lightning", "necrotic", "poison", "psychic", "radiant", "thunder",
+] as const;
+export type DamageType = (typeof DAMAGE_TYPES)[number];
+export type DefenseKind = "resistance" | "immunity" | "vulnerability";
+export interface ActiveDefense {
+  id: string;
+  kind: DefenseKind;
+  damageType: DamageType;
+  active: boolean;
+  source: "manual" | "spell" | "feature";
+  sourceId?: string;
+  remainingSeconds?: number;
+}
+
 export interface Attack {
   id: string;
   name: string;
@@ -66,6 +82,8 @@ export interface Character {
   concentrationSpell?: { spellId: string; name: string; duration?: string; remainingSeconds?: number; targetIsSelf?: boolean };
   /** Active non-concentration spells with a finite, trackable duration. */
   activeSpellEffects?: Array<{ spellId: string; name: string; duration?: string; remainingSeconds: number }>;
+  /** Manually selected or automatically granted defenses affecting this character. */
+  activeDefenses?: ActiveDefense[];
   featIds?: string[];
   itemIds?: string[];
   spellIds?: string[];
@@ -129,6 +147,7 @@ export function defaultCharacter(): Character {
     spellIds: [],
     preparedSpellIds: [],
     conditions: [],
+    activeDefenses: [],
     resources: {
       hitDice: { [characterClass.id]: 1 },
       featureUses: {},
@@ -508,6 +527,31 @@ export function normalizeCharacter(
           }))
           .filter((effect) => effect.remainingSeconds > 0)
           .filter((effect, index, effects) => effects.findIndex((candidate) => candidate.spellId === effect.spellId) === index)
+      : [],
+    activeDefenses: Array.isArray(r.activeDefenses)
+      ? r.activeDefenses
+          .filter((defense) =>
+            Boolean(defense) &&
+            typeof defense.id === "string" &&
+            defense.id.trim().length > 0 &&
+            (defense.kind === "resistance" || defense.kind === "immunity" || defense.kind === "vulnerability") &&
+            DAMAGE_TYPES.includes(defense.damageType as DamageType) &&
+            typeof defense.active === "boolean" &&
+            (defense.source === "manual" || defense.source === "spell" || defense.source === "feature"),
+          )
+          .slice(0, 40)
+          .map((defense) => ({
+            id: defense.id.trim(),
+            kind: defense.kind as DefenseKind,
+            damageType: defense.damageType as DamageType,
+            active: defense.active,
+            source: defense.source as ActiveDefense["source"],
+            ...(typeof defense.sourceId === "string" ? { sourceId: defense.sourceId.trim() } : {}),
+            ...(typeof defense.remainingSeconds === "number" && Number.isFinite(defense.remainingSeconds) && defense.remainingSeconds > 0
+              ? { remainingSeconds: Math.min(86400, Math.floor(defense.remainingSeconds)) }
+              : {}),
+          }))
+          .filter((defense, index, defenses) => defenses.findIndex((candidate) => candidate.id === defense.id) === index)
       : [],
     divineInterventionCooldown:
       typeof r.divineInterventionCooldown === "number" && Number.isFinite(r.divineInterventionCooldown)

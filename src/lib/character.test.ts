@@ -326,4 +326,22 @@ describe("2024 character calculations", () => {
     ]);
   });
 
+  it("persists valid active defenses and rejects malformed imported values", () => {
+    const character = defaultCharacter();
+    const normalized = normalizeCharacter({
+      ...character,
+      activeDefenses: [
+        { id: "manual-fire", kind: "resistance", damageType: "fire", active: true, source: "manual" },
+        { id: "manual-poison", kind: "immunity", damageType: "poison", active: false, source: "manual" },
+        { id: "bad-kind", kind: "weakness", damageType: "cold", active: true, source: "manual" },
+        { id: "bad-type", kind: "resistance", damageType: "water", active: true, source: "manual" },
+        { id: "bad-source", kind: "resistance", damageType: "acid", active: true, source: "monster" },
+      ],
+    }, [SRD_CONTENT]);
+    expect(normalized?.activeDefenses).toEqual([
+      { id: "manual-fire", kind: "resistance", damageType: "fire", active: true, source: "manual" },
+      { id: "manual-poison", kind: "immunity", damageType: "poison", active: false, source: "manual" },
+    ]);
+  });
+
 });
