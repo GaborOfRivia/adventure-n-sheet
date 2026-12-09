@@ -3085,7 +3085,7 @@ function Index() {
                                 onClick={() => setCharacter((current) => {
                                   const active = current.concentrationSpell;
                                   if (!active || active.spellId !== "protection-from-energy") return current;
-                                  const updated = { ...active, targetIsSelf: active.targetIsSelf !== true };
+                                  const updated = { ...active, targetIsSelf: active.targetIsSelf !== true, damageType: active.damageType ?? "fire" };
                                   return {
                                     ...current,
                                     concentrationSpell: updated,
