@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultCharacter } from "./character";
+import { defaultCharacter, type Character } from "./character";
 import {
   adjustSpellSlot,
   canCastClericSpell,
@@ -19,7 +19,7 @@ const clericSpells = SRD_CONTENT.spells.filter((spell) => spell.source === "PHB2
 const cantrips = clericSpells.filter((spell) => spell.level === 0);
 const firstLevelSpells = clericSpells.filter((spell) => spell.level === 1);
 
-function makeCleric(level = 1, wisdom = 16) {
+function makeCleric(level = 1, wisdom = 16): Character {
   const character = defaultCharacter();
   return {
     ...character,
