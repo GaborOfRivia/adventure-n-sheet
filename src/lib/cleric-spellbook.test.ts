@@ -103,7 +103,7 @@ describe("Cleric spellbook rules", () => {
   });
 
   it("enforces preparation limits and maximum spell level", () => {
-    const character = makeCleric(1, 16);
+    const character = makeCleric(1, 8);
     const spells = firstLevelSpells.slice(0, 5);
     let selected = character;
     for (const spell of spells.slice(0, 4)) selected = toggleClericSpell(selected, spell, spells);
