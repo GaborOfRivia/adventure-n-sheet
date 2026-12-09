@@ -280,4 +280,18 @@ describe("2024 character calculations", () => {
     }
   });
 
+  it("persists valid active concentration and rejects malformed imported values", () => {
+    const character = defaultCharacter();
+    const active = normalizeCharacter({
+      ...character,
+      concentrationSpell: { spellId: "bless", name: "Áldás", duration: "1 perc" },
+    }, [SRD_CONTENT]);
+    expect(active?.concentrationSpell).toEqual({ spellId: "bless", name: "Áldás", duration: "1 perc" });
+    const invalid = normalizeCharacter({
+      ...character,
+      concentrationSpell: { spellId: "", name: 42, duration: null },
+    }, [SRD_CONTENT]);
+    expect(invalid?.concentrationSpell).toBeUndefined();
+  });
+
 });

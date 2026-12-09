@@ -1205,6 +1205,16 @@ function Index() {
     );
     if (slot) spendSpellSlot(slot);
     if (viaDivineIntervention && interventionResource) spendFeatureResource(interventionResource);
+    if (spell.concentration) {
+      setCharacter((current) => ({
+        ...current,
+        concentrationSpell: {
+          spellId: spell.id,
+          name: spell.name,
+          ...(spell.duration ? { duration: spell.duration } : {}),
+        },
+      }));
+    }
     try {
       const classRulesForCasting = loadedContent.flatMap((pack) => pack.classes);
       const clericCastingClass = isClericSpell(spell)
@@ -2966,6 +2976,20 @@ function Index() {
                     <div className="ddb-spellbook-cast-notice" role="status">
                       <span>{spellCastNotice}</span>
                       <button type="button" aria-label="Üzenet bezárása" onClick={() => setSpellCastNotice(null)}>×</button>
+                    </div>
+                  )}
+                  {character.concentrationSpell && (
+                    <div className="ddb-spellbook-cast-notice" role="status">
+                      <span>
+                        <strong>Összpontosítás:</strong> {character.concentrationSpell.name}
+                        {character.concentrationSpell.duration ? ` · ${character.concentrationSpell.duration}` : ""}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setCharacter((current) => ({ ...current, concentrationSpell: undefined }))}
+                      >
+                        Összpontosítás befejezése
+                      </button>
                     </div>
                   )}
                   <div className="ddb-spellbook-limits">
