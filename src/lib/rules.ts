@@ -108,6 +108,13 @@ export const SUBCLASSES = SRD_CONTENT.subclasses;
 export const FEATS = SRD_CONTENT.feats;
 export const ITEMS = SRD_CONTENT.items;
 export const SPELLS = SRD_CONTENT.spells;
+
+/** Display a localized spell name together with its original English title. */
+export function spellDisplayName(spell: Pick<import("@/types/rules").SpellRule, "id" | "name" | "englishName">): string {
+  const englishName = spell.englishName ?? spell.id.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
+  return `${spell.name} (${englishName})`;
+}
+
 export const ABILITIES = abilitiesData as AbilityDef[];
 export const CHARACTER_OPTIONS = characterOptionsData as CharacterOptions;
 export const ABILITY_IDS: AbilityId[] = ["str", "dex", "con", "int", "wis", "cha"];

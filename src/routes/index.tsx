@@ -33,6 +33,7 @@ import {
   toBackgroundDef,
   toClassDef,
   toSpeciesDef,
+  spellDisplayName,
   type AbilityId,
 } from "@/lib/rules";
 import {
@@ -369,7 +370,7 @@ function Index() {
   const clericPreparedMax = clericPreparationLimit(clericLevel);
   const filteredClericSpells = clericSpellList.filter((spell) => {
     const query = clericSpellSearch.trim().toLocaleLowerCase("hu-HU");
-    const matchesQuery = !query || [spell.name, spell.description, spell.school].some((value) => value?.toLocaleLowerCase("hu-HU").includes(query));
+    const matchesQuery = !query || [spellDisplayName(spell), spell.description, spell.school].some((value) => value?.toLocaleLowerCase("hu-HU").includes(query));
     const matchesLevel = clericSpellLevelFilter === "all" || spell.level === Number(clericSpellLevelFilter);
     return matchesQuery && matchesLevel;
   });
@@ -1213,12 +1214,12 @@ function Index() {
     if (viaDivineIntervention && interventionResource && !reserveResource(interventionResource.id)) return;
     setSpellCastNotice(
       asRitual
-        ? `${spell.name}: rituáléként elmondva, varázshely felhasználása nélkül.`
+        ? `${spellDisplayName(spell)}: rituáléként elmondva, varázshely felhasználása nélkül.`
         : viaDivineIntervention
-          ? `${spell.name}: elmondva az Isteni közbeavatkozással.`
+          ? `${spellDisplayName(spell)}: elmondva az Isteni közbeavatkozással.`
           : slot
-            ? `${spell.name}: elmondva, ${slot.level}. szintű varázshely felhasználásával.`
-            : `${spell.name}: varázstrükk elmondva.`,
+            ? `${spellDisplayName(spell)}: elmondva, ${slot.level}. szintű varázshely felhasználásával.`
+            : `${spellDisplayName(spell)}: varázstrükk elmondva.`,
     );
     if (slot) spendSpellSlot(slot);
     if (viaDivineIntervention && interventionResource) spendFeatureResource(interventionResource);
@@ -1229,7 +1230,7 @@ function Index() {
         const nextConcentration = spell.concentration
           ? {
               spellId: spell.id,
-              name: spell.name,
+              name: spellDisplayName(spell),
               ...(spell.duration ? { duration: spell.duration } : {}),
               ...(spellDurationSeconds(spell.duration) ? { remainingSeconds: spellDurationSeconds(spell.duration) } : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetIsSelf
@@ -1243,7 +1244,7 @@ function Index() {
         const nextEffects = timedDurationSeconds
           ? addActiveSpellEffect(current.activeSpellEffects ?? [], {
               spellId: spell.id,
-              name: spell.name,
+              name: spellDisplayName(spell),
               ...(spell.duration ? { duration: spell.duration } : {}),
               remainingSeconds: timedDurationSeconds,
             })
@@ -1329,12 +1330,12 @@ function Index() {
 
       if (spellRollFeatures.length > 0) {
         for (const effect of spellRollFeatures) {
-          await executeRollEffect(effect, `${spell.name} · `, spellContext);
+          await executeRollEffect(effect, `${spellDisplayName(spell)} · `, spellContext);
         }
       } else if (spell.saveOrAttack?.type === "attack") {
         const attack = await performRoll(
           `1d20${signed(derived.proficiencyBonus + abilityModifier)}`,
-          `${spell.name} · Támadás`,
+          `${spellDisplayName(spell)} · Támadás`,
           "attack",
           false,
           "attack",
@@ -1342,7 +1343,7 @@ function Index() {
         if (formula && spell.damageType) {
           const damage = await performRoll(
             formula,
-            `${spell.name} · Sebzés (${spell.damageType})`,
+            `${spellDisplayName(spell)} · Sebzés (${spell.damageType})`,
             "damage",
             attack?.natural === 20,
           );
@@ -1351,7 +1352,7 @@ function Index() {
       } else if (formula) {
         const damage = await performRoll(
           formula,
-          `${spell.name}${saveLabel}${spell.damageType ? ` · ${spell.damageType}` : ""}`,
+          `${spellDisplayName(spell)}${saveLabel}${spell.damageType ? ` · ${spell.damageType}` : ""}`,
           spell.damageType ? "damage" : "check",
           false,
           saveLabel ? "save" : "ability-check",
@@ -1366,7 +1367,7 @@ function Index() {
           isHealingSpell
         ) {
           setPendingBlessedHealer({
-            spellName: spell.name,
+            spellName: spellDisplayName(spell),
             bonus: blessedHealerBonus(spell.level),
           });
         }
@@ -2495,7 +2496,7 @@ function Index() {
                         >
                           <option value="">Válassz papi varázstrükköt</option>
                           {clericCantrips.map((spell) => (
-                            <option key={spell.id} value={spell.id}>{spell.name}</option>
+                            <option key={spell.id} value={spell.id}>{spellDisplayName(spell)}</option>
                           ))}
                         </select>
                       </label>
@@ -2832,7 +2833,7 @@ function Index() {
                               {derived.spells.filter((spell) => spell.level <= 5 && !/reakció|reaction/i.test(spell.castingTime)).map((spell) => (
                                 <div className="ddb-content-row" key={`divine-intervention-${spell.id}`}>
                                   <div>
-                                    <strong>{spell.name}</strong>
+                                    <strong>{spellDisplayName(spell)}</strong>
                                     <small>{spell.level === 0 ? "Varázstrükk" : `${spell.level}. szint`} · {spell.castingTime}</small>
                                   </div>
                                   <button type="button" disabled={!rollReady || !resource || resource.current <= 0 || reservedResources.current.has(resource.id)} onClick={() => void castSpell(spell, true)}>Ingyenes elmondás</button>
@@ -3314,7 +3315,7 @@ function Index() {
                         <article className="ddb-spellbook-entry" key={spell.id}>
                           <div className="ddb-spellbook-entry-heading">
                             <div>
-                              <strong>{spell.name}</strong>
+                              <strong>{spellDisplayName(spell)}</strong>
                               <small>
                                 {spell.level === 0 ? "Varázstrükk" : `${spell.level}. szint`} · {spell.school ?? "Iskola nincs megadva"} · {spell.castingTime} · {spell.range}
                               </small>
@@ -3384,7 +3385,7 @@ function Index() {
                     return (
                       <div className="ddb-content-row" key={spell.id}>
                         <div>
-                          <strong>{spell.name}</strong>
+                          <strong>{spellDisplayName(spell)}</strong>
                           <small>
                             {spell.level === 0 ? "Varázstrükk" : `${spell.level}. szint`} · {spell.castingTime} · {spell.range}
                             {components ? ` · ${components}` : ""}

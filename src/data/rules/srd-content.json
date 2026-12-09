@@ -2411,7 +2411,8 @@
       },
       "damageFormula": "1d10",
       "damageType": "tűz",
-      "features": []
+      "features": [],
+      "englishName": "Fire Bolt"
     },
     {
       "id": "burning-hands",
@@ -2436,7 +2437,8 @@
         "formulaPerLevel": "1d6",
         "startsAtLevel": 1
       },
-      "features": []
+      "features": [],
+      "englishName": "Burning Hands"
     },
     {
       "id": "cure-wounds",
@@ -2462,7 +2464,8 @@
       "description": "Megérintesz egy lényt, amely életerőt nyer vissza. A varázslat nem hat élőhalottakra vagy szerkezetekre.",
       "duration": "Azonnali",
       "concentration": false,
-      "ritual": false
+      "ritual": false,
+      "englishName": "Cure Wounds"
     },
     {
       "id": "mage-hand",
@@ -2477,7 +2480,8 @@
         "material": false,
         "materialDescription": ""
       },
-      "features": []
+      "features": [],
+      "englishName": "Mage Hand"
     },
     {
       "id": "guidance",
@@ -2496,7 +2500,8 @@
         "material": false,
         "materialDescription": ""
       },
-      "features": []
+      "features": [],
+      "englishName": "Guidance"
     },
     {
       "id": "light",
@@ -2514,7 +2519,8 @@
         "material": true,
         "materialDescription": "szentjánosbogár vagy foszforeszkáló moha"
       },
-      "features": []
+      "features": [],
+      "englishName": "Light"
     },
     {
       "id": "mending",
@@ -2532,7 +2538,8 @@
         "material": true,
         "materialDescription": "két mágneskő"
       },
-      "features": []
+      "features": [],
+      "englishName": "Mending"
     },
     {
       "id": "resistance",
@@ -2551,7 +2558,8 @@
         "material": false,
         "materialDescription": ""
       },
-      "features": []
+      "features": [],
+      "englishName": "Resistance"
     },
     {
       "id": "sacred-flame",
@@ -2575,7 +2583,8 @@
       },
       "damageFormula": "1d8",
       "damageType": "sugárzó",
-      "features": []
+      "features": [],
+      "englishName": "Sacred Flame"
     },
     {
       "id": "spare-the-dying",
@@ -2593,7 +2602,8 @@
         "material": false,
         "materialDescription": ""
       },
-      "features": []
+      "features": [],
+      "englishName": "Spare The Dying"
     },
     {
       "id": "thaumaturgy",
@@ -2611,7 +2621,8 @@
         "material": false,
         "materialDescription": ""
       },
-      "features": []
+      "features": [],
+      "englishName": "Thaumaturgy"
     },
     {
       "id": "toll-the-dead",
@@ -2635,7 +2646,8 @@
       },
       "damageFormula": "1d8",
       "damageType": "nekrotikus",
-      "features": []
+      "features": [],
+      "englishName": "Toll The Dead"
     },
     {
       "id": "word-of-radiance",
@@ -2659,7 +2671,8 @@
       },
       "damageFormula": "1d6",
       "damageType": "sugárzó",
-      "features": []
+      "features": [],
+      "englishName": "Word Of Radiance"
     },
     {
       "id": "bane",
@@ -2682,7 +2695,8 @@
         "type": "save",
         "ability": "cha"
       },
-      "features": []
+      "features": [],
+      "englishName": "Bane"
     },
     {
       "id": "bless",
@@ -2701,7 +2715,8 @@
         "material": true,
         "materialDescription": "legalább 5 réz értékű szent szimbólum"
       },
-      "features": []
+      "features": [],
+      "englishName": "Bless"
     },
     {
       "id": "command",
@@ -2723,7 +2738,8 @@
         "type": "save",
         "ability": "wis"
       },
-      "features": []
+      "features": [],
+      "englishName": "Command"
     },
     {
       "source": "PHB2024",
@@ -2743,7 +2759,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy csepp víz teremtéshez vagy néhány homokszem elpusztításhoz"
-      }
+      },
+      "englishName": "Create Or Destroy Water"
     },
     {
       "source": "PHB2024",
@@ -2763,7 +2780,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Detect Evil And Good"
     },
     {
       "source": "PHB2024",
@@ -2783,7 +2801,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Detect Magic"
     },
     {
       "source": "PHB2024",
@@ -2803,7 +2822,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "tiszafa levél"
-      }
+      },
+      "englishName": "Detect Poison And Disease"
     },
     {
       "source": "PHB2024",
@@ -2832,7 +2852,8 @@
       "upcast": {
         "formulaPerLevel": "1d6",
         "startsAtLevel": 1
-      }
+      },
+      "englishName": "Guiding Bolt"
     },
     {
       "source": "PHB2024",
@@ -2858,7 +2879,8 @@
       "upcast": {
         "formulaPerLevel": "2d4",
         "startsAtLevel": 1
-      }
+      },
+      "englishName": "Healing Word"
     },
     {
       "source": "PHB2024",
@@ -2887,7 +2909,8 @@
       "upcast": {
         "formulaPerLevel": "1d10",
         "startsAtLevel": 1
-      }
+      },
+      "englishName": "Inflict Wounds"
     },
     {
       "source": "PHB2024",
@@ -2907,7 +2930,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "szentelt víz vagy ezüst és vaspor"
-      }
+      },
+      "englishName": "Protection From Evil And Good"
     },
     {
       "source": "PHB2024",
@@ -2927,7 +2951,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Purify Food And Drink"
     },
     {
       "source": "PHB2024",
@@ -2947,7 +2972,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy kis ezüsttükör"
-      }
+      },
+      "englishName": "Sanctuary"
     },
     {
       "source": "PHB2024",
@@ -2967,7 +2993,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy kis pergamen, amelyre szent szöveget írtak"
-      }
+      },
+      "englishName": "Shield Of Faith"
     },
     {
       "source": "PHB2024",
@@ -2987,7 +3014,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy apró fehér szalag"
-      }
+      },
+      "englishName": "Aid"
     },
     {
       "source": "PHB2024",
@@ -3007,7 +3035,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "különleges jelölőpálcák, csontok vagy hasonló eszközök"
-      }
+      },
+      "englishName": "Augury"
     },
     {
       "source": "PHB2024",
@@ -3031,7 +3060,8 @@
       "saveOrAttack": {
         "type": "save",
         "ability": "con"
-      }
+      },
+      "englishName": "Blindness Deafness"
     },
     {
       "source": "PHB2024",
@@ -3051,7 +3081,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Calm Emotions"
     },
     {
       "source": "PHB2024",
@@ -3071,7 +3102,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "50 arany értékű rubinpor, amelyet a varázslat elfogyaszt"
-      }
+      },
+      "englishName": "Continual Flame"
     },
     {
       "source": "PHB2024",
@@ -3091,7 +3123,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "szőr vagy toll egy állattól"
-      }
+      },
+      "englishName": "Enhance Ability"
     },
     {
       "source": "PHB2024",
@@ -3111,7 +3144,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Find Traps"
     },
     {
       "source": "PHB2024",
@@ -3131,7 +3165,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy csipet só és egy rézdarab minden szemre, amelyet a holttest szemére helyezel"
-      }
+      },
+      "englishName": "Gentle Repose"
     },
     {
       "source": "PHB2024",
@@ -3151,7 +3186,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy kis, egyenes vasdarab"
-      }
+      },
+      "englishName": "Hold Person"
     },
     {
       "source": "PHB2024",
@@ -3171,7 +3207,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Lesser Restoration"
     },
     {
       "source": "PHB2024",
@@ -3191,7 +3228,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy elágazó gally"
-      }
+      },
+      "englishName": "Locate Object"
     },
     {
       "source": "PHB2024",
@@ -3217,7 +3255,8 @@
       "upcast": {
         "formulaPerLevel": "1d8",
         "startsAtLevel": 2
-      }
+      },
+      "englishName": "Prayer Of Healing"
     },
     {
       "source": "PHB2024",
@@ -3237,7 +3276,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Protection From Poison"
     },
     {
       "source": "PHB2024",
@@ -3257,7 +3297,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy darab gyapjú"
-      }
+      },
+      "englishName": "Silence"
     },
     {
       "source": "PHB2024",
@@ -3286,7 +3327,8 @@
       "upcast": {
         "formulaPerLevel": "1d8",
         "startsAtLevel": 2
-      }
+      },
+      "englishName": "Spiritual Weapon"
     },
     {
       "source": "PHB2024",
@@ -3306,7 +3348,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "két, legalább 50 arany értékű platinagyűrű, amelyeket te és a célpont viseltek a varázslat idején"
-      }
+      },
+      "englishName": "Warding Bond"
     },
     {
       "source": "PHB2024",
@@ -3330,7 +3373,8 @@
       "saveOrAttack": {
         "type": "save",
         "ability": "cha"
-      }
+      },
+      "englishName": "Zone Of Truth"
     },
     {
       "source": "PHB2024",
@@ -3350,7 +3394,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy csepp vér, egy darab hús és egy csipet csontpor"
-      }
+      },
+      "englishName": "Animate Dead"
     },
     {
       "source": "PHB2024",
@@ -3370,7 +3415,8 @@
         "material": false,
         "somatic": true,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Aura Of Vitality"
     },
     {
       "source": "PHB2024",
@@ -3390,7 +3436,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Beacon Of Hope"
     },
     {
       "source": "PHB2024",
@@ -3414,7 +3461,8 @@
       "saveOrAttack": {
         "type": "save",
         "ability": "wis"
-      }
+      },
+      "englishName": "Bestow Curse"
     },
     {
       "source": "PHB2024",
@@ -3434,7 +3482,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy legalább 100 arany értékű drágakő, amelyet a varázslat elfogyaszt"
-      }
+      },
+      "englishName": "Clairvoyance"
     },
     {
       "source": "PHB2024",
@@ -3454,7 +3503,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Create Food And Water"
     },
     {
       "source": "PHB2024",
@@ -3474,7 +3524,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Daylight"
     },
     {
       "source": "PHB2024",
@@ -3494,7 +3545,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Dispel Magic"
     },
     {
       "source": "PHB2024",
@@ -3514,7 +3566,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy csipet temetőföld"
-      }
+      },
+      "englishName": "Feign Death"
     },
     {
       "source": "PHB2024",
@@ -3534,7 +3587,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "legalább 200 arany értékű tömjén és gyémántpor, amelyet a varázslat elfogyaszt"
-      }
+      },
+      "englishName": "Glyph Of Warding"
     },
     {
       "source": "PHB2024",
@@ -3554,7 +3608,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "szentelt víz vagy ezüst és vaspor"
-      }
+      },
+      "englishName": "Magic Circle"
     },
     {
       "source": "PHB2024",
@@ -3580,7 +3635,8 @@
       "upcast": {
         "formulaPerLevel": "1d4",
         "startsAtLevel": 3
-      }
+      },
+      "englishName": "Mass Healing Word"
     },
     {
       "source": "PHB2024",
@@ -3600,7 +3656,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Meld Into Stone"
     },
     {
       "source": "PHB2024",
@@ -3620,7 +3677,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Protection From Energy"
     },
     {
       "source": "PHB2024",
@@ -3640,7 +3698,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Remove Curse"
     },
     {
       "source": "PHB2024",
@@ -3660,7 +3719,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "legalább 300 arany értékű gyémánt, amelyet a varázslat elfogyaszt"
-      }
+      },
+      "englishName": "Revivify"
     },
     {
       "source": "PHB2024",
@@ -3680,7 +3740,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Sending"
     },
     {
       "source": "PHB2024",
@@ -3700,7 +3761,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "égő tömjén"
-      }
+      },
+      "englishName": "Speak With Dead"
     },
     {
       "source": "PHB2024",
@@ -3720,7 +3782,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy szent szimbólum"
-      }
+      },
+      "englishName": "Spirit Guardians"
     },
     {
       "source": "PHB2024",
@@ -3740,7 +3803,8 @@
         "somatic": false,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Tongues"
     },
     {
       "source": "PHB2024",
@@ -3760,7 +3824,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy darab parafa"
-      }
+      },
+      "englishName": "Water Walk"
     },
     {
       "source": "PHB2024",
@@ -3780,7 +3845,8 @@
         "somatic": false,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Aura Of Life"
     },
     {
       "source": "PHB2024",
@@ -3800,7 +3866,8 @@
         "somatic": false,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Aura Of Purity"
     },
     {
       "source": "PHB2024",
@@ -3820,7 +3887,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy, a célpont számára ellenszenves tárgy"
-      }
+      },
+      "englishName": "Banishment"
     },
     {
       "source": "PHB2024",
@@ -3840,7 +3908,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Control Water"
     },
     {
       "source": "PHB2024",
@@ -3860,7 +3929,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Death Ward"
     },
     {
       "source": "PHB2024",
@@ -3880,7 +3950,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "tömjén és egy áldozati felajánlás, összesen legalább 25 arany értékben"
-      }
+      },
+      "englishName": "Divination"
     },
     {
       "source": "PHB2024",
@@ -3900,7 +3971,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy bőrszíj, amelyet a célpont köré kötnek"
-      }
+      },
+      "englishName": "Freedom Of Movement"
     },
     {
       "source": "PHB2024",
@@ -3920,7 +3992,8 @@
         "somatic": false,
         "material": true,
         "materialDescription": "egy harci szimbólumot ábrázoló pajzs"
-      }
+      },
+      "englishName": "Guardian Of Faith"
     },
     {
       "source": "PHB2024",
@@ -3940,7 +4013,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy kis szőrcsomó egy vadászkutyától"
-      }
+      },
+      "englishName": "Locate Creature"
     },
     {
       "source": "PHB2024",
@@ -3960,7 +4034,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Stone Shape"
     },
     {
       "source": "PHB2024",
@@ -3980,7 +4055,8 @@
         "somatic": false,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Circle Of Power"
     },
     {
       "source": "PHB2024",
@@ -4000,7 +4076,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "tömjén"
-      }
+      },
+      "englishName": "Commune"
     },
     {
       "source": "PHB2024",
@@ -4024,7 +4101,8 @@
       "saveOrAttack": {
         "type": "save",
         "ability": "con"
-      }
+      },
+      "englishName": "Contagion"
     },
     {
       "source": "PHB2024",
@@ -4044,7 +4122,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "szentelt víz vagy ezüst és vaspor"
-      }
+      },
+      "englishName": "Dispel Evil And Good"
     },
     {
       "source": "PHB2024",
@@ -4064,7 +4143,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy csipet kén"
-      }
+      },
+      "englishName": "Flame Strike"
     },
     {
       "source": "PHB2024",
@@ -4084,7 +4164,8 @@
         "somatic": false,
         "material": true,
         "materialDescription": "egy kis selyemfonal"
-      }
+      },
+      "englishName": "Geas"
     },
     {
       "source": "PHB2024",
@@ -4104,7 +4185,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "legalább 100 arany értékű gyémántpor, amelyet a varázslat elfogyaszt"
-      }
+      },
+      "englishName": "Greater Restoration"
     },
     {
       "source": "PHB2024",
@@ -4124,7 +4206,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "legalább 1000 arany értékű, a varázslat által elfogyasztott szentelt olaj és tömjén"
-      }
+      },
+      "englishName": "Hallow"
     },
     {
       "source": "PHB2024",
@@ -4144,7 +4227,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "néhány cukor, néhány szem gabona és egy kevés zsír"
-      }
+      },
+      "englishName": "Insect Plague"
     },
     {
       "source": "PHB2024",
@@ -4164,7 +4248,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "legalább 250 arany értékű tömjén, amelyet a varázslat elfogyaszt, valamint négy elefántcsontcsík"
-      }
+      },
+      "englishName": "Legend Lore"
     },
     {
       "source": "PHB2024",
@@ -4190,7 +4275,8 @@
       "upcast": {
         "formulaPerLevel": "1d8",
         "startsAtLevel": 5
-      }
+      },
+      "englishName": "Mass Cure Wounds"
     },
     {
       "source": "PHB2024",
@@ -4214,7 +4300,8 @@
       "saveOrAttack": {
         "type": "save",
         "ability": "cha"
-      }
+      },
+      "englishName": "Planar Binding"
     },
     {
       "source": "PHB2024",
@@ -4234,7 +4321,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "legalább 500 arany értékű gyémánt, amelyet a varázslat elfogyaszt"
-      }
+      },
+      "englishName": "Raise Dead"
     },
     {
       "source": "PHB2024",
@@ -4254,7 +4342,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "legalább 1000 arany értékű fókusz, például kristálygömb vagy ezüsttükör"
-      }
+      },
+      "englishName": "Scrying"
     },
     {
       "source": "PHB2024",
@@ -4278,7 +4367,8 @@
       "upcast": {
         "formulaPerLevel": "1",
         "startsAtLevel": 5
-      }
+      },
+      "englishName": "Summon Celestial"
     },
     {
       "source": "PHB2024",
@@ -4298,7 +4388,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Blade Barrier"
     },
     {
       "source": "PHB2024",
@@ -4318,7 +4409,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy cserépedény tele sírfölddel és egy holttest"
-      }
+      },
+      "englishName": "Create Undead"
     },
     {
       "source": "PHB2024",
@@ -4338,7 +4430,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy jóslóeszköz, például kristálygömb vagy csontkockák"
-      }
+      },
+      "englishName": "Find The Path"
     },
     {
       "source": "PHB2024",
@@ -4358,7 +4451,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "szentelt víz, tömjén és rubinpor"
-      }
+      },
+      "englishName": "Forbiddance"
     },
     {
       "source": "PHB2024",
@@ -4384,7 +4478,8 @@
         "ability": "con"
       },
       "damageFormula": "14d6",
-      "damageType": "nekrotikus"
+      "damageType": "nekrotikus",
+      "englishName": "Harm"
     },
     {
       "source": "PHB2024",
@@ -4406,7 +4501,8 @@
         "materialDescription": ""
       },
       "damageFormula": "70",
-      "damageType": "gyógyítás"
+      "damageType": "gyógyítás",
+      "englishName": "Heal"
     },
     {
       "source": "PHB2024",
@@ -4426,7 +4522,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy drágakővel kirakott serleg, legalább 1000 arany értékben"
-      }
+      },
+      "englishName": "Heroes' Feast"
     },
     {
       "source": "PHB2024",
@@ -4446,7 +4543,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Planar Ally"
     },
     {
       "source": "PHB2024",
@@ -4472,7 +4570,8 @@
         "ability": "con"
       },
       "damageFormula": "6d8",
-      "damageType": "sugárzó"
+      "damageType": "sugárzó",
+      "englishName": "Sunbeam"
     },
     {
       "source": "PHB2024",
@@ -4492,7 +4591,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "legalább 25 arany értékű kenőcs, amelyet a célpont szemére kennek"
-      }
+      },
+      "englishName": "True Seeing"
     },
     {
       "source": "PHB2024",
@@ -4512,7 +4612,8 @@
         "somatic": false,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Word Of Recall"
     },
     {
       "source": "PHB2024",
@@ -4532,7 +4633,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy aranyozott ereklyetartó"
-      }
+      },
+      "englishName": "Conjure Celestial"
     },
     {
       "source": "PHB2024",
@@ -4552,7 +4654,8 @@
         "somatic": false,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Divine Word"
     },
     {
       "source": "PHB2024",
@@ -4572,7 +4675,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Etherealness"
     },
     {
       "source": "PHB2024",
@@ -4598,7 +4702,8 @@
         "ability": "dex"
       },
       "damageFormula": "7d10",
-      "damageType": "tűz"
+      "damageType": "tűz",
+      "englishName": "Fire Storm"
     },
     {
       "source": "PHB2024",
@@ -4618,7 +4723,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy villás fémrúd, amely a cél síkhoz hangolt"
-      }
+      },
+      "englishName": "Plane Shift"
     },
     {
       "source": "PHB2024",
@@ -4638,7 +4744,8 @@
         "somatic": false,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Power Word Fortify"
     },
     {
       "source": "PHB2024",
@@ -4658,7 +4765,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy imamalom"
-      }
+      },
+      "englishName": "Regenerate"
     },
     {
       "source": "PHB2024",
@@ -4678,7 +4786,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "legalább 1000 arany értékű gyémánt, amelyet a varázslat elfogyaszt"
-      }
+      },
+      "englishName": "Resurrection"
     },
     {
       "source": "PHB2024",
@@ -4698,7 +4807,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "legalább 1000 arany értékű higany, foszfor és gyémántpor"
-      }
+      },
+      "englishName": "Symbol"
     },
     {
       "source": "PHB2024",
@@ -4718,7 +4828,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Antimagic Field"
     },
     {
       "source": "PHB2024",
@@ -4738,7 +4849,8 @@
         "somatic": true,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Control Weather"
     },
     {
       "source": "PHB2024",
@@ -4758,7 +4870,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy csipet föld"
-      }
+      },
+      "englishName": "Earthquake"
     },
     {
       "source": "PHB2024",
@@ -4778,7 +4891,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "egy apró ereklyetartó, legalább 1000 arany értékben"
-      }
+      },
+      "englishName": "Holy Aura"
     },
     {
       "source": "PHB2024",
@@ -4804,7 +4918,8 @@
         "ability": "con"
       },
       "damageFormula": "12d6",
-      "damageType": "sugárzó"
+      "damageType": "sugárzó",
+      "englishName": "Sunburst"
     },
     {
       "source": "PHB2024",
@@ -4824,7 +4939,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "minden célpontra egy legalább 1000 arany értékű jáspit, amelyet a varázslat elfogyaszt"
-      }
+      },
+      "englishName": "Astral Projection"
     },
     {
       "source": "PHB2024",
@@ -4844,7 +4960,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "legalább 5000 arany értékű gyémánt, amelyet a varázslat elfogyaszt"
-      }
+      },
+      "englishName": "Gate"
     },
     {
       "source": "PHB2024",
@@ -4866,7 +4983,8 @@
         "materialDescription": ""
       },
       "damageFormula": "700",
-      "damageType": "gyógyítás"
+      "damageType": "gyógyítás",
+      "englishName": "Mass Heal"
     },
     {
       "source": "PHB2024",
@@ -4886,7 +5004,8 @@
         "somatic": false,
         "material": false,
         "materialDescription": ""
-      }
+      },
+      "englishName": "Power Word Heal"
     },
     {
       "source": "PHB2024",
@@ -4906,7 +5025,8 @@
         "somatic": true,
         "material": true,
         "materialDescription": "legalább 25 000 arany értékű gyémánt, amelyet a varázslat elfogyaszt"
-      }
+      },
+      "englishName": "True Resurrection"
     }
   ]
 }
