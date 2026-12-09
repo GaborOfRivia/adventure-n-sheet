@@ -13,8 +13,12 @@ import {
   damageFormula,
   normalizeCharacter,
   signed,
+  DAMAGE_TYPES,
+  type ActiveDefense,
   type Character,
   type ConditionId,
+  type DefenseKind,
+  type DamageType,
   type ProfLevel,
 } from "@/lib/character";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
@@ -98,6 +102,15 @@ export const Route = createFileRoute("/")({
 });
 
 const steps = ["Kaszt és szint", "Eredet", "Képességpontok", "Részletek"];
+const DAMAGE_TYPE_LABELS: Record<DamageType, string> = {
+  bludgeoning: "Ütő", piercing: "Szúró", slashing: "Vágó", acid: "Sav",
+  cold: "Hideg", fire: "Tűz", force: "Erő", lightning: "Villám",
+  necrotic: "Nekrotikus", poison: "Méreg", psychic: "Pszichikus",
+  radiant: "Sugárzó", thunder: "Mennydörgés",
+};
+const DEFENSE_KIND_LABELS: Record<DefenseKind, string> = {
+  resistance: "Ellenállás", immunity: "Immunitás", vulnerability: "Sebezhetőség",
+};
 const activationLabels: Record<DerivedFeature["feature"]["activation"], string> = {
   passive: "Passzív",
   action: "Akció",
@@ -162,6 +175,8 @@ function selectedClassSkills(character: Character, classes = CLASSES): string[] 
 
 function Index() {
   const [character, setCharacter] = useState(defaultCharacter);
+  const [newDefenseKind, setNewDefenseKind] = useState<DefenseKind>("resistance");
+  const [newDefenseDamageType, setNewDefenseDamageType] = useState<DamageType>("fire");
   const [obr, setObr] = useState<OBR | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -2099,32 +2114,88 @@ function Index() {
                   <strong>{derived.speed} láb</strong>
                 </div>
               </div>
-              {derived.damageResistances.length > 0 && (
-                <div className="ddb-resistances">
-                  <small>SEBZÉSELLENÁLLÁS</small>
-                  <div>
-                    {derived.damageResistances.map((damageType) => (
-                      <span key={damageType}>
-                        {{
-                          bludgeoning: "Ütő",
-                          piercing: "Szúró",
-                          slashing: "Vágó",
-                          acid: "Sav",
-                          cold: "Hideg",
-                          fire: "Tűz",
-                          force: "Erő",
-                          lightning: "Villám",
-                          necrotic: "Nekrotikus",
-                          poison: "Méreg",
-                          psychic: "Pszichikus",
-                          radiant: "Sugárzó",
-                          thunder: "Mennydörgés",
-                        }[damageType] ?? damageType}
-                      </span>
-                    ))}
+              <div className="ddb-resistances ddb-active-defenses">
+                <small>AKTÍV VÉDELEM</small>
+                {derived.damageResistances.length > 0 && (
+                  <div className="ddb-defense-group">
+                    <b>Állandó képességek</b>
+                    <div className="ddb-defense-chips">
+                      {[...new Set(derived.damageResistances)].map((damageType) => (
+                        <span key={damageType}>Ellenállás · {DAMAGE_TYPE_LABELS[damageType as DamageType]}</span>
+                      ))}
+                    </div>
                   </div>
+                )}
+                <div className="ddb-defense-list">
+                  {(character.activeDefenses ?? []).map((defense) => (
+                    <div className={`ddb-defense-entry ${defense.active ? "is-active" : "is-inactive"}`} key={defense.id}>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={defense.active}
+                          aria-label={`${DEFENSE_KIND_LABELS[defense.kind]} · ${DAMAGE_TYPE_LABELS[defense.damageType]} aktív`}
+                          onChange={(event) => {
+                            const active = event.target.checked;
+                            setCharacter((current) => ({
+                              ...current,
+                              activeDefenses: (current.activeDefenses ?? []).map((item) =>
+                                item.id === defense.id ? { ...item, active } : item,
+                              ),
+                            }));
+                          }}
+                        />
+                        <span>{DEFENSE_KIND_LABELS[defense.kind]} · {DAMAGE_TYPE_LABELS[defense.damageType]}</span>
+                      </label>
+                      <button
+                        type="button"
+                        className="ddb-row-roll"
+                        aria-label={`${DAMAGE_TYPE_LABELS[defense.damageType]} védelem eltávolítása`}
+                        onClick={() => setCharacter((current) => ({
+                          ...current,
+                          activeDefenses: (current.activeDefenses ?? []).filter((item) => item.id !== defense.id),
+                        }))}
+                      >
+                        Eltávolítás
+                      </button>
+                    </div>
+                  ))}
+                  {derived.damageResistances.length === 0 && (character.activeDefenses ?? []).length === 0 && (
+                    <p className="ddb-defense-empty">Még nincs felvett védelem.</p>
+                  )}
                 </div>
-              )}
+                <div className="ddb-defense-add">
+                  <select aria-label="Védelem típusa" value={newDefenseKind} onChange={(event) => setNewDefenseKind(event.target.value as DefenseKind)}>
+                    <option value="resistance">Ellenállás</option>
+                    <option value="immunity">Immunitás</option>
+                    <option value="vulnerability">Sebezhetőség</option>
+                  </select>
+                  <select aria-label="Sebzéstípus" value={newDefenseDamageType} onChange={(event) => setNewDefenseDamageType(event.target.value as DamageType)}>
+                    {DAMAGE_TYPES.map((damageType) => <option key={damageType} value={damageType}>{DAMAGE_TYPE_LABELS[damageType]}</option>)}
+                  </select>
+                  <button
+                    type="button"
+                    className="ddb-primary-button"
+                    onClick={() => setCharacter((current) => {
+                      const existing = (current.activeDefenses ?? []).find((item) =>
+                        item.kind === newDefenseKind && item.damageType === newDefenseDamageType && item.source === "manual",
+                      );
+                      const activeDefenses: ActiveDefense[] = existing
+                        ? (current.activeDefenses ?? []).map((item) => item.id === existing.id ? { ...item, active: true } : item)
+                        : [...(current.activeDefenses ?? []), {
+                            id: `manual-${newDefenseKind}-${newDefenseDamageType}`,
+                            kind: newDefenseKind,
+                            damageType: newDefenseDamageType,
+                            active: true,
+                            source: "manual",
+                          }];
+                      return { ...current, activeDefenses: activeDefenses.slice(-40) };
+                    })}
+                  >
+                    Hozzáadás
+                  </button>
+                </div>
+                <p className="ddb-defense-note">A kézzel felvett védelem addig marad a listán, amíg ki nem kapcsolod vagy el nem távolítod. A sebzést továbbra is te jegyzed fel.</p>
+              </div>
               <div className="ddb-hp">
                 <div>
                   <small>ÉLETERŐ</small>

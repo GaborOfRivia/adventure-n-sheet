@@ -372,8 +372,23 @@ body {
 .ddb-combat-stats strong{color:#f3f5f7;font-size:22px}
 .ddb-resistances{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:10px;border:1px solid #536b7d;border-radius:4px;background:#1a2630}
 .ddb-resistances>small{color:#98a3b1;font-size:8px;font-weight:800;letter-spacing:.1em}
-.ddb-resistances>div{display:flex;flex-wrap:wrap;gap:6px}
-.ddb-resistances span{padding:4px 8px;border:1px solid #49677c;border-radius:3px;background:#263b4b;color:#d7eaf5;font-size:10px;font-weight:700}
+.ddb-resistances:not(.ddb-active-defenses)>div{display:flex;flex-wrap:wrap;gap:6px}
+.ddb-resistances:not(.ddb-active-defenses) span,.ddb-active-defenses .ddb-defense-chips span{padding:4px 8px;border:1px solid #49677c;border-radius:3px;background:#263b4b;color:#d7eaf5;font-size:10px;font-weight:700}
+.ddb-active-defenses{gap:10px}
+.ddb-defense-group{display:flex;flex-direction:column;gap:6px}
+.ddb-defense-group>b{color:#b9c5d0;font-size:10px}
+.ddb-defense-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ddb-defense-list{display:flex;flex-direction:column;gap:6px}
+.ddb-defense-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border:1px solid #394957;border-radius:4px;background:#202a34}
+.ddb-defense-entry.is-inactive{opacity:.55}
+.ddb-defense-entry label{display:flex;align-items:center;gap:7px;color:#e3e8ed;font-size:11px}
+.ddb-defense-entry input{accent-color:#58a9d8}
+.ddb-defense-entry .ddb-row-roll{padding:5px 7px;font-size:9px}
+.ddb-defense-empty,.ddb-defense-note{margin:0;color:#9aa8b5;font-size:10px;line-height:1.5}
+.ddb-defense-add{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
+.ddb-defense-add select{min-width:0;width:100%;padding:8px 7px;border:1px solid #465563;border-radius:4px;background:#141a21;color:#e6edf3;font-size:10px}
+.ddb-defense-add .ddb-primary-button{padding:8px 10px;font-size:9px}
+@media(max-width:520px){.ddb-defense-add{grid-template-columns:1fr 1fr}.ddb-defense-add button{grid-column:1/-1}}
 .ddb-hp{margin-top:14px}.ddb-hp>div:first-child{display:flex;align-items:center;justify-content:space-between}
 .ddb-hp strong{color:#f3f5f7;font-size:18px}.ddb-hp em{color:#8f9cab;font-size:12px;font-style:normal}
 .ddb-hp-track{height:7px;margin:8px 0;background:#11161d;border-radius:8px;overflow:hidden}.ddb-hp-track i{display:block;width:0;height:100%;background:#4baf79}
