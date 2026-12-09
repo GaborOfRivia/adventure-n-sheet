@@ -3405,7 +3405,7 @@ function Index() {
                         <button
                           type="button"
                           disabled={!rollReady || (spell.level > 0 && slot === undefined)}
-                          onClick={() => void castSpell(spell)}
+                          onClick={() => requestSpellCast(spell)}
                         >
                           Elmondás{slot ? ` · ${slot.level}. szint` : ""}
                         </button>
@@ -3418,8 +3418,8 @@ function Index() {
           )}
 
           {pendingSpellCast && (
-            <div className="ddb-modal-backdrop" role="presentation">
-              <section className="ddb-modal ddb-inline-editor" role="dialog" aria-modal="true" aria-labelledby="spell-target-title">
+            <div className="ddb-inline-editor">
+              <section role="group" aria-labelledby="spell-target-title">
                 <h3 id="spell-target-title">{pendingSpellCast.spell.name} · Célpont</h3>
                 <p>Válaszd ki, kire mondod el a varázslatot. Az automatikus védelem csak akkor jelenik meg, ha a saját karaktered a célpont.</p>
                 <label>
