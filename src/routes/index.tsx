@@ -1241,7 +1241,7 @@ function Index() {
                 : {}),
               ...(spell.id === "bless" ? { targetLimit: 3 + Math.max(0, (slot?.level ?? spell.level) - 1) } : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
-                ? { targetNames: previousConcentration.targetNames }
+                ? { targetNames: previousConcentration.targetNames.slice(0, 3 + Math.max(0, (slot?.level ?? spell.level) - 1)) }
                 : {}),
             }
           : current.concentrationSpell;
@@ -3074,7 +3074,7 @@ function Index() {
                           {character.concentrationSpell.spellId === "bless" && (
                             <>
                               <p className="ddb-muted">
-                                A kiválasztott célpontok minden támadódobásukhoz és mentődobásukhoz +1d4-et adnak.
+                                A 30 lábon belül kiválasztott célpontok minden támadódobásukhoz és mentődobásukhoz +1d4-et adnak.
                                 Ez a bónusz nem vonatkozik a képességpróbákra. A dobásoknál add hozzá külön az 1d4-et.
                               </p>
                               <label className="ddb-inline-edit">
