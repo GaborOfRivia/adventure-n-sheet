@@ -1240,11 +1240,11 @@ function Index() {
                 ? { damageType: previousConcentration.damageType }
                 : {}),
               ...(["bless", "bane"].includes(spell.id) ? { targetLimit: 3 + Math.max(0, (slot?.level ?? spell.level) - 1) } : {}),
-              ...(["hold-person", "protection-from-energy", "locate-creature", "scrying"].includes(spell.id) ? { targetLimit: 1 } : {}),
+              ...(["protection-from-energy", "locate-creature", "scrying"].includes(spell.id) ? { targetLimit: 1 } : {}),
               ...(spell.id === "enhance-ability" ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 2) } : {}),
               ...(spell.id === "banishment" ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 4) } : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
-                ? { targetNames: previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, (slot?.level ?? spell.level) - 1) : spell.id === "enhance-ability" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 2) : ["hold-person", "protection-from-energy", "locate-creature", "scrying"].includes(spell.id) ? 1 : spell.id === "banishment" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 4) : 20) }
+                ? { targetNames: previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, (slot?.level ?? spell.level) - 1) : ["enhance-ability", "hold-person"].includes(spell.id) ? 1 + Math.max(0, (slot?.level ?? spell.level) - 2) : ["protection-from-energy", "locate-creature", "scrying"].includes(spell.id) ? 1 : spell.id === "banishment" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 4) : 20) }
                 : {}),
             }
           : current.concentrationSpell;
