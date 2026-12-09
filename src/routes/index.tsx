@@ -2134,12 +2134,15 @@ function Index() {
                           type="checkbox"
                           checked={defense.active}
                           aria-label={`${DEFENSE_KIND_LABELS[defense.kind]} · ${DAMAGE_TYPE_LABELS[defense.damageType]} aktív`}
-                          onChange={(event) => setCharacter((current) => ({
-                            ...current,
-                            activeDefenses: (current.activeDefenses ?? []).map((item) =>
-                              item.id === defense.id ? { ...item, active: event.target.checked } : item,
-                            ),
-                          }))}
+                          onChange={(event) => {
+                            const active = event.target.checked;
+                            setCharacter((current) => ({
+                              ...current,
+                              activeDefenses: (current.activeDefenses ?? []).map((item) =>
+                                item.id === defense.id ? { ...item, active } : item,
+                              ),
+                            }));
+                          }}
                         />
                         <span>{DEFENSE_KIND_LABELS[defense.kind]} · {DAMAGE_TYPE_LABELS[defense.damageType]}</span>
                       </label>
