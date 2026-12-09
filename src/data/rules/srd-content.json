@@ -2460,21 +2460,6 @@
       "features": []
     },
     {
-      "id": "guidance",
-      "name": "Útmutatás",
-      "source": "SRD5.2",
-      "level": 0,
-      "castingTime": "1 akció",
-      "range": "Érintés",
-      "components": {
-        "verbal": true,
-        "somatic": true,
-        "material": false,
-        "materialDescription": ""
-      },
-      "features": []
-    },
-    {
       "id": "mage-hand",
       "name": "Máguskezek",
       "source": "SRD5.2",
@@ -2490,12 +2475,89 @@
       "features": []
     },
     {
+      "id": "guidance",
+      "name": "Útmutatás",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Jóslás",
+      "description": "Megérintesz egy készséges lényt. A varázslat végéig a célpont egyszer hozzáadhat 1d4-et egy általa választott képességpróbához; a dobás után, de az eredmény véglegesítése előtt dönthet a használatról.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "features": []
+    },
+    {
+      "id": "light",
+      "name": "Fény",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Evokáció",
+      "description": "Megérintesz egy tárgyat, amely legfeljebb 10 láb átmérőjű. A tárgy ragyogó fényt ad 20 láb sugarú körben, majd további 20 lábnyi félhomályt; a fény színe a te választásod.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "1 óra",
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": true,
+        "materialDescription": "szentjánosbogár vagy foszforeszkáló moha"
+      },
+      "features": []
+    },
+    {
+      "id": "mending",
+      "name": "Javítás",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Transzmutáció",
+      "description": "Megjavítasz egy megérintett tárgyban lévő törést vagy szakadást, például egy láncszemet, két félbetört kulcsot vagy egy szakadt köpenyt. A javítás nyoma nem mágikus.",
+      "castingTime": "1 perc",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "két mágneskő"
+      },
+      "features": []
+    },
+    {
+      "id": "resistance",
+      "name": "Ellenállás",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Abjuráció",
+      "description": "Megérintesz egy készséges lényt. A varázslat végéig a célpont egyszer hozzáadhat 1d4-et egy általa választott mentődobáshoz; a dobás után, de az eredmény véglegesítése előtt dönthet a használatról.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "features": []
+    },
+    {
       "id": "sacred-flame",
       "name": "Szent láng",
-      "source": "SRD5.2",
+      "source": "PHB2024",
       "level": 0,
+      "school": "Evokáció",
+      "description": "Isteni lángot idézel egy látható lényre. A célpont Ügyesség mentőt dob; sikertelenség esetén sugárzó sebzést szenved, siker esetén elkerüli a lángot.",
       "castingTime": "1 akció",
       "range": "60 láb",
+      "duration": "Azonnali",
       "components": {
         "verbal": true,
         "somatic": true,
@@ -2511,18 +2573,87 @@
       "features": []
     },
     {
+      "id": "spare-the-dying",
+      "name": "Halottnak tettetés helyett: Haldokló stabilizálása",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Nekromancia",
+      "description": "Megérintesz egy élőlényt, amelynek 0 életereje van. A célpont stabilizálódik, így nem kell tovább halálmentő dobásokat tennie, amíg újra sebzést nem szenved vagy más módon életre nem kel.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "features": []
+    },
+    {
       "id": "thaumaturgy",
       "name": "Thaumaturgia",
-      "source": "SRD5.2",
+      "source": "PHB2024",
       "level": 0,
+      "school": "Transzmutáció",
+      "description": "Apró, csodás jelenséget idézel elő a hatótávon belül: például felerősíted a hangod, megremegteted a talajt, megváltoztatod a lángok megjelenését, vagy rövid, ártalmatlan hangot keltesz. Egyidejűleg legfeljebb három, 1 percig tartó hatást tarthatsz fenn.",
       "castingTime": "1 akció",
       "range": "30 láb",
+      "duration": "Legfeljebb 1 perc",
       "components": {
         "verbal": true,
         "somatic": false,
         "material": false,
         "materialDescription": ""
       },
+      "features": []
+    },
+    {
+      "id": "toll-the-dead",
+      "name": "A holtak harangja",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Nekromancia",
+      "description": "Egy látható lény felett gyászos harangszó kondul. A célpont Bölcsesség mentőt dob; sikertelenség esetén nekrotikus sebzést szenved. Ha már hiányzik életereje, a varázslat nagyobb kockasebzést okoz.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Azonnali",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "damageFormula": "1d8",
+      "damageType": "nekrotikus",
+      "features": []
+    },
+    {
+      "id": "word-of-radiance",
+      "name": "Sugárzó szó",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Evokáció",
+      "description": "Ragyogó energiát szabadítasz fel magadból. A hatás közelében lévő, általad választott lények Állóképesség mentőt dobnak; sikertelenség esetén sugárzó sebzést szenvednek.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (5 láb kisugárzás)",
+      "duration": "Azonnali",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "szent szimbólum"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "damageFormula": "1d6",
+      "damageType": "sugárzó",
       "features": []
     }
   ]
