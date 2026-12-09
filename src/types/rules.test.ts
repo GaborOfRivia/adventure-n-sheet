@@ -51,6 +51,37 @@ describe("rules content schema", () => {
     expect(result.data.spells).toEqual([]);
   });
 
+  it("accepts spell descriptions and spell-reference metadata", () => {
+    const result = validateContentPack({
+      schemaVersion: 1,
+      id: "spell-example",
+      name: "Varázslat példa",
+      source: "custom",
+      spells: [
+        {
+          id: "example-spell",
+          name: "Példavarázslat",
+          source: "custom",
+          description: "Rövid, magyar nyelvű játékmeneti összefoglaló.",
+          duration: "1 perc",
+          school: "Abjuráció",
+          ritual: true,
+          concentration: false,
+          level: 1,
+          castingTime: "1 akció",
+          range: "Érintés",
+          components: { verbal: true, somatic: true, material: false },
+        },
+      ],
+    });
+
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.spells[0]?.description).toContain("magyar nyelvű");
+    expect(result.data.spells[0]?.duration).toBe("1 perc");
+    expect(result.data.spells[0]?.ritual).toBe(true);
+  });
+
   it("reports invalid effect fields in Hungarian with a useful JSON path", () => {
     const result = validateContentPack({
       schemaVersion: 1,
