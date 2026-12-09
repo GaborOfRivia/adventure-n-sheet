@@ -256,10 +256,6 @@ function Index() {
   const [clericSpellLevelFilter, setClericSpellLevelFilter] = useState("all");
   const [expandedClericSpellId, setExpandedClericSpellId] = useState<string | null>(null);
   const [spellCastNotice, setSpellCastNotice] = useState<string | null>(null);
-  const [pendingSpellCast, setPendingSpellCast] = useState<{ spell: SpellRule; viaDivineIntervention: boolean; asRitual: boolean } | null>(null);
-  const [spellTargetIsSelf, setSpellTargetIsSelf] = useState(true);
-  const [spellTargetName, setSpellTargetName] = useState("");
-  const [spellTargetDamageType, setSpellTargetDamageType] = useState<DamageType>("fire");
   const reservedResources = useRef(new Set<string>());
 
   const isRolling = pendingRolls > 0;
@@ -1185,25 +1181,7 @@ function Index() {
     }
   }
 
-  const hasAutomaticDefense = (spell: SpellRule) => ["protection-from-poison", "protection-from-energy", "warding-bond", "feign-death"].includes(spell.id);
-
-  function requestSpellCast(spell: SpellRule, viaDivineIntervention = false, asRitual = false) {
-    if (hasAutomaticDefense(spell)) {
-      setSpellTargetIsSelf(true);
-      setSpellTargetName(character.name);
-      setSpellTargetDamageType("fire");
-      setPendingSpellCast({ spell, viaDivineIntervention, asRitual });
-      return;
-    }
-    void castSpell(spell, viaDivineIntervention, asRitual);
-  }
-
-  async function castSpell(
-    spell: SpellRule,
-    viaDivineIntervention = false,
-    asRitual = false,
-    target?: { isSelf: boolean; name: string; damageType: DamageType },
-  ) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false) {
     if (!rollReady) return;
     setRollError("");
     if (asRitual && (viaDivineIntervention || !spell.ritual || spell.level === 0)) {
@@ -1254,8 +1232,12 @@ function Index() {
               name: spell.name,
               ...(spell.duration ? { duration: spell.duration } : {}),
               ...(spellDurationSeconds(spell.duration) ? { remainingSeconds: spellDurationSeconds(spell.duration) } : {}),
-              ...(target ? { targetIsSelf: target.isSelf, targetName: target.name || character.name } : previousConcentration?.spellId === spell.id ? { ...(previousConcentration.targetIsSelf ? { targetIsSelf: true } : {}), ...(previousConcentration.targetName ? { targetName: previousConcentration.targetName } : {}) } : {}),
-              ...(target && spell.id === "protection-from-energy" ? { damageType: target.damageType } : previousConcentration?.spellId === spell.id && previousConcentration.damageType ? { damageType: previousConcentration.damageType } : {}),
+              ...(previousConcentration?.spellId === spell.id && previousConcentration.targetIsSelf
+                ? { targetIsSelf: true }
+                : {}),
+              ...(previousConcentration?.spellId === spell.id && previousConcentration.damageType
+                ? { damageType: previousConcentration.damageType }
+                : {}),
             }
           : current.concentrationSpell;
         const nextEffects = timedDurationSeconds
@@ -1264,8 +1246,6 @@ function Index() {
               name: spell.name,
               ...(spell.duration ? { duration: spell.duration } : {}),
               remainingSeconds: timedDurationSeconds,
-              ...(target ? { targetIsSelf: target.isSelf, targetName: target.name || character.name } : {}),
-              ...(target && spell.id === "protection-from-energy" ? { damageType: target.damageType } : {}),
             })
           : current.activeSpellEffects;
         const refreshedEffect = timedDurationSeconds
@@ -2855,7 +2835,7 @@ function Index() {
                                     <strong>{spell.name}</strong>
                                     <small>{spell.level === 0 ? "Varázstrükk" : `${spell.level}. szint`} · {spell.castingTime}</small>
                                   </div>
-                                  <button type="button" disabled={!rollReady || !resource || resource.current <= 0 || reservedResources.current.has(resource.id)} onClick={() => requestSpellCast(spell, true)}>Ingyenes elmondás</button>
+                                  <button type="button" disabled={!rollReady || !resource || resource.current <= 0 || reservedResources.current.has(resource.id)} onClick={() => void castSpell(spell, true)}>Ingyenes elmondás</button>
                                 </div>
                               ))}
                             </div>
@@ -3350,7 +3330,7 @@ function Index() {
                               type="button"
                               className="ddb-spellbook-cast-button"
                               disabled={!rollReady || !canCast || (spell.level > 0 && slot === undefined)}
-                              onClick={() => requestSpellCast(spell)}
+                              onClick={() => void castSpell(spell)}
                             >
                               Elmondás{slot ? ` · ${slot.level}. szint` : ""}
                             </button>
@@ -3359,7 +3339,7 @@ function Index() {
                                 type="button"
                                 className="ddb-spellbook-ritual-button"
                                 disabled={!rollReady || !canCast}
-                                onClick={() => requestSpellCast(spell, false, true)}
+                                onClick={() => void castSpell(spell, false, true)}
                               >
                                 Rituáléként (+10 perc)
                               </button>
@@ -3405,7 +3385,7 @@ function Index() {
                         <button
                           type="button"
                           disabled={!rollReady || (spell.level > 0 && slot === undefined)}
-                          onClick={() => requestSpellCast(spell)}
+                          onClick={() => void castSpell(spell)}
                         >
                           Elmondás{slot ? ` · ${slot.level}. szint` : ""}
                         </button>
@@ -3417,31 +3397,6 @@ function Index() {
             </article>
           )}
 
-          {pendingSpellCast && (
-            <div className="ddb-inline-editor">
-              <section role="group" aria-labelledby="spell-target-title">
-                <h3 id="spell-target-title">{pendingSpellCast.spell.name} · Célpont</h3>
-                <p>Válaszd ki, kire mondod el a varázslatot. Az automatikus védelem csak akkor jelenik meg, ha a saját karaktered a célpont.</p>
-                <label>
-                  Célpont típusa
-                  <select value={spellTargetIsSelf ? "self" : "other"} onChange={(event) => setSpellTargetIsSelf(event.target.value === "self")}>
-                    <option value="self">Saját karakter</option>
-                    <option value="other">Másik lény</option>
-                  </select>
-                </label>
-                {!spellTargetIsSelf && <label>Célpont neve<input value={spellTargetName} onChange={(event) => setSpellTargetName(event.target.value)} placeholder="A célpont neve" /></label>}
-                {pendingSpellCast.spell.id === "protection-from-energy" && (
-                  <label>Választott sebzéstípus<select value={spellTargetDamageType} onChange={(event) => setSpellTargetDamageType(event.target.value as DamageType)}>
-                    {(["acid", "cold", "fire", "lightning", "thunder"] as DamageType[]).map((type) => <option key={type} value={type}>{DAMAGE_TYPE_LABELS[type]}</option>)}
-                  </select></label>
-                )}
-                <div className="ddb-inline-actions">
-                  <button type="button" onClick={() => { const pending = pendingSpellCast; setPendingSpellCast(null); if (pending) void castSpell(pending.spell, pending.viaDivineIntervention, pending.asRitual, { isSelf: spellTargetIsSelf, name: spellTargetName.trim(), damageType: spellTargetDamageType }); }}>Varázslat elmondása</button>
-                  <button type="button" onClick={() => setPendingSpellCast(null)}>Mégse</button>
-                </div>
-              </section>
-            </div>
-          )}
           <article className="ddb-panel ddb-skills-panel" id="kepzettsegek">
             <div className="ddb-panel-heading">
               <div>

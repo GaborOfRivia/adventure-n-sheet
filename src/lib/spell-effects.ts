@@ -7,6 +7,7 @@ export interface ActiveSpellEffect {
   duration?: string;
   remainingSeconds: number;
   targetIsSelf?: boolean;
+  targetName?: string;
   damageType?: DamageType;
 }
 
@@ -19,6 +20,7 @@ export function addActiveSpellEffect(
   const refreshed: ActiveSpellEffect = {
     ...effect,
     ...(effect.targetIsSelf === undefined && previous?.targetIsSelf === true ? { targetIsSelf: true } : {}),
+    ...(effect.targetName === undefined && previous?.targetName ? { targetName: previous.targetName } : {}),
     ...(effect.damageType === undefined && previous?.damageType ? { damageType: previous.damageType } : {}),
   };
   return [...effects.filter((active) => active.spellId !== effect.spellId), refreshed].slice(-30);
