@@ -3770,7 +3770,7 @@
       "ritual": false,
       "concentration": true,
       "id": "spirit-guardians",
-      "name": "Szellemi őrzők",
+      "name": "Őrző szellemek",
       "level": 3,
       "school": "Megidézés",
       "description": "Szellemek vesznek körül 15 láb sugarú térben. A területet általad választott lények akadályozó terepként érzékelik, és amikor egy ellenséges lény először belép a területre vagy ott kezdi a körét, Bölcsesség mentőt dob; sikertelenség esetén sugárzó vagy nekrotikus sebzést szenved.",

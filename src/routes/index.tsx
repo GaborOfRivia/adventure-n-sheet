@@ -3192,7 +3192,7 @@ function Index() {
                               )}
                               {character.concentrationSpell.spellId === "spirit-guardians" && (
                                 <p className="ddb-muted">
-                                  Szellemi őrzők (Spirit Guardians): 15 láb sugarú aura. A lény akkor tesz Bölcsesség-mentőt,
+                                  Őrző szellemek (Spirit Guardians): 15 láb sugarú aura. A lény akkor tesz Bölcsesség-mentőt,
                                   amikor először belép az aurába egy körben, vagy ott kezdi a körét. Sikertelen mentőnél
                                   3d8 sugárzó vagy nekrotikus sebzést szenved; sikeresnél feleannyit. A sebzés a varázshely
                                   szintje felett minden szinttel 1d8-cal nő.
