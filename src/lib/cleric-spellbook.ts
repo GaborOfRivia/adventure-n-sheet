@@ -16,8 +16,12 @@ export function clericClassLevel(character: Character): number {
     .reduce((sum, entry) => sum + entry.level, 0) ?? 0;
   return classLevel > 0 ? classLevel : character.classId === 'cleric' ? character.level : 0;
 }
-export function clericPreparationLimit(level: number, wisdomModifier: number): number {
-  return Math.max(1, Math.trunc(level) + Math.trunc(wisdomModifier));
+const CLERIC_PREPARED_SPELLS = [0, 4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22] as const;
+
+/** The 2024 PHB Cleric Features table sets prepared spells by Cleric level; Wisdom doesn't change this count. */
+export function clericPreparationLimit(level: number): number {
+  const clericLevel = Math.min(20, Math.max(0, Math.trunc(level)));
+  return CLERIC_PREPARED_SPELLS[clericLevel] ?? 0;
 }
 export function clericCantripLimit(level: number): number {
   return level >= 10 ? 5 : level >= 4 ? 4 : level >= 1 ? 3 : 0;
