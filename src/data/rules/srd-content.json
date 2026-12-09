@@ -2540,7 +2540,7 @@
       "source": "PHB2024",
       "level": 0,
       "school": "Abjuráció",
-      "description": "Megérintesz egy készséges lényt. A varázslat végéig a célpont egyszer hozzáadhat 1d4-et egy általa választott mentődobáshoz; a dobás után, de az eredmény véglegesítése előtt dönthet a használatról.",
+      "description": "Megérintesz egy készséges lényt, és kiválasztasz egy sebzéstípust. A varázslat végéig, amikor a célpont ilyen típusú sebzést szenved, a teljes sebzés 1d4-gyel csökken. Egy lény körönként csak egyszer részesülhet a varázslat előnyéből.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -2649,9 +2649,9 @@
       "duration": "Azonnali",
       "components": {
         "verbal": true,
-        "somatic": true,
+        "somatic": false,
         "material": true,
-        "materialDescription": "szent szimbólum"
+        "materialDescription": "napkorongot ábrázoló jelvény"
       },
       "saveOrAttack": {
         "type": "save",
