@@ -1240,8 +1240,10 @@ function Index() {
                 ? { damageType: previousConcentration.damageType }
                 : {}),
               ...(["bless", "bane"].includes(spell.id) ? { targetLimit: 3 + Math.max(0, (slot?.level ?? spell.level) - 1) } : {}),
+              ...(["hold-person"].includes(spell.id) ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 2) } : {}),
+              ...(spell.id === "banishment" ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 4) } : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
-                ? { targetNames: previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, (slot?.level ?? spell.level) - 1) : 20) }
+                ? { targetNames: previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, (slot?.level ?? spell.level) - 1) : spell.id === "hold-person" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 2) : spell.id === "banishment" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 4) : 20) }
                 : {}),
             }
           : current.concentrationSpell;
@@ -3162,6 +3164,63 @@ function Index() {
                               <p className="ddb-muted">
                                 A varázslat tetszőleges számú, hatótávon belüli lényt érinthet. A karakterlap legfeljebb 20 nevet tud nyilvántartani.
                                 A mentődobásoknál válaszd az Előny módot, gyógyításkor pedig állítsd be a maximális visszanyert Életerőpontot.
+                              </p>
+                            </>
+                          )}
+                          {["calm-emotions", "hold-person", "banishment", "spirit-guardians"].includes(character.concentrationSpell.spellId) && (
+                            <>
+                              {character.concentrationSpell.spellId === "calm-emotions" && (
+                                <p className="ddb-muted">
+                                  Nyugodt érzelmek (Calm Emotions): 20 láb sugarú gömbben válassz humanoidokat.
+                                  A célpontok Karizma-mentőt dobnak; sikertelen mentőnél választhatsz a Bűvölt vagy Rettegett
+                                  állapot elnyomása, illetve a közömbös hozzáállás között. A hatás összpontosítást igényel.
+                                </p>
+                              )}
+                              {character.concentrationSpell.spellId === "hold-person" && (
+                                <p className="ddb-muted">
+                                  Embertartás (Hold Person): csak humanoid célpontokra. A sikertelen Bölcsesség-mentő
+                                  Bénult állapotot okoz a varázslat végéig. Magasabb szintű varázshely minden 2. szint feletti
+                                  szintje egy további humanoid célpontot enged.
+                                </p>
+                              )}
+                              {character.concentrationSpell.spellId === "banishment" && (
+                                <p className="ddb-muted">
+                                  Száműzés (Banishment): a sikertelen Karizma-mentő célpont a varázslat végéig
+                                  ártalmatlan fél-síkra kerül. Magasabb szintű varázshely minden 4. szint feletti
+                                  szintje egy további célpontot enged.
+                                </p>
+                              )}
+                              {character.concentrationSpell.spellId === "spirit-guardians" && (
+                                <p className="ddb-muted">
+                                  Őrző szellemek (Spirit Guardians): 15 láb sugarú aura. A lény akkor tesz Bölcsesség-mentőt,
+                                  amikor először belép az aurába egy körben, vagy ott kezdi a körét. Sikertelen mentőnél
+                                  3d8 sugárzó vagy nekrotikus sebzést szenved; sikeresnél feleannyit. A sebzés a varázshely
+                                  szintje felett minden szinttel 1d8-cal nő.
+                                </p>
+                              )}
+                              <label className="ddb-inline-edit">
+                                Érintett célpontok ({character.concentrationSpell.targetNames?.length ?? 0}/{character.concentrationSpell.targetLimit ?? 20})
+                                <input
+                                  type="text"
+                                  value={(character.concentrationSpell.targetNames ?? []).join(", ")}
+                                  placeholder="Célpontok nevei vesszővel elválasztva"
+                                  onChange={(event) => setCharacter((current) => {
+                                    const active = current.concentrationSpell;
+                                    if (!active || !["calm-emotions", "hold-person", "banishment", "spirit-guardians"].includes(active.spellId)) return current;
+                                    const limit = active.targetLimit ?? 20;
+                                    const targetNames = event.target.value
+                                      .split(",")
+                                      .map((name) => name.trim())
+                                      .filter(Boolean)
+                                      .slice(0, limit);
+                                    return { ...current, concentrationSpell: { ...active, targetNames } };
+                                  })}
+                                />
+                              </label>
+                              <p className="ddb-muted">
+                                A karakterlap a megadott neveket követi; a mentődobásokat, állapotokat és sebzést
+                                továbbra is a játékos vagy a mesélő kezeli. A varázslat hatótávján és feltételein kívüli
+                                lényeket ne vedd fel a listára.
                               </p>
                             </>
                           )}
