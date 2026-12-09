@@ -1240,7 +1240,7 @@ function Index() {
                 ? { damageType: previousConcentration.damageType }
                 : {}),
               ...(["bless", "bane"].includes(spell.id) ? { targetLimit: 3 + Math.max(0, (slot?.level ?? spell.level) - 1) } : {}),
-              ...(["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake"].includes(spell.id) ? { targetLimit: 1 } : {}),
+              ...(["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "gate"].includes(spell.id) ? { targetLimit: 1 } : {}),
               ...(spell.id === "enhance-ability" ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 2) } : {}),
               ...(spell.id === "banishment" ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 4) } : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
@@ -3197,7 +3197,7 @@ function Index() {
                               mágikus hatásokra és mágikus tárgyakra is alkalmazd a varázslat szabályait.
                             </p>
                           )}
-                          {["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura"].includes(character.concentrationSpell.spellId) && (
+                          {["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura", "gate"].includes(character.concentrationSpell.spellId) && (
                             <>
                               {character.concentrationSpell.spellId === "calm-emotions" && (
                                 <p className="ddb-muted">
@@ -3313,6 +3313,14 @@ function Index() {
                                   a leírás szerint alkalmazd.
                                 </p>
                               )}
+                              {character.concentrationSpell.spellId === "gate" && (
+                                <p className="ddb-muted">
+                                  Kapu (Gate): jegyezd fel a megnyitott portál cél-síkját és pontos helyét,
+                                  vagy a megidézni kívánt lény nevét. A portál két síkot kapcsol össze, és
+                                  legfeljebb 1 percig marad fenn. A lény megidézésének és a portálon való
+                                  áthaladásnak a részleteit a varázslat leírása és a mesélő döntése alapján kezeld.
+                                </p>
+                              )}
                               {character.concentrationSpell.spellId === "locate-object" && (
                                 <p className="ddb-muted">
                                   Tárgy megkeresése (Locate Object): jegyezd fel a keresett, számodra ismerős tárgy nevét vagy pontos leírását. A varázslat 1000 lábon belül jelzi az irányát; ólom és a legtöbb vastag akadály blokkolja.
@@ -3346,7 +3354,7 @@ function Index() {
                                   placeholder="Célpont, helyszín vagy idézett lény neve"
                                   onChange={(event) => setCharacter((current) => {
                                     const active = current.concentrationSpell;
-                                    if (!active || !["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura"].includes(active.spellId)) return current;
+                                    if (!active || !["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura", "gate"].includes(active.spellId)) return current;
                                     const limit = active.targetLimit ?? 20;
                                     const targetNames = event.target.value
                                       .split(",")
