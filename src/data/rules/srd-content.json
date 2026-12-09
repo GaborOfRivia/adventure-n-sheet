@@ -3502,7 +3502,7 @@
       "ritual": true,
       "concentration": false,
       "id": "feign-death",
-      "name": "Holtak tettetése",
+      "name": "Tetszhalott",
       "level": 3,
       "school": "Nekromancia",
       "description": "Megérintesz egy készséges lényt, amely kataleptikus állapotba kerül: halottnak tűnik, és a vizsgálatot végzők számára is annak látszik. A célpont ellenállást kap minden sebzéssel szemben a varázslat idejére, és védett bizonyos méreg- és betegség-hatásokkal szemben.",

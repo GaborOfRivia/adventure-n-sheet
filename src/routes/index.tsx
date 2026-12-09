@@ -63,7 +63,7 @@ import {
 } from "@/lib/engine";
 import { BUILTIN_CONTENT } from "@/lib/content";
 import { advanceSpellDuration, remainingSpellDurationLabel, spellDurationSeconds } from "@/lib/spell-duration";
-import { addActiveSpellEffect, advanceActiveSpellEffect, removeActiveSpellEffect } from "@/lib/spell-effects";
+import { addActiveSpellEffect, advanceActiveSpellEffect, removeActiveSpellEffect, syncSpellDefenses, removeSpellDefenses } from "@/lib/spell-effects";
 import {
   canCastClericSpell,
   clericCantripLimit,
@@ -3032,6 +3032,46 @@ function Index() {
                                 : "Saját karakterre alkalmazás (+2 Páncélosztály)"}
                             </button>
                           )}
+                          {character.concentrationSpell.spellId === "protection-from-energy" && (
+                            <>
+                              <label className="ddb-inline-edit">
+                                Választott sebzéstípus
+                                <select
+                                  value={character.concentrationSpell.damageType ?? "fire"}
+                                  onChange={(event) => setCharacter((current) => {
+                                    const active = current.concentrationSpell;
+                                    if (!active || active.spellId !== "protection-from-energy") return current;
+                                    const updated = { ...active, damageType: event.target.value as DamageType };
+                                    return {
+                                      ...current,
+                                      concentrationSpell: updated,
+                                      activeDefenses: syncSpellDefenses(current.activeDefenses ?? [], { ...updated, remainingSeconds: updated.remainingSeconds ?? spellDurationSeconds(updated.duration) ?? 3600 }),
+                                    };
+                                  })}
+                                >
+                                  {(["acid", "cold", "fire", "lightning", "thunder"] as DamageType[]).map((type) => (
+                                    <option key={type} value={type}>{DAMAGE_TYPE_LABELS[type]}</option>
+                                  ))}
+                                </select>
+                              </label>
+                              <button
+                                type="button"
+                                aria-pressed={character.concentrationSpell.targetIsSelf === true}
+                                onClick={() => setCharacter((current) => {
+                                  const active = current.concentrationSpell;
+                                  if (!active || active.spellId !== "protection-from-energy") return current;
+                                  const updated = { ...active, targetIsSelf: active.targetIsSelf !== true };
+                                  return {
+                                    ...current,
+                                    concentrationSpell: updated,
+                                    activeDefenses: syncSpellDefenses(current.activeDefenses ?? [], { ...updated, remainingSeconds: updated.remainingSeconds ?? spellDurationSeconds(updated.duration) ?? 3600 }),
+                                  };
+                                })}
+                              >
+                                {character.concentrationSpell.targetIsSelf ? "Saját védelem kikapcsolása" : "Saját karakterre alkalmazás"}
+                              </button>
+                            </>
+                          )}
                           {typeof character.concentrationSpell.remainingSeconds === "number" && (
                             <div className="ddb-inline-actions">
                               <button type="button" onClick={() => setCharacter((current) => {
@@ -3060,7 +3100,13 @@ function Index() {
                               })}>1 perc eltelt (−1 perc)</button>
                             </div>
                           )}
-                          <button type="button" onClick={() => setCharacter((current) => ({ ...current, concentrationSpell: undefined }))}>
+                          <button type="button" onClick={() => setCharacter((current) => ({
+                            ...current,
+                            concentrationSpell: undefined,
+                            activeDefenses: current.concentrationSpell
+                              ? removeSpellDefenses(current.activeDefenses ?? [], current.concentrationSpell.spellId)
+                              : current.activeDefenses,
+                          }))}>
                             Összpontosítás befejezése
                           </button>
                         </div>
@@ -3072,18 +3118,75 @@ function Index() {
                             {effect.duration ? ` · ${effect.duration}` : ""}
                             { ` · ${remainingSpellDurationLabel(effect.remainingSeconds)}` }
                           </span>
+                          {["protection-from-poison", "protection-from-energy", "warding-bond", "feign-death"].includes(effect.spellId) && (
+                            <>
+                              {effect.spellId === "protection-from-energy" && (
+                                <label className="ddb-inline-edit">
+                                  Választott sebzéstípus
+                                  <select
+                                    value={effect.damageType ?? "fire"}
+                                    onChange={(event) => setCharacter((current) => {
+                                      const active = (current.activeSpellEffects ?? []).find((item) => item.spellId === effect.spellId);
+                                      if (!active) return current;
+                                      const updated = { ...active, damageType: event.target.value as DamageType };
+                                      return {
+                                        ...current,
+                                        activeSpellEffects: (current.activeSpellEffects ?? []).map((item) => item.spellId === effect.spellId ? updated : item),
+                                        activeDefenses: syncSpellDefenses(current.activeDefenses ?? [], updated),
+                                      };
+                                    })}
+                                  >
+                                    {(["acid", "cold", "fire", "lightning", "thunder"] as DamageType[]).map((type) => (
+                                      <option key={type} value={type}>{DAMAGE_TYPE_LABELS[type]}</option>
+                                    ))}
+                                  </select>
+                                </label>
+                              )}
+                              <button
+                                type="button"
+                                aria-pressed={effect.targetIsSelf === true}
+                                onClick={() => setCharacter((current) => {
+                                  const active = (current.activeSpellEffects ?? []).find((item) => item.spellId === effect.spellId);
+                                  if (!active) return current;
+                                  const updated = { ...active, targetIsSelf: active.targetIsSelf !== true };
+                                  return {
+                                    ...current,
+                                    activeSpellEffects: (current.activeSpellEffects ?? []).map((item) => item.spellId === effect.spellId ? updated : item),
+                                    activeDefenses: syncSpellDefenses(current.activeDefenses ?? [], updated),
+                                  };
+                                })}
+                              >
+                                {effect.targetIsSelf ? "Saját védelem kikapcsolása" : "Saját karakterre alkalmazás"}
+                              </button>
+                            </>
+                          )}
                           <div className="ddb-inline-actions">
-                            <button type="button" onClick={() => setCharacter((current) => ({
-                              ...current,
-                              activeSpellEffects: advanceActiveSpellEffect(current.activeSpellEffects ?? [], effect.spellId, 6),
-                            }))}>Kör lezárása (−6 mp)</button>
-                            <button type="button" onClick={() => setCharacter((current) => ({
-                              ...current,
-                              activeSpellEffects: advanceActiveSpellEffect(current.activeSpellEffects ?? [], effect.spellId, 60),
-                            }))}>1 perc eltelt (−1 perc)</button>
+                            <button type="button" onClick={() => setCharacter((current) => {
+                              const nextEffects = advanceActiveSpellEffect(current.activeSpellEffects ?? [], effect.spellId, 6);
+                              const nextEffect = nextEffects.find((item) => item.spellId === effect.spellId);
+                              return {
+                                ...current,
+                                activeSpellEffects: nextEffects,
+                                activeDefenses: nextEffect
+                                  ? syncSpellDefenses(current.activeDefenses ?? [], nextEffect)
+                                  : removeSpellDefenses(current.activeDefenses ?? [], effect.spellId),
+                              };
+                            })}>Kör lezárása (−6 mp)</button>
+                            <button type="button" onClick={() => setCharacter((current) => {
+                              const nextEffects = advanceActiveSpellEffect(current.activeSpellEffects ?? [], effect.spellId, 60);
+                              const nextEffect = nextEffects.find((item) => item.spellId === effect.spellId);
+                              return {
+                                ...current,
+                                activeSpellEffects: nextEffects,
+                                activeDefenses: nextEffect
+                                  ? syncSpellDefenses(current.activeDefenses ?? [], nextEffect)
+                                  : removeSpellDefenses(current.activeDefenses ?? [], effect.spellId),
+                              };
+                            })}>1 perc eltelt (−1 perc)</button>
                             <button type="button" onClick={() => setCharacter((current) => ({
                               ...current,
                               activeSpellEffects: removeActiveSpellEffect(current.activeSpellEffects ?? [], effect.spellId),
+                              activeDefenses: removeSpellDefenses(current.activeDefenses ?? [], effect.spellId),
                             }))}>Hatás megszüntetése</button>
                           </div>
                         </div>
