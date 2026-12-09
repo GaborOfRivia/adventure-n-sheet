@@ -64,6 +64,7 @@ import {
   clericClassLevel as getClericClassLevel,
   clericPreparationLimit,
   isClericSpell,
+  lowestAvailableSlot,
   preparedClericSpells,
   selectedClericCantrips,
   toggleClericSpell,
@@ -1126,11 +1127,7 @@ function Index() {
   }
 
   function availableSpellSlot(spell: SpellRule): DerivedSpellSlot | undefined {
-    if (spell.level === 0) return undefined;
-    return derived.spellSlots
-      .filter((slot) => slot.current > 0 && slot.level >= spell.level)
-      .sort((left, right) => left.level - right.level || (left.casterType === "spell" ? -1 : 1))
-      .find((slot) => !reservedResources.current.has(slot.id));
+    return lowestAvailableSlot(derived.spellSlots, spell.level, reservedResources.current);
   }
 
   async function castGreaterDivineIntervention() {
