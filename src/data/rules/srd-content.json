@@ -3756,6 +3756,206 @@
         "material": true,
         "materialDescription": "egy darab parafa"
       }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": true,
+      "id": "aura-of-life",
+      "name": "Életerő aurája",
+      "level": 4,
+      "school": "Abjuráció",
+      "description": "Éltető aura vesz körül 30 láb sugarú térben. A területen lévő szövetségeseid ellenállást kapnak a nekrotikus sebzéssel szemben, és ha 0 életerőre esnek, a körük kezdetén 1 életerővel stabilizálódnak.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (30 láb aura)",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": true,
+      "id": "aura-of-purity",
+      "name": "Tisztaság aurája",
+      "level": 4,
+      "school": "Abjuráció",
+      "description": "Tisztító aura vesz körül 30 láb sugarú térben. A területen lévő szövetségeseid előnyt kapnak a mentődobásokra bizonyos állapotokat és betegségeket okozó hatások ellen, és ellenállást kapnak a méregsebzéssel szemben.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (30 láb aura)",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": true,
+      "id": "banishment",
+      "name": "Száműzés",
+      "level": 4,
+      "school": "Abjuráció",
+      "description": "Egy hatótávon belüli lényt megpróbálsz egy másik létsíkra száműzni. A célpont Karizma mentőt dob; sikertelenség esetén eltűnik a varázslat idejére. Ha nem a saját létsíkján tartózkodik, a varázslat tartósan hazaküldheti.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy, a célpont számára ellenszenves tárgy"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": true,
+      "id": "control-water",
+      "name": "Víz irányítása",
+      "level": 4,
+      "school": "Transzmutáció",
+      "description": "Egy nagy víztömegben irányítod a vizet: elterelheted az áramlását, örvényt hozhatsz létre, megemelheted vagy lecsökkentheted a víz szintjét, illetve falat alakíthatsz belőle. A választott hatás a varázslat idejéig fennmarad.",
+      "castingTime": "1 akció",
+      "range": "300 láb",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "death-ward",
+      "name": "Halálőrség",
+      "level": 4,
+      "school": "Abjuráció",
+      "description": "Megérintesz egy lényt, és védelmet adsz neki a halálos veszélyekkel szemben. Ha a célpont először 0 életerőre csökkenne, 1 életerőn marad; a varázslat bizonyos azonnali halált okozó hatások ellen is megóvja.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "8 óra",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": true,
+      "concentration": false,
+      "id": "divination",
+      "name": "Jövendölés",
+      "level": 4,
+      "school": "Jóslás",
+      "description": "Rituális imával kérdést teszel fel az isteneknek vagy más túlvilági erőknek egy meghatározott célról, eseményről vagy tevékenységről, amely legfeljebb 7 napon belül következik be. A válasz igaz, de lehet tömör vagy jelképes.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "Azonnali",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "tömjén és egy áldozati felajánlás, összesen legalább 25 arany értékben"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "freedom-of-movement",
+      "name": "Mozgás szabadsága",
+      "level": 4,
+      "school": "Abjuráció",
+      "description": "Megérintesz egy készséges lényt. A célpont mozgását a nehéz terep nem lassítja, a mágikus hatások nem csökkenthetik a sebességét vagy béníthatják meg, és könnyebben kiszabadul a nem mágikus kötöttségekből.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "1 óra",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy bőrszíj, amelyet a célpont köré kötnek"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "guardian-of-faith",
+      "name": "Hit őrzője",
+      "level": 4,
+      "school": "Megidézés",
+      "description": "Egy nagy, áttetsző őrző jelenik meg egy általad választott, szabad helyen. Az őrző nem mozog; amikor egy ellenséges lény 10 lábon belülre kerül, sugárzó sebzést okoz neki, majd a sebzéskeretének kimerülésekor eltűnik.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "8 óra",
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": true,
+        "materialDescription": "egy harci szimbólumot ábrázoló pajzs"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": true,
+      "id": "locate-creature",
+      "name": "Lény megkeresése",
+      "level": 4,
+      "school": "Jóslás",
+      "description": "Leírsz vagy megnevezel egy általad ismert lényt. Ha 1000 lábon belül van, érzékeled az irányát és a távolságát. A varázslat nem találja meg, ha folyó víz legalább 10 láb széles akadályozza, vagy ha más módon el van rejtve a jósló mágia elől.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy kis szőrcsomó egy vadászkutyától"
+      }
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "ritual": false,
+      "concentration": false,
+      "id": "stone-shape",
+      "name": "Kő alakítása",
+      "level": 4,
+      "school": "Transzmutáció",
+      "description": "Megérintesz egy közepes méretű vagy kisebb kőtárgyat vagy kőfelületet, és tetszőleges formát alakítasz belőle. Egyszerű tárgyat, ajtót vagy átjárót is létrehozhatsz, de finom mechanikai részleteket nem.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      }
     }
   ]
 }
