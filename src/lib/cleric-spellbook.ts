@@ -6,12 +6,15 @@ import type { SpellRule } from '@/types/rules';
 // Compatibility for the small SRD list predating class-list metadata, not a spell database.
 const LEGACY_CLERIC_IDS = new Set(['cure-wounds', 'guidance', 'sacred-flame', 'thaumaturgy', 'light', 'mending', 'resistance', 'spare-the-dying', 'toll-the-dead', 'word-of-radiance']);
 export function isClericSpell(spell: SpellRule): boolean {
+  if (spell.source === 'PHB2024') return true;
   const classes = spell.classes ?? spell.classIds;
   return classes ? classes.some((id) => id.toLowerCase() === 'cleric') : LEGACY_CLERIC_IDS.has(spell.id);
 }
 export function clericClassLevel(character: Character): number {
-  return character.classLevels?.filter((entry) => entry.classId === 'cleric').reduce((sum, entry) => sum + entry.level, 0)
-    ?? (character.classId === 'cleric' ? character.level : 0);
+  const classLevel = character.classLevels
+    ?.filter((entry) => entry.classId === 'cleric')
+    .reduce((sum, entry) => sum + entry.level, 0) ?? 0;
+  return classLevel > 0 ? classLevel : character.classId === 'cleric' ? character.level : 0;
 }
 export function clericPreparationLimit(level: number, wisdomModifier: number): number {
   return Math.max(1, Math.trunc(level) + Math.trunc(wisdomModifier));
