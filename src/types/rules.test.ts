@@ -82,6 +82,27 @@ describe("rules content schema", () => {
     expect(result.data.spells[0]?.ritual).toBe(true);
   });
 
+  it("includes the complete 2024 PHB Cleric spell list with descriptions and casting metadata", () => {
+    const clericSpells = SRD_CONTENT.spells.filter((spell) => spell.source === "PHB2024");
+    const countsByLevel = Array.from({ length: 10 }, (_, level) =>
+      clericSpells.filter((spell) => spell.level === level).length,
+    );
+
+    expect(countsByLevel).toEqual([9, 15, 17, 21, 10, 15, 11, 9, 5, 5]);
+    expect(clericSpells).toHaveLength(117);
+    expect(
+      clericSpells.every(
+        (spell) =>
+          spell.description.trim().length > 0 &&
+          Boolean(spell.school) &&
+          Boolean(spell.castingTime) &&
+          Boolean(spell.range) &&
+          Boolean(spell.duration) &&
+          spell.components !== undefined,
+      ),
+    ).toBe(true);
+  });
+
   it("reports invalid effect fields in Hungarian with a useful JSON path", () => {
     const result = validateContentPack({
       schemaVersion: 1,
