@@ -1,5 +1,4 @@
 import type { Character } from './character';
-import { abilityMod, effectiveAbilities } from './character';
 import type { DerivedSpellSlot } from './engine';
 import type { SpellRule } from '@/types/rules';
 
@@ -49,7 +48,7 @@ export function toggleClericSpell(character: Character, spell: SpellRule, spells
     if (selectedClericCantrips(character, spells).length >= clericCantripLimit(level)) return character;
   } else {
     if (spell.level > Math.min(9, Math.ceil(level / 2))) return character;
-    if (preparedClericSpells(character, spells, automaticIds).length >= clericPreparationLimit(level, abilityMod(effectiveAbilities(character).wis))) return character;
+    if (preparedClericSpells(character, spells, automaticIds).length >= clericPreparationLimit(level)) return character;
   }
   return { ...character, [key]: [...ids, spell.id] };
 }
