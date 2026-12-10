@@ -16,7 +16,7 @@ import {
 import { SRD_CONTENT } from "./rules";
 import type { DerivedSpellSlot } from "./engine";
 
-const clericSpells = SRD_CONTENT.spells.filter((spell) => spell.source === "PHB2024");
+const clericSpells = SRD_CONTENT.spells.filter((spell) => spell.source === "PHB2024" && isClericSpell(spell));
 const cantrips = clericSpells.filter((spell) => spell.level === 0);
 const firstLevelSpells = clericSpells.filter((spell) => spell.level === 1);
 
