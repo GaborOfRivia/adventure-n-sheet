@@ -175,6 +175,25 @@ describe("Blessed Strikes", () => {
   });
 });
 
+describe("Cleric · Epic Boon", () => {
+  it("shows the level 19 Epic Boon feature on a level 19 Cleric", () => {
+    const character = characterWithClass("cleric", 19);
+    const feature = deriveSheet(character, SRD_CONTENT).features.find(
+      (entry) => entry.ownerType === "class" && entry.ownerId === "cleric" && entry.feature.id === "epic-boon",
+    );
+    expect(feature?.feature.level).toBe(19);
+    expect(feature?.feature.name).toBe("Epikus áldás");
+  });
+
+  it("does not show the level 19 feature before Cleric level 19", () => {
+    const character = characterWithClass("cleric", 18);
+    const feature = deriveSheet(character, SRD_CONTENT).features.find(
+      (entry) => entry.ownerType === "class" && entry.ownerId === "cleric" && entry.feature.id === "epic-boon",
+    );
+    expect(feature).toBeUndefined();
+  });
+});
+
 describe("Divine Spark", () => {
   it("uses the correct number of d8s at Cleric level breakpoints", () => {
     expect([2, 6, 7, 12, 13, 17, 18, 20].map(divineSparkDiceAtLevel)).toEqual([

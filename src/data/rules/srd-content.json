@@ -422,6 +422,14 @@
           "effects": []
         },
         {
+          "id": "epic-boon",
+          "name": "Epikus áldás",
+          "level": 19,
+          "description": "19. szinten megszerzel egy Epikus áldás eredetű featet, vagy egy másik olyan featet, amelynek előfeltételeit teljesíted. Ajánlott választás a Sors áldása (Boon of Fate). A feat kiválasztása a szintlépésnél történik.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
           "id": "greater-divine-intervention",
           "name": "Nagyobb isteni közbeavatkozás",
           "level": 20,
