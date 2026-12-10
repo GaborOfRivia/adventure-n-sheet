@@ -604,6 +604,12 @@ describe("data-driven rules engine", () => {
     const healSpell = SRD_CONTENT.spells.find((entry) => entry.id === "heal")!;
     expect(spellDamageFormulaAtLevel(healSpell, 8)).toBe("70+10+10");
 
+    const spiritGuardians = SRD_CONTENT.spells.find((entry) => entry.id === "spirit-guardians")!;
+    expect(spiritGuardians.rollOptions?.map((option) => spellRollOptionFormulaAtLevel(option, 7))).toEqual([
+      "3d8+1d8+1d8",
+      "5d8+1d8+1d8",
+    ]);
+
     const celestialOptions = contentPackSchema.parse({
       schemaVersion: 1,
       id: "celestial-test",
