@@ -196,6 +196,29 @@ describe("Cleric spellbook rules", () => {
     });
   });
 
+
+  it("models Enhance Ability target scaling and preserves other Cleric upcast rules", () => {
+    const enhanceAbility = SRD_CONTENT.spells.find((spell) => spell.id === "enhance-ability");
+    const blindnessDeafness = SRD_CONTENT.spells.find((spell) => spell.id === "blindness-deafness");
+    const spiritualWeapon = SRD_CONTENT.spells.find((spell) => spell.id === "spiritual-weapon");
+    const magicWeapon = SRD_CONTENT.spells.find((spell) => spell.id === "magic-weapon");
+
+    expect(enhanceAbility?.targetUpcast).toEqual({
+      additionalTargetsPerLevel: 1,
+      startsAtLevel: 2,
+    });
+    expect(blindnessDeafness?.targetUpcast).toEqual({
+      additionalTargetsPerLevel: 1,
+      startsAtLevel: 2,
+    });
+    expect(spiritualWeapon?.upcast).toEqual({
+      formulaPerLevel: "1d8",
+      startsAtLevel: 2,
+    });
+    expect(magicWeapon?.description).toContain("3–5. szintű varázslathely");
+    expect(magicWeapon?.description).toContain("6. vagy magasabb szintű varázslathely");
+  });
+
   it("uses the 2024 PHB Cleric Features table for prepared spell limits", () => {
     expect(Array.from({ length: 20 }, (_, index) => clericPreparationLimit(index + 1))).toEqual([
       4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22,
