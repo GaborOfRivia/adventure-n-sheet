@@ -395,4 +395,21 @@ describe("Cleric spellbook rules", () => {
     expect(geas.description).toContain("legfeljebb naponta egyszer");
   });
 
+  it("documents Create Undead's 7th-, 8th-, and 9th-level slot options from the 2024 PHB", () => {
+    const createUndead = SRD_CONTENT.spells.find((spell) => spell.id === "create-undead");
+
+    expect(createUndead).toBeDefined();
+    expect(createUndead?.englishName).toBe("Create Undead");
+    expect(createUndead?.level).toBe(6);
+    expect(createUndead?.description).toContain("7. szintű varázslathely");
+    expect(createUndead?.description).toContain("4 Ghoul");
+    expect(createUndead?.description).toContain("8. szintű hely");
+    expect(createUndead?.description).toContain("5 Ghoul");
+    expect(createUndead?.description).toContain("2 Ghast vagy Wight");
+    expect(createUndead?.description).toContain("9. szintű hely");
+    expect(createUndead?.description).toContain("6 Ghoul");
+    expect(createUndead?.description).toContain("3 Ghast vagy Wight");
+    expect(createUndead?.description).toContain("2 Múmia");
+  });
+
 });
