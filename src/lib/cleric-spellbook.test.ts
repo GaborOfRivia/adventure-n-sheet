@@ -5,6 +5,7 @@ import {
   canCastClericSpell,
   clericCantripLimit,
   clericClassLevel,
+  clericDomainSpellIds,
   clericPreparationLimit,
   maximumSpellLevelForCaster,
   isClericSpell,
@@ -119,6 +120,30 @@ describe("Cleric spellbook rules", () => {
     expect(blocked.spellIds).toEqual(character.spellIds);
     character = toggleClericSpell(character, spells[0]!, spells);
     expect(selectedClericCantrips(character, spells)).toHaveLength(2);
+  });
+
+  it("unlocks Trickery Domain spells at the exact 2024 PHB Cleric levels", () => {
+    const character = makeCleric(3);
+    const atLevel = (level: number) => clericDomainSpellIds({
+      ...character,
+      level,
+      classLevels: [{ classId: "cleric", level }],
+      subclasses: { cleric: "trickery-domain" },
+    });
+    expect(atLevel(2)).toEqual([]);
+    expect(atLevel(3).sort()).toEqual([
+      "charm-person", "disguise-self", "invisibility", "pass-without-trace",
+    ].sort());
+    expect(atLevel(4)).toHaveLength(4);
+    expect(atLevel(5).sort()).toEqual([
+      "charm-person", "disguise-self", "invisibility", "pass-without-trace",
+      "hypnotic-pattern", "nondetection",
+    ].sort());
+    expect(atLevel(7)).toContain("confusion");
+    expect(atLevel(7)).toContain("dimension-door");
+    expect(atLevel(9)).toContain("dominate-person");
+    expect(atLevel(9)).toContain("modify-memory");
+    expect(atLevel(20)).toHaveLength(10);
   });
 
   it("uses the 2024 PHB Cleric Features table for prepared spell limits", () => {
