@@ -5396,6 +5396,149 @@
         "wizard"
       ],
       "features": []
+    },
+    {
+      "id": "nondetection",
+      "name": "Érzékelhetetlenség",
+      "englishName": "Nondetection",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Abjuráció",
+      "description": "Megérintesz egy készséges lényt, egy legfeljebb 10 láb méretű helyet vagy egy legfeljebb ekkora tárgyat. A célpont rejtve marad a Jóslás iskolájú varázslatok elől: ilyen varázslattal nem célozható meg, és mágikus fürkésző érzékelőn keresztül sem észlelhető.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "8 óra",
+      "concentration": false,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "25+ arany értékű gyémántpor, amelyet a varázslat felemészt"
+      },
+      "classes": [
+        "bard",
+        "ranger",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "confusion",
+      "name": "Zavarodottság",
+      "englishName": "Confusion",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Bűbáj",
+      "description": "Egy általad választott pont körül 10 láb sugarú gömbben minden lénynek Bölcsesség mentődobást kell tennie. Aki elbukja, nem használhat bónuszakciót vagy reakciót, és minden köre elején kockadobás határozza meg, hogyan viselkedik: céltalanul mozog, tétlen marad, véletlenszerű közeli lényt támad meg, vagy maga választja meg a cselekvését. A célpontok minden körük végén új mentődobást tehetnek. Magasabb szintű varázslathely esetén a gömb sugara minden 4. szint feletti szint után 5 lábbal nő. A 5. szintű vagy magasabb varázslathely minden további szintje 5 lábbal növeli a gömb sugarát.",
+      "castingTime": "1 akció",
+      "range": "90 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "concentration": true,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "három dióhéj"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "classes": [
+        "bard",
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "dimension-door",
+      "name": "Dimenziókapu",
+      "englishName": "Dimension Door",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Idézés",
+      "description": "Azonnal elteleportálod magad egy általad választott, legfeljebb 500 láb távolságban lévő helyre. A célhelyet látnod kell, vagy pontosan le kell tudnod írni az irányt és a távolságot. Magaddal vihetsz egy készséges lényt is, ha legfeljebb 5 lábnyira van tőled; a lény legfeljebb akkora lehet, mint te. Ha a célhely foglalt, a teleportáció nem sikerül, és a varázslat hatása meghiúsul.",
+      "castingTime": "1 akció",
+      "range": "500 láb",
+      "duration": "Azonnali",
+      "concentration": false,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "dominate-person",
+      "name": "Személy uralása",
+      "englishName": "Dominate Person",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Bűbáj",
+      "description": "Egy általad látott humanoid lénynek Bölcsesség mentődobást kell tennie; ha harcol veled vagy szövetségeseiddel, előnnyel dob. Sikertelenség esetén elbűvölt állapotba kerül. Telepatikus kapcsolatot létesítesz vele, és a saját körödben cselekvés felhasználása nélkül parancsokat adhatsz neki, amelyeket a saját körében igyekszik végrehajtani. Ha sebzést szenved, új mentődobást tehet. A varázslathely szintjétől függően az összpontosítás időtartama 10 percre, 1 órára vagy 8 órára növelhető. A 6. szintű varázslathely 10 percre, a 7. szintű 1 órára, a 8. vagy magasabb szintű pedig 8 órára növeli az időtartamot.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "concentration": true,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "classes": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "modify-memory",
+      "name": "Emlékek módosítása",
+      "englishName": "Modify Memory",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Bűbáj",
+      "description": "Egy általad látott lénynek Bölcsesség mentődobást kell tennie; ha harcol veled vagy szövetségeseiddel, előnnyel dob. Sikertelenség esetén elbűvölt és cselekvőképtelen lesz, és nem érzékeli a környezetét. A varázslat alatt megváltoztathatod egy, az elmúlt 24 órában történt, legfeljebb 10 perces esemény emlékét: kitörölheted, pontosíthatod, átírhatod a részleteit, vagy más esemény emlékét ültetheted el. A célpont sérülése vagy egy másik varázslat célpontjává válása megszakítja a folyamatot. Magasabb szintű varázslathely egyre régebbi események emlékének módosítását teszi lehetővé. A 6. szintű varázslathely az elmúlt 7 nap, a 7. szintű az elmúlt 30 nap, a 8. szintű az elmúlt 365 nap, a 9. szintű pedig a célpont teljes múltja eseményeinek emlékeit engedi módosítani.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "concentration": true,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "classes": [
+        "bard",
+        "wizard"
+      ],
+      "features": []
     }
   ]
 }
