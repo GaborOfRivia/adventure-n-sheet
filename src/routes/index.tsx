@@ -198,6 +198,7 @@ function Index() {
   const [obr, setObr] = useState<OBR | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [spellTab, setSpellTab] = useState(false);
   const [levelUpOpen, setLevelUpOpen] = useState(false);
   const [levelUpClassId, setLevelUpClassId] = useState(character.classId);
   const [levelUpHpMethod, setLevelUpHpMethod] = useState<"fixed" | "roll">("fixed");
@@ -386,7 +387,9 @@ function Index() {
   const preparedSpellIds = preparedClericSpells(character, clericSpellList, clericAutomaticSpellIds);
   const clericCantripMax = clericCantripLimit(clericLevel);
   const clericPreparedMax = clericPreparationLimit(clericLevel);
+  const clericMaxSpellLevel = Math.min(9, Math.ceil(clericLevel / 2));
   const filteredClericSpells = clericSpellList.filter((spell) => {
+    if (spell.level > clericMaxSpellLevel) return false;
     const query = clericSpellSearch.trim().toLocaleLowerCase("hu-HU");
     const matchesQuery = !query || [spellDisplayName(spell), spell.description, spell.school].some((value) => value?.toLocaleLowerCase("hu-HU").includes(query));
     const matchesLevel = clericSpellLevelFilter === "all" || spell.level === Number(clericSpellLevelFilter);
@@ -1764,7 +1767,7 @@ function Index() {
   }
 
   return (
-    <main className="ddb-app">
+    <main className="ddb-app" data-spell-tab={spellTab && !editing ? "true" : "false"}>
       <header className="ddb-topbar">
         <div className="ddb-brand">
           <span className="ddb-brand-mark">✦</span>
@@ -1773,10 +1776,14 @@ function Index() {
           </span>
         </div>
         <nav className="ddb-nav" aria-label="Fő nézetek">
-          <button type="button" className={!editing ? "active" : ""} aria-current={!editing ? "page" : undefined} onClick={() => setEditing(false)}>
+          <button type="button" className={!editing && !spellTab ? "active" : ""} aria-current={!editing && !spellTab ? "page" : undefined} onClick={() => { setSpellTab(false); setEditing(false); }}>
             KARAKTERLAP
           </button>
+          <button type="button" className={!editing && spellTab ? "active" : ""} aria-current={!editing && spellTab ? "page" : undefined} onClick={() => { setSpellTab(true); setEditing(false); }}>
+            VARÁZSLATOK
+          </button>
           <button type="button" className={editing ? "active" : ""} aria-current={editing ? "page" : undefined} onClick={() => {
+            setSpellTab(false);
             if (!draft) openEditor();
             else setEditing(true);
           }}>
@@ -3806,6 +3813,26 @@ function Index() {
                     <span>Előkészített varázslatok: {preparedSpellIds.length}/{clericPreparedMax}</span>
                     <span>Bölcsesség módosító: {signed(derived.abilities.wis.modifier)}</span>
                   </div>
+                  <section className="ddb-prepared-spells" aria-label="Előkészített varázslatok">
+                    <h4>Előkészített varázslatok</h4>
+                    {clericSpellList.filter((spell) => spell.level > 0 && spell.level <= clericMaxSpellLevel && (preparedSpellIds.includes(spell.id) || clericAutomaticSpellIds.includes(spell.id))).length > 0 ? (
+                      <div className="ddb-prepared-spell-list">
+                        {clericSpellList.filter((spell) => spell.level > 0 && spell.level <= clericMaxSpellLevel && (preparedSpellIds.includes(spell.id) || clericAutomaticSpellIds.includes(spell.id))).map((spell) => (
+                          <div className="ddb-prepared-spell" key={spell.id}>
+                            <div>
+                              <strong>{spellDisplayName(spell)}</strong>
+                              <small>{spell.level}. szint · {clericAutomaticSpellIds.includes(spell.id) ? "Automatikusan biztosított" : "Előkészítve"}</small>
+                            </div>
+                            <button type="button" disabled={!rollReady || !canCastClericSpell(character, spell, clericAutomaticSpellIds) || availableSpellSlot(spell, selectedSpellSlotLevels[spell.id]) === undefined} onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}>
+                              Elmondás
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="ddb-muted">Még nincs előkészített, elmondható varázslat.</p>
+                    )}
+                  </section>
                   <div className="ddb-spellbook-list">
                     {filteredClericSpells.map((spell) => {
                       const extraCantrip = spell.level === 0 && character.divineOrder === "thaumaturge" && character.divineOrderCantripId === spell.id;
