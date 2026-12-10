@@ -3269,12 +3269,27 @@ function Index() {
                                 </p>
                               )}
                               {character.concentrationSpell.spellId === "spirit-guardians" && (
-                                <p className="ddb-muted">
-                                  Őrző szellemek (Spirit Guardians): 15 láb sugarú aura. A lény akkor tesz Bölcsesség-mentőt,
-                                  amikor először belép az aurába egy körben, vagy ott kezdi a körét. Sikertelen mentőnél
-                                  3d8 sugárzó vagy nekrotikus sebzést szenved; sikeresnél feleannyit. A sebzés a varázshely
-                                  szintje felett minden szinttel 1d8-cal nő.
-                                </p>
+                                <>
+                                  <p className="ddb-muted">
+                                    Őrző szellemek (Spirit Guardians): 15 láb sugarú aura. A lény akkor tesz Bölcsesség-mentőt,
+                                    amikor először belép az aurába egy körben, vagy ott kezdi a körét. Sikertelen mentőnél
+                                    3d8 sugárzó (jó vagy semleges) vagy 5d8 nekrotikus (gonosz) sebzést szenved;
+                                    sikeresnél feleannyit. A sebzés minden 5. szint feletti varázshelyszinttel 1d8-cal nő.
+                                  </p>
+                                  <div className="ddb-spellbook-entry-actions">
+                                    {derived.spells.find((spell) => spell.id === "spirit-guardians")?.rollOptions?.map((option) => (
+                                      <button
+                                        key={option.id}
+                                        type="button"
+                                        className="ddb-spellbook-cast-button"
+                                        disabled={!rollReady}
+                                        onClick={() => void rollActiveSpellOption("spirit-guardians", option.id)}
+                                      >
+                                        {option.label} dobása
+                                      </button>
+                                    ))}
+                                  </div>
+                                </>
                               )}
                               {character.concentrationSpell.spellId === "enhance-ability" && (
                                 <p className="ddb-muted">

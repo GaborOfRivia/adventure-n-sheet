@@ -3783,7 +3783,29 @@
         "material": true,
         "materialDescription": "egy szent szimbólum"
       },
-      "englishName": "Spirit Guardians"
+      "englishName": "Spirit Guardians",
+      "rollOptions": [
+        {
+          "id": "radiant",
+          "label": "Sugárzó sebzés",
+          "formula": "3d8",
+          "damageType": "sugárzó",
+          "upcast": {
+            "formulaPerLevel": "1d8",
+            "startsAtLevel": 5
+          }
+        },
+        {
+          "id": "necrotic",
+          "label": "Nekrotikus sebzés",
+          "formula": "5d8",
+          "damageType": "nekrotikus",
+          "upcast": {
+            "formulaPerLevel": "1d8",
+            "startsAtLevel": 5
+          }
+        }
+      ]
     },
     {
       "source": "PHB2024",
