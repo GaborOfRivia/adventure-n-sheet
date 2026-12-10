@@ -2707,7 +2707,7 @@
       "englishName": "Bane",
       "targetUpcast": {
         "additionalTargetsPerLevel": 1,
-        "startsAtLevel": 2
+        "startsAtLevel": 1
       }
     },
     {
@@ -3038,7 +3038,7 @@
       "englishName": "Aid",
       "upcast": {
         "formulaPerLevel": "5",
-        "startsAtLevel": 3
+        "startsAtLevel": 2
       }
     },
     {
@@ -3434,7 +3434,7 @@
       "englishName": "Animate Dead",
       "targetUpcast": {
         "additionalTargetsPerLevel": 2,
-        "startsAtLevel": 4
+        "startsAtLevel": 3
       }
     },
     {
@@ -5701,7 +5701,7 @@
       "features": [],
       "targetUpcast": {
         "additionalTargetsPerLevel": 1,
-        "startsAtLevel": 6
+        "startsAtLevel": 5
       }
     },
     {
