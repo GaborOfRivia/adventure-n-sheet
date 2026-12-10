@@ -58,6 +58,7 @@ import {
   resolveRollMode,
   spellDamageFormulaAtLevel,
   spellRollOptionFormulaAtLevel,
+  spellTargetCountAtLevel,
   spellSaveDC,
   searUndeadDamageFormula,
   type DerivedFeature,
@@ -163,6 +164,21 @@ interface PreserveLifeTargetDraft {
 }
 
 let localOwlbearModalQueue: Promise<void> = Promise.resolve();
+
+function spellBaseTargetCount(spell: SpellRule): number | undefined {
+  switch (spell.id) {
+    case "bless": return 3;
+    case "command":
+    case "blindness-deafness":
+    case "hold-person": return 1;
+    default: return undefined;
+  }
+}
+
+function spellTargetCountForSlot(spell: SpellRule, slotLevel: number): number | undefined {
+  const baseTargetCount = spellBaseTargetCount(spell);
+  return baseTargetCount === undefined ? undefined : spellTargetCountAtLevel(spell, slotLevel, baseTargetCount);
+}
 
 function uniqueRules<T extends { id: string }>(lists: T[][]): T[] {
   const rules = new Map<string, T>();
@@ -1222,13 +1238,14 @@ function Index() {
     }
     if (slot && !reserveResource(slot.id)) return;
     if (viaDivineIntervention && interventionResource && !reserveResource(interventionResource.id)) return;
+    const targetCount = spellTargetCountForSlot(spell, slot?.level ?? spell.level);
     setSpellCastNotice(
       asRitual
         ? `${spellDisplayName(spell)}: rituáléként elmondva, varázshely felhasználása nélkül.`
         : viaDivineIntervention
           ? `${spellDisplayName(spell)}: elmondva az Isteni közbeavatkozással.`
           : slot
-            ? `${spellDisplayName(spell)}: elmondva, ${slot.level}. szintű varázshely felhasználásával.`
+            ? `${spellDisplayName(spell)}: elmondva, ${slot.level}. szintű varázshely felhasználásával${targetCount === undefined ? "" : ` · legfeljebb ${targetCount} célpont`}.`
             : `${spellDisplayName(spell)}: varázstrükk elmondva.`,
     );
     if (slot) spendSpellSlot(slot);
@@ -1242,6 +1259,7 @@ function Index() {
               spellId: spell.id,
               name: spellDisplayName(spell),
               slotLevel: slot?.level ?? spell.level,
+              ...(targetCount === undefined ? {} : { targetLimit: targetCount }),
               ...(spell.duration ? { duration: spell.duration } : {}),
               ...(spellDurationSeconds(spell.duration) ? { remainingSeconds: spellDurationSeconds(spell.duration) } : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetIsSelf
@@ -3865,6 +3883,11 @@ function Index() {
 
                             )}
 
+                            {spellTargetCountForSlot(spell, slot?.level ?? spell.level) !== undefined && (
+                              <small className="ddb-muted" aria-live="polite">
+                                Célpontok: legfeljebb {spellTargetCountForSlot(spell, slot?.level ?? spell.level)}
+                              </small>
+                            )}
                             <button
 
                               type="button"
@@ -3963,6 +3986,11 @@ function Index() {
 
                           )}
 
+                          {spellTargetCountForSlot(spell, slot?.level ?? spell.level) !== undefined && (
+                            <small className="ddb-muted" aria-live="polite">
+                              Célpontok: legfeljebb {spellTargetCountForSlot(spell, slot?.level ?? spell.level)}
+                            </small>
+                          )}
                           <button
 
                             type="button"
