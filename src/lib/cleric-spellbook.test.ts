@@ -298,6 +298,29 @@ describe("Cleric spellbook rules", () => {
     expect(lowestAvailableSlot(slots, 4)).toBeUndefined();
   });
 
+  it("models Banishment's additional targets and keeps Scorching Ray's extra rays distinct", () => {
+    const banishment = SRD_CONTENT.spells.find((spell) => spell.id === "banishment")!;
+    const scorchingRay = SRD_CONTENT.spells.find((spell) => spell.id === "scorching-ray")!;
+
+    expect(banishment.targetUpcast).toEqual({ additionalTargetsPerLevel: 1, startsAtLevel: 4 });
+    expect(spellTargetCountAtLevel(banishment, 4, 1)).toBe(1);
+    expect(spellTargetCountAtLevel(banishment, 5, 1)).toBe(2);
+    expect(scorchingRay.targetUpcast).toBeUndefined();
+    expect(scorchingRay.description).toContain("egy további sugarat");
+  });
+
+  it("documents non-linear Cleric spell slot effects from the 2024 PHB", () => {
+    const water = SRD_CONTENT.spells.find((spell) => spell.id === "create-or-destroy-water");
+    const curse = SRD_CONTENT.spells.find((spell) => spell.id === "bestow-curse");
+    const undead = SRD_CONTENT.spells.find((spell) => spell.id === "create-undead");
+    const flameStrike = SRD_CONTENT.spells.find((spell) => spell.id === "flame-strike");
+
+    expect(water?.description).toContain("50 láb oldalhosszúságú kockában");
+    expect(curse?.description).toContain("9. szintű hely esetén pedig eloszlatásig");
+    expect(undead?.description).toContain("6 Ghoul");
+    expect(flameStrike?.description).toContain("a sugárzó sebzés egyaránt 1d6-tal nő");
+  });
+
   it("applies Cleric target upcasts immediately above each spell's base level", () => {
     const bane = SRD_CONTENT.spells.find((spell) => spell.id === "bane")!;
     const animateDead = SRD_CONTENT.spells.find((spell) => spell.id === "animate-dead")!;
