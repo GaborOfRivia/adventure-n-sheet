@@ -172,6 +172,16 @@ describe("Cleric spellbook rules", () => {
   });
 
 
+  it("models Aid hit point scaling and Bane target scaling", () => {
+    const aid = SRD_CONTENT.spells.find((spell) => spell.id === "aid");
+    const bane = SRD_CONTENT.spells.find((spell) => spell.id === "bane");
+
+    expect(aid?.upcast).toEqual({ formulaPerLevel: "5", startsAtLevel: 3 });
+    expect(aid?.description).toContain("további 5-tel");
+    expect(bane?.targetUpcast).toEqual({ additionalTargetsPerLevel: 1, startsAtLevel: 2 });
+    expect(bane?.description).toContain("egy további lényt");
+  });
+
   it("models Hold Monster target scaling and Wall of Fire damage scaling", () => {
     const holdMonster = SRD_CONTENT.spells.find((spell) => spell.id === "hold-monster");
     const wallOfFire = SRD_CONTENT.spells.find((spell) => spell.id === "wall-of-fire");

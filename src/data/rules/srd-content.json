@@ -2688,7 +2688,7 @@
       "source": "PHB2024",
       "level": 1,
       "school": "Bűbáj",
-      "description": "Legfeljebb három általad választott, látótávolságon belüli lény Karizma mentőt dob. Aki elbukja, a varázslat időtartama alatt 1d4-et levon a támadódobásaiból és mentődobásaiból.",
+      "description": "Legfeljebb három általad választott, látótávolságon belüli lény Karizma mentőt dob. Aki elbukja, a varázslat időtartama alatt 1d4-et levon a támadódobásaiból és mentődobásaiból. Minden, az 1. szint feletti varázslathelyszint után egy további lényt célozhatsz meg.",
       "castingTime": "1 akció",
       "range": "30 láb",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -2704,7 +2704,11 @@
         "ability": "cha"
       },
       "features": [],
-      "englishName": "Bane"
+      "englishName": "Bane",
+      "targetUpcast": {
+        "additionalTargetsPerLevel": 1,
+        "startsAtLevel": 2
+      }
     },
     {
       "id": "bless",
@@ -3021,7 +3025,7 @@
       "name": "Segítség",
       "level": 2,
       "school": "Abjuráció",
-      "description": "Legfeljebb három lény maximális és aktuális életerejét megnöveled a varázslat időtartamára. A célpontok ugyanennyi életerőt vissza is nyernek.",
+      "description": "Legfeljebb három lény maximális és aktuális életerejét megnöveled a varázslat időtartamára. A célpontok ugyanennyi életerőt vissza is nyernek. Minden, a 2. szint feletti varázslathelyszint után további 5-tel növeled a célpontok maximális és aktuális életerejét.",
       "castingTime": "1 akció",
       "range": "30 láb",
       "duration": "8 óra",
@@ -3031,7 +3035,11 @@
         "material": true,
         "materialDescription": "egy apró fehér szalag"
       },
-      "englishName": "Aid"
+      "englishName": "Aid",
+      "upcast": {
+        "formulaPerLevel": "5",
+        "startsAtLevel": 3
+      }
     },
     {
       "source": "PHB2024",
