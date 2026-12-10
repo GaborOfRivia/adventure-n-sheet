@@ -259,7 +259,6 @@ function Index() {
   const [expandedClericSpellId, setExpandedClericSpellId] = useState<string | null>(null);
   const [spellCastNotice, setSpellCastNotice] = useState<string | null>(null);
   const [selectedSpellSlotLevels, setSelectedSpellSlotLevels] = useState<Record<string, number>>({});
-  const [selectedSpellRollOptions, setSelectedSpellRollOptions] = useState<Record<string, string>>({});
   const reservedResources = useRef(new Set<string>());
 
   const isRolling = pendingRolls > 0;
@@ -1193,7 +1192,7 @@ function Index() {
     }
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, preferredRollOptionId?: string) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number) {
     if (!rollReady) return;
     setRollError("");
     if (asRitual && (viaDivineIntervention || !spell.ritual || spell.level === 0)) {
@@ -1247,15 +1246,15 @@ function Index() {
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetIsSelf
                 ? { targetIsSelf: true }
                 : {}),
-              ...(previousConcentration?.spellId === spell.id && previousConcentration.damageType
-                ? { damageType: previousConcentration.damageType }
+              ...(previousConcentration?.spellId === spell.id && previousConcentration.spell.damageType
+                ? { spell.damageType: previousConcentration.spell.damageType }
                 : {}),
               ...(["bless", "bane"].includes(spell.id) ? { targetLimit: 3 + Math.max(0, (slot?.level ?? spell.level) - 1) } : {}),
-              ...(["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "gate"].includes(spell.id) ? { targetLimit: 1 } : {}),
+              ...(["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "gate"].includes(spell.id) ? { targetLimit: 1 } : {}),
               ...(["enhance-ability", "hold-person"].includes(spell.id) ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 2) } : {}),
               ...(spell.id === "banishment" ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 4) } : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
-                ? { targetNames: previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, (slot?.level ?? spell.level) - 1) : ["enhance-ability", "hold-person"].includes(spell.id) ? 1 + Math.max(0, (slot?.level ?? spell.level) - 2) : ["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake"].includes(spell.id) ? 1 : spell.id === "banishment" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 4) : 20) }
+                ? { targetNames: previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, (slot?.level ?? spell.level) - 1) : ["enhance-ability", "hold-person"].includes(spell.id) ? 1 + Math.max(0, (slot?.level ?? spell.level) - 2) : ["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake"].includes(spell.id) ? 1 : spell.id === "banishment" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 4) : 20) }
                 : {}),
             }
           : current.concentrationSpell;
@@ -1281,7 +1280,7 @@ function Index() {
             name: nextConcentration.name,
             remainingSeconds: nextConcentration.remainingSeconds ?? spellDurationSeconds(nextConcentration.duration) ?? 3600,
             targetIsSelf: nextConcentration.targetIsSelf,
-            damageType: nextConcentration.damageType,
+            spell.damageType: nextConcentration.spell.damageType,
           });
         }
         if (refreshedEffect) activeDefenses = syncSpellDefenses(activeDefenses, refreshedEffect);
@@ -1320,14 +1319,11 @@ function Index() {
         isClericCantrip(spell);
       const blessedTempHp = improvedPotentSpellcastingTempHp(derived.abilities.wis.modifier);
       const spellContext = formulaContextFor(character, derived, slotLevel);
-      const rollOption = spell.rollOptions?.find((option) => option.id === preferredRollOptionId) ?? spell.rollOptions?.[0];
-      const damageType = rollOption?.damageType ?? spell.damageType;
-      const damageFormula = rollOption
-        ? spellRollOptionFormulaAtLevel(rollOption, slotLevel)
-        : spellDamageFormulaAtLevel(spell, slotLevel);
+      const damageFormula = spellDamageFormulaAtLevel(spell, slotLevel);
       let formula = damageFormula ? resolveFormula(damageFormula, spellContext) : undefined;
+      if (spell.rollOptions?.length) formula = undefined;
       const isLifeDomain = character.subclasses?.cleric === "life-domain";
-      const isHealingSpell = /gyógyítás|healing/i.test(damageType ?? "");
+      const isHealingSpell = /gyógyítás|healing/i.test(spell.spell.damageType ?? "");
       if (formula && slot && !viaDivineIntervention && isLifeDomain && isHealingSpell && spell.level > 0) {
         formula = lifeDomainHealingFormula(formula, slotLevel);
       }
@@ -1363,10 +1359,10 @@ function Index() {
           false,
           "attack",
         );
-        if (formula && damageType) {
+        if (formula && spell.damageType) {
           const damage = await performRoll(
             formula,
-            `${spellDisplayName(spell)} · Sebzés (${damageType})`,
+            `${spellDisplayName(spell)} · Sebzés (${spell.damageType})`,
             "damage",
             attack?.natural === 20,
           );
@@ -1375,12 +1371,12 @@ function Index() {
       } else if (formula) {
         const damage = await performRoll(
           formula,
-          `${spellDisplayName(spell)}${saveLabel}${damageType ? ` · ${damageType}` : ""}`,
-          damageType ? "damage" : "check",
+          `${spellDisplayName(spell)}${saveLabel}${spell.damageType ? ` · ${spell.damageType}` : ""}`,
+          spell.damageType ? "damage" : "check",
           false,
           saveLabel ? "save" : "ability-check",
         );
-        if (damage && damageType && canGrantBlessedTempHp) setPendingBlessedTempHp(blessedTempHp);
+        if (damage && spell.damageType && canGrantBlessedTempHp) setPendingBlessedTempHp(blessedTempHp);
         if (
           damage &&
           slot &&
@@ -1398,6 +1394,34 @@ function Index() {
     } finally {
       if (slot) releaseResource(slot.id);
       if (viaDivineIntervention && interventionResource) releaseResource(interventionResource.id);
+    }
+  }
+
+  async function rollActiveSpellOption(spellId: string, optionId: string) {
+    if (!rollReady || character.concentrationSpell?.spellId !== spellId) return;
+    const spell = derived.spells.find((entry) => entry.id === spellId);
+    const option = spell?.rollOptions?.find((entry) => entry.id === optionId);
+    if (!spell || !option) return;
+    const slotLevel = selectedSpellSlotLevels[spellId] ?? spell.level;
+    let formula = resolveFormula(
+      spellRollOptionFormulaAtLevel(option, slotLevel),
+      formulaContextFor(character, derived, slotLevel),
+    );
+    const isHealing = /gyógyítás|healing/i.test(option.damageType ?? "");
+    const isLifeDomain = character.subclasses?.cleric === "life-domain";
+    const clericLevel = character.classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;
+    if (isHealing && isLifeDomain) formula = lifeDomainHealingFormula(formula, slotLevel);
+    if (isHealing && isLifeDomain && clericLevel >= 17) formula = maximizeHealingFormula(formula);
+    const result = await performRoll(
+      formula,
+      `${spellDisplayName(spell)} · ${option.label} (${option.damageType ?? "hatás"})`,
+      "damage",
+    );
+    if (result && isHealing && isLifeDomain && clericLevel >= 6) {
+      setPendingBlessedHealer({
+        spellName: spellDisplayName(spell),
+        bonus: blessedHealerBonus(spell.level),
+      });
     }
   }
 
@@ -3220,7 +3244,7 @@ function Index() {
                               mágikus hatásokra és mágikus tárgyakra is alkalmazd a varázslat szabályait.
                             </p>
                           )}
-                          {["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura", "gate", "aura-of-vitality"].includes(character.concentrationSpell.spellId) && (
+                          {["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura", "gate", "aura-of-vitality"].includes(character.concentrationSpell.spellId) && (
                             <>
                               {character.concentrationSpell.spellId === "calm-emotions" && (
                                 <p className="ddb-muted">
@@ -3308,10 +3332,23 @@ function Index() {
                               )}
                               {character.concentrationSpell.spellId === "conjure-celestial" && (
                                 <p className="ddb-muted">
-                                  Égi lény megidézése (Conjure Celestial): jegyezd fel a megidézett égi lény nevét.
-                                  A lény a varázslat hatótávján belüli szabad helyen jelenik meg, és szövetségesként
-                                  követi a szóbeli parancsaidat. A varázslat legfeljebb 10 percig tarthat.
+                                  Égi lény megidézése (Conjure Celestial): jegyezd fel a 10 láb sugarú, 40 láb magas
+                                  fényhenger helyét és az érintett lényeket. A hengert a körödben legfeljebb 30 lábbal
+                                  mozgathatod; egy lény körönként csak egyszer lehet érintett.
                                 </p>
+                                <div className="ddb-spellbook-entry-actions">
+                                  {derived.spells.find((spell) => spell.id === "conjure-celestial")?.rollOptions?.map((option) => (
+                                    <button
+                                      key={option.id}
+                                      type="button"
+                                      className="ddb-spellbook-cast-button"
+                                      disabled={!rollReady}
+                                      onClick={() => void rollActiveSpellOption("conjure-celestial", option.id)}
+                                    >
+                                      {option.label} dobása
+                                    </button>
+                                  ))}
+                                </div>
                               )}
                               {character.concentrationSpell.spellId === "control-weather" && (
                                 <p className="ddb-muted">
@@ -3377,7 +3414,7 @@ function Index() {
                                   placeholder="Célpont, helyszín vagy idézett lény neve"
                                   onChange={(event) => setCharacter((current) => {
                                     const active = current.concentrationSpell;
-                                    if (!active || !["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura", "gate"].includes(active.spellId)) return current;
+                                    if (!active || !["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura", "gate"].includes(active.spellId)) return current;
                                     const limit = active.targetLimit ?? 20;
                                     const targetNames = event.target.value
                                       .split(",")
@@ -3764,18 +3801,7 @@ function Index() {
                             >
                               {automatic ? "Automatikus" : manuallySelected ? "Eltávolítás" : spell.level === 0 ? "Kiválasztás" : "Előkészítés"}
                             </button>
-{spell.rollOptions && (
-                              <label className="ddb-spell-slot-picker">
-                                Hatás
-                                <select
-                                  value={selectedSpellRollOptions[spell.id] ?? spell.rollOptions[0]!.id}
-                                  onChange={(event) => setSelectedSpellRollOptions((current) => ({ ...current, [spell.id]: event.target.value }))}
-                                >
-                                  {spell.rollOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
-                                </select>
-                              </label>
-                            )}
-                            {slotOptions.filter((option) => option.level > spell.level).length > 0 && (
+{slotOptions.filter((option) => option.level > spell.level).length > 0 && (
 
                               <label className="ddb-spell-slot-picker">
 
@@ -3815,7 +3841,7 @@ function Index() {
 
                               disabled={!rollReady || !canCast || (spell.level > 0 && slot === undefined)}
 
-                              onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id], selectedSpellRollOptions[spell.id])}
+                              onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}
 
                             >
 
@@ -3873,18 +3899,7 @@ function Index() {
                         </div>
                         <div className="ddb-content-row-actions">
 
-{spell.rollOptions && (
-                            <label className="ddb-spell-slot-picker">
-                              Hatás
-                              <select
-                                value={selectedSpellRollOptions[spell.id] ?? spell.rollOptions[0]!.id}
-                                onChange={(event) => setSelectedSpellRollOptions((current) => ({ ...current, [spell.id]: event.target.value }))}
-                              >
-                                {spell.rollOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
-                              </select>
-                            </label>
-                          )}
-                          {slotOptions.filter((option) => option.level > spell.level).length > 0 && (
+{slotOptions.filter((option) => option.level > spell.level).length > 0 && (
 
                             <label className="ddb-spell-slot-picker">
 
@@ -3922,7 +3937,7 @@ function Index() {
 
                             disabled={!rollReady || (spell.level > 0 && slot === undefined)}
 
-                            onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id], selectedSpellRollOptions[spell.id])}
+                            onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}
 
                           >
 
