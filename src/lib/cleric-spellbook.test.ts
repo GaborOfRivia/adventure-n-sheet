@@ -412,4 +412,25 @@ describe("Cleric spellbook rules", () => {
     expect(createUndead?.description).toContain("2 Múmia");
   });
 
+  it("documents the full 2024 PHB benefits of Heroes' Feast", () => {
+    const feast = SRD_CONTENT.spells.find((spell) => spell.id === "heroes-feast")!;
+    expect(feast.description).toContain("10 láb");
+    expect(feast.description).toContain("tizenkét lény");
+    expect(feast.description).toContain("1 órát vesz igénybe");
+    expect(feast.description).toContain("24 órán át");
+    expect(feast.description).toContain("2d10-zel nő");
+    expect(feast.description).toContain("Mérgezett állapotra");
+  });
+
+  it("documents Forbiddance's 2024 PHB ward, damage, password, and permanence", () => {
+    const forbiddance = SRD_CONTENT.spells.find((spell) => spell.id === "forbiddance")!;
+    expect(forbiddance.ritual).toBe(true);
+    expect(forbiddance.materialDescription).toContain("1000");
+    expect(forbiddance.description).toContain("40 000 négyzetláb");
+    expect(forbiddance.description).toContain("50 láb magasságot");
+    expect(forbiddance.description).toContain("5d10");
+    expect(forbiddance.description).toContain("Jelszóval");
+    expect(forbiddance.description).toContain("50 egymást követő napon");
+  });
+
 });
