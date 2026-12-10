@@ -5247,6 +5247,155 @@
         "wizard"
       ],
       "features": []
+    },
+    {
+      "id": "charm-person",
+      "name": "Személy bűvölése",
+      "englishName": "Charm Person",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Bűbáj",
+      "description": "Egy általad látott humanoid lénynek Bölcsesség mentődobást kell tennie. Ha te vagy szövetségeseid harcoltok vele, előnnyel dob. Ha elbukja, elbűvölt állapotba kerül, és barátságosan viszonyul hozzád a varázslat végéig vagy addig, amíg te vagy valamelyik szövetségesed sebzést nem okoz neki. Amikor a hatás véget ér, a célpont tudja, hogy elbűvölted. Magasabb szintű varázslathely használatakor minden, az 1. szint feletti szint után egy további lényt célozhatsz meg.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "1 óra",
+      "concentration": false,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "targetUpcast": {
+        "additionalTargetsPerLevel": 1,
+        "startsAtLevel": 2
+      },
+      "classes": [
+        "bard",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "disguise-self",
+      "name": "Álcázás",
+      "englishName": "Disguise Self",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Illúzió",
+      "description": "Mágikus illúzióval megváltoztatod a saját külsődet, beleértve a ruházatodat, páncélodat, fegyvereidet és a nálad lévő tárgyakat. A magasságod legfeljebb 1 lábbal változhat, és a tested látszólagos tömege is módosulhat, de az alakod végtagjainak alapvető elrendezése nem változhat. A változás fizikai vizsgálattal leleplezhető: az illuzórikus tárgyak nem tapinthatók.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "1 óra",
+      "concentration": false,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "invisibility",
+      "name": "Láthatatlanság",
+      "englishName": "Invisibility",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Illúzió",
+      "description": "Megérintesz egy lényt, amely a varázslat időtartamára Láthatatlan állapotba kerül. A hatás idő előtt véget ér, amint a célpont támadódobást végez, sebzést okoz vagy varázslatot idéz meg. Magasabb szintű varázslathely használatakor minden, a 2. szint feletti szint után egy további lényt célozhatsz meg.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "concentration": true,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy gumiarábikumba mártott szempilla"
+      },
+      "targetUpcast": {
+        "additionalTargetsPerLevel": 1,
+        "startsAtLevel": 3
+      },
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "pass-without-trace",
+      "name": "Nyom nélkül",
+      "englishName": "Pass without Trace",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Abjuráció",
+      "description": "Harminc láb sugarú, rejtőző aurát bocsátasz ki. A varázslat alatt az általad választott lények az aurában +10 bónuszt kapnak az Ügyesség (Lopakodás) próbáikra, és nem hagynak maguk után nyomot.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (30 láb aura)",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "concentration": true,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "elégetett fagyöngy hamuja"
+      },
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "features": []
+    },
+    {
+      "id": "hypnotic-pattern",
+      "name": "Hipnotikus mintázat",
+      "englishName": "Hypnotic Pattern",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Illúzió",
+      "description": "Harminc láb oldalhosszúságú kockában kavargó színmintázatot hozol létre, amely egy pillanatra felvillan, majd eltűnik. A mintát látó lényeknek Bölcsesség mentődobást kell tenniük. Aki elbukja, elbűvölt és cselekvőképtelen állapotba kerül, a sebessége pedig 0 lesz a varázslat végéig. A hatás megszűnik az adott lényen, ha sebzést szenved el, vagy valaki egy akcióval felrázza a kábulatából.",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "concentration": true,
+      "ritual": false,
+      "components": {
+        "verbal": false,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy csipet konfetti"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "features": []
     }
   ]
 }
