@@ -1250,7 +1250,7 @@ function Index() {
                 : {}),
               ...(["bless", "bane"].includes(spell.id) ? { targetLimit: 3 + Math.max(0, (slot?.level ?? spell.level) - 1) } : {}),
               ...(["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "gate"].includes(spell.id) ? { targetLimit: 1 } : {}),
-              ...(spell.id === "enhance-ability" ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 2) } : {}),
+              ...(["enhance-ability", "hold-person"].includes(spell.id) ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 2) } : {}),
               ...(spell.id === "banishment" ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 4) } : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
                 ? { targetNames: previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, (slot?.level ?? spell.level) - 1) : ["enhance-ability", "hold-person"].includes(spell.id) ? 1 + Math.max(0, (slot?.level ?? spell.level) - 2) : ["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake"].includes(spell.id) ? 1 : spell.id === "banishment" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 4) : 20) }
