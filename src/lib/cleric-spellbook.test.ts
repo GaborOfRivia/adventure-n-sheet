@@ -219,6 +219,39 @@ describe("Cleric spellbook rules", () => {
     expect(magicWeapon?.description).toContain("6. vagy magasabb szintű varázslathely");
   });
 
+  it("covers Cleric healing and damage spell upcast scaling", () => {
+    const expected = [
+      ["cure-wounds", "2d8", 1],
+      ["healing-word", "2d4", 1],
+      ["guiding-bolt", "1d6", 1],
+      ["inflict-wounds", "1d10", 1],
+      ["mass-healing-word", "1d4", 3],
+      ["mass-cure-wounds", "1d8", 5],
+    ] as const;
+
+    for (const [id, formulaPerLevel, startsAtLevel] of expected) {
+      const spell = SRD_CONTENT.spells.find((entry) => entry.id === id);
+      expect(spell?.upcast).toEqual({ formulaPerLevel, startsAtLevel });
+    }
+  });
+
+  it("scales both Conjure Celestial light options with higher-level slots", () => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "conjure-celestial");
+
+    expect(spell?.rollOptions).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: "healing-light",
+          upcast: { formulaPerLevel: "1d12", startsAtLevel: 7 },
+        }),
+        expect.objectContaining({
+          id: "searing-light",
+          upcast: { formulaPerLevel: "1d12", startsAtLevel: 7 },
+        }),
+      ]),
+    );
+  });
+
   it("uses the 2024 PHB Cleric Features table for prepared spell limits", () => {
     expect(Array.from({ length: 20 }, (_, index) => clericPreparationLimit(index + 1))).toEqual([
       4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22,
