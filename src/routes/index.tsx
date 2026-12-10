@@ -72,6 +72,7 @@ import {
   clericCantripLimit,
   clericClassLevel as getClericClassLevel,
   clericPreparationLimit,
+  maximumSpellLevelForCaster,
   isClericSpell,
   lowestAvailableSlot,
   preparedClericSpells,
@@ -387,7 +388,7 @@ function Index() {
   const preparedSpellIds = preparedClericSpells(character, clericSpellList, clericAutomaticSpellIds);
   const clericCantripMax = clericCantripLimit(clericLevel);
   const clericPreparedMax = clericPreparationLimit(clericLevel);
-  const clericMaxSpellLevel = Math.min(9, Math.ceil(clericLevel / 2));
+  const clericMaxSpellLevel = maximumSpellLevelForCaster("full", clericLevel);
   const filteredClericSpells = clericSpellList.filter((spell) => {
     if (spell.level > clericMaxSpellLevel) return false;
     const query = clericSpellSearch.trim().toLocaleLowerCase("hu-HU");

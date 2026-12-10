@@ -6,6 +6,7 @@ import {
   clericCantripLimit,
   clericClassLevel,
   clericPreparationLimit,
+  maximumSpellLevelForCaster,
   isClericSpell,
   lowestAvailableSlot,
   preparedClericSpells,
@@ -39,6 +40,31 @@ const slot = (id: string, level: number, current: number, max = current, casterT
   max,
   casterType,
   recharge: casterType === "pact" ? "short" : "long",
+});
+
+describe("Class-level spell access", () => {
+  it("uses the full-caster spell progression", () => {
+    expect([1, 2, 3, 5, 9, 11, 17, 20].map((level) => maximumSpellLevelForCaster("full", level)))
+      .toEqual([1, 1, 2, 3, 5, 6, 9, 9]);
+  });
+
+  it("uses the half-caster spell progression independently of total character level", () => {
+    expect([1, 2, 4, 5, 8, 9, 13, 17, 20].map((level) => maximumSpellLevelForCaster("half", level)))
+      .toEqual([0, 1, 1, 2, 2, 3, 4, 5, 5]);
+  });
+
+  it("uses the third-caster and Pact Magic progressions", () => {
+    expect([2, 3, 6, 7, 12, 13, 18, 19].map((level) => maximumSpellLevelForCaster("third", level)))
+      .toEqual([0, 1, 1, 2, 2, 3, 3, 4]);
+    expect([1, 2, 3, 5, 7, 9, 20].map((level) => maximumSpellLevelForCaster("pact", level)))
+      .toEqual([1, 1, 2, 3, 4, 5, 5]);
+  });
+
+  it("does not grant spell access to non-casters or level-zero classes", () => {
+    expect(maximumSpellLevelForCaster("none", 20)).toBe(0);
+    expect(maximumSpellLevelForCaster("full", 0)).toBe(0);
+    expect(maximumSpellLevelForCaster("full", 25)).toBe(9);
+  });
 });
 
 describe("Cleric spellbook rules", () => {
