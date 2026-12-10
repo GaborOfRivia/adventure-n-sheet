@@ -284,9 +284,9 @@ describe("2024 character calculations", () => {
     const character = defaultCharacter();
     const active = normalizeCharacter({
       ...character,
-      concentrationSpell: { spellId: "bless", name: "Áldás", duration: "1 perc" },
+      concentrationSpell: { spellId: "bless", name: "Áldás", duration: "1 perc", slotLevel: 3 },
     }, [SRD_CONTENT]);
-    expect(active?.concentrationSpell).toEqual({ spellId: "bless", name: "Áldás", duration: "1 perc" });
+    expect(active?.concentrationSpell).toEqual({ spellId: "bless", name: "Áldás", duration: "1 perc", slotLevel: 3 });
     const invalid = normalizeCharacter({
       ...character,
       concentrationSpell: { spellId: "", name: 42, duration: null },

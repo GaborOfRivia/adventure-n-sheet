@@ -1248,7 +1248,7 @@ function Index() {
                 ? { targetIsSelf: true }
                 : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.damageType
-                ? { spell.damageType: previousConcentration.spell.damageType }
+                ? { damageType: previousConcentration.damageType }
                 : {}),
               ...(["bless", "bane"].includes(spell.id) ? { targetLimit: 3 + Math.max(0, (slot?.level ?? spell.level) - 1) } : {}),
               ...(["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "gate"].includes(spell.id) ? { targetLimit: 1 } : {}),
