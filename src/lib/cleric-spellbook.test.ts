@@ -162,7 +162,7 @@ describe("Cleric spellbook rules", () => {
 
     expect(animateDead?.targetUpcast).toEqual({
       additionalTargetsPerLevel: 2,
-      startsAtLevel: 4,
+      startsAtLevel: 3,
     });
     expect(animateDead?.description).toContain("további két élőhalottat");
     expect(createWater?.description).toContain("további 10 gallonnal");
@@ -176,9 +176,9 @@ describe("Cleric spellbook rules", () => {
     const aid = SRD_CONTENT.spells.find((spell) => spell.id === "aid");
     const bane = SRD_CONTENT.spells.find((spell) => spell.id === "bane");
 
-    expect(aid?.upcast).toEqual({ formulaPerLevel: "5", startsAtLevel: 3 });
+    expect(aid?.upcast).toEqual({ formulaPerLevel: "5", startsAtLevel: 2 });
     expect(aid?.description).toContain("további 5-tel");
-    expect(bane?.targetUpcast).toEqual({ additionalTargetsPerLevel: 1, startsAtLevel: 2 });
+    expect(bane?.targetUpcast).toEqual({ additionalTargetsPerLevel: 1, startsAtLevel: 1 });
     expect(bane?.description).toContain("egy további lényt");
   });
 
@@ -188,7 +188,7 @@ describe("Cleric spellbook rules", () => {
 
     expect(holdMonster?.targetUpcast).toEqual({
       additionalTargetsPerLevel: 1,
-      startsAtLevel: 6,
+      startsAtLevel: 5,
     });
     expect(wallOfFire?.upcast).toEqual({
       formulaPerLevel: "1d8",
