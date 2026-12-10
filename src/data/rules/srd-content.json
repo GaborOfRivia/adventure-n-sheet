@@ -5539,6 +5539,173 @@
         "wizard"
       ],
       "features": []
+    },
+    {
+      "id": "wall-of-fire",
+      "name": "Tűzfal",
+      "englishName": "Wall of Fire",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Evokáció",
+      "description": "Tüzes falat hozol létre egy szilárd felületen. A fal legfeljebb 60 láb hosszú, 20 láb magas és 1 láb vastag lehet, vagy gyűrű alakú, legfeljebb 20 láb átmérővel. Megjelenésekor a fal területén lévő lények Ügyesség mentődobást tesznek; sikertelenség esetén 5d8 tűzsebzést szenvednek, siker esetén ennek felét. A fal egyik, általad kiválasztott oldala 5d8 tűzsebzést okoz annak a lénynek, amely a körét a fal 10 lábnyi környezetében vagy a falon belül fejezi be, illetve amely először lép be a falba a körében. Magasabb szintű varázslathelyenként a sebzés 1d8-cal nő.",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "concentration": true,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy darab faszén"
+      },
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "5d8",
+      "damageType": "tűz"
+    },
+    {
+      "id": "magic-weapon",
+      "name": "Mágikus fegyver",
+      "englishName": "Magic Weapon",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Transzmutáció",
+      "description": "Megérintesz egy nem mágikus fegyvert. A varázslat végéig mágikus fegyverré válik, és +1 bónuszt kap a támadó- és sebzésdobásaira. A varázslat idő előtt véget ér, ha újra elvarázsolod. 3–5. szintű varázslathely használatakor a bónusz +2-re, 6. vagy magasabb szintű varázslathely használatakor +3-ra nő.",
+      "castingTime": "1 bónuszakció",
+      "range": "Érintés",
+      "duration": "1 óra",
+      "concentration": false,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "paladin",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "crusaders-mantle",
+      "name": "A keresztes köpenye",
+      "englishName": "Crusader's Mantle",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Transzmutáció",
+      "description": "Szent erő árad belőled 30 láb sugarú aurában. A varázslat időtartama alatt az aurában tartózkodó, általad választott szövetségeseid fegyveres támadásai találat esetén további 1d4 ragyogó sebzést okoznak.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (30 láb aura)",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "concentration": true,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "paladin"
+      ],
+      "features": []
+    },
+    {
+      "id": "fire-shield",
+      "name": "Tűzpajzs",
+      "englishName": "Fire Shield",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Evokáció",
+      "description": "Lángok övezik a testedet, amelyek fényt adnak. Választhatsz meleg vagy hideg pajzsot. A meleg pajzs ellenállást biztosít a hideg sebzéssel szemben, a hideg pajzs pedig a tűzsebzéssel szemben. Ha egy lény 5 lábon belül közelharci támadással eltalál, a pajzs 2d8 tűz- vagy hidegsebzést okoz neki a választásod szerint.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "10 perc",
+      "concentration": false,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy kevés foszfor vagy egy szentjánosbogár"
+      },
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "hold-monster",
+      "name": "Szörny megbénítása",
+      "englishName": "Hold Monster",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Bűbáj",
+      "description": "Egy általad látott lénynek Bölcsesség mentődobást kell tennie. Sikertelenség esetén a varázslat időtartamára Bénult állapotba kerül. A célpont minden köre végén újabb Bölcsesség mentődobást tehet, és siker esetén a varázslat véget ér rajta. Magasabb szintű varázslathely használatakor minden, az 5. szint feletti szint után egy további lényt célozhatsz meg.",
+      "castingTime": "1 akció",
+      "range": "90 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "concentration": true,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy kicsi, egyenes vasdarab"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "steel-wind-strike",
+      "name": "Acél szélcsapás",
+      "englishName": "Steel Wind Strike",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Idézés",
+      "description": "Meglengeted a varázslathoz használt fegyvert, majd eltűnsz, és a szél sebességével támadsz. Legfeljebb öt, általad látott, hatótávon belüli lényt választhatsz célpontul. Mindegyik ellen közelharci varázslattámadást végzel; találat esetén a célpont 6d10 erősebzést szenved. Ezután egy általad látott, valamelyik célponttól legfeljebb 5 lábnyira lévő üres helyre teleportálsz.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Azonnali",
+      "concentration": false,
+      "ritual": false,
+      "components": {
+        "verbal": false,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy legalább 1 ezüst értékű közelharci fegyver"
+      },
+      "classes": [
+        "ranger",
+        "wizard"
+      ],
+      "features": [],
+      "damageFormula": "6d10",
+      "damageType": "erő"
     }
   ]
 }

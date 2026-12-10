@@ -146,6 +146,14 @@ describe("Cleric spellbook rules", () => {
     expect(atLevel(20)).toHaveLength(10);
   });
 
+  it("contains every always-prepared spell from all four Cleric domains", () => {
+    const allDomainIds = ["life-domain", "light-domain", "trickery-domain", "war-domain"].flatMap((domain) =>
+      clericDomainSpellIds({ ...makeCleric(20), subclasses: { cleric: domain } }),
+    );
+    const spellIds = new Set(SRD_CONTENT.spells.map((spell) => spell.id));
+    expect(allDomainIds.filter((id) => !spellIds.has(id))).toEqual([]);
+  });
+
   it("uses the 2024 PHB Cleric Features table for prepared spell limits", () => {
     expect(Array.from({ length: 20 }, (_, index) => clericPreparationLimit(index + 1))).toEqual([
       4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22,
