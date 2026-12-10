@@ -5564,7 +5564,13 @@
         "sorcerer",
         "wizard"
       ],
-      "features": []
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "5d8",
+      "damageType": "tűz"
     },
     {
       "id": "magic-weapon",
@@ -5572,7 +5578,7 @@
       "englishName": "Magic Weapon",
       "source": "PHB2024",
       "level": 2,
-      "school": "Átváltoztatás",
+      "school": "Transzmutáció",
       "description": "Megérintesz egy nem mágikus fegyvert. A varázslat végéig mágikus fegyverré válik, és +1 bónuszt kap a támadó- és sebzésdobásaira. A varázslat idő előtt véget ér, ha újra elvarázsolod. 3–5. szintű varázslathely használatakor a bónusz +2-re, 6. vagy magasabb szintű varázslathely használatakor +3-ra nő.",
       "castingTime": "1 bónuszakció",
       "range": "Érintés",
@@ -5599,7 +5605,7 @@
       "englishName": "Crusader's Mantle",
       "source": "PHB2024",
       "level": 3,
-      "school": "Átváltoztatás",
+      "school": "Transzmutáció",
       "description": "Szent erő árad belőled 30 láb sugarú aurában. A varázslat időtartama alatt az aurában tartózkodó, általad választott szövetségeseid fegyveres támadásai találat esetén további 1d4 ragyogó sebzést okoznak.",
       "castingTime": "1 akció",
       "range": "Önmagad (30 láb aura)",
@@ -5608,7 +5614,7 @@
       "ritual": false,
       "components": {
         "verbal": true,
-        "somatic": false,
+        "somatic": true,
         "material": false,
         "materialDescription": ""
       },
@@ -5697,7 +5703,9 @@
         "ranger",
         "wizard"
       ],
-      "features": []
+      "features": [],
+      "damageFormula": "6d10",
+      "damageType": "erő"
     }
   ]
 }
