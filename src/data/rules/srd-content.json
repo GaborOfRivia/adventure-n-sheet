@@ -5153,8 +5153,8 @@
       },
       "damageFormula": "2d6",
       "damageType": "tűz",
-      "upcast": {
-        "formulaPerLevel": "2d6",
+      "targetUpcast": {
+        "additionalTargetsPerLevel": 1,
         "startsAtLevel": 3
       },
       "classes": [
