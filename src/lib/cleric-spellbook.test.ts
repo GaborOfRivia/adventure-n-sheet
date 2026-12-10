@@ -15,7 +15,7 @@ import {
   toggleClericSpell,
 } from "./cleric-spellbook";
 import { SRD_CONTENT } from "./rules";
-import type { DerivedSpellSlot } from "./engine";
+import { spellTargetCountAtLevel, type DerivedSpellSlot } from "./engine";
 
 const clericSpells = SRD_CONTENT.spells.filter((spell) => spell.source === "PHB2024" && isClericSpell(spell));
 const cantrips = clericSpells.filter((spell) => spell.level === 0);
@@ -296,6 +296,19 @@ describe("Cleric spellbook rules", () => {
     expect(lowestAvailableSlot(slots, 1)?.id).toBe("spell-slot-1");
     expect(lowestAvailableSlot(slots, 1, new Set(["spell-slot-1"]))?.id).toBe("pact-slot");
     expect(lowestAvailableSlot(slots, 4)).toBeUndefined();
+  });
+
+  it("applies Cleric target upcasts immediately above each spell's base level", () => {
+    const bane = SRD_CONTENT.spells.find((spell) => spell.id === "bane")!;
+    const animateDead = SRD_CONTENT.spells.find((spell) => spell.id === "animate-dead")!;
+    const holdMonster = SRD_CONTENT.spells.find((spell) => spell.id === "hold-monster")!;
+
+    expect(spellTargetCountAtLevel(bane, 1, 3)).toBe(3);
+    expect(spellTargetCountAtLevel(bane, 2, 3)).toBe(4);
+    expect(spellTargetCountAtLevel(animateDead, 3, 3)).toBe(3);
+    expect(spellTargetCountAtLevel(animateDead, 4, 3)).toBe(5);
+    expect(spellTargetCountAtLevel(holdMonster, 5, 1)).toBe(1);
+    expect(spellTargetCountAtLevel(holdMonster, 6, 1)).toBe(2);
   });
 
   it("models Bless and Command additional targets above 1st level", () => {
