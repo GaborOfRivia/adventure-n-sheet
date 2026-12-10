@@ -175,6 +175,27 @@ describe("Blessed Strikes", () => {
   });
 });
 
+describe("Trickery Domain · Invoke Duplicity", () => {
+  it("is an available Bonus Action from Cleric level 3", () => {
+    const character = characterWithClass("cleric", 3);
+    character.subclasses = { cleric: "trickery-domain" };
+    const feature = deriveSheet(character, SRD_CONTENT).features.find(
+      (entry) => entry.ownerType === "subclass" && entry.ownerId === "trickery-domain" && entry.feature.id === "invoke-duplicity",
+    );
+    expect(feature?.feature.activation).toBe("bonus");
+  });
+
+  it("ends the tracked illusion after a long rest", () => {
+    const character = characterWithClass("cleric", 3);
+    character.subclasses = { cleric: "trickery-domain" };
+    character.invokeDuplicityActive = true;
+    character.invokeDuplicityLocation = "A kőoszlop mellett";
+    const rested = applyRest(character, deriveSheet(character, SRD_CONTENT), "long");
+    expect(rested.invokeDuplicityActive).toBe(false);
+    expect(rested.invokeDuplicityLocation).toBe("");
+  });
+});
+
 describe("Cleric · Epic Boon", () => {
   it("shows the level 19 Epic Boon feature on a level 19 Cleric", () => {
     const character = characterWithClass("cleric", 19);

@@ -746,6 +746,8 @@ export function applyRest(
   return {
     ...character,
     tricksterBlessingActive: rest === "long" ? false : character.tricksterBlessingActive,
+    invokeDuplicityActive: rest === "long" ? false : character.invokeDuplicityActive,
+    invokeDuplicityLocation: rest === "long" ? "" : character.invokeDuplicityLocation,
     warGodsBlessing: {},
     divineInterventionCooldown: interventionCooldown,
     hp: {

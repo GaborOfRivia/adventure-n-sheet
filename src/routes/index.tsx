@@ -254,6 +254,9 @@ function Index() {
   const [spiritualWeaponCritical, setSpiritualWeaponCritical] = useState(false);
   const [warGodsBlessingMessage, setWarGodsBlessingMessage] = useState("");
   const [tricksterBlessingOpen, setTricksterBlessingOpen] = useState(false);
+  const [invokeDuplicityOpen, setInvokeDuplicityOpen] = useState(false);
+  const [invokeDuplicityLocationDraft, setInvokeDuplicityLocationDraft] = useState("");
+  const [invokeDuplicityMessage, setInvokeDuplicityMessage] = useState("");
   const [tricksterBlessingTargetType, setTricksterBlessingTargetType] = useState<"self" | "ally">("self");
   const [tricksterBlessingTargetName, setTricksterBlessingTargetName] = useState("");
   const [tricksterBlessingMessage, setTricksterBlessingMessage] = useState("");
@@ -1050,6 +1053,31 @@ function Index() {
     const formula = "1d8" + signed(derived.abilities.wis.modifier);
     const result = await performRoll(formula, "Szellemfegyver sebzése · " + spiritualWeaponTarget.trim() + " · erő", "damage", spiritualWeaponCritical);
     if (result) setSpiritualWeaponCritical(false);
+  }
+
+  function activateInvokeDuplicity() {
+    const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0;
+    const entry = derived.features.find((feature) => feature.ownerType === "class" && feature.ownerId === "cleric" && feature.feature.id === "channel-divinity");
+    const resource = entry ? featureResource(entry) : undefined;
+    const location = invokeDuplicityLocationDraft.trim();
+    if (clericLevel < 3 || !location || !resource || resource.current <= 0 || !reserveResource(resource.id)) {
+      setRollError(!location ? "Add meg az illúzió helyét." : "Nincs felhasználható Isteni Energia.");
+      return;
+    }
+    try {
+      spendFeatureResource(resource);
+      setCharacter((current) => ({ ...current, invokeDuplicityActive: true, invokeDuplicityLocation: location }));
+      setInvokeDuplicityMessage("A Kettőzés megidézése aktív. Az illúzió 1 percig marad fenn; a mozgását és a varázslatok kiindulási pontját a játékasztalnál kövesd.");
+      setInvokeDuplicityOpen(false);
+      setRollError("");
+    } finally { releaseResource(resource.id); }
+  }
+  function moveInvokeDuplicity() {
+    const location = invokeDuplicityLocationDraft.trim();
+    if (!location) { setRollError("Add meg az illúzió új helyét."); return; }
+    setCharacter((current) => ({ ...current, invokeDuplicityLocation: location }));
+    setInvokeDuplicityMessage("Az illúzió új helye rögzítve. Ez bónuszakciót használ; 6. szinttől az áthelyezéskor helyet is cserélhetsz vele.");
+    setRollError("");
   }
 
   function activateTricksterBlessing() {
@@ -2689,6 +2717,8 @@ function Index() {
                                   (character.divineInterventionCooldown ?? 0) > 0) &&
                                 !(entry.feature.id === "corona-of-light" && coronaOfLightActive)) ||
                                 reservedResources.current.has(resource.id))) ||
+                            (entry.feature.id === "invoke-duplicity" && !character.invokeDuplicityActive &&
+                              (!channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id))) ||
                             (entry.feature.id === "radiance-of-the-dawn" &&
                               (!channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id))) ||
                             (entry.feature.id === "guided-strike" &&
@@ -2699,7 +2729,15 @@ function Index() {
                               (resource === undefined || resource.current <= 0 || reservedResources.current.has(resource.id)))
                           }
                           onClick={() => {
-                            if (entry.feature.id === "guided-strike") {
+                            if (entry.feature.id === "invoke-duplicity") {
+                              if (character.invokeDuplicityActive) {
+                                setCharacter((current) => ({ ...current, invokeDuplicityActive: false, invokeDuplicityLocation: "" }));
+                                setInvokeDuplicityMessage("Az illúzió megszűnt.");
+                              } else {
+                                setInvokeDuplicityLocationDraft("");
+                                setInvokeDuplicityOpen((open) => !open);
+                              }
+                            } else if (entry.feature.id === "guided-strike") {
                               setGuidedStrikeOpen((open) => !open);
                             } else if (entry.feature.id === "war-gods-blessing") {
                               setWarGodsBlessingOpen((open) => !open);
@@ -2720,7 +2758,9 @@ function Index() {
                             }
                           }}
                         >
-                          {entry.feature.id === "guided-strike"
+                          {entry.feature.id === "invoke-duplicity"
+                            ? (character.invokeDuplicityActive ? "Illúzió megszüntetése" : "Illúzió létrehozása")
+                            : entry.feature.id === "guided-strike"
                             ? "Elhibázott támadás módosítása"
                             : entry.feature.id === "war-gods-blessing"
                             ? "Varázslat kiválasztása"
@@ -2807,6 +2847,30 @@ function Index() {
                           {guidedStrikeMessage && <p role="status">{guidedStrikeMessage}</p>}
                         </div>
                       )}
+                      {entry.feature.id === "invoke-duplicity" && invokeDuplicityOpen && !character.invokeDuplicityActive && (
+                        <div className="ddb-inline-editor">
+                          <strong>Az illúzió helye</strong>
+                          <p>Válassz egy általad látott, 30 lábon belüli szabad helyet. A létrehozás bónuszakció és egy Isteni Energia töltetet fogyaszt.</p>
+                          <label className="ddb-inline-edit">Hely / tereptárgy
+                            <input value={invokeDuplicityLocationDraft} onChange={(event) => setInvokeDuplicityLocationDraft(event.target.value)} placeholder="Például: az északi oszlop mellett" />
+                          </label>
+                          <div className="ddb-inline-actions">
+                            <button type="button" onClick={activateInvokeDuplicity}>Illúzió létrehozása</button>
+                            <button type="button" className="ddb-secondary-button" onClick={() => setInvokeDuplicityOpen(false)}>Mégse</button>
+                          </div>
+                        </div>
+                      )}
+                      {entry.feature.id === "invoke-duplicity" && character.invokeDuplicityActive && (
+                        <div className="ddb-inline-editor">
+                          <p role="status">Az illúzió aktív · Helye: {character.invokeDuplicityLocation || "nincs megadva"}</p>
+                          <label className="ddb-inline-edit">Új hely
+                            <input value={invokeDuplicityLocationDraft} onChange={(event) => setInvokeDuplicityLocationDraft(event.target.value)} placeholder="Az illúzió új helye" />
+                          </label>
+                          <div className="ddb-inline-actions"><button type="button" onClick={moveInvokeDuplicity}>Illúzió mozgatása (bónuszakció)</button></div>
+                          <small>6. szinttől az illúzió létrehozásakor vagy mozgatásakor helyet cserélhetsz vele. 17. szinttől az illúzió megszűnésekor egy közeli választott lény a pap szintjével megegyező ÉP-t gyógyul.</small>
+                        </div>
+                      )}
+                      {entry.feature.id === "invoke-duplicity" && invokeDuplicityMessage && <p role="status">{invokeDuplicityMessage}</p>}
                       {entry.feature.id === "blessing-of-the-trickster" && tricksterBlessingOpen && (
                         <div className="ddb-inline-editor">
                           <strong>A szemfényvesztő áldása</strong>
