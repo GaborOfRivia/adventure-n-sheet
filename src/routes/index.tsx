@@ -3820,13 +3820,38 @@ function Index() {
                       <div className="ddb-prepared-spell-list">
                         {clericSpellList.filter((spell) => spell.level > 0 && spell.level <= clericMaxSpellLevel && (preparedSpellIds.includes(spell.id) || clericAutomaticSpellIds.includes(spell.id))).map((spell) => (
                           <div className="ddb-prepared-spell" key={spell.id}>
-                            <div>
+                            <div className="ddb-prepared-spell-main">
                               <strong>{spellDisplayName(spell)}</strong>
-                              <small>{spell.level}. szint · {clericAutomaticSpellIds.includes(spell.id) ? "Automatikusan biztosított" : "Előkészítve"}</small>
+                              <small>{spell.level}. szint · {spell.school ?? "Iskola nincs megadva"} · {clericAutomaticSpellIds.includes(spell.id) ? "Automatikusan biztosított" : "Előkészítve"}</small>
+                              <button
+                                type="button"
+                                className="ddb-spellbook-detail-button"
+                                aria-expanded={expandedClericSpellId === `prepared:${spell.id}`}
+                                onClick={() => setExpandedClericSpellId(expandedClericSpellId === `prepared:${spell.id}` ? null : `prepared:${spell.id}`)}
+                              >
+                                {expandedClericSpellId === `prepared:${spell.id}` ? "Leírás elrejtése" : "Részletes leírás"}
+                              </button>
                             </div>
                             <button type="button" disabled={!rollReady || !canCastClericSpell(character, spell, clericAutomaticSpellIds) || availableSpellSlot(spell, selectedSpellSlotLevels[spell.id]) === undefined} onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}>
                               Elmondás
                             </button>
+                            {expandedClericSpellId === `prepared:${spell.id}` && (
+                              <div className="ddb-spellbook-details ddb-prepared-spell-details">
+                                <p>{spell.description || "Ehhez a varázslathoz még nincs leírás."}</p>
+                                <div className="ddb-spellbook-metadata">
+                                  <span>Varázslási idő: {spell.castingTime}</span>
+                                  <span>Hatótáv: {spell.range}</span>
+                                  <span>Időtartam: {spell.duration ?? "—"}</span>
+                                  <span>Összetevők: {[
+                                    spell.components.verbal ? "V" : "",
+                                    spell.components.somatic ? "S" : "",
+                                    spell.components.material ? "M" : "",
+                                  ].filter(Boolean).join(", ") || "—"}{spell.components.material && spell.components.materialDescription ? ` · ${spell.components.materialDescription}` : ""}</span>
+                                  <span>{spell.concentration ? "Összpontosítást igényel" : "Nem igényel összpontosítást"}</span>
+                                  {spell.ritual && <span>Rituálé: +10 perc, varázshely nélkül</span>}
+                                </div>
+                              </div>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -3842,7 +3867,7 @@ function Index() {
                       const manuallySelected = spell.level === 0
                         ? (character.spellIds ?? []).includes(spell.id)
                         : (character.preparedSpellIds ?? []).includes(spell.id);
-                      const levelAllowed = spell.level === 0 || spell.level <= Math.min(9, Math.ceil(clericLevel / 2));
+                      const levelAllowed = spell.level === 0 || spell.level <= clericMaxSpellLevel;
                       const limitReached = spell.level === 0
                         ? selectedCantripIds.length >= clericCantripMax
                         : preparedSpellIds.length >= clericPreparedMax;

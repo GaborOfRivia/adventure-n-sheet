@@ -9,22 +9,6 @@ export function isClericSpell(spell: SpellRule): boolean {
   const classes = spell.classes ?? spell.classIds;
   return classes ? classes.some((id) => id.toLowerCase() === 'cleric') : LEGACY_CLERIC_IDS.has(spell.id);
 }
-/** Highest spell level a class can access from its own class level (2024 PHB progression). */
-export function maximumSpellLevelForCaster(
-  casterType: "full" | "half" | "third" | "pact" | "none",
-  classLevel: number,
-): number {
-  const level = Math.min(20, Math.max(0, Math.trunc(classLevel)));
-  if (level === 0 || casterType === "none") return 0;
-  const thresholds: Record<Exclude<typeof casterType, "none">, number[]> = {
-    full: [1, 3, 5, 7, 9, 11, 13, 15, 17],
-    half: [2, 5, 9, 13, 17],
-    third: [3, 7, 13, 19],
-    pact: [1, 3, 5, 7, 9],
-  };
-  return thresholds[casterType].filter((requiredLevel) => level >= requiredLevel).length;
-}
-
 export function clericClassLevel(character: Character): number {
   const classLevel = character.classLevels
     ?.filter((entry) => entry.classId === 'cleric')
@@ -63,7 +47,7 @@ export function toggleClericSpell(character: Character, spell: SpellRule, spells
   if (spell.level === 0) {
     if (selectedClericCantrips(character, spells).length >= clericCantripLimit(level)) return character;
   } else {
-    if (spell.level > maximumSpellLevelForCaster("full", level)) return character;
+    if (spell.level > Math.min(9, Math.ceil(level / 2))) return character;
     if (preparedClericSpells(character, spells, automaticIds).length >= clericPreparationLimit(level)) return character;
   }
   return { ...character, [key]: [...ids, spell.id] };
