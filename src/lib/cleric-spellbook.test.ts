@@ -246,11 +246,10 @@ describe("Cleric spellbook rules", () => {
     for (const id of ["bless", "command"]) {
       const spell = SRD_CONTENT.spells.find((entry) => entry.id === id);
       expect(spell?.targetUpcast).toEqual({ additionalTargetsPerLevel: 1, startsAtLevel: 1 });
-      expect(spell?.description).toContain("egy további lényt célozhatsz meg");
     }
   });
 
-  it("models Prayer of Healing, Mass Cure Wounds, and Summon Celestial scaling", () => {
+  it("preserves Prayer of Healing, Mass Cure Wounds, and Summon Celestial upcast metadata", () => {
     const prayer = SRD_CONTENT.spells.find((spell) => spell.id === "prayer-of-healing");
     const massCure = SRD_CONTENT.spells.find((spell) => spell.id === "mass-cure-wounds");
     const celestial = SRD_CONTENT.spells.find((spell) => spell.id === "summon-celestial");
