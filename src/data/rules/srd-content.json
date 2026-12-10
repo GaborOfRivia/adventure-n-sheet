@@ -5399,7 +5399,7 @@
     },
     {
       "id": "nondetection",
-      "name": "Jóslás elleni védelem",
+      "name": "Érzékelhetetlenség",
       "englishName": "Nondetection",
       "source": "PHB2024",
       "level": 3,
