@@ -5574,7 +5574,11 @@
         "ability": "dex"
       },
       "damageFormula": "5d8",
-      "damageType": "tűz"
+      "damageType": "tűz",
+      "upcast": {
+        "formulaPerLevel": "1d8",
+        "startsAtLevel": 4
+      }
     },
     {
       "id": "magic-weapon",
@@ -5682,7 +5686,11 @@
         "warlock",
         "wizard"
       ],
-      "features": []
+      "features": [],
+      "targetUpcast": {
+        "additionalTargetsPerLevel": 1,
+        "startsAtLevel": 6
+      }
     },
     {
       "id": "steel-wind-strike",
