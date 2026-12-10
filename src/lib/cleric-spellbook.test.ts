@@ -15,7 +15,7 @@ import {
   toggleClericSpell,
 } from "./cleric-spellbook";
 import { SRD_CONTENT } from "./rules";
-import { spellTargetCountAtLevel, type DerivedSpellSlot } from "./engine";
+import { spellRollOptionFormulaAtLevel, spellTargetCountAtLevel, type DerivedSpellSlot } from "./engine";
 
 const clericSpells = SRD_CONTENT.spells.filter((spell) => spell.source === "PHB2024" && isClericSpell(spell));
 const cantrips = clericSpells.filter((spell) => spell.level === 0);
@@ -296,6 +296,17 @@ describe("Cleric spellbook rules", () => {
     expect(lowestAvailableSlot(slots, 1)?.id).toBe("spell-slot-1");
     expect(lowestAvailableSlot(slots, 1, new Set(["spell-slot-1"]))?.id).toBe("pact-slot");
     expect(lowestAvailableSlot(slots, 4)).toBeUndefined();
+  });
+
+  it("models both Spirit Guardians damage modes and their higher-slot scaling", () => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "spirit-guardians")!;
+    const radiant = spell.rollOptions!.find((option) => option.id === "radiant")!;
+    const necrotic = spell.rollOptions!.find((option) => option.id === "necrotic")!;
+
+    expect(spellRollOptionFormulaAtLevel(radiant, 5)).toBe("3d8");
+    expect(spellRollOptionFormulaAtLevel(radiant, 6)).toBe("3d8+1d8");
+    expect(spellRollOptionFormulaAtLevel(necrotic, 5)).toBe("5d8");
+    expect(spellRollOptionFormulaAtLevel(necrotic, 6)).toBe("5d8+1d8");
   });
 
   it("models Banishment's additional targets and keeps Scorching Ray's extra rays distinct", () => {
