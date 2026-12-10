@@ -21,6 +21,7 @@ import {
   resolveFormula,
   resolveRollMode,
   spellDamageFormulaAtLevel,
+  spellTargetCountAtLevel,
   spellRollOptionFormulaAtLevel,
 } from "./engine";
 import { ABILITY_IDS, SRD_CONTENT, type AbilityId } from "./rules";
@@ -802,6 +803,26 @@ describe("data-driven rules engine", () => {
   });
 });
 
+
+describe("Spell target-count upcasting", () => {
+  it.each([
+    ["bless", 1, 3, 3],
+    ["bless", 3, 3, 5],
+    ["command", 2, 1, 2],
+    ["blindness-deafness", 2, 1, 1],
+    ["blindness-deafness", 4, 1, 3],
+    ["hold-person", 5, 1, 4],
+  ])("%s at slot level %i adds the correct number of targets", (spellId, slotLevel, baseTargets, expected) => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === spellId);
+    expect(spell).toBeDefined();
+    expect(spellTargetCountAtLevel(spell!, slotLevel, baseTargets)).toBe(expected);
+  });
+
+  it("does not reduce targets below the base count for a lower slot level", () => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "hold-person")!;
+    expect(spellTargetCountAtLevel(spell, 1, 1)).toBe(1);
+  });
+});
 
 describe("Barkskin · Armor Class", () => {
   it("sets AC to at least 17 while self-targeted concentration is active", () => {

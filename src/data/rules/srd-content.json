@@ -2716,7 +2716,11 @@
         "materialDescription": "legalább 5 réz értékű szent szimbólum"
       },
       "features": [],
-      "englishName": "Bless"
+      "englishName": "Bless",
+      "targetUpcast": {
+        "additionalTargetsPerLevel": 1,
+        "startsAtLevel": 1
+      }
     },
     {
       "id": "command",
@@ -2739,7 +2743,11 @@
         "ability": "wis"
       },
       "features": [],
-      "englishName": "Command"
+      "englishName": "Command",
+      "targetUpcast": {
+        "additionalTargetsPerLevel": 1,
+        "startsAtLevel": 1
+      }
     },
     {
       "source": "PHB2024",
@@ -3061,7 +3069,11 @@
         "type": "save",
         "ability": "con"
       },
-      "englishName": "Blindness Deafness"
+      "englishName": "Blindness Deafness",
+      "targetUpcast": {
+        "additionalTargetsPerLevel": 1,
+        "startsAtLevel": 2
+      }
     },
     {
       "source": "PHB2024",
@@ -3187,7 +3199,11 @@
         "material": true,
         "materialDescription": "egy kis, egyenes vasdarab"
       },
-      "englishName": "Hold Person"
+      "englishName": "Hold Person",
+      "targetUpcast": {
+        "additionalTargetsPerLevel": 1,
+        "startsAtLevel": 2
+      }
     },
     {
       "source": "PHB2024",
