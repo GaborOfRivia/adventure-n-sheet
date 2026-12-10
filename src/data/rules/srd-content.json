@@ -5430,7 +5430,7 @@
       "source": "PHB2024",
       "level": 4,
       "school": "Bűbáj",
-      "description": "Egy általad választott pont körül 10 láb sugarú gömbben minden lénynek Bölcsesség mentődobást kell tennie. Aki elbukja, nem használhat bónuszakciót vagy reakciót, és minden köre elején kockadobás határozza meg, hogyan viselkedik: céltalanul mozog, tétlen marad, véletlenszerű közeli lényt támad meg, vagy maga választja meg a cselekvését. A célpontok minden körük végén új mentődobást tehetnek. Magasabb szintű varázslathely esetén a gömb sugara minden 4. szint feletti szint után 5 lábbal nő.",
+      "description": "Egy általad választott pont körül 10 láb sugarú gömbben minden lénynek Bölcsesség mentődobást kell tennie. Aki elbukja, nem használhat bónuszakciót vagy reakciót, és minden köre elején kockadobás határozza meg, hogyan viselkedik: céltalanul mozog, tétlen marad, véletlenszerű közeli lényt támad meg, vagy maga választja meg a cselekvését. A célpontok minden körük végén új mentődobást tehetnek. Magasabb szintű varázslathely esetén a gömb sugara minden 4. szint feletti szint után 5 lábbal nő. A 5. szintű vagy magasabb varázslathely minden további szintje 5 lábbal növeli a gömb sugarát.",
       "castingTime": "1 akció",
       "range": "90 láb",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -5445,10 +5445,6 @@
       "saveOrAttack": {
         "type": "save",
         "ability": "wis"
-      },
-      "upcast": {
-        "radiusIncreasePerLevel": 5,
-        "startsAtLevel": 5
       },
       "classes": [
         "bard",
@@ -5492,7 +5488,7 @@
       "source": "PHB2024",
       "level": 5,
       "school": "Bűbáj",
-      "description": "Egy általad látott humanoid lénynek Bölcsesség mentődobást kell tennie; ha harcol veled vagy szövetségeseiddel, előnnyel dob. Sikertelenség esetén elbűvölt állapotba kerül. Telepatikus kapcsolatot létesítesz vele, és a saját körödben cselekvés felhasználása nélkül parancsokat adhatsz neki, amelyeket a saját körében igyekszik végrehajtani. Ha sebzést szenved, új mentődobást tehet. A varázslathely szintjétől függően az összpontosítás időtartama 10 percre, 1 órára vagy 8 órára növelhető.",
+      "description": "Egy általad látott humanoid lénynek Bölcsesség mentődobást kell tennie; ha harcol veled vagy szövetségeseiddel, előnnyel dob. Sikertelenség esetén elbűvölt állapotba kerül. Telepatikus kapcsolatot létesítesz vele, és a saját körödben cselekvés felhasználása nélkül parancsokat adhatsz neki, amelyeket a saját körében igyekszik végrehajtani. Ha sebzést szenved, új mentődobást tehet. A varázslathely szintjétől függően az összpontosítás időtartama 10 percre, 1 órára vagy 8 órára növelhető. A 6. szintű varázslathely 10 percre, a 7. szintű 1 órára, a 8. vagy magasabb szintű pedig 8 órára növeli az időtartamot.",
       "castingTime": "1 akció",
       "range": "60 láb",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -5508,14 +5504,6 @@
         "type": "save",
         "ability": "wis"
       },
-      "upcast": {
-        "durationBySlotLevel": {
-          "6": "10 perc",
-          "7": "1 óra",
-          "8": "8 óra"
-        },
-        "startsAtLevel": 6
-      },
       "classes": [
         "bard",
         "sorcerer",
@@ -5530,7 +5518,7 @@
       "source": "PHB2024",
       "level": 5,
       "school": "Bűbáj",
-      "description": "Egy általad látott lénynek Bölcsesség mentődobást kell tennie; ha harcol veled vagy szövetségeseiddel, előnnyel dob. Sikertelenség esetén elbűvölt és cselekvőképtelen lesz, és nem érzékeli a környezetét. A varázslat alatt megváltoztathatod egy, az elmúlt 24 órában történt, legfeljebb 10 perces esemény emlékét: kitörölheted, pontosíthatod, átírhatod a részleteit, vagy más esemény emlékét ültetheted el. A célpont sérülése vagy egy másik varázslat célpontjává válása megszakítja a folyamatot. Magasabb szintű varázslathely egyre régebbi események emlékének módosítását teszi lehetővé.",
+      "description": "Egy általad látott lénynek Bölcsesség mentődobást kell tennie; ha harcol veled vagy szövetségeseiddel, előnnyel dob. Sikertelenség esetén elbűvölt és cselekvőképtelen lesz, és nem érzékeli a környezetét. A varázslat alatt megváltoztathatod egy, az elmúlt 24 órában történt, legfeljebb 10 perces esemény emlékét: kitörölheted, pontosíthatod, átírhatod a részleteit, vagy más esemény emlékét ültetheted el. A célpont sérülése vagy egy másik varázslat célpontjává válása megszakítja a folyamatot. Magasabb szintű varázslathely egyre régebbi események emlékének módosítását teszi lehetővé. A 6. szintű varázslathely az elmúlt 7 nap, a 7. szintű az elmúlt 30 nap, a 8. szintű az elmúlt 365 nap, a 9. szintű pedig a célpont teljes múltja eseményeinek emlékeit engedi módosítani.",
       "castingTime": "1 akció",
       "range": "30 láb",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -5545,15 +5533,6 @@
       "saveOrAttack": {
         "type": "save",
         "ability": "wis"
-      },
-      "upcast": {
-        "memoryLookbackBySlotLevel": {
-          "6": "7 nap",
-          "7": "30 nap",
-          "8": "365 nap",
-          "9": "bármikor a múltban"
-        },
-        "startsAtLevel": 6
       },
       "classes": [
         "bard",
