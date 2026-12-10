@@ -105,6 +105,16 @@ export function divineSparkDiceAtLevel(clericLevel: number): string {
   return "1d8";
 }
 
+export function spellTargetCountAtLevel(
+  spell: SpellRule,
+  slotLevel: number,
+  baseTargetCount: number,
+): number {
+  const upcast = spell.targetUpcast;
+  if (!upcast || slotLevel <= upcast.startsAtLevel) return baseTargetCount;
+  return baseTargetCount + (slotLevel - upcast.startsAtLevel) * upcast.additionalTargetsPerLevel;
+}
+
 export function spellDamageFormulaAtLevel(spell: SpellRule, slotLevel: number): string | undefined {
   const formula = spell.damageFormula;
   const upcast = spell.upcast;

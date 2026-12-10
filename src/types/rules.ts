@@ -185,6 +185,10 @@ export const spellSchema = z.object({
     .optional(),
   damageFormula: formulaSchema.optional(),
   damageType: z.string().trim().optional(),
+  targetUpcast: z.object({
+    additionalTargetsPerLevel: z.number().int().min(1).max(10),
+    startsAtLevel: z.number().int().min(1).max(9),
+  }).optional(),
   upcast: z
     .object({
       formulaPerLevel: formulaSchema,
