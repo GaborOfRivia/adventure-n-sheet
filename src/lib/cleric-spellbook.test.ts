@@ -241,4 +241,21 @@ describe("Cleric spellbook rules", () => {
     expect(lowestAvailableSlot(slots, 1, new Set(["spell-slot-1"]))?.id).toBe("pact-slot");
     expect(lowestAvailableSlot(slots, 4)).toBeUndefined();
   });
+
+  it("models Bless and Command additional targets above 1st level", () => {
+    for (const id of ["bless", "command"]) {
+      const spell = SRD_CONTENT.spells.find((entry) => entry.id === id);
+      expect(spell?.targetUpcast).toEqual({ additionalTargetsPerLevel: 1, startsAtLevel: 1 });
+    }
+  });
+
+  it("preserves Prayer of Healing, Mass Cure Wounds, and Summon Celestial upcast metadata", () => {
+    const prayer = SRD_CONTENT.spells.find((spell) => spell.id === "prayer-of-healing");
+    const massCure = SRD_CONTENT.spells.find((spell) => spell.id === "mass-cure-wounds");
+    const celestial = SRD_CONTENT.spells.find((spell) => spell.id === "summon-celestial");
+
+    expect(prayer?.upcast).toEqual({ formulaPerLevel: "1d8", startsAtLevel: 2 });
+    expect(massCure?.upcast).toEqual({ formulaPerLevel: "1d8", startsAtLevel: 5 });
+    expect(celestial?.upcast).toEqual({ formulaPerLevel: "1", startsAtLevel: 5 });
+  });
 });
