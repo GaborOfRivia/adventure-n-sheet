@@ -433,4 +433,15 @@ describe("Cleric spellbook rules", () => {
     expect(forbiddance.description).toContain("50 egymást követő napon");
   });
 
+  it("documents Insect Plague's 2024 PHB terrain, obscuration, damage, and upcast", () => {
+    const insectPlague = SRD_CONTENT.spells.find((spell) => spell.id === "insect-plague")!;
+    expect(insectPlague.level).toBe(5);
+    expect(insectPlague.concentration).toBe(true);
+    expect(insectPlague.description).toContain("20 láb sugarú gömböt");
+    expect(insectPlague.description).toContain("enyhén homályos és nehéz terep");
+    expect(insectPlague.description).toContain("4d10 szúró sebzést");
+    expect(insectPlague.description).toContain("1d10-zel nő");
+    expect(insectPlague.components.materialDescription).toBe("egy sáska");
+  });
+
 });
