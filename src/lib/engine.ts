@@ -1,6 +1,7 @@
 import { ABILITY_IDS, SKILLS, type AbilityId } from "./rules";
 import type { Character, ClassLevel, ConditionId, ProfLevel } from "./character";
 import type { ClassRule, ContentPack, FeatureEffect, RuleFeature, SpellRule } from "@/types/rules";
+import { clericDomainSpellIds } from "./cleric-spellbook";
 
 export interface FormulaContext {
   abilities: Record<AbilityId, number>;
@@ -462,19 +463,10 @@ export function deriveSheet(
     spells.push(spell);
     addFeatures("spell", spell.id, spell.features, level);
   };
-  if (character.subclasses?.cleric === "life-domain") {
-    const lifeDomainSpellUnlocks = [
-      { level: 3, ids: ["aid", "bless", "cure-wounds", "lesser-restoration"] },
-      { level: 5, ids: ["mass-healing-word", "revivify"] },
-      { level: 7, ids: ["aura-of-life", "death-ward"] },
-      { level: 9, ids: ["greater-restoration", "mass-cure-wounds"] },
-    ];
-    for (const unlock of lifeDomainSpellUnlocks) {
-      if (clericLevel < unlock.level) continue;
-      for (const spellId of unlock.ids) {
-        const spell = rules.spells.find((entry) => entry.id === spellId);
-        if (spell) addSpell(spell);
-      }
+  if (clericLevel >= 3) {
+    for (const spellId of clericDomainSpellIds(character)) {
+      const spell = rules.spells.find((entry) => entry.id === spellId);
+      if (spell) addSpell(spell);
     }
   }
   if (clericLevel >= 1 && character.divineOrder === "thaumaturge" && character.divineOrderCantripId) {
