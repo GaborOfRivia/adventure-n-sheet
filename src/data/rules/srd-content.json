@@ -1314,8 +1314,8 @@
           "id": "invoke-duplicity",
           "name": "Kettőzés megidézése",
           "level": 3,
-          "description": "Isteni energiát felhasználva megjeleníted önmagad tökéletes, illuzórikus mását. A varázslataidat úgy is elhelyezheted, mintha az illúzió terében lennél, és elterelheted vele az ellenfelek figyelmét.",
-          "activation": "passive",
+          "description": "Bónuszakcióként felhasználsz egy Isteni Energia töltetet, és létrehozod önmagad tökéletes, látható illúzióját egy általad látott, 30 lábon belüli szabad helyen. Az illúzió megfoghatatlan, nem foglal helyet, 1 percig tart, és megszűnik, ha elbocsátod vagy Cselekvőképtelenné válsz. Amíg fennáll, úgy varázsolhatsz, mintha az illúzió terében lennél, de a saját érzékeidet használod. Ha te és az illúzió is 5 lábon belül vagytok egy, az illúziót látó lénytől, előnyöd van az ellene irányuló támadódobásokon. Bónuszakcióként az illúziót legfeljebb 50 lábbal mozgathatod egy általad látott, szabad helyre, amely legfeljebb 120 lábra van tőled. 6. szinttől, amikor létrehozod vagy mozgatod az illúziót, helyet cserélhetsz vele.",
+          "activation": "bonus",
           "effects": []
         },
         {

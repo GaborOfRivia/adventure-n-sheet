@@ -74,6 +74,8 @@ export interface Character {
   blessedStrikes?: "divine-strike" | "potent-spellcasting";
   /** Active Trickery Domain Blessing of the Trickster on this character. */
   tricksterBlessingActive?: boolean;
+  invokeDuplicityActive?: boolean;
+  invokeDuplicityLocation?: string;
   divineStrikeDamageType?: "radiant" | "necrotic";
   /** Long rests remaining before Divine Intervention recharges after Greater Divine Intervention. */
   divineInterventionCooldown?: number;
