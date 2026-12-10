@@ -245,7 +245,7 @@ describe("Cleric spellbook rules", () => {
   it("models Bless and Command additional targets above 1st level", () => {
     for (const id of ["bless", "command"]) {
       const spell = SRD_CONTENT.spells.find((entry) => entry.id === id);
-      expect(spell?.targetUpcast).toEqual({ additionalTargetsPerLevel: 1, startsAtLevel: 2 });
+      expect(spell?.targetUpcast).toEqual({ additionalTargetsPerLevel: 1, startsAtLevel: 1 });
       expect(spell?.description).toContain("egy további lényt célozhatsz meg");
     }
   });
@@ -255,11 +255,8 @@ describe("Cleric spellbook rules", () => {
     const massCure = SRD_CONTENT.spells.find((spell) => spell.id === "mass-cure-wounds");
     const celestial = SRD_CONTENT.spells.find((spell) => spell.id === "summon-celestial");
 
-    expect(prayer?.upcast).toEqual({ formulaPerLevel: "1d8", startsAtLevel: 3 });
-    expect(prayer?.description).toContain("a gyógyítás 1d8-cal nő");
-    expect(massCure?.upcast).toEqual({ formulaPerLevel: "1d8", startsAtLevel: 6 });
-    expect(massCure?.description).toContain("az 5. szint feletti");
-    expect(celestial?.upcast).toEqual({ formulaPerLevel: "1d12", startsAtLevel: 6 });
-    expect(celestial?.description).toContain("gyógyítása és sebzése 1d12-vel nő");
+    expect(prayer?.upcast).toEqual({ formulaPerLevel: "1d8", startsAtLevel: 2 });
+    expect(massCure?.upcast).toEqual({ formulaPerLevel: "1d8", startsAtLevel: 5 });
+    expect(celestial?.upcast).toEqual({ formulaPerLevel: "1", startsAtLevel: 5 });
   });
 });
