@@ -191,6 +191,16 @@ export const spellSchema = z.object({
       startsAtLevel: z.number().int().min(1).max(9),
     })
     .optional(),
+  rollOptions: z.array(z.object({
+    id: z.string().trim().min(1),
+    label: z.string().trim().min(1),
+    formula: formulaSchema,
+    damageType: z.string().trim().optional(),
+    upcast: z.object({
+      formulaPerLevel: formulaSchema,
+      startsAtLevel: z.number().int().min(1).max(9),
+    }).optional(),
+  })).min(1).optional(),
 });
 
 export const contentPackSchema = z.object({

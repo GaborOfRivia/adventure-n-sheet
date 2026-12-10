@@ -4638,7 +4638,29 @@
         "material": true,
         "materialDescription": "egy aranyozott ereklyetartó"
       },
-      "englishName": "Conjure Celestial"
+      "englishName": "Conjure Celestial",
+      "rollOptions": [
+        {
+          "id": "healing-light",
+          "label": "Gyógyító fény",
+          "formula": "4d12+@wis.mod",
+          "damageType": "gyógyítás",
+          "upcast": {
+            "formulaPerLevel": "1d12",
+            "startsAtLevel": 7
+          }
+        },
+        {
+          "id": "searing-light",
+          "label": "Sebző fény",
+          "formula": "6d12",
+          "damageType": "sugárzó",
+          "upcast": {
+            "formulaPerLevel": "1d12",
+            "startsAtLevel": 7
+          }
+        }
+      ]
     },
     {
       "source": "PHB2024",

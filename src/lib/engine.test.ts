@@ -21,6 +21,7 @@ import {
   resolveFormula,
   resolveRollMode,
   spellDamageFormulaAtLevel,
+  spellRollOptionFormulaAtLevel,
 } from "./engine";
 import { ABILITY_IDS, SRD_CONTENT, type AbilityId } from "./rules";
 import { contentPackSchema, type ContentPack, type SpellRule } from "@/types/rules";
@@ -602,6 +603,28 @@ describe("data-driven rules engine", () => {
 
     const healSpell = SRD_CONTENT.spells.find((entry) => entry.id === "heal")!;
     expect(spellDamageFormulaAtLevel(healSpell, 8)).toBe("70+10+10");
+
+    const celestialOptions = contentPackSchema.parse({
+      schemaVersion: 1,
+      id: "celestial-test",
+      name: "Égi lény teszt",
+      source: "custom",
+      spells: [{
+        id: "conjure-celestial",
+        name: "Égi lény megidézése",
+        source: "custom",
+        level: 7,
+        castingTime: "action",
+        range: "90 láb",
+        components: {},
+        rollOptions: [
+          { id: "healing-light", label: "Gyógyító fény", formula: "4d12+@wis.mod", damageType: "gyógyítás", upcast: { formulaPerLevel: "1d12", startsAtLevel: 7 } },
+          { id: "searing-light", label: "Sebző fény", formula: "6d12", damageType: "sugárzó", upcast: { formulaPerLevel: "1d12", startsAtLevel: 7 } },
+        ],
+      }],
+    }).spells[0]!;
+    expect(spellRollOptionFormulaAtLevel(celestialOptions.rollOptions![0]!, 9)).toBe("4d12+@wis.mod+1d12+1d12");
+    expect(spellRollOptionFormulaAtLevel(celestialOptions.rollOptions![1]!, 9)).toBe("6d12+1d12+1d12");
   });
 
   it("restores only short-rest resources on a short rest", () => {

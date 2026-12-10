@@ -57,6 +57,7 @@ import {
   resolveFormula,
   resolveRollMode,
   spellDamageFormulaAtLevel,
+  spellRollOptionFormulaAtLevel,
   spellSaveDC,
   searUndeadDamageFormula,
   type DerivedFeature,
@@ -258,6 +259,7 @@ function Index() {
   const [expandedClericSpellId, setExpandedClericSpellId] = useState<string | null>(null);
   const [spellCastNotice, setSpellCastNotice] = useState<string | null>(null);
   const [selectedSpellSlotLevels, setSelectedSpellSlotLevels] = useState<Record<string, number>>({});
+  const [selectedSpellRollOptions, setSelectedSpellRollOptions] = useState<Record<string, string>>({});
   const reservedResources = useRef(new Set<string>());
 
   const isRolling = pendingRolls > 0;
@@ -1191,7 +1193,7 @@ function Index() {
     }
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, preferredRollOptionId?: string) {
     if (!rollReady) return;
     setRollError("");
     if (asRitual && (viaDivineIntervention || !spell.ritual || spell.level === 0)) {
@@ -1318,10 +1320,14 @@ function Index() {
         isClericCantrip(spell);
       const blessedTempHp = improvedPotentSpellcastingTempHp(derived.abilities.wis.modifier);
       const spellContext = formulaContextFor(character, derived, slotLevel);
-      const damageFormula = spellDamageFormulaAtLevel(spell, slotLevel);
+      const rollOption = spell.rollOptions?.find((option) => option.id === preferredRollOptionId) ?? spell.rollOptions?.[0];
+      const damageType = rollOption?.damageType ?? damageType;
+      const damageFormula = rollOption
+        ? spellRollOptionFormulaAtLevel(rollOption, slotLevel)
+        : spellDamageFormulaAtLevel(spell, slotLevel);
       let formula = damageFormula ? resolveFormula(damageFormula, spellContext) : undefined;
       const isLifeDomain = character.subclasses?.cleric === "life-domain";
-      const isHealingSpell = /gyógyítás|healing/i.test(spell.damageType ?? "");
+      const isHealingSpell = /gyógyítás|healing/i.test(damageType ?? "");
       if (formula && slot && !viaDivineIntervention && isLifeDomain && isHealingSpell && spell.level > 0) {
         formula = lifeDomainHealingFormula(formula, slotLevel);
       }
@@ -1357,10 +1363,10 @@ function Index() {
           false,
           "attack",
         );
-        if (formula && spell.damageType) {
+        if (formula && damageType) {
           const damage = await performRoll(
             formula,
-            `${spellDisplayName(spell)} · Sebzés (${spell.damageType})`,
+            `${spellDisplayName(spell)} · Sebzés (${damageType})`,
             "damage",
             attack?.natural === 20,
           );
@@ -1369,12 +1375,12 @@ function Index() {
       } else if (formula) {
         const damage = await performRoll(
           formula,
-          `${spellDisplayName(spell)}${saveLabel}${spell.damageType ? ` · ${spell.damageType}` : ""}`,
-          spell.damageType ? "damage" : "check",
+          `${spellDisplayName(spell)}${saveLabel}${damageType ? ` · ${damageType}` : ""}`,
+          damageType ? "damage" : "check",
           false,
           saveLabel ? "save" : "ability-check",
         );
-        if (damage && spell.damageType && canGrantBlessedTempHp) setPendingBlessedTempHp(blessedTempHp);
+        if (damage && damageType && canGrantBlessedTempHp) setPendingBlessedTempHp(blessedTempHp);
         if (
           damage &&
           slot &&
@@ -3758,6 +3764,17 @@ function Index() {
                             >
                               {automatic ? "Automatikus" : manuallySelected ? "Eltávolítás" : spell.level === 0 ? "Kiválasztás" : "Előkészítés"}
                             </button>
+{spell.rollOptions && (
+                              <label className="ddb-spell-slot-picker">
+                                Hatás
+                                <select
+                                  value={selectedSpellRollOptions[spell.id] ?? spell.rollOptions[0]!.id}
+                                  onChange={(event) => setSelectedSpellRollOptions((current) => ({ ...current, [spell.id]: event.target.value }))}
+                                >
+                                  {spell.rollOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+                                </select>
+                              </label>
+                            )}
                             {slotOptions.filter((option) => option.level > spell.level).length > 0 && (
 
                               <label className="ddb-spell-slot-picker">
@@ -3798,7 +3815,7 @@ function Index() {
 
                               disabled={!rollReady || !canCast || (spell.level > 0 && slot === undefined)}
 
-                              onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}
+                              onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id], selectedSpellRollOptions[spell.id])}
 
                             >
 
@@ -3856,6 +3873,17 @@ function Index() {
                         </div>
                         <div className="ddb-content-row-actions">
 
+{spell.rollOptions && (
+                            <label className="ddb-spell-slot-picker">
+                              Hatás
+                              <select
+                                value={selectedSpellRollOptions[spell.id] ?? spell.rollOptions[0]!.id}
+                                onChange={(event) => setSelectedSpellRollOptions((current) => ({ ...current, [spell.id]: event.target.value }))}
+                              >
+                                {spell.rollOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+                              </select>
+                            </label>
+                          )}
                           {slotOptions.filter((option) => option.level > spell.level).length > 0 && (
 
                             <label className="ddb-spell-slot-picker">
@@ -3894,7 +3922,7 @@ function Index() {
 
                             disabled={!rollReady || (spell.level > 0 && slot === undefined)}
 
-                            onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}
+                            onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id], selectedSpellRollOptions[spell.id])}
 
                           >
 
