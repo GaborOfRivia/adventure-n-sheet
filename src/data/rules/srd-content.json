@@ -3152,7 +3152,11 @@
         "material": true,
         "materialDescription": "szőr vagy toll egy állattól"
       },
-      "englishName": "Enhance Ability"
+      "englishName": "Enhance Ability",
+      "targetUpcast": {
+        "additionalTargetsPerLevel": 1,
+        "startsAtLevel": 2
+      }
     },
     {
       "source": "PHB2024",
