@@ -3137,6 +3137,14 @@ function Index() {
                               </p>
                             </>
                           )}
+                          {character.concentrationSpell.spellId === "aura-of-vitality" && (
+                            <p className="ddb-muted">
+                              Életerő aurája (Aura of Vitality): 50 láb sugarú aurát hozol létre magad körül.
+                              Az aura létrehozásakor, majd minden saját köröd kezdetén egy, az aurában lévő
+                              lény 2d6 Életerőpontot nyer vissza. A gyógyítás nem igényel külön akciót.
+                              Az összpontosítás legfeljebb 1 percig tarthat.
+                            </p>
+                          )}
                           {character.concentrationSpell.spellId === "beacon-of-hope" && (
                             <>
                               <p className="ddb-muted">
@@ -3197,7 +3205,7 @@ function Index() {
                               mágikus hatásokra és mágikus tárgyakra is alkalmazd a varázslat szabályait.
                             </p>
                           )}
-                          {["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura", "gate"].includes(character.concentrationSpell.spellId) && (
+                          {["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura", "gate", "aura-of-vitality"].includes(character.concentrationSpell.spellId) && (
                             <>
                               {character.concentrationSpell.spellId === "calm-emotions" && (
                                 <p className="ddb-muted">
