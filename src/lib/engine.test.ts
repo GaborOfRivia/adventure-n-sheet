@@ -649,6 +649,7 @@ describe("data-driven rules engine", () => {
       ["guiding-bolt", 3, "4d6+1d6+1d6"],
       ["inflict-wounds", 3, "2d10+1d10+1d10"],
       ["mass-cure-wounds", 7, "3d8+@wis.mod+1d8+1d8"],
+      ["spiritual-weapon", 4, "1d8+@wis.mod+1d8+1d8"],
     ] as const;
 
     for (const [spellId, slotLevel, formula] of expected) {
@@ -656,6 +657,11 @@ describe("data-driven rules engine", () => {
       expect(spell, `Missing spell data: ${spellId}`).toBeDefined();
       expect(spellDamageFormulaAtLevel(spell!, slotLevel), spellId).toBe(formula);
     }
+  });
+
+  it("keeps Summon Celestial's per-slot companion damage scaling in the spell data", () => {
+    const summonCelestial = SRD_CONTENT.spells.find((entry) => entry.id === "summon-celestial");
+    expect(summonCelestial?.upcast).toEqual({ formulaPerLevel: "1", startsAtLevel: 5 });
   });
 
   it("restores only short-rest resources on a short rest", () => {
