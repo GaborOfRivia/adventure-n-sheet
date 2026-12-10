@@ -5,6 +5,8 @@ import {
   removeActiveSpellEffect,
   syncSpellDefenses,
   removeSpellDefenses,
+  aidHitPointBonus,
+  adjustAidHitPoints,
   type ActiveSpellEffect,
 } from "./spell-effects";
 
@@ -201,5 +203,29 @@ describe("Fire Shield spell defense", () => {
     expect(refreshed).toHaveLength(1);
     expect(refreshed[0]).toMatchObject({ damageType: "fire", remainingSeconds: 300 });
     expect(removeSpellDefenses(refreshed, "fire-shield")).toEqual([]);
+  });
+});
+
+
+describe("Aid hit point increase", () => {
+  it("adds 5 HP per slot level above 2, including the base slot", () => {
+    expect(aidHitPointBonus(2)).toBe(5);
+    expect(aidHitPointBonus(3)).toBe(10);
+    expect(aidHitPointBonus(5)).toBe(20);
+    expect(aidHitPointBonus(9)).toBe(40);
+  });
+
+  it("increases current and maximum HP, then reverses the exact bonus on expiry", () => {
+    const original = { current: 12, max: 24, temp: 3 };
+    const active = adjustAidHitPoints(original, aidHitPointBonus(4));
+    expect(active).toEqual({ current: 27, max: 39, temp: 3 });
+    expect(adjustAidHitPoints(active, -aidHitPointBonus(4))).toEqual(original);
+  });
+
+  it("adjusts only the difference when Aid is recast at another slot level", () => {
+    const original = { current: 12, max: 24, temp: 0 };
+    const first = adjustAidHitPoints(original, aidHitPointBonus(2));
+    const recast = adjustAidHitPoints(first, aidHitPointBonus(5) - aidHitPointBonus(2));
+    expect(recast).toEqual({ current: 32, max: 44, temp: 0 });
   });
 });
