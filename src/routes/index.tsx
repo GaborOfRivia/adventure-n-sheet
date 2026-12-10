@@ -1321,7 +1321,7 @@ function Index() {
       const blessedTempHp = improvedPotentSpellcastingTempHp(derived.abilities.wis.modifier);
       const spellContext = formulaContextFor(character, derived, slotLevel);
       const rollOption = spell.rollOptions?.find((option) => option.id === preferredRollOptionId) ?? spell.rollOptions?.[0];
-      const damageType = rollOption?.damageType ?? damageType;
+      const damageType = rollOption?.damageType ?? spell.damageType;
       const damageFormula = rollOption
         ? spellRollOptionFormulaAtLevel(rollOption, slotLevel)
         : spellDamageFormulaAtLevel(spell, slotLevel);
