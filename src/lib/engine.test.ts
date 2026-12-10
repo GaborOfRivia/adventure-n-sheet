@@ -26,6 +26,7 @@ import {
 } from "./engine";
 import { ABILITY_IDS, SRD_CONTENT, type AbilityId } from "./rules";
 import { contentPackSchema, type ContentPack, type SpellRule } from "@/types/rules";
+import { clericDomainSpellIds, clericPreparationLimit, preparedClericSpells, toggleClericSpell } from "./cleric-spellbook";
 
 const srd = contentPackSchema.parse({
   schemaVersion: 1,
@@ -122,6 +123,52 @@ describe("Cleric Channel Divinity", () => {
   it("calculates the saving throw DC from proficiency and Wisdom", () => {
     expect(spellSaveDC(2, 3)).toBe(13);
     expect(spellSaveDC(6, 5)).toBe(19);
+  });
+});
+
+
+describe("Cleric · Domain spells are always prepared", () => {
+  it.each([
+    ["life-domain", 3, ["aid", "bless", "cure-wounds", "lesser-restoration"]],
+    ["light-domain", 3, ["burning-hands", "faerie-fire", "scorching-ray", "see-invisibility"]],
+    ["light-domain", 5, ["daylight", "fireball"]],
+    ["trickery-domain", 3, ["charm-person", "disguise-self", "invisibility", "pass-without-trace"]],
+    ["trickery-domain", 9, ["dominate-person", "modify-memory"]],
+    ["war-domain", 3, ["guiding-bolt", "magic-weapon", "shield-of-faith", "spiritual-weapon"]],
+    ["war-domain", 9, ["hold-monster", "steel-wind-strike"]],
+  ])("%s unlocks its always-prepared spells at Cleric level %i", (domain, level, expectedIds) => {
+    const character = characterWithClass("cleric", level);
+    character.subclasses = { cleric: domain };
+    expect(clericDomainSpellIds(character)).toEqual(expect.arrayContaining(expectedIds));
+  });
+
+  it("does not unlock domain spells before Cleric level 3 or at the wrong subclass", () => {
+    const character = characterWithClass("cleric", 2);
+    character.subclasses = { cleric: "light-domain" };
+    expect(clericDomainSpellIds(character)).toEqual([]);
+    character.level = 5;
+    character.classLevels = [{ classId: "cleric", level: 5 }];
+    character.subclasses = { cleric: "life-domain" };
+    expect(clericDomainSpellIds(character)).not.toContain("fireball");
+  });
+
+  it("keeps always-prepared domain spells outside the player's preparation limit", () => {
+    const character = characterWithClass("cleric", 3);
+    character.subclasses = { cleric: "life-domain" };
+    const domainIds = clericDomainSpellIds(character);
+    const spells = SRD_CONTENT.spells;
+    character.preparedSpellIds = ["command", "healing-word", "sanctuary", "guiding-bolt", "bane", "detect-magic"];
+    expect(preparedClericSpells(character, spells, domainIds)).toHaveLength(6);
+    expect(clericPreparationLimit(3)).toBe(6);
+    const atLimit = toggleClericSpell(character, spells.find((spell) => spell.id === "aid")!, spells, domainIds);
+    expect(atLimit.preparedSpellIds).toEqual(character.preparedSpellIds);
+  });
+
+  it("uses the PHB prepared-spell table, not the Wisdom modifier", () => {
+    expect(clericPreparationLimit(1)).toBe(4);
+    expect(clericPreparationLimit(3)).toBe(6);
+    expect(clericPreparationLimit(5)).toBe(9);
+    expect(clericPreparationLimit(20)).toBe(22);
   });
 });
 

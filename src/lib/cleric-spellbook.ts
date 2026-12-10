@@ -25,6 +25,42 @@ export function maximumSpellLevelForCaster(
   return thresholds[casterType].filter((requiredLevel) => level >= requiredLevel).length;
 }
 
+const CLERIC_DOMAIN_SPELLS: Record<string, Array<{ level: number; ids: string[] }>> = {
+  "life-domain": [
+    { level: 3, ids: ["aid", "bless", "cure-wounds", "lesser-restoration"] },
+    { level: 5, ids: ["mass-healing-word", "revivify"] },
+    { level: 7, ids: ["aura-of-life", "death-ward"] },
+    { level: 9, ids: ["greater-restoration", "mass-cure-wounds"] },
+  ],
+  "light-domain": [
+    { level: 3, ids: ["burning-hands", "faerie-fire", "scorching-ray", "see-invisibility"] },
+    { level: 5, ids: ["daylight", "fireball"] },
+    { level: 7, ids: ["arcane-eye", "wall-of-fire"] },
+    { level: 9, ids: ["flame-strike", "scrying"] },
+  ],
+  "trickery-domain": [
+    { level: 3, ids: ["charm-person", "disguise-self", "invisibility", "pass-without-trace"] },
+    { level: 5, ids: ["hypnotic-pattern", "nondetection"] },
+    { level: 7, ids: ["confusion", "dimension-door"] },
+    { level: 9, ids: ["dominate-person", "modify-memory"] },
+  ],
+  "war-domain": [
+    { level: 3, ids: ["guiding-bolt", "magic-weapon", "shield-of-faith", "spiritual-weapon"] },
+    { level: 5, ids: ["crusaders-mantle", "spirit-guardians"] },
+    { level: 7, ids: ["fire-shield", "freedom-of-movement"] },
+    { level: 9, ids: ["hold-monster", "steel-wind-strike"] },
+  ],
+};
+
+export function clericDomainSpellIds(character: Character): string[] {
+  const level = clericClassLevel(character);
+  const domain = character.subclasses?.cleric;
+  if (level < 3 || !domain) return [];
+  return (CLERIC_DOMAIN_SPELLS[domain] ?? [])
+    .filter((unlock) => level >= unlock.level)
+    .flatMap((unlock) => unlock.ids);
+}
+
 export function clericClassLevel(character: Character): number {
   const classLevel = character.classLevels
     ?.filter((entry) => entry.classId === 'cleric')

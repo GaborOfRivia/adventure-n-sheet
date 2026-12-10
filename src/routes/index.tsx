@@ -70,6 +70,7 @@ import { addActiveSpellEffect, advanceActiveSpellEffect, removeActiveSpellEffect
 import {
   canCastClericSpell,
   clericCantripLimit,
+  clericDomainSpellIds,
   clericClassLevel as getClericClassLevel,
   clericPreparationLimit,
   maximumSpellLevelForCaster,
@@ -384,9 +385,13 @@ function Index() {
   const derived = deriveSheet(character, loadedContent);
   const clericLevel = getClericClassLevel(character);
   const clericSpellList = contentSpells.filter(isClericSpell).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, "hu"));
-  const clericAutomaticSpellIds = derived.spells
-    .filter((spell) => isClericSpell(spell) && !(character.spellIds ?? []).includes(spell.id) && spell.id !== character.divineOrderCantripId)
-    .map((spell) => spell.id);
+  const clericDomainIds = clericDomainSpellIds(character);
+  const clericAutomaticSpellIds = [...new Set([
+    ...clericDomainIds,
+    ...derived.spells
+      .filter((spell) => isClericSpell(spell) && !clericDomainIds.includes(spell.id) && !(character.spellIds ?? []).includes(spell.id) && spell.id !== character.divineOrderCantripId)
+      .map((spell) => spell.id),
+  ])];
   const selectedCantripIds = selectedClericCantrips(character, clericSpellList);
   const preparedSpellIds = preparedClericSpells(character, clericSpellList, clericAutomaticSpellIds);
   const clericCantripMax = clericCantripLimit(clericLevel);
@@ -3880,13 +3885,13 @@ function Index() {
                   </div>
                   <section className="ddb-prepared-spells" aria-label="Előkészített varázslatok">
                     <h4>Előkészített varázslatok</h4>
-                    {clericSpellList.filter((spell) => spell.level > 0 && spell.level <= clericMaxSpellLevel && (preparedSpellIds.includes(spell.id) || clericAutomaticSpellIds.includes(spell.id))).length > 0 ? (
+                    {clericSpellList.filter((spell) => spell.level > 0 && spell.level <= clericMaxSpellLevel && preparedSpellIds.includes(spell.id)).length > 0 ? (
                       <div className="ddb-prepared-spell-list">
-                        {clericSpellList.filter((spell) => spell.level > 0 && spell.level <= clericMaxSpellLevel && (preparedSpellIds.includes(spell.id) || clericAutomaticSpellIds.includes(spell.id))).map((spell) => (
+                        {clericSpellList.filter((spell) => spell.level > 0 && spell.level <= clericMaxSpellLevel && preparedSpellIds.includes(spell.id)).map((spell) => (
                           <div className="ddb-prepared-spell" key={spell.id}>
                             <div className="ddb-prepared-spell-main">
                               <strong>{spellDisplayName(spell)}</strong>
-                              <small>{spell.level}. szint · {spell.school ?? "Iskola nincs megadva"} · {clericAutomaticSpellIds.includes(spell.id) ? "Automatikusan biztosított" : "Előkészítve"}</small>
+                              <small>{spell.level}. szint · {spell.school ?? "Iskola nincs megadva"} · Előkészítve</small>
                               <button
                                 type="button"
                                 className="ddb-spellbook-detail-button"
@@ -3920,7 +3925,42 @@ function Index() {
                         ))}
                       </div>
                     ) : (
-                      <p className="ddb-muted">Még nincs előkészített, elmondható varázslat.</p>
+                      <p className="ddb-muted">Még nincs kiválasztott varázslat.</p>
+                    )}
+                  </section>
+                  <section className="ddb-prepared-spells" aria-label="Mindig előkészített doménvarázslatok">
+                    <h4>Mindig előkészített doménvarázslatok</h4>
+                    <p className="ddb-muted">Ezek nem számítanak bele az előkészíthető varázslatok keretébe.</p>
+                    {clericSpellList.filter((spell) => spell.level > 0 && spell.level <= clericMaxSpellLevel && clericDomainIds.includes(spell.id)).length > 0 ? (
+                      <div className="ddb-prepared-spell-list">
+                        {clericSpellList.filter((spell) => spell.level > 0 && spell.level <= clericMaxSpellLevel && clericDomainIds.includes(spell.id)).map((spell) => (
+                          <div className="ddb-prepared-spell" key={spell.id}>
+                            <div className="ddb-prepared-spell-main">
+                              <strong>{spellDisplayName(spell)}</strong>
+                              <small>{spell.level}. szint · {spell.school ?? "Iskola nincs megadva"} · Mindig előkészített doménvarázslat</small>
+                              <button type="button" className="ddb-spellbook-detail-button" aria-expanded={expandedClericSpellId === `domain:${spell.id}`} onClick={() => setExpandedClericSpellId(expandedClericSpellId === `domain:${spell.id}` ? null : `domain:${spell.id}`)}>
+                                {expandedClericSpellId === `domain:${spell.id}` ? "Leírás elrejtése" : "Részletes leírás"}
+                              </button>
+                            </div>
+                            <button type="button" disabled={!rollReady || !canCastClericSpell(character, spell, clericAutomaticSpellIds) || availableSpellSlot(spell, selectedSpellSlotLevels[spell.id]) === undefined} onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}>Elmondás</button>
+                            {expandedClericSpellId === `domain:${spell.id}` && (
+                              <div className="ddb-spellbook-details ddb-prepared-spell-details">
+                                <p>{spell.description || "Ehhez a varázslathoz még nincs leírás."}</p>
+                                <div className="ddb-spellbook-metadata">
+                                  <span>Varázslási idő: {spell.castingTime}</span>
+                                  <span>Hatótáv: {spell.range}</span>
+                                  <span>Időtartam: {spell.duration ?? "—"}</span>
+                                  <span>Összetevők: {[spell.components.verbal ? "V" : "", spell.components.somatic ? "S" : "", spell.components.material ? "M" : ""].filter(Boolean).join(", ") || "—"}{spell.components.material && spell.components.materialDescription ? ` · ${spell.components.materialDescription}` : ""}</span>
+                                  <span>{spell.concentration ? "Összpontosítást igényel" : "Nem igényel összpontosítást"}</span>
+                                  {spell.ritual && <span>Rituálé: +10 perc, varázshely nélkül</span>}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="ddb-muted">Ehhez a doménhez még nincs feloldott varázslat az adatbázisban.</p>
                     )}
                   </section>
                   <div className="ddb-spellbook-list">
@@ -3953,7 +3993,7 @@ function Index() {
                               </small>
                             </div>
                             <span className={automatic ? "ddb-spell-status automatic" : canCast ? "ddb-spell-status prepared" : "ddb-spell-status"}>
-                              {extraCantrip ? "Isteni Rend bónusz" : clericAutomaticSpellIds.includes(spell.id) ? "Doménvarázslat" : canCast ? (spell.level === 0 ? "Kiválasztva" : "Előkészítve") : "Nincs előkészítve"}
+                              {extraCantrip ? "Isteni Rend bónusz" : clericDomainIds.includes(spell.id) ? "Mindig előkészített doménvarázslat" : clericAutomaticSpellIds.includes(spell.id) ? "Automatikusan biztosított" : canCast ? (spell.level === 0 ? "Kiválasztva" : "Előkészítve") : "Nincs előkészítve"}
                             </span>
                           </div>
                           <div className="ddb-spellbook-entry-actions">
