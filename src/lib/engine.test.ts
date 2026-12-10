@@ -641,6 +641,23 @@ describe("data-driven rules engine", () => {
     expect(spellRollOptionFormulaAtLevel(celestialOptions.rollOptions![1]!, 9)).toBe("6d12+1d12+1d12");
   });
 
+  it("scales core damage and healing spells with the selected spell slot", () => {
+    const expected = [
+      ["cure-wounds", 3, "2d8+@wis.mod+2d8+2d8"],
+      ["healing-word", 3, "2d4+@wis.mod+2d4+2d4"],
+      ["burning-hands", 3, "3d6+1d6+1d6"],
+      ["guiding-bolt", 3, "4d6+1d6+1d6"],
+      ["inflict-wounds", 3, "2d10+1d10+1d10"],
+      ["mass-cure-wounds", 7, "3d8+@wis.mod+1d8+1d8"],
+    ] as const;
+
+    for (const [spellId, slotLevel, formula] of expected) {
+      const spell = SRD_CONTENT.spells.find((entry) => entry.id === spellId);
+      expect(spell, `Missing spell data: ${spellId}`).toBeDefined();
+      expect(spellDamageFormulaAtLevel(spell!, slotLevel), spellId).toBe(formula);
+    }
+  });
+
   it("restores only short-rest resources on a short rest", () => {
     const character = characterWithClass("fighter", 1);
     character.hp.current = 8;
