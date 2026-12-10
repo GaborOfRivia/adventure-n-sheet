@@ -425,7 +425,7 @@ describe("Cleric spellbook rules", () => {
   it("documents Forbiddance's 2024 PHB ward, damage, password, and permanence", () => {
     const forbiddance = SRD_CONTENT.spells.find((spell) => spell.id === "forbiddance")!;
     expect(forbiddance.ritual).toBe(true);
-    expect(forbiddance.materialDescription).toContain("1000");
+    expect(forbiddance.components.materialDescription).toContain("1000");
     expect(forbiddance.description).toContain("40 000 négyzetláb");
     expect(forbiddance.description).toContain("50 láb magasságot");
     expect(forbiddance.description).toContain("5d10");
