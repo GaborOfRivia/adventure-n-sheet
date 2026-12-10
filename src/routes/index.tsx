@@ -1241,12 +1241,13 @@ function Index() {
           ? {
               spellId: spell.id,
               name: spellDisplayName(spell),
+              slotLevel: slot?.level ?? spell.level,
               ...(spell.duration ? { duration: spell.duration } : {}),
               ...(spellDurationSeconds(spell.duration) ? { remainingSeconds: spellDurationSeconds(spell.duration) } : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetIsSelf
                 ? { targetIsSelf: true }
                 : {}),
-              ...(previousConcentration?.spellId === spell.id && previousConcentration.spell.damageType
+              ...(previousConcentration?.spellId === spell.id && previousConcentration.damageType
                 ? { spell.damageType: previousConcentration.spell.damageType }
                 : {}),
               ...(["bless", "bane"].includes(spell.id) ? { targetLimit: 3 + Math.max(0, (slot?.level ?? spell.level) - 1) } : {}),
@@ -1280,7 +1281,7 @@ function Index() {
             name: nextConcentration.name,
             remainingSeconds: nextConcentration.remainingSeconds ?? spellDurationSeconds(nextConcentration.duration) ?? 3600,
             targetIsSelf: nextConcentration.targetIsSelf,
-            spell.damageType: nextConcentration.spell.damageType,
+            damageType: nextConcentration.damageType,
           });
         }
         if (refreshedEffect) activeDefenses = syncSpellDefenses(activeDefenses, refreshedEffect);
@@ -1323,7 +1324,7 @@ function Index() {
       let formula = damageFormula ? resolveFormula(damageFormula, spellContext) : undefined;
       if (spell.rollOptions?.length) formula = undefined;
       const isLifeDomain = character.subclasses?.cleric === "life-domain";
-      const isHealingSpell = /gyógyítás|healing/i.test(spell.spell.damageType ?? "");
+      const isHealingSpell = /gyógyítás|healing/i.test(spell.damageType ?? "");
       if (formula && slot && !viaDivineIntervention && isLifeDomain && isHealingSpell && spell.level > 0) {
         formula = lifeDomainHealingFormula(formula, slotLevel);
       }
@@ -1402,7 +1403,7 @@ function Index() {
     const spell = derived.spells.find((entry) => entry.id === spellId);
     const option = spell?.rollOptions?.find((entry) => entry.id === optionId);
     if (!spell || !option) return;
-    const slotLevel = selectedSpellSlotLevels[spellId] ?? spell.level;
+    const slotLevel = character.concentrationSpell.slotLevel ?? selectedSpellSlotLevels[spellId] ?? spell.level;
     let formula = resolveFormula(
       spellRollOptionFormulaAtLevel(option, slotLevel),
       formulaContextFor(character, derived, slotLevel),
@@ -3244,7 +3245,7 @@ function Index() {
                               mágikus hatásokra és mágikus tárgyakra is alkalmazd a varázslat szabályait.
                             </p>
                           )}
-                          {["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura", "gate", "aura-of-vitality"].includes(character.concentrationSpell.spellId) && (
+                          {["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura", "gate", "aura-of-vitality"].includes(character.concentrationSpell.spellId) && (
                             <>
                               {character.concentrationSpell.spellId === "calm-emotions" && (
                                 <p className="ddb-muted">
@@ -3414,7 +3415,7 @@ function Index() {
                                   placeholder="Célpont, helyszín vagy idézett lény neve"
                                   onChange={(event) => setCharacter((current) => {
                                     const active = current.concentrationSpell;
-                                    if (!active || !["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura", "gate"].includes(active.spellId)) return current;
+                                    if (!active || !["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura", "gate"].includes(active.spellId)) return current;
                                     const limit = active.targetLimit ?? 20;
                                     const targetNames = event.target.value
                                       .split(",")

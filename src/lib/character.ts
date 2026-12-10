@@ -79,7 +79,7 @@ export interface Character {
   divineInterventionCooldown?: number;
   warGodsBlessing?: { shieldOfFaith?: { targetName: string; targetIsSelf: boolean; roundsRemaining: number }; spiritualWeapon?: { location: string; roundsRemaining: number } };
   /** The currently active concentration spell, if any. */
-  concentrationSpell?: { spellId: string; name: string; duration?: string; remainingSeconds?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
+  concentrationSpell?: { spellId: string; name: string; duration?: string; remainingSeconds?: number; slotLevel?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
   /** Active non-concentration spells with a finite, trackable duration. */
   activeSpellEffects?: Array<{ spellId: string; name: string; duration?: string; remainingSeconds: number; targetIsSelf?: boolean; damageType?: DamageType }>;
   /** Manually selected or automatically granted defenses affecting this character. */
@@ -502,6 +502,9 @@ export function normalizeCharacter(
             ...(typeof r.concentrationSpell.duration === "string" ? { duration: r.concentrationSpell.duration } : {}),
             ...(typeof r.concentrationSpell.remainingSeconds === "number" && Number.isFinite(r.concentrationSpell.remainingSeconds) && r.concentrationSpell.remainingSeconds > 0
               ? { remainingSeconds: Math.min(86400, Math.floor(r.concentrationSpell.remainingSeconds)) }
+              : {}),
+            ...(typeof r.concentrationSpell.slotLevel === "number" && Number.isInteger(r.concentrationSpell.slotLevel) && r.concentrationSpell.slotLevel >= 1 && r.concentrationSpell.slotLevel <= 9
+              ? { slotLevel: r.concentrationSpell.slotLevel }
               : {}),
             ...(r.concentrationSpell.targetIsSelf === true ? { targetIsSelf: true } : {}),
             ...(Array.isArray(r.concentrationSpell.targetNames) ? { targetNames: r.concentrationSpell.targetNames.filter((name): name is string => typeof name === "string").map((name) => name.trim()).filter(Boolean).slice(0, 20) } : {}),
