@@ -599,6 +599,9 @@ describe("data-driven rules engine", () => {
 
     expect(resolveFormula(spellDamageFormulaAtLevel(spell, 3)!, context)).toBe("1d6+3+1d6+1d6");
     expect(derived.level).toBe(5);
+
+    const healSpell = SRD_CONTENT.spells.find((entry) => entry.id === "heal")!;
+    expect(spellDamageFormulaAtLevel(healSpell, 8)).toBe("70+10+10");
   });
 
   it("restores only short-rest resources on a short rest", () => {

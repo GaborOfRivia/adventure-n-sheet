@@ -4502,7 +4502,11 @@
       },
       "damageFormula": "70",
       "damageType": "gyógyítás",
-      "englishName": "Heal"
+      "englishName": "Heal",
+      "upcast": {
+        "formulaPerLevel": "10",
+        "startsAtLevel": 6
+      }
     },
     {
       "source": "PHB2024",
