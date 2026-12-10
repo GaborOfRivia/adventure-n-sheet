@@ -5,9 +5,10 @@ import type { SpellRule } from '@/types/rules';
 // Compatibility for the small SRD list predating class-list metadata, not a spell database.
 const LEGACY_CLERIC_IDS = new Set(['cure-wounds', 'guidance', 'sacred-flame', 'thaumaturgy', 'light', 'mending', 'resistance', 'spare-the-dying', 'toll-the-dead', 'word-of-radiance']);
 export function isClericSpell(spell: SpellRule): boolean {
-  if (spell.source === 'PHB2024') return true;
   const classes = spell.classes ?? spell.classIds;
-  return classes ? classes.some((id) => id.toLowerCase() === 'cleric') : LEGACY_CLERIC_IDS.has(spell.id);
+  if (classes) return classes.some((id) => id.toLowerCase() === 'cleric');
+  if (spell.source === 'PHB2024') return true;
+  return LEGACY_CLERIC_IDS.has(spell.id);
 }
 /** Highest spell level a class can access from its own class level (2024 PHB progression). */
 export function maximumSpellLevelForCaster(

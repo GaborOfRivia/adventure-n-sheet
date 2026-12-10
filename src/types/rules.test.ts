@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SRD_CONTENT } from "@/lib/rules";
+import { isClericSpell } from "@/lib/cleric-spellbook";
 import { validateContentPack } from "./rules";
 
 describe("rules content schema", () => {
@@ -83,7 +84,7 @@ describe("rules content schema", () => {
   });
 
   it("includes the complete 2024 PHB Cleric spell list with descriptions and casting metadata", () => {
-    const clericSpells = SRD_CONTENT.spells.filter((spell) => spell.source === "PHB2024");
+    const clericSpells = SRD_CONTENT.spells.filter((spell) => spell.source === "PHB2024" && isClericSpell(spell));
     const countsByLevel = Array.from({ length: 10 }, (_, level) =>
       clericSpells.filter((spell) => spell.level === level).length,
     );

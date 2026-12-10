@@ -26,7 +26,7 @@ import {
 } from "./engine";
 import { ABILITY_IDS, SRD_CONTENT, type AbilityId } from "./rules";
 import { contentPackSchema, type ContentPack, type SpellRule } from "@/types/rules";
-import { clericDomainSpellIds, clericPreparationLimit, preparedClericSpells, toggleClericSpell } from "./cleric-spellbook";
+import { clericDomainSpellIds, clericPreparationLimit, isClericSpell, preparedClericSpells, toggleClericSpell } from "./cleric-spellbook";
 
 const srd = contentPackSchema.parse({
   schemaVersion: 1,
@@ -140,6 +140,14 @@ describe("Cleric · Domain spells are always prepared", () => {
     const character = characterWithClass("cleric", level);
     character.subclasses = { cleric: domain };
     expect(clericDomainSpellIds(character)).toEqual(expect.arrayContaining(expectedIds));
+  });
+
+  it("keeps non-Cleric domain spells out of the selectable Cleric spell list", () => {
+    const faerieFire = SRD_CONTENT.spells.find((spell) => spell.id === "faerie-fire")!;
+    expect(isClericSpell(faerieFire)).toBe(false);
+    const character = characterWithClass("cleric", 3);
+    character.subclasses = { cleric: "light-domain" };
+    expect(clericDomainSpellIds(character)).toContain("faerie-fire");
   });
 
   it("does not unlock domain spells before Cleric level 3 or at the wrong subclass", () => {
