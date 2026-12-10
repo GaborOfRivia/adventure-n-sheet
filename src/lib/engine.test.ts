@@ -26,7 +26,7 @@ import {
 } from "./engine";
 import { ABILITY_IDS, SRD_CONTENT, type AbilityId } from "./rules";
 import { contentPackSchema, type ContentPack, type SpellRule } from "@/types/rules";
-import { clericDomainSpellIds, clericPreparationLimit, preparedClericSpells, toggleClericSpell } from "./cleric-spellbook";
+import { clericDomainSpellIds, clericPreparationLimit, isClericSpell, preparedClericSpells, toggleClericSpell } from "./cleric-spellbook";
 
 const srd = contentPackSchema.parse({
   schemaVersion: 1,
