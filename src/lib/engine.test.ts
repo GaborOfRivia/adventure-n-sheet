@@ -604,6 +604,14 @@ describe("data-driven rules engine", () => {
     const healSpell = SRD_CONTENT.spells.find((entry) => entry.id === "heal")!;
     expect(spellDamageFormulaAtLevel(healSpell, 8)).toBe("70+10+10");
 
+    const prayerOfHealing = SRD_CONTENT.spells.find((entry) => entry.id === "prayer-of-healing")!;
+    expect(spellDamageFormulaAtLevel(prayerOfHealing, 2)).toBe("2d8+@wis.mod");
+    expect(spellDamageFormulaAtLevel(prayerOfHealing, 4)).toBe("2d8+@wis.mod+1d8+1d8");
+
+    const massHealingWord = SRD_CONTENT.spells.find((entry) => entry.id === "mass-healing-word")!;
+    expect(spellDamageFormulaAtLevel(massHealingWord, 3)).toBe("2d4+@wis.mod");
+    expect(spellDamageFormulaAtLevel(massHealingWord, 5)).toBe("2d4+@wis.mod+1d4+1d4");
+
     const spiritGuardians = SRD_CONTENT.spells.find((entry) => entry.id === "spirit-guardians")!;
     expect(spiritGuardians.rollOptions?.map((option) => spellRollOptionFormulaAtLevel(option, 7))).toEqual([
       "3d8+1d8+1d8",
