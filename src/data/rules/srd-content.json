@@ -3813,7 +3813,7 @@
       "name": "Őrző szellemek",
       "level": 3,
       "school": "Megidézés",
-      "description": "Szellemek vesznek körül 15 láb sugarú térben. A területet általad választott lények akadályozó terepként érzékelik, és amikor egy ellenséges lény először belép a területre vagy ott kezdi a körét, Bölcsesség mentőt dob; sikertelenség esetén sugárzó vagy nekrotikus sebzést szenved.",
+      "description": "Védelmező szellemek lebegnek körülötted 15 láb sugarú térben. A területet általad kijelölt lények kivételével minden lény sebessége a felére csökken. Amikor a tér belép egy lény helyére, illetve egy lény belép a térbe vagy ott fejezi be a körét, Bölcsesség mentőt dob. Sikertelenség esetén, ha jó vagy semleges vagy, 3d8 sugárzó sebzést szenved; ha gonosz vagy, 5d8 nekrotikus sebzést. Sikeres mentő esetén a sebzés fele jár. Egy lény körönként csak egyszer dob mentőt. Minden 5. szint feletti varázslathelyszint után a sebzés 1d8-cal nő.",
       "castingTime": "1 akció",
       "range": "Önmagad (15 láb sugár)",
       "duration": "Összpontosítás, legfeljebb 10 perc",
@@ -3827,7 +3827,7 @@
       "rollOptions": [
         {
           "id": "radiant",
-          "label": "Sugárzó sebzés",
+          "label": "Sugárzó sebzés (jó vagy semleges)",
           "formula": "3d8",
           "damageType": "sugárzó",
           "upcast": {
@@ -3837,7 +3837,7 @@
         },
         {
           "id": "necrotic",
-          "label": "Nekrotikus sebzés",
+          "label": "Nekrotikus sebzés (gonosz)",
           "formula": "5d8",
           "damageType": "nekrotikus",
           "upcast": {
