@@ -4284,7 +4284,7 @@
       "name": "Rovarfelhő",
       "level": 5,
       "school": "Megidézés",
-      "description": "Csípő rovarokból álló felhőt idézel egy 20 láb sugarú gömbbe. A terület nehéz terep, a benne lévő lények a körük kezdetén vagy belépéskor sebzést szenvednek, és a látásukat is akadályozza a raj.",
+      "description": "Rajzó sáskák töltenek meg egy általad választott pont körül egy 20 láb sugarú gömböt. A gömb a varázslat teljes időtartama alatt megmarad; területe enyhén homályos és nehéz terep. Amikor a raj megjelenik, minden benne lévő lény Állóképesség mentőt dob: sikertelenség esetén 4d10 szúró sebzést szenved, siker esetén a sebzés felét. A lény akkor is mentőt dob, amikor egy körben először belép a területre, vagy ott fejezi be a körét; egy lény körönként csak egyszer dob mentőt. Magasabb szintű varázslathely esetén a sebzés minden 5. szint feletti helyszint után 1d10-zel nő.",
       "castingTime": "1 akció",
       "range": "300 láb",
       "duration": "Összpontosítás, legfeljebb 10 perc",
@@ -4292,7 +4292,7 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": "néhány cukor, néhány szem gabona és egy kevés zsír"
+        "materialDescription": "egy sáska"
       },
       "englishName": "Insect Plague"
     },
