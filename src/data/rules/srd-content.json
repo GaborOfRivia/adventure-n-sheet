@@ -4628,7 +4628,7 @@
       "name": "Égi lény megidézése",
       "level": 7,
       "school": "Megidézés",
-      "description": "Egy égi lény jelenik meg egy szabad helyen, és a varázslat idejére szövetségesként segít. Követi a szóbeli parancsaidat, és a varázslat végén eltűnik.",
+      "description": "Egy 10 láb sugarú, 40 láb magas fényhenger jelenik meg. A benne lévő vagy oda belépő lényekre Gyógyító fényt vagy Sebző fényt irányíthatsz. A hengert a körödben legfeljebb 30 lábbal mozgathatod.",
       "castingTime": "1 akció",
       "range": "90 láb",
       "duration": "Összpontosítás, legfeljebb 10 perc",
@@ -4638,7 +4638,29 @@
         "material": true,
         "materialDescription": "egy aranyozott ereklyetartó"
       },
-      "englishName": "Conjure Celestial"
+      "englishName": "Conjure Celestial",
+      "rollOptions": [
+        {
+          "id": "healing-light",
+          "label": "Gyógyító fény",
+          "formula": "4d12+@wis.mod",
+          "damageType": "gyógyítás",
+          "upcast": {
+            "formulaPerLevel": "1d12",
+            "startsAtLevel": 7
+          }
+        },
+        {
+          "id": "searing-light",
+          "label": "Sebző fény",
+          "formula": "6d12",
+          "damageType": "sugárzó",
+          "upcast": {
+            "formulaPerLevel": "1d12",
+            "startsAtLevel": 7
+          }
+        }
+      ]
     },
     {
       "source": "PHB2024",

@@ -57,6 +57,7 @@ import {
   resolveFormula,
   resolveRollMode,
   spellDamageFormulaAtLevel,
+  spellRollOptionFormulaAtLevel,
   spellSaveDC,
   searUndeadDamageFormula,
   type DerivedFeature,
@@ -1240,6 +1241,7 @@ function Index() {
           ? {
               spellId: spell.id,
               name: spellDisplayName(spell),
+              slotLevel: slot?.level ?? spell.level,
               ...(spell.duration ? { duration: spell.duration } : {}),
               ...(spellDurationSeconds(spell.duration) ? { remainingSeconds: spellDurationSeconds(spell.duration) } : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetIsSelf
@@ -1249,11 +1251,11 @@ function Index() {
                 ? { damageType: previousConcentration.damageType }
                 : {}),
               ...(["bless", "bane"].includes(spell.id) ? { targetLimit: 3 + Math.max(0, (slot?.level ?? spell.level) - 1) } : {}),
-              ...(["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "gate"].includes(spell.id) ? { targetLimit: 1 } : {}),
+              ...(["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "gate"].includes(spell.id) ? { targetLimit: 1 } : {}),
               ...(["enhance-ability", "hold-person"].includes(spell.id) ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 2) } : {}),
               ...(spell.id === "banishment" ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 4) } : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
-                ? { targetNames: previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, (slot?.level ?? spell.level) - 1) : ["enhance-ability", "hold-person"].includes(spell.id) ? 1 + Math.max(0, (slot?.level ?? spell.level) - 2) : ["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake"].includes(spell.id) ? 1 : spell.id === "banishment" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 4) : 20) }
+                ? { targetNames: previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, (slot?.level ?? spell.level) - 1) : ["enhance-ability", "hold-person"].includes(spell.id) ? 1 + Math.max(0, (slot?.level ?? spell.level) - 2) : ["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake"].includes(spell.id) ? 1 : spell.id === "banishment" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 4) : 20) }
                 : {}),
             }
           : current.concentrationSpell;
@@ -1320,6 +1322,7 @@ function Index() {
       const spellContext = formulaContextFor(character, derived, slotLevel);
       const damageFormula = spellDamageFormulaAtLevel(spell, slotLevel);
       let formula = damageFormula ? resolveFormula(damageFormula, spellContext) : undefined;
+      if (spell.rollOptions?.length) formula = undefined;
       const isLifeDomain = character.subclasses?.cleric === "life-domain";
       const isHealingSpell = /gyógyítás|healing/i.test(spell.damageType ?? "");
       if (formula && slot && !viaDivineIntervention && isLifeDomain && isHealingSpell && spell.level > 0) {
@@ -1392,6 +1395,34 @@ function Index() {
     } finally {
       if (slot) releaseResource(slot.id);
       if (viaDivineIntervention && interventionResource) releaseResource(interventionResource.id);
+    }
+  }
+
+  async function rollActiveSpellOption(spellId: string, optionId: string) {
+    if (!rollReady || character.concentrationSpell?.spellId !== spellId) return;
+    const spell = derived.spells.find((entry) => entry.id === spellId);
+    const option = spell?.rollOptions?.find((entry) => entry.id === optionId);
+    if (!spell || !option) return;
+    const slotLevel = character.concentrationSpell.slotLevel ?? selectedSpellSlotLevels[spellId] ?? spell.level;
+    let formula = resolveFormula(
+      spellRollOptionFormulaAtLevel(option, slotLevel),
+      formulaContextFor(character, derived, slotLevel),
+    );
+    const isHealing = /gyógyítás|healing/i.test(option.damageType ?? "");
+    const isLifeDomain = character.subclasses?.cleric === "life-domain";
+    const clericLevel = character.classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;
+    if (isHealing && isLifeDomain) formula = lifeDomainHealingFormula(formula, slotLevel);
+    if (isHealing && isLifeDomain && clericLevel >= 17) formula = maximizeHealingFormula(formula);
+    const result = await performRoll(
+      formula,
+      `${spellDisplayName(spell)} · ${option.label} (${option.damageType ?? "hatás"})`,
+      "damage",
+    );
+    if (result && isHealing && isLifeDomain && clericLevel >= 6) {
+      setPendingBlessedHealer({
+        spellName: spellDisplayName(spell),
+        bonus: blessedHealerBonus(spell.level),
+      });
     }
   }
 
@@ -3301,11 +3332,26 @@ function Index() {
                                 </p>
                               )}
                               {character.concentrationSpell.spellId === "conjure-celestial" && (
-                                <p className="ddb-muted">
-                                  Égi lény megidézése (Conjure Celestial): jegyezd fel a megidézett égi lény nevét.
-                                  A lény a varázslat hatótávján belüli szabad helyen jelenik meg, és szövetségesként
-                                  követi a szóbeli parancsaidat. A varázslat legfeljebb 10 percig tarthat.
-                                </p>
+                                <>
+                                  <p className="ddb-muted">
+                                    Égi lény megidézése (Conjure Celestial): jegyezd fel a 10 láb sugarú, 40 láb magas
+                                    fényhenger helyét és az érintett lényeket. A hengert a körödben legfeljebb 30 lábbal
+                                    mozgathatod; egy lény körönként csak egyszer lehet érintett.
+                                  </p>
+                                  <div className="ddb-spellbook-entry-actions">
+                                    {derived.spells.find((spell) => spell.id === "conjure-celestial")?.rollOptions?.map((option) => (
+                                      <button
+                                        key={option.id}
+                                        type="button"
+                                        className="ddb-spellbook-cast-button"
+                                        disabled={!rollReady}
+                                        onClick={() => void rollActiveSpellOption("conjure-celestial", option.id)}
+                                      >
+                                        {option.label} dobása
+                                      </button>
+                                    ))}
+                                  </div>
+                                </>
                               )}
                               {character.concentrationSpell.spellId === "control-weather" && (
                                 <p className="ddb-muted">
@@ -3758,7 +3804,7 @@ function Index() {
                             >
                               {automatic ? "Automatikus" : manuallySelected ? "Eltávolítás" : spell.level === 0 ? "Kiválasztás" : "Előkészítés"}
                             </button>
-                            {slotOptions.filter((option) => option.level > spell.level).length > 0 && (
+{slotOptions.filter((option) => option.level > spell.level).length > 0 && (
 
                               <label className="ddb-spell-slot-picker">
 
@@ -3856,7 +3902,7 @@ function Index() {
                         </div>
                         <div className="ddb-content-row-actions">
 
-                          {slotOptions.filter((option) => option.level > spell.level).length > 0 && (
+{slotOptions.filter((option) => option.level > spell.level).length > 0 && (
 
                             <label className="ddb-spell-slot-picker">
 

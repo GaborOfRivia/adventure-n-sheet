@@ -113,6 +113,16 @@ export function spellDamageFormulaAtLevel(spell: SpellRule, slotLevel: number): 
   return [formula, ...Array.from({ length: count }, () => upcast.formulaPerLevel)].join("+");
 }
 
+export function spellRollOptionFormulaAtLevel(
+  option: NonNullable<SpellRule["rollOptions"]>[number],
+  slotLevel: number,
+): string {
+  const upcast = option.upcast;
+  if (!upcast || slotLevel <= upcast.startsAtLevel) return option.formula;
+  const count = slotLevel - upcast.startsAtLevel;
+  return [option.formula, ...Array.from({ length: count }, () => upcast.formulaPerLevel)].join("+");
+}
+
 export interface DerivedFeature {
   ownerType: "class" | "subclass" | "species" | "background" | "feat" | "item" | "spell";
   ownerId: string;
