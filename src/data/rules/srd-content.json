@@ -2716,7 +2716,7 @@
       "source": "PHB2024",
       "level": 1,
       "school": "Bűbáj",
-      "description": "Legfeljebb három lényt áldasz meg. Amíg a varázslat tart, a célpontok 1d4-et adhatnak minden támadódobásukhoz és mentődobásukhoz.",
+      "description": "Legfeljebb három lényt áldasz meg. Amíg a varázslat tart, a célpontok 1d4-et adhatnak minden támadódobásukhoz és mentődobásukhoz. Minden, az 1. szint feletti varázslathelyszint után egy további lényt célozhatsz meg.",
       "castingTime": "1 akció",
       "range": "30 láb",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -2731,7 +2731,7 @@
       "englishName": "Bless",
       "targetUpcast": {
         "additionalTargetsPerLevel": 1,
-        "startsAtLevel": 1
+        "startsAtLevel": 2
       }
     },
     {
@@ -2740,7 +2740,7 @@
       "source": "PHB2024",
       "level": 1,
       "school": "Bűbáj",
-      "description": "Egy általad látott lénynek egyszavas parancsot adsz. Ha elbukja a Bölcsesség mentőt, a következő körében a választott parancs szerint cselekszik: Közelíts, Dobd el, Menekülj, Fetrengj vagy Állj.",
+      "description": "Egy általad látott lénynek egyszavas parancsot adsz. Ha elbukja a Bölcsesség mentőt, a következő körében a választott parancs szerint cselekszik: Közelíts, Dobd el, Menekülj, Fetrengj vagy Állj. Minden, az 1. szint feletti varázslathelyszint után egy további lényt célozhatsz meg.",
       "castingTime": "1 akció",
       "range": "60 láb",
       "duration": "Azonnali",
@@ -2758,7 +2758,7 @@
       "englishName": "Command",
       "targetUpcast": {
         "additionalTargetsPerLevel": 1,
-        "startsAtLevel": 1
+        "startsAtLevel": 2
       }
     },
     {
@@ -3272,7 +3272,7 @@
       "name": "Gyógyító ima",
       "level": 2,
       "school": "Abjuráció",
-      "description": "Egy imával legfeljebb hat, általad választott, hatótávon belüli lényt gyógyítasz. A varázslat nem hat élőhalottakra vagy szerkezetekre.",
+      "description": "Egy imával legfeljebb hat, általad választott, hatótávon belüli lényt gyógyítasz. A varázslat nem hat élőhalottakra vagy szerkezetekre. Minden, a 2. szint feletti varázslathelyszint után a gyógyítás 1d8-cal nő.",
       "castingTime": "10 perc",
       "range": "30 láb",
       "duration": "Azonnali",
@@ -3286,7 +3286,7 @@
       "damageType": "gyógyítás",
       "upcast": {
         "formulaPerLevel": "1d8",
-        "startsAtLevel": 2
+        "startsAtLevel": 3
       },
       "englishName": "Prayer Of Healing"
     },
@@ -4318,7 +4318,7 @@
       "name": "Tömeges sebek gyógyítása",
       "level": 5,
       "school": "Abjuráció",
-      "description": "Gyógyító energia árad egy 30 láb sugarú pontból. Legfeljebb hat, általad választott lény életerőt nyer vissza; a varázslat nem hat élőhalottakra vagy szerkezetekre.",
+      "description": "Gyógyító energia árad egy 30 láb sugarú pontból. Legfeljebb hat, általad választott lény életerőt nyer vissza; a varázslat nem hat élőhalottakra vagy szerkezetekre. Minden, az 5. szint feletti varázslathelyszint után a gyógyítás 1d8-cal nő.",
       "castingTime": "1 akció",
       "range": "60 láb (30 láb sugarú gömb)",
       "duration": "Azonnali",
@@ -4332,7 +4332,7 @@
       "damageType": "gyógyítás",
       "upcast": {
         "formulaPerLevel": "1d8",
-        "startsAtLevel": 5
+        "startsAtLevel": 6
       },
       "englishName": "Mass Cure Wounds"
     },
@@ -4412,7 +4412,7 @@
       "name": "Égi lény megidézése",
       "level": 5,
       "school": "Megidézés",
-      "description": "Egy égi szellemet idézel meg, amely a varázslat idejére szövetségesként harcol melletted. A lény a te kezdeményezésed után cselekszik, és követi a szóbeli parancsaidat.",
+      "description": "Egy égi szellemet idézel meg, amely a varázslat idejére szövetségesként harcol melletted. A lény a te kezdeményezésed után cselekszik, és követi a szóbeli parancsaidat. Minden, az 5. szint feletti varázslathelyszint után az égi szellem gyógyítása és sebzése 1d12-vel nő.",
       "castingTime": "1 akció",
       "range": "90 láb",
       "duration": "Összpontosítás, legfeljebb 1 óra",
@@ -4423,8 +4423,8 @@
         "materialDescription": "egy aranyozott ereklyetartó, legalább 500 arany értékben"
       },
       "upcast": {
-        "formulaPerLevel": "1",
-        "startsAtLevel": 5
+        "formulaPerLevel": "1d12",
+        "startsAtLevel": 6
       },
       "englishName": "Summon Celestial"
     },
