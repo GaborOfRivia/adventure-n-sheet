@@ -462,6 +462,21 @@ export function deriveSheet(
     spells.push(spell);
     addFeatures("spell", spell.id, spell.features, level);
   };
+  if (character.subclasses?.cleric === "life-domain") {
+    const lifeDomainSpellUnlocks = [
+      { level: 3, ids: ["aid", "bless", "cure-wounds", "lesser-restoration"] },
+      { level: 5, ids: ["mass-healing-word", "revivify"] },
+      { level: 7, ids: ["aura-of-life", "death-ward"] },
+      { level: 9, ids: ["greater-restoration", "mass-cure-wounds"] },
+    ];
+    for (const unlock of lifeDomainSpellUnlocks) {
+      if (clericLevel < unlock.level) continue;
+      for (const spellId of unlock.ids) {
+        const spell = rules.spells.find((entry) => entry.id === spellId);
+        if (spell) addSpell(spell);
+      }
+    }
+  }
   if (clericLevel >= 1 && character.divineOrder === "thaumaturge" && character.divineOrderCantripId) {
     const extraCantrip = rules.spells.find((spell) => spell.id === character.divineOrderCantripId && spell.level === 0);
     if (extraCantrip) addSpell(extraCantrip);

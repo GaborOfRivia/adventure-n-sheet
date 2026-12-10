@@ -125,6 +125,25 @@ describe("Cleric Channel Divinity", () => {
   });
 });
 
+describe("Life Domain · Domain Spells", () => {
+  it("automatically grants the four level 3 domain spells", () => {
+    const character = characterWithClass("cleric", 3);
+    character.subclasses = { cleric: "life-domain" };
+    const ids = deriveSheet(character, SRD_CONTENT).spells.map((spell) => spell.id);
+    expect(ids).toEqual(expect.arrayContaining(["aid", "bless", "cure-wounds", "lesser-restoration"]));
+    expect(ids).not.toContain("mass-healing-word");
+  });
+
+  it("unlocks later domain spells at Cleric levels 5, 7 and 9", () => {
+    const character = characterWithClass("cleric", 9);
+    character.subclasses = { cleric: "life-domain" };
+    const ids = deriveSheet(character, SRD_CONTENT).spells.map((spell) => spell.id);
+    expect(ids).toEqual(expect.arrayContaining([
+      "mass-healing-word", "revivify", "aura-of-life", "death-ward", "greater-restoration", "mass-cure-wounds",
+    ]));
+  });
+});
+
 describe("Life Domain · Disciple of Life", () => {
   it("adds 2 plus the expended spell slot level to healing spells", () => {
     expect(lifeDomainHealingFormula("1d8+3", 1)).toBe("1d8+3+2+1");
