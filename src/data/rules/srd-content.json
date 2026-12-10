@@ -5099,6 +5099,159 @@
         "materialDescription": "legalább 25 000 arany értékű gyémánt, amelyet a varázslat elfogyaszt"
       },
       "englishName": "True Resurrection"
+    },
+    {
+      "id": "faerie-fire",
+      "name": "Tündérfény",
+      "englishName": "Faerie Fire",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Evokáció",
+      "description": "A hatótávon belüli, általad kijelölt 20 láb oldalhosszúságú kockában lévő tárgyakat választott színű fény rajzolja körül. A lényeknek Ügyesség mentődobást kell tenniük; sikertelenség esetén ők is fénylő körvonalat kapnak. A megjelölt célpontok nem használhatják a Láthatatlan állapot előnyeit, 10 láb sugarú halvány fényt bocsátanak ki, és a rájuk irányuló támadások előnnyel történnek, ha a támadó látja őket.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "concentration": true,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "classes": [
+        "cleric",
+        "bard",
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "scorching-ray",
+      "name": "Perzselő sugár",
+      "englishName": "Scorching Ray",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Evokáció",
+      "description": "Három lángoló sugarat hozol létre. Mindegyikhez külön távolsági varázslattámadást végzel; a sugarakat egy vagy több, hatótávon belüli célpontra irányíthatod. Találat esetén a sugár 2d6 tűzsebzést okoz. Magasabb szintű varázslathely használatakor minden további szint után egy újabb sugarat hozol létre.",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Azonnali",
+      "concentration": false,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "2d6",
+      "damageType": "tűz",
+      "upcast": {
+        "formulaPerLevel": "2d6",
+        "startsAtLevel": 3
+      },
+      "classes": [
+        "cleric",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "see-invisibility",
+      "name": "Láthatatlanság látása",
+      "englishName": "See Invisibility",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Jóslás",
+      "description": "A varázslat időtartama alatt a Láthatatlan állapotú lényeket és tárgyakat úgy látod, mintha láthatóak lennének. Az Éteri Síkra is ráláthatsz; az ott lévő lények és tárgyak kísérteties, áttetsző formában jelennek meg.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "1 óra",
+      "concentration": false,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy csipet talkum"
+      },
+      "classes": [
+        "cleric",
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "fireball",
+      "name": "Tűzgolyó",
+      "englishName": "Fireball",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Evokáció",
+      "description": "Egy fényes szikra a hatótávon belül választott pontra száguld, majd 20 láb sugarú gömbben felrobban. A területen lévő lények Ügyesség mentődobást tesznek; sikertelenség esetén 8d6 tűzsebzést szenvednek, siker esetén ennek felét. A területen lévő, viselt vagy hordott tárgyakon kívüli gyúlékony tárgyak lángra kapnak. Magasabb szintű varázslathelyenként a sebzés 1d6-tal nő.",
+      "castingTime": "1 akció",
+      "range": "150 láb",
+      "duration": "Azonnali",
+      "concentration": false,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy denevérürülékből és kénből álló golyó"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "8d6",
+      "damageType": "tűz",
+      "upcast": {
+        "formulaPerLevel": "1d6",
+        "startsAtLevel": 3
+      },
+      "classes": [
+        "cleric",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "arcane-eye",
+      "name": "Mágikus szem",
+      "englishName": "Arcane Eye",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Jóslás",
+      "description": "Létrehozol egy láthatatlan, sebezhetetlen szemet a hatótávon belül. Mentálisan kapod a szem által látott képeket, amely minden irányba képes nézni, és 30 láb hatótávú sötétlátással rendelkezik. Bónuszakcióként legfeljebb 30 lábbal mozgathatod bármely irányba. Szilárd akadály nem engedi át, de legalább 1 hüvelyk átmérőjű nyíláson átfér.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "concentration": true,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy kevés denevérszőr"
+      },
+      "classes": [
+        "cleric",
+        "wizard"
+      ],
+      "features": []
     }
   ]
 }
