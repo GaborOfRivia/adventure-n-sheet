@@ -241,4 +241,25 @@ describe("Cleric spellbook rules", () => {
     expect(lowestAvailableSlot(slots, 1, new Set(["spell-slot-1"]))?.id).toBe("pact-slot");
     expect(lowestAvailableSlot(slots, 4)).toBeUndefined();
   });
+
+  it("models Bless and Command additional targets above 1st level", () => {
+    for (const id of ["bless", "command"]) {
+      const spell = SRD_CONTENT.spells.find((entry) => entry.id === id);
+      expect(spell?.targetUpcast).toEqual({ additionalTargetsPerLevel: 1, startsAtLevel: 2 });
+      expect(spell?.description).toContain("egy további lényt célozhatsz meg");
+    }
+  });
+
+  it("models Prayer of Healing, Mass Cure Wounds, and Summon Celestial scaling", () => {
+    const prayer = SRD_CONTENT.spells.find((spell) => spell.id === "prayer-of-healing");
+    const massCure = SRD_CONTENT.spells.find((spell) => spell.id === "mass-cure-wounds");
+    const celestial = SRD_CONTENT.spells.find((spell) => spell.id === "summon-celestial");
+
+    expect(prayer?.upcast).toEqual({ formulaPerLevel: "1d8", startsAtLevel: 3 });
+    expect(prayer?.description).toContain("a gyógyítás 1d8-cal nő");
+    expect(massCure?.upcast).toEqual({ formulaPerLevel: "1d8", startsAtLevel: 6 });
+    expect(massCure?.description).toContain("az 5. szint feletti");
+    expect(celestial?.upcast).toEqual({ formulaPerLevel: "1d12", startsAtLevel: 6 });
+    expect(celestial?.description).toContain("gyógyítása és sebzése 1d12-vel nő");
+  });
 });
