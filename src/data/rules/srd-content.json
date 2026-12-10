@@ -3864,7 +3864,7 @@
         "verbal": true,
         "somatic": false,
         "material": false,
-        "materialDescription": legalább 1000 arany értékű rubinpor
+        "materialDescription": ""
       },
       "englishName": "Tongues"
     },
@@ -4508,7 +4508,7 @@
       "name": "Tiltott terület",
       "level": 6,
       "school": "Abjuráció",
-      "description": "Mágikus védelmet hozol létre egy legfeljebb 40 000 négyzetlábnyi területen. Meghatározott lénytípusok nem léphetnek be, a területre behatoló tiltott lények pedig sebzést szenvednek. A varázslat tartóssá tehető ismételt, egymást követő napi rituáléval.",
+      "description": "Mágikus védőzónát hozol létre, amely legfeljebb 40 000 négyzetláb alapterületet és 50 láb magasságot fed le. A területre nem lehet teleportálni vagy portálon át belépni, és a zóna megakadályozza a síkok közötti utazást is. A varázslat létrehozásakor válassz egy vagy több lénytípust az aberrációk, égi lények, elementálok, tündérek, démonok és élőholtak közül: a kiválasztott típusú lények 5d10 sugárzó vagy nekrotikus sebzést szenvednek, ha egy körben először belépnek a területre, vagy ott fejezik be a körüket. Jelszóval kivételt adhatsz. A zóna nem fedheti át másik Tiltott terület zónáját. Ha ugyanott 50 egymást követő napon elvarázsolod, a hatás eloszlatásig tart.",
       "castingTime": "10 perc",
       "range": "Érintés",
       "duration": "1 nap",
@@ -4516,7 +4516,7 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": "szentelt víz, tömjén és rubinpor"
+        "materialDescription": "legalább 1000 arany értékű rubinpor"
       },
       "englishName": "Forbiddance"
     },
@@ -4583,15 +4583,15 @@
       "name": "Hősök lakomája",
       "level": 6,
       "school": "Megidézés",
-      "description": "Pazar lakomát teremtesz, amelyet legfeljebb tizenkét lény fogyaszthat el. A lakoma elfogyasztása után a résztvevők megnövelt maximális és aktuális életerőt kapnak, valamint védelmet bizonyos mérgek, betegségek és félelemhatások ellen.",
+      "description": "Egy 10 láb élhagyott kockában, egy melletted lévő felületen jelenik meg a lakoma. Legfeljebb tizenkét lény fogyaszthat belőle; az elfogyasztása 1 órát vesz igénybe, és a jótékony hatások csak ezután lépnek életbe. A résztvevők 24 órán át ellenállnak a méregsebzésnek, immunisak a Megrémült és Mérgezett állapotra, maximális ÉP-jük 2d10-zel nő, és ugyanennyi ÉP-t vissza is nyernek.",
       "castingTime": "10 perc",
-      "range": "30 láb",
+      "range": "Önmagad",
       "duration": "Azonnali (a lakoma hatása 24 óráig)",
       "components": {
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": "egy drágakővel kirakott serleg, legalább 1000 arany értékben"
+        "materialDescription": "legalább 1000 arany értékű, drágakövekkel díszített tál, amelyet a varázslat elfogyaszt"
       },
       "englishName": "Heroes' Feast"
     },
