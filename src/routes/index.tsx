@@ -3332,24 +3332,26 @@ function Index() {
                                 </p>
                               )}
                               {character.concentrationSpell.spellId === "conjure-celestial" && (
-                                <p className="ddb-muted">
-                                  Égi lény megidézése (Conjure Celestial): jegyezd fel a 10 láb sugarú, 40 láb magas
-                                  fényhenger helyét és az érintett lényeket. A hengert a körödben legfeljebb 30 lábbal
-                                  mozgathatod; egy lény körönként csak egyszer lehet érintett.
-                                </p>
-                                <div className="ddb-spellbook-entry-actions">
-                                  {derived.spells.find((spell) => spell.id === "conjure-celestial")?.rollOptions?.map((option) => (
-                                    <button
-                                      key={option.id}
-                                      type="button"
-                                      className="ddb-spellbook-cast-button"
-                                      disabled={!rollReady}
-                                      onClick={() => void rollActiveSpellOption("conjure-celestial", option.id)}
-                                    >
-                                      {option.label} dobása
-                                    </button>
-                                  ))}
-                                </div>
+                                <>
+                                  <p className="ddb-muted">
+                                    Égi lény megidézése (Conjure Celestial): jegyezd fel a 10 láb sugarú, 40 láb magas
+                                    fényhenger helyét és az érintett lényeket. A hengert a körödben legfeljebb 30 lábbal
+                                    mozgathatod; egy lény körönként csak egyszer lehet érintett.
+                                  </p>
+                                  <div className="ddb-spellbook-entry-actions">
+                                    {derived.spells.find((spell) => spell.id === "conjure-celestial")?.rollOptions?.map((option) => (
+                                      <button
+                                        key={option.id}
+                                        type="button"
+                                        className="ddb-spellbook-cast-button"
+                                        disabled={!rollReady}
+                                        onClick={() => void rollActiveSpellOption("conjure-celestial", option.id)}
+                                      >
+                                        {option.label} dobása
+                                      </button>
+                                    ))}
+                                  </div>
+                                </>
                               )}
                               {character.concentrationSpell.spellId === "control-weather" && (
                                 <p className="ddb-muted">
