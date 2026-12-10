@@ -142,6 +142,14 @@ describe("Cleric · Domain spells are always prepared", () => {
     expect(clericDomainSpellIds(character)).toEqual(expect.arrayContaining(expectedIds));
   });
 
+  it("keeps non-Cleric domain spells out of the selectable Cleric spell list", () => {
+    const faerieFire = SRD_CONTENT.spells.find((spell) => spell.id === "faerie-fire")!;
+    expect(isClericSpell(faerieFire)).toBe(false);
+    const character = characterWithClass("cleric", 3);
+    character.subclasses = { cleric: "light-domain" };
+    expect(clericDomainSpellIds(character)).toContain("faerie-fire");
+  });
+
   it("does not unlock domain spells before Cleric level 3 or at the wrong subclass", () => {
     const character = characterWithClass("cleric", 2);
     character.subclasses = { cleric: "light-domain" };

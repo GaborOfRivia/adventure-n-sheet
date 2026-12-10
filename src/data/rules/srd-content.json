@@ -5124,7 +5124,6 @@
         "ability": "dex"
       },
       "classes": [
-        "cleric",
         "bard",
         "druid"
       ],
@@ -5159,7 +5158,6 @@
         "startsAtLevel": 3
       },
       "classes": [
-        "cleric",
         "sorcerer",
         "wizard"
       ],
@@ -5185,7 +5183,6 @@
         "materialDescription": "egy csipet talkum"
       },
       "classes": [
-        "cleric",
         "bard",
         "sorcerer",
         "wizard"
@@ -5222,7 +5219,6 @@
         "startsAtLevel": 3
       },
       "classes": [
-        "cleric",
         "sorcerer",
         "wizard"
       ],
@@ -5248,7 +5244,6 @@
         "materialDescription": "egy kevés denevérszőr"
       },
       "classes": [
-        "cleric",
         "wizard"
       ],
       "features": []

@@ -3931,9 +3931,9 @@ function Index() {
                   <section className="ddb-prepared-spells" aria-label="Mindig előkészített doménvarázslatok">
                     <h4>Mindig előkészített doménvarázslatok</h4>
                     <p className="ddb-muted">Ezek nem számítanak bele az előkészíthető varázslatok keretébe.</p>
-                    {clericSpellList.filter((spell) => spell.level > 0 && spell.level <= clericMaxSpellLevel && clericDomainIds.includes(spell.id)).length > 0 ? (
+                    {contentSpells.filter((spell) => spell.level > 0 && spell.level <= clericMaxSpellLevel && clericDomainIds.includes(spell.id)).length > 0 ? (
                       <div className="ddb-prepared-spell-list">
-                        {clericSpellList.filter((spell) => spell.level > 0 && spell.level <= clericMaxSpellLevel && clericDomainIds.includes(spell.id)).map((spell) => (
+                        {contentSpells.filter((spell) => spell.level > 0 && spell.level <= clericMaxSpellLevel && clericDomainIds.includes(spell.id)).map((spell) => (
                           <div className="ddb-prepared-spell" key={spell.id}>
                             <div className="ddb-prepared-spell-main">
                               <strong>{spellDisplayName(spell)}</strong>
