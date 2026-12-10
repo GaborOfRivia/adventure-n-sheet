@@ -171,6 +171,21 @@ describe("Cleric spellbook rules", () => {
     expect(dispelMagic?.description).toContain("DC 10");
   });
 
+
+  it("models Hold Monster target scaling and Wall of Fire damage scaling", () => {
+    const holdMonster = SRD_CONTENT.spells.find((spell) => spell.id === "hold-monster");
+    const wallOfFire = SRD_CONTENT.spells.find((spell) => spell.id === "wall-of-fire");
+
+    expect(holdMonster?.targetUpcast).toEqual({
+      additionalTargetsPerLevel: 1,
+      startsAtLevel: 6,
+    });
+    expect(wallOfFire?.upcast).toEqual({
+      formulaPerLevel: "1d8",
+      startsAtLevel: 4,
+    });
+  });
+
   it("uses the 2024 PHB Cleric Features table for prepared spell limits", () => {
     expect(Array.from({ length: 20 }, (_, index) => clericPreparationLimit(index + 1))).toEqual([
       4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22,
