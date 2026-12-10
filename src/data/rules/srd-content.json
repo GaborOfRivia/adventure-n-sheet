@@ -5289,7 +5289,7 @@
       },
       "targetUpcast": {
         "additionalTargetsPerLevel": 1,
-        "startsAtLevel": 2
+        "startsAtLevel": 1
       },
       "classes": [
         "bard",
@@ -5347,7 +5347,7 @@
       },
       "targetUpcast": {
         "additionalTargetsPerLevel": 1,
-        "startsAtLevel": 3
+        "startsAtLevel": 2
       },
       "classes": [
         "bard",
@@ -5446,7 +5446,7 @@
       "source": "PHB2024",
       "level": 4,
       "school": "Bűbáj",
-      "description": "Egy általad választott pont körül 10 láb sugarú gömbben minden lénynek Bölcsesség mentődobást kell tennie. Aki elbukja, nem használhat bónuszakciót vagy reakciót, és minden köre elején kockadobás határozza meg, hogyan viselkedik: céltalanul mozog, tétlen marad, véletlenszerű közeli lényt támad meg, vagy maga választja meg a cselekvését. A célpontok minden körük végén új mentődobást tehetnek. Magasabb szintű varázslathely esetén a gömb sugara minden 4. szint feletti szint után 5 lábbal nő. A 5. szintű vagy magasabb varázslathely minden további szintje 5 lábbal növeli a gömb sugarát.",
+      "description": "Egy általad választott pont körül 10 láb sugarú gömbben minden lénynek Bölcsesség mentődobást kell tennie. Aki elbukja, nem használhat bónuszakciót vagy reakciót, és minden köre elején kockadobás határozza meg, hogyan viselkedik: céltalanul mozog, tétlen marad, véletlenszerű közeli lényt támad meg, vagy maga választja meg a cselekvését. A célpontok minden körük végén új mentődobást tehetnek. Minden, a 4. szint feletti varázslathelyszint után a gömb sugara 5 lábbal nő.",
       "castingTime": "1 akció",
       "range": "90 láb",
       "duration": "Összpontosítás, legfeljebb 1 perc",
