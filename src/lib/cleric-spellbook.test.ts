@@ -15,7 +15,7 @@ import {
   toggleClericSpell,
 } from "./cleric-spellbook";
 import { SRD_CONTENT } from "./rules";
-import type { DerivedSpellSlot } from "./engine";
+import { spellRollOptionFormulaAtLevel, spellTargetCountAtLevel, type DerivedSpellSlot } from "./engine";
 
 const clericSpells = SRD_CONTENT.spells.filter((spell) => spell.source === "PHB2024" && isClericSpell(spell));
 const cantrips = clericSpells.filter((spell) => spell.level === 0);
@@ -162,7 +162,7 @@ describe("Cleric spellbook rules", () => {
 
     expect(animateDead?.targetUpcast).toEqual({
       additionalTargetsPerLevel: 2,
-      startsAtLevel: 4,
+      startsAtLevel: 3,
     });
     expect(animateDead?.description).toContain("további két élőhalottat");
     expect(createWater?.description).toContain("további 10 gallonnal");
@@ -176,9 +176,9 @@ describe("Cleric spellbook rules", () => {
     const aid = SRD_CONTENT.spells.find((spell) => spell.id === "aid");
     const bane = SRD_CONTENT.spells.find((spell) => spell.id === "bane");
 
-    expect(aid?.upcast).toEqual({ formulaPerLevel: "5", startsAtLevel: 3 });
+    expect(aid?.upcast).toEqual({ formulaPerLevel: "5", startsAtLevel: 2 });
     expect(aid?.description).toContain("további 5-tel");
-    expect(bane?.targetUpcast).toEqual({ additionalTargetsPerLevel: 1, startsAtLevel: 2 });
+    expect(bane?.targetUpcast).toEqual({ additionalTargetsPerLevel: 1, startsAtLevel: 1 });
     expect(bane?.description).toContain("egy további lényt");
   });
 
@@ -188,7 +188,7 @@ describe("Cleric spellbook rules", () => {
 
     expect(holdMonster?.targetUpcast).toEqual({
       additionalTargetsPerLevel: 1,
-      startsAtLevel: 6,
+      startsAtLevel: 5,
     });
     expect(wallOfFire?.upcast).toEqual({
       formulaPerLevel: "1d8",
@@ -296,6 +296,53 @@ describe("Cleric spellbook rules", () => {
     expect(lowestAvailableSlot(slots, 1)?.id).toBe("spell-slot-1");
     expect(lowestAvailableSlot(slots, 1, new Set(["spell-slot-1"]))?.id).toBe("pact-slot");
     expect(lowestAvailableSlot(slots, 4)).toBeUndefined();
+  });
+
+  it("models both Spirit Guardians damage modes and their higher-slot scaling", () => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "spirit-guardians")!;
+    const radiant = spell.rollOptions!.find((option) => option.id === "radiant")!;
+    const necrotic = spell.rollOptions!.find((option) => option.id === "necrotic")!;
+
+    expect(spellRollOptionFormulaAtLevel(radiant, 5)).toBe("3d8");
+    expect(spellRollOptionFormulaAtLevel(radiant, 6)).toBe("3d8+1d8");
+    expect(spellRollOptionFormulaAtLevel(necrotic, 5)).toBe("5d8");
+    expect(spellRollOptionFormulaAtLevel(necrotic, 6)).toBe("5d8+1d8");
+  });
+
+  it("models Banishment's additional targets and keeps Scorching Ray's extra rays distinct", () => {
+    const banishment = SRD_CONTENT.spells.find((spell) => spell.id === "banishment")!;
+    const scorchingRay = SRD_CONTENT.spells.find((spell) => spell.id === "scorching-ray")!;
+
+    expect(banishment.targetUpcast).toEqual({ additionalTargetsPerLevel: 1, startsAtLevel: 4 });
+    expect(spellTargetCountAtLevel(banishment, 4, 1)).toBe(1);
+    expect(spellTargetCountAtLevel(banishment, 5, 1)).toBe(2);
+    expect(scorchingRay.targetUpcast).toBeUndefined();
+    expect(scorchingRay.description).toContain("egy további sugarat");
+  });
+
+  it("documents non-linear Cleric spell slot effects from the 2024 PHB", () => {
+    const water = SRD_CONTENT.spells.find((spell) => spell.id === "create-or-destroy-water");
+    const curse = SRD_CONTENT.spells.find((spell) => spell.id === "bestow-curse");
+    const undead = SRD_CONTENT.spells.find((spell) => spell.id === "create-undead");
+    const flameStrike = SRD_CONTENT.spells.find((spell) => spell.id === "flame-strike");
+
+    expect(water?.description).toContain("50 láb oldalhosszúságú kockában");
+    expect(curse?.description).toContain("9. szintű hely esetén pedig eloszlatásig");
+    expect(undead?.description).toContain("6 Ghoul");
+    expect(flameStrike?.description).toContain("a sugárzó sebzés egyaránt 1d6-tal nő");
+  });
+
+  it("applies Cleric target upcasts immediately above each spell's base level", () => {
+    const bane = SRD_CONTENT.spells.find((spell) => spell.id === "bane")!;
+    const animateDead = SRD_CONTENT.spells.find((spell) => spell.id === "animate-dead")!;
+    const holdMonster = SRD_CONTENT.spells.find((spell) => spell.id === "hold-monster")!;
+
+    expect(spellTargetCountAtLevel(bane, 1, 3)).toBe(3);
+    expect(spellTargetCountAtLevel(bane, 2, 3)).toBe(4);
+    expect(spellTargetCountAtLevel(animateDead, 3, 3)).toBe(3);
+    expect(spellTargetCountAtLevel(animateDead, 4, 3)).toBe(5);
+    expect(spellTargetCountAtLevel(holdMonster, 5, 1)).toBe(1);
+    expect(spellTargetCountAtLevel(holdMonster, 6, 1)).toBe(2);
   });
 
   it("models Bless and Command additional targets above 1st level", () => {

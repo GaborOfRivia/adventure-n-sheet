@@ -2707,7 +2707,7 @@
       "englishName": "Bane",
       "targetUpcast": {
         "additionalTargetsPerLevel": 1,
-        "startsAtLevel": 2
+        "startsAtLevel": 1
       }
     },
     {
@@ -2770,7 +2770,7 @@
       "name": "Víz teremtése vagy elpusztítása",
       "level": 1,
       "school": "Transzmutáció",
-      "description": "Vizet teremtesz vagy semmisítesz meg a hatótávon belül. Teremtéskor legfeljebb 10 gallon tiszta vizet hozhatsz létre egy nyitott edényben, vagy esőt idézhetsz egy 5 láb oldalhosszúságú kockában, amely eloltja a szabad lángokat. Elpusztításkor legfeljebb 10 gallon vizet semmisíthetsz meg egy nyitott edényben, vagy ködöt oszlathatsz fel egy 5 láb oldalhosszúságú kockában. Minden, az 1. szint feletti varázslathelyszint után további 10 gallonnal növelheted a létrehozott vagy elpusztított víz mennyiségét, illetve 5 lábbal a kocka oldalhosszúságát.",
+      "description": "Vizet teremtesz vagy semmisítesz meg a hatótávon belül. Teremtéskor legfeljebb 10 gallon tiszta vizet hozhatsz létre egy nyitott edényben, vagy esőt idézhetsz egy 50 láb oldalhosszúságú kockában, amely eloltja a szabad lángokat. Elpusztításkor legfeljebb 10 gallon vizet semmisíthetsz meg egy nyitott edényben, vagy ködöt oszlathatsz fel egy 5 láb oldalhosszúságú kockában. Minden, az 1. szint feletti varázslathelyszint után további 10 gallonnal növelheted a létrehozott vagy elpusztított víz mennyiségét, illetve 5 lábbal a kocka oldalhosszúságát.",
       "castingTime": "1 akció",
       "range": "30 láb",
       "duration": "Azonnali",
@@ -3038,7 +3038,7 @@
       "englishName": "Aid",
       "upcast": {
         "formulaPerLevel": "5",
-        "startsAtLevel": 3
+        "startsAtLevel": 2
       }
     },
     {
@@ -3434,7 +3434,7 @@
       "englishName": "Animate Dead",
       "targetUpcast": {
         "additionalTargetsPerLevel": 2,
-        "startsAtLevel": 4
+        "startsAtLevel": 3
       }
     },
     {
@@ -3488,7 +3488,7 @@
       "name": "Átok sújtása",
       "level": 3,
       "school": "Nekromancia",
-      "description": "Megérintesz egy lényt, amely Bölcsesség mentőt dob. Sikertelenség esetén átkot választasz: hátrányt kap egy választott képességpróbára és mentődobásra, a támadásai hátránnyal történnek ellened, minden körében Bölcsesség mentőt kell dobnia, vagy a te támadásaid és varázslataid extra nekrotikus sebzést okoznak neki.",
+      "description": "Megérintesz egy lényt, amely Bölcsesség mentőt dob. Sikertelenség esetén átkot választasz: hátrányt kap egy választott képességpróbára és mentődobásra, a támadásai hátránnyal történnek ellened, minden körében Bölcsesség mentőt kell dobnia, vagy a te támadásaid és varázslataid extra nekrotikus sebzést okoznak neki. 4. szintű varázslathely használatakor az összpontosítás legfeljebb 10 percig tarthat. 5. szintű vagy magasabb varázslathely esetén a varázslat nem igényel összpontosítást: 5–6. szintű hely esetén 8 órán át, 7–8. szintű hely esetén 24 órán át tart, 9. szintű hely esetén pedig eloszlatásig.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -3813,7 +3813,7 @@
       "name": "Őrző szellemek",
       "level": 3,
       "school": "Megidézés",
-      "description": "Szellemek vesznek körül 15 láb sugarú térben. A területet általad választott lények akadályozó terepként érzékelik, és amikor egy ellenséges lény először belép a területre vagy ott kezdi a körét, Bölcsesség mentőt dob; sikertelenség esetén sugárzó vagy nekrotikus sebzést szenved.",
+      "description": "Védelmező szellemek lebegnek körülötted 15 láb sugarú térben. A területet általad kijelölt lények kivételével minden lény sebessége a felére csökken. Amikor a tér belép egy lény helyére, illetve egy lény belép a térbe vagy ott fejezi be a körét, Bölcsesség mentőt dob. Sikertelenség esetén, ha jó vagy semleges vagy, 3d8 sugárzó sebzést szenved; ha gonosz vagy, 5d8 nekrotikus sebzést. Sikeres mentő esetén a sebzés fele jár. Egy lény körönként csak egyszer dob mentőt. Minden 5. szint feletti varázslathelyszint után a sebzés 1d8-cal nő.",
       "castingTime": "1 akció",
       "range": "Önmagad (15 láb sugár)",
       "duration": "Összpontosítás, legfeljebb 10 perc",
@@ -3827,7 +3827,7 @@
       "rollOptions": [
         {
           "id": "radiant",
-          "label": "Sugárzó sebzés",
+          "label": "Sugárzó sebzés (jó vagy semleges)",
           "formula": "3d8",
           "damageType": "sugárzó",
           "upcast": {
@@ -3837,7 +3837,7 @@
         },
         {
           "id": "necrotic",
-          "label": "Nekrotikus sebzés",
+          "label": "Nekrotikus sebzés (gonosz)",
           "formula": "5d8",
           "damageType": "nekrotikus",
           "upcast": {
@@ -3950,7 +3950,11 @@
         "material": true,
         "materialDescription": "egy, a célpont számára ellenszenves tárgy"
       },
-      "englishName": "Banishment"
+      "englishName": "Banishment",
+      "targetUpcast": {
+        "additionalTargetsPerLevel": 1,
+        "startsAtLevel": 4
+      }
     },
     {
       "source": "PHB2024",
@@ -4196,7 +4200,7 @@
       "name": "Lángcsapás",
       "level": 5,
       "school": "Evokáció",
-      "description": "Isteni tűz csap le egy 10 láb sugarú, 40 láb magas hengerben. A területen lévő lények Ügyesség mentőt dobnak; sikertelenség esetén teljes, siker esetén fél sebzést szenvednek, a sebzés fele tűz, fele sugárzó.",
+      "description": "Isteni tűz csap le egy 10 láb sugarú, 40 láb magas hengerben. A területen lévő lények Ügyesség mentőt dobnak; sikertelenség esetén teljes, siker esetén fél sebzést szenvednek, a sebzés fele tűz, fele sugárzó. Minden, az 5. szint feletti varázslathelyszint után a tűzsebzés és a sugárzó sebzés egyaránt 1d6-tal nő.",
       "castingTime": "1 akció",
       "range": "60 láb (10 láb sugarú, 40 láb magas henger)",
       "duration": "Azonnali",
@@ -4462,7 +4466,7 @@
       "name": "Élőhalott teremtése",
       "level": 6,
       "school": "Nekromancia",
-      "description": "A varázslat éjszakai rituáléjával holttesteket változtatsz élőhalott szolgákká. A szolgák engedelmeskednek a parancsaidnak, de a varázslat fenntartásához időszakos újraalkalmazásra lehet szükség.",
+      "description": "A varázslat éjszakai rituáléjával holttesteket változtatsz élőhalott szolgákká. A szolgák engedelmeskednek a parancsaidnak, de a varázslat fenntartásához időszakos újraalkalmazásra lehet szükség. 7. szintű varázslathely használatakor legfeljebb 4 Ghoul létrehozására vagy irányításának fenntartására képes. 8. szintű hely esetén 5 Ghoul, vagy 2 Ghast vagy Wight; 9. szintű hely esetén 6 Ghoul, 3 Ghast vagy Wight, illetve 2 Múmia választható.",
       "castingTime": "1 perc",
       "range": "10 láb",
       "duration": "Azonnali",
@@ -5152,7 +5156,7 @@
       "source": "PHB2024",
       "level": 2,
       "school": "Evokáció",
-      "description": "Három lángoló sugarat hozol létre. Mindegyikhez külön távolsági varázslattámadást végzel; a sugarakat egy vagy több, hatótávon belüli célpontra irányíthatod. Találat esetén a sugár 2d6 tűzsebzést okoz. Magasabb szintű varázslathely használatakor minden további szint után egy újabb sugarat hozol létre.",
+      "description": "Három lángoló sugarat hozol létre. Mindegyikhez külön távolsági varázslattámadást végzel; a sugarakat egy vagy több, hatótávon belüli célpontra irányíthatod. Találat esetén a sugár 2d6 tűzsebzést okoz. Minden, a 2. szint feletti varázslathelyszint után egy további sugarat hozol létre.",
       "castingTime": "1 akció",
       "range": "120 láb",
       "duration": "Azonnali",
@@ -5169,10 +5173,6 @@
       },
       "damageFormula": "2d6",
       "damageType": "tűz",
-      "targetUpcast": {
-        "additionalTargetsPerLevel": 1,
-        "startsAtLevel": 3
-      },
       "classes": [
         "sorcerer",
         "wizard"
@@ -5701,7 +5701,7 @@
       "features": [],
       "targetUpcast": {
         "additionalTargetsPerLevel": 1,
-        "startsAtLevel": 6
+        "startsAtLevel": 5
       }
     },
     {
