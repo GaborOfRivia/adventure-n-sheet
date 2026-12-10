@@ -219,7 +219,6 @@ describe("Cleric spellbook rules", () => {
     expect(magicWeapon?.description).toContain("6. vagy magasabb szintű varázslathely");
   });
 
-
   it("covers Cleric healing and damage spell upcast scaling", () => {
     const expected = [
       ["cure-wounds", "2d8", 1],
