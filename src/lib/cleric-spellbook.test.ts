@@ -376,4 +376,23 @@ describe("Cleric spellbook rules", () => {
     expect(massCure?.upcast).toEqual({ formulaPerLevel: "1d8", startsAtLevel: 5 });
     expect(celestial?.upcast).toEqual({ formulaPerLevel: "1", startsAtLevel: 5 });
   });
+
+  it("documents Glyph of Warding's higher-slot damage and stored-spell level", () => {
+    const glyph = SRD_CONTENT.spells.find((spell) => spell.id === "glyph-of-warding")!;
+
+    expect(glyph.description).toContain("minden 5. szint feletti hely esetén");
+    expect(glyph.description).toContain("további 1d8-cal nő");
+    expect(glyph.description).toContain("megegyezhet az Őrző rúnához használt varázslathely szintjével");
+  });
+
+  it("documents Geas's extended duration at 7th, 8th, and 9th-level slots", () => {
+    const geas = SRD_CONTENT.spells.find((spell) => spell.id === "geas")!;
+
+    expect(geas.duration).toBe("30 nap");
+    expect(geas.description).toContain("7. vagy 8. szintű hellyel");
+    expect(geas.description).toContain("565 napra nő");
+    expect(geas.description).toContain("9. szintű hellyel addig tart");
+    expect(geas.description).toContain("legfeljebb naponta egyszer");
+  });
+
 });
