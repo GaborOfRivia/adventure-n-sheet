@@ -4583,7 +4583,7 @@
       "name": "Hősök lakomája",
       "level": 6,
       "school": "Megidézés",
-      "description": "Egy 10 láb élhagyott kockában, egy melletted lévő felületen jelenik meg a lakoma. Legfeljebb tizenkét lény fogyaszthat belőle; az elfogyasztása 1 órát vesz igénybe, és a jótékony hatások csak ezután lépnek életbe. A résztvevők 24 órán át ellenállnak a méregsebzésnek, immunisak a Megrémült és Mérgezett állapotra, maximális ÉP-jük 2d10-zel nő, és ugyanennyi ÉP-t vissza is nyernek.",
+      "description": "Egy üres, 10 láb oldalú kockában, egy melletted lévő felületen jelenik meg a lakoma. Legfeljebb tizenkét lény fogyaszthat belőle; az elfogyasztása 1 órát vesz igénybe, és a jótékony hatások csak ezután lépnek életbe. A résztvevők 24 órán át ellenállnak a méregsebzésnek, immunisak a Megrémült és Mérgezett állapotra, maximális ÉP-jük 2d10-zel nő, és ugyanennyi ÉP-t vissza is nyernek.",
       "castingTime": "10 perc",
       "range": "Önmagad",
       "duration": "Azonnali (a lakoma hatása 24 óráig)",
