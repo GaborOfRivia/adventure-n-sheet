@@ -154,6 +154,23 @@ describe("Cleric spellbook rules", () => {
     expect(allDomainIds.filter((id) => !spellIds.has(id))).toEqual([]);
   });
 
+
+  it("models Animate Dead upcasting and documents non-linear Cleric spell upcasts", () => {
+    const animateDead = SRD_CONTENT.spells.find((spell) => spell.id === "animate-dead");
+    const createWater = SRD_CONTENT.spells.find((spell) => spell.id === "create-or-destroy-water");
+    const dispelMagic = SRD_CONTENT.spells.find((spell) => spell.id === "dispel-magic");
+
+    expect(animateDead?.targetUpcast).toEqual({
+      additionalTargetsPerLevel: 2,
+      startsAtLevel: 4,
+    });
+    expect(animateDead?.description).toContain("további két élőhalottat");
+    expect(createWater?.description).toContain("további 10 gallonnal");
+    expect(createWater?.description).toContain("5 lábbal");
+    expect(dispelMagic?.description).toContain("automatikusan véget vetsz");
+    expect(dispelMagic?.description).toContain("DC 10");
+  });
+
   it("uses the 2024 PHB Cleric Features table for prepared spell limits", () => {
     expect(Array.from({ length: 20 }, (_, index) => clericPreparationLimit(index + 1))).toEqual([
       4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22,
