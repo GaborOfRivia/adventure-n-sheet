@@ -81,7 +81,7 @@ export interface Character {
   /** The currently active concentration spell, if any. */
   concentrationSpell?: { spellId: string; name: string; duration?: string; remainingSeconds?: number; slotLevel?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
   /** Active non-concentration spells with a finite, trackable duration. */
-  activeSpellEffects?: Array<{ spellId: string; name: string; duration?: string; remainingSeconds: number; targetIsSelf?: boolean; damageType?: DamageType }>;
+  activeSpellEffects?: Array<{ spellId: string; name: string; duration?: string; remainingSeconds: number; targetIsSelf?: boolean; damageType?: DamageType; slotLevel?: number; hpBonus?: number }>;
   /** Manually selected or automatically granted defenses affecting this character. */
   activeDefenses?: ActiveDefense[];
   featIds?: string[];
@@ -531,6 +531,8 @@ export function normalizeCharacter(
             ...(typeof effect.duration === "string" ? { duration: effect.duration } : {}),
             remainingSeconds: Math.min(86400, Math.floor(effect.remainingSeconds)),
             ...(effect.targetIsSelf === true ? { targetIsSelf: true } : {}),
+            ...(Number.isInteger(effect.slotLevel) && effect.slotLevel >= 1 && effect.slotLevel <= 9 ? { slotLevel: effect.slotLevel } : {}),
+            ...(Number.isInteger(effect.hpBonus) && effect.hpBonus > 0 && effect.hpBonus <= 50 ? { hpBonus: effect.hpBonus } : {}),
             ...(DAMAGE_TYPES.includes(effect.damageType as DamageType) ? { damageType: effect.damageType as DamageType } : {}),
           }))
           .filter((effect) => effect.remainingSeconds > 0)

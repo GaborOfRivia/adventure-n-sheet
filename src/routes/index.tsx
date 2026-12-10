@@ -65,7 +65,7 @@ import {
 } from "@/lib/engine";
 import { BUILTIN_CONTENT } from "@/lib/content";
 import { advanceSpellDuration, remainingSpellDurationLabel, spellDurationSeconds } from "@/lib/spell-duration";
-import { addActiveSpellEffect, advanceActiveSpellEffect, removeActiveSpellEffect, syncSpellDefenses, removeSpellDefenses } from "@/lib/spell-effects";
+import { addActiveSpellEffect, advanceActiveSpellEffect, removeActiveSpellEffect, syncSpellDefenses, removeSpellDefenses, aidHitPointBonus, adjustAidHitPoints } from "@/lib/spell-effects";
 import {
   canCastClericSpell,
   clericCantripLimit,
@@ -1265,6 +1265,7 @@ function Index() {
               name: spellDisplayName(spell),
               ...(spell.duration ? { duration: spell.duration } : {}),
               remainingSeconds: timedDurationSeconds,
+              ...(spell.id === "aid" ? { slotLevel: slot?.level ?? spell.level, hpBonus: aidHitPointBonus(slot?.level ?? spell.level) } : {}),
               ...(spell.id === "fire-shield" ? { targetIsSelf: true } : {}),
             })
           : current.activeSpellEffects;
@@ -1289,6 +1290,9 @@ function Index() {
           ...current,
           ...(spell.concentration ? { concentrationSpell: nextConcentration } : {}),
           ...(timedDurationSeconds ? { activeSpellEffects: nextEffects } : {}),
+          ...(spell.id === "aid" && refreshedEffect?.targetIsSelf
+            ? { hp: adjustAidHitPoints(current.hp, (refreshedEffect.hpBonus ?? 0) - ((current.activeSpellEffects ?? []).find((effect) => effect.spellId === "aid")?.hpBonus ?? 0)) }
+            : {}),
           activeDefenses,
         };
       });
@@ -3656,15 +3660,19 @@ function Index() {
                                 onClick={() => setCharacter((current) => {
                                   const active = (current.activeSpellEffects ?? []).find((item) => item.spellId === effect.spellId);
                                   if (!active) return current;
-                                  const updated = { ...active, targetIsSelf: active.targetIsSelf !== true };
+                                  const applyingToSelf = active.targetIsSelf !== true;
+                                  const updated = { ...active, targetIsSelf: applyingToSelf };
                                   return {
                                     ...current,
+                                    ...(active.spellId === "aid" && active.hpBonus
+                                      ? { hp: adjustAidHitPoints(current.hp, applyingToSelf ? active.hpBonus : -active.hpBonus) }
+                                      : {}),
                                     activeSpellEffects: (current.activeSpellEffects ?? []).map((item) => item.spellId === effect.spellId ? updated : item),
                                     activeDefenses: syncSpellDefenses(current.activeDefenses ?? [], updated),
                                   };
                                 })}
                               >
-                                {effect.targetIsSelf ? (effect.spellId === "fire-shield" ? "Saját Tűzpajzs kikapcsolása" : "Saját védelem kikapcsolása") : "Saját karakterre alkalmazás"}
+                                {effect.targetIsSelf ? (effect.spellId === "aid" ? "Segítség bónuszának levétele" : effect.spellId === "fire-shield" ? "Saját Tűzpajzs kikapcsolása" : "Saját védelem kikapcsolása") : effect.spellId === "aid" ? `Saját karakterre alkalmazás (+${effect.hpBonus ?? 0} ÉP)` : "Saját karakterre alkalmazás"}
                               </button>
                               {effect.spellId === "death-ward" && effect.targetIsSelf && (
                                 <div className="ddb-inline-editor" role="status">
@@ -3683,6 +3691,9 @@ function Index() {
                               const nextEffect = nextEffects.find((item) => item.spellId === effect.spellId);
                               return {
                                 ...current,
+                                ...(effect.spellId === "aid" && effect.targetIsSelf && !nextEffect && effect.hpBonus
+                                  ? { hp: adjustAidHitPoints(current.hp, -effect.hpBonus) }
+                                  : {}),
                                 activeSpellEffects: nextEffects,
                                 activeDefenses: nextEffect
                                   ? syncSpellDefenses(current.activeDefenses ?? [], nextEffect)
@@ -3694,6 +3705,9 @@ function Index() {
                               const nextEffect = nextEffects.find((item) => item.spellId === effect.spellId);
                               return {
                                 ...current,
+                                ...(effect.spellId === "aid" && effect.targetIsSelf && !nextEffect && effect.hpBonus
+                                  ? { hp: adjustAidHitPoints(current.hp, -effect.hpBonus) }
+                                  : {}),
                                 activeSpellEffects: nextEffects,
                                 activeDefenses: nextEffect
                                   ? syncSpellDefenses(current.activeDefenses ?? [], nextEffect)

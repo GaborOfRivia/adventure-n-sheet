@@ -9,6 +9,8 @@ export interface ActiveSpellEffect {
   targetIsSelf?: boolean;
   targetName?: string;
   damageType?: DamageType;
+  slotLevel?: number;
+  hpBonus?: number;
 }
 
 /** Keep one tracked instance per spell; recasting refreshes its duration instead of stacking it. */
@@ -80,4 +82,26 @@ export function syncSpellDefenses(
 /** Remove defenses created by a spell when its effect ends. */
 export function removeSpellDefenses(defenses: ActiveDefense[] = [], spellId: string): ActiveDefense[] {
   return defenses.filter((defense) => !(defense.source === "spell" && defense.sourceId === spellId));
+}
+
+
+/** Aid grants +5 current and maximum HP per slot level above 2, for the spell's duration. */
+export function aidHitPointBonus(slotLevel: number): number {
+  return 5 * Math.max(1, Math.floor(slotLevel) - 1);
+}
+
+export interface HitPointValues {
+  current: number;
+  max: number;
+  temp: number;
+}
+
+/** Apply or adjust Aid's HP increase without stacking a recast. */
+export function adjustAidHitPoints(hp: HitPointValues, delta: number): HitPointValues {
+  if (!Number.isFinite(delta) || delta === 0) return hp;
+  return {
+    ...hp,
+    current: Math.max(0, hp.current + delta),
+    max: Math.max(1, hp.max + delta),
+  };
 }
