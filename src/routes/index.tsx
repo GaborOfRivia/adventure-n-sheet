@@ -257,6 +257,7 @@ function Index() {
   const [clericSpellLevelFilter, setClericSpellLevelFilter] = useState("all");
   const [expandedClericSpellId, setExpandedClericSpellId] = useState<string | null>(null);
   const [spellCastNotice, setSpellCastNotice] = useState<string | null>(null);
+  const [selectedSpellSlotLevels, setSelectedSpellSlotLevels] = useState<Record<string, number>>({});
   const reservedResources = useRef(new Set<string>());
 
   const isRolling = pendingRolls > 0;
@@ -1145,8 +1146,16 @@ function Index() {
     }
   }
 
-  function availableSpellSlot(spell: SpellRule): DerivedSpellSlot | undefined {
-    return lowestAvailableSlot(derived.spellSlots, spell.level, reservedResources.current);
+  function availableSpellSlots(spell: SpellRule): DerivedSpellSlot[] {
+    return derived.spellSlots
+      .filter((slot) => slot.level >= spell.level && slot.current > 0 && !reservedResources.current.has(slot.id))
+      .sort((a, b) => a.level - b.level);
+  }
+
+  function availableSpellSlot(spell: SpellRule, preferredLevel?: number): DerivedSpellSlot | undefined {
+    const available = availableSpellSlots(spell);
+    return (preferredLevel === undefined ? undefined : available.find((slot) => slot.level === preferredLevel))
+      ?? lowestAvailableSlot(derived.spellSlots, spell.level, reservedResources.current);
   }
 
   async function castGreaterDivineIntervention() {
@@ -1182,7 +1191,7 @@ function Index() {
     }
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number) {
     if (!rollReady) return;
     setRollError("");
     if (asRitual && (viaDivineIntervention || !spell.ritual || spell.level === 0)) {
@@ -1205,7 +1214,7 @@ function Index() {
       setRollError("Az Isteni közbeavatkozás csak legfeljebb 5. szintű, nem reakcióként elmondott varázslatra használható.");
       return;
     }
-    const slot = viaDivineIntervention || asRitual ? undefined : availableSpellSlot(spell);
+    const slot = viaDivineIntervention || asRitual ? undefined : availableSpellSlot(spell, preferredSlotLevel);
     if (!viaDivineIntervention && !asRitual && spell.level > 0 && !slot) {
       setRollError("Nincs elérhető varázslathely ehhez a varázslathoz.");
       return;
@@ -3716,7 +3725,8 @@ function Index() {
                       const limitReached = spell.level === 0
                         ? selectedCantripIds.length >= clericCantripMax
                         : preparedSpellIds.length >= clericPreparedMax;
-                      const slot = availableSpellSlot(spell);
+                      const slotOptions = availableSpellSlots(spell);
+                    const slot = availableSpellSlot(spell, selectedSpellSlotLevels[spell.id]);
                       const expanded = expandedClericSpellId === spell.id;
                       const components = [
                         spell.components.verbal ? "V" : "",
@@ -3748,13 +3758,52 @@ function Index() {
                             >
                               {automatic ? "Automatikus" : manuallySelected ? "Eltávolítás" : spell.level === 0 ? "Kiválasztás" : "Előkészítés"}
                             </button>
+                            {slotOptions.filter((option) => option.level > spell.level).length > 0 && (
+
+                              <label className="ddb-spell-slot-picker">
+
+                                Varázshely szintje
+
+                                <select
+
+                                  value={String(slot?.level ?? "")}
+
+                                  disabled={!rollReady || !canCast}
+
+                                  onChange={(event) => setSelectedSpellSlotLevels((current) => ({ ...current, [spell.id]: Number(event.target.value) }))}
+
+                                >
+
+                                  {slotOptions.map((option) => (
+
+                                    <option key={option.id} value={option.level}>
+
+                                      {option.level}. szint · {option.current}/{option.max} elérhető
+
+                                    </option>
+
+                                  ))}
+
+                                </select>
+
+                              </label>
+
+                            )}
+
                             <button
+
                               type="button"
+
                               className="ddb-spellbook-cast-button"
+
                               disabled={!rollReady || !canCast || (spell.level > 0 && slot === undefined)}
-                              onClick={() => void castSpell(spell)}
+
+                              onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}
+
                             >
+
                               Elmondás{slot ? ` · ${slot.level}. szint` : ""}
+
                             </button>
                             {spell.ritual && spell.level > 0 && (
                               <button
@@ -3788,7 +3837,8 @@ function Index() {
               {derived.spells.filter((spell) => clericLevel === 0 || !isClericSpell(spell)).length > 0 && (
                 <div className="ddb-content-list">
                   {derived.spells.filter((spell) => clericLevel === 0 || !isClericSpell(spell)).map((spell) => {
-                    const slot = availableSpellSlot(spell);
+                    const slotOptions = availableSpellSlots(spell);
+                    const slot = availableSpellSlot(spell, selectedSpellSlotLevels[spell.id]);
                     const components = [
                       spell.components.verbal ? "V" : "",
                       spell.components.somatic ? "S" : "",
@@ -3804,13 +3854,55 @@ function Index() {
                           </small>
                           {spell.description && <p>{spell.description}</p>}
                         </div>
-                        <button
-                          type="button"
-                          disabled={!rollReady || (spell.level > 0 && slot === undefined)}
-                          onClick={() => void castSpell(spell)}
-                        >
-                          Elmondás{slot ? ` · ${slot.level}. szint` : ""}
-                        </button>
+                        <div className="ddb-content-row-actions">
+
+                          {slotOptions.filter((option) => option.level > spell.level).length > 0 && (
+
+                            <label className="ddb-spell-slot-picker">
+
+                              Varázshely szintje
+
+                              <select
+
+                                value={String(slot?.level ?? "")}
+
+                                disabled={!rollReady}
+
+                                onChange={(event) => setSelectedSpellSlotLevels((current) => ({ ...current, [spell.id]: Number(event.target.value) }))}
+
+                              >
+
+                                {slotOptions.map((option) => (
+
+                                  <option key={option.id} value={option.level}>
+
+                                    {option.level}. szint · {option.current}/{option.max} elérhető
+
+                                  </option>
+
+                                ))}
+
+                              </select>
+
+                            </label>
+
+                          )}
+
+                          <button
+
+                            type="button"
+
+                            disabled={!rollReady || (spell.level > 0 && slot === undefined)}
+
+                            onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}
+
+                          >
+
+                            Elmondás{slot ? ` · ${slot.level}. szint` : ""}
+
+                          </button>
+
+                        </div>
                       </div>
                     );
                   })}
