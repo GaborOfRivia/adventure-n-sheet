@@ -2766,7 +2766,7 @@
       "name": "Víz teremtése vagy elpusztítása",
       "level": 1,
       "school": "Transzmutáció",
-      "description": "Vizet teremtesz vagy távolítasz el a hatótávon belül. Teremtéskor legfeljebb 10 gallon tiszta víz jelenik meg egy nyitott edényben, vagy esőként hullik egy területen; elpusztításkor ugyanekkora mennyiséget semmisítesz meg, illetve ködöt oszlathatsz fel.",
+      "description": "Vizet teremtesz vagy semmisítesz meg a hatótávon belül. Teremtéskor legfeljebb 10 gallon tiszta vizet hozhatsz létre egy nyitott edényben, vagy esőt idézhetsz egy 5 láb oldalhosszúságú kockában, amely eloltja a szabad lángokat. Elpusztításkor legfeljebb 10 gallon vizet semmisíthetsz meg egy nyitott edényben, vagy ködöt oszlathatsz fel egy 5 láb oldalhosszúságú kockában. Minden, az 1. szint feletti varázslathelyszint után további 10 gallonnal növelheted a létrehozott vagy elpusztított víz mennyiségét, illetve 5 lábbal a kocka oldalhosszúságát.",
       "castingTime": "1 akció",
       "range": "30 láb",
       "duration": "Azonnali",
@@ -3409,7 +3409,7 @@
       "name": "Holttest megelevenítése",
       "level": 3,
       "school": "Nekromancia",
-      "description": "Egy holttestet vagy csontvázat élőhalott szolgává változtatsz, amely engedelmeskedik a parancsaidnak. A varázslat magasabb szintű helyen további holttesteket is megeleveníthet.",
+      "description": "Egy hatótávon belüli, közepes vagy kisebb Humanoid csontkupacát vagy holttestét választod. A csontkupacból Csontváz, a holttestből Zombi lesz, amely a parancsaidnak engedelmeskedik. Bónuszakcióként mentálisan parancsot adhatsz az általad ezzel a varázslattal létrehozott élőhalottaknak, ha legfeljebb 60 lábra vannak tőled. Az élőhalottak 24 órán át állnak az irányításod alatt; ennek meghosszabbításához a határidő lejárta előtt újra el kell varázsolnod a varázslatot rájuk. Magasabb szintű varázslathelyenként, a 3. szint felett, további két élőhalottat hozhatsz létre vagy tarthatsz irányításod alatt. Minden további lényhez külön csontkupac vagy holttest szükséges.",
       "castingTime": "1 perc",
       "range": "10 láb",
       "duration": "Azonnali",
@@ -3419,7 +3419,11 @@
         "material": true,
         "materialDescription": "egy csepp vér, egy darab hús és egy csipet csontpor"
       },
-      "englishName": "Animate Dead"
+      "englishName": "Animate Dead",
+      "targetUpcast": {
+        "additionalTargetsPerLevel": 2,
+        "startsAtLevel": 4
+      }
     },
     {
       "source": "PHB2024",
@@ -3560,7 +3564,7 @@
       "name": "Mágia eloszlatása",
       "level": 3,
       "school": "Abjuráció",
-      "description": "Egy hatótávon belüli lényen, tárgyon vagy mágikus hatáson véget vetsz egy varázslatnak. Az alacsonyabb szintű varázslatok automatikusan megszűnnek; magasabb szintű hatás ellen képességpróbát kell tenned a varázslási képességeddel.",
+      "description": "Válassz egy hatótávon belüli lényt, tárgyat vagy mágikus hatást. A célponton lévő, 5. szintű vagy alacsonyabb szintű varázslatok automatikusan véget érnek. A 6. szintű vagy magasabb varázslatok megszüntetéséhez varázslási képességpróbát teszel (DC 10 + a varázslat szintje); siker esetén a varázslat véget ér. Ha magasabb szintű varázslathelyet használsz, automatikusan véget vetsz minden olyan varázslatnak a célponton, amelynek szintje legfeljebb megegyezik az általad használt varázslathely szintjével.",
       "castingTime": "1 akció",
       "range": "120 láb",
       "duration": "Azonnali",
