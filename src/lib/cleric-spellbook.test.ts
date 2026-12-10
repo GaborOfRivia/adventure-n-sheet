@@ -352,6 +352,21 @@ describe("Cleric spellbook rules", () => {
     }
   });
 
+  it("models Trickery Domain target scaling and Confusion radius scaling", () => {
+    const charmPerson = SRD_CONTENT.spells.find((spell) => spell.id === "charm-person")!;
+    const invisibility = SRD_CONTENT.spells.find((spell) => spell.id === "invisibility")!;
+    const confusion = SRD_CONTENT.spells.find((spell) => spell.id === "confusion")!;
+
+    expect(charmPerson.targetUpcast).toEqual({ additionalTargetsPerLevel: 1, startsAtLevel: 1 });
+    expect(spellTargetCountAtLevel(charmPerson, 1, 1)).toBe(1);
+    expect(spellTargetCountAtLevel(charmPerson, 2, 1)).toBe(2);
+    expect(invisibility.targetUpcast).toEqual({ additionalTargetsPerLevel: 1, startsAtLevel: 2 });
+    expect(spellTargetCountAtLevel(invisibility, 2, 1)).toBe(1);
+    expect(spellTargetCountAtLevel(invisibility, 3, 1)).toBe(2);
+    expect(confusion.description).toContain("Minden, a 4. szint feletti varázslathelyszint után");
+    expect(confusion.description).not.toContain("A 5. szintű vagy magasabb varázslathely");
+  });
+
   it("preserves Prayer of Healing, Mass Cure Wounds, and Summon Celestial upcast metadata", () => {
     const prayer = SRD_CONTENT.spells.find((spell) => spell.id === "prayer-of-healing");
     const massCure = SRD_CONTENT.spells.find((spell) => spell.id === "mass-cure-wounds");
