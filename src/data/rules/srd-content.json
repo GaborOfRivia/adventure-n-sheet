@@ -5053,15 +5053,15 @@
       "name": "Napkitörés",
       "level": 8,
       "school": "Evokáció",
-      "description": "Vakító napfény robban ki egy választott pontból. A területen lévő lények Állóképesség mentőt dobnak; sikertelenség esetén sugárzó sebzést szenvednek és megvakulnak, siker esetén fél sebzést szenvednek.",
+      "description": "Válassz egy pontot 150 lábon belül. A pontból vakító napfény villan fel egy 60 láb sugarú gömbben. A gömbben lévő minden lény Állóképesség mentődobást végez. Sikertelen mentő esetén 12d6 sugárzó sebzést szenved, és 1 percig Vakult állapotba kerül; sikeres mentő esetén csak a sebzés felét szenvedi el. A varázslat által megvakított lény minden köre végén újabb Állóképesség mentődobást végez, és siker esetén megszűnik rajta a Vakult állapot. A varázslat a területén lévő, varázslat által létrehozott Sötétséget is eloszlatja.",
       "castingTime": "1 akció",
       "range": "150 láb (60 láb sugarú gömb)",
       "duration": "Azonnali",
       "components": {
         "verbal": true,
         "somatic": true,
-        "material": false,
-        "materialDescription": ""
+        "material": true,
+        "materialDescription": "egy darab napkő"
       },
       "saveOrAttack": {
         "type": "save",
