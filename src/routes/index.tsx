@@ -2854,7 +2854,7 @@ function Index() {
                               onChange={(event) => setCharacter((current) => ({ ...current, barbarianPrimalKnowledgeSkill: event.target.value || undefined }))}
                             >
                               <option value="">Válassz jártasságot…</option>
-                              {SKILLS.filter((skill) => ["animal-handling", "athletics", "intimidation", "nature", "perception", "survival"].includes(skill.id) && ((character.skills[skill.id] ?? 0) === 0 || character.barbarianPrimalKnowledgeSkill === skill.id)).map((skill) => (
+                              {SKILLS.filter((skill) => ["animal-handling", "athletics", "intimidation", "nature", "perception", "survival"].includes(skill.id) && ((derived.skills[skill.id]?.proficiency ?? 0) === 0 || character.barbarianPrimalKnowledgeSkill === skill.id)).map((skill) => (
                                 <option key={skill.id} value={skill.id}>{skill.name}</option>
                               ))}
                             </select>
