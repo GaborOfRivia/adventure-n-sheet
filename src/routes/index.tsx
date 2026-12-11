@@ -57,6 +57,7 @@ import {
   resolveFormula,
   resolveRollMode,
   spellDamageFormulaAtLevel,
+  tollTheDeadDamageFormula,
   spellRollOptionFormulaAtLevel,
   spellTargetCountAtLevel,
   spellSaveDC,
@@ -280,6 +281,7 @@ function Index() {
   const [clericSpellLevelFilter, setClericSpellLevelFilter] = useState("all");
   const [expandedClericSpellId, setExpandedClericSpellId] = useState<string | null>(null);
   const [spellCastNotice, setSpellCastNotice] = useState<string | null>(null);
+  const [tollTheDeadTargetMissingHp, setTollTheDeadTargetMissingHp] = useState(false);
   const [selectedSpellSlotLevels, setSelectedSpellSlotLevels] = useState<Record<string, number>>({});
   const reservedResources = useRef(new Set<string>());
 
@@ -1268,6 +1270,7 @@ function Index() {
       setRollError("Az Isteni közbeavatkozás csak legfeljebb 5. szintű, nem reakcióként elmondott varázslatra használható.");
       return;
     }
+    const tollTheDeadTargetWasMissingHp = spell.id === "toll-the-dead" && tollTheDeadTargetMissingHp;
     const slot = viaDivineIntervention || asRitual ? undefined : availableSpellSlot(spell, preferredSlotLevel);
     if (!viaDivineIntervention && !asRitual && spell.level > 0 && !slot) {
       setRollError("Nincs elérhető varázslathely ehhez a varázslathoz.");
@@ -1382,7 +1385,11 @@ function Index() {
       const blessedTempHp = improvedPotentSpellcastingTempHp(derived.abilities.wis.modifier);
       const spellContext = formulaContextFor(character, derived, slotLevel);
       const damageFormula = spellDamageFormulaAtLevel(spell, slotLevel);
-      let formula = damageFormula ? resolveFormula(damageFormula, spellContext) : undefined;
+      const totalCharacterLevel = character.classLevels.reduce((total, entry) => total + entry.level, 0) || character.level;
+      let formula = spell.id === "toll-the-dead"
+        ? tollTheDeadDamageFormula(totalCharacterLevel, tollTheDeadTargetWasMissingHp)
+        : damageFormula ? resolveFormula(damageFormula, spellContext) : undefined;
+      if (spell.id === "toll-the-dead") setTollTheDeadTargetMissingHp(false);
       if (spell.rollOptions?.length) formula = undefined;
       const isLifeDomain = character.subclasses?.cleric === "life-domain";
       const isHealingSpell = /gyógyítás|healing/i.test(spell.damageType ?? "");
@@ -4137,6 +4144,16 @@ function Index() {
 
                             )}
 
+                            {spell.id === "toll-the-dead" && (
+                              <label className="ddb-inline-edit">
+                                <input
+                                  type="checkbox"
+                                  checked={tollTheDeadTargetMissingHp}
+                                  onChange={(event) => setTollTheDeadTargetMissingHp(event.target.checked)}
+                                />
+                                A célpontnak hiányzik legalább 1 ÉP-je (1d12)
+                              </label>
+                            )}
                             {spellTargetCountForSlot(spell, slot?.level ?? spell.level) !== undefined && (
                               <small className="ddb-muted" aria-live="polite">
                                 Célpontok: legfeljebb {spellTargetCountForSlot(spell, slot?.level ?? spell.level)}
