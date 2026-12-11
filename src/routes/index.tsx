@@ -2849,7 +2849,7 @@ function Index() {
                           {activationLabels[entry.feature.activation]}
                           {resource ? ` · ${resource.current}/${resource.max}` : ""}
                           {entry.scalingValue ? ` · Kockaméret: ${entry.scalingValue}` : ""}
-                          {entry.feature.id === "rage" && character.barbarianRageActive ? " · AKTÍV" : ""}
+                          {entry.feature.id === "rage" && character.barbarianRageActive ? ` · AKTÍV${character.subclasses?.barbarian === "path-of-the-wild-heart" ? ` · ${({ bear: "Medve", eagle: "Sas", wolf: "Farkas" } as const)[character.barbarianWildHeartRageChoice ?? "bear"]}` : ""}` : ""}
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
@@ -2861,6 +2861,42 @@ function Index() {
                               <option value="necrotic">Nekrotikus</option>
                             </select>
                           </label>
+                        )}
+                        {entry.feature.id === "wild-heart-rage-of-the-wilds" && (
+                          <label className="ddb-inline-edit">
+                            Választott állati erő a Dühöngéshez
+                            <select
+                              aria-label="A vadon dühe választás"
+                              value={character.barbarianWildHeartRageChoice ?? ""}
+                              disabled={character.barbarianRageActive}
+                              onChange={(event) => setCharacter((current) => ({
+                                ...current,
+                                barbarianWildHeartRageChoice: event.target.value === "bear" || event.target.value === "eagle" || event.target.value === "wolf" ? event.target.value : undefined,
+                                barbarianWildHeartWolfTargetNearby: false,
+                              }))}
+                            >
+                              <option value="">Válassz állati erőt…</option>
+                              <option value="bear">Medve · minden sebzéstípus elleni ellenállás a kivételek nélkül</option>
+                              <option value="eagle">Sas · Roham és Kivonulás bónuszakcióként</option>
+                              <option value="wolf">Farkas · szövetségesek támadásai előnnyel</option>
+                            </select>
+                          </label>
+                        )}
+                        {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianRageActive && character.barbarianWildHeartRageChoice === "wolf" && (
+                          <label className="ddb-inline-edit">
+                            <input
+                              type="checkbox"
+                              checked={character.barbarianWildHeartWolfTargetNearby === true}
+                              onChange={(event) => setCharacter((current) => ({ ...current, barbarianWildHeartWolfTargetNearby: event.target.checked }))}
+                            />
+                            A támadás célpontja 5 lábon belül van tőlem (Farkas előny)
+                          </label>
+                        )}
+                        {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianWildHeartRageChoice === "eagle" && (
+                          <small>A Sas választásnál a Dühöngés aktiválásakor a Roham és a Kivonulás a bónuszakció része; később bónuszakcióként együtt is végrehajthatók.</small>
+                        )}
+                        {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianWildHeartRageChoice === "wolf" && (
+                          <small>A Farkas előnyét ezen a lapon a saját támadásaidra tudjuk alkalmazni. A többi játékos támadódobásán külön kell érvényesíteni.</small>
                         )}
                         {entry.feature.id === "primal-knowledge" && (
                           <label className="ddb-inline-edit">
@@ -2887,6 +2923,7 @@ function Index() {
                           type="button"
                           disabled={
                             ((rollCount > 0 || entry.feature.id === "channel-divinity") && !rollReady) ||
+                            (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && !character.barbarianWildHeartRageChoice) ||
                             (resource !== undefined &&
                               ((resource.current <= 0 &&
                                 !(entry.feature.id === "divine-intervention" &&
@@ -2910,10 +2947,10 @@ function Index() {
                               setCharacter((current) => ({ ...current, barbarianRecklessAttackActive: !current.barbarianRecklessAttackActive }));
                             } else if (entry.feature.id === "rage") {
                               if (character.barbarianRageActive) {
-                                setCharacter((current) => ({ ...current, barbarianRageActive: false }));
+                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false }));
                               } else if (resource && resource.current > 0) {
                                 spendFeatureResource(resource);
-                                setCharacter((current) => ({ ...current, barbarianRageActive: true }));
+                                setCharacter((current) => ({ ...current, barbarianRageActive: true, barbarianWildHeartWolfTargetNearby: false }));
                               }
                             } else if (entry.feature.id === "invoke-duplicity") {
                               if (character.invokeDuplicityActive) {
@@ -4640,6 +4677,7 @@ function Index() {
                     barbarianFrenzyUsedThisTurn: false,
                     barbarianDivineFuryUsedThisTurn: false,
                     barbarianRecklessAttackActive: false,
+                    barbarianWildHeartWolfTargetNearby: false,
                   }));
                   setPendingCritical({});
                   setDivineStrikeUsed(false);
