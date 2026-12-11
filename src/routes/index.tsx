@@ -379,6 +379,13 @@ function Index() {
   }, [obr]);
 
   useEffect(() => {
+    if (!obr || activeWolfAuras.some((aura) => aura.playerId !== obr.player.id)) return;
+    if (character.wolfTargetWithin5Feet) {
+      setCharacter((current) => ({ ...current, wolfTargetWithin5Feet: false }));
+    }
+  }, [activeWolfAuras, obr]);
+
+  useEffect(() => {
     if (!obr) return;
     let off: (() => void) | undefined;
     let cancelled = false;
@@ -3091,7 +3098,6 @@ function Index() {
                                 ...current,
                                 barbarianWildHeartRageChoice: event.target.value === "bear" || event.target.value === "eagle" || event.target.value === "wolf" ? event.target.value : undefined,
                                 barbarianWildHeartWolfTargetNearby: false,
-                    wolfTargetWithin5Feet: false,
                                 wolfTargetWithin5Feet: false,
                               }))}
                             >
