@@ -280,7 +280,8 @@ function Index() {
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
   const [brutalStrikeAttackId, setBrutalStrikeAttackId] = useState<string | null>(null);
   const [brutalStrikeUsedThisTurn, setBrutalStrikeUsedThisTurn] = useState(false);
-  const [brutalStrikeEffect, setBrutalStrikeEffect] = useState<"forceful-blow" | "hamstring-blow">("forceful-blow");
+  const [brutalStrikeEffect, setBrutalStrikeEffect] = useState<"forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow">("forceful-blow");
+  const [brutalStrikeSecondEffect, setBrutalStrikeSecondEffect] = useState<"forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow">("hamstring-blow");
   const [brutalStrikeMessage, setBrutalStrikeMessage] = useState<string | null>(null);
   const [divineStrikeUsed, setDivineStrikeUsed] = useState(false);
   const [pendingBlessedTempHp, setPendingBlessedTempHp] = useState<number | null>(null);
@@ -1714,9 +1715,13 @@ function Index() {
     if (result && usesFrenzy) setCharacter((current) => ({ ...current, barbarianFrenzyUsedThisTurn: true }));
     if (result && usesDivineFury) setCharacter((current) => ({ ...current, barbarianDivineFuryUsedThisTurn: true }));
     if (result && usesBrutalStrike) {
-      setBrutalStrikeMessage(brutalStrikeEffect === "forceful-blow"
-        ? "Erőteljes ütés: a célpont 15 lábbal hátralökődik; ezután legfeljebb fél sebességgel egyenesen felé mozoghatsz alkalmi támadás kiváltása nélkül."
-        : "Térdgyengítő ütés: a célpont sebessége 15 lábbal csökken a következő köröd kezdetéig.");
+      const effectDescriptions = {
+        "forceful-blow": "Erőteljes ütés: a célpont 15 lábbal hátralökődik; ezután legfeljebb fél sebességgel egyenesen felé mozoghatsz alkalmi támadás kiváltása nélkül.",
+        "hamstring-blow": "Térdgyengítő ütés: a célpont sebessége 15 lábbal csökken a következő köröd kezdetéig.",
+        "staggering-blow": "Megtántorító csapás: a célpont hátrányt kap a következő mentődobására, és nem hajthat végre alkalmi támadást a következő köröd kezdetéig.",
+        "sundering-blow": "Páncéltörő csapás: a következő köröd kezdete előtt egy másik lény következő támadódobása +5 bónuszt kap a célpont ellen.",
+      } as const;
+      setBrutalStrikeMessage([effectDescriptions[brutalStrikeEffect], ...(rageLevel >= 17 ? [effectDescriptions[brutalStrikeSecondEffect]] : [])].join(" "));
       setBrutalStrikeAttackId(null);
     }
     if (critical) setPendingCritical((previous) => ({ ...previous, [attack.id]: false }));
@@ -5003,15 +5008,33 @@ function Index() {
                             />
                             Brutális csapás ezen a támadáson (lemondás az előnyről)
                           </label>
-                          {brutalStrikeAttackId === attack.id && (
-                            <label className="ddb-inline-edit">
-                              Brutális csapás hatása
-                              <select value={brutalStrikeEffect} onChange={(event) => setBrutalStrikeEffect(event.target.value === "hamstring-blow" ? "hamstring-blow" : "forceful-blow")}>
-                                <option value="forceful-blow">Erőteljes ütés (Forceful Blow)</option>
-                                <option value="hamstring-blow">Térdgyengítő ütés (Hamstring Blow)</option>
-                              </select>
-                            </label>
-                          )}
+                          {brutalStrikeAttackId === attack.id && (() => {
+                            const level = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+                            const effects = [
+                              { value: "forceful-blow", label: "Erőteljes ütés (Forceful Blow)" },
+                              { value: "hamstring-blow", label: "Térdgyengítő ütés (Hamstring Blow)" },
+                              ...(level >= 13 ? [
+                                { value: "staggering-blow", label: "Megtántorító csapás (Staggering Blow)" },
+                                { value: "sundering-blow", label: "Páncéltörő csapás (Sundering Blow)" },
+                              ] : []),
+                            ] as const;
+                            return <>
+                              <label className="ddb-inline-edit">
+                                Brutális csapás hatása
+                                <select value={brutalStrikeEffect} onChange={(event) => setBrutalStrikeEffect(event.target.value as typeof brutalStrikeEffect)}>
+                                  {effects.map((effect) => <option key={effect.value} value={effect.value}>{effect.label}</option>)}
+                                </select>
+                              </label>
+                              {level >= 17 && (
+                                <label className="ddb-inline-edit">
+                                  Második, eltérő hatás
+                                  <select value={brutalStrikeSecondEffect} onChange={(event) => setBrutalStrikeSecondEffect(event.target.value as typeof brutalStrikeSecondEffect)}>
+                                    {effects.filter((effect) => effect.value !== brutalStrikeEffect).map((effect) => <option key={effect.value} value={effect.value}>{effect.label}</option>)}
+                                  </select>
+                                </label>
+                              )}
+                            </>;
+                          })()}
                           {brutalStrikeMessage && <small role="status">{brutalStrikeMessage}</small>}
                           <small>{brutalStrikeUsedThisTurn ? "Ebben a körben már kiválasztottad a Brutális csapást." : "Aktív Vakmerő támadás szükséges."} A sebzésgombot csak találat után használd; a kiválasztott hatást a célponton kézzel kell követni.</small>
                         </div>
