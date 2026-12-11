@@ -666,6 +666,7 @@ function Index() {
       ...(rest === "long" ? {
         barbarianZealotHealingDiceSpent: 0,
         barbarianPersistentRageUsedSinceLongRest: false,
+        barbarianZealotZealousPresenceUsedSinceLongRest: false,
       } : {}),
     }));
   }
@@ -3199,6 +3200,49 @@ function Index() {
                                 ? "Tartós düh · felhasználva hosszú pihenőig"
                                 : "Dühöngés-használatok visszaállítása"}
                             </button>
+                          </div>
+                        )}
+                        {entry.feature.id === "zealot-zealous-presence" &&
+                          character.subclasses?.barbarian === "path-of-the-zealot" &&
+                          (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 10 && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Bónuszakcióként legfeljebb 10 általad választott, 60 lábon belüli lény előnyt kap a támadódobásaira és mentődobásaira a következő köröd kezdetéig.
+                              A célpontokat és a hatás időtartamát a játékban kövesd.
+                            </small>
+                            <div className="ddb-feature-button-row">
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                disabled={character.barbarianZealotZealousPresenceUsedSinceLongRest === true}
+                                onClick={() => {
+                                  if (character.barbarianZealotZealousPresenceUsedSinceLongRest) return;
+                                  setCharacter((current) => ({ ...current, barbarianZealotZealousPresenceUsedSinceLongRest: true }));
+                                  setSpellCastNotice("A Buzgó jelenlét használatban. Legfeljebb 10 választott, 60 lábon belüli lény előnyt kap a támadódobásaira és mentődobásaira a következő köröd kezdetéig.");
+                                }}
+                              >
+                                Buzgó jelenlét használata
+                              </button>
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                disabled={!character.barbarianZealotZealousPresenceUsedSinceLongRest || !derived.resources.some((item) => item.id === "barbarian.rage" && item.current > 0)}
+                                onClick={() => {
+                                  const rageResource = derived.resources.find((item) => item.id === "barbarian.rage");
+                                  if (!rageResource || rageResource.current <= 0 || !character.barbarianZealotZealousPresenceUsedSinceLongRest) return;
+                                  spendFeatureResource(rageResource);
+                                  setCharacter((current) => ({ ...current, barbarianZealotZealousPresenceUsedSinceLongRest: false }));
+                                  setSpellCastNotice("Elköltöttél egy Dühöngés-használatot, így visszaállítottad a Buzgó jelenlétet. Ezt akció nélkül teheted meg.");
+                                }}
+                              >
+                                Dühöngés elköltése · visszaállítás
+                              </button>
+                            </div>
+                            <small>
+                              {character.barbarianZealotZealousPresenceUsedSinceLongRest
+                                ? "Felhasználva. Hosszú pihenővel vagy egy Dühöngés-használat elköltésével állítható vissza."
+                                : "Elérhető · hosszú pihenőig egyszer használható."}
+                            </small>
                           </div>
                         )}
                         {entry.feature.id === "zealot-fanatical-focus" &&
