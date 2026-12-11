@@ -395,6 +395,15 @@ function Index() {
   const background =
     backgrounds.find((item) => item.id === character.backgroundId) ?? backgrounds[0]!;
   const derived = deriveSheet(character, loadedContent);
+  useEffect(() => {
+    if (character.barbarianZealotRageOfTheGodsActive && character.hp.current <= 0) {
+      setCharacter((current) => ({
+        ...current,
+        barbarianZealotRageOfTheGodsActive: false,
+        barbarianRageActive: false,
+      }));
+    }
+  }, [character.hp.current, character.barbarianZealotRageOfTheGodsActive]);
   const clericLevel = getClericClassLevel(character);
   useEffect(() => {
     if (!canUseSpellbook && spellTab) setSpellTab(false);
@@ -3228,6 +3237,17 @@ function Index() {
                                 }}
                               >
                                 Isteni harcos alak felvétele
+                              </button>
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                disabled={!character.barbarianZealotRageOfTheGodsActive}
+                                onClick={() => {
+                                  setCharacter((current) => ({ ...current, barbarianZealotRageOfTheGodsActive: false }));
+                                  setSpellCastNotice("Az isteni harcos alak véget ért.");
+                                }}
+                              >
+                                Isteni alak befejezése
                               </button>
                               <button
                                 type="button"
