@@ -4808,6 +4808,22 @@ function Index() {
                       <details className="ddb-weapon-details">
                         <summary>Fegyvertulajdonságok és mesteri tulajdonság</summary>
                         <div className="ddb-inline-editor">
+                          <label className="ddb-inline-edit">
+                            Támadás típusa
+                            <select
+                              value={attack.attackType ?? ""}
+                              onChange={(event) => setCharacter((current) => ({
+                                ...current,
+                                attacks: current.attacks.map((item) => item.id === attack.id
+                                  ? { ...item, attackType: event.target.value === "melee" || event.target.value === "ranged" ? event.target.value : undefined }
+                                  : item),
+                              }))}
+                            >
+                              <option value="">Nincs megadva</option>
+                              <option value="melee">Közelharci</option>
+                              <option value="ranged">Távolsági</option>
+                            </select>
+                          </label>
                           <strong>Fegyvertulajdonságok</strong>
                           <div className="ddb-feature-controls">
                             {WEAPON_PROPERTIES.map((property) => (
@@ -4851,6 +4867,31 @@ function Index() {
                           <small>A fegyver adatainak megadása később a képességek és a tárgyrendszer automatikus kezelését is támogatja.</small>
                         </div>
                       </details>
+                      {character.subclasses?.barbarian === "path-of-the-world-tree" &&
+                        (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 10 &&
+                        attack.attackType === "melee" &&
+                        (attack.weaponProperties?.includes("heavy") || attack.weaponProperties?.includes("versatile")) && (
+                          <div className="ddb-feature-controls">
+                            <small><strong>Befonó gyökerek (Battering Roots):</strong> a körödben +10 láb elérés ezzel a fegyverrel.</small>
+                            <label className="ddb-inline-edit">
+                              Találatkor választható extra mesteri tulajdonság
+                              <select
+                                value={attack.batteringRootsMastery ?? ""}
+                                onChange={(event) => setCharacter((current) => ({
+                                  ...current,
+                                  attacks: current.attacks.map((item) => item.id === attack.id
+                                    ? { ...item, batteringRootsMastery: event.target.value === "push" || event.target.value === "topple" ? event.target.value : undefined }
+                                    : item),
+                                }))}
+                              >
+                                <option value="">Nincs kiválasztva</option>
+                                <option value="push">Lökés (Push)</option>
+                                <option value="topple">Földre döntés (Topple)</option>
+                              </select>
+                            </label>
+                            <small>Találat esetén, a saját körödben a fegyver normál mesteri tulajdonsága mellett aktiválhatod. A találatot és az ellenfélre gyakorolt hatást kézzel kezeld.</small>
+                          </div>
+                        )}
                     </div>
                     <button
                       type="button"
