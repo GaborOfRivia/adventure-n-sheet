@@ -76,6 +76,7 @@ export interface WildHeartWolfAura {
   playerId: string;
   playerName: string;
   characterName: string;
+  active: boolean;
 }
 
 const WOLF_AURA_PREFIX = `${NS}/wolf-aura/`;
@@ -91,7 +92,7 @@ export async function syncWildHeartWolfAura(OBR: OBR, character: Character): Pro
   const key = WOLF_AURA_PREFIX + playerId;
 
   if (!active) {
-    await OBR.room.setMetadata({ [key]: null });
+    await OBR.room.setMetadata({ [key]: { playerId, active: false } });
     return;
   }
 
@@ -100,6 +101,7 @@ export async function syncWildHeartWolfAura(OBR: OBR, character: Character): Pro
       playerId,
       playerName: await getPlayerName(OBR),
       characterName: character.name || "Farkas Barbár",
+      active: true,
     } satisfies WildHeartWolfAura,
   });
 }
@@ -113,7 +115,8 @@ export function subscribeToWildHeartWolfAuras(
       .filter(([key, value]) => key.startsWith(WOLF_AURA_PREFIX) && value && typeof value === "object")
       .map(([, value]) => value as Partial<WildHeartWolfAura>)
       .filter((value): value is WildHeartWolfAura =>
-        typeof value.playerId === "string"
+        value.active !== false
+        && typeof value.playerId === "string"
         && typeof value.playerName === "string"
         && typeof value.characterName === "string",
       );
@@ -133,7 +136,7 @@ export function subscribeToWildHeartWolfAuras(
         return !connectedPlayerIds.has(key.slice(WOLF_AURA_PREFIX.length));
       });
       if (staleKeys.length > 0) {
-        return OBR.room.setMetadata(Object.fromEntries(staleKeys.map((key) => [key, null])));
+        return OBR.room.setMetadata(Object.fromEntries(staleKeys.map((key) => [key, { playerId: key.slice(WOLF_AURA_PREFIX.length), active: false }])));
       }
       return undefined;
     }).catch((error) => console.error("A kilépett játékos Farkas-aurájának törlése nem sikerült.", error));
