@@ -32,6 +32,18 @@ export function spellSaveDC(proficiencyBonus: number, abilityModifier: number): 
   return 8 + proficiencyBonus + abilityModifier;
 }
 
+export function indomitableMightTotal(
+  total: number,
+  strengthScore: number,
+  barbarianLevel: number,
+  target: string,
+): number {
+  const appliesToStrengthRoll = target === "ability-check.str" || target === "save.str";
+  return appliesToStrengthRoll && barbarianLevel >= 18 && total < strengthScore
+    ? strengthScore
+    : total;
+}
+
 export function searUndeadDamageFormula(wisdomModifier: number): string {
   return `${Math.max(1, Math.trunc(wisdomModifier))}d8`;
 }

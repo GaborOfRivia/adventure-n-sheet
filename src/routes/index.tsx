@@ -40,6 +40,7 @@ import {
 } from "@/lib/rules";
 import {
   applyRest,
+  indomitableMightTotal,
   blessedHealerBonus,
   divineSparkDiceAtLevel,
   radianceOfTheDawnDamageFormula,
@@ -1630,13 +1631,16 @@ function Index() {
       const mode = kind === "damage" ? "normal" : modeOverride ?? resolveRollMode(derived.rollAdjustments, target, rollMode);
       const rolledResult = await roll(formula, label, { kind, mode, critical });
       const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
-      const indomitableMightApplies = kind === "check" && target === "ability-check.str" && barbarianLevel >= 18 && rolledResult.total < derived.abilities.str.score;
+      const adjustedTotal = kind === "check"
+        ? indomitableMightTotal(rolledResult.total, derived.abilities.str.score, barbarianLevel, target)
+        : rolledResult.total;
+      const indomitableMightApplies = adjustedTotal !== rolledResult.total;
       const rawResult: RollResult = indomitableMightApplies
         ? {
             ...rolledResult,
-            total: derived.abilities.str.score,
-            label: `${rolledResult.label} · Legyőzhetetlen erő (${derived.abilities.str.score})`,
-            formula: `${rolledResult.formula} → ${derived.abilities.str.score} (Legyőzhetetlen erő)`,
+            total: adjustedTotal,
+            label: `${rolledResult.label} · Legyőzhetetlen erő (${adjustedTotal})`,
+            formula: `${rolledResult.formula} → ${adjustedTotal} (Legyőzhetetlen erő)`,
           }
         : rolledResult;
       let result: RollResult = rawResult;
