@@ -79,6 +79,8 @@ export interface Character {
   barbarianRageActive?: boolean;
   /** Whether Reckless Attack is active until manually ended at the start of the next turn. */
   barbarianRecklessAttackActive?: boolean;
+  /** Extra skill proficiency selected from the Barbarian skill list through Primal Knowledge. */
+  barbarianPrimalKnowledgeSkill?: string;
   invokeDuplicityActive?: boolean;
   invokeDuplicityLocation?: string;
   divineStrikeDamageType?: "radiant" | "necrotic";
@@ -184,6 +186,7 @@ export function defaultCharacter(): Character {
     wearingArmor: false,
     usingShield: false,
     barbarianRecklessAttackActive: false,
+    barbarianPrimalKnowledgeSkill: undefined,
     hp: { current: 0, max: 0, temp: 0 },
     speed: 30,
     initiativeBonus: 0,
@@ -640,6 +643,7 @@ export function normalizeCharacter(
     wearingArmor: r.wearingArmor === true,
     usingShield: r.usingShield === true,
     barbarianRecklessAttackActive: r.barbarianRecklessAttackActive === true,
+    barbarianPrimalKnowledgeSkill: typeof r.barbarianPrimalKnowledgeSkill === "string" ? r.barbarianPrimalKnowledgeSkill : undefined,
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
     hp: {
       ...d.hp,
