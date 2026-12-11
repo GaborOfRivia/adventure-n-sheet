@@ -379,6 +379,7 @@ function Index() {
   }, [obr]);
 
   const characterClass = classes.find((item) => item.id === character.classId) ?? classes[0]!;
+  const canUseSpellbook = characterClass.casterType !== "none";
   const classSubclasses = subclasses.filter((item) => item.classId === character.classId);
   const characterSubclass = classSubclasses.find(
     (item) => item.id === character.subclasses?.[character.classId],
@@ -388,6 +389,9 @@ function Index() {
     backgrounds.find((item) => item.id === character.backgroundId) ?? backgrounds[0]!;
   const derived = deriveSheet(character, loadedContent);
   const clericLevel = getClericClassLevel(character);
+  useEffect(() => {
+    if (!canUseSpellbook && spellTab) setSpellTab(false);
+  }, [canUseSpellbook, spellTab]);
   const clericSpellList = contentSpells.filter(isClericSpell).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, "hu"));
   const clericDomainIds = clericDomainSpellIds(character);
   const clericAutomaticSpellIds = [...new Set([
@@ -1924,9 +1928,11 @@ function Index() {
           <button type="button" className={!editing && !spellTab ? "active" : ""} aria-current={!editing && !spellTab ? "page" : undefined} onClick={() => { setSpellTab(false); setEditing(false); }}>
             KARAKTERLAP
           </button>
+          {canUseSpellbook && (
           <button type="button" className={!editing && spellTab ? "active" : ""} aria-current={!editing && spellTab ? "page" : undefined} onClick={() => { setSpellTab(true); setEditing(false); }}>
             VARÁZSLATOK
           </button>
+          )}
           <button type="button" className={editing ? "active" : ""} aria-current={editing ? "page" : undefined} onClick={() => {
             setSpellTab(false);
             if (!draft) openEditor();
@@ -3398,7 +3404,7 @@ function Index() {
             </article>
           )}
 
-          {(derived.spells.length > 0 || clericLevel > 0 || Boolean(character.concentrationSpell) || (character.activeSpellEffects?.length ?? 0) > 0) && (
+          {canUseSpellbook && (derived.spells.length > 0 || clericLevel > 0 || Boolean(character.concentrationSpell) || (character.activeSpellEffects?.length ?? 0) > 0) && (
             <article className="ddb-panel ddb-spells-panel">
               <div className="ddb-panel-heading">
                 <h3>VARÁZSLATOK</h3>
