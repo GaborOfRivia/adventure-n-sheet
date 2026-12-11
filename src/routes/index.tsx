@@ -383,7 +383,7 @@ function Index() {
     if (character.wolfTargetWithin5Feet) {
       setCharacter((current) => ({ ...current, wolfTargetWithin5Feet: false }));
     }
-  }, [activeWolfAuras, obr]);
+  }, [activeWolfAuras, obr, character.wolfTargetWithin5Feet]);
 
   useEffect(() => {
     if (!obr) return;
