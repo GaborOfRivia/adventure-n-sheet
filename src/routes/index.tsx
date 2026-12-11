@@ -202,6 +202,9 @@ function Index() {
   const [character, setCharacter] = useState(defaultCharacter);
   const [newDefenseKind, setNewDefenseKind] = useState<DefenseKind>("resistance");
   const [newDefenseDamageType, setNewDefenseDamageType] = useState<DamageType>("fire");
+  const [hpAdjustmentOpen, setHpAdjustmentOpen] = useState(false);
+  const [hpAdjustmentType, setHpAdjustmentType] = useState<"damage" | "healing">("damage");
+  const [hpAdjustmentAmount, setHpAdjustmentAmount] = useState("1");
   const [obr, setObr] = useState<OBR | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -2603,6 +2606,77 @@ function Index() {
                     }}
                   />
                 </label>
+                <div className="ddb-feature-controls">
+                  <button
+                    type="button"
+                    className="ddb-secondary-button"
+                    onClick={() => setHpAdjustmentOpen((open) => !open)}
+                  >
+                    {hpAdjustmentOpen ? "Sebzés / gyógyítás bezárása" : "Sebzés / gyógyítás"}
+                  </button>
+                  {hpAdjustmentOpen && (
+                    <div className="ddb-defense-add">
+                      <select
+                        aria-label="Életerő módosításának típusa"
+                        value={hpAdjustmentType}
+                        onChange={(event) => setHpAdjustmentType(event.target.value as "damage" | "healing")}
+                      >
+                        <option value="damage">Sebzés</option>
+                        <option value="healing">Gyógyítás</option>
+                      </select>
+                      <input
+                        aria-label="Sebzés vagy gyógyítás értéke"
+                        type="number"
+                        min="1"
+                        step="1"
+                        inputMode="numeric"
+                        value={hpAdjustmentAmount}
+                        onChange={(event) => setHpAdjustmentAmount(event.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="ddb-primary-button"
+                        disabled={!Number.isInteger(Number(hpAdjustmentAmount)) || Number(hpAdjustmentAmount) <= 0}
+                        onClick={() => {
+                          const amount = Math.floor(Number(hpAdjustmentAmount));
+                          if (!Number.isFinite(amount) || amount <= 0) return;
+                          setCharacter((current) => {
+                            if (hpAdjustmentType === "healing") {
+                              const healed = Math.min(maxHp, current.hp.current + amount);
+                              return {
+                                ...current,
+                                hp: { ...current.hp, current: healed },
+                                resources: {
+                                  ...current.resources,
+                                  ...(healed > 0 ? { deathSaves: { successes: 0, failures: 0 } } : {}),
+                                },
+                              };
+                            }
+                            const absorbedByTempHp = Math.min(current.hp.temp, amount);
+                            const remainingDamage = amount - absorbedByTempHp;
+                            return {
+                              ...current,
+                              hp: {
+                                ...current.hp,
+                                temp: current.hp.temp - absorbedByTempHp,
+                                current: Math.max(0, current.hp.current - remainingDamage),
+                              },
+                            };
+                          });
+                          setSpellCastNotice(
+                            hpAdjustmentType === "healing"
+                              ? `Gyógyítás: +${amount} ÉP (a maximális ÉP fölé nem emelkedhet).`
+                              : `Sebzés: ${amount}. Az ideiglenes ÉP nyeli el először a sebzést.`,
+                          );
+                          setHpAdjustmentAmount("1");
+                        }}
+                      >
+                        Alkalmazás
+                      </button>
+                    </div>
+                  )}
+                  <small>A sebzés először az ideiglenes ÉP-t csökkenti. A gyógyítás nem lépheti túl a maximális ÉP-t.</small>
+                </div>
                 <label className="ddb-inline-edit">
                   Ideiglenes életerő
                   <input
