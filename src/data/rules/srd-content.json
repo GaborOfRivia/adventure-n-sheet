@@ -4210,7 +4210,17 @@
         "material": true,
         "materialDescription": "egy csipet kén"
       },
-      "englishName": "Flame Strike"
+      "englishName": "Flame Strike",
+      "damageFormula": "5d6+5d6",
+      "damageType": "tűz és sugárzó (fele-fele)",
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "upcast": {
+        "formulaPerLevel": "1d6+1d6",
+        "startsAtLevel": 5
+      }
     },
     {
       "source": "PHB2024",
@@ -4294,7 +4304,17 @@
         "material": true,
         "materialDescription": "egy sáska"
       },
-      "englishName": "Insect Plague"
+      "englishName": "Insect Plague",
+      "damageFormula": "4d10",
+      "damageType": "szúró",
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "upcast": {
+        "formulaPerLevel": "1d10",
+        "startsAtLevel": 5
+      }
     },
     {
       "source": "PHB2024",
@@ -4445,7 +4465,7 @@
       "name": "Pengefal",
       "level": 6,
       "school": "Evokáció",
-      "description": "Forgó, mágikus pengékből álló falat hozol létre. A falon áthaladó lények, illetve a fal közelében tartózkodók Ügyesség mentőt dobnak; sikertelenség esetén vágó sebzést szenvednek.",
+      "description": "Mágikus energiából örvénylő pengék falát hozod létre, amely legfeljebb 100 láb hosszú, 20 láb magas és 5 láb vastag lehet, vagy gyűrű alakban legfeljebb 60 láb átmérőjű. A fal háromnegyed fedezéket ad, a területe nehéz terep. A fal területén lévő lények Ügyesség mentőt dobnak; sikertelenség esetén 6d10 erő sebzést szenvednek, siker esetén a felét. A mentőt akkor is meg kell dobni, ha egy lény belép a fal területére vagy ott fejezi be a körét; egy lény körönként csak egyszer dob mentőt.",
       "castingTime": "1 akció",
       "range": "90 láb",
       "duration": "Összpontosítás, legfeljebb 10 perc",
@@ -4455,7 +4475,13 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Blade Barrier"
+      "englishName": "Blade Barrier",
+      "damageFormula": "6d10",
+      "damageType": "erő",
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      }
     },
     {
       "source": "PHB2024",

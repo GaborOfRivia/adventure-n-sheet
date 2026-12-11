@@ -15,7 +15,7 @@ import {
   toggleClericSpell,
 } from "./cleric-spellbook";
 import { SRD_CONTENT } from "./rules";
-import { spellRollOptionFormulaAtLevel, spellTargetCountAtLevel, type DerivedSpellSlot } from "./engine";
+import { spellDamageFormulaAtLevel, spellRollOptionFormulaAtLevel, spellTargetCountAtLevel, type DerivedSpellSlot } from "./engine";
 
 const clericSpells = SRD_CONTENT.spells.filter((spell) => spell.source === "PHB2024" && isClericSpell(spell));
 const cantrips = clericSpells.filter((spell) => spell.level === 0);
@@ -431,6 +431,31 @@ describe("Cleric spellbook rules", () => {
     expect(forbiddance.description).toContain("5d10");
     expect(forbiddance.description).toContain("Jelszóval");
     expect(forbiddance.description).toContain("50 egymást követő napon");
+  });
+
+
+  it("rolls Flame Strike damage and applies its split damage upcast", () => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "flame-strike")!;
+    expect(spell.saveOrAttack).toEqual({ type: "save", ability: "dex" });
+    expect(spell.damageFormula).toBe("5d6+5d6");
+    expect(spellDamageFormulaAtLevel(spell, 5)).toBe("5d6+5d6");
+    expect(spellDamageFormulaAtLevel(spell, 6)).toBe("5d6+5d6+1d6+1d6");
+  });
+
+  it("rolls Insect Plague damage and applies its higher-slot scaling", () => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "insect-plague")!;
+    expect(spell.saveOrAttack).toEqual({ type: "save", ability: "con" });
+    expect(spell.damageFormula).toBe("4d10");
+    expect(spellDamageFormulaAtLevel(spell, 5)).toBe("4d10");
+    expect(spellDamageFormulaAtLevel(spell, 6)).toBe("4d10+1d10");
+  });
+
+  it("rolls Blade Barrier force damage on its Dexterity save", () => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "blade-barrier")!;
+    expect(spell.saveOrAttack).toEqual({ type: "save", ability: "dex" });
+    expect(spell.damageFormula).toBe("6d10");
+    expect(spell.damageType).toBe("erő");
+    expect(spell.description).toContain("6d10 erő sebzést");
   });
 
   it("documents Insect Plague's 2024 PHB terrain, obscuration, damage, and upcast", () => {
