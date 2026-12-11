@@ -48,10 +48,14 @@ export interface Attack {
   bonus: number;
   damage: string;
   damageType: string;
+  /** Whether this attack uses a melee or ranged weapon; omitted for unclassified attacks. */
+  attackType?: "melee" | "ranged";
   /** Weapon properties from the 2024 rules; omitted for attacks without a weapon. */
   weaponProperties?: WeaponProperty[];
   /** The weapon's normal mastery property, if it has one. */
   mastery?: WeaponMastery;
+  /** Additional mastery option selected for the World Tree's Battering Roots feature. */
+  batteringRootsMastery?: "push" | "topple";
 }
 
 export interface ClassLevel {
@@ -225,6 +229,7 @@ export function defaultCharacter(): Character {
         bonus: 0,
         damage: "1d8",
         damageType: "vágó",
+        attackType: "melee",
         weaponProperties: ["versatile"],
         mastery: "sap",
       },
@@ -696,6 +701,8 @@ export function normalizeCharacter(
           bonus: Number.isFinite(attack.bonus) ? attack.bonus : 0,
           damage: typeof attack.damage === "string" ? attack.damage : "1",
           damageType: typeof attack.damageType === "string" ? attack.damageType : "vágó",
+          attackType: attack.attackType === "melee" || attack.attackType === "ranged" ? attack.attackType : undefined,
+          batteringRootsMastery: attack.batteringRootsMastery === "push" || attack.batteringRootsMastery === "topple" ? attack.batteringRootsMastery : undefined,
           weaponProperties: Array.isArray(attack.weaponProperties)
             ? [...new Set(attack.weaponProperties.filter((property: unknown): property is WeaponProperty => WEAPON_PROPERTIES.includes(property as WeaponProperty)))]
             : undefined,
