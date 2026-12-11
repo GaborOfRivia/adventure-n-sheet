@@ -106,6 +106,8 @@ export interface Character {
   barbarianWorldTreeLifeGivingForceUsedThisTurn?: boolean;
   /** Whether the World Tree's Branches of the Tree reaction has been used since the last turn reset. */
   barbarianWorldTreeBranchesReactionUsed?: boolean;
+  /** Whether the World Tree 150-foot group teleport has been used during the current Rage. */
+  barbarianWorldTreeTravel150UsedThisRage?: boolean;
   invokeDuplicityActive?: boolean;
   invokeDuplicityLocation?: string;
   divineStrikeDamageType?: "radiant" | "necrotic";
@@ -684,6 +686,7 @@ export function normalizeCharacter(
     barbarianWildHeartWolfTargetNearby: r.barbarianWildHeartWolfTargetNearby === true,
     barbarianWorldTreeLifeGivingForceUsedThisTurn: r.barbarianWorldTreeLifeGivingForceUsedThisTurn === true,
     barbarianWorldTreeBranchesReactionUsed: r.barbarianWorldTreeBranchesReactionUsed === true,
+    barbarianWorldTreeTravel150UsedThisRage: r.barbarianWorldTreeTravel150UsedThisRage === true,
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
     hp: {
       ...d.hp,
