@@ -122,6 +122,19 @@ describe("2024 character calculations", () => {
     }
   });
 
+  it("persists triggered spell damage settings for Guardian of Faith and Forbiddance", () => {
+    const character = defaultCharacter();
+    character.activeSpellEffects = [
+      { spellId: "guardian-of-faith", name: "Hit őrzője", remainingSeconds: 28800, damageDealt: 35 },
+      { spellId: "forbiddance", name: "Tiltott terület", remainingSeconds: 86400, damageType: "necrotic", creatureTypes: ["undead", "fiend"] },
+    ];
+    const normalized = normalizeCharacter(character, [SRD_CONTENT]);
+    expect(normalized?.activeSpellEffects?.find((effect) => effect.spellId === "guardian-of-faith")?.damageDealt).toBe(35);
+    const forbiddance = normalized?.activeSpellEffects?.find((effect) => effect.spellId === "forbiddance");
+    expect(forbiddance?.damageType).toBe("necrotic");
+    expect(forbiddance?.creatureTypes).toEqual(["undead", "fiend"]);
+  });
+
   it("persists a valid Cleric Divine Order and its extra cantrip", () => {
     const character = defaultCharacter();
     character.classId = "cleric";
