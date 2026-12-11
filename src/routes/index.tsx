@@ -43,6 +43,8 @@ import {
   radianceOfTheDawnDamageFormula,
   improvedWardingFlareTempHpFormula,
   divineStrikeDamageFormula,
+  barbarianFrenzyDamageFormula,
+  barbarianDivineFuryDamageFormula,
   lifeDomainHealingFormula,
   maximizeHealingFormula,
   preserveLifeHealingPool,
@@ -1657,24 +1659,30 @@ function Index() {
     const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0;
     const usesDivineStrike = clericLevel >= 7 && character.blessedStrikes === "divine-strike" && !divineStrikeUsed;
     const rageLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+    const barbarianPath = character.subclasses?.barbarian;
     const rageBonus = character.barbarianRageActive && attack.ability === "str"
       ? rageLevel >= 16 ? 4 : rageLevel >= 9 ? 3 : 2
       : 0;
-    const baseDamage = damageFormula(character, attack);
-    const rageDamage = rageBonus ? `${baseDamage}+${rageBonus}` : baseDamage;
+    const usesFrenzy = barbarianPath === "path-of-the-berserker" && rageLevel >= 3 && character.barbarianRageActive && character.barbarianRecklessAttackActive && attack.ability === "str" && !character.barbarianFrenzyUsedThisTurn;
+    const usesDivineFury = barbarianPath === "path-of-the-zealot" && rageLevel >= 3 && character.barbarianRageActive && !character.barbarianDivineFuryUsedThisTurn;
+    const damageParts = [damageFormula(character, attack)];
+    if (rageBonus) damageParts.push(String(rageBonus));
+    if (usesFrenzy && rageBonus > 0) damageParts.push(barbarianFrenzyDamageFormula(rageBonus));
+    if (usesDivineFury) damageParts.push(barbarianDivineFuryDamageFormula(rageLevel));
+    const rageDamage = damageParts.join("+");
     const formula = usesDivineStrike
       ? divineStrikeDamageFormula(rageDamage, character.divineStrikeDamageType ?? "radiant", clericLevel)
       : rageDamage;
     const result = await performRoll(
       formula,
-      `${attack.name} sebzése${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}`,
+      `${attack.name} sebzése${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}`,
       "damage",
       critical,
     );
     if (usesDivineStrike && result) setDivineStrikeUsed(true);
-    if (critical) {
-      setPendingCritical((previous) => ({ ...previous, [attack.id]: false }));
-    }
+    if (result && usesFrenzy) setCharacter((current) => ({ ...current, barbarianFrenzyUsedThisTurn: true }));
+    if (result && usesDivineFury) setCharacter((current) => ({ ...current, barbarianDivineFuryUsedThisTurn: true }));
+    if (critical) setPendingCritical((previous) => ({ ...previous, [attack.id]: false }));
   }
 
   function exportCharacter() {
@@ -2842,9 +2850,18 @@ function Index() {
                           {resource ? ` · ${resource.current}/${resource.max}` : ""}
                           {entry.scalingValue ? ` · Kockaméret: ${entry.scalingValue}` : ""}
                           {entry.feature.id === "rage" && character.barbarianRageActive ? " · AKTÍV" : ""}
-                          {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}
+                          {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "zealot-divine-fury" && (
+                          <label className="ddb-inline-edit">
+                            Isteni düh sebzéstípusa
+                            <select value={character.barbarianDivineFuryDamageType ?? "radiant"} onChange={(event) => setCharacter((current) => ({ ...current, barbarianDivineFuryDamageType: event.target.value === "necrotic" ? "necrotic" : "radiant" }))}>
+                              <option value="radiant">Sugárzó</option>
+                              <option value="necrotic">Nekrotikus</option>
+                            </select>
+                          </label>
+                        )}
                         {entry.feature.id === "primal-knowledge" && (
                           <label className="ddb-inline-edit">
                             Extra jártasság
@@ -4616,7 +4633,18 @@ function Index() {
                 <span className="ddb-eyebrow">DOBÁSOK</span>
                 <h3>Támadások</h3>
               </div>
-              <span>⚔</span>
+              {character.classLevels.some((item) => item.classId === "barbarian") && (
+                <button type="button" className="ddb-secondary-button" onClick={() => {
+                  setCharacter((current) => ({
+                    ...current,
+                    barbarianFrenzyUsedThisTurn: false,
+                    barbarianDivineFuryUsedThisTurn: false,
+                    barbarianRecklessAttackActive: false,
+                  }));
+                  setPendingCritical({});
+                  setDivineStrikeUsed(false);
+                }}>Új kör · körönkénti képességek visszaállítása</button>
+              )}
             </div>
             {character.attacks.length === 0 ? (
               <p className="ddb-muted">Ehhez a karakterhez még nincs támadás felvéve.</p>
