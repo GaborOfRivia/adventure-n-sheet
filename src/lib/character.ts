@@ -90,6 +90,8 @@ export interface Character {
   tricksterBlessingActive?: boolean;
   /** Whether the Barbarian Rage is currently active. */
   barbarianRageActive?: boolean;
+  /** Whether Persistent Rage restored Rage uses since the last Long Rest. */
+  barbarianPersistentRageUsedSinceLongRest?: boolean;
   /** Whether the character wears heavy armor; undefined preserves legacy armor behavior. */
   wearingHeavyArmor?: boolean;
   /** Whether Instinctive Pounce movement is still available for the current Rage. */
@@ -701,6 +703,7 @@ export function normalizeCharacter(
     barbarianWorldTreeTravel150UsedThisRage: r.barbarianWorldTreeTravel150UsedThisRage === true,
     barbarianZealotHealingDiceSpent: typeof r.barbarianZealotHealingDiceSpent === "number" && Number.isFinite(r.barbarianZealotHealingDiceSpent) ? Math.min(7, Math.max(0, Math.floor(r.barbarianZealotHealingDiceSpent))) : 0,
     barbarianRelentlessRageDc: typeof r.barbarianRelentlessRageDc === "number" && Number.isFinite(r.barbarianRelentlessRageDc) ? Math.max(10, Math.min(100, Math.floor(r.barbarianRelentlessRageDc))) : 10,
+    barbarianPersistentRageUsedSinceLongRest: r.barbarianPersistentRageUsedSinceLongRest === true,
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
     hp: {
       ...d.hp,
