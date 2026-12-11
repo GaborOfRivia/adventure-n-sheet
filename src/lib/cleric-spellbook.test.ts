@@ -15,7 +15,7 @@ import {
   toggleClericSpell,
 } from "./cleric-spellbook";
 import { SRD_CONTENT } from "./rules";
-import { spellDamageFormulaAtLevel, spellRollOptionFormulaAtLevel, spellTargetCountAtLevel, type DerivedSpellSlot } from "./engine";
+import { spellDamageFormulaAtLevel, spellRollOptionFormulaAtLevel, spellTargetCountAtLevel, tollTheDeadDamageFormula, type DerivedSpellSlot } from "./engine";
 
 const clericSpells = SRD_CONTENT.spells.filter((spell) => spell.source === "PHB2024" && isClericSpell(spell));
 const cantrips = clericSpells.filter((spell) => spell.level === 0);
