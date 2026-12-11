@@ -514,3 +514,19 @@ describe("Cleric spellbook rules", () => {
   });
 
 });
+  it("documents Sunburst's complete 2024 PHB area, blindness, and material component", () => {
+    const sunburst = SRD_CONTENT.spells.find((entry) => entry.id === "sunburst")!;
+    expect(sunburst.level).toBe(8);
+    expect(sunburst.concentration).toBe(false);
+    expect(sunburst.saveOrAttack).toEqual({ type: "save", ability: "con" });
+    expect(sunburst.damageFormula).toBe("12d6");
+    expect(sunburst.damageType).toBe("sugárzó");
+    expect(sunburst.range).toContain("150 láb");
+    expect(sunburst.range).toContain("60 láb sugarú gömb");
+    expect(sunburst.components.material).toBe(true);
+    expect(sunburst.components.materialDescription).toBe("egy darab napkő");
+    expect(sunburst.description).toContain("1 percig Vakult állapotba");
+    expect(sunburst.description).toContain("minden köre végén újabb Állóképesség mentődobást");
+    expect(sunburst.description).toContain("Sötétséget is eloszlatja");
+  });
+
