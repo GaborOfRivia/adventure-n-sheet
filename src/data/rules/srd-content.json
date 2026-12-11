@@ -1051,7 +1051,7 @@
           "id": "zealot-fanatical-focus",
           "name": "Fanatikus összpontosítás",
           "level": 6,
-          "description": "Aktív dühöngésenként egyszer újradobhatsz egy sikertelen mentődobást, és hozzáadod a dühsebzés bónuszát. Az új eredményt kell használnod.",
+          "description": "Aktív Dühöngésenként egyszer újradobhatsz egy sikertelen mentődobást, és hozzáadod a Dühsebzés bónuszodat. Az új eredményt kell használnod.",
           "activation": "passive",
           "effects": []
         },
