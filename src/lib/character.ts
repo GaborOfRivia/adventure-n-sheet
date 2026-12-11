@@ -91,6 +91,8 @@ export interface Character {
   barbarianWildHeartWolfTargetNearby?: boolean;
   /** Whether the World Tree's Life-Giving Force has been used this turn. */
   barbarianWorldTreeLifeGivingForceUsedThisTurn?: boolean;
+  /** Whether the World Tree's Branches of the Tree reaction has been used since the last turn reset. */
+  barbarianWorldTreeBranchesReactionUsed?: boolean;
   invokeDuplicityActive?: boolean;
   invokeDuplicityLocation?: string;
   divineStrikeDamageType?: "radiant" | "necrotic";
@@ -665,6 +667,7 @@ export function normalizeCharacter(
     barbarianWildHeartRageChoice: ["bear", "eagle", "wolf"].includes(r.barbarianWildHeartRageChoice as string) ? r.barbarianWildHeartRageChoice as "bear" | "eagle" | "wolf" : undefined,
     barbarianWildHeartWolfTargetNearby: r.barbarianWildHeartWolfTargetNearby === true,
     barbarianWorldTreeLifeGivingForceUsedThisTurn: r.barbarianWorldTreeLifeGivingForceUsedThisTurn === true,
+    barbarianWorldTreeBranchesReactionUsed: r.barbarianWorldTreeBranchesReactionUsed === true,
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
     hp: {
       ...d.hp,
