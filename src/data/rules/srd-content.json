@@ -971,7 +971,7 @@
           "id": "wild-heart-nature-speaker",
           "name": "A természet szószólója",
           "level": 10,
-          "description": "A Természettel való egyesülés (Commune with Nature) varázslatot kizárólag rituáléként, varázshely felhasználása nélkül el tudod végezni. A varázslási képességed a Bölcsesség.",
+          "description": "A Társalgás a természettel (Commune with Nature) varázslatot kizárólag rituáléként, varázshely felhasználása nélkül el tudod végezni. A varázslási képességed a Bölcsesség.",
           "activation": "passive",
           "effects": []
         },
