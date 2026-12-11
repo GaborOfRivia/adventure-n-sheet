@@ -2898,7 +2898,7 @@ function Index() {
                             >
                               <option value="">Válassz állati erőt…</option>
                               <option value="bear">Medve · minden sebzéstípus elleni ellenállás a kivételek nélkül</option>
-                              <option value="eagle">Sas · Roham és Kivonulás bónuszakcióként</option>
+                              <option value="eagle">Sas · Roham és Kihátrálás bónuszakcióként</option>
                               <option value="wolf">Farkas · szövetségesek támadásai előnnyel</option>
                             </select>
                           </label>
@@ -2914,7 +2914,7 @@ function Index() {
                           </label>
                         )}
                         {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianWildHeartRageChoice === "eagle" && (
-                          <small>A Sas választásnál a Dühöngés aktiválásakor a Roham és a Kivonulás a bónuszakció része; később bónuszakcióként együtt is végrehajthatók.</small>
+                          <small>A Sas választásnál a Dühöngés aktiválásakor a Roham és a Kihátrálás a bónuszakció része; később bónuszakcióként együtt is végrehajthatók.</small>
                         )}
                         {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianWildHeartRageChoice === "wolf" && (
                           <small>A Farkas előnyét ezen a lapon a saját támadásaidra tudjuk alkalmazni. A többi játékos támadódobásán külön kell érvényesíteni.</small>
