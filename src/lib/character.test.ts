@@ -16,6 +16,29 @@ import { SRD_CONTENT } from "./rules";
 import { contentPackSchema } from "@/types/rules";
 
 describe("2024 character calculations", () => {
+  it("stores and validates weapon properties and mastery for attacks", () => {
+    const character = defaultCharacter();
+    expect(character.attacks[0]).toMatchObject({
+      weaponProperties: ["versatile"],
+      mastery: "sap",
+    });
+    const normalized = normalizeCharacter({
+      ...character,
+      attacks: [{
+        ...character.attacks[0],
+        weaponProperties: ["heavy", "versatile", "not-a-property", "special", "range"],
+        mastery: "topple",
+      }],
+    }, [SRD_CONTENT]);
+    expect(normalized?.attacks[0].weaponProperties).toEqual(["heavy", "versatile"]);
+    expect(normalized?.attacks[0].mastery).toBe("topple");
+    const invalidMastery = normalizeCharacter({
+      ...character,
+      attacks: [{ ...character.attacks[0], mastery: "invalid" }],
+    }, [SRD_CONTENT]);
+    expect(invalidMastery?.attacks[0].mastery).toBeUndefined();
+  });
+
   it("uses the 2024 Ability Score Improvement levels for all twelve classes", () => {
     const expected: Record<string, number[]> = {
       barbarian: [4, 8, 12, 16],

@@ -14,6 +14,8 @@ import {
   normalizeCharacter,
   signed,
   DAMAGE_TYPES,
+  WEAPON_MASTERIES,
+  WEAPON_PROPERTIES,
   type ActiveDefense,
   type Character,
   type ConditionId,
@@ -4794,6 +4796,61 @@ function Index() {
                         Támadás {signed(attackBonus(character, attack))} ·{" "}
                         {damageFormula(character, attack)}{character.barbarianRageActive && attack.ability === "str" ? ` +${(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 16 ? 4 : (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 9 ? 3 : 2} Dühöngés` : ""} {attack.damageType}
                       </small>
+                      {(attack.weaponProperties?.length || attack.mastery) ? (
+                        <small>
+                          {attack.weaponProperties?.map((property) => ({
+                            heavy: "Nehéz", versatile: "Sokoldalú", reach: "Elérő", finesse: "Finom", light: "Könnyű",
+                            thrown: "Dobható", "two-handed": "Kétkezes", loading: "Újratöltés", ammunition: "Lőszer",
+                          }[property])).join(" · ")}
+                          {attack.mastery ? ` · Mesteri: ${attack.mastery.toUpperCase()}` : ""}
+                        </small>
+                      ) : null}
+                      <details className="ddb-weapon-details">
+                        <summary>Fegyvertulajdonságok és mesteri tulajdonság</summary>
+                        <div className="ddb-inline-editor">
+                          <strong>Fegyvertulajdonságok</strong>
+                          <div className="ddb-feature-controls">
+                            {WEAPON_PROPERTIES.map((property) => (
+                              <label className="ddb-inline-edit" key={property}>
+                                <input
+                                  type="checkbox"
+                                  checked={attack.weaponProperties?.includes(property) ?? false}
+                                  onChange={(event) => setCharacter((current) => ({
+                                    ...current,
+                                    attacks: current.attacks.map((item) => item.id === attack.id
+                                      ? { ...item, weaponProperties: event.target.checked
+                                          ? [...new Set([...(item.weaponProperties ?? []), property])]
+                                          : (item.weaponProperties ?? []).filter((value) => value !== property) }
+                                      : item),
+                                  }))}
+                                />
+                                {{
+                                  heavy: "Nehéz (Heavy)", versatile: "Sokoldalú (Versatile)", reach: "Elérő (Reach)",
+                                  finesse: "Finom (Finesse)", light: "Könnyű (Light)", thrown: "Dobható (Thrown)",
+                                  "two-handed": "Kétkezes (Two-Handed)", loading: "Újratöltés (Loading)",
+                                  ammunition: "Lőszer (Ammunition)",
+                                }[property]}
+                              </label>
+                            ))}
+                          </div>
+                          <label className="ddb-inline-edit">
+                            Mesteri tulajdonság
+                            <select
+                              value={attack.mastery ?? ""}
+                              onChange={(event) => setCharacter((current) => ({
+                                ...current,
+                                attacks: current.attacks.map((item) => item.id === attack.id
+                                  ? { ...item, mastery: event.target.value ? event.target.value as typeof WEAPON_MASTERIES[number] : undefined }
+                                  : item),
+                              }))}
+                            >
+                              <option value="">Nincs megadva</option>
+                              {WEAPON_MASTERIES.map((mastery) => <option key={mastery} value={mastery}>{mastery.toUpperCase()}</option>)}
+                            </select>
+                          </label>
+                          <small>A fegyver adatainak megadása később a képességek és a tárgyrendszer automatikus kezelését is támogatja.</small>
+                        </div>
+                      </details>
                     </div>
                     <button
                       type="button"
