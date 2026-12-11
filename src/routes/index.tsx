@@ -2840,6 +2840,7 @@ function Index() {
                           {resource ? ` · ${resource.current}/${resource.max}` : ""}
                           {entry.scalingValue ? ` · Kockaméret: ${entry.scalingValue}` : ""}
                           {entry.feature.id === "rage" && character.barbarianRageActive ? " · AKTÍV" : ""}
+                          {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
                         {entry.feature.id === "divine-intervention" &&
@@ -2871,7 +2872,9 @@ function Index() {
                               (resource === undefined || resource.current <= 0 || reservedResources.current.has(resource.id)))
                           }
                           onClick={() => {
-                            if (entry.feature.id === "rage") {
+                            if (entry.feature.id === "reckless-attack") {
+                              setCharacter((current) => ({ ...current, barbarianRecklessAttackActive: !current.barbarianRecklessAttackActive }));
+                            } else if (entry.feature.id === "rage") {
                               if (character.barbarianRageActive) {
                                 setCharacter((current) => ({ ...current, barbarianRageActive: false }));
                               } else if (resource && resource.current > 0) {
