@@ -67,7 +67,7 @@ export interface CharacterResourceState {
   hitDice?: Record<string, number>;
   featureUses?: Record<string, number>;
   spellSlots?: Record<string, number>;
-  deathSaves?: { successes: number; failures: number };
+  deathSaves?: { successes: number; failures: number; instantDeath?: boolean };
 }
 
 export interface Character {
@@ -209,7 +209,7 @@ export function defaultCharacter(): Character {
       hitDice: { [characterClass.id]: 1 },
       featureUses: {},
       spellSlots: {},
-      deathSaves: { successes: 0, failures: 0 },
+      deathSaves: { successes: 0, failures: 0, instantDeath: false },
     },
     speciesId: "human",
     backgroundId: background.id,
@@ -678,6 +678,7 @@ export function normalizeCharacter(
           3,
           normalizeResourceMap({ value: r.resources?.deathSaves?.failures })["value"] ?? 0,
         ),
+        instantDeath: r.resources?.deathSaves?.instantDeath === true,
       },
     },
     speciesId,
