@@ -475,6 +475,21 @@ describe("Cleric spellbook rules", () => {
     expect(spell.description).toContain("6d10 erő sebzést");
   });
 
+  it("supports repeating Sunbeam's radiant beam while concentration is active", () => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "sunbeam")!;
+    expect(spell.level).toBe(6);
+    expect(spell.concentration).toBe(true);
+    expect(spell.saveOrAttack).toEqual({ type: "save", ability: "con" });
+    expect(spell.damageFormula).toBe("6d8");
+    expect(spell.damageType).toBe("sugárzó");
+    expect(spell.rollOptions?.[0]).toMatchObject({
+      id: "radiant-beam",
+      formula: "6d8",
+      damageType: "sugárzó",
+    });
+    expect(spell.description).toContain("újra kibocsáthatod a sugarat");
+  });
+
   it("documents Insect Plague's 2024 PHB terrain, obscuration, damage, and upcast", () => {
     const insectPlague = SRD_CONTENT.spells.find((spell) => spell.id === "insect-plague")!;
     expect(insectPlague.level).toBe(5);
