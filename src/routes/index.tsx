@@ -1519,6 +1519,15 @@ function Index() {
       );
       return;
     }
+    if (spellId === "fire-shield") {
+      if (effect.damageType !== "cold" && effect.damageType !== "fire") {
+        setRollError("A Tűzpajzsnál előbb válaszd ki a meleg vagy hideg pajzsot.");
+        return;
+      }
+      const damageType = effect.damageType === "cold" ? "tűz" : "hideg";
+      await performRoll("2d8", `Tűzpajzs · 2d8 ${damageType} sebzés`, "damage");
+      return;
+    }
     if (spellId === "geas") {
       if (effect.dailyDamageUsed) {
         setRollError("A Kényszerítő parancs napi sebzése már aktiválódott.");
@@ -3861,6 +3870,15 @@ function Index() {
                                     <option value="fire">Hideg pajzs – Tűz ellenállás, 2d8 Hideg sebzés</option>
                                   </select>
                                 </label>
+                              )}
+                              {effect.spellId === "fire-shield" && (
+                                <button
+                                  type="button"
+                                  disabled={!rollReady || (effect.damageType !== "cold" && effect.damageType !== "fire")}
+                                  onClick={() => void rollTriggeredSpellDamage(effect.spellId)}
+                                >
+                                  2d8 reaktív sebzés dobása (közelharci találatkor)
+                                </button>
                               )}
                               {effect.spellId === "protection-from-energy" && (
                                 <label className="ddb-inline-edit">
