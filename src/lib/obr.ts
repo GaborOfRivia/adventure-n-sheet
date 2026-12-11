@@ -92,7 +92,11 @@ export async function syncWildHeartWolfAura(OBR: OBR, character: Character): Pro
   const key = WOLF_AURA_PREFIX + playerId;
 
   if (!active) {
-    await OBR.room.setMetadata({ [key]: { playerId, active: false } });
+    const metadata = await OBR.room.getMetadata();
+    const existing = metadata[key] as Partial<WildHeartWolfAura> | undefined;
+    if (existing?.active === true) {
+      await OBR.room.setMetadata({ [key]: { playerId, active: false } });
+    }
     return;
   }
 
@@ -115,7 +119,7 @@ export function subscribeToWildHeartWolfAuras(
       .filter(([key, value]) => key.startsWith(WOLF_AURA_PREFIX) && value && typeof value === "object")
       .map(([, value]) => value as Partial<WildHeartWolfAura>)
       .filter((value): value is WildHeartWolfAura =>
-        value.active !== false
+        value.active === true
         && typeof value.playerId === "string"
         && typeof value.playerName === "string"
         && typeof value.characterName === "string",
@@ -132,7 +136,8 @@ export function subscribeToWildHeartWolfAuras(
     const connectedPlayerIds = new Set([OBR.player.id, ...players.map((player) => player.id)]);
     void OBR.room.getMetadata().then((metadata) => {
       const staleKeys = Object.keys(metadata).filter((key) => {
-        if (!key.startsWith(WOLF_AURA_PREFIX)) return false;
+        if (!key.startsWith(WOLF_AURA_PREFIX) || !metadata[key] || typeof metadata[key] !== "object") return false;
+        if ((metadata[key] as Partial<WildHeartWolfAura>).active !== true) return false;
         return !connectedPlayerIds.has(key.slice(WOLF_AURA_PREFIX.length));
       });
       if (staleKeys.length > 0) {
