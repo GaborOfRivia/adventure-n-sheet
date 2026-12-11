@@ -3023,6 +3023,31 @@ function Index() {
                             </select>
                           </label>
                         )}
+                        {entry.feature.id === "wild-heart-animal-speaker" && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Mindkét varázslat 1 akcióval végezhető el, varázshely felhasználása nélkül, kizárólag rituáléként.
+                              Varázslási képesség: Bölcsesség ({signed(derived.abilities.wis.modifier)}), mentő DC: {8 + derived.abilities.wis.modifier + derived.proficiencyBonus}.
+                            </small>
+                            <div className="ddb-feature-actions">
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                onClick={() => setSpellCastNotice("Állatokkal beszélgetés (Speak with Animals): a rituálé elkezdve. 10 percig megérted az állatok beszédét, és szóban kommunikálhatsz velük.")}
+                              >
+                                Állatokkal beszélgetés · rituálé
+                              </button>
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                onClick={() => setSpellCastNotice("Bestiaérzék (Beast Sense): a rituálé elkezdve. Érints meg egy készséges Bestiát; összpontosítással, legfeljebb 1 órán át érzékelhetsz az érzékein keresztül. Ezalatt a saját környezetedet nem érzékeled.")}
+                              >
+                                Bestiaérzék · rituálé
+                              </button>
+                            </div>
+                            <small>A rituálé 10 perccel hosszabbítja meg az elmondást. A hatás időtartamát és az összpontosítást kézzel kövesd.</small>
+                          </div>
+                        )}
                         {entry.feature.id === "wild-heart-rage-of-the-wilds" && (
                           <label className="ddb-inline-edit">
                             Választott állati erő a Dühöngéshez
