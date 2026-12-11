@@ -118,6 +118,8 @@ export interface Character {
   barbarianWorldTreeTravel150UsedThisRage?: boolean;
   /** Spent d12s from the Zealot Warrior of the Gods healing pool since the last Long Rest. */
   barbarianZealotHealingDiceSpent?: number;
+  /** Whether Fanatical Focus has been used during the current Rage. */
+  barbarianZealotFanaticalFocusUsedThisRage?: boolean;
   invokeDuplicityActive?: boolean;
   invokeDuplicityLocation?: string;
   divineStrikeDamageType?: "radiant" | "necrotic";
@@ -705,6 +707,7 @@ export function normalizeCharacter(
     barbarianWorldTreeBranchesReactionUsed: r.barbarianWorldTreeBranchesReactionUsed === true,
     barbarianWorldTreeTravel150UsedThisRage: r.barbarianWorldTreeTravel150UsedThisRage === true,
     barbarianZealotHealingDiceSpent: typeof r.barbarianZealotHealingDiceSpent === "number" && Number.isFinite(r.barbarianZealotHealingDiceSpent) ? Math.min(7, Math.max(0, Math.floor(r.barbarianZealotHealingDiceSpent))) : 0,
+    barbarianZealotFanaticalFocusUsedThisRage: r.barbarianZealotFanaticalFocusUsedThisRage === true,
     barbarianRelentlessRageDc: typeof r.barbarianRelentlessRageDc === "number" && Number.isFinite(r.barbarianRelentlessRageDc) ? Math.max(10, Math.min(100, Math.floor(r.barbarianRelentlessRageDc))) : 10,
     barbarianPersistentRageUsedSinceLongRest: r.barbarianPersistentRageUsedSinceLongRest === true,
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
