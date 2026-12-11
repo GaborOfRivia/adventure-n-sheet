@@ -1440,7 +1440,7 @@ function Index() {
       } else if (formula) {
         const damage = await performRoll(
           formula,
-          `${spellDisplayName(spell)}${saveLabel}${spell.damageType ? ` · ${spell.damageType}` : ""}`,
+          `${spellDisplayName(spell)}${saveLabel}${spell.damageType ? ` · ${spell.damageType}` : ""}${spell.id === "toll-the-dead" ? tollTheDeadTargetWasMissingHp ? " · a célpontnak hiányzik ÉP-je (d12)" : " · a célpont teljes ÉP-n van (d8)" : ""}`,
           spell.damageType ? "damage" : "check",
           false,
           saveLabel ? "save" : "ability-check",
