@@ -504,7 +504,11 @@ export function deriveSheet(
   const featureResources: DerivedResource[] = [];
 
   if (character.barbarianRageActive && (classLevelMap.barbarian ?? 0) >= 1) {
-    rollAdjustments.push({ type: "advantage", on: "save.str", source: "Dühöngés" });
+    rollAdjustments.push(
+      { type: "advantage", on: "save.str", source: "Dühöngés" },
+      { type: "advantage", on: "ability-check.str", source: "Dühöngés" },
+      { type: "advantage", on: "skill.athletics", source: "Dühöngés" },
+    );
     damageResistances.push("bludgeoning", "piercing", "slashing");
   }
 
