@@ -735,7 +735,7 @@ export function resolveRollMode(
 function matchesRollTarget(pattern: string, target: string): boolean {
   if (pattern === target || pattern === "all") return true;
   if (pattern === "skill") return target.startsWith("skill.");
-  if (pattern === "attack") return target.startsWith("attack.");
+  if (pattern === "attack") return target.startsWith("attack.") && target !== "attack.against";
   if (pattern === "save") return target.startsWith("save.");
   if (pattern === "ability-check") return target.startsWith("ability-check");
   return false;
