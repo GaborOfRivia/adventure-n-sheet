@@ -108,6 +108,14 @@ export interface Character {
   barbarianWildHeartRageChoice?: "bear" | "eagle" | "wolf";
   /** Chosen level-6 Path of the Wild Heart aspect. */
   barbarianWildHeartAspectChoice?: "owl" | "panther" | "salmon";
+  /** Chosen level-14 Power of the Wilds option for the current/next Rage. */
+  barbarianWildHeartPowerChoice?: "falcon" | "lion" | "ram";
+  /** Whether the Lion's 5-foot aura is currently being applied to an enemy attack. */
+  barbarianWildHeartLionAuraApplied?: boolean;
+  /** Whether the Ram's current target is Large or smaller. */
+  barbarianWildHeartRamTargetEligible?: boolean;
+  /** Whether the Ram's Prone effect has been applied to the current target. */
+  barbarianWildHeartRamProneApplied?: boolean;
   /** Whether the current attack target is within 5 feet of this Barbarian for Wolf. */
   barbarianWildHeartWolfTargetNearby?: boolean;
   /** Whether the Wild Heart Eagle has used its combined Dash and Disengage Bonus Action this turn. */
@@ -240,6 +248,10 @@ export function defaultCharacter(): Character {
     barbarianPrimalKnowledgeSkill: undefined,
     barbarianWildHeartRageChoice: undefined,
     barbarianWildHeartAspectChoice: undefined,
+    barbarianWildHeartPowerChoice: undefined,
+    barbarianWildHeartLionAuraApplied: false,
+    barbarianWildHeartRamTargetEligible: false,
+    barbarianWildHeartRamProneApplied: false,
     barbarianWildHeartWolfTargetNearby: false,
     hp: { current: 0, max: 0, temp: 0 },
     speed: 30,
@@ -712,6 +724,10 @@ export function normalizeCharacter(
     barbarianPrimalKnowledgeSkill: typeof r.barbarianPrimalKnowledgeSkill === "string" ? r.barbarianPrimalKnowledgeSkill : undefined,
     barbarianWildHeartRageChoice: ["bear", "eagle", "wolf"].includes(r.barbarianWildHeartRageChoice as string) ? r.barbarianWildHeartRageChoice as "bear" | "eagle" | "wolf" : undefined,
     barbarianWildHeartAspectChoice: ["owl", "panther", "salmon"].includes(r.barbarianWildHeartAspectChoice as string) ? r.barbarianWildHeartAspectChoice as "owl" | "panther" | "salmon" : undefined,
+    barbarianWildHeartPowerChoice: ["falcon", "lion", "ram"].includes(r.barbarianWildHeartPowerChoice as string) ? r.barbarianWildHeartPowerChoice as "falcon" | "lion" | "ram" : undefined,
+    barbarianWildHeartLionAuraApplied: r.barbarianWildHeartLionAuraApplied === true,
+    barbarianWildHeartRamTargetEligible: r.barbarianWildHeartRamTargetEligible === true,
+    barbarianWildHeartRamProneApplied: r.barbarianWildHeartRamProneApplied === true,
     barbarianWildHeartWolfTargetNearby: r.barbarianWildHeartWolfTargetNearby === true,
     barbarianWildHeartEagleBonusActionUsedThisTurn: r.barbarianWildHeartEagleBonusActionUsedThisTurn === true,
     barbarianWorldTreeLifeGivingForceUsedThisTurn: r.barbarianWorldTreeLifeGivingForceUsedThisTurn === true,
