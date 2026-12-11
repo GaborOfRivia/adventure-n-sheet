@@ -15,7 +15,7 @@ import {
   toggleClericSpell,
 } from "./cleric-spellbook";
 import { SRD_CONTENT } from "./rules";
-import { spellDamageFormulaAtLevel, spellRollOptionFormulaAtLevel, spellTargetCountAtLevel, type DerivedSpellSlot } from "./engine";
+import { spellDamageFormulaAtLevel, spellRollOptionFormulaAtLevel, spellTargetCountAtLevel, tollTheDeadDamageFormula, type DerivedSpellSlot } from "./engine";
 
 const clericSpells = SRD_CONTENT.spells.filter((spell) => spell.source === "PHB2024" && isClericSpell(spell));
 const cantrips = clericSpells.filter((spell) => spell.level === 0);
@@ -433,6 +433,15 @@ describe("Cleric spellbook rules", () => {
     expect(forbiddance.description).toContain("50 egymást követő napon");
   });
 
+
+  it("scales Toll the Dead by total character level and the target's missing Hit Points", () => {
+    expect([1, 4, 5, 10, 11, 16, 17, 20].map((level) => tollTheDeadDamageFormula(level, false)))
+      .toEqual(["1d8", "1d8", "2d8", "2d8", "3d8", "3d8", "4d8", "4d8"]);
+    expect([1, 4, 5, 10, 11, 16, 17, 20].map((level) => tollTheDeadDamageFormula(level, true)))
+      .toEqual(["1d12", "1d12", "2d12", "2d12", "3d12", "3d12", "4d12", "4d12"]);
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "toll-the-dead")!;
+    expect(spell.saveOrAttack).toEqual({ type: "save", ability: "wis" });
+  });
 
   it("rolls Flame Strike damage and applies its split damage upcast", () => {
     const spell = SRD_CONTENT.spells.find((entry) => entry.id === "flame-strike")!;
