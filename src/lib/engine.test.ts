@@ -1014,7 +1014,7 @@ describe("Barbarian · Páncélozatlan védelem", () => {
     const character = characterWithClass("barbarian", 1);
     character.abilities.dex = 16;
     character.abilities.con = 16;
-    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(13);
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(16);
   });
 
   it("adds +2 AC when the unarmored Barbarian uses a shield", () => {
@@ -1022,7 +1022,7 @@ describe("Barbarian · Páncélozatlan védelem", () => {
     character.abilities.dex = 16;
     character.abilities.con = 16;
     character.usingShield = true;
-    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(15);
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(18);
   });
 
   it("does not use Unarmored Defense while the Barbarian wears armor", () => {
