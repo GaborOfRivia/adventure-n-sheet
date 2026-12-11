@@ -1096,6 +1096,46 @@ describe("Barbarian · Vakmerő támadás", () => {
   });
 });
 
+
+
+describe("Barbarian · Ősi tudás", () => {
+  it("grants one selected additional proficiency from the Barbarian skill list at level 3", () => {
+    const character = characterWithClass("barbarian", 3);
+    character.barbarianPrimalKnowledgeSkill = "nature";
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.skills.nature?.proficiency).toBeGreaterThanOrEqual(1);
+  });
+
+  it("uses Strength for the five listed skill checks only while Rage is active", () => {
+    const character = characterWithClass("barbarian", 3);
+    character.abilities.str = 18;
+    character.abilities.dex = 10;
+    character.abilities.cha = 10;
+    character.abilities.wis = 10;
+    character.barbarianRageActive = true;
+    const active = deriveSheet(character, SRD_CONTENT);
+    expect(active.skills.acrobatics?.bonus).toBe(active.abilities.str.modifier + (active.skills.acrobatics?.proficiency ?? 0) * active.proficiencyBonus);
+    expect(active.skills.intimidation?.bonus).toBe(active.abilities.str.modifier + (active.skills.intimidation?.proficiency ?? 0) * active.proficiencyBonus);
+    for (const skill of ["acrobatics", "intimidation", "perception", "stealth", "survival"]) {
+      expect(resolveRollMode(active.rollAdjustments, `skill.${skill}`, "normal")).toBe("advantage");
+    }
+    character.barbarianRageActive = false;
+    const inactive = deriveSheet(character, SRD_CONTENT);
+    expect(inactive.skills.acrobatics?.bonus).toBe(inactive.abilities.dex.modifier + (inactive.skills.acrobatics?.proficiency ?? 0) * inactive.proficiencyBonus);
+    expect(resolveRollMode(inactive.rollAdjustments, "skill.acrobatics", "normal")).toBe("normal");
+  });
+
+  it("does not grant the extra proficiency below level 3 or from an invalid skill", () => {
+    const below = characterWithClass("barbarian", 2);
+    below.barbarianPrimalKnowledgeSkill = "nature";
+    expect(deriveSheet(below, SRD_CONTENT).skills.nature?.proficiency).toBe(0);
+    const invalid = characterWithClass("barbarian", 3);
+    invalid.barbarianPrimalKnowledgeSkill = "arcana";
+    expect(deriveSheet(invalid, SRD_CONTENT).skills.arcana?.proficiency).toBe(0);
+  });
+});
+
+
 describe("Barbarian · Vad ösztön", () => {
   it("grants initiative advantage from Barbarian level 7", () => {
     const below = deriveSheet(characterWithClass("barbarian", 6), SRD_CONTENT);
@@ -1107,7 +1147,7 @@ describe("Barbarian · Vad ösztön", () => {
 
 describe("Barbarian Rage · aktív hatások", () => {
   it("adds physical damage resistance and Strength save advantage while active", () => {
-    const character = characterWithClass("barbarian", 5);
+    const character = characterWithClass("barbarian", 2);
     character.barbarianRageActive = true;
     const sheet = deriveSheet(character, SRD_CONTENT);
     expect(sheet.damageResistances).toEqual(expect.arrayContaining(["bludgeoning", "piercing", "slashing"]));

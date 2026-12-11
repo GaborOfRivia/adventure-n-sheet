@@ -393,6 +393,7 @@ export function deriveSheet(
   if (level < 1 || level > 20) throw new Error("A karakter összszintje 1 és 20 közé essen.");
   const proficiencyBonus = 2 + Math.floor((level - 1) / 4);
   const classLevelMap = Object.fromEntries(classLevels.map((item) => [item.classId, item.level]));
+  const barbarianLevel = classLevelMap.barbarian ?? 0;
   const classRules: Array<{ classLevel: ClassLevel; rule: ClassRule }> = classLevels.map(
     (item) => ({
       classLevel: item,
@@ -496,6 +497,11 @@ export function deriveSheet(
   for (const skillId of background.skills) {
     skillProficiencies[skillId] = Math.max(skillProficiencies[skillId] ?? 0, 1) as ProfLevel;
   }
+  const barbarianSkillOptions = classRules.find((entry) => entry.rule.id === "barbarian")?.rule.skillOptions;
+  const primalKnowledgeSkill = character.barbarianPrimalKnowledgeSkill;
+  if (barbarianLevel >= 3 && typeof primalKnowledgeSkill === "string" && Array.isArray(barbarianSkillOptions) && barbarianSkillOptions.includes(primalKnowledgeSkill)) {
+    skillProficiencies[primalKnowledgeSkill] = Math.max(skillProficiencies[primalKnowledgeSkill] ?? 0, 1) as ProfLevel;
+  }
   const saveProficiencies: Record<AbilityId, ProfLevel> = { ...character.saves };
   const otherProficiencies: Record<string, ProfLevel> = {};
   const modifiers: Record<string, number> = {};
@@ -505,16 +511,19 @@ export function deriveSheet(
   const damageResistances: string[] = [];
   const featureResources: DerivedResource[] = [];
 
-  if (character.barbarianRageActive && (classLevelMap.barbarian ?? 0) >= 1) {
+  if (character.barbarianRageActive && barbarianLevel >= 1) {
     rollAdjustments.push(
       { type: "advantage", on: "save.str", source: "Dühöngés" },
       { type: "advantage", on: "ability-check.str", source: "Dühöngés" },
       { type: "advantage", on: "skill.athletics", source: "Dühöngés" },
     );
+    if (barbarianLevel >= 3) {
+      for (const skillId of ["acrobatics", "intimidation", "perception", "stealth", "survival"]) {
+        rollAdjustments.push({ type: "advantage", on: `skill.${skillId}`, source: "Ősi tudás · Dühöngés" });
+      }
+    }
     damageResistances.push("bludgeoning", "piercing", "slashing");
   }
-
-  const barbarianLevel = classLevelMap.barbarian ?? 0;
   const isIncapacitated = (character.conditions ?? []).some((condition) =>
     condition === "incapacitated" ||
     condition === "paralyzed" ||
@@ -659,7 +668,8 @@ export function deriveSheet(
   const skills = Object.fromEntries(
     [...skillIds].map((skillId) => {
       const definition = SKILLS.find((skill) => skill.id === skillId);
-      const ability = definition?.ability ?? "str";
+      const usesPrimalKnowledge = character.barbarianRageActive === true && barbarianLevel >= 3 && ["acrobatics", "intimidation", "perception", "stealth", "survival"].includes(skillId);
+      const ability = usesPrimalKnowledge ? "str" : definition?.ability ?? "str";
       const proficiency = skillProficiencies[skillId] ?? 0;
       return [
         skillId,

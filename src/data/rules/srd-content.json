@@ -104,7 +104,7 @@
           "id": "primal-knowledge",
           "name": "Ősi tudás",
           "level": 3,
-          "description": "Válassz egy további jártasságot a barbár kaszt képességlistájáról. Dühöngés közben bizonyos Ügyesség-, Karizma- és Bölcsesség-alapú próbákat Erővel is végrehajthatsz.",
+          "description": "Válassz egy további jártasságot a barbár kaszt jártasságlistájáról. Dühöngés közben az Akrobatika, a Megfélemlítés, az Észlelés, a Lopakodás és a Túlélés próbáit Erő-próbaként is végrehajthatod.",
           "activation": "passive",
           "effects": []
         },
