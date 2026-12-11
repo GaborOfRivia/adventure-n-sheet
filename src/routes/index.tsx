@@ -4955,7 +4955,7 @@ function Index() {
                         attack.attackType === "melee" &&
                         (attack.weaponProperties?.includes("heavy") || attack.weaponProperties?.includes("versatile")) && (
                           <div className="ddb-feature-controls">
-                            <small><strong>Befonó gyökerek (Battering Roots):</strong> a körödben +10 láb elérés ezzel a fegyverrel.</small>
+                            <small><strong>Sújtó gyökerek (Battering Roots):</strong> a körödben +10 láb elérés ezzel a fegyverrel.</small>
                             <label className="ddb-inline-edit">
                               Találatkor választható extra mesteri tulajdonság
                               <select
