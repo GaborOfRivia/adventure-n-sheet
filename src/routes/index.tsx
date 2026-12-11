@@ -1322,6 +1322,8 @@ function Index() {
               remainingSeconds: timedDurationSeconds,
               ...(spell.id === "aid" ? { slotLevel: slot?.level ?? spell.level, hpBonus: aidHitPointBonus(slot?.level ?? spell.level) } : {}),
               ...(spell.id === "fire-shield" ? { targetIsSelf: true } : {}),
+              ...(spell.id === "forbiddance" ? { damageType: "radiant" as DamageType, creatureTypes: [] as Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead"> } : {}),
+              ...(spell.id === "guardian-of-faith" ? { damageDealt: 0 } : {}),
             })
           : current.activeSpellEffects;
         const refreshedEffect = timedDurationSeconds
@@ -3703,6 +3705,76 @@ function Index() {
                             {effect.duration ? ` · ${effect.duration}` : ""}
                             { ` · ${remainingSpellDurationLabel(effect.remainingSeconds)}` }
                           </span>
+
+                          {effect.spellId === "guardian-of-faith" && (
+                            <div className="ddb-inline-editor">
+                              <p>Az ellenség akkor váltja ki a hatást, ha a fordulójában először a szellem 10 lábán belüli helyre lép, vagy ott kezdi a fordulóját. Ügyesség mentő: sikertelenség esetén 20 sugárzó sebzés, siker esetén fél sebzés. A szellem összesen 60 sebzés után eltűnik.</p>
+                              <button type="button" disabled={!rollReady} onClick={() => void rollTriggeredSpellDamage(effect.spellId)}>20 sugárzó sebzés dobása</button>
+                              <label className="ddb-inline-edit">
+                                Eddig okozott sebzés (60-nál eltűnik)
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max="60"
+                                  value={effect.damageDealt ?? 0}
+                                  onChange={(event) => {
+                                    const value = Math.max(0, Math.min(60, Math.floor(Number(event.target.value) || 0)));
+                                    setCharacter((current) => ({
+                                      ...current,
+                                      activeSpellEffects: value >= 60
+                                        ? removeActiveSpellEffect(current.activeSpellEffects ?? [], effect.spellId)
+                                        : (current.activeSpellEffects ?? []).map((item) => item.spellId === effect.spellId ? { ...item, damageDealt: value } : item),
+                                    }));
+                                  }}
+                                />
+                              </label>
+                            </div>
+                          )}
+                          {effect.spellId === "forbiddance" && (
+                            <div className="ddb-inline-editor">
+                              <p>A kiválasztott lénytípusok a területre fordulónként először belépve vagy ott befejezve a fordulójukat 5d10 sebzést szenvednek. A jelszót ismerő lény nem szenved sebzést.</p>
+                              <strong>Érintett lénytípusok</strong>
+                              {([
+                                ["aberration", "Aberrációk"],
+                                ["celestial", "Égi lények"],
+                                ["elemental", "Elementálok"],
+                                ["fey", "Tündérek"],
+                                ["fiend", "Fiendek"],
+                                ["undead", "Élőholtak"],
+                              ] as const).map(([type, label]) => (
+                                <label className="ddb-inline-edit" key={type}>
+                                  <input
+                                    type="checkbox"
+                                    checked={(effect.creatureTypes ?? []).includes(type)}
+                                    onChange={(event) => setCharacter((current) => ({
+                                      ...current,
+                                      activeSpellEffects: (current.activeSpellEffects ?? []).map((item) => item.spellId !== effect.spellId ? item : {
+                                        ...item,
+                                        creatureTypes: event.target.checked
+                                          ? [...new Set([...(item.creatureTypes ?? []), type])]
+                                          : (item.creatureTypes ?? []).filter((entry) => entry !== type),
+                                      }),
+                                    }))}
+                                  />
+                                  {label}
+                                </label>
+                              ))}
+                              <label className="ddb-inline-edit">
+                                Sebzés típusa
+                                <select
+                                  value={effect.damageType === "necrotic" ? "necrotic" : "radiant"}
+                                  onChange={(event) => setCharacter((current) => ({
+                                    ...current,
+                                    activeSpellEffects: (current.activeSpellEffects ?? []).map((item) => item.spellId === effect.spellId ? { ...item, damageType: event.target.value as DamageType } : item),
+                                  }))}
+                                >
+                                  <option value="radiant">Sugárzó</option>
+                                  <option value="necrotic">Nekrotikus</option>
+                                </select>
+                              </label>
+                              <button type="button" disabled={!rollReady || !(effect.creatureTypes?.length)} onClick={() => void rollTriggeredSpellDamage(effect.spellId)}>5d10 sebzés dobása</button>
+                            </div>
+                          )}
                           {["protection-from-poison", "protection-from-energy", "warding-bond", "feign-death", "death-ward", "fire-shield"].includes(effect.spellId) && (
                             <>
                               {effect.spellId === "fire-shield" && (
