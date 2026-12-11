@@ -1663,6 +1663,10 @@ function Index() {
     const usesBrutalStrike = brutalStrikeAttackId === attack.id;
     const target = `attack.${attack.ability}`;
     if (usesBrutalStrike) {
+      if (brutalStrikeUsedThisTurn) {
+        setRollError("Ebben a körben már kiválasztottad a Brutális csapást.");
+        return;
+      }
       if (barbarianLevel < 9 || attack.ability !== "str" || !character.barbarianRecklessAttackActive) {
         setRollError("A Brutális csapáshoz 9. szintű barbár, aktív Vakmerő támadás és Erő-alapú támadás szükséges.");
         return;
@@ -5021,7 +5025,11 @@ function Index() {
                             return <>
                               <label className="ddb-inline-edit">
                                 Brutális csapás hatása
-                                <select value={brutalStrikeEffect} onChange={(event) => setBrutalStrikeEffect(event.target.value as typeof brutalStrikeEffect)}>
+                                <select value={brutalStrikeEffect} onChange={(event) => {
+                                  const next = event.target.value as typeof brutalStrikeEffect;
+                                  setBrutalStrikeEffect(next);
+                                  if (next === brutalStrikeSecondEffect) setBrutalStrikeSecondEffect(next === "forceful-blow" ? "hamstring-blow" : "forceful-blow");
+                                }}>
                                   {effects.map((effect) => <option key={effect.value} value={effect.value}>{effect.label}</option>)}
                                 </select>
                               </label>
