@@ -2836,8 +2836,23 @@ function Index() {
                   )}
                 </section>
               )}
-              <div className="ddb-content-list">
-                {derived.features.map((entry) => {
+              <div className="ddb-feature-groups">
+                {([
+                  ["species", "Faji képességek"],
+                  ["class", "Kasztképességek"],
+                  ["subclass", "Alkaszt képességek"],
+                  ["background", "Háttérből származó képességek"],
+                  ["feat", "Választott adottságok"],
+                  ["item", "Tárgyakból eredő képességek"],
+                  ["spell", "Varázslatokhoz kapcsolódó képességek"],
+                ] as const).map(([ownerType, groupLabel]) => {
+                  const groupFeatures = derived.features.filter((entry) => entry.ownerType === ownerType);
+                  if (groupFeatures.length === 0) return null;
+                  return (
+                    <section className="ddb-feature-group" key={ownerType}>
+                      <h4>{groupLabel}</h4>
+                      <div className="ddb-content-list">
+                {groupFeatures.map((entry) => {
                   const resource = featureResource(entry);
                   const channelDivinityResource = derived.resources.find((item) => item.id === "cleric.channel-divinity");
                   const rollCount = entry.feature.effects.filter(
@@ -3398,6 +3413,10 @@ function Index() {
                         </div>
                       )}
                     </div>
+                  );
+                })}
+                      </div>
+                    </section>
                   );
                 })}
               </div>
