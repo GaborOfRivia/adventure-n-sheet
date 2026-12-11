@@ -3856,7 +3856,7 @@
       "name": "Nyelvek",
       "level": 3,
       "school": "Jóslás",
-      "description": "Mágikus védőzónát hozol létre, amely legfeljebb 40 000 négyzetláb alapterületet és 50 láb magasságot fed le. A területre nem lehet teleportálni vagy portálon át belépni, és a zóna megakadályozza a síkok közötti utazást is. A varázslat létrehozásakor válassz egy vagy több lénytípust az aberrációk, égi lények, elementálok, tündérek, démonok és élőholtak közül: a kiválasztott típusú lények 5d10 sugárzó vagy nekrotikus sebzést szenvednek, ha egy körben először belépnek a területre, vagy ott fejezik be a körüket. Jelszóval kivételt adhatsz. A zóna nem fedheti át másik Tiltott terület zónáját. Ha ugyanott 50 egymást követő napon elvarázsolod, a hatás eloszlatásig tart.",
+      "description": "Megérintesz egy lényt, amely a varázslat ideje alatt megérti bármely beszélt nyelvet. Amikor beszél, minden olyan lény megérti, amely legalább egy nyelvet ismer.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "1 óra",
