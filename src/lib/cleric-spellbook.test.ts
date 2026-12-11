@@ -529,3 +529,5 @@ describe("Cleric spellbook rules", () => {
     expect(sunburst.description).toContain("minden köre végén újabb Állóképesség mentődobást");
     expect(sunburst.description).toContain("Sötétséget is eloszlatja");
   });
+
+});
