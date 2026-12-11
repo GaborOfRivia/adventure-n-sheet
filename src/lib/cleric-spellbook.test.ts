@@ -475,6 +475,18 @@ describe("Cleric spellbook rules", () => {
     expect(spell.description).toContain("6d10 erő sebzést");
   });
 
+  it("documents Earthquake's 2024 PHB tremors, fissures, and structural damage", () => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "earthquake")!;
+    expect(spell.level).toBe(8);
+    expect(spell.concentration).toBe(true);
+    expect(spell.saveOrAttack).toEqual({ type: "save", ability: "dex" });
+    expect(spell.description).toContain("100 láb sugarú körben");
+    expect(spell.description).toContain("minden köröd végén");
+    expect(spell.description).toContain("50 zúzó sebzést");
+    expect(spell.description).toContain("12d6 zúzó sebzést");
+    expect(spell.description).toContain("DC 20 Erő (Atlétika)");
+  });
+
   it("supports repeating Sunbeam's radiant beam while concentration is active", () => {
     const spell = SRD_CONTENT.spells.find((entry) => entry.id === "sunbeam")!;
     expect(spell.level).toBe(6);
