@@ -446,4 +446,17 @@ describe("2024 character calculations", () => {
     expect(normalized?.barbarianDivineFuryDamageType).toBe("necrotic");
   });
 
+
+  it("persists the World Tree's once-per-Rage 150-foot teleport usage", () => {
+    const character = defaultCharacter();
+    character.barbarianWorldTreeTravel150UsedThisRage = true;
+    const normalized = normalizeCharacter(character, [SRD_CONTENT]);
+    expect(normalized?.barbarianWorldTreeTravel150UsedThisRage).toBe(true);
+    const invalid = normalizeCharacter({
+      ...character,
+      barbarianWorldTreeTravel150UsedThisRage: "true",
+    } as unknown, [SRD_CONTENT]);
+    expect(invalid?.barbarianWorldTreeTravel150UsedThisRage).toBe(false);
+  });
+
 });
