@@ -3465,10 +3465,11 @@ function Index() {
                               {character.concentrationSpell.spellId === "spirit-guardians" && (
                                 <>
                                   <p className="ddb-muted">
-                                    Őrző szellemek (Spirit Guardians): 15 láb sugarú aura. A lény akkor tesz Bölcsesség-mentőt,
-                                    amikor először belép az aurába egy körben, vagy ott kezdi a körét. Sikertelen mentőnél
-                                    3d8 sugárzó (jó vagy semleges) vagy 5d8 nekrotikus (gonosz) sebzést szenved;
-                                    sikeresnél feleannyit. A sebzés minden 5. szint feletti varázshelyszinttel 1d8-cal nő.
+                                    Őrző szellemek (Spirit Guardians): 15 láb sugarú aura. Egy lény Bölcsesség-mentőt dob,
+                                    amikor az aura belép a helyére, amikor belép az aurába, vagy ott fejezi be a körét.
+                                    Egy lény körönként csak egyszer dob mentőt. Sikertelenség esetén 3d8 sugárzó
+                                    (jó vagy semleges), illetve 5d8 nekrotikus (gonosz) sebzést szenved; siker esetén
+                                    feleannyit. A sebzés minden 5. szint feletti varázshelyszinttel 1d8-cal nő.
                                   </p>
                                   <div className="ddb-spellbook-entry-actions">
                                     {derived.spells.find((spell) => spell.id === "spirit-guardians")?.rollOptions?.map((option) => (
