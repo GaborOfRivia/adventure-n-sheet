@@ -1487,6 +1487,31 @@ function Index() {
     }
   }
 
+  async function rollTriggeredSpellDamage(spellId: string) {
+    if (!rollReady) return;
+    const effect = (character.activeSpellEffects ?? []).find((item) => item.spellId === spellId);
+    if (!effect) return;
+    if (spellId === "guardian-of-faith") {
+      await performRoll(
+        "20",
+        "Hit őrzője · 20 sugárzó sebzés · ÜGY mentő, siker esetén fele",
+        "damage",
+      );
+      return;
+    }
+    if (spellId === "forbiddance") {
+      if (!effect.creatureTypes?.length) {
+        setRollError("A Tiltott területhez előbb válassz legalább egy lénytípust.");
+        return;
+      }
+      await performRoll(
+        "5d10",
+        `Tiltott terület · ${effect.damageType === "necrotic" ? "nekrotikus" : "sugárzó"} sebzés`,
+        "damage",
+      );
+    }
+  }
+
   async function performRoll(
     formula: string,
     label: string,
@@ -3739,7 +3764,7 @@ function Index() {
                                 ["celestial", "Égi lények"],
                                 ["elemental", "Elementálok"],
                                 ["fey", "Tündérek"],
-                                ["fiend", "Fiendek"],
+                                ["fiend", "Démonok"],
                                 ["undead", "Élőholtak"],
                               ] as const).map(([type, label]) => (
                                 <label className="ddb-inline-edit" key={type}>
