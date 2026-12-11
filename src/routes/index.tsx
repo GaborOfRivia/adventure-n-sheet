@@ -1328,6 +1328,7 @@ function Index() {
               ...(spell.id === "forbiddance" ? { damageType: "radiant" as DamageType, creatureTypes: [] as Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead"> } : {}),
               ...(spell.id === "guardian-of-faith" ? { damageDealt: 0 } : {}),
               ...(spell.id === "geas" ? { dailyDamageUsed: false } : {}),
+              ...(spell.id === "bestow-curse" ? { curseOption: "ability" as const, curseAbility: "wis" as const } : {}),
             })
           : current.activeSpellEffects;
         const refreshedEffect = timedDurationSeconds
@@ -1526,6 +1527,14 @@ function Index() {
       }
       const damageType = effect.damageType === "cold" ? "tűz" : "hideg";
       await performRoll("2d8", `Tűzpajzs · 2d8 ${damageType} sebzés`, "damage");
+      return;
+    }
+    if (spellId === "bestow-curse") {
+      if (effect.curseOption !== "extraDamage") {
+        setRollError("Az Átok sújtása extra sebzéséhez előbb válaszd ki a negyedik átokhatást.");
+        return;
+      }
+      await performRoll("1d8", "Átok sújtása · 1d8 nekrotikus sebzés", "damage");
       return;
     }
     if (spellId === "geas") {
@@ -3786,6 +3795,31 @@ function Index() {
                                   }}
                                 />
                               </label>
+                            </div>
+                          )}
+                          {effect.spellId === "bestow-curse" && (
+                            <div className="ddb-inline-editor">
+                              <p>Válaszd ki, melyik átokhatást alkalmaztad a célpontra. A negyedik lehetőség esetén minden alkalommal, amikor támadódobással vagy varázslattal sebzést okozol neki, további 1d8 nekrotikus sebzést szenved.</p>
+                              <label className="ddb-inline-edit">
+                                Átokhatás
+                                <select
+                                  value={effect.curseOption ?? "ability"}
+                                  onChange={(event) => setCharacter((current) => ({
+                                    ...current,
+                                    activeSpellEffects: (current.activeSpellEffects ?? []).map((item) => item.spellId === effect.spellId ? { ...item, curseOption: event.target.value as "ability" | "attacks" | "dodge" | "extraDamage" } : item),
+                                  }))}
+                                >
+                                  <option value="ability">Hátrány egy választott képesség próbáira és mentődobásaira</option>
+                                  <option value="attacks">Hátrány a célpont támadásaira ellened</option>
+                                  <option value="dodge">Bölcsesség mentő vagy Kitérés akció a kör elején</option>
+                                  <option value="extraDamage">További 1d8 nekrotikus sebzés támadódobás vagy varázslat okozta sebzéskor</option>
+                                </select>
+                              </label>
+                              {effect.curseOption === "extraDamage" && (
+                                <button type="button" disabled={!rollReady} onClick={() => void rollTriggeredSpellDamage(effect.spellId)}>
+                                  1d8 nekrotikus sebzés dobása (amikor sebzést okozol)
+                                </button>
+                              )}
                             </div>
                           )}
                           {effect.spellId === "geas" && (
