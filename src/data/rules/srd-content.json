@@ -1067,7 +1067,7 @@
           "id": "zealot-rage-of-the-gods",
           "name": "Az istenek dühe",
           "level": 14,
-          "description": "Dühöngésed aktiválásakor 1 percre isteni harcos alakját öltheted: repülhetsz, ellenállsz a nekrotikus, pszichikus és sugárzó sebzésnek, és reakcióval megmenthetsz egy 50 lábon belüli lényt a 0 életerőtől.",
+          "description": "Dühöngésed aktiválásakor isteni harcos alakját öltheted 1 percre, vagy amíg 0 életerőre nem csökkensz. Repülési sebességed megegyezik a sebességeddel, és lebeghetsz; ellenállást szerzel a nekrotikus, pszichikus és sugárzó sebzéssel szemben. Amikor egy 50 lábon belüli lény 0 életerőre csökkenne, reakcióként elkölthetsz egy Dühöngés-használatot, hogy a lény életerejét a barbárszinteddel megegyező értékre állítsd. Hosszú pihenő után használhatod újra.",
           "activation": "reaction",
           "effects": []
         }

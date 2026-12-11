@@ -519,6 +519,15 @@ export function deriveSheet(
   const damageResistances: string[] = [];
   const featureResources: DerivedResource[] = [];
 
+  if (
+    character.barbarianZealotRageOfTheGodsActive === true &&
+    character.barbarianRageActive &&
+    barbarianLevel >= 14 &&
+    character.subclasses?.barbarian === "path-of-the-zealot"
+  ) {
+    damageResistances.push("necrotic", "psychic", "radiant");
+  }
+
   if (character.barbarianRageActive && barbarianLevel >= 1) {
     rollAdjustments.push(
       { type: "advantage", on: "save.str", source: "Dühöngés" },

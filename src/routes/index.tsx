@@ -395,6 +395,15 @@ function Index() {
   const background =
     backgrounds.find((item) => item.id === character.backgroundId) ?? backgrounds[0]!;
   const derived = deriveSheet(character, loadedContent);
+  useEffect(() => {
+    if (character.barbarianZealotRageOfTheGodsActive && character.hp.current <= 0) {
+      setCharacter((current) => ({
+        ...current,
+        barbarianZealotRageOfTheGodsActive: false,
+        barbarianRageActive: false,
+      }));
+    }
+  }, [character.hp.current, character.barbarianZealotRageOfTheGodsActive]);
   const clericLevel = getClericClassLevel(character);
   useEffect(() => {
     if (!canUseSpellbook && spellTab) setSpellTab(false);
@@ -667,6 +676,8 @@ function Index() {
         barbarianZealotHealingDiceSpent: 0,
         barbarianPersistentRageUsedSinceLongRest: false,
         barbarianZealotZealousPresenceUsedSinceLongRest: false,
+        barbarianZealotRageOfTheGodsActive: false,
+        barbarianZealotRageOfTheGodsUsedSinceLongRest: false,
       } : {}),
     }));
   }
@@ -3202,6 +3213,65 @@ function Index() {
                             </button>
                           </div>
                         )}
+                        {entry.feature.id === "zealot-rage-of-the-gods" &&
+                          character.subclasses?.barbarian === "path-of-the-zealot" &&
+                          (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Dühöngésed aktiválásakor öltheted magadra az isteni harcos alakját. Az alak 1 percig tart, vagy amíg 0 életerőre nem csökkensz.
+                              Repülési sebességed megegyezik a sebességeddel, és lebeghetsz; ellenállsz a nekrotikus, pszichikus és sugárzó sebzésnek.
+                            </small>
+                            <div className="ddb-feature-button-row">
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                disabled={!character.barbarianRageActive || character.barbarianZealotRageOfTheGodsUsedSinceLongRest === true || character.barbarianZealotRageOfTheGodsActive === true}
+                                onClick={() => {
+                                  if (!character.barbarianRageActive || character.barbarianZealotRageOfTheGodsUsedSinceLongRest) return;
+                                  setCharacter((current) => ({
+                                    ...current,
+                                    barbarianZealotRageOfTheGodsActive: true,
+                                    barbarianZealotRageOfTheGodsUsedSinceLongRest: true,
+                                  }));
+                                  setSpellCastNotice("Az istenek dühe aktív: 1 percig repülhetsz és lebeghetsz, valamint ellenállsz a nekrotikus, pszichikus és sugárzó sebzésnek.");
+                                }}
+                              >
+                                Isteni harcos alak felvétele
+                              </button>
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                disabled={!character.barbarianZealotRageOfTheGodsActive}
+                                onClick={() => {
+                                  setCharacter((current) => ({ ...current, barbarianZealotRageOfTheGodsActive: false }));
+                                  setSpellCastNotice("Az isteni harcos alak véget ért.");
+                                }}
+                              >
+                                Isteni alak befejezése
+                              </button>
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                disabled={!character.barbarianZealotRageOfTheGodsActive || !derived.resources.some((item) => item.id === "barbarian.rage" && item.current > 0)}
+                                onClick={() => {
+                                  const rageResource = derived.resources.find((item) => item.id === "barbarian.rage");
+                                  if (!character.barbarianZealotRageOfTheGodsActive || !rageResource || rageResource.current <= 0) return;
+                                  spendFeatureResource(rageResource);
+                                  setSpellCastNotice("Az istenek dühe reakcióját használtad. A kiválasztott, 50 lábon belüli lény életerejét állítsd a Barbár-szinteddel megegyező értékre.");
+                                }}
+                              >
+                                Reakció · lény megmentése
+                              </button>
+                            </div>
+                            <small>
+                              {character.barbarianZealotRageOfTheGodsActive
+                                ? "Isteni harcos alak aktív. A megmentés reakciót és egy Dühöngés-használatot fogyaszt; a célpont HP-ját kézzel állítsd a Barbár-szintedre."
+                                : character.barbarianZealotRageOfTheGodsUsedSinceLongRest
+                                  ? "Az isteni harcos alakot már használtad; hosszú pihenő után válik újra elérhetővé."
+                                  : "A képesség Dühöngés aktiválásakor, legfeljebb egyszer használható hosszú pihenőnként."}
+                            </small>
+                          </div>
+                        )}
                         {entry.feature.id === "zealot-zealous-presence" &&
                           character.subclasses?.barbarian === "path-of-the-zealot" &&
                           (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 10 && (
@@ -3376,7 +3446,7 @@ function Index() {
                               setCharacter((current) => ({ ...current, barbarianRecklessAttackActive: !current.barbarianRecklessAttackActive }));
                             } else if (entry.feature.id === "rage") {
                               if (character.barbarianRageActive) {
-                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false, barbarianZealotFanaticalFocusUsedThisRage: false }));
+                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false, barbarianZealotFanaticalFocusUsedThisRage: false, barbarianZealotRageOfTheGodsActive: false }));
                               } else if (resource && resource.current > 0) {
                                 spendFeatureResource(resource);
                                 setCharacter((current) => ({
