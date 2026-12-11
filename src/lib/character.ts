@@ -108,6 +108,8 @@ export interface Character {
   barbarianWorldTreeBranchesReactionUsed?: boolean;
   /** Whether the World Tree 150-foot group teleport has been used during the current Rage. */
   barbarianWorldTreeTravel150UsedThisRage?: boolean;
+  /** Spent d12s from the Zealot Warrior of the Gods healing pool since the last Long Rest. */
+  barbarianZealotHealingDiceSpent?: number;
   invokeDuplicityActive?: boolean;
   invokeDuplicityLocation?: string;
   divineStrikeDamageType?: "radiant" | "necrotic";
@@ -687,6 +689,7 @@ export function normalizeCharacter(
     barbarianWorldTreeLifeGivingForceUsedThisTurn: r.barbarianWorldTreeLifeGivingForceUsedThisTurn === true,
     barbarianWorldTreeBranchesReactionUsed: r.barbarianWorldTreeBranchesReactionUsed === true,
     barbarianWorldTreeTravel150UsedThisRage: r.barbarianWorldTreeTravel150UsedThisRage === true,
+    barbarianZealotHealingDiceSpent: typeof r.barbarianZealotHealingDiceSpent === "number" && Number.isFinite(r.barbarianZealotHealingDiceSpent) ? Math.min(7, Math.max(0, Math.floor(r.barbarianZealotHealingDiceSpent))) : 0,
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
     hp: {
       ...d.hp,
