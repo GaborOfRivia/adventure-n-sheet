@@ -366,4 +366,27 @@ describe("2024 character calculations", () => {
     expect(normalized?.activeSpellEffects?.find((effect) => effect.spellId === "geas")?.dailyDamageUsed).toBe(true);
   });
 
+
+  it("uses the agreed Hungarian names and complete level 3 rules text for Barbarian paths", () => {
+    const expectedNames: Record<string, string> = {
+      "path-of-the-berserker": "Berserker útja",
+      "path-of-the-wild-heart": "Vad szív útja",
+      "path-of-the-world-tree": "Világfa útja",
+      "path-of-the-zealot": "Fanatikus útja",
+    };
+    for (const [id, name] of Object.entries(expectedNames)) {
+      expect(SRD_CONTENT.subclasses.find((entry) => entry.id === id)?.name).toBe(name);
+    }
+
+    const featureDescription = (id: string) =>
+      SRD_CONTENT.subclasses.flatMap((entry) => entry.features).find((feature) => feature.id === id)?.description ?? "";
+
+    expect(featureDescription("berserker-frenzy")).toContain("Vakmerő támadásodat");
+    expect(featureDescription("wild-heart-animal-speaker")).toContain("rituáléként");
+    expect(featureDescription("wild-heart-rage-of-the-wilds")).toContain("erő, nekrotikus, pszichikus és sugárzó");
+    expect(featureDescription("world-tree-vitality-of-the-tree")).toContain("Dühsebzés bónuszoddal megegyező számú d6");
+    expect(featureDescription("zealot-divine-fury")).toContain("minden alkalommal te választasz");
+    expect(featureDescription("zealot-warrior-of-the-gods")).toContain("6., 12. és 17. barbárszinten");
+  });
+
 });
