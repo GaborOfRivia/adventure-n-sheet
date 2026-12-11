@@ -2906,6 +2906,30 @@ function Index() {
                             </small>
                           </div>
                         )}
+                        {entry.feature.id === "world-tree-branches-of-the-tree" && character.barbarianRageActive && (
+                          <div className="ddb-feature-controls">
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={character.barbarianWorldTreeBranchesReactionUsed === true}
+                              onClick={() => setCharacter((current) => ({
+                                ...current,
+                                barbarianWorldTreeBranchesReactionUsed: true,
+                              }))}
+                            >
+                              {character.barbarianWorldTreeBranchesReactionUsed
+                                ? "A fa ágai · reakció felhasználva"
+                                : "A fa ágai · reakció használata"}
+                            </button>
+                            <small>
+                              Akkor használhatod, amikor egy általad látott lény megkezdi a körét 30 lábon belül.
+                              Erő mentő DC: {8 + derived.abilities.str.modifier + derived.proficiencyBonus}.
+                              Sikertelen mentőnél a lényt egy általad látható, hozzád legfeljebb 5 lábra lévő üres helyre
+                              teleportálhatod (vagy a legközelebbi látható üres helyre); ezután a sebességét 0-ra
+                              csökkentheted a kör végéig. A célpont mentődobását és helyzetét a mesélő kezeli.
+                            </small>
+                          </div>
+                        )}
                         {entry.feature.id === "zealot-divine-fury" && (
                           <label className="ddb-inline-edit">
                             Isteni düh sebzéstípusa
@@ -3008,6 +3032,7 @@ function Index() {
                                   barbarianRageActive: true,
                                   barbarianWildHeartWolfTargetNearby: false,
                                   barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
+                    barbarianWorldTreeBranchesReactionUsed: false,
                                   hp: current.subclasses?.barbarian === "path-of-the-world-tree" &&
                                     (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 3
                                     ? {
