@@ -2874,6 +2874,38 @@ function Index() {
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "world-tree-vitality-of-the-tree" && character.barbarianRageActive && (
+                          <div className="ddb-feature-controls">
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={!rollReady || character.barbarianWorldTreeLifeGivingForceUsedThisTurn === true}
+                              onClick={async () => {
+                                const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+                                const rageDamageBonus = barbarianLevel >= 16 ? 4 : barbarianLevel >= 9 ? 3 : 2;
+                                const result = await performRoll(
+                                  `${rageDamageBonus}d6`,
+                                  "A fa életereje · Életadó erő",
+                                  "check",
+                                );
+                                if (result) {
+                                  setCharacter((current) => ({
+                                    ...current,
+                                    barbarianWorldTreeLifeGivingForceUsedThisTurn: true,
+                                  }));
+                                }
+                              }}
+                            >
+                              {character.barbarianWorldTreeLifeGivingForceUsedThisTurn
+                                ? "Életadó erő · felhasználva ebben a körben"
+                                : "Ideiglenes HP adása"}
+                            </button>
+                            <small>
+                              A dobás eredményét add át a kiválasztott, 10 lábon belüli szövetségesnek.
+                              A másik játékos vezeti a saját ideiglenes HP-ját.
+                            </small>
+                          </div>
+                        )}
                         {entry.feature.id === "zealot-divine-fury" && (
                           <label className="ddb-inline-edit">
                             Isteni düh sebzéstípusa
@@ -2968,10 +3000,25 @@ function Index() {
                               setCharacter((current) => ({ ...current, barbarianRecklessAttackActive: !current.barbarianRecklessAttackActive }));
                             } else if (entry.feature.id === "rage") {
                               if (character.barbarianRageActive) {
-                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false }));
+                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false }));
                               } else if (resource && resource.current > 0) {
                                 spendFeatureResource(resource);
-                                setCharacter((current) => ({ ...current, barbarianRageActive: true, barbarianWildHeartWolfTargetNearby: false }));
+                                setCharacter((current) => ({
+                                  ...current,
+                                  barbarianRageActive: true,
+                                  barbarianWildHeartWolfTargetNearby: false,
+                                  barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
+                                  hp: current.subclasses?.barbarian === "path-of-the-world-tree" &&
+                                    (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 3
+                                    ? {
+                                        ...current.hp,
+                                        temp: Math.max(
+                                          current.hp.temp,
+                                          current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0,
+                                        ),
+                                      }
+                                    : current.hp,
+                                }));
                               }
                             } else if (entry.feature.id === "invoke-duplicity") {
                               if (character.invokeDuplicityActive) {
@@ -4701,6 +4748,7 @@ function Index() {
                     ...current,
                     barbarianFrenzyUsedThisTurn: false,
                     barbarianDivineFuryUsedThisTurn: false,
+                    barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
                     barbarianRecklessAttackActive: false,
                     barbarianWildHeartWolfTargetNearby: false,
                   }));
