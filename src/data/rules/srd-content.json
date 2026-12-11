@@ -33,11 +33,29 @@
           "id": "rage",
           "name": "Dühöngés",
           "level": 1,
-          "description": "Bónuszakcióként dühöngésbe léphetsz, ha nem viselsz nehéz páncélt. Dühöngés közben ellenállásod van az ütő, szúró és vágó sebzéssel szemben, Erő-próbáidon és Erő-mentődobásaidon előnyt kapsz, valamint Erő-alapú fegyveres és pusztakezes támadásaid sebzése a barbárszintednek megfelelő bónusszal nő. Nem tarthatsz fenn koncentrációt és nem varázsolhatsz. A dühöngésedet körönként meghosszabbíthatod támadással, mentődobás kikényszerítésével vagy bónuszakcióval; legfeljebb 10 percig tarthat.",
+          "description": "Bónuszakcióként dühöngésbe léphetsz, ha nem viselsz nehéz páncélt. A dühöngésed a következő köröd végéig tart, és idő előtt véget ér, ha nehéz páncélt veszel fel vagy Cselekvőképtelen állapotba kerülsz. A következő köreidben egy ellenség elleni támadódobással, egy ellenség mentődobásra kényszerítésével vagy bónuszakcióval hosszabbíthatod meg; legfeljebb 10 percig tarthat. Dühöngés közben ellenállásod van az ütő, szúró és vágó sebzéssel szemben, Erő-próbáidon és Erő-mentődobásaidon előnyt kapsz, és Erő-alapú fegyveres vagy pusztakezes támadásaid sebzése +2-vel nő (9. szinttől +3, 16. szinttől +4). Nem tarthatsz fenn koncentrációt és nem varázsolhatsz. Rövid pihenő végén egy elköltött használatot, hosszú pihenő végén az összes elköltött használatot visszanyered.",
           "activation": "bonus",
+          "scaling": {
+            "classId": "barbarian",
+            "values": [
+              { "level": 1, "value": "+2 sebzés" },
+              { "level": 9, "value": "+3 sebzés" },
+              { "level": 16, "value": "+4 sebzés" }
+            ]
+          },
           "uses": {
             "max": "2",
-            "recharge": "long"
+            "recharge": "short",
+            "scaling": {
+              "classId": "barbarian",
+              "values": [
+                { "level": 1, "value": "2" },
+                { "level": 3, "value": "3" },
+                { "level": 6, "value": "4" },
+                { "level": 12, "value": "5" },
+                { "level": 17, "value": "6" }
+              ]
+            }
           },
           "effects": [
             {
@@ -45,7 +63,7 @@
               "id": "rage",
               "name": "Dühöngés",
               "max": "2",
-              "recharge": "long"
+              "recharge": "short"
             }
           ]
         },
