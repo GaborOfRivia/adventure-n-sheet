@@ -279,6 +279,7 @@ function Index() {
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
   const [brutalStrikeAttackId, setBrutalStrikeAttackId] = useState<string | null>(null);
+  const [brutalStrikeUsedThisTurn, setBrutalStrikeUsedThisTurn] = useState(false);
   const [brutalStrikeEffect, setBrutalStrikeEffect] = useState<"forceful-blow" | "hamstring-blow">("forceful-blow");
   const [brutalStrikeMessage, setBrutalStrikeMessage] = useState<string | null>(null);
   const [divineStrikeUsed, setDivineStrikeUsed] = useState(false);
@@ -1679,6 +1680,7 @@ function Index() {
       usesBrutalStrike ? "normal" : undefined,
     );
     setPendingCritical((previous) => ({ ...previous, [attack.id]: result?.natural === 20 }));
+    if (result && usesBrutalStrike) setBrutalStrikeUsedThisTurn(true);
   }
 
   async function performDamageRoll(attack: Character["attacks"][number]) {
@@ -4962,6 +4964,7 @@ function Index() {
                     barbarianWildHeartEagleBonusActionUsedThisTurn: false,
                   }));
                   setBrutalStrikeAttackId(null);
+                  setBrutalStrikeUsedThisTurn(false);
                   setBrutalStrikeMessage(null);
                   setPendingCritical({});
                   setDivineStrikeUsed(false);
@@ -4995,8 +4998,8 @@ function Index() {
                             <input
                               type="checkbox"
                               checked={brutalStrikeAttackId === attack.id}
-                              disabled={!character.barbarianRecklessAttackActive}
-                              onChange={(event) => setBrutalStrikeAttackId(event.target.checked ? attack.id : null)}
+                              disabled={!character.barbarianRecklessAttackActive || brutalStrikeUsedThisTurn}
+                              onChange={(event) => { setBrutalStrikeAttackId(event.target.checked ? attack.id : null); setBrutalStrikeMessage(null); }}
                             />
                             Brutális csapás ezen a támadáson (lemondás az előnyről)
                           </label>
@@ -5010,7 +5013,7 @@ function Index() {
                             </label>
                           )}
                           {brutalStrikeMessage && <small role="status">{brutalStrikeMessage}</small>}
-                          <small>Aktív Vakmerő támadás szükséges. A sebzésgombot csak találat után használd; a kiválasztott hatást a célponton kézzel kell követni.</small>
+                          <small>{brutalStrikeUsedThisTurn ? "Ebben a körben már kiválasztottad a Brutális csapást." : "Aktív Vakmerő támadás szükséges."} A sebzésgombot csak találat után használd; a kiválasztott hatást a célponton kézzel kell követni.</small>
                         </div>
                       )}
                       <details className="ddb-weapon-details">
