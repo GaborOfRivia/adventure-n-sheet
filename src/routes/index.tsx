@@ -1613,7 +1613,17 @@ function Index() {
     setRollError("");
     try {
       const mode = kind === "damage" ? "normal" : modeOverride ?? resolveRollMode(derived.rollAdjustments, target, rollMode);
-      const rawResult = await roll(formula, label, { kind, mode, critical });
+      const rolledResult = await roll(formula, label, { kind, mode, critical });
+      const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+      const indomitableMightApplies = kind === "check" && target === "ability-check.str" && barbarianLevel >= 18 && rolledResult.total < derived.abilities.str.score;
+      const rawResult: RollResult = indomitableMightApplies
+        ? {
+            ...rolledResult,
+            total: derived.abilities.str.score,
+            label: `${rolledResult.label} · Legyőzhetetlen erő (${derived.abilities.str.score})`,
+            formula: `${rolledResult.formula} → ${derived.abilities.str.score} (Legyőzhetetlen erő)`,
+          }
+        : rolledResult;
       let result: RollResult = rawResult;
       if (obr) {
         const [who, rollerId, color] = await Promise.all([getPlayerName(obr), obr.player.getConnectionId(), obr.player.getColor()]);
