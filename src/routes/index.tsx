@@ -1646,6 +1646,8 @@ function Index() {
       `1d20${signed(attackBonus(character, attack))}`,
       `${attack.name} támadása`,
       "attack",
+      false,
+      `attack.${attack.ability}`,
     );
     setPendingCritical((previous) => ({ ...previous, [attack.id]: result?.natural === 20 }));
   }
@@ -2848,7 +2850,7 @@ function Index() {
                             <small>Hátralévő hosszú pihenők: {character.divineInterventionCooldown}</small>
                           )}
                       </div>
-                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing") && (
+                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && (
                         <button
                           type="button"
                           disabled={
@@ -2910,7 +2912,9 @@ function Index() {
                             }
                           }}
                         >
-                          {entry.feature.id === "rage"
+                          {entry.feature.id === "reckless-attack"
+                            ? (character.barbarianRecklessAttackActive ? "Vakmerő támadás kikapcsolása" : "Vakmerő támadás aktiválása")
+                            : entry.feature.id === "rage"
                             ? (character.barbarianRageActive ? "Dühöngés befejezése" : "Dühöngés aktiválása")
                             : entry.feature.id === "invoke-duplicity"
                             ? (character.invokeDuplicityActive ? "Illúzió megszüntetése" : "Illúzió létrehozása")
