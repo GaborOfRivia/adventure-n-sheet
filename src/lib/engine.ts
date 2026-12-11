@@ -192,6 +192,7 @@ export const CONDITION_LABELS: Record<ConditionId, string> = {
   frightened: "Megrémült",
   grappled: "Megragadott",
   invisible: "Láthatatlan",
+  incapacitated: "Cselekvőképtelen",
   paralyzed: "Bénult",
   poisoned: "Mérgezett",
   prone: "Földre került",
@@ -213,6 +214,7 @@ const CONDITION_ADJUSTMENTS: Record<
     { type: "disadvantage", on: "ability-check" },
   ],
   grappled: [],
+  incapacitated: [],
   invisible: [
     { type: "advantage", on: "attack" },
     { type: "disadvantage", on: "attack.against" },
@@ -512,7 +514,18 @@ export function deriveSheet(
     damageResistances.push("bludgeoning", "piercing", "slashing");
   }
 
-  if ((classLevelMap.barbarian ?? 0) >= 7) {
+  const barbarianLevel = classLevelMap.barbarian ?? 0;
+  const isIncapacitated = (character.conditions ?? []).some((condition) =>
+    condition === "incapacitated" ||
+    condition === "paralyzed" ||
+    condition === "stunned" ||
+    condition === "unconscious"
+  );
+  if (barbarianLevel >= 2 && !isIncapacitated) {
+    rollAdjustments.push({ type: "advantage", on: "save.dex", source: "Veszélyérzék" });
+  }
+
+  if (barbarianLevel >= 7) {
     rollAdjustments.push({ type: "advantage", on: "initiative", source: "Vad ösztön" });
   }
 

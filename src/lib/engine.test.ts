@@ -113,6 +113,30 @@ function characterWithClass(classId: string, level: number) {
   return character;
 }
 
+describe("Barbarian · Veszélyérzék", () => {
+  it("grants Dexterity saving throw advantage from Barbarian level 2", () => {
+    const below = deriveSheet(characterWithClass("barbarian", 1), SRD_CONTENT);
+    const atLevel = deriveSheet(characterWithClass("barbarian", 2), SRD_CONTENT);
+    expect(resolveRollMode(below.rollAdjustments, "save.dex", "normal")).toBe("normal");
+    expect(resolveRollMode(atLevel.rollAdjustments, "save.dex", "normal")).toBe("advantage");
+  });
+
+  it.each(["incapacitated", "paralyzed", "stunned", "unconscious"] as const)(
+    "does not grant advantage while the character is %s",
+    (condition) => {
+      const character = characterWithClass("barbarian", 2);
+      character.conditions = [condition];
+      const sheet = deriveSheet(character, SRD_CONTENT);
+      expect(resolveRollMode(sheet.rollAdjustments, "save.dex", "normal")).toBe("normal");
+    },
+  );
+
+  it("does not grant the feature to a non-Barbarian", () => {
+    const character = characterWithClass("fighter", 5);
+    expect(resolveRollMode(deriveSheet(character, SRD_CONTENT).rollAdjustments, "save.dex", "normal")).toBe("normal");
+  });
+});
+
 describe("Barbarian Rage scaling", () => {
   it("uses the 2024 PHB Rage uses progression at every breakpoint", () => {
     const expected = [
