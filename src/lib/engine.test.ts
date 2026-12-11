@@ -6,6 +6,8 @@ import {
   radianceOfTheDawnDamageFormula,
   improvedWardingFlareTempHpFormula,
   divineStrikeDamageFormula,
+  barbarianFrenzyDamageFormula,
+  barbarianDivineFuryDamageFormula,
   lifeDomainHealingFormula,
   maximizeHealingFormula,
   blessedHealerBonus,
@@ -1166,4 +1168,15 @@ describe("Barbarian Rage · aktív hatások", () => {
     expect(resolveRollMode(sheet.rollAdjustments, "ability-check.str", "normal")).toBe("normal");
     expect(resolveRollMode(sheet.rollAdjustments, "skill.athletics", "normal")).toBe("normal");
   });
+
+  it("calculates Barbarian Berserker Frenzy and Zealot Divine Fury damage formulas", () => {
+    expect(barbarianFrenzyDamageFormula(2)).toBe("2d6");
+    expect(barbarianFrenzyDamageFormula(3)).toBe("3d6");
+    expect(barbarianFrenzyDamageFormula(4)).toBe("4d6");
+    expect(barbarianFrenzyDamageFormula(0)).toBe("0d6");
+    expect(barbarianDivineFuryDamageFormula(3)).toBe("1d6+1");
+    expect(barbarianDivineFuryDamageFormula(9)).toBe("1d6+4");
+    expect(barbarianDivineFuryDamageFormula(20)).toBe("1d6+10");
+  });
+
 });

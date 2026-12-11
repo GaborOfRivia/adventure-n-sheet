@@ -389,4 +389,16 @@ describe("2024 character calculations", () => {
     expect(featureDescription("zealot-warrior-of-the-gods")).toContain("6., 12. és 17. barbárszinten");
   });
 
+
+  it("persists Barbarian once-per-turn subclass feature usage and Divine Fury damage type", () => {
+    const character = defaultCharacter();
+    character.barbarianFrenzyUsedThisTurn = true;
+    character.barbarianDivineFuryUsedThisTurn = true;
+    character.barbarianDivineFuryDamageType = "necrotic";
+    const normalized = normalizeCharacter(character, [SRD_CONTENT]);
+    expect(normalized?.barbarianFrenzyUsedThisTurn).toBe(true);
+    expect(normalized?.barbarianDivineFuryUsedThisTurn).toBe(true);
+    expect(normalized?.barbarianDivineFuryDamageType).toBe("necrotic");
+  });
+
 });

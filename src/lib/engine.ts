@@ -44,6 +44,14 @@ export function improvedWardingFlareTempHpFormula(wisdomModifier: number): strin
   return `2d6${wisdomModifier < 0 ? "" : "+"}${Math.trunc(wisdomModifier)}`;
 }
 
+export function barbarianFrenzyDamageFormula(rageDamageBonus: number): string {
+  return `${Math.max(0, Math.trunc(rageDamageBonus))}d6`;
+}
+
+export function barbarianDivineFuryDamageFormula(barbarianLevel: number): string {
+  return `1d6+${Math.max(0, Math.floor(Math.trunc(barbarianLevel) / 2))}`;
+}
+
 export function divineStrikeDamageFormula(
   baseFormula: string,
   damageType: "radiant" | "necrotic" = "radiant",
