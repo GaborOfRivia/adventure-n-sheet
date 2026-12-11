@@ -74,6 +74,8 @@ export interface Character {
   blessedStrikes?: "divine-strike" | "potent-spellcasting";
   /** Active Trickery Domain Blessing of the Trickster on this character. */
   tricksterBlessingActive?: boolean;
+  /** Whether the Barbarian Rage is currently active. */
+  barbarianRageActive?: boolean;
   invokeDuplicityActive?: boolean;
   invokeDuplicityLocation?: string;
   divineStrikeDamageType?: "radiant" | "necrotic";
