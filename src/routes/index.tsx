@@ -3059,6 +3059,7 @@ function Index() {
                                 ...current,
                                 barbarianWildHeartRageChoice: event.target.value === "bear" || event.target.value === "eagle" || event.target.value === "wolf" ? event.target.value : undefined,
                                 barbarianWildHeartWolfTargetNearby: false,
+                                barbarianWildHeartEagleBonusActionUsedThisTurn: false,
                               }))}
                             >
                               <option value="">Válassz állati erőt…</option>
@@ -3079,7 +3080,25 @@ function Index() {
                           </label>
                         )}
                         {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianWildHeartRageChoice === "eagle" && (
-                          <small>A Sas választásnál a Dühöngés aktiválásakor a Roham és a Kihátrálás a bónuszakció része; később bónuszakcióként együtt is végrehajthatók.</small>
+                          <div className="ddb-feature-controls">
+                            <small>A Dühöngés aktiválásakor a Roham és a Kihátrálás ugyanannak a bónuszakciónak a része. A Dühöngés további körei alatt mindkét műveletet együtt használhatod egy bónuszakcióval.</small>
+                            {character.barbarianRageActive && (
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                disabled={character.barbarianWildHeartEagleBonusActionUsedThisTurn === true}
+                                onClick={() => setCharacter((current) => ({
+                                  ...current,
+                                  barbarianWildHeartEagleBonusActionUsedThisTurn: true,
+                                }))}
+                              >
+                                {character.barbarianWildHeartEagleBonusActionUsedThisTurn
+                                  ? "Roham + Kihátrálás · felhasználva ebben a körben"
+                                  : "Roham + Kihátrálás · bónuszakció használata"}
+                              </button>
+                            )}
+                            <small>A gomb a bónuszakciót követi; a mozgást és a token elhelyezését az Owlbear térképen továbbra is te intézed.</small>
+                          </div>
                         )}
                         {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianWildHeartRageChoice === "wolf" && (
                           <small>A Farkas előnyét ezen a lapon a saját támadásaidra tudjuk alkalmazni. A többi játékos támadódobásán külön kell érvényesíteni.</small>
@@ -3133,13 +3152,14 @@ function Index() {
                               setCharacter((current) => ({ ...current, barbarianRecklessAttackActive: !current.barbarianRecklessAttackActive }));
                             } else if (entry.feature.id === "rage") {
                               if (character.barbarianRageActive) {
-                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false }));
+                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false }));
                               } else if (resource && resource.current > 0) {
                                 spendFeatureResource(resource);
                                 setCharacter((current) => ({
                                   ...current,
                                   barbarianRageActive: true,
                                   barbarianWildHeartWolfTargetNearby: false,
+                                  barbarianWildHeartEagleBonusActionUsedThisTurn: current.barbarianWildHeartRageChoice === "eagle",
                                   barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
                     barbarianWorldTreeBranchesReactionUsed: false,
                                   barbarianWorldTreeTravel150UsedThisRage: false,
@@ -4886,6 +4906,7 @@ function Index() {
                     barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
                     barbarianRecklessAttackActive: false,
                     barbarianWildHeartWolfTargetNearby: false,
+                    barbarianWildHeartEagleBonusActionUsedThisTurn: false,
                   }));
                   setPendingCritical({});
                   setDivineStrikeUsed(false);

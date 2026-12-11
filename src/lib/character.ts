@@ -102,6 +102,8 @@ export interface Character {
   barbarianWildHeartRageChoice?: "bear" | "eagle" | "wolf";
   /** Whether the current attack target is within 5 feet of this Barbarian for Wolf. */
   barbarianWildHeartWolfTargetNearby?: boolean;
+  /** Whether the Wild Heart Eagle has used its combined Dash and Disengage Bonus Action this turn. */
+  barbarianWildHeartEagleBonusActionUsedThisTurn?: boolean;
   /** Whether the World Tree's Life-Giving Force has been used this turn. */
   barbarianWorldTreeLifeGivingForceUsedThisTurn?: boolean;
   /** Whether the World Tree's Branches of the Tree reaction has been used since the last turn reset. */
@@ -686,6 +688,7 @@ export function normalizeCharacter(
     barbarianPrimalKnowledgeSkill: typeof r.barbarianPrimalKnowledgeSkill === "string" ? r.barbarianPrimalKnowledgeSkill : undefined,
     barbarianWildHeartRageChoice: ["bear", "eagle", "wolf"].includes(r.barbarianWildHeartRageChoice as string) ? r.barbarianWildHeartRageChoice as "bear" | "eagle" | "wolf" : undefined,
     barbarianWildHeartWolfTargetNearby: r.barbarianWildHeartWolfTargetNearby === true,
+    barbarianWildHeartEagleBonusActionUsedThisTurn: r.barbarianWildHeartEagleBonusActionUsedThisTurn === true,
     barbarianWorldTreeLifeGivingForceUsedThisTurn: r.barbarianWorldTreeLifeGivingForceUsedThisTurn === true,
     barbarianWorldTreeBranchesReactionUsed: r.barbarianWorldTreeBranchesReactionUsed === true,
     barbarianWorldTreeTravel150UsedThisRage: r.barbarianWorldTreeTravel150UsedThisRage === true,
