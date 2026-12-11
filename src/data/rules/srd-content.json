@@ -4687,7 +4687,15 @@
       },
       "damageFormula": "6d8",
       "damageType": "sugárzó",
-      "englishName": "Sunbeam"
+      "englishName": "Sunbeam",
+      "rollOptions": [
+        {
+          "id": "radiant-beam",
+          "label": "Napsugár sugárzása",
+          "formula": "6d8",
+          "damageType": "sugárzó"
+        }
+      ]
     },
     {
       "source": "PHB2024",
