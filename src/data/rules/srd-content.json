@@ -46,6 +46,7 @@
           "uses": {
             "max": "2",
             "recharge": "short",
+            "shortRestRecovery": 1,
             "scaling": {
               "classId": "barbarian",
               "values": [
