@@ -4534,7 +4534,7 @@
       "name": "Tiltott terület",
       "level": 6,
       "school": "Abjuráció",
-      "description": "Mágikus védőzónát hozol létre, amely legfeljebb 40 000 négyzetláb alapterületet és 50 láb magasságot fed le. A területre nem lehet teleportálni vagy portálon át belépni, és a zóna megakadályozza a síkok közötti utazást is. A varázslat létrehozásakor válassz egy vagy több lénytípust az aberrációk, égi lények, elementálok, tündérek, fiendek és élőholtak közül, valamint sugárzó vagy nekrotikus sebzést. A kiválasztott típusú lények 5d10 sebzést szenvednek, ha a saját fordulójukban először belépnek a területre, vagy ott fejezik be a fordulójukat. Jelszóval kivételt adhatsz. A zóna nem fedheti át másik Tiltott terület zónáját. Ha ugyanott 50 egymást követő napon elvarázsolod, a hatás eloszlatásig tart.",
+      "description": "Mágikus védőzónát hozol létre, amely legfeljebb 40 000 négyzetláb alapterületet és 50 láb magasságot fed le. A területre nem lehet teleportálni vagy portálon át belépni, és a zóna megakadályozza a síkok közötti utazást is. A varázslat létrehozásakor válassz egy vagy több lénytípust az aberrációk, égi lények, elementálok, tündérek, démonok és élőholtak közül, valamint sugárzó vagy nekrotikus sebzést. A kiválasztott típusú lények 5d10 sebzést szenvednek, ha a saját fordulójukban először belépnek a területre, vagy ott fejezik be a fordulójukat. Jelszóval kivételt adhatsz. A zóna nem fedheti át másik Tiltott terület zónáját. Ha ugyanott 50 egymást követő napon elvarázsolod, a hatás eloszlatásig tart.",
       "castingTime": "10 perc",
       "range": "Érintés",
       "duration": "1 nap",
