@@ -3625,9 +3625,24 @@ function Index() {
                                 </p>
                               )}
                               {character.concentrationSpell.spellId === "sunbeam" && (
-                                <p className="ddb-muted">
-                                  Napsugár (Sunbeam): jegyezd fel a sugár irányát vagy az aktuális célterületet. A sugár 60 láb hosszú és 5 láb széles; a mentőket, sebzést és vakságot a játékos vagy a mesélő kezeli.
-                                </p>
+                                <>
+                                  <p className="ddb-muted">
+                                    Napsugár (Sunbeam): a 60 láb hosszú, 5 láb széles sugárban lévő lények Állóképesség-mentőt dobnak.
+                                    Sikertelenség esetén 6d8 sugárzó sebzést szenvednek, és megvakulnak a következő köröd kezdetéig;
+                                    siker esetén csak feleannyi sebzést szenvednek. A varázslat fennállása alatt a Mágikus akcióval
+                                    újabb sugarat hozhatsz létre.
+                                  </p>
+                                  <div className="ddb-spellbook-entry-actions">
+                                    <button
+                                      type="button"
+                                      className="ddb-spellbook-cast-button"
+                                      disabled={!rollReady}
+                                      onClick={() => void rollActiveSpellOption("sunbeam", "radiant-beam")}
+                                    >
+                                      Napsugár sebzésének dobása
+                                    </button>
+                                  </div>
+                                </>
                               )}
                               {character.concentrationSpell.spellId === "dispel-evil-and-good" && (
                                 <p className="ddb-muted">
