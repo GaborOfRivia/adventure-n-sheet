@@ -3488,7 +3488,7 @@
       "name": "Átok sújtása",
       "level": 3,
       "school": "Nekromancia",
-      "description": "Megérintesz egy lényt, amely Bölcsesség mentőt dob. Sikertelenség esetén átkot választasz: hátrányt kap egy választott képességpróbára és mentődobásra, a támadásai hátránnyal történnek ellened, minden körében Bölcsesség mentőt kell dobnia, vagy a te támadásaid és varázslataid extra nekrotikus sebzést okoznak neki. 4. szintű varázslathely használatakor az összpontosítás legfeljebb 10 percig tarthat. 5. szintű vagy magasabb varázslathely esetén a varázslat nem igényel összpontosítást: 5–6. szintű hely esetén 8 órán át, 7–8. szintű hely esetén 24 órán át tart, 9. szintű hely esetén pedig eloszlatásig.",
+      "description": "Megérintesz egy lényt, amely Bölcsesség mentőt dob. Sikertelenség esetén átkot választasz: hátrányt kap egy választott képesség próbáira és mentődobásaira; hátrányt kapnak a támadásai ellened; harcban a körei kezdetén Bölcsesség mentőt kell dobnia, különben a Kitérés akciót kell választania; vagy amikor támadódobással vagy varázslattal sebzést okozol neki, további 1d8 nekrotikus sebzést szenved. 4. szintű varázslathely használatakor az összpontosítás legfeljebb 10 percig tarthat. 5. szintű vagy magasabb varázslathely esetén a varázslat nem igényel összpontosítást: 5–6. szintű hely esetén 8 órán át, 7–8. szintű hely esetén 24 órán át, 9. szintű hely esetén pedig eloszlatásig.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Összpontosítás, legfeljebb 1 perc",
