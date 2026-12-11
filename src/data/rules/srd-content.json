@@ -192,7 +192,7 @@
           "id": "persistent-rage",
           "name": "Tartós düh",
           "level": 15,
-          "description": "Kezdeményezésdobáskor visszanyerheted az összes elköltött dühhasználatodat, hosszú pihenőnként egyszer. A dühöd legfeljebb 10 percig tart, és csak eszméletlenség vagy nehéz páncél viselése szakítja meg idő előtt.",
+          "description": "Kezdeményezésdobáskor visszanyerheted az összes elköltött Dühöngés-használatodat. Ezt hosszú pihenőnként egyszer teheted meg. A Dühöngésed 10 percig tart, körönkénti meghosszabbítás nélkül. Idő előtt véget ér, ha eszméletlenné válsz vagy nehéz páncélt veszel fel.",
           "activation": "passive",
           "effects": []
         },
