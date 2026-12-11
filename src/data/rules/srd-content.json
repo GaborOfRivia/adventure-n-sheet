@@ -176,7 +176,7 @@
           "id": "relentless-rage",
           "name": "Könyörtelen düh",
           "level": 11,
-          "description": "Ha aktív dühöngés közben 0 életerőre csökkennél, de nem halsz meg azonnal, DC 10 Állóképesség mentődobással 0 helyett a barbár szinted kétszeresére állíthatod az életerődet. Minden további használat növeli a DC-t; rövid vagy hosszú pihenő visszaállítja.",
+          "description": "Ha aktív dühöngés közben 0 életerőre csökkennél, de nem halsz meg azonnal, DC 10-es Állóképesség mentődobást tehetsz. Siker esetén az életerőd a barbár szinted kétszeresére változik. Minden további használat után a DC 5-tel nő. Rövid vagy hosszú pihenő végén a DC 10-re áll vissza.",
           "activation": "passive",
           "effects": []
         },
