@@ -4800,7 +4800,7 @@ function Index() {
                         <small>
                           {attack.weaponProperties?.map((property) => ({
                             heavy: "Nehéz", versatile: "Sokoldalú", reach: "Elérő", finesse: "Finom", light: "Könnyű",
-                            thrown: "Dobható", "two-handed": "Kétkezes", loading: "Újratöltés", ammunition: "Lőszer", special: "Speciális",
+                            thrown: "Dobható", "two-handed": "Kétkezes", loading: "Újratöltés", ammunition: "Lőszer",
                           }[property])).join(" · ")}
                           {attack.mastery ? ` · Mesteri: ${attack.mastery.toUpperCase()}` : ""}
                         </small>
@@ -4828,7 +4828,7 @@ function Index() {
                                   heavy: "Nehéz (Heavy)", versatile: "Sokoldalú (Versatile)", reach: "Elérő (Reach)",
                                   finesse: "Finom (Finesse)", light: "Könnyű (Light)", thrown: "Dobható (Thrown)",
                                   "two-handed": "Kétkezes (Two-Handed)", loading: "Újratöltés (Loading)",
-                                  ammunition: "Lőszer (Ammunition)", special: "Speciális (Special)",
+                                  ammunition: "Lőszer (Ammunition)",
                                 }[property]}
                               </label>
                             ))}
