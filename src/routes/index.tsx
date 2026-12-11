@@ -2305,6 +2305,33 @@ function Index() {
                 <div>
                   <small>PÁNCÉLOSZTÁLY</small>
                   <strong>{armorClass}</strong>
+                  <div className="ddb-armor-options">
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={character.wearingArmor === true}
+                        onChange={(event) =>
+                          setCharacter({ ...character, wearingArmor: event.target.checked })
+                        }
+                      />
+                      Páncélt visel
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={character.usingShield === true}
+                        onChange={(event) =>
+                          setCharacter({ ...character, usingShield: event.target.checked })
+                        }
+                      />
+                      Pajzsot használ (+2 AC)
+                    </label>
+                  </div>
+                  {character.wearingArmor === true && (
+                    <small className="ddb-armor-hint">
+                      Páncél viselésekor add meg annak AC-értékét az egyéni értéknél.
+                    </small>
+                  )}
                   <label className="ddb-inline-edit">
                     Egyéni érték{" "}
                     <input
@@ -2314,7 +2341,14 @@ function Index() {
                       max="40"
                       step="1"
                       value={character.acOverride ?? ""}
-                      placeholder={String(10 + abilityMod(scores.dex))}
+                      placeholder={String(
+                        10 +
+                          abilityMod(scores.dex) +
+                          (character.classLevels.some((entry) => entry.classId === "barbarian") &&
+                          character.wearingArmor !== true
+                            ? abilityMod(scores.con)
+                            : 0),
+                      )}
                       onChange={(event) =>
                         setCharacter({
                           ...character,
