@@ -113,6 +113,53 @@ function characterWithClass(classId: string, level: number) {
   return character;
 }
 
+describe("Barbarian Rage scaling", () => {
+  it("uses the 2024 PHB Rage uses progression at every breakpoint", () => {
+    const expected = [
+      [1, 2], [2, 2], [3, 3], [5, 3], [6, 4],
+      [11, 4], [12, 5], [16, 5], [17, 6], [20, 6],
+    ] as const;
+
+    for (const [level, uses] of expected) {
+      const character = defaultCharacter();
+      character.classId = "barbarian";
+      character.level = level;
+      character.classLevels = [{ classId: "barbarian", level }];
+      const derived = deriveSheet(character, SRD_CONTENT);
+      expect(derived.resources.find((resource) => resource.id === "barbarian.rage")?.max).toBe(uses);
+    }
+  });
+
+  it("restores one Rage use on a short rest and all uses on a long rest", () => {
+    const character = defaultCharacter();
+    character.classId = "barbarian";
+    character.level = 6;
+    character.classLevels = [{ classId: "barbarian", level: 6 }];
+    const derived = deriveSheet(character, SRD_CONTENT);
+    character.resources!.featureUses = { "barbarian.rage": 1 };
+    const depleted = deriveSheet(character, SRD_CONTENT);
+
+    expect(depleted.resources.find((resource) => resource.id === "barbarian.rage")).toMatchObject({
+      max: 4, current: 1, recharge: "short",
+    });
+    expect(applyRest(character, depleted, "short").resources?.featureUses?.["barbarian.rage"]).toBe(2);
+    expect(applyRest(character, depleted, "long").resources?.featureUses?.["barbarian.rage"]).toBe(4);
+  });
+
+  it("scales Rage damage at Barbarian levels 1, 9, and 16", () => {
+    for (const [level, value] of [[1, "+2 sebzés"], [8, "+2 sebzés"], [9, "+3 sebzés"], [15, "+3 sebzés"], [16, "+4 sebzés"], [20, "+4 sebzés"]] as const) {
+      const character = defaultCharacter();
+      character.classId = "barbarian";
+      character.level = level;
+      character.classLevels = [{ classId: "barbarian", level }];
+      const rage = deriveSheet(character, SRD_CONTENT).features.find(
+        (feature) => feature.ownerId === "barbarian" && feature.feature.id === "rage",
+      );
+      expect(rage?.scalingValue).toBe(value);
+    }
+  });
+});
+
 describe("Cleric Channel Divinity", () => {
   it("maximizes all healing dice while preserving flat modifiers", () => {
     expect(maximizeHealingFormula("2d8+3")).toBe("16+3");
