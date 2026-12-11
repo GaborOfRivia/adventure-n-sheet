@@ -1011,6 +1011,15 @@ describe("Barkskin · Armor Class", () => {
 });
 
 
+describe("Barbarian · Vad ösztön", () => {
+  it("grants initiative advantage from Barbarian level 7", () => {
+    const below = deriveSheet(characterWithClass("barbarian", 6), SRD_CONTENT);
+    const atLevel = deriveSheet(characterWithClass("barbarian", 7), SRD_CONTENT);
+    expect(resolveRollMode(below.rollAdjustments, "initiative", "normal")).toBe("normal");
+    expect(resolveRollMode(atLevel.rollAdjustments, "initiative", "normal")).toBe("advantage");
+  });
+});
+
 describe("Barbarian Rage · aktív hatások", () => {
   it("adds physical damage resistance and Strength save advantage while active", () => {
     const character = characterWithClass("barbarian", 5);

@@ -512,6 +512,10 @@ export function deriveSheet(
     damageResistances.push("bludgeoning", "piercing", "slashing");
   }
 
+  if ((classLevelMap.barbarian ?? 0) >= 7) {
+    rollAdjustments.push({ type: "advantage", on: "initiative", source: "Vad ösztön" });
+  }
+
   if (clericLevel >= 1 && character.divineOrder === "protector") {
     otherProficiencies["Martial weapons"] = 1;
     otherProficiencies["Heavy armor"] = 1;
