@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { defaultCharacter } from "./character";
 import {
   applyRest,
+  indomitableMightTotal,
   divineSparkDiceAtLevel,
   radianceOfTheDawnDamageFormula,
   improvedWardingFlareTempHpFormula,
@@ -1215,4 +1216,21 @@ describe("Barbarian Rage · aktív hatások", () => {
     expect(barbarianDivineFuryDamageFormula(20)).toBe("1d6+10");
   });
 
+});
+
+describe("Barbarian · Legyőzhetetlen erő", () => {
+  it.each(["ability-check.str", "save.str"])(
+    "uses the Strength score instead of a lower total for %s from level 18",
+    (target) => {
+      expect(indomitableMightTotal(12, 18, 18, target)).toBe(18);
+      expect(indomitableMightTotal(18, 18, 18, target)).toBe(18);
+      expect(indomitableMightTotal(21, 18, 18, target)).toBe(21);
+    },
+  );
+
+  it("does not apply below Barbarian level 18 or to other abilities", () => {
+    expect(indomitableMightTotal(12, 18, 17, "save.str")).toBe(12);
+    expect(indomitableMightTotal(12, 18, 18, "save.dex")).toBe(12);
+    expect(indomitableMightTotal(12, 18, 18, "ability-check.dex")).toBe(12);
+  });
 });
