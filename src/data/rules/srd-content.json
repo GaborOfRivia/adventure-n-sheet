@@ -979,7 +979,7 @@
           "id": "wild-heart-power-of-the-wilds",
           "name": "A vadon ereje",
           "level": 14,
-          "description": "Dühöngésed aktiválásakor válassz: Sólyom – repülési sebesség páncél nélkül; Oroszlán – ellenségeid nehezebben támadnak másokat; Kos – közelharci találattal földre dönthetsz nagy vagy kisebb lényeket.",
+          "description": "Amikor aktiválod a Dühöngésedet, válassz egy lehetőséget. Sólyom: Dühöngés közben a járási sebességeddel megegyező repülési sebességed van, ha nem viselsz semmilyen páncélt. Oroszlán: Dühöngés közben az 5 lábon belüli ellenségeid hátránnyal támadnak minden olyan célpontra, aki nem te vagy, és nem egy másik Barbár, akinél ez a lehetőség aktív. Kos: Dühöngés közben, amikor közelharci támadással eltalálsz egy Nagy vagy kisebb lényt, Földre került állapotba hozhatod.",
           "activation": "passive",
           "effects": []
         }
