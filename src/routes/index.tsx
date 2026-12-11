@@ -3465,7 +3465,8 @@ function Index() {
                               {character.concentrationSpell.spellId === "spirit-guardians" && (
                                 <>
                                   <p className="ddb-muted">
-                                    Őrző szellemek (Spirit Guardians): 15 láb sugarú aura. Egy lény Bölcsesség-mentőt dob,
+                                    Őrző szellemek (Spirit Guardians): 15 láb sugarú aura. Az általad kijelölt lények kivételével
+                                    minden lény sebessége a felére csökken. Egy lény Bölcsesség-mentőt dob,
                                     amikor az aura belép a helyére, amikor belép az aurába, vagy ott fejezi be a körét.
                                     Egy lény körönként csak egyszer dob mentőt. Sikertelenség esetén 3d8 sugárzó
                                     (jó vagy semleges), illetve 5d8 nekrotikus (gonosz) sebzést szenved; siker esetén
@@ -3527,14 +3528,28 @@ function Index() {
                                 </p>
                               )}
                               {character.concentrationSpell.spellId === "insect-plague" && (
-                                <p className="ddb-muted">
-                                  Rovarfelhő (Insect Plague): jegyezd fel a 20 láb sugarú rovarfelhő középpontját. A terület nehéz terep, és a benne lévő lények a varázslat leírása szerint szenvedik el a hatásokat.
-                                </p>
+                                <>
+                                  <p className="ddb-muted">
+                                    Rovarfelhő (Insect Plague): amikor a raj megjelenik, a területén lévő lények Állóképesség-mentőt dobnak. Egy lény akkor is mentőt dob, amikor egy körben először belép a területre, vagy ott fejezi be a körét; körönként csak egyszer. Sikertelen mentőnél 4d10 szúró sebzést szenved, sikeresnél feleannyit. A sebzés minden 5. szint feletti varázshelyszinttel 1d10-zel nő.
+                                  </p>
+                                  <div className="ddb-spellbook-entry-actions">
+                                    <button type="button" className="ddb-spellbook-cast-button" disabled={!rollReady} onClick={() => void rollActiveSpellOption("insect-plague", "area-damage")}>
+                                      Rovarfelhő sebzésének dobása
+                                    </button>
+                                  </div>
+                                </>
                               )}
                               {character.concentrationSpell.spellId === "blade-barrier" && (
-                                <p className="ddb-muted">
-                                  Pengefal (Blade Barrier): jegyezd fel a fal helyét és tájolását. A fal méretét, elhelyezését és az áthaladáskor kiváltott mentőket a mesélővel egyeztesd.
-                                </p>
+                                <>
+                                  <p className="ddb-muted">
+                                    Pengefal (Blade Barrier): a fal területén lévő lények Ügyesség-mentőt dobnak; sikertelen mentőnél 6d10 erő sebzést szenvednek, sikeresnél feleannyit. A mentőt akkor is dobni kell, ha egy lény belép a fal területére vagy ott fejezi be a körét; körönként csak egyszer.
+                                  </p>
+                                  <div className="ddb-spellbook-entry-actions">
+                                    <button type="button" className="ddb-spellbook-cast-button" disabled={!rollReady} onClick={() => void rollActiveSpellOption("blade-barrier", "area-damage")}>
+                                      Pengefal sebzésének dobása
+                                    </button>
+                                  </div>
+                                </>
                               )}
                               {character.concentrationSpell.spellId === "summon-celestial" && (
                                 <p className="ddb-muted">

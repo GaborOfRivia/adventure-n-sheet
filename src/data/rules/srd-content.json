@@ -4311,6 +4311,18 @@
         "type": "save",
         "ability": "con"
       },
+      "rollOptions": [
+        {
+          "id": "area-damage",
+          "label": "Rovarfelhő sebzése",
+          "formula": "4d10",
+          "damageType": "szúró",
+          "upcast": {
+            "formulaPerLevel": "1d10",
+            "startsAtLevel": 5
+          }
+        }
+      ],
       "upcast": {
         "formulaPerLevel": "1d10",
         "startsAtLevel": 5
@@ -4481,7 +4493,15 @@
       "saveOrAttack": {
         "type": "save",
         "ability": "dex"
-      }
+      },
+      "rollOptions": [
+        {
+          "id": "area-damage",
+          "label": "Pengefal sebzése",
+          "formula": "6d10",
+          "damageType": "erő"
+        }
+      ]
     },
     {
       "source": "PHB2024",
