@@ -1317,12 +1317,14 @@ function Index() {
                 : {}),
             }
           : current.concentrationSpell;
-        const nextEffects = timedDurationSeconds
+        const tracksGlyph = spell.id === "glyph-of-warding";
+        const nextEffects = timedDurationSeconds || tracksGlyph
           ? addActiveSpellEffect(current.activeSpellEffects ?? [], {
               spellId: spell.id,
               name: spellDisplayName(spell),
               ...(spell.duration ? { duration: spell.duration } : {}),
-              remainingSeconds: timedDurationSeconds,
+              remainingSeconds: timedDurationSeconds ?? 315360000,
+              ...(tracksGlyph ? { permanent: true, slotLevel: slot?.level ?? spell.level, glyphMode: "explosive" as const, glyphTrigger: "", glyphTriggered: false } : {}),
               ...(spell.id === "aid" ? { slotLevel: slot?.level ?? spell.level, hpBonus: aidHitPointBonus(slot?.level ?? spell.level) } : {}),
               ...(spell.id === "fire-shield" ? { targetIsSelf: true } : {}),
               ...(spell.id === "forbiddance" ? { damageType: "radiant" as DamageType, creatureTypes: [] as Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead"> } : {}),
@@ -1331,7 +1333,7 @@ function Index() {
               ...(spell.id === "bestow-curse" ? { curseOption: "ability" as const, curseAbility: "wis" as const } : {}),
             })
           : current.activeSpellEffects;
-        const refreshedEffect = timedDurationSeconds
+        const refreshedEffect = timedDurationSeconds || tracksGlyph
           ? nextEffects?.find((effect) => effect.spellId === spell.id)
           : undefined;
         let activeDefenses = current.activeDefenses ?? [];
@@ -1500,6 +1502,30 @@ function Index() {
     if (!rollReady) return;
     const effect = (character.activeSpellEffects ?? []).find((item) => item.spellId === spellId);
     if (!effect) return;
+    if (spellId === "glyph-of-warding") {
+      if (effect.glyphTriggered) {
+        setRollError("Ez a rúna már aktiválódott.");
+        return;
+      }
+      if (effect.glyphMode === "explosive") {
+        const dice = 5 + Math.max(0, (effect.slotLevel ?? 3) - 3);
+        await performRoll(`${dice}d8`, `Őrző rúna · Robbanó rúna · ${dice}d8 ${effect.damageType ?? "acid"} sebzés · ÜGY mentő, siker esetén fele`, "damage");
+      } else {
+        const stored = derived.spells.find((spell) => spell.id === effect.glyphSpellId);
+        if (!stored) {
+          setRollError("Válaszd ki a rúnába tárolt, előkészített varázslatot.");
+          return;
+        }
+        setSpellCastNotice(`Őrző rúna aktiválva: ${spellDisplayName(stored)}. A tárolt varázslatot a célpont vagy a terület szabályai szerint kell feloldani.`);
+      }
+      setCharacter((current) => ({
+        ...current,
+        activeSpellEffects: (current.activeSpellEffects ?? []).map((item) =>
+          item.spellId === spellId ? { ...item, glyphTriggered: true } : item,
+        ),
+      }));
+      return;
+    }
     if (spellId === "guardian-of-faith") {
       await performRoll(
         "20",
@@ -3770,9 +3796,62 @@ function Index() {
                             <strong>{effect.name}</strong>
                             {effect.targetName ? ` · Célpont: ${effect.targetName}` : ""}
                             {effect.duration ? ` · ${effect.duration}` : ""}
-                            { ` · ${remainingSpellDurationLabel(effect.remainingSeconds)}` }
+                            {!effect.permanent && ` · ${remainingSpellDurationLabel(effect.remainingSeconds)}`}
                           </span>
 
+                          {effect.spellId === "glyph-of-warding" && (
+                            <div className="ddb-inline-editor">
+                              <p>A rúna addig marad aktív, amíg el nem oszlatják vagy ki nem váltódik. A kiváltó feltételt írd fel, és a játékasztalnál ellenőrizd, teljesült-e.</p>
+                              <label className="ddb-inline-edit">
+                                Rúna típusa
+                                <select value={effect.glyphMode ?? "explosive"} disabled={Boolean(effect.glyphTriggered)} onChange={(event) => setCharacter((current) => ({
+                                  ...current,
+                                  activeSpellEffects: (current.activeSpellEffects ?? []).map((item) => item.spellId === effect.spellId ? { ...item, glyphMode: event.target.value as "explosive" | "spell", glyphSpellId: undefined } : item),
+                                }))}>
+                                  <option value="explosive">Robbanó rúna</option>
+                                  <option value="spell">Varázslatrúna</option>
+                                </select>
+                              </label>
+                              <label className="ddb-inline-edit">
+                                Kiváltó feltétel
+                                <input value={effect.glyphTrigger ?? ""} disabled={Boolean(effect.glyphTriggered)} placeholder="Pl. amikor kinyitják a ládát" onChange={(event) => setCharacter((current) => ({
+                                  ...current,
+                                  activeSpellEffects: (current.activeSpellEffects ?? []).map((item) => item.spellId === effect.spellId ? { ...item, glyphTrigger: event.target.value } : item),
+                                }))} />
+                              </label>
+                              {effect.glyphMode === "explosive" ? (
+                                <>
+                                  <p>Sebzés: {5 + Math.max(0, (effect.slotLevel ?? 3) - 3)}d8. A területen lévők Ügyesség mentőt dobnak; siker esetén fele sebzés.</p>
+                                  <label className="ddb-inline-edit">
+                                    Sebzéstípus
+                                    <select value={effect.damageType ?? "acid"} disabled={Boolean(effect.glyphTriggered)} onChange={(event) => setCharacter((current) => ({
+                                      ...current,
+                                      activeSpellEffects: (current.activeSpellEffects ?? []).map((item) => item.spellId === effect.spellId ? { ...item, damageType: event.target.value as DamageType } : item),
+                                    }))}>
+                                      <option value="acid">Sav</option><option value="cold">Hideg</option><option value="fire">Tűz</option><option value="lightning">Villám</option><option value="thunder">Mennydörgés</option>
+                                    </select>
+                                  </label>
+                                </>
+                              ) : (
+                                <label className="ddb-inline-edit">
+                                  Tárolt, előkészített varázslat (legfeljebb {effect.slotLevel ?? 3}. szint)
+                                  <select value={effect.glyphSpellId ?? ""} disabled={Boolean(effect.glyphTriggered)} onChange={(event) => setCharacter((current) => ({
+                                    ...current,
+                                    activeSpellEffects: (current.activeSpellEffects ?? []).map((item) => item.spellId === effect.spellId ? { ...item, glyphSpellId: event.target.value || undefined } : item),
+                                  }))}>
+                                    <option value="">Válassz varázslatot</option>
+                                    {derived.spells.filter((spell) => (character.preparedSpellIds ?? []).includes(spell.id) && spell.level > 0 && spell.level <= (effect.slotLevel ?? 3)).map((spell) => (
+                                      <option key={spell.id} value={spell.id}>{spellDisplayName(spell)} · {spell.level}. szint</option>
+                                    ))}
+                                  </select>
+                                </label>
+                              )}
+                              <button type="button" disabled={!rollReady || Boolean(effect.glyphTriggered) || (effect.glyphMode === "spell" && !effect.glyphSpellId)} onClick={() => void rollTriggeredSpellDamage(effect.spellId)}>
+                                {effect.glyphMode === "spell" ? "Varázsrúna aktiválása" : "Robbanó rúna sebzésdobása"}
+                              </button>
+                              {effect.glyphTriggered && <p>A rúna aktiválódott; a varázslat véget ért.</p>}
+                            </div>
+                          )}
                           {effect.spellId === "guardian-of-faith" && (
                             <div className="ddb-inline-editor">
                               <p>Az ellenség akkor váltja ki a hatást, ha a fordulójában először a szellem 10 lábán belüli helyre lép, vagy ott kezdi a fordulóját. Ügyesség mentő: sikertelenség esetén 20 sugárzó sebzés, siker esetén fél sebzés. A szellem összesen 60 sebzés után eltűnik.</p>
