@@ -662,6 +662,7 @@ function Index() {
     setLastResourceUse(null);
     setCharacter((current) => ({
       ...applyRest(current, deriveSheet(current, loadedContent), rest),
+      barbarianRelentlessRageDc: 10,
       ...(rest === "long" ? { barbarianZealotHealingDiceSpent: 0 } : {}),
     }));
   }
@@ -3152,6 +3153,31 @@ function Index() {
                         )}
                         {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianWildHeartRageChoice === "wolf" && (
                           <small>A Farkas előnyét ezen a lapon a saját támadásaidra tudjuk alkalmazni. A többi játékos támadódobásán külön kell érvényesíteni.</small>
+                        )}
+                        {entry.feature.id === "relentless-rage" && character.barbarianRageActive && character.hp.current <= 0 && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 11 && (
+                          <div className="ddb-feature-controls">
+                            <small>Könyörtelen düh mentődobás · jelenlegi DC: {character.barbarianRelentlessRageDc ?? 10}. Csak akkor használd, ha a 0 ÉP-re csökkenés nem ölt meg azonnal.</small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              onClick={async () => {
+                                const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+                                const dc = character.barbarianRelentlessRageDc ?? 10;
+                                const result = await performRoll(`1d20${signed(derived.savingThrows.con.bonus)}`, "Könyörtelen düh · Állóképesség mentődobás", "save", false, "save.con");
+                                if (!result) return;
+                                if (result.total >= dc) {
+                                  setCharacter((current) => ({ ...current, hp: { ...current.hp, current: barbarianLevel * 2 }, resources: { ...current.resources, deathSaves: { successes: 0, failures: 0 } } }));
+                                  setSpellCastNotice(`Sikeres Könyörtelen düh! Életerőd ${barbarianLevel * 2} pontra emelkedik.`);
+                                } else {
+                                  setCharacter((current) => ({ ...current, barbarianRelentlessRageDc: dc + 5 }));
+                                  setSpellCastNotice(`Sikertelen mentődobás. A következő Könyörtelen düh DC-je ${dc + 5}.`);
+                                }
+                              }}
+                            >
+                              Állóképesség mentődobás dobása
+                            </button>
+                            <small>Siker esetén a barbár szinted kétszeresére áll az ÉP-d. Sikertelenség esetén a következő DC +5. Rövid vagy hosszú pihenő visszaállítja DC 10-re.</small>
+                          </div>
                         )}
                         {entry.feature.id === "instinctive-pounce" && character.barbarianRageActive && character.barbarianInstinctivePounceAvailable === true && (
                           <div className="ddb-feature-controls">
