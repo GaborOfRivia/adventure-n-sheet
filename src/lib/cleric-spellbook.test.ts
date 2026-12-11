@@ -513,7 +513,6 @@ describe("Cleric spellbook rules", () => {
     expect(insectPlague.components.materialDescription).toBe("egy sáska");
   });
 
-});
   it("documents Sunburst's complete 2024 PHB area, blindness, and material component", () => {
     const sunburst = SRD_CONTENT.spells.find((entry) => entry.id === "sunburst")!;
     expect(sunburst.level).toBe(8);
