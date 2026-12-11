@@ -3757,7 +3757,7 @@ function Index() {
                           )}
                           {effect.spellId === "forbiddance" && (
                             <div className="ddb-inline-editor">
-                              <p>A kiválasztott lénytípusok a területre fordulónként először belépve vagy ott befejezve a fordulójukat 5d10 sebzést szenvednek. A jelszót ismerő lény nem szenved sebzést.</p>
+                              <p>A kiválasztott lénytípusok lényei 5d10 sebzést szenvednek, ha a saját fordulójukban először belépnek a területre, vagy ott fejezik be a fordulójukat. A jelszót ismerő lény nem szenved sebzést.</p>
                               <strong>Érintett lénytípusok</strong>
                               {([
                                 ["aberration", "Aberrációk"],
