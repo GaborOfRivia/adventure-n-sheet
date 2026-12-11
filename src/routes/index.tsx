@@ -3044,7 +3044,7 @@ function Index() {
                           {activationLabels[entry.feature.activation]}
                           {resource ? ` · ${resource.current}/${resource.max}` : ""}
                           {entry.scalingValue ? ` · Kockaméret: ${entry.scalingValue}` : ""}
-                          {entry.feature.id === "rage" && character.barbarianRageActive ? ` · AKTÍV${character.subclasses?.barbarian === "path-of-the-wild-heart" ? ` · ${({ bear: "Medve", eagle: "Sas", wolf: "Farkas" } as const)[character.barbarianWildHeartRageChoice ?? "bear"]}` : ""}` : ""}
+                          {entry.feature.id === "rage" && character.barbarianRageActive ? ` · AKTÍV${character.subclasses?.barbarian === "path-of-the-wild-heart" ? ` · ${({ bear: "Medve", eagle: "Sas", wolf: "Farkas" } as const)[character.barbarianWildHeartRageChoice ?? "bear"]}${(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && character.barbarianWildHeartPowerChoice ? ` · ${{ falcon: "Sólyom", lion: "Oroszlán", ram: "Kos" }[character.barbarianWildHeartPowerChoice]}` : ""}` : ""}` : ""}
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
@@ -3322,6 +3322,89 @@ function Index() {
                         {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianWildHeartRageChoice === "wolf" && (
                           <small>A Farkas előnyét ezen a lapon a saját támadásaidra tudjuk alkalmazni. A többi játékos támadódobásán külön kell érvényesíteni.</small>
                         )}
+                        {entry.feature.id === "wild-heart-power-of-the-wilds" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && (
+                          <div className="ddb-feature-controls">
+                            <label className="ddb-inline-edit">
+                              A vadon ereje · választás a Dühöngéshez
+                              <select
+                                aria-label="A vadon ereje választás"
+                                value={character.barbarianWildHeartPowerChoice ?? ""}
+                                disabled={character.barbarianRageActive}
+                                onChange={(event) => setCharacter((current) => ({
+                                  ...current,
+                                  barbarianWildHeartPowerChoice: event.target.value === "falcon" || event.target.value === "lion" || event.target.value === "ram" ? event.target.value : undefined,
+                                  barbarianWildHeartLionAuraApplied: false,
+                                  barbarianWildHeartRamTargetEligible: false,
+                                  barbarianWildHeartRamProneApplied: false,
+                                }))}
+                              >
+                                <option value="">Válassz erőt…</option>
+                                <option value="falcon">Sólyom · repülési sebesség</option>
+                                <option value="lion">Oroszlán · védelmező aura</option>
+                                <option value="ram">Kos · földre döntés</option>
+                              </select>
+                            </label>
+                            {character.barbarianWildHeartPowerChoice === "falcon" && (
+                              <small>
+                                {character.barbarianRageActive
+                                  ? character.wearingArmor === true
+                                    ? "A repülési sebesség jelenleg nem használható, mert páncélt viselsz. Bármilyen páncél kizárja, nem csak a nehéz."
+                                    : `Aktív Dühöngés közben repülési sebességed: ${derived.speed} láb (megegyezik a járási sebességeddel).`
+                                  : "Aktív Dühöngés közben, bármilyen páncél viselése nélkül, a repülési sebességed megegyezik a járási sebességeddel."}
+                              </small>
+                            )}
+                            {character.barbarianWildHeartPowerChoice === "lion" && (
+                              <>
+                                <small>
+                                  Dühöngés közben az 5 lábon belüli ellenségeid hátránnyal támadnak minden olyan célpontra, aki nem te vagy, és nem egy másik Barbár, akinél az Oroszlán lehetőség aktív.
+                                </small>
+                                {character.barbarianRageActive && (
+                                  <label className="ddb-inline-edit">
+                                    <input
+                                      type="checkbox"
+                                      checked={character.barbarianWildHeartLionAuraApplied === true}
+                                      onChange={(event) => setCharacter((current) => ({ ...current, barbarianWildHeartLionAuraApplied: event.target.checked }))}
+                                    />
+                                    Az Oroszlán aurájának hátrányát érvényesítettem
+                                  </label>
+                                )}
+                              </>
+                            )}
+                            {character.barbarianWildHeartPowerChoice === "ram" && (
+                              <>
+                                <small>
+                                  Dühöngés közben, közelharci támadással eltalált Nagy vagy kisebb lényt földre dönthetsz. Ehhez nincs mentődobás.
+                                </small>
+                                {character.barbarianRageActive && (
+                                  <>
+                                    <label className="ddb-inline-edit">
+                                      <input
+                                        type="checkbox"
+                                        checked={character.barbarianWildHeartRamTargetEligible === true}
+                                        onChange={(event) => setCharacter((current) => ({
+                                          ...current,
+                                          barbarianWildHeartRamTargetEligible: event.target.checked,
+                                          barbarianWildHeartRamProneApplied: false,
+                                        }))}
+                                      />
+                                      A célpont Nagy vagy kisebb, és közelharci támadással eltaláltam
+                                    </label>
+                                    <label className="ddb-inline-edit">
+                                      <input
+                                        type="checkbox"
+                                        checked={character.barbarianWildHeartRamProneApplied === true}
+                                        disabled={!character.barbarianWildHeartRamTargetEligible}
+                                        onChange={(event) => setCharacter((current) => ({ ...current, barbarianWildHeartRamProneApplied: event.target.checked }))}
+                                      />
+                                      A célpont Földre került állapotba került
+                                    </label>
+                                  </>
+                                )}
+                              </>
+                            )}
+                            <small>A célpontok állapotát és a térképen történő mozgatást továbbra is a játékos vagy a KM kezeli.</small>
+                          </div>
+                        )}
                         {entry.feature.id === "persistent-rage" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 15 && (
                           <div className="ddb-feature-controls">
                             <small>
@@ -3566,6 +3649,7 @@ function Index() {
                           disabled={
                             ((rollCount > 0 || entry.feature.id === "channel-divinity") && !rollReady) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && !character.barbarianWildHeartRageChoice) ||
+                            (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && !character.barbarianWildHeartPowerChoice) ||
                             (resource !== undefined &&
                               ((resource.current <= 0 &&
                                 !(entry.feature.id === "divine-intervention" &&
@@ -3589,7 +3673,7 @@ function Index() {
                               setCharacter((current) => ({ ...current, barbarianRecklessAttackActive: !current.barbarianRecklessAttackActive }));
                             } else if (entry.feature.id === "rage") {
                               if (character.barbarianRageActive) {
-                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false, barbarianZealotFanaticalFocusUsedThisRage: false, barbarianZealotRageOfTheGodsActive: false }));
+                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWildHeartLionAuraApplied: false, barbarianWildHeartRamTargetEligible: false, barbarianWildHeartRamProneApplied: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false, barbarianZealotFanaticalFocusUsedThisRage: false, barbarianZealotRageOfTheGodsActive: false }));
                               } else if (resource && resource.current > 0) {
                                 spendFeatureResource(resource);
                                 setCharacter((current) => ({
@@ -3599,6 +3683,9 @@ function Index() {
                                   barbarianInstinctivePounceAvailable: (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 7,
                                   barbarianWildHeartWolfTargetNearby: false,
                                   barbarianWildHeartEagleBonusActionUsedThisTurn: current.barbarianWildHeartRageChoice === "eagle",
+                                  barbarianWildHeartLionAuraApplied: false,
+                                  barbarianWildHeartRamTargetEligible: false,
+                                  barbarianWildHeartRamProneApplied: false,
                                   barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
                     barbarianWorldTreeBranchesReactionUsed: false,
                                   barbarianWorldTreeTravel150UsedThisRage: false,
