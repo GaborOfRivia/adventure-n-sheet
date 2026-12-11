@@ -457,6 +457,11 @@ describe("Cleric spellbook rules", () => {
     const spell = SRD_CONTENT.spells.find((entry) => entry.id === "insect-plague")!;
     expect(spell.saveOrAttack).toEqual({ type: "save", ability: "con" });
     expect(spell.damageFormula).toBe("4d10");
+    expect(spell.rollOptions?.[0]).toMatchObject({
+      id: "area-damage",
+      formula: "4d10",
+      upcast: { formulaPerLevel: "1d10", startsAtLevel: 5 },
+    });
     expect(spellDamageFormulaAtLevel(spell, 5)).toBe("4d10");
     expect(spellDamageFormulaAtLevel(spell, 6)).toBe("4d10+1d10");
   });
@@ -466,6 +471,7 @@ describe("Cleric spellbook rules", () => {
     expect(spell.saveOrAttack).toEqual({ type: "save", ability: "dex" });
     expect(spell.damageFormula).toBe("6d10");
     expect(spell.damageType).toBe("erő");
+    expect(spell.rollOptions?.[0]).toMatchObject({ id: "area-damage", formula: "6d10", damageType: "erő" });
     expect(spell.description).toContain("6d10 erő sebzést");
   });
 
