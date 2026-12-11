@@ -1059,7 +1059,7 @@
           "id": "zealot-zealous-presence",
           "name": "Buzgó jelenlét",
           "level": 10,
-          "description": "Bónuszakcióként legfeljebb tíz választott, 60 lábon belüli lény előnyt kap támadódobásaira és mentődobásaira a következő köröd kezdetéig.",
+          "description": "Bónuszakcióként legfeljebb tíz választott, 60 lábon belüli lény előnyt kap támadódobásaira és mentődobásaira a következő köröd kezdetéig. Hosszú pihenővel áll vissza, de egy Dühöngés-használat elköltésével akció nélkül is visszaállíthatod.",
           "activation": "bonus",
           "effects": []
         },
