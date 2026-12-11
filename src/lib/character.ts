@@ -106,6 +106,9 @@ export interface Character {
   saves: Record<AbilityId, ProfLevel>;
   skills: Record<string, ProfLevel>;
   acOverride: number | null;
+  /** Temporary equipment flags until equipped item data drives armor and shield AC. */
+  wearingArmor?: boolean;
+  usingShield?: boolean;
   hp: { current: number; max: number; temp: number };
   speed: number;
   initiativeBonus: number;
@@ -176,6 +179,8 @@ export function defaultCharacter(): Character {
       ]),
     ),
     acOverride: null,
+    wearingArmor: false,
+    usingShield: false,
     hp: { current: 0, max: 0, temp: 0 },
     speed: 30,
     initiativeBonus: 0,
@@ -629,6 +634,8 @@ export function normalizeCharacter(
         : typeof (r as { ac?: unknown }).ac === "number" && (r as { ac: number }).ac !== 10
           ? Math.min(40, Math.max(1, Math.floor((r as { ac: number }).ac)))
           : null,
+    wearingArmor: r.wearingArmor === true,
+    usingShield: r.usingShield === true,
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
     hp: {
       ...d.hp,
