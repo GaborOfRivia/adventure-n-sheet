@@ -38,9 +38,18 @@
           "scaling": {
             "classId": "barbarian",
             "values": [
-              { "level": 1, "value": "+2 sebzés" },
-              { "level": 9, "value": "+3 sebzés" },
-              { "level": 16, "value": "+4 sebzés" }
+              {
+                "level": 1,
+                "value": "+2 sebzés"
+              },
+              {
+                "level": 9,
+                "value": "+3 sebzés"
+              },
+              {
+                "level": 16,
+                "value": "+4 sebzés"
+              }
             ]
           },
           "uses": {
@@ -50,11 +59,26 @@
             "scaling": {
               "classId": "barbarian",
               "values": [
-                { "level": 1, "value": "2" },
-                { "level": 3, "value": "3" },
-                { "level": 6, "value": "4" },
-                { "level": 12, "value": "5" },
-                { "level": 17, "value": "6" }
+                {
+                  "level": 1,
+                  "value": "2"
+                },
+                {
+                  "level": 3,
+                  "value": "3"
+                },
+                {
+                  "level": 6,
+                  "value": "4"
+                },
+                {
+                  "level": 12,
+                  "value": "5"
+                },
+                {
+                  "level": 17,
+                  "value": "6"
+                }
               ]
             }
           },
@@ -875,7 +899,7 @@
   "subclasses": [
     {
       "id": "path-of-the-berserker",
-      "name": "A Berserker útja",
+      "name": "Berserker útja",
       "source": "2024 PHB",
       "classId": "barbarian",
       "features": [
@@ -883,7 +907,7 @@
           "id": "berserker-frenzy",
           "name": "Őrjöngés",
           "level": 3,
-          "description": "Dühöngés közben a vakmerő támadásod első, Erő-alapú találata extra sebzést okoz: a dühsebzés bónuszával megegyező számú d6-tal dobj.",
+          "description": "Dühöngés közben, ha a Vakmerő támadásodat használod, a körödben az első eltalált célpont extra sebzést szenved. Az extra sebzés a Dühsebzés bónuszoddal megegyező számú d6; a sebzés típusa megegyezik a fegyvered vagy pusztakezes támadásod sebzéstípusával.",
           "activation": "passive",
           "effects": []
         },
@@ -915,7 +939,7 @@
     },
     {
       "id": "path-of-the-wild-heart",
-      "name": "A Vad Szív útja",
+      "name": "Vad szív útja",
       "source": "2024 PHB",
       "classId": "barbarian",
       "features": [
@@ -923,7 +947,7 @@
           "id": "wild-heart-animal-speaker",
           "name": "Állatok szószólója",
           "level": 3,
-          "description": "A Bestiaérzék és az Állatokkal beszélgetés varázslatokat rituáléként el tudod végezni; a varázslási képességed a Bölcsesség.",
+          "description": "Megtanulod az Állatokkal beszélgetés (Speak with Animals) és a Bestiaérzék (Beast Sense) varázslatokat, és mindkettőt rituáléként is elvégezheted. Ezekhez a varázslatokhoz a Bölcsesség a varázslási képességed.",
           "activation": "passive",
           "effects": []
         },
@@ -931,7 +955,7 @@
           "id": "wild-heart-rage-of-the-wilds",
           "name": "A vadon dühe",
           "level": 3,
-          "description": "Dühöngésed aktiválásakor válassz: Medve – széles körű sebzésellenállás; Sas – gyors helyváltoztatás és kitérés; Farkas – segíted szövetségeseid közeli támadásait.",
+          "description": "Amikor aktiválod a Dühöngésedet, válassz egy hatást: Medve – Dühöngés közben ellenállásod van minden sebzéstípussal szemben, kivéve az erő, nekrotikus, pszichikus és sugárzó sebzést. Sas – a Dühöngés aktiválásakor a bónuszakciód részeként Rohanhatsz és Kivonulhatsz; a Dühöngés alatt később bónuszakcióként mindkét műveletet együtt végrehajthatod. Farkas – Dühöngés közben a szövetségeseid előnyt kapnak a támadódobásaikra minden olyan lény ellen, amely 5 lábon belül van tőled.",
           "activation": "passive",
           "effects": []
         },
@@ -963,7 +987,7 @@
     },
     {
       "id": "path-of-the-world-tree",
-      "name": "A Világfa útja",
+      "name": "Világfa útja",
       "source": "2024 PHB",
       "classId": "barbarian",
       "features": [
@@ -971,7 +995,7 @@
           "id": "world-tree-vitality-of-the-tree",
           "name": "A fa életereje",
           "level": 3,
-          "description": "Dühöngésed aktiválásakor ideiglenes életerőt kapsz a barbár szinteddel megegyező mennyiségben. Köreid kezdetén egy 10 lábon belüli másik lénynek is adhatsz ideiglenes életerőt.",
+          "description": "Amikor aktiválod a Dühöngésedet, ideiglenes életerőt kapsz, amelynek mennyisége megegyezik a barbárszinteddel. Dühöngés közben minden köröd kezdetén választhatsz egy másik, legfeljebb 10 lábon belüli lényt: az ideiglenes életerő mennyisége a Dühsebzés bónuszoddal megegyező számú d6 dobás eredménye. Ez az ideiglenes életerő a Dühöngésed végén megszűnik.",
           "activation": "passive",
           "effects": []
         },
@@ -1003,7 +1027,7 @@
     },
     {
       "id": "path-of-the-zealot",
-      "name": "A Fanatikus útja",
+      "name": "Fanatikus útja",
       "source": "2024 PHB",
       "classId": "barbarian",
       "features": [
@@ -1011,7 +1035,7 @@
           "id": "zealot-divine-fury",
           "name": "Isteni düh",
           "level": 3,
-          "description": "Dühöngés közben körönként az első fegyveres vagy pusztakezes találatod extra nekrotikus vagy sugárzó sebzést okoz: 1d6 + a barbár szinted fele, lefelé kerekítve.",
+          "description": "Dühöngés közben minden körödben az első fegyveres vagy pusztakezes találatod extra sebzést okoz: 1d6 + a barbárszinted fele, lefelé kerekítve. A sebzés típusa nekrotikus vagy sugárzó; minden alkalommal te választasz.",
           "activation": "passive",
           "effects": []
         },
@@ -1019,7 +1043,7 @@
           "id": "zealot-warrior-of-the-gods",
           "name": "Az istenek harcosa",
           "level": 3,
-          "description": "Négy d12-es gyógyító készleted van, amelyből bónuszakcióként dobhatsz és visszanyerheted az eredménynek megfelelő életerőt. Hosszú pihenővel töltődik vissza; a készlet mérete későbbi barbárszinteken nő.",
+          "description": "Négy d12-es gyógyító kockából álló készleted van. Bónuszakcióként elkölthetsz belőle tetszőleges számú kockát, és visszanyered az összes dobás összegének megfelelő életerőt. Hosszú pihenő végén az összes elköltött kockád visszatöltődik. A készleted legfeljebb egy további d12-vel nő a 6., 12. és 17. barbárszinten.",
           "activation": "bonus",
           "effects": []
         },
