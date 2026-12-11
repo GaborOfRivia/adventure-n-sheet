@@ -278,6 +278,9 @@ function Index() {
   const [lastResourceUse, setLastResourceUse] = useState<{ id: string; name: string; max: number } | null>(null);
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
+  const [brutalStrikeAttackId, setBrutalStrikeAttackId] = useState<string | null>(null);
+  const [brutalStrikeEffect, setBrutalStrikeEffect] = useState<"forceful-blow" | "hamstring-blow">("forceful-blow");
+  const [brutalStrikeMessage, setBrutalStrikeMessage] = useState<string | null>(null);
   const [divineStrikeUsed, setDivineStrikeUsed] = useState(false);
   const [pendingBlessedTempHp, setPendingBlessedTempHp] = useState<number | null>(null);
   const [pendingBlessedHealer, setPendingBlessedHealer] = useState<{ spellName: string; bonus: number } | null>(null);
@@ -1597,12 +1600,13 @@ function Index() {
     kind: RollKind,
     critical = false,
     target: string = kind,
+    modeOverride?: "normal",
   ): Promise<RollResult | null> {
     if (!rollReady) return null;
     setPendingRolls((count) => count + 1);
     setRollError("");
     try {
-      const mode = kind === "damage" ? "normal" : resolveRollMode(derived.rollAdjustments, target, rollMode);
+      const mode = kind === "damage" ? "normal" : modeOverride ?? resolveRollMode(derived.rollAdjustments, target, rollMode);
       const rawResult = await roll(formula, label, { kind, mode, critical });
       let result: RollResult = rawResult;
       if (obr) {
@@ -1653,12 +1657,26 @@ function Index() {
   }
 
   async function performAttackRoll(attack: Character["attacks"][number]) {
+    const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+    const usesBrutalStrike = brutalStrikeAttackId === attack.id;
+    const target = `attack.${attack.ability}`;
+    if (usesBrutalStrike) {
+      if (barbarianLevel < 9 || attack.ability !== "str" || !character.barbarianRecklessAttackActive) {
+        setRollError("A Brutális csapáshoz 9. szintű barbár, aktív Vakmerő támadás és Erő-alapú támadás szükséges.");
+        return;
+      }
+      if (resolveRollMode(derived.rollAdjustments, target, rollMode) !== "advantage") {
+        setRollError("A Brutális csapás csak akkor használható, ha ezen a támadáson ténylegesen előnyöd van, amelyről lemondhatsz.");
+        return;
+      }
+    }
     const result = await performRoll(
       `1d20${signed(attackBonus(character, attack))}`,
-      `${attack.name} támadása`,
+      `${attack.name} támadása${usesBrutalStrike ? " · Brutális csapás (előny nélkül)" : ""}`,
       "attack",
       false,
-      `attack.${attack.ability}`,
+      target,
+      usesBrutalStrike ? "normal" : undefined,
     );
     setPendingCritical((previous) => ({ ...previous, [attack.id]: result?.natural === 20 }));
   }
@@ -1674,7 +1692,9 @@ function Index() {
       : 0;
     const usesFrenzy = barbarianPath === "path-of-the-berserker" && rageLevel >= 3 && character.barbarianRageActive && character.barbarianRecklessAttackActive && attack.ability === "str" && !character.barbarianFrenzyUsedThisTurn;
     const usesDivineFury = barbarianPath === "path-of-the-zealot" && rageLevel >= 3 && character.barbarianRageActive && !character.barbarianDivineFuryUsedThisTurn;
+    const usesBrutalStrike = brutalStrikeAttackId === attack.id && rageLevel >= 9 && attack.ability === "str" && character.barbarianRecklessAttackActive;
     const damageParts = [damageFormula(character, attack)];
+    if (usesBrutalStrike) damageParts.push(rageLevel >= 17 ? "2d10" : "1d10");
     if (rageBonus) damageParts.push(String(rageBonus));
     if (usesFrenzy && rageBonus > 0) damageParts.push(barbarianFrenzyDamageFormula(rageBonus));
     if (usesDivineFury) damageParts.push(barbarianDivineFuryDamageFormula(rageLevel));
@@ -1684,13 +1704,19 @@ function Index() {
       : rageDamage;
     const result = await performRoll(
       formula,
-      `${attack.name} sebzése${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}`,
+      `${attack.name} sebzése${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : "Térdgyengítő ütés"})` : ""}`,
       "damage",
       critical,
     );
     if (usesDivineStrike && result) setDivineStrikeUsed(true);
     if (result && usesFrenzy) setCharacter((current) => ({ ...current, barbarianFrenzyUsedThisTurn: true }));
     if (result && usesDivineFury) setCharacter((current) => ({ ...current, barbarianDivineFuryUsedThisTurn: true }));
+    if (result && usesBrutalStrike) {
+      setBrutalStrikeMessage(brutalStrikeEffect === "forceful-blow"
+        ? "Erőteljes ütés: a célpont 15 lábbal hátralökődik; ezután legfeljebb fél sebességgel egyenesen felé mozoghatsz alkalmi támadás kiváltása nélkül."
+        : "Térdgyengítő ütés: a célpont sebessége 15 lábbal csökken a következő köröd kezdetéig.");
+      setBrutalStrikeAttackId(null);
+    }
     if (critical) setPendingCritical((previous) => ({ ...previous, [attack.id]: false }));
   }
 
@@ -4935,6 +4961,8 @@ function Index() {
                     barbarianWildHeartWolfTargetNearby: false,
                     barbarianWildHeartEagleBonusActionUsedThisTurn: false,
                   }));
+                  setBrutalStrikeAttackId(null);
+                  setBrutalStrikeMessage(null);
                   setPendingCritical({});
                   setDivineStrikeUsed(false);
                 }}>Új kör · körönkénti képességek visszaállítása</button>
@@ -4961,6 +4989,30 @@ function Index() {
                           {attack.mastery ? ` · Mesteri: ${attack.mastery.toUpperCase()}` : ""}
                         </small>
                       ) : null}
+                      {(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 9 && attack.ability === "str" && (
+                        <div className="ddb-feature-controls">
+                          <label className="ddb-inline-edit">
+                            <input
+                              type="checkbox"
+                              checked={brutalStrikeAttackId === attack.id}
+                              disabled={!character.barbarianRecklessAttackActive}
+                              onChange={(event) => setBrutalStrikeAttackId(event.target.checked ? attack.id : null)}
+                            />
+                            Brutális csapás ezen a támadáson (lemondás az előnyről)
+                          </label>
+                          {brutalStrikeAttackId === attack.id && (
+                            <label className="ddb-inline-edit">
+                              Brutális csapás hatása
+                              <select value={brutalStrikeEffect} onChange={(event) => setBrutalStrikeEffect(event.target.value === "hamstring-blow" ? "hamstring-blow" : "forceful-blow")}>
+                                <option value="forceful-blow">Erőteljes ütés (Forceful Blow)</option>
+                                <option value="hamstring-blow">Térdgyengítő ütés (Hamstring Blow)</option>
+                              </select>
+                            </label>
+                          )}
+                          {brutalStrikeMessage && <small role="status">{brutalStrikeMessage}</small>}
+                          <small>Aktív Vakmerő támadás szükséges. A sebzésgombot csak találat után használd; a kiválasztott hatást a célponton kézzel kell követni.</small>
+                        </div>
+                      )}
                       <details className="ddb-weapon-details">
                         <summary>Fegyvertulajdonságok és mesteri tulajdonság</summary>
                         <div className="ddb-inline-editor">
