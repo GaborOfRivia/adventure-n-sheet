@@ -532,6 +532,14 @@ export function deriveSheet(
     }
     damageResistances.push("bludgeoning", "piercing", "slashing");
   }
+  if (character.barbarianRageActive && barbarianLevel >= 3 && character.subclasses?.barbarian === "path-of-the-wild-heart") {
+    if (character.barbarianWildHeartRageChoice === "bear") {
+      damageResistances.push("acid", "cold", "fire", "lightning", "poison", "thunder");
+    }
+    if (character.barbarianWildHeartRageChoice === "wolf" && character.barbarianWildHeartWolfTargetNearby === true) {
+      rollAdjustments.push({ type: "advantage", on: "attack", source: "A vadon dühe · Farkas" });
+    }
+  }
   const isIncapacitated = (character.conditions ?? []).some((condition) =>
     condition === "incapacitated" ||
     condition === "paralyzed" ||

@@ -85,6 +85,10 @@ export interface Character {
   barbarianDivineFuryDamageType?: "radiant" | "necrotic";
   /** Extra skill proficiency selected from the Barbarian skill list through Primal Knowledge. */
   barbarianPrimalKnowledgeSkill?: string;
+  /** Selected Path of the Wild Heart option for the current/next Rage. */
+  barbarianWildHeartRageChoice?: "bear" | "eagle" | "wolf";
+  /** Whether the current attack target is within 5 feet of this Barbarian for Wolf. */
+  barbarianWildHeartWolfTargetNearby?: boolean;
   invokeDuplicityActive?: boolean;
   invokeDuplicityLocation?: string;
   divineStrikeDamageType?: "radiant" | "necrotic";
@@ -194,6 +198,8 @@ export function defaultCharacter(): Character {
     barbarianDivineFuryUsedThisTurn: false,
     barbarianDivineFuryDamageType: "radiant",
     barbarianPrimalKnowledgeSkill: undefined,
+    barbarianWildHeartRageChoice: undefined,
+    barbarianWildHeartWolfTargetNearby: false,
     hp: { current: 0, max: 0, temp: 0 },
     speed: 30,
     initiativeBonus: 0,
@@ -654,6 +660,8 @@ export function normalizeCharacter(
     barbarianDivineFuryUsedThisTurn: r.barbarianDivineFuryUsedThisTurn === true,
     barbarianDivineFuryDamageType: r.barbarianDivineFuryDamageType === "necrotic" ? "necrotic" : "radiant",
     barbarianPrimalKnowledgeSkill: typeof r.barbarianPrimalKnowledgeSkill === "string" ? r.barbarianPrimalKnowledgeSkill : undefined,
+    barbarianWildHeartRageChoice: ["bear", "eagle", "wolf"].includes(r.barbarianWildHeartRageChoice as string) ? r.barbarianWildHeartRageChoice as "bear" | "eagle" | "wolf" : undefined,
+    barbarianWildHeartWolfTargetNearby: r.barbarianWildHeartWolfTargetNearby === true,
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
     hp: {
       ...d.hp,

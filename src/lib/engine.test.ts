@@ -139,6 +139,42 @@ describe("Barbarian · Veszélyérzék", () => {
   });
 });
 
+describe("Vad szív útja · A vadon dühe", () => {
+  it("grants Bear resistance to all damage except Force, Necrotic, Psychic, and Radiant while raging", () => {
+    const character = characterWithClass("barbarian", 3);
+    character.subclasses = { barbarian: "path-of-the-wild-heart" };
+    character.barbarianRageActive = true;
+    character.barbarianWildHeartRageChoice = "bear";
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.damageResistances).toEqual(expect.arrayContaining([
+      "bludgeoning", "piercing", "slashing", "acid", "cold", "fire", "lightning", "poison", "thunder",
+    ]));
+    expect(sheet.damageResistances).not.toEqual(expect.arrayContaining(["force", "necrotic", "psychic", "radiant"]));
+  });
+
+  it("grants Wolf advantage on attacks only when the target is marked within 5 feet", () => {
+    const character = characterWithClass("barbarian", 3);
+    character.subclasses = { barbarian: "path-of-the-wild-heart" };
+    character.barbarianRageActive = true;
+    character.barbarianWildHeartRageChoice = "wolf";
+    expect(resolveRollMode(deriveSheet(character, SRD_CONTENT).rollAdjustments, "attack.str", "normal")).toBe("normal");
+    character.barbarianWildHeartWolfTargetNearby = true;
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(resolveRollMode(sheet.rollAdjustments, "attack.str", "normal")).toBe("advantage");
+    expect(resolveRollMode(sheet.rollAdjustments, "attack.dex", "normal")).toBe("advantage");
+  });
+
+  it("does not grant the Wild Heart options while Rage is inactive or to another path", () => {
+    const character = characterWithClass("barbarian", 3);
+    character.subclasses = { barbarian: "path-of-the-wild-heart" };
+    character.barbarianWildHeartRageChoice = "bear";
+    expect(deriveSheet(character, SRD_CONTENT).damageResistances).not.toContain("fire");
+    character.barbarianRageActive = true;
+    character.subclasses = { barbarian: "path-of-the-berserker" };
+    expect(deriveSheet(character, SRD_CONTENT).damageResistances).not.toContain("fire");
+  });
+});
+
 describe("Barbarian Rage scaling", () => {
   it("uses the 2024 PHB Rage uses progression at every breakpoint", () => {
     const expected = [
