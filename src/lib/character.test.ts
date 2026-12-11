@@ -459,4 +459,14 @@ describe("2024 character calculations", () => {
     expect(invalid?.barbarianWorldTreeTravel150UsedThisRage).toBe(false);
   });
 
+
+  it("persists and clamps the Zealot Warrior of the Gods healing dice pool", () => {
+    const character = defaultCharacter();
+    character.barbarianZealotHealingDiceSpent = 3;
+    expect(normalizeCharacter(character, [SRD_CONTENT])?.barbarianZealotHealingDiceSpent).toBe(3);
+    expect(normalizeCharacter({ ...character, barbarianZealotHealingDiceSpent: 99 }, [SRD_CONTENT])?.barbarianZealotHealingDiceSpent).toBe(7);
+    expect(normalizeCharacter({ ...character, barbarianZealotHealingDiceSpent: -2 }, [SRD_CONTENT])?.barbarianZealotHealingDiceSpent).toBe(0);
+    expect(normalizeCharacter({ ...character, barbarianZealotHealingDiceSpent: "3" } as unknown, [SRD_CONTENT])?.barbarianZealotHealingDiceSpent).toBe(0);
+  });
+
 });
