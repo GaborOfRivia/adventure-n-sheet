@@ -77,6 +77,8 @@ export interface Character {
   tricksterBlessingActive?: boolean;
   /** Whether the Barbarian Rage is currently active. */
   barbarianRageActive?: boolean;
+  /** Whether Reckless Attack is active until manually ended at the start of the next turn. */
+  barbarianRecklessAttackActive?: boolean;
   invokeDuplicityActive?: boolean;
   invokeDuplicityLocation?: string;
   divineStrikeDamageType?: "radiant" | "necrotic";
@@ -181,6 +183,7 @@ export function defaultCharacter(): Character {
     acOverride: null,
     wearingArmor: false,
     usingShield: false,
+    barbarianRecklessAttackActive: false,
     hp: { current: 0, max: 0, temp: 0 },
     speed: 30,
     initiativeBonus: 0,
@@ -636,6 +639,7 @@ export function normalizeCharacter(
           : null,
     wearingArmor: r.wearingArmor === true,
     usingShield: r.usingShield === true,
+    barbarianRecklessAttackActive: r.barbarianRecklessAttackActive === true,
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
     hp: {
       ...d.hp,

@@ -96,7 +96,7 @@
           "id": "reckless-attack",
           "name": "Vakmerő támadás",
           "level": 2,
-          "description": "Az első támadódobásod előtt dönthetsz a vakmerő támadásról: Erő-alapú támadódobásaid előnyt kapnak a következő köröd kezdetéig, de az ellened irányuló támadások is előnnyel történnek.",
+          "description": "Amikor a körödben először támadódobást végzel, dönthetsz úgy, hogy vakmerően támadsz. Ekkor a következő köröd kezdetéig előnyt kapsz az Erő-alapú támadódobásaidra, de az ellened irányuló támadódobások is előnnyel történnek.",
           "activation": "passive",
           "effects": []
         },

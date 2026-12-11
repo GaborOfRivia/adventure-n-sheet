@@ -1646,6 +1646,8 @@ function Index() {
       `1d20${signed(attackBonus(character, attack))}`,
       `${attack.name} támadása`,
       "attack",
+      false,
+      `attack.${attack.ability}`,
     );
     setPendingCritical((previous) => ({ ...previous, [attack.id]: result?.natural === 20 }));
   }
@@ -2840,6 +2842,7 @@ function Index() {
                           {resource ? ` · ${resource.current}/${resource.max}` : ""}
                           {entry.scalingValue ? ` · Kockaméret: ${entry.scalingValue}` : ""}
                           {entry.feature.id === "rage" && character.barbarianRageActive ? " · AKTÍV" : ""}
+                          {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
                         {entry.feature.id === "divine-intervention" &&
@@ -2847,7 +2850,7 @@ function Index() {
                             <small>Hátralévő hosszú pihenők: {character.divineInterventionCooldown}</small>
                           )}
                       </div>
-                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing") && (
+                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && (
                         <button
                           type="button"
                           disabled={
@@ -2871,7 +2874,9 @@ function Index() {
                               (resource === undefined || resource.current <= 0 || reservedResources.current.has(resource.id)))
                           }
                           onClick={() => {
-                            if (entry.feature.id === "rage") {
+                            if (entry.feature.id === "reckless-attack") {
+                              setCharacter((current) => ({ ...current, barbarianRecklessAttackActive: !current.barbarianRecklessAttackActive }));
+                            } else if (entry.feature.id === "rage") {
                               if (character.barbarianRageActive) {
                                 setCharacter((current) => ({ ...current, barbarianRageActive: false }));
                               } else if (resource && resource.current > 0) {
@@ -2907,7 +2912,9 @@ function Index() {
                             }
                           }}
                         >
-                          {entry.feature.id === "rage"
+                          {entry.feature.id === "reckless-attack"
+                            ? (character.barbarianRecklessAttackActive ? "Vakmerő támadás kikapcsolása" : "Vakmerő támadás aktiválása")
+                            : entry.feature.id === "rage"
                             ? (character.barbarianRageActive ? "Dühöngés befejezése" : "Dühöngés aktiválása")
                             : entry.feature.id === "invoke-duplicity"
                             ? (character.invokeDuplicityActive ? "Illúzió megszüntetése" : "Illúzió létrehozása")

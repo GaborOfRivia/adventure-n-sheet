@@ -1073,6 +1073,29 @@ describe("Barkskin · Armor Class", () => {
 });
 
 
+describe("Barbarian · Vakmerő támadás", () => {
+  it("grants Strength-based attack advantage while active from level 2", () => {
+    const below = characterWithClass("barbarian", 1);
+    below.barbarianRecklessAttackActive = true;
+    const atLevel = characterWithClass("barbarian", 2);
+    atLevel.barbarianRecklessAttackActive = true;
+    const inactive = characterWithClass("barbarian", 2);
+
+    expect(resolveRollMode(deriveSheet(below, SRD_CONTENT).rollAdjustments, "attack.str", "normal")).toBe("normal");
+    expect(resolveRollMode(deriveSheet(atLevel, SRD_CONTENT).rollAdjustments, "attack.str", "normal")).toBe("advantage");
+    expect(resolveRollMode(deriveSheet(atLevel, SRD_CONTENT).rollAdjustments, "attack.dex", "normal")).toBe("normal");
+    expect(resolveRollMode(deriveSheet(inactive, SRD_CONTENT).rollAdjustments, "attack.str", "normal")).toBe("normal");
+  });
+
+  it("does not cancel disadvantage when Reckless Attack grants advantage", () => {
+    const character = characterWithClass("barbarian", 2);
+    character.barbarianRecklessAttackActive = true;
+    character.conditions = ["poisoned"];
+    expect(resolveRollMode(deriveSheet(character, SRD_CONTENT).rollAdjustments, "attack.str", "normal")).toBe("normal");
+    expect(resolveRollMode(deriveSheet(character, SRD_CONTENT).rollAdjustments, "attack.dex", "normal")).toBe("disadvantage");
+  });
+});
+
 describe("Barbarian · Vad ösztön", () => {
   it("grants initiative advantage from Barbarian level 7", () => {
     const below = deriveSheet(characterWithClass("barbarian", 6), SRD_CONTENT);
