@@ -124,6 +124,12 @@ export function spellDamageFormulaAtLevel(spell: SpellRule, slotLevel: number): 
   return [formula, ...Array.from({ length: count }, () => upcast.formulaPerLevel)].join("+");
 }
 
+export function tollTheDeadDamageFormula(characterLevel: number, targetMissingHitPoints: boolean): string {
+  const level = Math.max(1, Math.trunc(characterLevel));
+  const diceCount = level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1;
+  return `${diceCount}d${targetMissingHitPoints ? 12 : 8}`;
+}
+
 export function spellRollOptionFormulaAtLevel(
   option: NonNullable<SpellRule["rollOptions"]>[number],
   slotLevel: number,
