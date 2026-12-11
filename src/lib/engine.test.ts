@@ -1009,6 +1009,44 @@ describe("Spell target-count upcasting", () => {
   });
 });
 
+describe("Barbarian · Páncélozatlan védelem", () => {
+  it("adds Dexterity and Constitution modifiers while a Barbarian wears no armor", () => {
+    const character = characterWithClass("barbarian", 1);
+    character.abilities.dex = 16;
+    character.abilities.con = 16;
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(13);
+  });
+
+  it("adds +2 AC when the unarmored Barbarian uses a shield", () => {
+    const character = characterWithClass("barbarian", 1);
+    character.abilities.dex = 16;
+    character.abilities.con = 16;
+    character.usingShield = true;
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(15);
+  });
+
+  it("does not use Unarmored Defense while the Barbarian wears armor", () => {
+    const character = characterWithClass("barbarian", 1);
+    character.abilities.dex = 16;
+    character.abilities.con = 16;
+    character.wearingArmor = true;
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(13);
+  });
+
+  it("adds a shield bonus to a manually entered armor AC", () => {
+    const character = characterWithClass("barbarian", 1);
+    character.acOverride = 16;
+    character.usingShield = true;
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(18);
+  });
+
+  it("adds a shield bonus for non-Barbarians without applying Unarmored Defense", () => {
+    const character = characterWithClass("fighter", 1);
+    character.usingShield = true;
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(14);
+  });
+});
+
 describe("Barkskin · Armor Class", () => {
   it("sets AC to at least 17 while self-targeted concentration is active", () => {
     const character = defaultCharacter();
