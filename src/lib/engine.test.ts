@@ -1018,6 +1018,10 @@ describe("Barbarian Rage · aktív hatások", () => {
     const sheet = deriveSheet(character, SRD_CONTENT);
     expect(sheet.damageResistances).toEqual(expect.arrayContaining(["bludgeoning", "piercing", "slashing"]));
     expect(resolveRollMode(sheet.rollAdjustments, "save.str", "normal")).toBe("advantage");
+    expect(resolveRollMode(sheet.rollAdjustments, "ability-check.str", "normal")).toBe("advantage");
+    expect(resolveRollMode(sheet.rollAdjustments, "skill.athletics", "normal")).toBe("advantage");
+    expect(resolveRollMode(sheet.rollAdjustments, "ability-check.dex", "normal")).toBe("normal");
+    expect(resolveRollMode(sheet.rollAdjustments, "skill.stealth", "normal")).toBe("normal");
   });
 
   it("does not grant Rage benefits while inactive", () => {
@@ -1025,5 +1029,7 @@ describe("Barbarian Rage · aktív hatások", () => {
     const sheet = deriveSheet(character, SRD_CONTENT);
     expect(sheet.damageResistances).not.toEqual(expect.arrayContaining(["bludgeoning", "piercing", "slashing"]));
     expect(resolveRollMode(sheet.rollAdjustments, "save.str", "normal")).toBe("normal");
+    expect(resolveRollMode(sheet.rollAdjustments, "ability-check.str", "normal")).toBe("normal");
+    expect(resolveRollMode(sheet.rollAdjustments, "skill.athletics", "normal")).toBe("normal");
   });
 });
