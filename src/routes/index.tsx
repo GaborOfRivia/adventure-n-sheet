@@ -2256,6 +2256,11 @@ function Index() {
             )}
             {character.advancementMode === "xp" ? (
               <>
+                {character.resources.deathSaves?.instantDeath && (
+                  <p className="ddb-danger-note" role="alert">
+                    Azonnali halál: a sebzés elérte a maximális ÉP-vel megegyező túlsebzést.
+                  </p>
+                )}
                 <div className="ddb-hp-track">
                   <i style={{ width: `${xpProgress}%` }} />
                 </div>
@@ -2658,12 +2663,22 @@ function Index() {
                             }
                             const absorbedByTempHp = Math.min(current.hp.temp, amount);
                             const remainingDamage = amount - absorbedByTempHp;
+                            const instantDeath =
+                              current.hp.current > 0 &&
+                              remainingDamage >= current.hp.current + maxHp;
                             return {
                               ...current,
                               hp: {
                                 ...current.hp,
                                 temp: current.hp.temp - absorbedByTempHp,
                                 current: Math.max(0, current.hp.current - remainingDamage),
+                              },
+                              resources: {
+                                ...current.resources,
+                                deathSaves: {
+                                  ...(current.resources.deathSaves ?? { successes: 0, failures: 0 }),
+                                  ...(instantDeath ? { instantDeath: true, failures: 3 } : {}),
+                                },
                               },
                             };
                           });
