@@ -1,6 +1,7 @@
 // Browser-only: always called from effects/handlers. The SDK is imported lazily so SSR never evaluates it.
 import type OBRType from "@owlbear-rodeo/sdk";
 import type { RollRequest, RollResult } from "./dice";
+import type { Character } from "./character";
 import { encodeRoll } from "./dice";
 
 export type OBR = typeof OBRType;
@@ -68,4 +69,78 @@ export async function appendRoomLog(OBR: OBR, result: RollResult) {
   const meta = await OBR.room.getMetadata();
   const prev = Array.isArray(meta[LOG_KEY]) ? (meta[LOG_KEY] as RollResult[]) : [];
   await OBR.room.setMetadata({ [LOG_KEY]: [result, ...prev].slice(0, LOG_LIMIT) });
+}
+
+
+export interface WildHeartWolfAura {
+  playerId: string;
+  playerName: string;
+  characterName: string;
+}
+
+const WOLF_AURA_PREFIX = `${NS}/wolf-aura/`;
+
+export async function syncWildHeartWolfAura(OBR: OBR, character: Character): Promise<void> {
+  const playerId = OBR.player.id;
+  const barbarianLevel = character.classLevels.find((entry) => entry.classId === "barbarian")?.level
+    ?? (character.classId === "barbarian" ? character.level : 0);
+  const active = barbarianLevel >= 3
+    && character.subclasses?.barbarian === "path-of-the-wild-heart"
+    && character.barbarianRageActive === true
+    && character.barbarianWildHeartRageChoice === "wolf";
+  const key = WOLF_AURA_PREFIX + playerId;
+
+  if (!active) {
+    await OBR.room.setMetadata({ [key]: null });
+    return;
+  }
+
+  await OBR.room.setMetadata({
+    [key]: {
+      playerId,
+      playerName: await getPlayerName(OBR),
+      characterName: character.name || "Farkas Barbár",
+    } satisfies WildHeartWolfAura,
+  });
+}
+
+export function subscribeToWildHeartWolfAuras(
+  OBR: OBR,
+  callback: (auras: WildHeartWolfAura[]) => void,
+): () => void {
+  const applyMetadata = (metadata: Record<string, unknown>) => {
+    const auras = Object.entries(metadata)
+      .filter(([key, value]) => key.startsWith(WOLF_AURA_PREFIX) && value && typeof value === "object")
+      .map(([, value]) => value as Partial<WildHeartWolfAura>)
+      .filter((value): value is WildHeartWolfAura =>
+        typeof value.playerId === "string"
+        && typeof value.playerName === "string"
+        && typeof value.characterName === "string",
+      );
+    callback(auras);
+  };
+
+  const unsubscribeMetadata = OBR.room.onMetadataChange(applyMetadata);
+  void OBR.room.getMetadata().then(applyMetadata).catch((error) =>
+    console.error("A Farkas-aura állapotának betöltése nem sikerült.", error),
+  );
+
+  const unsubscribeParty = OBR.party.onChange((players) => {
+    const connectedPlayerIds = new Set([OBR.player.id, ...players.map((player) => player.id)]);
+    void OBR.room.getMetadata().then((metadata) => {
+      const staleKeys = Object.keys(metadata).filter((key) => {
+        if (!key.startsWith(WOLF_AURA_PREFIX)) return false;
+        return !connectedPlayerIds.has(key.slice(WOLF_AURA_PREFIX.length));
+      });
+      if (staleKeys.length > 0) {
+        return OBR.room.setMetadata(Object.fromEntries(staleKeys.map((key) => [key, null])));
+      }
+      return undefined;
+    }).catch((error) => console.error("A kilépett játékos Farkas-aurájának törlése nem sikerült.", error));
+  });
+
+  return () => {
+    unsubscribeMetadata();
+    unsubscribeParty();
+  };
 }
