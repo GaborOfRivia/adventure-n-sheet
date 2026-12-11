@@ -947,7 +947,7 @@
           "id": "wild-heart-animal-speaker",
           "name": "Állatok szószólója",
           "level": 3,
-          "description": "Megtanulod az Állatokkal beszélgetés (Speak with Animals) és a Bestiaérzék (Beast Sense) varázslatokat, és mindkettőt rituáléként is elvégezheted. Ezekhez a varázslatokhoz a Bölcsesség a varázslási képességed.",
+          "description": "Megtanulod az Állatokkal beszélgetés (Speak with Animals) és a Bestiaérzék (Beast Sense) varázslatokat. Ezeket kizárólag rituáléként mondhatod el; a varázslási képességed a Bölcsesség.",
           "activation": "passive",
           "effects": []
         },
