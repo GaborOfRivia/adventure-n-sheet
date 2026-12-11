@@ -357,4 +357,13 @@ describe("2024 character calculations", () => {
     ]);
   });
 
+  it("persists Geas daily triggered damage usage", () => {
+    const character = defaultCharacter();
+    character.activeSpellEffects = [
+      { spellId: "geas", name: "Kényszerítő parancs", remainingSeconds: 86400, dailyDamageUsed: true },
+    ];
+    const normalized = normalizeCharacter(character, [SRD_CONTENT]);
+    expect(normalized?.activeSpellEffects?.find((effect) => effect.spellId === "geas")?.dailyDamageUsed).toBe(true);
+  });
+
 });
