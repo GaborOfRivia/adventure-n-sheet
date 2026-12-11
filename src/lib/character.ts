@@ -83,7 +83,7 @@ export interface Character {
   /** The currently active concentration spell, if any. */
   concentrationSpell?: { spellId: string; name: string; duration?: string; remainingSeconds?: number; slotLevel?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
   /** Active non-concentration spells with a finite, trackable duration. */
-  activeSpellEffects?: Array<{ spellId: string; name: string; duration?: string; remainingSeconds: number; targetIsSelf?: boolean; damageType?: DamageType; slotLevel?: number; hpBonus?: number; creatureTypes?: Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead">; damageDealt?: number }>;
+  activeSpellEffects?: Array<{ spellId: string; name: string; duration?: string; remainingSeconds: number; targetIsSelf?: boolean; damageType?: DamageType; slotLevel?: number; hpBonus?: number; creatureTypes?: Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead">; damageDealt?: number; dailyDamageUsed?: boolean }>;
   /** Manually selected or automatically granted defenses affecting this character. */
   activeDefenses?: ActiveDefense[];
   featIds?: string[];
@@ -538,6 +538,7 @@ export function normalizeCharacter(
             ...(DAMAGE_TYPES.includes(effect.damageType as DamageType) ? { damageType: effect.damageType as DamageType } : {}),
             ...(Array.isArray(effect.creatureTypes) ? { creatureTypes: effect.creatureTypes.filter((type): type is "aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead" => ["aberration", "celestial", "elemental", "fey", "fiend", "undead"].includes(type)).slice(0, 6) } : {}),
             ...(Number.isFinite(effect.damageDealt) && effect.damageDealt >= 0 ? { damageDealt: Math.min(60, Math.floor(effect.damageDealt)) } : {}),
+            ...(typeof effect.dailyDamageUsed === "boolean" ? { dailyDamageUsed: effect.dailyDamageUsed } : {}),
           }))
           .filter((effect) => effect.remainingSeconds > 0)
           .filter((effect, index, effects) => effects.findIndex((candidate) => candidate.spellId === effect.spellId) === index)
