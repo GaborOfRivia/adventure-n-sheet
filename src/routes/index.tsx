@@ -2332,11 +2332,21 @@ function Index() {
                         type="checkbox"
                         checked={character.wearingArmor === true}
                         onChange={(event) =>
-                          setCharacter({ ...character, wearingArmor: event.target.checked })
+                          setCharacter({ ...character, wearingArmor: event.target.checked, wearingHeavyArmor: event.target.checked ? character.wearingHeavyArmor : false })
                         }
                       />
                       Páncélt visel
                     </label>
+                    {character.wearingArmor === true && (
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={character.wearingHeavyArmor === true}
+                          onChange={(event) => setCharacter((current) => ({ ...current, wearingHeavyArmor: event.target.checked }))}
+                        />
+                        Nehéz páncélt visel
+                      </label>
+                    )}
                     <label>
                       <input
                         type="checkbox"
@@ -2405,6 +2415,9 @@ function Index() {
                 <div>
                   <small>SEBESSÉG</small>
                   <strong>{derived.speed} láb</strong>
+                  {character.classLevels.some((item) => item.classId === "barbarian" && item.level >= 5) && (
+                    <small>{derived.speed > 0 && !character.wearingHeavyArmor ? "Gyors mozgás beszámítva" : "Nehéz páncél miatt nincs gyors mozgás"}</small>
+                  )}
                 </div>
               </div>
               <div className="ddb-resistances ddb-active-defenses">
@@ -3103,6 +3116,19 @@ function Index() {
                         {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianWildHeartRageChoice === "wolf" && (
                           <small>A Farkas előnyét ezen a lapon a saját támadásaidra tudjuk alkalmazni. A többi játékos támadódobásán külön kell érvényesíteni.</small>
                         )}
+                        {entry.feature.id === "instinctive-pounce" && character.barbarianRageActive && character.barbarianInstinctivePounceAvailable === true && (
+                          <div className="ddb-feature-controls">
+                            <small>A Dühöngés aktiválásakor a bónuszakció részeként legfeljebb {derived.speed / 2} lábat mozoghatsz. Ez a mozgás a jelenlegi sebességed felével egyenlő.</small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              onClick={() => setCharacter((current) => ({ ...current, barbarianInstinctivePounceAvailable: false }))}
+                            >
+                              Ösztönös rávetődés · mozgás felhasználása
+                            </button>
+                            <small>A tényleges mozgást és a token elhelyezését az Owlbear térképen te intézed.</small>
+                          </div>
+                        )}
                         {entry.feature.id === "primal-knowledge" && (
                           <label className="ddb-inline-edit">
                             Extra jártasság
@@ -3152,12 +3178,13 @@ function Index() {
                               setCharacter((current) => ({ ...current, barbarianRecklessAttackActive: !current.barbarianRecklessAttackActive }));
                             } else if (entry.feature.id === "rage") {
                               if (character.barbarianRageActive) {
-                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false }));
+                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false }));
                               } else if (resource && resource.current > 0) {
                                 spendFeatureResource(resource);
                                 setCharacter((current) => ({
                                   ...current,
                                   barbarianRageActive: true,
+                                  barbarianInstinctivePounceAvailable: (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 7,
                                   barbarianWildHeartWolfTargetNearby: false,
                                   barbarianWildHeartEagleBonusActionUsedThisTurn: current.barbarianWildHeartRageChoice === "eagle",
                                   barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
