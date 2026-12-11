@@ -963,7 +963,7 @@
           "id": "wild-heart-aspect-of-the-wilds",
           "name": "A vadon aspektusa",
           "level": 6,
-          "description": "Válassz egy állati aspektust: Bagoly – sötétlátás; Párduc – mászási sebesség; Lazac – úszási sebesség. Hosszú pihenő végén megváltoztathatod a választásod.",
+          "description": "Válassz egy állati aspektust: Bagoly – 60 láb sötétlátás; ha már van sötétlátásod, annak hatótávolsága 60 lábbal nő. Párduc – a járási sebességeddel megegyező mászási sebesség. Lazac – a járási sebességeddel megegyező úszási sebesség. Hosszú pihenő végén megváltoztathatod a választásod.",
           "activation": "passive",
           "effects": []
         },
