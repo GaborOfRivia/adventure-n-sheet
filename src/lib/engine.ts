@@ -609,13 +609,20 @@ export function deriveSheet(
     }
     if (condition === "grappled" || condition === "restrained") setValues["speed"] = 0;
   }
-  const baseArmorClass =
-    character.acOverride ?? setValues["ac"] ?? 10 + abilities.dex.modifier + (modifiers["ac"] ?? 0);
+  const barbarianUsesUnarmoredDefense =
+    (classLevelMap.barbarian ?? 0) >= 1 && character.wearingArmor !== true;
+  const calculatedBaseArmorClass = barbarianUsesUnarmoredDefense
+    ? 10 + abilities.dex.modifier + abilities.con.modifier + (modifiers["ac"] ?? 0)
+    : 10 + abilities.dex.modifier + (modifiers["ac"] ?? 0);
+  const baseArmorClass = character.acOverride ?? setValues["ac"] ?? calculatedBaseArmorClass;
   const shieldOfFaithOnSelf =
     (character.concentrationSpell?.spellId === "shield-of-faith" && character.concentrationSpell.targetIsSelf === true) ||
     character.warGodsBlessing?.shieldOfFaith?.targetIsSelf === true;
   const barkskinOnSelf = character.concentrationSpell?.spellId === "barkskin" && character.concentrationSpell.targetIsSelf === true;
-  const armorClass = Math.max(baseArmorClass + (shieldOfFaithOnSelf ? 2 : 0), barkskinOnSelf ? 17 : 0);
+  const armorClass = Math.max(
+    baseArmorClass + (character.usingShield === true ? 2 : 0) + (shieldOfFaithOnSelf ? 2 : 0),
+    barkskinOnSelf ? 17 : 0,
+  );
   const initiative =
     setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0);
   const speed = setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0);
