@@ -19,6 +19,7 @@ describe("2024 character calculations", () => {
   it("stores and validates weapon properties and mastery for attacks", () => {
     const character = defaultCharacter();
     expect(character.attacks[0]).toMatchObject({
+      attackType: "melee",
       weaponProperties: ["versatile"],
       mastery: "sap",
     });
@@ -26,10 +27,14 @@ describe("2024 character calculations", () => {
       ...character,
       attacks: [{
         ...character.attacks[0],
+        attackType: "ranged",
+        batteringRootsMastery: "push",
         weaponProperties: ["heavy", "versatile", "not-a-property", "special", "range"],
         mastery: "topple",
       }],
     }, [SRD_CONTENT]);
+    expect(normalized?.attacks[0].attackType).toBe("ranged");
+    expect(normalized?.attacks[0].batteringRootsMastery).toBe("push");
     expect(normalized?.attacks[0].weaponProperties).toEqual(["heavy", "versatile"]);
     expect(normalized?.attacks[0].mastery).toBe("topple");
     const invalidMastery = normalizeCharacter({
@@ -37,6 +42,12 @@ describe("2024 character calculations", () => {
       attacks: [{ ...character.attacks[0], mastery: "invalid" }],
     }, [SRD_CONTENT]);
     expect(invalidMastery?.attacks[0].mastery).toBeUndefined();
+    const invalidAttackType = normalizeCharacter({
+      ...character,
+      attacks: [{ ...character.attacks[0], attackType: "thrown", batteringRootsMastery: "cleave" }],
+    }, [SRD_CONTENT]);
+    expect(invalidAttackType?.attacks[0].attackType).toBeUndefined();
+    expect(invalidAttackType?.attacks[0].batteringRootsMastery).toBeUndefined();
   });
 
   it("uses the 2024 Ability Score Improvement levels for all twelve classes", () => {
