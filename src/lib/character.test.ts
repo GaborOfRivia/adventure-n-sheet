@@ -122,6 +122,17 @@ describe("2024 character calculations", () => {
     }
   });
 
+  it("persists valid Wild Heart Rage choices and nearby-target state", () => {
+    const character = defaultCharacter();
+    character.barbarianWildHeartRageChoice = "wolf";
+    character.barbarianWildHeartWolfTargetNearby = true;
+    const normalized = normalizeCharacter(character, [SRD_CONTENT]);
+    expect(normalized?.barbarianWildHeartRageChoice).toBe("wolf");
+    expect(normalized?.barbarianWildHeartWolfTargetNearby).toBe(true);
+    const invalid = normalizeCharacter({ ...character, barbarianWildHeartRageChoice: "owl" } as unknown, [SRD_CONTENT]);
+    expect(invalid?.barbarianWildHeartRageChoice).toBeUndefined();
+  });
+
   it("persists triggered spell damage settings for Guardian of Faith and Forbiddance", () => {
     const character = defaultCharacter();
     character.activeSpellEffects = [
