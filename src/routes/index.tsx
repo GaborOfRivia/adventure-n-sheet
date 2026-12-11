@@ -1327,6 +1327,7 @@ function Index() {
               ...(spell.id === "fire-shield" ? { targetIsSelf: true } : {}),
               ...(spell.id === "forbiddance" ? { damageType: "radiant" as DamageType, creatureTypes: [] as Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead"> } : {}),
               ...(spell.id === "guardian-of-faith" ? { damageDealt: 0 } : {}),
+              ...(spell.id === "geas" ? { dailyDamageUsed: false } : {}),
             })
           : current.activeSpellEffects;
         const refreshedEffect = timedDurationSeconds
@@ -1516,6 +1517,22 @@ function Index() {
         `Tiltott terület · ${effect.damageType === "necrotic" ? "nekrotikus" : "sugárzó"} sebzés`,
         "damage",
       );
+      return;
+    }
+    if (spellId === "geas") {
+      if (effect.dailyDamageUsed) {
+        setRollError("A Kényszerítő parancs napi sebzése már aktiválódott.");
+        return;
+      }
+      const result = await performRoll("5d10", "Kényszerítő parancs · 5d10 pszichikus sebzés", "damage");
+      if (result) {
+        setCharacter((current) => ({
+          ...current,
+          activeSpellEffects: (current.activeSpellEffects ?? []).map((item) =>
+            item.spellId === "geas" ? { ...item, dailyDamageUsed: true } : item,
+          ),
+        }));
+      }
     }
   }
 
@@ -3760,6 +3777,20 @@ function Index() {
                                   }}
                                 />
                               </label>
+                            </div>
+                          )}
+                          {effect.spellId === "geas" && (
+                            <div className="ddb-inline-editor">
+                              <p>Amíg a célpont Bűvölt állapotban van, ha közvetlenül a parancsod ellen cselekszik, 5d10 pszichikus sebzést szenved. Ez a sebzés legfeljebb naponta egyszer következhet be.</p>
+                              <button type="button" disabled={!rollReady || Boolean(effect.dailyDamageUsed)} onClick={() => void rollTriggeredSpellDamage(effect.spellId)}>
+                                {effect.dailyDamageUsed ? "A napi sebzés már aktiválódott" : "5d10 pszichikus sebzés dobása"}
+                              </button>
+                              {effect.dailyDamageUsed && (
+                                <button type="button" onClick={() => setCharacter((current) => ({
+                                  ...current,
+                                  activeSpellEffects: (current.activeSpellEffects ?? []).map((item) => item.spellId === "geas" ? { ...item, dailyDamageUsed: false } : item),
+                                }))}>Új játéknap – napi korlát visszaállítása</button>
+                              )}
                             </div>
                           )}
                           {effect.spellId === "forbiddance" && (
