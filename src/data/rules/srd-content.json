@@ -5007,7 +5007,7 @@
       "name": "Földrengés",
       "level": 8,
       "school": "Transzmutáció",
-      "description": "Erős földrengést idézel elő a talajon álló területen. A föld megrepedhet, építmények károsodhatnak, és a területen lévő lények elveszíthetik az egyensúlyukat vagy veszélybe kerülhetnek.",
+      "description": "Válassz egy általad látott pontot a talajon a hatótávon belül. A varázslat időtartama alatt a pont körüli 100 láb sugarú körben heves rengés rázza a földet, amely nehéz terep. A varázslat elmondásakor, majd minden köröd végén a területen a talajon álló lények Ügyesség-mentőt dobnak; sikertelenség esetén elesnek, és megszakad az összpontosításuk. A varázslat elmondásakor 1d6 hasadék nyílik a területen; ezek helyét te választod, de nem lehetnek építmények alatt. Minden hasadék 1d10 × 10 láb mély és 10 láb széles, és a terület egyik szélétől a másikig húzódik. A hasadék mezőjén álló lény Ügyesség-mentőt dob; sikertelenség esetén beleesik, siker esetén a hasadék szélével együtt mozdul. A rengés a talajjal érintkező építményeknek 50 zúzó sebzést okoz a varázslat elmondásakor és minden köröd végén. Ha egy építmény 0 életerőre csökken, összeomlik. Az összeomló építmény magasságának felén belül lévő lények Ügyesség-mentőt dobnak; sikertelenség esetén 12d6 zúzó sebzést szenvednek, elesnek és a törmelék alá temetődnek, ahonnan DC 20 Erő (Atlétika) próbával, akcióként szabadulhatnak ki. Sikeres mentő esetén csak feleannyi sebzést szenvednek.",
       "castingTime": "1 akció",
       "range": "500 láb",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -5017,7 +5017,11 @@
         "material": true,
         "materialDescription": "egy csipet föld"
       },
-      "englishName": "Earthquake"
+      "englishName": "Earthquake",
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      }
     },
     {
       "source": "PHB2024",
