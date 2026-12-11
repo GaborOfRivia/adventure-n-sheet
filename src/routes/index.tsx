@@ -3201,6 +3201,50 @@ function Index() {
                             </button>
                           </div>
                         )}
+                        {entry.feature.id === "zealot-fanatical-focus" &&
+                          character.subclasses?.barbarian === "path-of-the-zealot" &&
+                          character.barbarianRageActive &&
+                          (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 6 && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Sikertelen mentődobás után válaszd ki a mentés típusát. Újradobod a mentőt, és hozzáadod a Dühsebzés bónuszodat.
+                              Az új eredményt kell használnod. Dühöngésenként egyszer használható.
+                            </small>
+                            <div className="ddb-feature-button-row">
+                              {([
+                                ["str", "Erő"], ["dex", "Ügyesség"], ["con", "Állóképesség"],
+                                ["int", "Intelligencia"], ["wis", "Bölcsesség"], ["cha", "Karizma"],
+                              ] as const).map(([ability, label]) => {
+                                const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+                                const rageDamageBonus = barbarianLevel >= 16 ? 4 : barbarianLevel >= 9 ? 3 : 2;
+                                return (
+                                  <button
+                                    key={ability}
+                                    type="button"
+                                    className="ddb-secondary-button"
+                                    disabled={!rollReady || character.barbarianZealotFanaticalFocusUsedThisRage === true}
+                                    onClick={async () => {
+                                      if (!character.barbarianRageActive || character.barbarianZealotFanaticalFocusUsedThisRage) return;
+                                      const result = await performRoll(
+                                        `1d20${signed(derived.savingThrows[ability].bonus + rageDamageBonus)}`,
+                                        `Fanatikus összpontosítás · ${label} mentődobás`,
+                                        "save",
+                                        false,
+                                        `save.${ability}`,
+                                      );
+                                      if (!result) return;
+                                      setCharacter((current) => ({ ...current, barbarianZealotFanaticalFocusUsedThisRage: true }));
+                                      setSpellCastNotice("A Fanatikus összpontosítást felhasználtad erre a Dühöngésre. Az új mentődobás eredményét kell használnod.");
+                                    }}
+                                  >
+                                    {label} mentő
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {character.barbarianZealotFanaticalFocusUsedThisRage && <small>Felhasználva erre a Dühöngésre.</small>}
+                          </div>
+                        )}
                         {entry.feature.id === "relentless-rage" && character.barbarianRageActive && character.hp.current <= 0 && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 11 && (
                           <div className="ddb-feature-controls">
                             <small>Könyörtelen düh mentődobás · jelenlegi DC: {character.barbarianRelentlessRageDc ?? 10}. Csak akkor használd, ha a 0 ÉP-re csökkenés nem ölt meg azonnal.</small>
@@ -3288,12 +3332,13 @@ function Index() {
                               setCharacter((current) => ({ ...current, barbarianRecklessAttackActive: !current.barbarianRecklessAttackActive }));
                             } else if (entry.feature.id === "rage") {
                               if (character.barbarianRageActive) {
-                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false }));
+                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false, barbarianZealotFanaticalFocusUsedThisRage: false }));
                               } else if (resource && resource.current > 0) {
                                 spendFeatureResource(resource);
                                 setCharacter((current) => ({
                                   ...current,
                                   barbarianRageActive: true,
+                                  barbarianZealotFanaticalFocusUsedThisRage: false,
                                   barbarianInstinctivePounceAvailable: (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 7,
                                   barbarianWildHeartWolfTargetNearby: false,
                                   barbarianWildHeartEagleBonusActionUsedThisTurn: current.barbarianWildHeartRageChoice === "eagle",
