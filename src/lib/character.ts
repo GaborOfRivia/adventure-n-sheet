@@ -106,6 +106,8 @@ export interface Character {
   barbarianPrimalKnowledgeSkill?: string;
   /** Selected Path of the Wild Heart option for the current/next Rage. */
   barbarianWildHeartRageChoice?: "bear" | "eagle" | "wolf";
+  /** Chosen level-6 Path of the Wild Heart aspect. */
+  barbarianWildHeartAspectChoice?: "owl" | "panther" | "salmon";
   /** Whether the current attack target is within 5 feet of this Barbarian for Wolf. */
   barbarianWildHeartWolfTargetNearby?: boolean;
   /** Whether the Wild Heart Eagle has used its combined Dash and Disengage Bonus Action this turn. */
@@ -237,6 +239,7 @@ export function defaultCharacter(): Character {
     barbarianDivineFuryDamageType: "radiant",
     barbarianPrimalKnowledgeSkill: undefined,
     barbarianWildHeartRageChoice: undefined,
+    barbarianWildHeartAspectChoice: undefined,
     barbarianWildHeartWolfTargetNearby: false,
     hp: { current: 0, max: 0, temp: 0 },
     speed: 30,
@@ -708,6 +711,7 @@ export function normalizeCharacter(
     barbarianDivineFuryDamageType: r.barbarianDivineFuryDamageType === "necrotic" ? "necrotic" : "radiant",
     barbarianPrimalKnowledgeSkill: typeof r.barbarianPrimalKnowledgeSkill === "string" ? r.barbarianPrimalKnowledgeSkill : undefined,
     barbarianWildHeartRageChoice: ["bear", "eagle", "wolf"].includes(r.barbarianWildHeartRageChoice as string) ? r.barbarianWildHeartRageChoice as "bear" | "eagle" | "wolf" : undefined,
+    barbarianWildHeartAspectChoice: ["owl", "panther", "salmon"].includes(r.barbarianWildHeartAspectChoice as string) ? r.barbarianWildHeartAspectChoice as "owl" | "panther" | "salmon" : undefined,
     barbarianWildHeartWolfTargetNearby: r.barbarianWildHeartWolfTargetNearby === true,
     barbarianWildHeartEagleBonusActionUsedThisTurn: r.barbarianWildHeartEagleBonusActionUsedThisTurn === true,
     barbarianWorldTreeLifeGivingForceUsedThisTurn: r.barbarianWorldTreeLifeGivingForceUsedThisTurn === true,

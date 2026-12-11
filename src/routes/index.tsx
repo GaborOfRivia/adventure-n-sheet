@@ -3217,6 +3217,39 @@ function Index() {
                             <small>A rituálé 10 perccel hosszabbítja meg az elmondást. A hatás időtartamát és az összpontosítást kézzel kövesd.</small>
                           </div>
                         )}
+                        {entry.feature.id === "wild-heart-aspect-of-the-wilds" && (
+                          <div className="ddb-feature-controls">
+                            <label className="ddb-inline-edit">
+                              A vadon aspektusa · hosszú pihenőnként változtatható
+                              <select
+                                aria-label="A vadon aspektusa"
+                                value={character.barbarianWildHeartAspectChoice ?? ""}
+                                onChange={(event) => setCharacter((current) => ({
+                                  ...current,
+                                  barbarianWildHeartAspectChoice:
+                                    event.target.value === "owl" || event.target.value === "panther" || event.target.value === "salmon"
+                                      ? event.target.value
+                                      : undefined,
+                                }))}
+                              >
+                                <option value="">Válassz aspektust…</option>
+                                <option value="owl">Bagoly · 60 láb sötétlátás</option>
+                                <option value="panther">Párduc · mászási sebesség</option>
+                                <option value="salmon">Lazac · úszási sebesség</option>
+                              </select>
+                            </label>
+                            {character.barbarianWildHeartAspectChoice === "owl" && (
+                              <small>60 láb sötétlátás. Ha már rendelkezel sötétlátással, annak hatótávolsága további 60 lábbal nő. A meglévő sötétlátásod értékét ellenőrizd a fajodnál.</small>
+                            )}
+                            {character.barbarianWildHeartAspectChoice === "panther" && (
+                              <small>Mászási sebességed megegyezik az aktuális járási sebességeddel: {character.speed} láb.</small>
+                            )}
+                            {character.barbarianWildHeartAspectChoice === "salmon" && (
+                              <small>Úszási sebességed megegyezik az aktuális járási sebességeddel: {character.speed} láb.</small>
+                            )}
+                            <small>Az aspektus a kiválasztás után folyamatosan aktív; hosszú pihenő végén másikra válthatsz.</small>
+                          </div>
+                        )}
                         {entry.feature.id === "wild-heart-rage-of-the-wilds" && (
                           <label className="ddb-inline-edit">
                             Választott állati erő a Dühöngéshez
