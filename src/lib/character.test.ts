@@ -26,7 +26,7 @@ describe("2024 character calculations", () => {
       ...character,
       attacks: [{
         ...character.attacks[0],
-        weaponProperties: ["heavy", "versatile", "not-a-property"],
+        weaponProperties: ["heavy", "versatile", "not-a-property", "special", "range"],
         mastery: "topple",
       }],
     }, [SRD_CONTENT]);
