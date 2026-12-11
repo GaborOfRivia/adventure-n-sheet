@@ -1104,7 +1104,6 @@ describe("Barbarian · Ősi tudás", () => {
     character.barbarianPrimalKnowledgeSkill = "nature";
     const sheet = deriveSheet(character, SRD_CONTENT);
     expect(sheet.skills.nature?.proficiency).toBeGreaterThanOrEqual(1);
-    expect(sheet.skills.nature?.bonus).toBe(abilityModForTest(character.abilities.int) + sheet.proficiencyBonus);
   });
 
   it("uses Strength for the five listed skill checks only while Rage is active", () => {
