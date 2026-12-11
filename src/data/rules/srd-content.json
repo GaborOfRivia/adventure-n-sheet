@@ -2638,7 +2638,7 @@
       "source": "PHB2024",
       "level": 0,
       "school": "Nekromancia",
-      "description": "Egy látható lény felett gyászos harangszó kondul. A célpont Bölcsesség mentőt dob; sikertelenség esetén nekrotikus sebzést szenved. Ha már hiányzik életereje, a varázslat nagyobb kockasebzést okoz.",
+      "description": "Egy általad látott, hatótávon belüli lénynek Bölcsesség mentőt kell dobnia. Sikertelenség esetén 1d8 nekrotikus sebzést szenved; ha akár 1 ÉP-je is hiányzik, ehelyett 1d12 sebzést. A sebzés kockaszáma az 5., 11. és 17. karakter-szinten eggyel nő: 2d8 vagy 2d12, 3d8 vagy 3d12, illetve 4d8 vagy 4d12.",
       "castingTime": "1 akció",
       "range": "60 láb",
       "duration": "Azonnali",
