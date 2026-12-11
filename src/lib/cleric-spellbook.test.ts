@@ -434,6 +434,15 @@ describe("Cleric spellbook rules", () => {
   });
 
 
+  it("scales Toll the Dead by total character level and the target's missing Hit Points", () => {
+    expect([1, 4, 5, 10, 11, 16, 17, 20].map((level) => tollTheDeadDamageFormula(level, false)))
+      .toEqual(["1d8", "1d8", "2d8", "2d8", "3d8", "3d8", "4d8", "4d8"]);
+    expect([1, 4, 5, 10, 11, 16, 17, 20].map((level) => tollTheDeadDamageFormula(level, true)))
+      .toEqual(["1d12", "1d12", "2d12", "2d12", "3d12", "3d12", "4d12", "4d12"]);
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "toll-the-dead")!;
+    expect(spell.saveOrAttack).toEqual({ type: "save", ability: "wis" });
+  });
+
   it("rolls Flame Strike damage and applies its split damage upcast", () => {
     const spell = SRD_CONTENT.spells.find((entry) => entry.id === "flame-strike")!;
     expect(spell.saveOrAttack).toEqual({ type: "save", ability: "dex" });
