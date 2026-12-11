@@ -35,6 +35,11 @@ export interface ActiveDefense {
   remainingSeconds?: number;
 }
 
+export const WEAPON_PROPERTIES = ["heavy", "versatile", "reach", "finesse", "light", "thrown", "two-handed", "loading", "ammunition", "special"] as const;
+export type WeaponProperty = (typeof WEAPON_PROPERTIES)[number];
+export const WEAPON_MASTERIES = ["cleave", "graze", "nick", "push", "sap", "slow", "topple", "vex"] as const;
+export type WeaponMastery = (typeof WEAPON_MASTERIES)[number];
+
 export interface Attack {
   id: string;
   name: string;
@@ -43,6 +48,10 @@ export interface Attack {
   bonus: number;
   damage: string;
   damageType: string;
+  /** Weapon properties from the 2024 rules; omitted for attacks without a weapon. */
+  weaponProperties?: WeaponProperty[];
+  /** The weapon's normal mastery property, if it has one. */
+  mastery?: WeaponMastery;
 }
 
 export interface ClassLevel {
@@ -216,6 +225,8 @@ export function defaultCharacter(): Character {
         bonus: 0,
         damage: "1d8",
         damageType: "vágó",
+        weaponProperties: ["versatile"],
+        mastery: "sap",
       },
     ],
   };
@@ -675,6 +686,21 @@ export function normalizeCharacter(
         typeof r.hp?.current === "number" ? Math.max(0, Math.floor(r.hp.current)) : d.hp.current,
       temp: typeof r.hp?.temp === "number" ? Math.max(0, Math.floor(r.hp.temp)) : d.hp.temp,
     },
-    attacks: Array.isArray(r.attacks) ? r.attacks : d.attacks,
+    attacks: Array.isArray(r.attacks)
+      ? r.attacks.filter((attack: unknown) => attack && typeof attack === "object").map((attack: any, index: number) => ({
+          ...attack,
+          id: typeof attack.id === "string" && attack.id.trim() ? attack.id : `attack-${index + 1}`,
+          name: typeof attack.name === "string" ? attack.name : "Támadás",
+          ability: ABILITY_IDS.includes(attack.ability) ? attack.ability : "str",
+          proficient: attack.proficient === true,
+          bonus: Number.isFinite(attack.bonus) ? attack.bonus : 0,
+          damage: typeof attack.damage === "string" ? attack.damage : "1",
+          damageType: typeof attack.damageType === "string" ? attack.damageType : "vágó",
+          weaponProperties: Array.isArray(attack.weaponProperties)
+            ? [...new Set(attack.weaponProperties.filter((property: unknown): property is WeaponProperty => WEAPON_PROPERTIES.includes(property as WeaponProperty)))]
+            : undefined,
+          mastery: WEAPON_MASTERIES.includes(attack.mastery as WeaponMastery) ? attack.mastery as WeaponMastery : undefined,
+        }))
+      : d.attacks,
   };
 }
