@@ -503,6 +503,11 @@ export function deriveSheet(
   const damageResistances: string[] = [];
   const featureResources: DerivedResource[] = [];
 
+  if (character.barbarianRageActive && (classLevelMap.barbarian ?? 0) >= 1) {
+    rollAdjustments.push({ type: "advantage", on: "save.str", source: "Dühöngés" });
+    damageResistances.push("bludgeoning", "piercing", "slashing");
+  }
+
   if (clericLevel >= 1 && character.divineOrder === "protector") {
     otherProficiencies["Martial weapons"] = 1;
     otherProficiencies["Heavy armor"] = 1;

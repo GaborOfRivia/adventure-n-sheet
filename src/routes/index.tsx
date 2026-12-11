@@ -1654,9 +1654,15 @@ function Index() {
     const critical = pendingCritical[attack.id] ?? false;
     const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0;
     const usesDivineStrike = clericLevel >= 7 && character.blessedStrikes === "divine-strike" && !divineStrikeUsed;
+    const rageLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+    const rageBonus = character.barbarianRageActive && attack.ability === "str"
+      ? rageLevel >= 16 ? 4 : rageLevel >= 9 ? 3 : 2
+      : 0;
+    const baseDamage = damageFormula(character, attack);
+    const rageDamage = rageBonus ? `${baseDamage}+${rageBonus}` : baseDamage;
     const formula = usesDivineStrike
-      ? divineStrikeDamageFormula(damageFormula(character, attack), character.divineStrikeDamageType ?? "radiant", clericLevel)
-      : damageFormula(character, attack);
+      ? divineStrikeDamageFormula(rageDamage, character.divineStrikeDamageType ?? "radiant", clericLevel)
+      : rageDamage;
     const result = await performRoll(
       formula,
       `${attack.name} sebzése${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}`,
@@ -2799,6 +2805,7 @@ function Index() {
                           {activationLabels[entry.feature.activation]}
                           {resource ? ` · ${resource.current}/${resource.max}` : ""}
                           {entry.scalingValue ? ` · Kockaméret: ${entry.scalingValue}` : ""}
+                          {entry.feature.id === "rage" && character.barbarianRageActive ? " · AKTÍV" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
                         {entry.feature.id === "divine-intervention" &&
@@ -2815,7 +2822,8 @@ function Index() {
                               ((resource.current <= 0 &&
                                 !(entry.feature.id === "divine-intervention" &&
                                   (character.divineInterventionCooldown ?? 0) > 0) &&
-                                !(entry.feature.id === "corona-of-light" && coronaOfLightActive)) ||
+                                !(entry.feature.id === "corona-of-light" && coronaOfLightActive) &&
+                                !(entry.feature.id === "rage" && character.barbarianRageActive)) ||
                                 reservedResources.current.has(resource.id))) ||
                             (entry.feature.id === "invoke-duplicity" && !character.invokeDuplicityActive &&
                               (!channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id))) ||
@@ -2829,7 +2837,14 @@ function Index() {
                               (resource === undefined || resource.current <= 0 || reservedResources.current.has(resource.id)))
                           }
                           onClick={() => {
-                            if (entry.feature.id === "invoke-duplicity") {
+                            if (entry.feature.id === "rage") {
+                              if (character.barbarianRageActive) {
+                                setCharacter((current) => ({ ...current, barbarianRageActive: false }));
+                              } else if (resource && resource.current > 0) {
+                                spendFeatureResource(resource);
+                                setCharacter((current) => ({ ...current, barbarianRageActive: true }));
+                              }
+                            } else if (entry.feature.id === "invoke-duplicity") {
                               if (character.invokeDuplicityActive) {
                                 setCharacter((current) => ({ ...current, invokeDuplicityActive: false, invokeDuplicityLocation: "" }));
                                 setInvokeDuplicityMessage("Az illúzió megszűnt.");
@@ -2858,7 +2873,9 @@ function Index() {
                             }
                           }}
                         >
-                          {entry.feature.id === "invoke-duplicity"
+                          {entry.feature.id === "rage"
+                            ? (character.barbarianRageActive ? "Dühöngés befejezése" : "Dühöngés aktiválása")
+                            : entry.feature.id === "invoke-duplicity"
                             ? (character.invokeDuplicityActive ? "Illúzió megszüntetése" : "Illúzió létrehozása")
                             : entry.feature.id === "guided-strike"
                             ? "Elhibázott támadás módosítása"
@@ -4555,7 +4572,7 @@ function Index() {
                       <strong>{attack.name}</strong>
                       <small>
                         Támadás {signed(attackBonus(character, attack))} ·{" "}
-                        {damageFormula(character, attack)} {attack.damageType}
+                        {damageFormula(character, attack)}{character.barbarianRageActive && attack.ability === "str" ? ` +${(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 16 ? 4 : (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 9 ? 3 : 2} Dühöngés` : ""} {attack.damageType}
                       </small>
                     </div>
                     <button

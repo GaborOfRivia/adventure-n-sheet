@@ -1009,3 +1009,21 @@ describe("Barkskin · Armor Class", () => {
     expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(14);
   });
 });
+
+
+describe("Barbarian Rage · aktív hatások", () => {
+  it("adds physical damage resistance and Strength save advantage while active", () => {
+    const character = characterWithClass("barbarian", 5);
+    character.barbarianRageActive = true;
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.damageResistances).toEqual(expect.arrayContaining(["bludgeoning", "piercing", "slashing"]));
+    expect(resolveRollMode(sheet.rollAdjustments, "save.str", "normal")).toBe("advantage");
+  });
+
+  it("does not grant Rage benefits while inactive", () => {
+    const character = characterWithClass("barbarian", 5);
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.damageResistances).not.toEqual(expect.arrayContaining(["bludgeoning", "piercing", "slashing"]));
+    expect(resolveRollMode(sheet.rollAdjustments, "save.str", "normal")).toBe("normal");
+  });
+});
