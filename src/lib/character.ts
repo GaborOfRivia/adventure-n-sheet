@@ -319,10 +319,13 @@ export function backgroundAbilityBonuses(c: Character): Record<AbilityId, number
 
 export function effectiveAbilities(c: Character): Record<AbilityId, number> {
   const bonuses = backgroundAbilityBonuses(c);
-  return Object.fromEntries(ABILITY_IDS.map((a) => [a, c.abilities[a] + bonuses[a]])) as Record<
-    AbilityId,
-    number
-  >;
+  const barbarianLevel = c.classLevels?.find((item) => item.classId === "barbarian")?.level
+    ?? (c.classId === "barbarian" ? c.level : 0);
+  return Object.fromEntries(ABILITY_IDS.map((a) => {
+    const score = c.abilities[a] + bonuses[a];
+    const primalChampionBonus = barbarianLevel >= 20 && (a === "str" || a === "con") ? 4 : 0;
+    return [a, Math.min(primalChampionBonus ? 25 : 20, score + primalChampionBonus)];
+  })) as Record<AbilityId, number>;
 }
 
 export function maximumHitPoints(c: Character): number {

@@ -208,7 +208,7 @@
           "id": "indomitable-might",
           "name": "Legyőzhetetlen erő",
           "level": 18,
-          "description": "Ha egy Erő-próbád vagy Erő-mentődobásod eredménye kisebb az Erő értékednél, az eredmény helyett használhatod az Erő értékedet.",
+          "description": "Ha egy Erő-próbád teljes eredménye kisebb az Erő értékednél, az eredmény helyett használhatod az Erő értékedet. Ez Erő-próbákra vonatkozik, nem Erő-mentődobásokra.",
           "activation": "passive",
           "effects": []
         },

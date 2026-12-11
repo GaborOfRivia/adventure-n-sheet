@@ -876,10 +876,14 @@ function deriveAbilities(
     if (chosen[0]) bonuses[chosen[0]] += 2;
     if (chosen[1] && chosen[1] !== chosen[0]) bonuses[chosen[1]] += 1;
   }
+  const barbarianLevel = character.classLevels?.find((item) => item.classId === "barbarian")?.level
+    ?? (character.classId === "barbarian" ? character.level : 0);
   return Object.fromEntries(
     ABILITY_IDS.map((ability) => {
       const score = character.abilities[ability] + bonuses[ability];
-      return [ability, { score, modifier: Math.floor((score - 10) / 2) }];
+      const primalChampionBonus = barbarianLevel >= 20 && (ability === "str" || ability === "con") ? 4 : 0;
+      const effectiveScore = Math.min(primalChampionBonus ? 25 : 20, score + primalChampionBonus);
+      return [ability, { score: effectiveScore, modifier: Math.floor((effectiveScore - 10) / 2) }];
     }),
   ) as DerivedSheet["abilities"];
 }
