@@ -90,6 +90,10 @@ export interface Character {
   tricksterBlessingActive?: boolean;
   /** Whether the Barbarian Rage is currently active. */
   barbarianRageActive?: boolean;
+  /** Whether the character wears heavy armor; undefined preserves legacy armor behavior. */
+  wearingHeavyArmor?: boolean;
+  /** Whether Instinctive Pounce movement is still available for the current Rage. */
+  barbarianInstinctivePounceAvailable?: boolean;
   /** Whether Reckless Attack is active until manually ended at the start of the next turn. */
   barbarianRecklessAttackActive?: boolean;
   /** Once-per-turn damage features used by the selected Barbarian path. */
@@ -215,6 +219,7 @@ export function defaultCharacter(): Character {
     ),
     acOverride: null,
     wearingArmor: false,
+    wearingHeavyArmor: false,
     usingShield: false,
     barbarianRecklessAttackActive: false,
     barbarianFrenzyUsedThisTurn: false,
@@ -680,6 +685,8 @@ export function normalizeCharacter(
           ? Math.min(40, Math.max(1, Math.floor((r as { ac: number }).ac)))
           : null,
     wearingArmor: r.wearingArmor === true,
+    wearingHeavyArmor: r.wearingHeavyArmor === true || (r.wearingHeavyArmor === undefined && r.wearingArmor === true),
+    barbarianInstinctivePounceAvailable: r.barbarianInstinctivePounceAvailable === true,
     usingShield: r.usingShield === true,
     barbarianRecklessAttackActive: r.barbarianRecklessAttackActive === true,
     barbarianFrenzyUsedThisTurn: r.barbarianFrenzyUsedThisTurn === true,
