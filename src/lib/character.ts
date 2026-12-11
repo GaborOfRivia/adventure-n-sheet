@@ -89,6 +89,8 @@ export interface Character {
   barbarianWildHeartRageChoice?: "bear" | "eagle" | "wolf";
   /** Whether the current attack target is within 5 feet of this Barbarian for Wolf. */
   barbarianWildHeartWolfTargetNearby?: boolean;
+  /** Whether the World Tree's Life-Giving Force has been used this turn. */
+  barbarianWorldTreeLifeGivingForceUsedThisTurn?: boolean;
   invokeDuplicityActive?: boolean;
   invokeDuplicityLocation?: string;
   divineStrikeDamageType?: "radiant" | "necrotic";
@@ -662,6 +664,7 @@ export function normalizeCharacter(
     barbarianPrimalKnowledgeSkill: typeof r.barbarianPrimalKnowledgeSkill === "string" ? r.barbarianPrimalKnowledgeSkill : undefined,
     barbarianWildHeartRageChoice: ["bear", "eagle", "wolf"].includes(r.barbarianWildHeartRageChoice as string) ? r.barbarianWildHeartRageChoice as "bear" | "eagle" | "wolf" : undefined,
     barbarianWildHeartWolfTargetNearby: r.barbarianWildHeartWolfTargetNearby === true,
+    barbarianWorldTreeLifeGivingForceUsedThisTurn: r.barbarianWorldTreeLifeGivingForceUsedThisTurn === true,
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
     hp: {
       ...d.hp,
