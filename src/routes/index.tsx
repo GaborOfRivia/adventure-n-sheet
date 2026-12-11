@@ -3220,16 +3220,16 @@ function Index() {
                         {entry.feature.id === "wild-heart-nature-speaker" && (
                           <div className="ddb-feature-controls">
                             <small>
-                              A Természettel való egyesülés (Commune with Nature) varázslatot kizárólag rituáléként,
+                              A Társalgás a természettel (Commune with Nature) varázslatot kizárólag rituáléként,
                               varázshely felhasználása nélkül végezheted el. Varázslási képességed a Bölcsesség
                               ({signed(derived.abilities.wis.modifier)}).
                             </small>
                             <button
                               type="button"
                               className="ddb-secondary-button"
-                              onClick={() => setSpellCastNotice("Természettel való egyesülés (Commune with Nature): a rituálé elkezdve. Az elmondás 10 perccel hosszabb, mint a varázslat 1 perces elmondási ideje. A varázslat a környező természet természetfeletti ismeretét adja; a DM közli a területre vonatkozó információkat.")}
+                              onClick={() => setSpellCastNotice("Társalgás a természettel (Commune with Nature): a rituálé elkezdve. Az elmondás 10 perccel hosszabb, mint a varázslat 1 perces elmondási ideje. A varázslat a környező természet természetfeletti ismeretét adja; a DM közli a területre vonatkozó információkat.")}
                             >
-                              Természettel való egyesülés · rituálé
+                              Társalgás a természettel · rituálé
                             </button>
                             <small>A varázslat elmondási ideje 1 perc; rituáléként további 10 perc. A feltárt információkat a KM kezeli.</small>
                           </div>
