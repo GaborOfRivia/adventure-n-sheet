@@ -2932,6 +2932,34 @@ function Index() {
                             </small>
                           </div>
                         )}
+                        {entry.feature.id === "world-tree-travel-along-the-tree" && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              A Dühöngés aktiválásakor azonnal, illetve Dühöngés közben bónuszakcióként
+                              legfeljebb 60 lábra teleportálhatsz egy általad látható, üres helyre.
+                            </small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={!character.barbarianRageActive || character.barbarianWorldTreeTravel150UsedThisRage === true}
+                              onClick={() => setCharacter((current) => ({
+                                ...current,
+                                barbarianWorldTreeTravel150UsedThisRage: true,
+                              }))}
+                            >
+                              {character.barbarianWorldTreeTravel150UsedThisRage
+                                ? "150 lábas csoportos teleport · felhasználva ebben a Dühöngésben"
+                                : "150 lábas csoportos teleport használata"}
+                            </button>
+                            <small>
+                              Dühöngésenként egyszer 150 lábra növelheted a teleport távolságát.
+                              Magaddal vihetsz legfeljebb 6 önkéntes lényt, akik a teleportáláskor
+                              10 lábon belül vannak tőled; mindegyikük a célhelyedtől legfeljebb
+                              10 lábra lévő, általad választott üres helyre érkezik.
+                              A gomb csak a használatot követi; a helyeket és a résztvevőket kézzel kezeld.
+                            </small>
+                          </div>
+                        )}
                         {entry.feature.id === "zealot-divine-fury" && (
                           <label className="ddb-inline-edit">
                             Isteni düh sebzéstípusa
@@ -3035,6 +3063,7 @@ function Index() {
                                   barbarianWildHeartWolfTargetNearby: false,
                                   barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
                     barbarianWorldTreeBranchesReactionUsed: false,
+                                  barbarianWorldTreeTravel150UsedThisRage: false,
                                   hp: current.subclasses?.barbarian === "path-of-the-world-tree" &&
                                     (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 3
                                     ? {
