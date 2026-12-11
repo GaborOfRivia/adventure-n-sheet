@@ -655,7 +655,10 @@ function Index() {
 
   function takeRest(rest: "short" | "long") {
     setLastResourceUse(null);
-    setCharacter((current) => applyRest(current, deriveSheet(current, loadedContent), rest));
+    setCharacter((current) => ({
+      ...applyRest(current, deriveSheet(current, loadedContent), rest),
+      ...(rest === "long" ? { barbarianZealotHealingDiceSpent: 0 } : {}),
+    }));
   }
 
   function toggleCondition(condition: ConditionId) {
@@ -2930,6 +2933,57 @@ function Index() {
                               teleportálhatod (vagy a legközelebbi látható üres helyre); ezután a sebességét 0-ra
                               csökkentheted a kör végéig. A célpont mentődobását és helyzetét a mesélő kezeli.
                             </small>
+                          </div>
+                        )}
+                        {entry.feature.id === "zealot-warrior-of-the-gods" && (
+                          <div className="ddb-feature-controls">
+                            {(() => {
+                              const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+                              const maximumDice = barbarianLevel >= 17 ? 7 : barbarianLevel >= 12 ? 6 : barbarianLevel >= 6 ? 5 : 4;
+                              const spentDice = Math.min(maximumDice, character.barbarianZealotHealingDiceSpent ?? 0);
+                              const remainingDice = maximumDice - spentDice;
+                              return (
+                                <>
+                                  <small>
+                                    Gyógyító kockák: {remainingDice}/{maximumDice} d12 maradt.
+                                    Bónuszakcióként tetszőleges számú kockát elkölthetsz; hosszú pihenő végén mind visszatöltődik.
+                                  </small>
+                                  <div className="ddb-feature-actions">
+                                    {Array.from({ length: remainingDice }, (_, index) => index + 1).map((count) => (
+                                      <button
+                                        key={count}
+                                        type="button"
+                                        className="ddb-secondary-button"
+                                        disabled={!rollReady}
+                                        onClick={async () => {
+                                          const result = await performRoll(
+                                            `${count}d12`,
+                                            `Az istenek harcosa · ${count}d12 gyógyítás`,
+                                            "check",
+                                          );
+                                          if (result) {
+                                            setCharacter((current) => ({
+                                              ...current,
+                                              barbarianZealotHealingDiceSpent: Math.min(
+                                                maximumDice,
+                                                (current.barbarianZealotHealingDiceSpent ?? 0) + count,
+                                              ),
+                                              hp: {
+                                                ...current.hp,
+                                                current: Math.min(current.hp.max, current.hp.current + result.total),
+                                              },
+                                            }));
+                                          }
+                                        }}
+                                      >
+                                        {count} d12 elköltése
+                                      </button>
+                                    ))}
+                                  </div>
+                                  {remainingDice === 0 && <small>Az összes gyógyító kocka elhasználva. Hosszú pihenővel tölthető vissza.</small>}
+                                </>
+                              );
+                            })()}
                           </div>
                         )}
                         {entry.feature.id === "world-tree-travel-along-the-tree" && (
