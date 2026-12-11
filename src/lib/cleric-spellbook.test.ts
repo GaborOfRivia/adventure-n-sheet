@@ -380,8 +380,10 @@ describe("Cleric spellbook rules", () => {
   it("documents Glyph of Warding's higher-slot damage and stored-spell level", () => {
     const glyph = SRD_CONTENT.spells.find((spell) => spell.id === "glyph-of-warding")!;
 
-    expect(glyph.description).toContain("minden 5. szint feletti hely esetén");
+    expect(glyph.level).toBe(3);
+    expect(glyph.description).toContain("minden 3. szint feletti varázslathely-szint után");
     expect(glyph.description).toContain("további 1d8-cal nő");
+    expect(glyph.description).toContain("legfeljebb 3. szintű varázslatot tárolhatsz");
     expect(glyph.description).toContain("megegyezhet az Őrző rúnához használt varázslathely szintjével");
   });
 
