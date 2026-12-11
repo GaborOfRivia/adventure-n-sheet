@@ -525,6 +525,10 @@ export function deriveSheet(
     rollAdjustments.push({ type: "advantage", on: "save.dex", source: "Veszélyérzék" });
   }
 
+  if (barbarianLevel >= 2 && character.barbarianRecklessAttackActive) {
+    rollAdjustments.push({ type: "advantage", on: "attack.str", source: "Vakmerő támadás" });
+  }
+
   if (barbarianLevel >= 7) {
     rollAdjustments.push({ type: "advantage", on: "initiative", source: "Vad ösztön" });
   }
@@ -731,6 +735,7 @@ export function resolveRollMode(
 function matchesRollTarget(pattern: string, target: string): boolean {
   if (pattern === target || pattern === "all") return true;
   if (pattern === "skill") return target.startsWith("skill.");
+  if (pattern === "attack") return target.startsWith("attack.");
   if (pattern === "save") return target.startsWith("save.");
   if (pattern === "ability-check") return target.startsWith("ability-check");
   return false;
