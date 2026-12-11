@@ -25,7 +25,7 @@ import {
 } from "@/lib/character";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
-import { appendRoomLog, getOBR, getPlayerName, loadPlayerCharacter, openDiceModal, ROLL_CHANNEL, savePlayerCharacter, type OBR } from "@/lib/obr";
+import { appendRoomLog, getOBR, getPlayerName, loadPlayerCharacter, openDiceModal, ROLL_CHANNEL, savePlayerCharacter, subscribeToWildHeartWolfAuras, syncWildHeartWolfAura, type OBR, type WildHeartWolfAura } from "@/lib/obr";
 import {
   ABILITIES,
   ABILITY_IDS,
@@ -203,6 +203,7 @@ function Index() {
   const [newDefenseKind, setNewDefenseKind] = useState<DefenseKind>("resistance");
   const [newDefenseDamageType, setNewDefenseDamageType] = useState<DamageType>("fire");
   const [obr, setObr] = useState<OBR | null>(null);
+  const [activeWolfAuras, setActiveWolfAuras] = useState<WildHeartWolfAura[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState(false);
   const [spellTab, setSpellTab] = useState(false);
@@ -351,6 +352,31 @@ function Index() {
     if (obr) void savePlayerCharacter(obr, character).catch((error) => console.error("Karakter mentése Owlbear metaadatba nem sikerült.", error));
     else saveCharacter(character);
   }, [character, hydrated, obr]);
+
+  useEffect(() => {
+    if (!obr || !hydrated) return;
+    void syncWildHeartWolfAura(obr, character).catch((error) =>
+      console.error("A Farkas-aura megosztása nem sikerült.", error),
+    );
+  }, [
+    obr,
+    hydrated,
+    character.classId,
+    character.classLevels,
+    character.level,
+    character.name,
+    character.subclasses,
+    character.barbarianRageActive,
+    character.barbarianWildHeartRageChoice,
+  ]);
+
+  useEffect(() => {
+    if (!obr) {
+      setActiveWolfAuras([]);
+      return;
+    }
+    return subscribeToWildHeartWolfAuras(obr, setActiveWolfAuras);
+  }, [obr]);
 
   useEffect(() => {
     if (!obr) return;
@@ -1602,7 +1628,13 @@ function Index() {
     setPendingRolls((count) => count + 1);
     setRollError("");
     try {
-      const mode = kind === "damage" ? "normal" : resolveRollMode(derived.rollAdjustments, target, rollMode);
+      const baseMode = kind === "damage" ? "normal" : resolveRollMode(derived.rollAdjustments, target, rollMode);
+      const hasAllyWolfAdvantage = kind === "attack"
+        && character.wolfTargetWithin5Feet === true
+        && activeWolfAuras.some((aura) => aura.playerId !== obr?.player.id);
+      const mode = hasAllyWolfAdvantage
+        ? baseMode === "disadvantage" ? "normal" : "advantage"
+        : baseMode;
       const rawResult = await roll(formula, label, { kind, mode, critical });
       let result: RollResult = rawResult;
       if (obr) {
@@ -3059,6 +3091,8 @@ function Index() {
                                 ...current,
                                 barbarianWildHeartRageChoice: event.target.value === "bear" || event.target.value === "eagle" || event.target.value === "wolf" ? event.target.value : undefined,
                                 barbarianWildHeartWolfTargetNearby: false,
+                    wolfTargetWithin5Feet: false,
+                                wolfTargetWithin5Feet: false,
                               }))}
                             >
                               <option value="">Válassz állati erőt…</option>
@@ -3068,21 +3102,12 @@ function Index() {
                             </select>
                           </label>
                         )}
-                        {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianRageActive && character.barbarianWildHeartRageChoice === "wolf" && (
-                          <label className="ddb-inline-edit">
-                            <input
-                              type="checkbox"
-                              checked={character.barbarianWildHeartWolfTargetNearby === true}
-                              onChange={(event) => setCharacter((current) => ({ ...current, barbarianWildHeartWolfTargetNearby: event.target.checked }))}
-                            />
-                            A támadás célpontja 5 lábon belül van tőlem (Farkas előny)
-                          </label>
-                        )}
+
                         {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianWildHeartRageChoice === "eagle" && (
                           <small>A Sas választásnál a Dühöngés aktiválásakor a Roham és a Kihátrálás a bónuszakció része; később bónuszakcióként együtt is végrehajthatók.</small>
                         )}
                         {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianWildHeartRageChoice === "wolf" && (
-                          <small>A Farkas előnyét ezen a lapon a saját támadásaidra tudjuk alkalmazni. A többi játékos támadódobásán külön kell érvényesíteni.</small>
+                          <small>Dühöngés közben a közelében lévő ellenfelek ellen a szövetségeseid támadásai kapnak előnyt. Az előnyt a szövetségeseid a saját karakterlapjukon jelölhetik.</small>
                         )}
                         {entry.feature.id === "primal-knowledge" && (
                           <label className="ddb-inline-edit">
@@ -4892,6 +4917,28 @@ function Index() {
                 }}>Új kör · körönkénti képességek visszaállítása</button>
               )}
             </div>
+            {activeWolfAuras.some((aura) => aura.playerId !== obr?.player.id) && (
+              <div className="ddb-inline-editor">
+                <small>
+                  Aktív Farkas-aura: {activeWolfAuras
+                    .filter((aura) => aura.playerId !== obr?.player.id)
+                    .map((aura) => aura.characterName + " (" + aura.playerName + ")")
+                    .join(", ")}
+                </small>
+                <label className="ddb-inline-edit">
+                  <input
+                    type="checkbox"
+                    checked={character.wolfTargetWithin5Feet === true}
+                    onChange={(event) => setCharacter((current) => ({
+                      ...current,
+                      wolfTargetWithin5Feet: event.target.checked,
+                    }))}
+                  />
+                  A célpont a Farkas Barbár ellensége, és 5 lábon belül van tőle
+                </label>
+                <small>Ha be van jelölve, a támadódobás előnyt kap. A távolságot és azt, hogy a célpont a Barbár ellensége-e, a játékos ellenőrzi.</small>
+              </div>
+            )}
             {character.attacks.length === 0 ? (
               <p className="ddb-muted">Ehhez a karakterhez még nincs támadás felvéve.</p>
             ) : (
