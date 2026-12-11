@@ -11,6 +11,8 @@ export interface ActiveSpellEffect {
   damageType?: DamageType;
   slotLevel?: number;
   hpBonus?: number;
+  curseOption?: "ability" | "attacks" | "dodge" | "extraDamage";
+  curseAbility?: "str" | "dex" | "con" | "int" | "wis" | "cha";
 }
 
 /** Keep one tracked instance per spell; recasting refreshes its duration instead of stacking it. */
