@@ -663,7 +663,10 @@ function Index() {
     setCharacter((current) => ({
       ...applyRest(current, deriveSheet(current, loadedContent), rest),
       barbarianRelentlessRageDc: 10,
-      ...(rest === "long" ? { barbarianZealotHealingDiceSpent: 0 } : {}),
+      ...(rest === "long" ? {
+        barbarianZealotHealingDiceSpent: 0,
+        barbarianPersistentRageUsedSinceLongRest: false,
+      } : {}),
     }));
   }
 
@@ -3153,6 +3156,40 @@ function Index() {
                         )}
                         {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianWildHeartRageChoice === "wolf" && (
                           <small>A Farkas előnyét ezen a lapon a saját támadásaidra tudjuk alkalmazni. A többi játékos támadódobásán külön kell érvényesíteni.</small>
+                        )}
+                        {entry.feature.id === "persistent-rage" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 15 && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Kezdeményezésdobáskor visszaállíthatod az összes elköltött Dühöngés-használatodat.
+                              Ez a lehetőség hosszú pihenőnként egyszer használható. A Dühöngés legfeljebb 10 percig tart,
+                              körönkénti meghosszabbítás nélkül; eszméletlenség vagy nehéz páncél felvétele azonnal véget vet neki.
+                            </small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={character.barbarianPersistentRageUsedSinceLongRest === true || !derived.resources.some((item) => item.id === "barbarian.rage")}
+                              onClick={() => {
+                                const rageResource = derived.resources.find((item) => item.id === "barbarian.rage");
+                                if (!rageResource) return;
+                                setCharacter((current) => ({
+                                  ...current,
+                                  barbarianPersistentRageUsedSinceLongRest: true,
+                                  resources: {
+                                    ...current.resources,
+                                    featureUses: {
+                                      ...(current.resources?.featureUses ?? {}),
+                                      [rageResource.id]: rageResource.max,
+                                    },
+                                  },
+                                }));
+                                setSpellCastNotice("A Tartós düh visszaállította az összes Dühöngés-használatodat. Hosszú pihenőig nem használhatod újra.");
+                              }}
+                            >
+                              {character.barbarianPersistentRageUsedSinceLongRest
+                                ? "Tartós düh · felhasználva hosszú pihenőig"
+                                : "Dühöngés-használatok visszaállítása"}
+                            </button>
+                          </div>
                         )}
                         {entry.feature.id === "relentless-rage" && character.barbarianRageActive && character.hp.current <= 0 && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 11 && (
                           <div className="ddb-feature-controls">
