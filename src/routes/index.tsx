@@ -2845,6 +2845,21 @@ function Index() {
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "primal-knowledge" && (
+                          <label className="ddb-inline-edit">
+                            Extra jártasság
+                            <select
+                              aria-label="Ősi tudás extra jártasság"
+                              value={character.barbarianPrimalKnowledgeSkill ?? ""}
+                              onChange={(event) => setCharacter((current) => ({ ...current, barbarianPrimalKnowledgeSkill: event.target.value || undefined }))}
+                            >
+                              <option value="">Válassz jártasságot…</option>
+                              {SKILLS.filter((skill) => ["animal-handling", "athletics", "intimidation", "nature", "perception", "survival"].includes(skill.id) && ((character.skills[skill.id] ?? 0) === 0 || character.barbarianPrimalKnowledgeSkill === skill.id)).map((skill) => (
+                                <option key={skill.id} value={skill.id}>{skill.name}</option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
                         {entry.feature.id === "divine-intervention" &&
                           (character.divineInterventionCooldown ?? 0) > 0 && (
                             <small>Hátralévő hosszú pihenők: {character.divineInterventionCooldown}</small>
