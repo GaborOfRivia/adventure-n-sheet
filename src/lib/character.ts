@@ -100,7 +100,9 @@ export interface Character {
   barbarianPrimalKnowledgeSkill?: string;
   /** Selected Path of the Wild Heart option for the current/next Rage. */
   barbarianWildHeartRageChoice?: "bear" | "eagle" | "wolf";
-  /** Whether the current attack target is within 5 feet of this Barbarian for Wolf. */
+  /** Whether this character's current attack target is an enemy of an active Wolf Barbarian within 5 feet of that Barbarian. */
+  wolfTargetWithin5Feet?: boolean;
+  /** Legacy field retained for older character imports. */
   barbarianWildHeartWolfTargetNearby?: boolean;
   /** Whether the World Tree's Life-Giving Force has been used this turn. */
   barbarianWorldTreeLifeGivingForceUsedThisTurn?: boolean;
@@ -221,6 +223,7 @@ export function defaultCharacter(): Character {
     barbarianPrimalKnowledgeSkill: undefined,
     barbarianWildHeartRageChoice: undefined,
     barbarianWildHeartWolfTargetNearby: false,
+    wolfTargetWithin5Feet: false,
     hp: { current: 0, max: 0, temp: 0 },
     speed: 30,
     initiativeBonus: 0,
@@ -686,6 +689,7 @@ export function normalizeCharacter(
     barbarianPrimalKnowledgeSkill: typeof r.barbarianPrimalKnowledgeSkill === "string" ? r.barbarianPrimalKnowledgeSkill : undefined,
     barbarianWildHeartRageChoice: ["bear", "eagle", "wolf"].includes(r.barbarianWildHeartRageChoice as string) ? r.barbarianWildHeartRageChoice as "bear" | "eagle" | "wolf" : undefined,
     barbarianWildHeartWolfTargetNearby: r.barbarianWildHeartWolfTargetNearby === true,
+    wolfTargetWithin5Feet: r.wolfTargetWithin5Feet === true || r.barbarianWildHeartWolfTargetNearby === true,
     barbarianWorldTreeLifeGivingForceUsedThisTurn: r.barbarianWorldTreeLifeGivingForceUsedThisTurn === true,
     barbarianWorldTreeBranchesReactionUsed: r.barbarianWorldTreeBranchesReactionUsed === true,
     barbarianWorldTreeTravel150UsedThisRage: r.barbarianWorldTreeTravel150UsedThisRage === true,
