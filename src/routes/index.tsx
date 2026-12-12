@@ -698,6 +698,10 @@ function Index() {
     setLastResourceUse(null);
     setCharacter((current) => ({
       ...applyRest(current, deriveSheet(current, loadedContent), rest),
+      // A rest lasts longer than Rage's 10-minute maximum duration.
+      barbarianRageActive: false,
+      barbarianRecklessAttackActive: false,
+      barbarianZealotRageOfTheGodsActive: false,
       barbarianRelentlessRageDc: 10,
       ...(rest === "long" ? {
         barbarianWildHeartAspectLockedUntilLongRest: false,
