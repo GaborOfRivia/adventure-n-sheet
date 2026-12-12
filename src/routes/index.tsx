@@ -1782,9 +1782,9 @@ function Index() {
     if (result && usesBrutalStrike) {
       const effectDescriptions = {
         "forceful-blow": "Erőteljes ütés: a célpont 15 lábbal hátralökődik; ezután legfeljebb fél sebességgel egyenesen felé mozoghatsz alkalmi támadás kiváltása nélkül.",
-        "hamstring-blow": "Térdgyengítő ütés: a célpont sebessége 15 lábbal csökken a következő köröd kezdetéig.",
+        "hamstring-blow": "Térdgyengítő ütés: a célpont sebessége 15 lábbal csökken a következő köröd kezdetéig. Egy célponton egyszerre csak egy Térdgyengítő ütés hat; mindig a legutóbbi érvényesül.",
         "staggering-blow": "Megtántorító csapás: a célpont hátrányt kap a következő mentődobására, és nem hajthat végre alkalmi támadást a következő köröd kezdetéig.",
-        "sundering-blow": "Páncéltörő csapás: a következő köröd kezdete előtt egy másik lény következő támadódobása +5 bónuszt kap a célpont ellen.",
+        "sundering-blow": "Páncéltörő csapás: a következő köröd kezdete előtt egy másik lény következő támadódobása +5 bónuszt kap a célpont ellen. Egy támadódobás legfeljebb egy Páncéltörő csapás bónuszt kaphat.",
       } as const;
       setBrutalStrikeMessage([effectDescriptions[brutalStrikeEffect], ...(rageLevel >= 17 ? [effectDescriptions[brutalStrikeSecondEffect]] : [])].join(" "));
       setBrutalStrikeAttackId(null);
@@ -3464,7 +3464,7 @@ function Index() {
                             <button
                               type="button"
                               className="ddb-secondary-button"
-                              disabled={character.barbarianPersistentRageUsedSinceLongRest === true || !derived.resources.some((item) => item.id === "barbarian.rage")}
+                              disabled={character.barbarianPersistentRageUsedSinceLongRest === true || (derived.resources.find((item) => item.id === "barbarian.rage")?.current ?? 0) >= (derived.resources.find((item) => item.id === "barbarian.rage")?.max ?? 0)}
                               onClick={() => {
                                 const rageResource = derived.resources.find((item) => item.id === "barbarian.rage");
                                 if (!rageResource) return;
@@ -5516,6 +5516,7 @@ function Index() {
                     barbarianRecklessAttackActive: false,
                     barbarianWildHeartWolfTargetNearby: false,
                     barbarianWildHeartEagleBonusActionUsedThisTurn: false,
+                    barbarianInstinctivePounceAvailable: false,
                   }));
                   setBrutalStrikeAttackId(null);
                   setCharacter((current) => ({ ...current, barbarianBerserkerRetaliationUsedThisRound: false }));
