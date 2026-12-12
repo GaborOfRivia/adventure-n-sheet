@@ -409,9 +409,13 @@ function Index() {
     }
   }, [character.hp.current, character.barbarianZealotRageOfTheGodsActive]);
   useEffect(() => {
+    const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+    const rageEndingCondition = barbarianLevel >= 15
+      ? character.conditions.includes("unconscious")
+      : character.conditions.includes("incapacitated");
     if (
       character.barbarianRageActive &&
-      (character.wearingHeavyArmor === true || character.conditions.includes("incapacitated"))
+      (character.wearingHeavyArmor === true || rageEndingCondition)
     ) {
       setCharacter((current) => ({
         ...current,
@@ -426,7 +430,7 @@ function Index() {
         barbarianZealotFanaticalFocusUsedThisRage: false,
       }));
     }
-  }, [character.barbarianRageActive, character.wearingHeavyArmor, character.conditions]);
+  }, [character.barbarianRageActive, character.wearingHeavyArmor, character.conditions, character.classLevels]);
   const clericLevel = getClericClassLevel(character);
   useEffect(() => {
     if (!canUseSpellbook && spellTab) setSpellTab(false);
