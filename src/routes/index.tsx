@@ -3545,7 +3545,7 @@ function Index() {
                           (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 10 && (
                           <div className="ddb-feature-controls">
                             <small>
-                              Bónuszakcióként legfeljebb 10 általad választott, 60 lábon belüli lény előnyt kap a támadódobásaira és mentődobásaira a következő köröd kezdetéig.
+                              Bónuszakcióként legfeljebb 10 másik, általad választott, 60 lábon belüli lény előnyt kap a támadódobásaira és mentődobásaira a következő köröd kezdetéig.
                               A célpontokat és a hatás időtartamát a játékban kövesd.
                             </small>
                             <div className="ddb-feature-button-row">
@@ -3556,7 +3556,7 @@ function Index() {
                                 onClick={() => {
                                   if (character.barbarianZealotZealousPresenceUsedSinceLongRest) return;
                                   setCharacter((current) => ({ ...current, barbarianZealotZealousPresenceUsedSinceLongRest: true }));
-                                  setSpellCastNotice("A Buzgó jelenlét használatban. Legfeljebb 10 választott, 60 lábon belüli lény előnyt kap a támadódobásaira és mentődobásaira a következő köröd kezdetéig.");
+                                  setSpellCastNotice("A Buzgó jelenlét használatban. Legfeljebb 10 másik, általad választott, 60 lábon belüli lény előnyt kap a támadódobásaira és mentődobásaira a következő köröd kezdetéig.");
                                 }}
                               >
                                 Buzgó jelenlét használata
