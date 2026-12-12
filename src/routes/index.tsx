@@ -3732,8 +3732,6 @@ function Index() {
                                   barbarianWildHeartRamTargetEligible: false,
                                   barbarianWildHeartRamProneApplied: false,
                                   barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
-                    barbarianWorldTreeBranchesReactionUsed: false,
-                    barbarianBerserkerRetaliationUsedThisRound: false,
                                   barbarianWorldTreeTravel150UsedThisRage: false,
                                   hp: current.subclasses?.barbarian === "path-of-the-world-tree" &&
                                     (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 3
