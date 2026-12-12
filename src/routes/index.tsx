@@ -3706,7 +3706,7 @@ function Index() {
                           disabled={
                             ((rollCount > 0 || entry.feature.id === "channel-divinity") && !rollReady) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.wearingHeavyArmor === true) ||
-                            (entry.feature.id === "rage" && !character.barbarianRageActive && character.conditions.includes("incapacitated")) ||
+                            (entry.feature.id === "rage" && !character.barbarianRageActive && ((character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 15 ? character.conditions.includes("unconscious") : character.conditions.includes("incapacitated"))) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && !character.barbarianWildHeartRageChoice) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && !character.barbarianWildHeartPowerChoice) ||
                             (resource !== undefined &&
