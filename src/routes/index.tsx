@@ -408,6 +408,25 @@ function Index() {
       }));
     }
   }, [character.hp.current, character.barbarianZealotRageOfTheGodsActive]);
+  useEffect(() => {
+    if (
+      character.barbarianRageActive &&
+      (character.wearingHeavyArmor === true || character.conditions.includes("incapacitated"))
+    ) {
+      setCharacter((current) => ({
+        ...current,
+        barbarianRageActive: false,
+        barbarianWildHeartWolfTargetNearby: false,
+        barbarianWildHeartEagleBonusActionUsedThisTurn: false,
+        barbarianWildHeartLionAuraApplied: false,
+        barbarianWildHeartRamTargetEligible: false,
+        barbarianWildHeartRamProneApplied: false,
+        barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
+        barbarianInstinctivePounceAvailable: false,
+        barbarianZealotFanaticalFocusUsedThisRage: false,
+      }));
+    }
+  }, [character.barbarianRageActive, character.wearingHeavyArmor, character.conditions]);
   const clericLevel = getClericClassLevel(character);
   useEffect(() => {
     if (!canUseSpellbook && spellTab) setSpellTab(false);
@@ -3670,6 +3689,7 @@ function Index() {
                           type="button"
                           disabled={
                             ((rollCount > 0 || entry.feature.id === "channel-divinity") && !rollReady) ||
+                            (entry.feature.id === "rage" && !character.barbarianRageActive && character.wearingHeavyArmor === true) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && !character.barbarianWildHeartRageChoice) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && !character.barbarianWildHeartPowerChoice) ||
                             (resource !== undefined &&
