@@ -16,6 +16,8 @@ import {
   DAMAGE_TYPES,
   WEAPON_MASTERIES,
   WEAPON_PROPERTIES,
+  BARBARIAN_WEAPON_MASTERY_WEAPONS,
+  barbarianWeaponMasteryCount,
   type ActiveDefense,
   type Character,
   type ConditionId,
@@ -707,6 +709,7 @@ function Index() {
         barbarianWildHeartAspectLockedUntilLongRest: false,
         barbarianZealotHealingDiceSpent: 0,
         barbarianPersistentRageUsedSinceLongRest: false,
+        barbarianWeaponMasteryChangedSinceLongRest: false,
         barbarianZealotZealousPresenceUsedSinceLongRest: false,
         barbarianZealotRageOfTheGodsActive: false,
         barbarianZealotRageOfTheGodsUsedSinceLongRest: false,
@@ -5533,6 +5536,46 @@ function Index() {
                 }}>Új kör · körönkénti képességek visszaállítása</button>
               )}
             </div>
+            {(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) > 0 && (() => {
+              const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+              const choiceCount = barbarianWeaponMasteryCount(barbarianLevel);
+              const choices = character.barbarianWeaponMasteryChoices ?? [];
+              return (
+                <section className="ddb-feature-controls">
+                  <strong>Fegyverjártasság (Weapon Mastery) · {choices.filter(Boolean).length}/{choiceCount}</strong>
+                  <small>Egyszerű vagy hadi közelharci fegyvertípusok közül választhatsz. A 4., 8., 12., 16. és 19. barbárszinten új választási hely nyílik meg.</small>
+                  {Array.from({ length: choiceCount }, (_, index) => (
+                    <label className="ddb-inline-edit" key={index}>
+                      {index < 2 ? "Alapválasztás " + (index + 1) : "További választás " + (index - 1)}
+                      <select
+                        value={choices[index] ?? ""}
+                        disabled={Boolean(choices[index]) && character.barbarianWeaponMasteryChangedSinceLongRest === true}
+                        onChange={(event) => {
+                          const nextChoice = event.target.value;
+                          setCharacter((current) => {
+                            const currentChoices = current.barbarianWeaponMasteryChoices ?? [];
+                            if (nextChoice && currentChoices.some((choice, choiceIndex) => choice === nextChoice && choiceIndex !== index)) return current;
+                            const nextChoices = [...currentChoices];
+                            nextChoices[index] = nextChoice;
+                            return {
+                              ...current,
+                              barbarianWeaponMasteryChoices: nextChoices,
+                              ...(currentChoices[index] ? { barbarianWeaponMasteryChangedSinceLongRest: true } : {}),
+                            };
+                          });
+                        }}
+                      >
+                        <option value="">Válassz fegyvertípust</option>
+                        {BARBARIAN_WEAPON_MASTERY_WEAPONS.map((weapon) => (
+                          <option key={weapon.id} value={weapon.id} disabled={choices.some((choice, choiceIndex) => choice === weapon.id && choiceIndex !== index)}>{weapon.label}</option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                  <small>{character.barbarianWeaponMasteryChangedSinceLongRest ? "A hosszú pihenő utáni fegyvercsere már felhasználva." : "Hosszú pihenőnként egy már kiválasztott fegyvertípust lecserélhetsz."}</small>
+                </section>
+              );
+            })()}
             {character.attacks.length === 0 ? (
               <p className="ddb-muted">Ehhez a karakterhez még nincs támadás felvéve.</p>
             ) : (
@@ -5619,6 +5662,22 @@ function Index() {
                               <option value="ranged">Távolsági</option>
                             </select>
                           </label>
+                          <label className="ddb-inline-edit">
+                            Fegyvertípus a Barbár Fegyverjártassághoz
+                            <select
+                              value={attack.weaponType ?? ""}
+                              onChange={(event) => setCharacter((current) => ({
+                                ...current,
+                                attacks: current.attacks.map((item) => item.id === attack.id ? { ...item, weaponType: event.target.value || undefined } : item),
+                              }))}
+                            >
+                              <option value="">Nincs megadva</option>
+                              {BARBARIAN_WEAPON_MASTERY_WEAPONS.map((weapon) => <option key={weapon.id} value={weapon.id}>{weapon.label}</option>)}
+                            </select>
+                          </label>
+                          {attack.weaponType && (character.barbarianWeaponMasteryChoices ?? []).includes(attack.weaponType)
+                            ? <small>Ez a fegyvertípus szerepel a Barbár választásai között.</small>
+                            : attack.weaponType ? <small>Ehhez a fegyvertípushoz a Barbár nem választott Fegyverjártasságot.</small> : null}
                           <strong>Fegyvertulajdonságok</strong>
                           <div className="ddb-feature-controls">
                             {WEAPON_PROPERTIES.map((property) => (
