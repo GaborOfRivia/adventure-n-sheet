@@ -208,6 +208,7 @@ export interface DerivedSheet {
 }
 
 export const CONDITION_LABELS: Record<ConditionId, string> = {
+  charmed: "Bűvölt",
   blinded: "Vak",
   frightened: "Megrémült",
   grappled: "Megragadott",
@@ -225,6 +226,7 @@ const CONDITION_ADJUSTMENTS: Record<
   ConditionId,
   Array<{ type: "advantage" | "disadvantage"; on: string }>
 > = {
+  charmed: [],
   blinded: [
     { type: "disadvantage", on: "attack" },
     { type: "advantage", on: "attack.against" },
