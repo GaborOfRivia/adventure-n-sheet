@@ -3089,8 +3089,7 @@ function Index() {
                                 : "Ideiglenes HP adása"}
                             </button>
                             <small>
-                              A dobás eredményét add át a kiválasztott, 10 lábon belüli szövetségesnek.
-                              A másik játékos vezeti a saját ideiglenes HP-ját.
+                              A köröd kezdetén válassz egy másik, legfeljebb 10 lábon belüli lényt. A dobás eredményét add át neki; a másik játékos vezeti az ideiglenes HP-ját. Ezek a Dühöngésed végén eltűnnek.
                             </small>
                           </div>
                         )}
@@ -3467,7 +3466,7 @@ function Index() {
                           (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && (
                           <div className="ddb-feature-controls">
                             <small>
-                              Dühöngésed aktiválásakor öltheted magadra az isteni harcos alakját. Az alak 1 percig tart, vagy amíg 0 életerőre nem csökkensz.
+                              Dühöngésed aktiválásakor öltheted magadra az isteni harcos alakját. Az alak 1 percig tart, vagy amíg 0 életerőre nem csökkensz; a Dühöngésed korábbi vége önmagában nem szünteti meg.
                               Repülési sebességed megegyezik a sebességeddel, és lebeghetsz; ellenállsz a nekrotikus, pszichikus és sugárzó sebzésnek.
                             </small>
                             <div className="ddb-feature-button-row">
@@ -3506,7 +3505,7 @@ function Index() {
                                   const rageResource = derived.resources.find((item) => item.id === "barbarian.rage");
                                   if (!character.barbarianZealotRageOfTheGodsActive || !rageResource || rageResource.current <= 0) return;
                                   spendFeatureResource(rageResource);
-                                  setSpellCastNotice("Az istenek dühe reakcióját használtad. A kiválasztott, 50 lábon belüli lény életerejét állítsd a Barbár-szinteddel megegyező értékre.");
+                                  setSpellCastNotice("Az istenek dühe reakcióját használtad. Csak akkor alkalmazd, amikor egy 50 lábon belüli lény 0 ÉP-re csökkenne; állítsd az ÉP-jét a Barbár-szinteddel megegyező értékre.");
                                 }}
                               >
                                 Reakció · lény megmentése
@@ -3517,7 +3516,7 @@ function Index() {
                                 ? "Isteni harcos alak aktív. A megmentés reakciót és egy Dühöngés-használatot fogyaszt; a célpont HP-ját kézzel állítsd a Barbár-szintedre."
                                 : character.barbarianZealotRageOfTheGodsUsedSinceLongRest
                                   ? "Az isteni harcos alakot már használtad; hosszú pihenő után válik újra elérhetővé."
-                                  : "A képesség Dühöngés aktiválásakor, legfeljebb egyszer használható hosszú pihenőnként."}
+                                  : "A képességet a Dühöngés aktiválásakor választhatod, és hosszú pihenőnként egyszer használhatod."}
                             </small>
                           </div>
                         )}
@@ -3696,7 +3695,7 @@ function Index() {
                               setCharacter((current) => ({ ...current, barbarianRecklessAttackActive: !current.barbarianRecklessAttackActive }));
                             } else if (entry.feature.id === "rage") {
                               if (character.barbarianRageActive) {
-                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWildHeartLionAuraApplied: false, barbarianWildHeartRamTargetEligible: false, barbarianWildHeartRamProneApplied: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false, barbarianZealotFanaticalFocusUsedThisRage: false, barbarianZealotRageOfTheGodsActive: false }));
+                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWildHeartLionAuraApplied: false, barbarianWildHeartRamTargetEligible: false, barbarianWildHeartRamProneApplied: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false, barbarianZealotFanaticalFocusUsedThisRage: false }));
                               } else if (resource && resource.current > 0) {
                                 spendFeatureResource(resource);
                                 setCharacter((current) => ({

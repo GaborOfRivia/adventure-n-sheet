@@ -535,7 +535,6 @@ export function deriveSheet(
 
   if (
     character.barbarianZealotRageOfTheGodsActive === true &&
-    character.barbarianRageActive &&
     barbarianLevel >= 14 &&
     character.subclasses?.barbarian === "path-of-the-zealot"
   ) {
