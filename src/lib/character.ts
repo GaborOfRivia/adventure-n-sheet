@@ -776,7 +776,8 @@ export function normalizeCharacter(
     barbarianRelentlessRageDc: typeof r.barbarianRelentlessRageDc === "number" && Number.isFinite(r.barbarianRelentlessRageDc) ? Math.max(10, Math.min(100, Math.floor(r.barbarianRelentlessRageDc))) : 10,
     barbarianPersistentRageUsedSinceLongRest: r.barbarianPersistentRageUsedSinceLongRest === true,
     barbarianWeaponMasteryChoices: Array.isArray(r.barbarianWeaponMasteryChoices)
-      ? [...new Set(r.barbarianWeaponMasteryChoices.filter((choice): choice is string => BARBARIAN_WEAPON_MASTERY_WEAPONS.some((weapon) => weapon.id === choice)))].slice(0, barbarianWeaponMasteryCount(classLevels.find((entry) => entry.classId === "barbarian")?.level ?? 0))
+      ? r.barbarianWeaponMasteryChoices.slice(0, barbarianWeaponMasteryCount(classLevels.find((entry) => entry.classId === "barbarian")?.level ?? 0)).map((choice, index, all) =>
+          typeof choice === "string" && BARBARIAN_WEAPON_MASTERY_WEAPONS.some((weapon) => weapon.id === choice) && all.indexOf(choice) === index ? choice : "")
       : [],
     barbarianWeaponMasteryChangedSinceLongRest: r.barbarianWeaponMasteryChangedSinceLongRest === true,
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
