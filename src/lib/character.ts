@@ -120,6 +120,8 @@ export interface Character {
   barbarianWildHeartRamProneApplied?: boolean;
   /** Whether the current attack target is within 5 feet of this Barbarian for Wolf. */
   barbarianWildHeartWolfTargetNearby?: boolean;
+  /** Names of allies currently tracked as benefiting from the Wild Heart Wolf aura. */
+  barbarianWildHeartWolfAllies?: string[];
   /** Whether the Wild Heart Eagle has used its combined Dash and Disengage Bonus Action this turn. */
   barbarianWildHeartEagleBonusActionUsedThisTurn?: boolean;
   /** Whether the World Tree's Life-Giving Force has been used this turn. */
