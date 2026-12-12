@@ -2883,6 +2883,7 @@ function Index() {
                   type="button"
                   aria-pressed={character.conditions.includes(condition)}
                   className={character.conditions.includes(condition) ? "active" : ""}
+                  disabled={character.barbarianRageActive === true && character.subclasses?.barbarian === "path-of-the-berserker" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 6 && (condition === "charmed" || condition === "frightened") && !character.conditions.includes(condition)}
                   onClick={() => toggleCondition(condition)}
                 >
                   {CONDITION_LABELS[condition]}
@@ -3049,6 +3050,18 @@ function Index() {
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "berserker-mindless-rage" && character.barbarianRageActive && (
+                          <div className="ddb-feature-controls"><strong>Immunitás aktív</strong><small>Dühöngés közben nem lehetsz Bűvölt vagy Rémült. A Dühöngés aktiválásakor ezek az állapotok megszűnnek.</small></div>
+                        )}
+                        {entry.feature.id === "berserker-retaliation" && (
+                          <div className="ddb-feature-controls">
+                            <small>Ha egy 5 lábon belüli lény megsebez, reakcióként egy közelharci támadást hajthatsz végre ellene. A támadást a Támadások résznél dobd.</small>
+                            <button type="button" className="ddb-secondary-button" disabled={character.barbarianBerserkerRetaliationUsedThisRound === true} onClick={() => setCharacter((current) => ({ ...current, barbarianBerserkerRetaliationUsedThisRound: true }))}>
+                              {character.barbarianBerserkerRetaliationUsedThisRound ? "Reakció felhasználva ebben a körben" : "Megtorlás reakció felhasználása"}
+                            </button>
+                            <small>Ez a jelölő a reakció elköltését követi; ha más reakciót használsz, itt is jelöld elhasználtnak.</small>
+                          </div>
+                        )}
                         {entry.feature.id === "world-tree-vitality-of-the-tree" && character.barbarianRageActive && (
                           <div className="ddb-feature-controls">
                             <button
@@ -3692,6 +3705,7 @@ function Index() {
                                 setCharacter((current) => ({
                                   ...current,
                                   barbarianRageActive: true,
+                                  conditions: current.subclasses?.barbarian === "path-of-the-berserker" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 6 ? current.conditions.filter((condition) => condition !== "charmed" && condition !== "frightened") : current.conditions,
                                   barbarianZealotFanaticalFocusUsedThisRage: false,
                                   barbarianInstinctivePounceAvailable: (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 7,
                                   barbarianWildHeartWolfTargetNearby: false,
@@ -3701,6 +3715,7 @@ function Index() {
                                   barbarianWildHeartRamProneApplied: false,
                                   barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
                     barbarianWorldTreeBranchesReactionUsed: false,
+                    barbarianBerserkerRetaliationUsedThisRound: false,
                                   barbarianWorldTreeTravel150UsedThisRage: false,
                                   hp: current.subclasses?.barbarian === "path-of-the-world-tree" &&
                                     (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 3
@@ -5477,6 +5492,7 @@ function Index() {
                     barbarianWildHeartEagleBonusActionUsedThisTurn: false,
                   }));
                   setBrutalStrikeAttackId(null);
+                  setCharacter((current) => ({ ...current, barbarianBerserkerRetaliationUsedThisRound: false }));
                   setBrutalStrikeUsedThisTurn(false);
                   setBrutalStrikeMessage(null);
                   setPendingCritical({});

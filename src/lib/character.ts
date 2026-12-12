@@ -5,6 +5,7 @@ import type { ContentPack } from "@/types/rules";
 /** 0 = none, 1 = proficient, 2 = expertise */
 export type ProfLevel = 0 | 1 | 2;
 export const CONDITION_IDS = [
+  "charmed",
   "blinded",
   "frightened",
   "grappled",
@@ -90,6 +91,8 @@ export interface Character {
   tricksterBlessingActive?: boolean;
   /** Whether the Barbarian Rage is currently active. */
   barbarianRageActive?: boolean;
+  /** Whether the Berserker used its Retaliation reaction this round. */
+  barbarianBerserkerRetaliationUsedThisRound?: boolean;
   /** Whether Persistent Rage restored Rage uses since the last Long Rest. */
   barbarianPersistentRageUsedSinceLongRest?: boolean;
   /** Whether the character wears heavy armor; undefined preserves legacy armor behavior. */
@@ -257,6 +260,7 @@ export function defaultCharacter(): Character {
     barbarianWildHeartRamTargetEligible: false,
     barbarianWildHeartRamProneApplied: false,
     barbarianWildHeartWolfTargetNearby: false,
+    barbarianBerserkerRetaliationUsedThisRound: false,
     hp: { current: 0, max: 0, temp: 0 },
     speed: 30,
     initiativeBonus: 0,
@@ -722,6 +726,7 @@ export function normalizeCharacter(
     barbarianInstinctivePounceAvailable: r.barbarianInstinctivePounceAvailable === true,
     usingShield: r.usingShield === true,
     barbarianRecklessAttackActive: r.barbarianRecklessAttackActive === true,
+    barbarianBerserkerRetaliationUsedThisRound: r.barbarianBerserkerRetaliationUsedThisRound === true,
     barbarianFrenzyUsedThisTurn: r.barbarianFrenzyUsedThisTurn === true,
     barbarianDivineFuryUsedThisTurn: r.barbarianDivineFuryUsedThisTurn === true,
     barbarianDivineFuryDamageType: r.barbarianDivineFuryDamageType === "necrotic" ? "necrotic" : "radiant",
