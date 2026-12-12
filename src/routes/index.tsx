@@ -3464,7 +3464,7 @@ function Index() {
                             <button
                               type="button"
                               className="ddb-secondary-button"
-                              disabled={character.barbarianPersistentRageUsedSinceLongRest === true || !derived.resources.some((item) => item.id === "barbarian.rage")}
+                              disabled={character.barbarianPersistentRageUsedSinceLongRest === true || (derived.resources.find((item) => item.id === "barbarian.rage")?.current ?? 0) >= (derived.resources.find((item) => item.id === "barbarian.rage")?.max ?? 0)}
                               onClick={() => {
                                 const rageResource = derived.resources.find((item) => item.id === "barbarian.rage");
                                 if (!rageResource) return;
