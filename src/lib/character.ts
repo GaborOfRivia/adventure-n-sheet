@@ -41,6 +41,26 @@ export type WeaponProperty = (typeof WEAPON_PROPERTIES)[number];
 export const WEAPON_MASTERIES = ["cleave", "graze", "nick", "push", "sap", "slow", "topple", "vex"] as const;
 export type WeaponMastery = (typeof WEAPON_MASTERIES)[number];
 
+export const BARBARIAN_WEAPON_MASTERY_WEAPONS = [
+{ id: "club", label: "Bunkósbot (Club)" }, { id: "dagger", label: "Tőr (Dagger)" },
+{ id: "greatclub", label: "Nagy bunkósbot (Greatclub)" }, { id: "handaxe", label: "Kézi fejsze (Handaxe)" },
+{ id: "javelin", label: "Hajítódárda (Javelin)" }, { id: "light-hammer", label: "Könnyű pöröly (Light Hammer)" },
+{ id: "mace", label: "Buzogány (Mace)" }, { id: "quarterstaff", label: "Harci bot (Quarterstaff)" },
+{ id: "sickle", label: "Sarló (Sickle)" }, { id: "spear", label: "Lándzsa (Spear)" },
+{ id: "battleaxe", label: "Harci fejsze (Battleaxe)" }, { id: "flail", label: "Cséphadaró (Flail)" },
+{ id: "glaive", label: "Pallosbot (Glaive)" }, { id: "greataxe", label: "Nagy fejsze (Greataxe)" },
+{ id: "greatsword", label: "Nagy kard (Greatsword)" }, { id: "halberd", label: "Alabárd (Halberd)" },
+{ id: "lance", label: "Lovagi lándzsa (Lance)" }, { id: "longsword", label: "Hosszúkard (Longsword)" },
+{ id: "maul", label: "Nehéz pöröly (Maul)" }, { id: "morningstar", label: "Hajnalcsillag (Morningstar)" },
+{ id: "pike", label: "Pika (Pike)" }, { id: "rapier", label: "Rapír (Rapier)" },
+{ id: "scimitar", label: "Handzsár (Scimitar)" }, { id: "shortsword", label: "Rövidkard (Shortsword)" },
+{ id: "trident", label: "Szigony (Trident)" }, { id: "war-pick", label: "Harci csákány (War Pick)" },
+{ id: "warhammer", label: "Harci pöröly (Warhammer)" }, { id: "whip", label: "Ostor (Whip)" },
+] as const;
+export function barbarianWeaponMasteryCount(level: number): number {
+  return level >= 19 ? 7 : level >= 16 ? 6 : level >= 12 ? 5 : level >= 8 ? 4 : level >= 4 ? 3 : level >= 1 ? 2 : 0;
+}
+
 export interface Attack {
   id: string;
   name: string;
@@ -54,6 +74,7 @@ export interface Attack {
   /** Weapon properties from the 2024 rules; omitted for attacks without a weapon. */
   weaponProperties?: WeaponProperty[];
   /** The weapon's normal mastery property, if it has one. */
+  weaponType?: string;
   mastery?: WeaponMastery;
   /** Additional mastery option selected for the World Tree's Battering Roots feature. */
   batteringRootsMastery?: "push" | "topple";
@@ -95,6 +116,8 @@ export interface Character {
   barbarianBerserkerRetaliationUsedThisRound?: boolean;
   /** Whether Persistent Rage restored Rage uses since the last Long Rest. */
   barbarianPersistentRageUsedSinceLongRest?: boolean;
+  barbarianWeaponMasteryChoices?: string[];
+  barbarianWeaponMasteryChangedSinceLongRest?: boolean;
   /** Whether the character wears heavy armor; undefined preserves legacy armor behavior. */
   wearingHeavyArmor?: boolean;
   /** Whether Instinctive Pounce movement is still available for the current Rage. */
@@ -752,6 +775,10 @@ export function normalizeCharacter(
     barbarianZealotRescueReactionUsedThisRound: r.barbarianZealotRescueReactionUsedThisRound === true,
     barbarianRelentlessRageDc: typeof r.barbarianRelentlessRageDc === "number" && Number.isFinite(r.barbarianRelentlessRageDc) ? Math.max(10, Math.min(100, Math.floor(r.barbarianRelentlessRageDc))) : 10,
     barbarianPersistentRageUsedSinceLongRest: r.barbarianPersistentRageUsedSinceLongRest === true,
+    barbarianWeaponMasteryChoices: Array.isArray(r.barbarianWeaponMasteryChoices)
+      ? [...new Set(r.barbarianWeaponMasteryChoices.filter((choice): choice is string => BARBARIAN_WEAPON_MASTERY_WEAPONS.some((weapon) => weapon.id === choice)))].slice(0, barbarianWeaponMasteryCount(classLevels.find((entry) => entry.classId === "barbarian")?.level ?? 0))
+      : [],
+    barbarianWeaponMasteryChangedSinceLongRest: r.barbarianWeaponMasteryChangedSinceLongRest === true,
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
     hp: {
       ...d.hp,
@@ -770,6 +797,7 @@ export function normalizeCharacter(
           damage: typeof attack.damage === "string" ? attack.damage : "1",
           damageType: typeof attack.damageType === "string" ? attack.damageType : "vágó",
           attackType: attack.attackType === "melee" || attack.attackType === "ranged" ? attack.attackType : undefined,
+          weaponType: typeof attack.weaponType === "string" && BARBARIAN_WEAPON_MASTERY_WEAPONS.some((weapon) => weapon.id === attack.weaponType) ? attack.weaponType : undefined,
           batteringRootsMastery: attack.batteringRootsMastery === "push" || attack.batteringRootsMastery === "topple" ? attack.batteringRootsMastery : undefined,
           weaponProperties: Array.isArray(attack.weaponProperties)
             ? [...new Set(attack.weaponProperties.filter((property: unknown): property is WeaponProperty => WEAPON_PROPERTIES.includes(property as WeaponProperty)))]
