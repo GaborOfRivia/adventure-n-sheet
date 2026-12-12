@@ -3345,9 +3345,6 @@ function Index() {
                             <small>A gomb a bónuszakciót követi; a mozgást és a token elhelyezését az Owlbear térképen továbbra is te intézed.</small>
                           </div>
                         )}
-                        {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianWildHeartRageChoice === "wolf" && (
-                          <small>A Farkas előnyét ezen a lapon a saját támadásaidra tudjuk alkalmazni. A többi játékos támadódobásán külön kell érvényesíteni.</small>
-                        )}
                         {entry.feature.id === "wild-heart-power-of-the-wilds" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && (
                           <div className="ddb-feature-controls">
                             <label className="ddb-inline-edit">
