@@ -3291,15 +3291,25 @@ function Index() {
                             </select>
                           </label>
                         )}
-                        {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianRageActive && character.barbarianWildHeartRageChoice === "wolf" && (
-                          <label className="ddb-inline-edit">
-                            <input
-                              type="checkbox"
-                              checked={character.barbarianWildHeartWolfTargetNearby === true}
-                              onChange={(event) => setCharacter((current) => ({ ...current, barbarianWildHeartWolfTargetNearby: event.target.checked }))}
+                        {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianWildHeartRageChoice === "wolf" && (
+                          <div className="ddb-feature-controls">
+                            <strong>Farkas aurája · érintett szövetségesek</strong>
+                            <p>Írd fel azoknak a szövetségeseknek a nevét, akik a Dühöngésed alatt 5 lábon belüli ellenfél ellen támadva előnyt kapnak.</p>
+                            <textarea
+                              rows={3}
+                              value={(character.barbarianWildHeartWolfAllies ?? []).join("\n")}
+                              onChange={(event) => setCharacter((current) => ({
+                                ...current,
+                                barbarianWildHeartWolfAllies: event.target.value
+                                  .split("\n")
+                                  .map((name) => name.trim())
+                                  .filter(Boolean),
+                              }))}
+                              placeholder="Egy szövetséges neve soronként"
+                              aria-label="A Farkas aurája által érintett szövetségesek"
                             />
-                            A támadás célpontja 5 lábon belül van tőlem (Farkas előny)
-                          </label>
+                            <small>{character.barbarianRageActive ? "A Farkas aurája aktív." : "A lista megmarad, de a Farkas aurája jelenleg inaktív."} A tényleges távolságot és az előnyt a játékosok/mesélő követik.</small>
+                          </div>
                         )}
                         {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianWildHeartRageChoice === "eagle" && (
                           <div className="ddb-feature-controls">
