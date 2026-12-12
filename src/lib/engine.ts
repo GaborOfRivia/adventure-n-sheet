@@ -547,11 +547,6 @@ export function deriveSheet(
       { type: "advantage", on: "ability-check.str", source: "Dühöngés" },
       { type: "advantage", on: "skill.athletics", source: "Dühöngés" },
     );
-    if (barbarianLevel >= 3) {
-      for (const skillId of ["acrobatics", "intimidation", "perception", "stealth", "survival"]) {
-        rollAdjustments.push({ type: "advantage", on: `skill.${skillId}`, source: "Ősi tudás · Dühöngés" });
-      }
-    }
     damageResistances.push("bludgeoning", "piercing", "slashing");
   }
   if (character.barbarianRageActive && barbarianLevel >= 3 && character.subclasses?.barbarian === "path-of-the-wild-heart") {
