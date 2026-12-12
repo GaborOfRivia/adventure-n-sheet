@@ -5565,7 +5565,7 @@ function Index() {
                           });
                         }}
                       >
-                        <option value="">Válassz fegyvertípust</option>
+                        <option value="" disabled={Boolean(choices[index])}>Válassz fegyvertípust</option>
                         {BARBARIAN_WEAPON_MASTERY_WEAPONS.map((weapon) => (
                           <option key={weapon.id} value={weapon.id} disabled={choices.some((choice, choiceIndex) => choice === weapon.id && choiceIndex !== index)}>{weapon.label}</option>
                         ))}
