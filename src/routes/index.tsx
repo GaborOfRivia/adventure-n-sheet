@@ -3316,7 +3316,7 @@ function Index() {
                               }))}
                             >
                               <option value="">Válassz állati erőt…</option>
-                              <option value="bear">Medve · minden sebzéstípus elleni ellenállás a kivételek nélkül</option>
+                              <option value="bear">Medve · ellenállás minden sebzés ellen, kivéve az erő, nekrotikus, pszichikus és sugárzó sebzést</option>
                               <option value="eagle">Sas · Roham és Kihátrálás bónuszakcióként</option>
                               <option value="wolf">Farkas · szövetségesek támadásai előnnyel</option>
                             </select>
@@ -3519,15 +3519,16 @@ function Index() {
                               <button
                                 type="button"
                                 className="ddb-secondary-button"
-                                disabled={!character.barbarianZealotRageOfTheGodsActive || !derived.resources.some((item) => item.id === "barbarian.rage" && item.current > 0)}
+                                disabled={!character.barbarianZealotRageOfTheGodsActive || character.barbarianZealotRescueReactionUsedThisRound === true || !derived.resources.some((item) => item.id === "barbarian.rage" && item.current > 0)}
                                 onClick={() => {
                                   const rageResource = derived.resources.find((item) => item.id === "barbarian.rage");
-                                  if (!character.barbarianZealotRageOfTheGodsActive || !rageResource || rageResource.current <= 0) return;
+                                  if (!character.barbarianZealotRageOfTheGodsActive || character.barbarianZealotRescueReactionUsedThisRound || !rageResource || rageResource.current <= 0) return;
+                                  setCharacter((current) => ({ ...current, barbarianZealotRescueReactionUsedThisRound: true }));
                                   spendFeatureResource(rageResource);
                                   setSpellCastNotice("Az istenek dühe reakcióját használtad. Csak akkor alkalmazd, amikor egy 50 lábon belüli lény 0 ÉP-re csökkenne; állítsd az ÉP-jét a Barbár-szinteddel megegyező értékre.");
                                 }}
                               >
-                                Reakció · lény megmentése
+                                {character.barbarianZealotRescueReactionUsedThisRound ? "Reakció · már felhasználva ebben a körben" : "Reakció · lény megmentése"}
                               </button>
                             </div>
                             <small>
@@ -5503,6 +5504,7 @@ function Index() {
                     barbarianDivineFuryUsedThisTurn: false,
                     barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
                     barbarianWorldTreeBranchesReactionUsed: false,
+                    barbarianZealotRescueReactionUsedThisRound: false,
                     barbarianRecklessAttackActive: false,
                     barbarianWildHeartWolfTargetNearby: false,
                     barbarianWildHeartEagleBonusActionUsedThisTurn: false,

@@ -143,6 +143,8 @@ export interface Character {
   barbarianZealotRageOfTheGodsActive?: boolean;
   /** Whether Rage of the Gods has been used since the last Long Rest. */
   barbarianZealotRageOfTheGodsUsedSinceLongRest?: boolean;
+  /** Whether the Zealot has used the Rage of the Gods rescue reaction this round. */
+  barbarianZealotRescueReactionUsedThisRound?: boolean;
   invokeDuplicityActive?: boolean;
   invokeDuplicityLocation?: string;
   divineStrikeDamageType?: "radiant" | "necrotic";
@@ -747,6 +749,7 @@ export function normalizeCharacter(
     barbarianZealotZealousPresenceUsedSinceLongRest: r.barbarianZealotZealousPresenceUsedSinceLongRest === true,
     barbarianZealotRageOfTheGodsActive: r.barbarianZealotRageOfTheGodsActive === true,
     barbarianZealotRageOfTheGodsUsedSinceLongRest: r.barbarianZealotRageOfTheGodsUsedSinceLongRest === true,
+    barbarianZealotRescueReactionUsedThisRound: r.barbarianZealotRescueReactionUsedThisRound === true,
     barbarianRelentlessRageDc: typeof r.barbarianRelentlessRageDc === "number" && Number.isFinite(r.barbarianRelentlessRageDc) ? Math.max(10, Math.min(100, Math.floor(r.barbarianRelentlessRageDc))) : 10,
     barbarianPersistentRageUsedSinceLongRest: r.barbarianPersistentRageUsedSinceLongRest === true,
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
