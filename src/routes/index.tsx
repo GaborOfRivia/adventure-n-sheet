@@ -5662,22 +5662,24 @@ function Index() {
                               <option value="ranged">Távolsági</option>
                             </select>
                           </label>
-                          <label className="ddb-inline-edit">
-                            Fegyvertípus a Barbár Fegyverjártassághoz
-                            <select
-                              value={attack.weaponType ?? ""}
-                              onChange={(event) => setCharacter((current) => ({
-                                ...current,
-                                attacks: current.attacks.map((item) => item.id === attack.id ? { ...item, weaponType: event.target.value || undefined } : item),
-                              }))}
-                            >
-                              <option value="">Nincs megadva</option>
-                              {BARBARIAN_WEAPON_MASTERY_WEAPONS.map((weapon) => <option key={weapon.id} value={weapon.id}>{weapon.label}</option>)}
-                            </select>
-                          </label>
-                          {attack.weaponType && (character.barbarianWeaponMasteryChoices ?? []).includes(attack.weaponType)
-                            ? <small>Ez a fegyvertípus szerepel a Barbár választásai között.</small>
-                            : attack.weaponType ? <small>Ehhez a fegyvertípushoz a Barbár nem választott Fegyverjártasságot.</small> : null}
+                          {(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) > 0 && <>
+                            <label className="ddb-inline-edit">
+                              Fegyvertípus a Barbár Fegyverjártassághoz
+                              <select
+                                value={attack.weaponType ?? ""}
+                                onChange={(event) => setCharacter((current) => ({
+                                  ...current,
+                                  attacks: current.attacks.map((item) => item.id === attack.id ? { ...item, weaponType: event.target.value || undefined } : item),
+                                }))}
+                              >
+                                <option value="">Nincs megadva</option>
+                                {BARBARIAN_WEAPON_MASTERY_WEAPONS.map((weapon) => <option key={weapon.id} value={weapon.id}>{weapon.label}</option>)}
+                              </select>
+                            </label>
+                            {attack.weaponType && (character.barbarianWeaponMasteryChoices ?? []).includes(attack.weaponType)
+                              ? <small>Ez a fegyvertípus szerepel a Barbár választásai között.</small>
+                              : attack.weaponType ? <small>Ehhez a fegyvertípushoz a Barbár nem választott Fegyverjártasságot.</small> : null}
+                          </>}
                           <strong>Fegyvertulajdonságok</strong>
                           <div className="ddb-feature-controls">
                             {WEAPON_PROPERTIES.map((property) => (
