@@ -5492,6 +5492,7 @@ function Index() {
                     barbarianWildHeartEagleBonusActionUsedThisTurn: false,
                   }));
                   setBrutalStrikeAttackId(null);
+                  setCharacter((current) => ({ ...current, barbarianBerserkerRetaliationUsedThisRound: false }));
                   setBrutalStrikeUsedThisTurn(false);
                   setBrutalStrikeMessage(null);
                   setPendingCritical({});
