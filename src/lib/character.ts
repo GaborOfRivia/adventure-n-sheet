@@ -5,6 +5,7 @@ import type { ContentPack } from "@/types/rules";
 /** 0 = none, 1 = proficient, 2 = expertise */
 export type ProfLevel = 0 | 1 | 2;
 export const CONDITION_IDS = [
+  "charmed",
   "blinded",
   "frightened",
   "grappled",
