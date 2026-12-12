@@ -677,6 +677,7 @@ function Index() {
       ...applyRest(current, deriveSheet(current, loadedContent), rest),
       barbarianRelentlessRageDc: 10,
       ...(rest === "long" ? {
+        barbarianWildHeartAspectLockedUntilLongRest: false,
         barbarianZealotHealingDiceSpent: 0,
         barbarianPersistentRageUsedSinceLongRest: false,
         barbarianZealotZealousPresenceUsedSinceLongRest: false,
@@ -3241,12 +3242,14 @@ function Index() {
                               <select
                                 aria-label="A vadon aspektusa"
                                 value={character.barbarianWildHeartAspectChoice ?? ""}
+                                disabled={character.barbarianWildHeartAspectLockedUntilLongRest === true}
                                 onChange={(event) => setCharacter((current) => ({
                                   ...current,
                                   barbarianWildHeartAspectChoice:
                                     event.target.value === "owl" || event.target.value === "panther" || event.target.value === "salmon"
                                       ? event.target.value
                                       : undefined,
+                                  barbarianWildHeartAspectLockedUntilLongRest: true,
                                 }))}
                               >
                                 <option value="">Válassz aspektust…</option>
@@ -3264,7 +3267,7 @@ function Index() {
                             {character.barbarianWildHeartAspectChoice === "salmon" && (
                               <small>Úszási sebességed megegyezik az aktuális járási sebességeddel: {character.speed} láb.</small>
                             )}
-                            <small>Az aspektus a kiválasztás után folyamatosan aktív; hosszú pihenő végén másikra válthatsz.</small>
+                            <small>{character.barbarianWildHeartAspectLockedUntilLongRest ? "Az aspektus rögzítve van; hosszú pihenő után választhatsz másikat." : "Válassz egy aspektust; a következő hosszú pihenőig nem módosíthatod."}</small>
                           </div>
                         )}
                         {entry.feature.id === "wild-heart-rage-of-the-wilds" && (
@@ -5430,6 +5433,7 @@ function Index() {
                     barbarianFrenzyUsedThisTurn: false,
                     barbarianDivineFuryUsedThisTurn: false,
                     barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
+                    barbarianWorldTreeBranchesReactionUsed: false,
                     barbarianRecklessAttackActive: false,
                     barbarianWildHeartWolfTargetNearby: false,
                     barbarianWildHeartEagleBonusActionUsedThisTurn: false,
