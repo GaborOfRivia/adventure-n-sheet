@@ -1314,6 +1314,10 @@ function Index() {
   async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number) {
     if (!rollReady) return;
     setRollError("");
+    if (character.barbarianRageActive) {
+      setRollError("Dühöngés közben nem varázsolhatsz, és nem tarthatsz fenn összpontosítást.");
+      return;
+    }
     if (asRitual && (viaDivineIntervention || !spell.ritual || spell.level === 0)) {
       setRollError("Ezt a varázslatot nem lehet rituáléként elmondani.");
       return;
@@ -3732,6 +3736,8 @@ function Index() {
                                 setCharacter((current) => ({
                                   ...current,
                                   barbarianRageActive: true,
+                                  // Entering Rage immediately ends any active Concentration.
+                                  concentrationSpell: undefined,
                                   conditions: current.subclasses?.barbarian === "path-of-the-berserker" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 6 ? current.conditions.filter((condition) => condition !== "charmed" && condition !== "frightened") : current.conditions,
                                   barbarianZealotFanaticalFocusUsedThisRage: false,
                                   barbarianInstinctivePounceAvailable: (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 7,
