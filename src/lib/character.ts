@@ -108,6 +108,8 @@ export interface Character {
   barbarianWildHeartRageChoice?: "bear" | "eagle" | "wolf";
   /** Chosen level-6 Path of the Wild Heart aspect. */
   barbarianWildHeartAspectChoice?: "owl" | "panther" | "salmon";
+  /** Locks the selected Wild Heart aspect until the next Long Rest. */
+  barbarianWildHeartAspectLockedUntilLongRest?: boolean;
   /** Chosen level-14 Power of the Wilds option for the current/next Rage. */
   barbarianWildHeartPowerChoice?: "falcon" | "lion" | "ram";
   /** Whether the Lion's 5-foot aura is currently being applied to an enemy attack. */
