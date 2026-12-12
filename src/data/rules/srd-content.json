@@ -931,8 +931,9 @@
           "id": "berserker-intimidating-presence",
           "name": "Félelmetes jelenlét",
           "level": 14,
-          "description": "Bónuszakcióként 30 láb sugarú kisugárzásban választott lényeket próbára tehetsz Bölcsesség mentődobással. Sikertelenség esetén 1 percig megrémülnek; a mentést a köreik végén megismételhetik.",
+          "description": "Bónuszakcióként 50 láb sugarú kisugárzást hozol létre. Az általad választott lények Bölcsesség-mentőt dobnak (DC = 8 + Erő módosító + jártassági bónusz). Sikertelen mentés esetén 1 percig Rémültek; minden érintett lény a saját köre végén megismétli a mentőt, siker esetén megszüntetve a hatást. Hosszú pihenő után töltődik vissza; egy Dühöngés-használat elköltésével akció nélkül is visszaállíthatod.",
           "activation": "bonus",
+          "uses": { "max": "1", "recharge": "long" },
           "effects": []
         }
       ]

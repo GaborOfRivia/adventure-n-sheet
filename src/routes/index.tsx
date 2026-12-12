@@ -3728,6 +3728,9 @@ function Index() {
                               activateCoronaOfLight();
                             } else if (entry.feature.id === "divine-intervention") {
                               setDivineInterventionOpen((open) => !open);
+                            } else if (entry.feature.id === "berserker-intimidating-presence") {
+                              void activateFeature(entry);
+                              setSpellCastNotice("Félelmetes jelenlét aktiválva: az általad választott lények 50 lábon belül Bölcsesség-mentőt dobnak DC " + (8 + derived.abilities.str.modifier + derived.proficiencyBonus) + " ellen. Sikertelenség esetén 1 percig Rémültek; a mentést minden érintett a saját köre végén megismétli. Hosszú pihenőig nem használhatod újra, kivéve ha egy Dühöngés-használatot költesz el a visszaállítására.");
                             } else {
                               void activateFeature(entry);
                             }
@@ -3758,6 +3761,31 @@ function Index() {
                                 : rollCount
                                 ? "Használat / dobás"
                                 : "Használat"}
+                        </button>
+                      )}
+                      {entry.feature.id === "berserker-intimidating-presence" && resource && resource.current <= 0 && (
+                        <button
+                          type="button"
+                          className="ddb-secondary-button"
+                          disabled={!derived.resources.find((item) => item.id === "barbarian.rage") || (derived.resources.find((item) => item.id === "barbarian.rage")?.current ?? 0) <= 0}
+                          onClick={() => {
+                            const rageResource = derived.resources.find((item) => item.id === "barbarian.rage");
+                            if (!rageResource || rageResource.current <= 0) return;
+                            spendFeatureResource(rageResource);
+                            setCharacter((current) => ({
+                              ...current,
+                              resources: {
+                                ...current.resources,
+                                featureUses: {
+                                  ...(current.resources?.featureUses ?? {}),
+                                  [resource.id]: resource.max,
+                                },
+                              },
+                            }));
+                            setSpellCastNotice("A Félelmetes jelenlét használata visszaállt egy Dühöngés-használat elköltésével. Ez nem igényelt akciót.");
+                          }}
+                        >
+                          Dühöngés-használat elköltése · Félelmetes jelenlét visszaállítása
                         </button>
                       )}
                       {entry.feature.id === "war-gods-blessing" && warGodsBlessingOpen && (
