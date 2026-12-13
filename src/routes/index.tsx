@@ -399,7 +399,9 @@ function Index() {
   }, [obr]);
 
   const characterClass = classes.find((item) => item.id === character.classId) ?? classes[0]!;
-  const canUseSpellbook = characterClass.casterType !== "none";
+  const barbarianClassLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+  const hasWildHeartRitualSpells = character.subclasses?.barbarian === "path-of-the-wild-heart" && barbarianClassLevel >= 3;
+  const canUseSpellbook = characterClass.casterType !== "none" || hasWildHeartRitualSpells;
   const classSubclasses = subclasses.filter((item) => item.classId === character.classId);
   const characterSubclass = classSubclasses.find(
     (item) => item.id === character.subclasses?.[character.classId],
@@ -1335,6 +1337,11 @@ function Index() {
       setRollError("Dühöngés közben nem varázsolhatsz, és nem tarthatsz fenn összpontosítást.");
       return;
     }
+    const isWildHeartRitualSpell = ["speak-with-animals", "beast-sense", "commune-with-nature"].includes(spell.id);
+    if (isWildHeartRitualSpell && (!hasWildHeartRitualSpells || !asRitual)) {
+      setRollError("A Vad szív útjának ezek a varázslatai kizárólag rituáléként mondhatók el.");
+      return;
+    }
     if (asRitual && (viaDivineIntervention || !spell.ritual || spell.level === 0)) {
       setRollError("Ezt a varázslatot nem lehet rituáléként elmondani.");
       return;
@@ -1459,7 +1466,8 @@ function Index() {
             .find((item) => item.id === entry.classId),
         )
         .find((rule) => rule?.spellcasting?.casterType !== "none");
-      const ability = casterClass?.spellcasting?.ability;
+      const isWildHeartRitualSpell = ["speak-with-animals", "beast-sense", "commune-with-nature"].includes(spell.id) && hasWildHeartRitualSpells;
+      const ability = isWildHeartRitualSpell ? "wis" : casterClass?.spellcasting?.ability;
       const abilityModifier =
         ability && ABILITY_IDS.includes(ability as AbilityId)
           ? derived.abilities[ability as AbilityId].modifier
@@ -5462,19 +5470,23 @@ function Index() {
                               Célpontok: legfeljebb {spellTargetCountForSlot(spell, slot?.level ?? spell.level)}
                             </small>
                           )}
-                          <button
-
-                            type="button"
-
-                            disabled={!rollReady || (spell.level > 0 && slot === undefined)}
-
-                            onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}
-
-                          >
-
-                            Elmondás{slot ? ` · ${slot.level}. szint` : ""}
-
-                          </button>
+                          { ["speak-with-animals", "beast-sense", "commune-with-nature"].includes(spell.id) ? (
+                            <button
+                              type="button"
+                              disabled={!rollReady || !hasWildHeartRitualSpells}
+                              onClick={() => void castSpell(spell, false, true)}
+                            >
+                              Rituálé elvégzése · varázshely nélkül
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={!rollReady || (spell.level > 0 && slot === undefined)}
+                              onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}
+                            >
+                              Elmondás{slot ? ` · ${slot.level}. szint` : ""}
+                            </button>
+                          )}
 
                         </div>
                       </div>
