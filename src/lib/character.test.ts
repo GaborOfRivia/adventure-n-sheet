@@ -3,6 +3,7 @@ import {
   defaultCharacter,
   BARBARIAN_WEAPON_MASTERY_WEAPONS,
   barbarianWeaponMasteryCount,
+  batteringRootsMasteryOptions,
   abilityScoreImprovementLevels,
   grantsAbilityScoreImprovement,
   grantsEpicBoon,
@@ -24,6 +25,15 @@ describe("Barbarian Weapon Mastery progression", () => {
     expect([0, 1, 3, 4, 7, 8, 11, 12, 15, 16, 18, 19, 20].map(barbarianWeaponMasteryCount)).toEqual([
       0, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7,
     ]);
+  });
+});
+
+describe("World Tree Battering Roots mastery options", () => {
+  it("offers only a different mastery property from Push or Topple", () => {
+    expect(batteringRootsMasteryOptions("push")).toEqual(["topple"]);
+    expect(batteringRootsMasteryOptions("topple")).toEqual(["push"]);
+    expect(batteringRootsMasteryOptions("sap")).toEqual(["push", "topple"]);
+    expect(batteringRootsMasteryOptions(undefined)).toEqual(["push", "topple"]);
   });
 });
 
