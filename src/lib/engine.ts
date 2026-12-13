@@ -214,6 +214,7 @@ export interface DerivedSheet {
 const INCAPACITATING_CONDITIONS = new Set<ConditionId>([
   "incapacitated",
   "paralyzed",
+  "petrified",
   "stunned",
   "unconscious",
 ]);
@@ -248,6 +249,7 @@ export const CONDITION_LABELS: Record<ConditionId, string> = {
   invisible: "Láthatatlan",
   incapacitated: "Cselekvőképtelen",
   paralyzed: "Bénult",
+  petrified: "Megkövült",
   poisoned: "Mérgezett",
   prone: "Földre került",
   restrained: "Lefogott",
@@ -275,6 +277,10 @@ const CONDITION_ADJUSTMENTS: Record<
     { type: "disadvantage", on: "attack.against" },
   ],
   paralyzed: [
+    { type: "advantage", on: "attack.against" },
+    { type: "disadvantage", on: "ability-check" },
+  ],
+  petrified: [
     { type: "advantage", on: "attack.against" },
     { type: "disadvantage", on: "ability-check" },
   ],
@@ -597,12 +603,7 @@ export function deriveSheet(
       rollAdjustments.push({ type: "advantage", on: "attack", source: "A vadon dühe · Farkas" });
     }
   }
-  const isIncapacitated = (character.conditions ?? []).some((condition) =>
-    condition === "incapacitated" ||
-    condition === "paralyzed" ||
-    condition === "stunned" ||
-    condition === "unconscious"
-  );
+  const isIncapacitated = hasIncapacitatingCondition(character.conditions ?? []);
   if (barbarianLevel >= 2 && !isIncapacitated) {
     rollAdjustments.push({ type: "advantage", on: "save.dex", source: "Veszélyérzék" });
   }

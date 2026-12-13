@@ -130,14 +130,14 @@ describe("Barbarian · Dühöngés megszakadása", () => {
     expect(isMindlessRageImmuneCondition(6, true, true, "poisoned")).toBe(false);
   });
 
-  it.each(["incapacitated", "paralyzed", "stunned", "unconscious"] as const)(
+  it.each(["incapacitated", "paralyzed", "petrified", "stunned", "unconscious"] as const)(
     "ends Rage before level 15 when the character is %s",
     (condition) => {
       expect(shouldEndBarbarianRage(14, [condition])).toBe(true);
     },
   );
 
-  it.each(["incapacitated", "paralyzed", "stunned"] as const)(
+  it.each(["incapacitated", "paralyzed", "petrified", "stunned"] as const)(
     "does not end Persistent Rage at level 15 when the character is %s",
     (condition) => {
       expect(shouldEndBarbarianRage(15, [condition])).toBe(false);
@@ -150,6 +150,7 @@ describe("Barbarian · Dühöngés megszakadása", () => {
 
   it("prevents Rage activation whenever an incapacitating condition is present", () => {
     expect(hasIncapacitatingCondition(["stunned"])).toBe(true);
+    expect(hasIncapacitatingCondition(["petrified"])).toBe(true);
     expect(hasIncapacitatingCondition(["prone"])).toBe(false);
   });
 });
