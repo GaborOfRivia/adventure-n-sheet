@@ -5536,6 +5536,12 @@ function Index() {
                 }}>Új kör · körönkénti képességek visszaállítása</button>
               )}
             </div>
+            {(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 5 && (
+              <section className="ddb-feature-controls" role="status">
+                <strong>Extra Attack · 2 támadás az Attack akcióval</strong>
+                <small>Az 5. barbárszinttől, amikor a Támadás akciót választod, kétszer támadhatsz. A két támadást külön-külön indítsd a támadáslistából; ez nem jelent két külön akciót, és nem ad további bónuszakciót vagy reakciót.</small>
+              </section>
+            )}
             {(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) > 0 && (() => {
               const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
               const choiceCount = barbarianWeaponMasteryCount(barbarianLevel);
