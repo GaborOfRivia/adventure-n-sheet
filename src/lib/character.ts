@@ -75,6 +75,10 @@ export interface Attack {
   weaponProperties?: WeaponProperty[];
   /** The weapon's normal mastery property, if it has one. */
   weaponType?: string;
+  /** Alternate damage dice when a Versatile weapon is used with two hands. */
+  versatileDamage?: string;
+  /** Whether a Versatile weapon is currently being used with two hands. */
+  usingTwoHands?: boolean;
   mastery?: WeaponMastery;
   /** Additional mastery option selected for the World Tree's Battering Roots feature. */
   batteringRootsMastery?: "push" | "topple";
@@ -431,7 +435,8 @@ export function attackBonus(c: Character, atk: Attack) {
 /** Damage formula with the ability modifier added (2024 rules). */
 export function damageFormula(c: Character, atk: Attack) {
   const mod = abilityMod(effectiveAbilities(c)[atk.ability]);
-  const base = atk.damage.trim() || "0";
+  const versatileInUse = atk.weaponProperties?.includes("versatile") && atk.usingTwoHands === true;
+  const base = (versatileInUse && atk.versatileDamage?.trim() ? atk.versatileDamage.trim() : atk.damage.trim()) || "0";
   return mod === 0 ? base : `${base}${mod > 0 ? "+" : ""}${mod}`;
 }
 export const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
@@ -796,6 +801,8 @@ export function normalizeCharacter(
           proficient: attack.proficient === true,
           bonus: Number.isFinite(attack.bonus) ? attack.bonus : 0,
           damage: typeof attack.damage === "string" ? attack.damage : "1",
+          versatileDamage: typeof attack.versatileDamage === "string" ? attack.versatileDamage : undefined,
+          usingTwoHands: attack.usingTwoHands === true,
           damageType: typeof attack.damageType === "string" ? attack.damageType : "vágó",
           attackType: attack.attackType === "melee" || attack.attackType === "ranged" ? attack.attackType : undefined,
           weaponType: typeof attack.weaponType === "string" && BARBARIAN_WEAPON_MASTERY_WEAPONS.some((weapon) => weapon.id === attack.weaponType) ? attack.weaponType : undefined,
