@@ -218,6 +218,15 @@ const INCAPACITATING_CONDITIONS = new Set<ConditionId>([
   "unconscious",
 ]);
 
+export function isMindlessRageImmuneCondition(
+  barbarianLevel: number,
+  isBerserker: boolean,
+  rageActive: boolean,
+  condition: ConditionId,
+): boolean {
+  return barbarianLevel >= 6 && isBerserker && rageActive && (condition === "charmed" || condition === "frightened");
+}
+
 export function hasIncapacitatingCondition(conditions: readonly ConditionId[]): boolean {
   return conditions.some((condition) => INCAPACITATING_CONDITIONS.has(condition));
 }

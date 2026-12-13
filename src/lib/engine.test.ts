@@ -3,6 +3,7 @@ import { defaultCharacter } from "./character";
 import {
   applyRest,
   hasIncapacitatingCondition,
+  isMindlessRageImmuneCondition,
   shouldEndBarbarianRage,
   indomitableMightTotal,
   divineSparkDiceAtLevel,
@@ -120,6 +121,15 @@ function characterWithClass(classId: string, level: number) {
 }
 
 describe("Barbarian · Dühöngés megszakadása", () => {
+  it("blocks Charmed and Frightened while a level 6+ Berserker is raging", () => {
+    expect(isMindlessRageImmuneCondition(6, true, true, "charmed")).toBe(true);
+    expect(isMindlessRageImmuneCondition(6, true, true, "frightened")).toBe(true);
+    expect(isMindlessRageImmuneCondition(5, true, true, "charmed")).toBe(false);
+    expect(isMindlessRageImmuneCondition(6, false, true, "charmed")).toBe(false);
+    expect(isMindlessRageImmuneCondition(6, true, false, "frightened")).toBe(false);
+    expect(isMindlessRageImmuneCondition(6, true, true, "poisoned")).toBe(false);
+  });
+
   it.each(["incapacitated", "paralyzed", "stunned", "unconscious"] as const)(
     "ends Rage before level 15 when the character is %s",
     (condition) => {
