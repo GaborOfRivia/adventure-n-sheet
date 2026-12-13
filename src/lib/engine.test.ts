@@ -167,6 +167,18 @@ describe("Barbarian · Veszélyérzék", () => {
   });
 });
 
+describe("Barbár · Vad ösztön", () => {
+  it("grants initiative advantage from Barbarian level 7", () => {
+    const below = deriveSheet(characterWithClass("barbarian", 6), SRD_CONTENT);
+    const atLevel = deriveSheet(characterWithClass("barbarian", 7), SRD_CONTENT);
+    const nonBarbarian = deriveSheet(characterWithClass("fighter", 7), SRD_CONTENT);
+
+    expect(resolveRollMode(below.rollAdjustments, "initiative", "normal")).toBe("normal");
+    expect(resolveRollMode(atLevel.rollAdjustments, "initiative", "normal")).toBe("advantage");
+    expect(resolveRollMode(nonBarbarian.rollAdjustments, "initiative", "normal")).toBe("normal");
+  });
+});
+
 describe("Vad szív útja · A vadon dühe", () => {
   it("grants Bear resistance to all damage except Force, Necrotic, Psychic, and Radiant while raging", () => {
     const character = characterWithClass("barbarian", 3);
