@@ -897,8 +897,7 @@ function Index() {
     setPreserveLifeTargets((current) =>
       current.map((target) => {
         if (target.id === id) return { ...target, ...patch };
-        return patch.isSelf ? { ...target, isSelf: false } : target;
-      }),
+        return patch.isSelf ? { ...target, isSelf: false } : target;      }),
     );
   }
 
@@ -1338,7 +1337,7 @@ function Index() {
       return;
     }
     const isWildHeartRitualSpell = ["speak-with-animals", "beast-sense", "commune-with-nature"].includes(spell.id);
-    if (isWildHeartRitualSpell && (!hasWildHeartRitualSpells || !asRitual)) {
+    if (isWildHeartRitualSpell && (!hasWildHeartRitualSpells || !asRitual || (spell.id === "commune-with-nature" && barbarianClassLevel < 10))) {
       setRollError("A Vad szív útjának ezek a varázslatai kizárólag rituáléként mondhatók el.");
       return;
     }
@@ -1373,7 +1372,7 @@ function Index() {
     const targetCount = spellTargetCountForSlot(spell, slot?.level ?? spell.level);
     setSpellCastNotice(
       asRitual
-        ? `${spellDisplayName(spell)}: rituáléként elmondva, varázshely felhasználása nélkül.`
+        ? `${spellDisplayName(spell)}: rituáléként elmondva, varázshely felhasználása nélkül (+10 perc elmondási idő).`
         : viaDivineIntervention
           ? `${spellDisplayName(spell)}: elmondva az Isteni közbeavatkozással.`
           : slot
@@ -1797,8 +1796,7 @@ function Index() {
     if (usesBrutalStrike) damageParts.push(rageLevel >= 17 ? "2d10" : "1d10");
     if (rageBonus) damageParts.push(String(rageBonus));
     if (usesFrenzy && rageBonus > 0) damageParts.push(barbarianFrenzyDamageFormula(rageBonus));
-    if (usesDivineFury) damageParts.push(barbarianDivineFuryDamageFormula(rageLevel));
-    const rageDamage = damageParts.join("+");
+    if (usesDivineFury) damageParts.push(barbarianDivineFuryDamageFormula(rageLevel));    const rageDamage = damageParts.join("+");
     const formula = usesDivineStrike
       ? divineStrikeDamageFormula(rageDamage, character.divineStrikeDamageType ?? "radiant", clericLevel)
       : rageDamage;
@@ -2697,8 +2695,7 @@ function Index() {
                       <input
                         aria-label="Sebzés vagy gyógyítás értéke"
                         type="number"
-                        min="1"
-                        step="1"
+                        min="1"                        step="1"
                         inputMode="numeric"
                         value={hpAdjustmentAmount}
                         onChange={(event) => setHpAdjustmentAmount(event.target.value)}
@@ -3297,14 +3294,14 @@ function Index() {
                               <button
                                 type="button"
                                 className="ddb-secondary-button"
-                                onClick={() => setSpellCastNotice("Állatokkal beszélgetés (Speak with Animals): a rituálé elkezdve. 10 percig megérted az állatok beszédét, és szóban kommunikálhatsz velük.")}
+                                onClick={() => { const spell = derived.spells.find((item) => item.id === "speak-with-animals"); if (spell) void castSpell(spell, false, true); }}
                               >
                                 Állatokkal beszélgetés · rituálé
                               </button>
                               <button
                                 type="button"
                                 className="ddb-secondary-button"
-                                onClick={() => setSpellCastNotice("Bestiaérzék (Beast Sense): a rituálé elkezdve. Érints meg egy készséges Bestiát; összpontosítással, legfeljebb 1 órán át érzékelhetsz az érzékein keresztül. Ezalatt a saját környezetedet nem érzékeled.")}
+                                onClick={() => { const spell = derived.spells.find((item) => item.id === "beast-sense"); if (spell) void castSpell(spell, false, true); }}
                               >
                                 Bestiaérzék · rituálé
                               </button>
@@ -3322,7 +3319,7 @@ function Index() {
                             <button
                               type="button"
                               className="ddb-secondary-button"
-                              onClick={() => setSpellCastNotice("Társalgás a természettel (Commune with Nature): a rituálé elkezdve. Az elmondás 10 perccel hosszabb, mint a varázslat 1 perces elmondási ideje. A varázslat a környező természet természetfeletti ismeretét adja; a DM közli a területre vonatkozó információkat.")}
+                              onClick={() => { const spell = derived.spells.find((item) => item.id === "commune-with-nature"); if (spell) void castSpell(spell, false, true); }}
                             >
                               Társalgás a természettel · rituálé
                             </button>
@@ -3597,8 +3594,7 @@ function Index() {
                             <small>
                               {character.barbarianZealotRageOfTheGodsActive
                                 ? "Isteni harcos alak aktív. A megmentés reakciót és egy Dühöngés-használatot fogyaszt; a célpont HP-ját kézzel állítsd a Barbár-szintedre."
-                                : character.barbarianZealotRageOfTheGodsUsedSinceLongRest
-                                  ? "Az isteni harcos alakot már használtad; hosszú pihenő után válik újra elérhetővé."
+                                : character.barbarianZealotRageOfTheGodsUsedSinceLongRest                                  ? "Az isteni harcos alakot már használtad; hosszú pihenő után válik újra elérhetővé."
                                   : "A képességet a Dühöngés aktiválásakor választhatod, és hosszú pihenőnként egyszer használhatod."}
                             </small>
                           </div>
@@ -4497,8 +4493,7 @@ function Index() {
                                         onClick={() => void rollActiveSpellOption("spirit-guardians", option.id)}
                                       >
                                         {option.label} dobása
-                                      </button>
-                                    ))}
+                                      </button>                                    ))}
                                   </div>
                                 </>
                               )}
@@ -5397,8 +5392,7 @@ function Index() {
                             <div className="ddb-spellbook-details">
                               <p>{spell.description || "Ehhez a varázslathoz még nincs leírás."}</p>
                               <div className="ddb-spellbook-metadata">
-                                <span>Időtartam: {spell.duration ?? "—"}</span>
-                                <span>Összetevők: {components || "—"}{spell.components.material && spell.components.materialDescription ? ` · ${spell.components.materialDescription}` : ""}</span>
+                                <span>Időtartam: {spell.duration ?? "—"}</span>                                <span>Összetevők: {components || "—"}{spell.components.material && spell.components.materialDescription ? ` · ${spell.components.materialDescription}` : ""}</span>
                                 <span>{spell.concentration ? "Összpontosítást igényel" : "Nem igényel összpontosítást"}</span>
                                 {spell.ritual && <span>Rituálé: +10 perc, varázshely nélkül</span>}
                               </div>
@@ -5473,10 +5467,10 @@ function Index() {
                           { ["speak-with-animals", "beast-sense", "commune-with-nature"].includes(spell.id) ? (
                             <button
                               type="button"
-                              disabled={!rollReady || !hasWildHeartRitualSpells}
+                              disabled={!rollReady || !hasWildHeartRitualSpells || (spell.id === "commune-with-nature" && barbarianClassLevel < 10)}
                               onClick={() => void castSpell(spell, false, true)}
                             >
-                              Rituálé elvégzése · varázshely nélkül
+                              Rituálé elvégzése · varázshely nélkül · +10 perc
                             </button>
                           ) : (
                             <button
@@ -6297,8 +6291,7 @@ function Index() {
                     </select>
                   </label>
                   <div className="ddb-origin-info">
-                    <strong>Származási adottság</strong>
-                    <span>{backgrounds.find((item) => item.id === draft.backgroundId)?.feat}</span>
+                    <strong>Származási adottság</strong>                    <span>{backgrounds.find((item) => item.id === draft.backgroundId)?.feat}</span>
                   </div>
                   <fieldset className="ddb-choice-group">
                     <legend>Képességnövelés (csak a háttér képességeiből)</legend>
