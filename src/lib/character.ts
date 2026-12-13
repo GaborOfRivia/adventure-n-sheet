@@ -170,6 +170,8 @@ export interface Character {
   barbarianWildHeartEagleBonusActionUsedThisTurn?: boolean;
   /** Whether the World Tree's Life-Giving Force has been used this turn. */
   barbarianWorldTreeLifeGivingForceUsedThisTurn?: boolean;
+  /** Whether the World Tree's Vitality Surge temp HP choice is still available for the current Rage. */
+  barbarianWorldTreeVitalitySurgeAvailable?: boolean;
   /** Whether the World Tree's Branches of the Tree reaction has been used since the last turn reset. */
   barbarianWorldTreeBranchesReactionUsed?: boolean;
   /** Whether the World Tree 150-foot group teleport has been used during the current Rage. */
@@ -791,6 +793,7 @@ export function normalizeCharacter(
     barbarianWildHeartWolfTargetNearby: r.barbarianWildHeartWolfTargetNearby === true,
     barbarianWildHeartEagleBonusActionUsedThisTurn: r.barbarianWildHeartEagleBonusActionUsedThisTurn === true,
     barbarianWorldTreeLifeGivingForceUsedThisTurn: r.barbarianWorldTreeLifeGivingForceUsedThisTurn === true,
+    barbarianWorldTreeVitalitySurgeAvailable: r.barbarianWorldTreeVitalitySurgeAvailable === true,
     barbarianWorldTreeBranchesReactionUsed: r.barbarianWorldTreeBranchesReactionUsed === true,
     barbarianWorldTreeTravel150UsedThisRage: r.barbarianWorldTreeTravel150UsedThisRage === true,
     barbarianZealotHealingDiceSpent: typeof r.barbarianZealotHealingDiceSpent === "number" && Number.isFinite(r.barbarianZealotHealingDiceSpent) ? Math.min(7, Math.max(0, Math.floor(r.barbarianZealotHealingDiceSpent))) : 0,
