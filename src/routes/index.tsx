@@ -1771,7 +1771,6 @@ function Index() {
       usesBrutalStrike ? "normal" : undefined,
     );
     setPendingCritical((previous) => ({ ...previous, [attack.id]: result?.natural === 20 }));
-    if (result && usesBrutalStrike) setBrutalStrikeUsedThisTurn(true);
   }
 
   async function performDamageRoll(attack: Character["attacks"][number]) {
@@ -1805,6 +1804,7 @@ function Index() {
     if (result && usesFrenzy) setCharacter((current) => ({ ...current, barbarianFrenzyUsedThisTurn: true }));
     if (result && usesDivineFury) setCharacter((current) => ({ ...current, barbarianDivineFuryUsedThisTurn: true }));
     if (result && usesBrutalStrike) {
+      setBrutalStrikeUsedThisTurn(true);
       const effectDescriptions = {
         "forceful-blow": "Erőteljes ütés: a célpont 15 lábbal hátralökődik; ezután legfeljebb fél sebességgel egyenesen felé mozoghatsz alkalmi támadás kiváltása nélkül.",
         "hamstring-blow": "Térdgyengítő ütés: a célpont sebessége 15 lábbal csökken a következő köröd kezdetéig. Egy célponton egyszerre csak egy Térdgyengítő ütés hat; mindig a legutóbbi érvényesül.",
