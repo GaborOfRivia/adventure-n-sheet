@@ -232,6 +232,16 @@ export function hasIncapacitatingCondition(conditions: readonly ConditionId[]): 
   return conditions.some((condition) => INCAPACITATING_CONDITIONS.has(condition));
 }
 
+export function automaticallyFailsSavingThrow(
+  conditions: readonly ConditionId[],
+  target: string,
+): boolean {
+  const ability = target.startsWith("save.") ? target.slice("save.".length) : "";
+  return (ability === "str" || ability === "dex") && conditions.some((condition) =>
+    condition === "paralyzed" || condition === "petrified" || condition === "unconscious"
+  );
+}
+
 export function shouldEndBarbarianRage(
   barbarianLevel: number,
   conditions: readonly ConditionId[],
