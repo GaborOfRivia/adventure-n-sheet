@@ -15,6 +15,32 @@ import {
 } from "./character";
 import { SRD_CONTENT } from "./rules";
 import { contentPackSchema } from "@/types/rules";
+import { WEAPON_CATALOG, WEAPON_BY_ID } from "./weapons";
+
+describe("2024 PHB weapon catalog", () => {
+  it("contains all 38 simple and martial melee and ranged weapons with complete table data", () => {
+    expect(WEAPON_CATALOG).toHaveLength(38);
+    expect(new Set(WEAPON_CATALOG.map((weapon) => weapon.id)).size).toBe(38);
+    expect(WEAPON_CATALOG.filter((weapon) => weapon.category === "simple" && weapon.attackType === "melee")).toHaveLength(10);
+    expect(WEAPON_CATALOG.filter((weapon) => weapon.category === "simple" && weapon.attackType === "ranged")).toHaveLength(4);
+    expect(WEAPON_CATALOG.filter((weapon) => weapon.category === "martial" && weapon.attackType === "melee")).toHaveLength(18);
+    expect(WEAPON_CATALOG.filter((weapon) => weapon.category === "martial" && weapon.attackType === "ranged")).toHaveLength(6);
+    expect(WEAPON_CATALOG.every((weapon) => weapon.name && weapon.englishName && weapon.damage && weapon.damageType && weapon.mastery && weapon.weight && weapon.cost)).toBe(true);
+    expect(WEAPON_BY_ID.longsword).toMatchObject({ damage: "1d8", versatileDamage: "1d10", mastery: "sap", weight: "3 lb.", cost: "15 GP" });
+    expect(WEAPON_BY_ID["heavy-crossbow"]).toMatchObject({ normalRange: 100, longRange: 400, ammunitionType: "számszeríjvessző" });
+  });
+
+  it("includes ranged weapon types among Barbarian Weapon Mastery choices", () => {
+    const character = defaultCharacter();
+    character.classId = "barbarian";
+    character.classLevels = [{ classId: "barbarian", level: 1 }];
+    const normalized = normalizeCharacter({
+      ...character,
+      barbarianWeaponMasteryChoices: ["longbow", "pistol"],
+    }, [SRD_CONTENT]);
+    expect(normalized?.barbarianWeaponMasteryChoices).toEqual(["longbow", "pistol"]);
+  });
+});
 
 describe("2024 character calculations", () => {
   it("uses the alternate damage formula only when a Versatile weapon is wielded with two hands", () => {
