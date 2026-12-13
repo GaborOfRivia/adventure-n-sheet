@@ -3672,8 +3672,8 @@ function Index() {
                                 const result = await performRoll(`1d20${signed(derived.savingThrows.con.bonus)}`, "Könyörtelen düh · Állóképesség mentődobás", "save", false, "save.con");
                                 if (!result) return;
                                 if (result.total >= dc) {
-                                  setCharacter((current) => ({ ...current, hp: { ...current.hp, current: barbarianLevel * 2 }, resources: { ...current.resources, deathSaves: { successes: 0, failures: 0 } } }));
-                                  setSpellCastNotice(`Sikeres Könyörtelen düh! Életerőd ${barbarianLevel * 2} pontra emelkedik.`);
+                                  setCharacter((current) => ({ ...current, hp: { ...current.hp, current: barbarianLevel * 2 }, resources: { ...current.resources, deathSaves: { successes: 0, failures: 0 } }, barbarianRelentlessRageDc: dc + 5 }));
+                                  setSpellCastNotice(`Sikeres Könyörtelen düh! Életerőd ${barbarianLevel * 2} pontra emelkedik. A következő mentődobás DC-je ${dc + 5}.`);
                                 } else {
                                   setCharacter((current) => ({ ...current, barbarianRelentlessRageDc: dc + 5 }));
                                   setSpellCastNotice(`Sikertelen mentődobás. A következő Könyörtelen düh DC-je ${dc + 5}.`);
