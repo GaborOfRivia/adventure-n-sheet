@@ -239,16 +239,15 @@ describe("Vad szív útja · A vadon dühe", () => {
     expect(sheet.damageResistances).not.toEqual(expect.arrayContaining(["force", "necrotic", "psychic", "radiant"]));
   });
 
-  it("grants Wolf advantage on attacks only when the target is marked within 5 feet", () => {
+  it("does not grant Wolf aura advantage to the Barbarian's own attacks", () => {
     const character = characterWithClass("barbarian", 3);
     character.subclasses = { barbarian: "path-of-the-wild-heart" };
     character.barbarianRageActive = true;
     character.barbarianWildHeartRageChoice = "wolf";
-    expect(resolveRollMode(deriveSheet(character, SRD_CONTENT).rollAdjustments, "attack.str", "normal")).toBe("normal");
     character.barbarianWildHeartWolfTargetNearby = true;
     const sheet = deriveSheet(character, SRD_CONTENT);
-    expect(resolveRollMode(sheet.rollAdjustments, "attack.str", "normal")).toBe("advantage");
-    expect(resolveRollMode(sheet.rollAdjustments, "attack.dex", "normal")).toBe("advantage");
+    expect(resolveRollMode(sheet.rollAdjustments, "attack.str", "normal")).toBe("normal");
+    expect(resolveRollMode(sheet.rollAdjustments, "attack.dex", "normal")).toBe("normal");
   });
 
   it("does not grant the Wild Heart options while Rage is inactive or to another path", () => {
