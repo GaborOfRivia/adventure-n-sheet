@@ -41,6 +41,10 @@ export type WeaponProperty = (typeof WEAPON_PROPERTIES)[number];
 export const WEAPON_MASTERIES = ["cleave", "graze", "nick", "push", "sap", "slow", "topple", "vex"] as const;
 export type WeaponMastery = (typeof WEAPON_MASTERIES)[number];
 
+export function batteringRootsMasteryOptions(currentMastery?: WeaponMastery): ("push" | "topple")[] {
+  return (["push", "topple"] as const).filter((mastery) => mastery !== currentMastery);
+}
+
 export const BARBARIAN_WEAPON_MASTERY_WEAPONS = [
 { id: "club", label: "Bunkósbot (Club)" }, { id: "dagger", label: "Tőr (Dagger)" },
 { id: "greatclub", label: "Nagy bunkósbot (Greatclub)" }, { id: "handaxe", label: "Kézi fejsze (Handaxe)" },
