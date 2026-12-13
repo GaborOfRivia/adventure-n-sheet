@@ -7,6 +7,7 @@ import {
   experienceForLevel,
   experienceForNextLevel,
   effectiveAbilities,
+  damageFormula,
   maximumHitPoints,
   normalizeCharacter,
   proficiencyBonus,
@@ -16,6 +17,19 @@ import { SRD_CONTENT } from "./rules";
 import { contentPackSchema } from "@/types/rules";
 
 describe("2024 character calculations", () => {
+  it("uses the alternate damage formula only when a Versatile weapon is wielded with two hands", () => {
+    const character = defaultCharacter();
+    const attack = {
+      ...character.attacks[0],
+      damage: "1d8",
+      versatileDamage: "1d10",
+      weaponProperties: ["versatile"] as const,
+    };
+    expect(damageFormula(character, { ...attack, usingTwoHands: false })).toBe("1d8+2");
+    expect(damageFormula(character, { ...attack, usingTwoHands: true })).toBe("1d10+2");
+    expect(damageFormula(character, { ...attack, weaponProperties: [], usingTwoHands: true })).toBe("1d8+2");
+  });
+
   it("stores and validates weapon properties and mastery for attacks", () => {
     const character = defaultCharacter();
     expect(character.attacks[0]).toMatchObject({
