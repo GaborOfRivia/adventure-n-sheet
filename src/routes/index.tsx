@@ -43,6 +43,8 @@ import {
 } from "@/lib/rules";
 import {
   applyRest,
+  hasIncapacitatingCondition,
+  shouldEndBarbarianRage,
   indomitableMightTotal,
   blessedHealerBonus,
   divineSparkDiceAtLevel,
@@ -413,9 +415,7 @@ function Index() {
   }, [character.hp.current, character.barbarianZealotRageOfTheGodsActive]);
   useEffect(() => {
     const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
-    const rageEndingCondition = barbarianLevel >= 15
-      ? character.conditions.includes("unconscious")
-      : character.conditions.includes("incapacitated");
+    const rageEndingCondition = shouldEndBarbarianRage(barbarianLevel, character.conditions);
     if (
       character.barbarianRageActive &&
       (character.wearingHeavyArmor === true || rageEndingCondition)
@@ -3732,7 +3732,7 @@ function Index() {
                             if (entry.feature.id === "reckless-attack") {
                               setCharacter((current) => ({ ...current, barbarianRecklessAttackActive: !current.barbarianRecklessAttackActive }));
                             } else if (entry.feature.id === "rage") {
-                              if (!character.barbarianRageActive && character.conditions.includes("incapacitated")) return;
+                              if (!character.barbarianRageActive && hasIncapacitatingCondition(character.conditions)) return;
                               if (character.barbarianRageActive) {
                                 setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWildHeartLionAuraApplied: false, barbarianWildHeartRamTargetEligible: false, barbarianWildHeartRamProneApplied: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false, barbarianZealotFanaticalFocusUsedThisRage: false }));
                               } else if (resource && resource.current > 0) {

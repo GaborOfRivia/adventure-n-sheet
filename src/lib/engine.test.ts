@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { defaultCharacter } from "./character";
 import {
   applyRest,
+  hasIncapacitatingCondition,
+  shouldEndBarbarianRage,
   indomitableMightTotal,
   divineSparkDiceAtLevel,
   radianceOfTheDawnDamageFormula,
@@ -115,6 +117,31 @@ function characterWithClass(classId: string, level: number) {
   }
   return character;
 }
+
+describe("Barbarian · Dühöngés megszakadása", () => {
+  it.each(["incapacitated", "paralyzed", "stunned", "unconscious"] as const)(
+    "ends Rage before level 15 when the character is %s",
+    (condition) => {
+      expect(shouldEndBarbarianRage(14, [condition])).toBe(true);
+    },
+  );
+
+  it.each(["incapacitated", "paralyzed", "stunned"] as const)(
+    "does not end Persistent Rage at level 15 when the character is %s",
+    (condition) => {
+      expect(shouldEndBarbarianRage(15, [condition])).toBe(false);
+    },
+  );
+
+  it("ends Persistent Rage at level 15 when the character is unconscious", () => {
+    expect(shouldEndBarbarianRage(15, ["unconscious"])).toBe(true);
+  });
+
+  it("prevents Rage activation whenever an incapacitating condition is present", () => {
+    expect(hasIncapacitatingCondition(["stunned"])).toBe(true);
+    expect(hasIncapacitatingCondition(["prone"])).toBe(false);
+  });
+});
 
 describe("Barbarian · Veszélyérzék", () => {
   it("grants Dexterity saving throw advantage from Barbarian level 2", () => {

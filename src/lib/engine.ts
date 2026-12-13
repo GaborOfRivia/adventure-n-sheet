@@ -207,6 +207,26 @@ export interface DerivedSheet {
   damageResistances: string[];
 }
 
+const INCAPACITATING_CONDITIONS = new Set<ConditionId>([
+  "incapacitated",
+  "paralyzed",
+  "stunned",
+  "unconscious",
+]);
+
+export function hasIncapacitatingCondition(conditions: readonly ConditionId[]): boolean {
+  return conditions.some((condition) => INCAPACITATING_CONDITIONS.has(condition));
+}
+
+export function shouldEndBarbarianRage(
+  barbarianLevel: number,
+  conditions: readonly ConditionId[],
+): boolean {
+  return barbarianLevel >= 15
+    ? conditions.includes("unconscious")
+    : hasIncapacitatingCondition(conditions);
+}
+
 export const CONDITION_LABELS: Record<ConditionId, string> = {
   charmed: "Bűvölt",
   blinded: "Vak",
