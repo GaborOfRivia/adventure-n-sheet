@@ -44,6 +44,7 @@ import {
 } from "@/lib/rules";
 import {
   applyRest,
+  automaticallyFailsSavingThrow,
   hasIncapacitatingCondition,
   isMindlessRageImmuneCondition,
   shouldEndBarbarianRage,
@@ -1673,6 +1674,10 @@ function Index() {
     modeOverride?: "normal",
   ): Promise<RollResult | null> {
     if (!rollReady) return null;
+    if (kind === "save" && automaticallyFailsSavingThrow(character.conditions ?? [], target)) {
+      setRollError(`${label}: a jelenlegi állapotod miatt ezt a mentődobást automatikusan elbukod.`);
+      return null;
+    }
     setPendingRolls((count) => count + 1);
     setRollError("");
     try {
