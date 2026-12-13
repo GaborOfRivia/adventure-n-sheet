@@ -579,11 +579,13 @@ export function deriveSheet(
       { type: "advantage", on: "save.str", source: "Dühöngés" },
       { type: "advantage", on: "ability-check.str", source: "Dühöngés" },
       { type: "advantage", on: "skill.athletics", source: "Dühöngés" },
-      ...(["acrobatics", "intimidation", "perception", "stealth", "survival"] as const).map((skillId) => ({
-        type: "advantage" as const,
-        on: `skill.${skillId}`,
-        source: "Dühöngés",
-      })),
+      ...(barbarianLevel >= 3
+        ? (["acrobatics", "intimidation", "perception", "stealth", "survival"] as const).map((skillId) => ({
+            type: "advantage" as const,
+            on: `skill.${skillId}`,
+            source: "Dühöngés",
+          }))
+        : []),
     );
     damageResistances.push("bludgeoning", "piercing", "slashing");
   }
