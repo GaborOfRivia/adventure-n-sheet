@@ -1326,3 +1326,34 @@ describe("Barbarian · Legyőzhetetlen erő", () => {
     expect(indomitableMightTotal(12, 18, 18, "ability-check.dex")).toBe(12);
   });
 });
+
+
+describe("Barbarian · Vad szív rituális varázslatai", () => {
+  it("grants Speak with Animals and Beast Sense from level 3, then Commune with Nature from level 10", () => {
+    const character = defaultCharacter();
+    character.classId = "barbarian";
+    character.level = 3;
+    character.classLevels = [{ classId: "barbarian", level: 3 }];
+    character.subclasses = { barbarian: "path-of-the-wild-heart" };
+    const level3 = deriveSheet(character, SRD_CONTENT);
+    expect(level3.spells.map((spell) => spell.id)).toEqual(expect.arrayContaining(["speak-with-animals", "beast-sense"]));
+    expect(level3.spells.find((spell) => spell.id === "speak-with-animals")?.ritual).toBe(true);
+    expect(level3.spells.find((spell) => spell.id === "beast-sense")?.ritual).toBe(true);
+    expect(level3.spells.some((spell) => spell.id === "commune-with-nature")).toBe(false);
+
+    character.level = 10;
+    character.classLevels = [{ classId: "barbarian", level: 10 }];
+    const level10 = deriveSheet(character, SRD_CONTENT);
+    expect(level10.spells.map((spell) => spell.id)).toEqual(expect.arrayContaining(["speak-with-animals", "beast-sense", "commune-with-nature"]));
+  });
+
+  it("does not grant the Wild Heart rituals to another Barbarian subclass", () => {
+    const character = defaultCharacter();
+    character.classId = "barbarian";
+    character.level = 10;
+    character.classLevels = [{ classId: "barbarian", level: 10 }];
+    character.subclasses = { barbarian: "path-of-the-berserker" };
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.spells.map((spell) => spell.id)).not.toEqual(expect.arrayContaining(["speak-with-animals", "beast-sense", "commune-with-nature"]));
+  });
+});
