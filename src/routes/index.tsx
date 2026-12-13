@@ -5599,8 +5599,8 @@ function Index() {
                         <small>
                           {attack.weaponProperties?.map((property) => ({
                             heavy: "Nehéz", versatile: "Sokoldalú", reach: "Elérő", finesse: "Finom", light: "Könnyű",
-                            thrown: "Dobható", "two-handed": "Kétkezes", loading: "Újratöltés", ammunition: "Lőszer",
-                          }[property])).join(" · ")}
+                            thrown: "Dobható", "two-handed": "Kétkezes", "two-handed-unless-mounted": "Kétkezes (hátason kívül)", loading: "Újratöltés", ammunition: "Lőszer",
+                          }[property])).join(" · ")}{attack.weaponId === "lance" && attack.usingMount ? " · Hátason" : ""}
                           {attack.mastery ? <span className="ddb-weapon-mastery-highlight">MESTERI TULAJDONSÁG · {attack.mastery.toUpperCase()}</span> : ""}
                         </small>
                       ) : null}
@@ -5675,6 +5675,7 @@ function Index() {
                                         mastery: weapon.mastery,
                                         versatileDamage: weapon.versatileDamage,
                                         usingTwoHands: false,
+                                        usingMount: false,
                                         weaponNormalRange: weapon.normalRange,
                                         weaponLongRange: weapon.longRange,
                                         ammunitionType: weapon.ammunitionType,
@@ -5742,6 +5743,23 @@ function Index() {
                               ? <small>Ez a fegyvertípus szerepel a Barbár választásai között.</small>
                               : attack.weaponType ? <small>Ehhez a fegyvertípushoz a Barbár nem választott Fegyverjártasságot.</small> : null}
                           </>}
+                          {attack.weaponId === "lance" && (
+                            <div className="ddb-feature-controls">
+                              <label className="ddb-inline-edit">
+                                <input
+                                  type="checkbox"
+                                  checked={attack.usingMount === true}
+                                  onChange={(event) => setCharacter((current) => ({
+                                    ...current,
+                                    attacks: current.attacks.map((item) => item.id === attack.id
+                                      ? { ...item, usingMount: event.target.checked }
+                                      : item),
+                                  }))}
+                                />
+                                Hátason ülök (a lovagi lándzsa nem igényel két kezet)
+                              </label>
+                            </div>
+                          )}
                           {attack.weaponProperties?.includes("versatile") && (
                             <div className="ddb-feature-controls">
                               <label className="ddb-inline-edit">
@@ -5792,7 +5810,7 @@ function Index() {
                                 {{
                                   heavy: "Nehéz (Heavy)", versatile: "Sokoldalú (Versatile)", reach: "Elérő (Reach)",
                                   finesse: "Finom (Finesse)", light: "Könnyű (Light)", thrown: "Dobható (Thrown)",
-                                  "two-handed": "Kétkezes (Two-Handed)", loading: "Újratöltés (Loading)",
+                                  "two-handed": "Kétkezes (Two-Handed)", "two-handed-unless-mounted": "Kétkezes, ha nem vagy hátason (Two-Handed unless mounted)", loading: "Újratöltés (Loading)",
                                   ammunition: "Lőszer (Ammunition)",
                                 }[property]}
                               </label>

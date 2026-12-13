@@ -36,7 +36,7 @@ export interface ActiveDefense {
   remainingSeconds?: number;
 }
 
-export const WEAPON_PROPERTIES = ["ammunition", "finesse", "heavy", "light", "loading", "reach", "thrown", "two-handed", "versatile"] as const;
+export const WEAPON_PROPERTIES = ["ammunition", "finesse", "heavy", "light", "loading", "reach", "thrown", "two-handed", "two-handed-unless-mounted", "versatile"] as const;
 export type WeaponProperty = (typeof WEAPON_PROPERTIES)[number];
 export const WEAPON_MASTERIES = ["cleave", "graze", "nick", "push", "sap", "slow", "topple", "vex"] as const;
 export type WeaponMastery = (typeof WEAPON_MASTERIES)[number];
@@ -91,6 +91,8 @@ export interface Attack {
   versatileDamage?: string;
   /** Whether a Versatile weapon is currently being used with two hands. */
   usingTwoHands?: boolean;
+  /** Whether the character is mounted when using a Lance. */
+  usingMount?: boolean;
   mastery?: WeaponMastery;
   /** Additional mastery option selected for the World Tree's Battering Roots feature. */
   batteringRootsMastery?: "push" | "topple";
@@ -820,6 +822,7 @@ export function normalizeCharacter(
           damage: typeof attack.damage === "string" ? attack.damage : "1",
           versatileDamage: typeof attack.versatileDamage === "string" ? attack.versatileDamage : undefined,
           usingTwoHands: attack.usingTwoHands === true,
+          usingMount: attack.usingMount === true,
           damageType: typeof attack.damageType === "string" ? attack.damageType : "vágó",
           weaponId: typeof attack.weaponId === "string" && attack.weaponId.trim() ? attack.weaponId : undefined,
           weaponNormalRange: Number.isFinite(attack.weaponNormalRange) ? Math.max(0, Math.floor(attack.weaponNormalRange)) : undefined,
