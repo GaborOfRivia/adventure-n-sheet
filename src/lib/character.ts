@@ -56,11 +56,6 @@ export const BARBARIAN_WEAPON_MASTERY_WEAPONS = [
 { id: "scimitar", label: "Handzsár (Scimitar)" }, { id: "shortsword", label: "Rövidkard (Shortsword)" },
 { id: "trident", label: "Szigony (Trident)" }, { id: "war-pick", label: "Harci csákány (War Pick)" },
 { id: "warhammer", label: "Harci pöröly (Warhammer)" }, { id: "whip", label: "Ostor (Whip)" },
-{ id: "dart", label: "Hajítódárda (Dart)" }, { id: "light-crossbow", label: "Könnyű számszeríj (Light Crossbow)" },
-{ id: "shortbow", label: "Rövid íj (Shortbow)" }, { id: "sling", label: "Parittya (Sling)" },
-{ id: "blowgun", label: "Fúvócső (Blowgun)" }, { id: "hand-crossbow", label: "Kézi számszeríj (Hand Crossbow)" },
-{ id: "heavy-crossbow", label: "Nehéz számszeríj (Heavy Crossbow)" }, { id: "longbow", label: "Hosszú íj (Longbow)" },
-{ id: "musket", label: "Muskéta (Musket)" }, { id: "pistol", label: "Pisztoly (Pistol)" },
 ] as const;
 export function barbarianWeaponMasteryCount(level: number): number {
   return level >= 19 ? 7 : level >= 16 ? 6 : level >= 12 ? 5 : level >= 8 ? 4 : level >= 4 ? 3 : level >= 1 ? 2 : 0;
