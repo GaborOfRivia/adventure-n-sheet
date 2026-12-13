@@ -3506,23 +3506,23 @@ function Index() {
                               Dühöngésed aktiválásakor öltheted magadra az isteni harcos alakját. Az alak 1 percig tart, vagy amíg 0 életerőre nem csökkensz; a Dühöngésed korábbi vége önmagában nem szünteti meg.
                               Repülési sebességed megegyezik a sebességeddel, és lebeghetsz; ellenállsz a nekrotikus, pszichikus és sugárzó sebzésnek.
                             </small>
-                            <div className="ddb-feature-button-row">
-                              <button
-                                type="button"
-                                className="ddb-secondary-button"
-                                disabled={!character.barbarianRageActive || character.barbarianZealotRageOfTheGodsUsedSinceLongRest === true || character.barbarianZealotRageOfTheGodsActive === true}
-                                onClick={() => {
-                                  if (!character.barbarianRageActive || character.barbarianZealotRageOfTheGodsUsedSinceLongRest) return;
-                                  setCharacter((current) => ({
+                            {!character.barbarianRageActive && !character.barbarianZealotRageOfTheGodsUsedSinceLongRest && (
+                              <label className="ddb-inline-edit">
+                                <input
+                                  type="checkbox"
+                                  checked={character.barbarianZealotRageOfTheGodsOnNextRage === true}
+                                  onChange={(event) => setCharacter((current) => ({
                                     ...current,
-                                    barbarianZealotRageOfTheGodsActive: true,
-                                    barbarianZealotRageOfTheGodsUsedSinceLongRest: true,
-                                  }));
-                                  setSpellCastNotice("Az istenek dühe aktív: 1 percig repülhetsz és lebeghetsz, valamint ellenállsz a nekrotikus, pszichikus és sugárzó sebzésnek.");
-                                }}
-                              >
-                                Isteni harcos alak felvétele
-                              </button>
+                                    barbarianZealotRageOfTheGodsOnNextRage: event.target.checked,
+                                  }))}
+                                />
+                                Isteni harcos alak felvétele a következő Dühöngés aktiválásakor
+                              </label>
+                            )}
+                            {character.barbarianZealotRageOfTheGodsActive && (
+                              <strong>Isteni harcos alak aktív · 1 percig</strong>
+                            )}
+                            <div className="ddb-feature-button-row">
                               <button
                                 type="button"
                                 className="ddb-secondary-button"
@@ -3742,6 +3742,9 @@ function Index() {
                                 setCharacter((current) => ({
                                   ...current,
                                   barbarianRageActive: true,
+                                  barbarianZealotRageOfTheGodsActive: current.subclasses?.barbarian === "path-of-the-zealot" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && current.barbarianZealotRageOfTheGodsOnNextRage === true && current.barbarianZealotRageOfTheGodsUsedSinceLongRest !== true,
+                                  barbarianZealotRageOfTheGodsUsedSinceLongRest: current.subclasses?.barbarian === "path-of-the-zealot" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && current.barbarianZealotRageOfTheGodsOnNextRage === true && current.barbarianZealotRageOfTheGodsUsedSinceLongRest !== true ? true : current.barbarianZealotRageOfTheGodsUsedSinceLongRest,
+                                  barbarianZealotRageOfTheGodsOnNextRage: false,
                                   // Entering Rage immediately ends any active Concentration.
                                   concentrationSpell: undefined,
                                   conditions: current.subclasses?.barbarian === "path-of-the-berserker" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 6 ? current.conditions.filter((condition) => condition !== "charmed" && condition !== "frightened") : current.conditions,
