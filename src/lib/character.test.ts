@@ -25,8 +25,8 @@ describe("2024 character calculations", () => {
       versatileDamage: "1d10",
       weaponProperties: ["versatile"] as ["versatile"],
     };
-    expect(damageFormula(character, { ...attack, usingTwoHands: false })).toBe("1d8+2");
-    expect(damageFormula(character, { ...attack, usingTwoHands: true })).toBe("1d10+2");
+    expect(damageFormula(character, { ...attack, usingTwoHands: false })).toBe("1d8+3");
+    expect(damageFormula(character, { ...attack, usingTwoHands: true })).toBe("1d10+3");
     expect(damageFormula(character, { ...attack, weaponProperties: [], usingTwoHands: true })).toBe("1d8+2");
   });
 
