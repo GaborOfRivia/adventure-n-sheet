@@ -970,3 +970,7 @@ body {
 .ddb-app .ddb-armor-options label{display:flex;align-items:center;gap:7px;color:#cbd7e0;font-size:9px;line-height:1.4;cursor:pointer}
 .ddb-app .ddb-armor-options input{width:14px;height:14px;margin:0;accent-color:#b89a65}
 .ddb-app .ddb-armor-hint{display:block;margin-top:7px;color:#d9bd87;font-size:8px;line-height:1.5;text-align:left}
+
+
+/* Make weapon mastery easy to spot on each attack card. */
+.ddb-weapon-mastery-highlight{display:inline-flex;align-items:center;margin:5px 0 0;padding:4px 7px;border:1px solid #b88a43;border-radius:4px;background:#3a2d1b;color:#f3cf86;font-size:9px;font-weight:900;letter-spacing:.07em;line-height:1.3}
