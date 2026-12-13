@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   defaultCharacter,
   BARBARIAN_WEAPON_MASTERY_WEAPONS,
+  barbarianWeaponMasteryCount,
   abilityScoreImprovementLevels,
   grantsAbilityScoreImprovement,
   grantsEpicBoon,
@@ -17,6 +18,14 @@ import {
 import { SRD_CONTENT } from "./rules";
 import { contentPackSchema } from "@/types/rules";
 import { WEAPON_CATALOG, WEAPON_BY_ID } from "./weapons";
+
+describe("Barbarian Weapon Mastery progression", () => {
+  it("grants the correct number of weapon mastery choices at each level threshold", () => {
+    expect([0, 1, 3, 4, 7, 8, 11, 12, 15, 16, 18, 19, 20].map(barbarianWeaponMasteryCount)).toEqual([
+      0, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7,
+    ]);
+  });
+});
 
 describe("2024 PHB weapon catalog", () => {
   it("contains all 38 simple and martial melee and ranged weapons with complete table data", () => {
