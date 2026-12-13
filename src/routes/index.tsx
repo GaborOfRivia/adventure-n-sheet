@@ -18,6 +18,7 @@ import {
   WEAPON_PROPERTIES,
   BARBARIAN_WEAPON_MASTERY_WEAPONS,
   barbarianWeaponMasteryCount,
+  batteringRootsMasteryOptions,
   type ActiveDefense,
   type Character,
   type ConditionId,
@@ -5844,7 +5845,7 @@ function Index() {
                             <label className="ddb-inline-edit">
                               Találatkor választható extra mesteri tulajdonság
                               <select
-                                value={attack.batteringRootsMastery ?? ""}
+                                value={batteringRootsMasteryOptions(attack.mastery).includes(attack.batteringRootsMastery ?? "push") ? attack.batteringRootsMastery ?? "" : ""}
                                 onChange={(event) => setCharacter((current) => ({
                                   ...current,
                                   attacks: current.attacks.map((item) => item.id === attack.id
@@ -5853,8 +5854,11 @@ function Index() {
                                 }))}
                               >
                                 <option value="">Nincs kiválasztva</option>
-                                <option value="push">Lökés (Push)</option>
-                                <option value="topple">Földre döntés (Topple)</option>
+                                {batteringRootsMasteryOptions(attack.mastery).map((mastery) => (
+                                  <option key={mastery} value={mastery}>
+                                    {mastery === "push" ? "Lökés (Push)" : "Földre döntés (Topple)"}
+                                  </option>
+                                ))}
                               </select>
                             </label>
                             <small>Találat esetén, a saját körödben a fegyver normál mesteri tulajdonsága mellett aktiválhatod. A találatot és az ellenfélre gyakorolt hatást kézzel kezeld.</small>
