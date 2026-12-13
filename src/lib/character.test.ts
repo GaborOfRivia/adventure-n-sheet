@@ -23,7 +23,7 @@ describe("2024 character calculations", () => {
       ...character.attacks[0],
       damage: "1d8",
       versatileDamage: "1d10",
-      weaponProperties: ["versatile"] as const,
+      weaponProperties: ["versatile"] as ["versatile"],
     };
     expect(damageFormula(character, { ...attack, usingTwoHands: false })).toBe("1d8+2");
     expect(damageFormula(character, { ...attack, usingTwoHands: true })).toBe("1d10+2");
