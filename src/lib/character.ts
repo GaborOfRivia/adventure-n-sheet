@@ -181,6 +181,8 @@ export interface Character {
   barbarianZealotZealousPresenceUsedSinceLongRest?: boolean;
   /** Whether the Zealot has assumed the divine warrior form during the current Rage. */
   barbarianZealotRageOfTheGodsActive?: boolean;
+  /** Whether to activate Rage of the Gods automatically with the next Rage activation. */
+  barbarianZealotRageOfTheGodsOnNextRage?: boolean;
   /** Whether Rage of the Gods has been used since the last Long Rest. */
   barbarianZealotRageOfTheGodsUsedSinceLongRest?: boolean;
   /** Whether the Zealot has used the Rage of the Gods rescue reaction this round. */
@@ -794,6 +796,7 @@ export function normalizeCharacter(
     barbarianZealotFanaticalFocusUsedThisRage: r.barbarianZealotFanaticalFocusUsedThisRage === true,
     barbarianZealotZealousPresenceUsedSinceLongRest: r.barbarianZealotZealousPresenceUsedSinceLongRest === true,
     barbarianZealotRageOfTheGodsActive: r.barbarianZealotRageOfTheGodsActive === true,
+    barbarianZealotRageOfTheGodsOnNextRage: r.barbarianZealotRageOfTheGodsOnNextRage === true,
     barbarianZealotRageOfTheGodsUsedSinceLongRest: r.barbarianZealotRageOfTheGodsUsedSinceLongRest === true,
     barbarianZealotRescueReactionUsedThisRound: r.barbarianZealotRescueReactionUsedThisRound === true,
     barbarianRelentlessRageDc: typeof r.barbarianRelentlessRageDc === "number" && Number.isFinite(r.barbarianRelentlessRageDc) ? Math.max(10, Math.min(100, Math.floor(r.barbarianRelentlessRageDc))) : 10,
