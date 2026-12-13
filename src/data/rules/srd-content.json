@@ -933,7 +933,10 @@
           "level": 14,
           "description": "Bónuszakcióként 50 láb sugarú kisugárzást hozol létre. Az általad választott lények Bölcsesség-mentőt dobnak (DC = 8 + Erő módosító + jártassági bónusz). Sikertelen mentés esetén 1 percig Rémültek; minden érintett lény a saját köre végén megismétli a mentőt, siker esetén megszüntetve a hatást. Hosszú pihenő után töltődik vissza; egy Dühöngés-használat elköltésével akció nélkül is visszaállíthatod.",
           "activation": "bonus",
-          "uses": { "max": "1", "recharge": "long" },
+          "uses": {
+            "max": "1",
+            "recharge": "long"
+          },
           "effects": []
         }
       ]
@@ -950,7 +953,16 @@
           "level": 3,
           "description": "Megtanulod az Állatokkal beszélgetés (Speak with Animals) és a Bestiaérzék (Beast Sense) varázslatokat. Ezeket kizárólag rituáléként mondhatod el; a varázslási képességed a Bölcsesség.",
           "activation": "passive",
-          "effects": []
+          "effects": [
+            {
+              "type": "grantSpell",
+              "spellId": "speak-with-animals"
+            },
+            {
+              "type": "grantSpell",
+              "spellId": "beast-sense"
+            }
+          ]
         },
         {
           "id": "wild-heart-rage-of-the-wilds",
@@ -974,7 +986,12 @@
           "level": 10,
           "description": "A Társalgás a természettel (Commune with Nature) varázslatot kizárólag rituáléként, varázshely felhasználása nélkül el tudod végezni. A varázslási képességed a Bölcsesség.",
           "activation": "passive",
-          "effects": []
+          "effects": [
+            {
+              "type": "grantSpell",
+              "spellId": "commune-with-nature"
+            }
+          ]
         },
         {
           "id": "wild-heart-power-of-the-wilds",
@@ -5832,6 +5849,78 @@
       "features": [],
       "damageFormula": "6d10",
       "damageType": "erő"
+    },
+    {
+      "id": "speak-with-animals",
+      "name": "Állatokkal beszélgetés",
+      "englishName": "Speak with Animals",
+      "source": "2024 PHB",
+      "level": 1,
+      "school": "Jóslás",
+      "description": "A varázslat időtartama alatt megérted a Bestiák beszédét, és szóban kommunikálhatsz velük. A velük való társalgás során az Befolyásolás akció képességpróbáit is alkalmazhatod. A legtöbb bestia főként a túlélésről és a társas kapcsolatokról tud beszélni, de közeli helyekről és szörnyekről is adhat információt, amelyeket az elmúlt nap során érzékelt.",
+      "castingTime": "1 akció vagy rituálé",
+      "range": "Önmagad",
+      "duration": "10 perc",
+      "concentration": false,
+      "ritual": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "barbarian"
+      ],
+      "features": []
+    },
+    {
+      "id": "beast-sense",
+      "name": "Bestiaérzék",
+      "englishName": "Beast Sense",
+      "source": "2024 PHB",
+      "level": 2,
+      "school": "Jóslás",
+      "description": "Megérintesz egy önkéntes Bestiát. A varázslat időtartama alatt a saját érzékeid mellett a Bestia érzékein keresztül is észlelhetsz, és használhatod az esetleges különleges érzékeit is.",
+      "castingTime": "1 akció vagy rituálé",
+      "range": "Érintés",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "concentration": true,
+      "ritual": true,
+      "components": {
+        "verbal": false,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "barbarian"
+      ],
+      "features": []
+    },
+    {
+      "id": "commune-with-nature",
+      "name": "Társalgás a természettel",
+      "englishName": "Commune with Nature",
+      "source": "2024 PHB",
+      "level": 5,
+      "school": "Jóslás",
+      "description": "A természet szellemeivel kapcsolatba lépve ismereteket szerzel a környező vidékről. A szabadban 5 mérföldes körzetet, természetes föld alatti környezetben 300 lábas körzetet vizsgálhatsz; mesterséges környezetben a varázslat nem működik. Válassz három információt: települések helyei; más síkokra vezető átjárók helyei; egy legalább 10-es Kihívási Értékű Égi, Elemi, Tündér, Ördögi vagy Élőholt lény helye (a KM választása); a leggyakoribb növény, ásvány vagy Bestia fajtája; illetve vízfelületek helyei.",
+      "castingTime": "1 perc vagy rituálé",
+      "range": "Önmagad",
+      "duration": "Azonnali",
+      "concentration": false,
+      "ritual": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "barbarian"
+      ],
+      "features": []
     }
   ]
 }
