@@ -5706,7 +5706,7 @@ function Index() {
                           </label>
                           {attack.weaponId && (() => {
                             const weapon = WEAPON_CATALOG.find((item) => item.id === attack.weaponId);
-                            return weapon ? <small>{weapon.category === "simple" ? "Egyszerű" : "Hadi"} fegyver · {weapon.weight} · {weapon.cost}{weapon.weaponNormalRange ? ` · Hatótáv: ${weapon.weaponNormalRange}/${weapon.weaponLongRange} láb` : ""}{weapon.ammunitionType ? ` · Lőszer: ${weapon.ammunitionType}` : ""}</small> : null;
+                            return weapon ? <small>{weapon.category === "simple" ? "Egyszerű" : "Hadi"} fegyver · {weapon.weight} · {weapon.cost}{weapon.normalRange ? ` · Hatótáv: ${weapon.weaponNormalRange}/${weapon.weaponLongRange} láb` : ""}{weapon.ammunitionType ? ` · Lőszer: ${weapon.ammunitionType}` : ""}</small> : null;
                           })()}
                           <label className="ddb-inline-edit">
                             Támadás típusa
