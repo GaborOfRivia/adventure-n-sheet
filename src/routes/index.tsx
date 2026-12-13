@@ -3116,6 +3116,28 @@ function Index() {
                         )}
                         {entry.feature.id === "world-tree-vitality-of-the-tree" && character.barbarianRageActive && (
                           <div className="ddb-feature-controls">
+                            {character.barbarianWorldTreeVitalitySurgeAvailable === true && (
+                              <>
+                                <small>
+                                  A Dühöngés aktiválásakor ideiglenes HP-t kapsz a Barbár-szinteddel megegyező mennyiségben.
+                                  Ha már van ideiglenes HP-d, választhatsz, hogy megtartod a régit, vagy felveszed ezt az új értéket.
+                                </small>
+                                <button
+                                  type="button"
+                                  className="ddb-secondary-button"
+                                  onClick={() => setCharacter((current) => ({
+                                    ...current,
+                                    hp: {
+                                      ...current.hp,
+                                      temp: current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0,
+                                    },
+                                    barbarianWorldTreeVitalitySurgeAvailable: false,
+                                  }))}
+                                >
+                                  Új ideiglenes HP felvétele
+                                </button>
+                              </>
+                            )}
                             <button
                               type="button"
                               className="ddb-secondary-button"
@@ -3751,7 +3773,7 @@ function Index() {
                             } else if (entry.feature.id === "rage") {
                               if (!character.barbarianRageActive && hasIncapacitatingCondition(character.conditions)) return;
                               if (character.barbarianRageActive) {
-                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWildHeartLionAuraApplied: false, barbarianWildHeartRamTargetEligible: false, barbarianWildHeartRamProneApplied: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false, barbarianZealotFanaticalFocusUsedThisRage: false }));
+                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWildHeartLionAuraApplied: false, barbarianWildHeartRamTargetEligible: false, barbarianWildHeartRamProneApplied: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false, barbarianZealotFanaticalFocusUsedThisRage: false, barbarianWorldTreeVitalitySurgeAvailable: false }));
                               } else if (resource && resource.current > 0) {
                                 spendFeatureResource(resource);
                                 setCharacter((current) => ({
@@ -3772,16 +3794,10 @@ function Index() {
                                   barbarianWildHeartRamProneApplied: false,
                                   barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
                                   barbarianWorldTreeTravel150UsedThisRage: false,
-                                  hp: current.subclasses?.barbarian === "path-of-the-world-tree" &&
-                                    (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 3
-                                    ? {
-                                        ...current.hp,
-                                        temp: Math.max(
-                                          current.hp.temp,
-                                          current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0,
-                                        ),
-                                      }
-                                    : current.hp,
+                                  hp: current.hp,
+                                  barbarianWorldTreeVitalitySurgeAvailable:
+                                    current.subclasses?.barbarian === "path-of-the-world-tree" &&
+                                    (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 3,
                                 }));
                               }
                             } else if (entry.feature.id === "invoke-duplicity") {
