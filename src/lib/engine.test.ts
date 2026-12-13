@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { defaultCharacter } from "./character";
 import {
   applyRest,
+  automaticallyFailsSavingThrow,
   hasIncapacitatingCondition,
   isMindlessRageImmuneCondition,
   shouldEndBarbarianRage,
@@ -152,6 +153,21 @@ describe("Barbarian · Dühöngés megszakadása", () => {
     expect(hasIncapacitatingCondition(["stunned"])).toBe(true);
     expect(hasIncapacitatingCondition(["petrified"])).toBe(true);
     expect(hasIncapacitatingCondition(["prone"])).toBe(false);
+  });
+
+  it.each(["paralyzed", "petrified", "unconscious"] as const)(
+    "automatically fails Strength and Dexterity saves while %s",
+    (condition) => {
+      expect(automaticallyFailsSavingThrow([condition], "save.str")).toBe(true);
+      expect(automaticallyFailsSavingThrow([condition], "save.dex")).toBe(true);
+      expect(automaticallyFailsSavingThrow([condition], "save.con")).toBe(false);
+    },
+  );
+
+  it("does not automatically fail saves for conditions without that rule", () => {
+    expect(automaticallyFailsSavingThrow(["incapacitated"], "save.str")).toBe(false);
+    expect(automaticallyFailsSavingThrow(["stunned"], "save.dex")).toBe(false);
+    expect(automaticallyFailsSavingThrow(["petrified"], "check.str")).toBe(false);
   });
 });
 
