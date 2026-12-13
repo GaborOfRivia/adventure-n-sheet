@@ -45,6 +45,7 @@ import {
 import {
   applyRest,
   hasIncapacitatingCondition,
+  isMindlessRageImmuneCondition,
   shouldEndBarbarianRage,
   indomitableMightTotal,
   blessedHealerBonus,
@@ -721,12 +722,21 @@ function Index() {
   }
 
   function toggleCondition(condition: ConditionId) {
-    setCharacter((current) => ({
-      ...current,
-      conditions: current.conditions.includes(condition)
-        ? current.conditions.filter((item) => item !== condition)
-        : [...current.conditions, condition],
-    }));
+    setCharacter((current) => {
+      const barbarianLevel = current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+      if (isMindlessRageImmuneCondition(
+        barbarianLevel,
+        current.subclasses?.barbarian === "path-of-the-berserker",
+        current.barbarianRageActive === true,
+        condition,
+      )) return current;
+      return {
+        ...current,
+        conditions: current.conditions.includes(condition)
+          ? current.conditions.filter((item) => item !== condition)
+          : [...current.conditions, condition],
+      };
+    });
   }
 
   function updateDeathSave(type: "successes" | "failures", value: number) {
