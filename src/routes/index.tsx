@@ -5601,7 +5601,7 @@ function Index() {
                             heavy: "Nehéz", versatile: "Sokoldalú", reach: "Elérő", finesse: "Finom", light: "Könnyű",
                             thrown: "Dobható", "two-handed": "Kétkezes", loading: "Újratöltés", ammunition: "Lőszer",
                           }[property])).join(" · ")}
-                          {attack.mastery ? ` · Mesteri: ${attack.mastery.toUpperCase()}` : ""}
+                          {attack.mastery ? <span className="ddb-weapon-mastery-highlight">MESTERI TULAJDONSÁG · {attack.mastery.toUpperCase()}</span> : ""}
                         </small>
                       ) : null}
                       {(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 9 && attack.ability === "str" && (
