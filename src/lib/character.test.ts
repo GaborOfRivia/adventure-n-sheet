@@ -28,6 +28,8 @@ describe("2024 PHB weapon catalog", () => {
     expect(WEAPON_CATALOG.every((weapon) => weapon.name && weapon.englishName && weapon.damage && weapon.damageType && weapon.mastery && weapon.weight && weapon.cost)).toBe(true);
     expect(WEAPON_BY_ID.longsword).toMatchObject({ damage: "1d8", versatileDamage: "1d10", mastery: "sap", weight: "3 lb.", cost: "15 GP" });
     expect(WEAPON_BY_ID["heavy-crossbow"]).toMatchObject({ normalRange: 100, longRange: 400, ammunitionType: "számszeríjvessző" });
+    expect(WEAPON_BY_ID.lance.properties).toContain("two-handed-unless-mounted");
+    expect(WEAPON_BY_ID.lance.properties).not.toContain("two-handed");
   });
 
   it("includes ranged weapon types among Barbarian Weapon Mastery choices", () => {
@@ -43,6 +45,16 @@ describe("2024 PHB weapon catalog", () => {
 });
 
 describe("2024 character calculations", () => {
+  it("persists the mounted state for a Lance and its conditional two-handed property", () => {
+    const character = defaultCharacter();
+    const normalized = normalizeCharacter({
+      ...character,
+      attacks: [{ ...character.attacks[0], weaponId: "lance", usingMount: true, weaponProperties: ["heavy", "reach", "two-handed-unless-mounted"] }],
+    }, [SRD_CONTENT]);
+    expect(normalized?.attacks[0].usingMount).toBe(true);
+    expect(normalized?.attacks[0].weaponProperties).toContain("two-handed-unless-mounted");
+  });
+
   it("uses the alternate damage formula only when a Versatile weapon is wielded with two hands", () => {
     const character = defaultCharacter();
     const attack = {
