@@ -53,6 +53,7 @@ import {
   divineStrikeDamageFormula,
   barbarianFrenzyDamageFormula,
   barbarianDivineFuryDamageFormula,
+  isWeaponOrUnarmedStrike,
   lifeDomainHealingFormula,
   maximizeHealingFormula,
   preserveLifeHealingPool,
@@ -1767,7 +1768,7 @@ function Index() {
       ? rageLevel >= 16 ? 4 : rageLevel >= 9 ? 3 : 2
       : 0;
     const usesFrenzy = barbarianPath === "path-of-the-berserker" && rageLevel >= 3 && character.barbarianRageActive && character.barbarianRecklessAttackActive && attack.ability === "str" && !character.barbarianFrenzyUsedThisTurn;
-    const usesDivineFury = barbarianPath === "path-of-the-zealot" && rageLevel >= 3 && character.barbarianRageActive && !character.barbarianDivineFuryUsedThisTurn;
+    const usesDivineFury = barbarianPath === "path-of-the-zealot" && rageLevel >= 3 && character.barbarianRageActive && isWeaponOrUnarmedStrike(attack) && !character.barbarianDivineFuryUsedThisTurn;
     const usesBrutalStrike = brutalStrikeAttackId === attack.id && rageLevel >= 9 && attack.ability === "str" && character.barbarianRecklessAttackActive;
     const damageParts = [damageFormula(character, attack)];
     if (usesBrutalStrike) damageParts.push(rageLevel >= 17 ? "2d10" : "1d10");
