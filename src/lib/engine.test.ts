@@ -178,6 +178,25 @@ describe("Barbarian · Veszélyérzék", () => {
   });
 });
 
+describe("Barbár · Ősi tudás", () => {
+  it("grants Strength-check advantage to all Primal Knowledge skills while raging", () => {
+    const character = characterWithClass("barbarian", 3);
+    character.barbarianRageActive = true;
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    for (const skillId of ["acrobatics", "intimidation", "perception", "stealth", "survival"]) {
+      expect(resolveRollMode(sheet.rollAdjustments, `skill.${skillId}`, "normal")).toBe("advantage");
+    }
+  });
+
+  it("does not grant Primal Knowledge skill advantage when Rage is inactive", () => {
+    const character = characterWithClass("barbarian", 3);
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    for (const skillId of ["acrobatics", "intimidation", "perception", "stealth", "survival"]) {
+      expect(resolveRollMode(sheet.rollAdjustments, `skill.${skillId}`, "normal")).toBe("normal");
+    }
+  });
+});
+
 describe("Barbár · Vad ösztön", () => {
   it("grants initiative advantage from Barbarian level 7", () => {
     const below = deriveSheet(characterWithClass("barbarian", 6), SRD_CONTENT);
