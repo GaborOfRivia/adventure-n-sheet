@@ -11,6 +11,7 @@ import {
   divineStrikeDamageFormula,
   barbarianFrenzyDamageFormula,
   barbarianDivineFuryDamageFormula,
+  isWeaponOrUnarmedStrike,
   lifeDomainHealingFormula,
   maximizeHealingFormula,
   blessedHealerBonus,
@@ -1243,6 +1244,13 @@ describe("Barbarian Rage · aktív hatások", () => {
     expect(resolveRollMode(sheet.rollAdjustments, "save.str", "normal")).toBe("normal");
     expect(resolveRollMode(sheet.rollAdjustments, "ability-check.str", "normal")).toBe("normal");
     expect(resolveRollMode(sheet.rollAdjustments, "skill.athletics", "normal")).toBe("normal");
+  });
+
+  it("limits Zealot Divine Fury to weapon and Unarmed Strike attacks", () => {
+    expect(isWeaponOrUnarmedStrike({ weaponId: "longsword" })).toBe(true);
+    expect(isWeaponOrUnarmedStrike({ attackType: "ranged" })).toBe(true);
+    expect(isWeaponOrUnarmedStrike({ attackType: "melee" })).toBe(true);
+    expect(isWeaponOrUnarmedStrike({})).toBe(false);
   });
 
   it("calculates Barbarian Berserker Frenzy and Zealot Divine Fury damage formulas", () => {
