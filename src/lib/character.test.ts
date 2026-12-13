@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   defaultCharacter,
+  BARBARIAN_WEAPON_MASTERY_WEAPONS,
   abilityScoreImprovementLevels,
   grantsAbilityScoreImprovement,
   grantsEpicBoon,
@@ -32,15 +33,18 @@ describe("2024 PHB weapon catalog", () => {
     expect(WEAPON_BY_ID.lance.properties).not.toContain("two-handed");
   });
 
-  it("includes ranged weapon types among Barbarian Weapon Mastery choices", () => {
+  it("limits Barbarian Weapon Mastery choices to simple and martial melee weapons", () => {
+    const rangedIds = ["dart", "light-crossbow", "shortbow", "sling", "blowgun", "hand-crossbow", "heavy-crossbow", "longbow", "musket", "pistol"];
+    expect(BARBARIAN_WEAPON_MASTERY_WEAPONS.some((weapon) => rangedIds.includes(weapon.id))).toBe(false);
+    expect(BARBARIAN_WEAPON_MASTERY_WEAPONS).toHaveLength(28);
     const character = defaultCharacter();
     character.classId = "barbarian";
     character.classLevels = [{ classId: "barbarian", level: 1 }];
     const normalized = normalizeCharacter({
       ...character,
-      barbarianWeaponMasteryChoices: ["longbow", "pistol"],
+      barbarianWeaponMasteryChoices: ["longsword", "longbow"],
     }, [SRD_CONTENT]);
-    expect(normalized?.barbarianWeaponMasteryChoices).toEqual(["longbow", "pistol"]);
+    expect(normalized?.barbarianWeaponMasteryChoices).toEqual(["longsword", ""]);
   });
 });
 
