@@ -1225,7 +1225,7 @@ describe("Barbarian · Ősi tudás", () => {
     expect(active.skills.acrobatics?.bonus).toBe(active.abilities.str.modifier + (active.skills.acrobatics?.proficiency ?? 0) * active.proficiencyBonus);
     expect(active.skills.intimidation?.bonus).toBe(active.abilities.str.modifier + (active.skills.intimidation?.proficiency ?? 0) * active.proficiencyBonus);
     for (const skill of ["acrobatics", "intimidation", "perception", "stealth", "survival"]) {
-      expect(resolveRollMode(active.rollAdjustments, `skill.${skill}`, "normal")).toBe("normal");
+      expect(resolveRollMode(active.rollAdjustments, `skill.${skill}`, "normal")).toBe("advantage");
     }
     character.barbarianRageActive = false;
     const inactive = deriveSheet(character, SRD_CONTENT);
