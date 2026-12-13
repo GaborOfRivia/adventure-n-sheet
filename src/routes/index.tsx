@@ -5686,6 +5686,37 @@ function Index() {
                               ? <small>Ez a fegyvertípus szerepel a Barbár választásai között.</small>
                               : attack.weaponType ? <small>Ehhez a fegyvertípushoz a Barbár nem választott Fegyverjártasságot.</small> : null}
                           </>}
+                          {attack.weaponProperties?.includes("versatile") && (
+                            <div className="ddb-feature-controls">
+                              <label className="ddb-inline-edit">
+                                <input
+                                  type="checkbox"
+                                  checked={attack.usingTwoHands === true}
+                                  onChange={(event) => setCharacter((current) => ({
+                                    ...current,
+                                    attacks: current.attacks.map((item) => item.id === attack.id
+                                      ? { ...item, usingTwoHands: event.target.checked }
+                                      : item),
+                                  }))}
+                                />
+                                Két kézzel használom a Sokoldalú fegyvert
+                              </label>
+                              <label className="ddb-inline-edit">
+                                Kétkezes sebzés (Versatile)
+                                <input
+                                  value={attack.versatileDamage ?? ""}
+                                  placeholder="pl. 1d10"
+                                  onChange={(event) => setCharacter((current) => ({
+                                    ...current,
+                                    attacks: current.attacks.map((item) => item.id === attack.id
+                                      ? { ...item, versatileDamage: event.target.value || undefined }
+                                      : item),
+                                  }))}
+                                />
+                              </label>
+                              <small>{attack.usingTwoHands ? "A sebzésdobás a kétkezes sebzésképletet használja." : "A sebzésdobás az alap, egykezes sebzésképletet használja."}</small>
+                            </div>
+                          )}
                           <strong>Fegyvertulajdonságok</strong>
                           <div className="ddb-feature-controls">
                             {WEAPON_PROPERTIES.map((property) => (
