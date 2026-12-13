@@ -12,6 +12,7 @@ export const CONDITION_IDS = [
   "invisible",
   "incapacitated",
   "paralyzed",
+  "petrified",
   "poisoned",
   "prone",
   "restrained",
