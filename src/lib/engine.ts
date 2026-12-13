@@ -1,5 +1,5 @@
 import { ABILITY_IDS, SKILLS, type AbilityId } from "./rules";
-import type { Character, ClassLevel, ConditionId, ProfLevel } from "./character";
+import type { Attack, Character, ClassLevel, ConditionId, ProfLevel } from "./character";
 import type { ClassRule, ContentPack, FeatureEffect, RuleFeature, SpellRule } from "@/types/rules";
 import { clericDomainSpellIds } from "./cleric-spellbook";
 
@@ -58,6 +58,10 @@ export function improvedWardingFlareTempHpFormula(wisdomModifier: number): strin
 
 export function barbarianFrenzyDamageFormula(rageDamageBonus: number): string {
   return `${Math.max(0, Math.trunc(rageDamageBonus))}d6`;
+}
+
+export function isWeaponOrUnarmedStrike(attack: Pick<Attack, "weaponId" | "attackType">): boolean {
+  return Boolean(attack.weaponId) || attack.attackType !== undefined;
 }
 
 export function barbarianDivineFuryDamageFormula(barbarianLevel: number): string {
