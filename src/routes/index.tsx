@@ -5550,7 +5550,7 @@ function Index() {
               return (
                 <section className="ddb-feature-controls">
                   <strong>Fegyverjártasság (Weapon Mastery) · {choices.filter(Boolean).length}/{choiceCount}</strong>
-                  <small>Egyszerű vagy hadi közelharci fegyvertípusok közül választhatsz. A 4., 8., 12., 16. és 19. barbárszinten új választási hely nyílik meg.</small>
+                  <small>Bármely egyszerű vagy hadi fegyvertípus közül választhatsz, amellyel jártasságod van. A 4., 8., 12., 16. és 19. barbárszinten új választási hely nyílik meg.</small>
                   {Array.from({ length: choiceCount }, (_, index) => (
                     <label className="ddb-inline-edit" key={index}>
                       {index < 2 ? "Alapválasztás " + (index + 1) : "További választás " + (index - 1)}
