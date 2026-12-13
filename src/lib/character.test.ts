@@ -535,6 +535,13 @@ describe("2024 character calculations", () => {
   });
 
 
+  it("persists the Zealot choice to assume Rage of the Gods on Rage activation", () => {
+    const character = defaultCharacter();
+    character.barbarianZealotRageOfTheGodsOnNextRage = true;
+    expect(normalizeCharacter(character, [SRD_CONTENT])?.barbarianZealotRageOfTheGodsOnNextRage).toBe(true);
+    expect(normalizeCharacter({ ...character, barbarianZealotRageOfTheGodsOnNextRage: "true" } as unknown, [SRD_CONTENT])?.barbarianZealotRageOfTheGodsOnNextRage).toBe(false);
+  });
+
   it("persists and clamps the Zealot Warrior of the Gods healing dice pool", () => {
     const character = defaultCharacter();
     character.barbarianZealotHealingDiceSpent = 3;
