@@ -609,9 +609,6 @@ export function deriveSheet(
     if (character.barbarianWildHeartRageChoice === "bear") {
       damageResistances.push("acid", "cold", "fire", "lightning", "poison", "thunder");
     }
-    if (character.barbarianWildHeartRageChoice === "wolf" && character.barbarianWildHeartWolfTargetNearby === true) {
-      rollAdjustments.push({ type: "advantage", on: "attack", source: "A vadon dühe · Farkas" });
-    }
   }
   const isIncapacitated = hasIncapacitatingCondition(character.conditions ?? []);
   if (barbarianLevel >= 2 && !isIncapacitated) {
