@@ -56,6 +56,11 @@ export const BARBARIAN_WEAPON_MASTERY_WEAPONS = [
 { id: "scimitar", label: "Handzsár (Scimitar)" }, { id: "shortsword", label: "Rövidkard (Shortsword)" },
 { id: "trident", label: "Szigony (Trident)" }, { id: "war-pick", label: "Harci csákány (War Pick)" },
 { id: "warhammer", label: "Harci pöröly (Warhammer)" }, { id: "whip", label: "Ostor (Whip)" },
+{ id: "dart", label: "Hajítódárda (Dart)" }, { id: "light-crossbow", label: "Könnyű számszeríj (Light Crossbow)" },
+{ id: "shortbow", label: "Rövid íj (Shortbow)" }, { id: "sling", label: "Parittya (Sling)" },
+{ id: "blowgun", label: "Fúvócső (Blowgun)" }, { id: "hand-crossbow", label: "Kézi számszeríj (Hand Crossbow)" },
+{ id: "heavy-crossbow", label: "Nehéz számszeríj (Heavy Crossbow)" }, { id: "longbow", label: "Hosszú íj (Longbow)" },
+{ id: "musket", label: "Muskéta (Musket)" }, { id: "pistol", label: "Pisztoly (Pistol)" },
 ] as const;
 export function barbarianWeaponMasteryCount(level: number): number {
   return level >= 19 ? 7 : level >= 16 ? 6 : level >= 12 ? 5 : level >= 8 ? 4 : level >= 4 ? 3 : level >= 1 ? 2 : 0;
@@ -75,6 +80,13 @@ export interface Attack {
   weaponProperties?: WeaponProperty[];
   /** The weapon's normal mastery property, if it has one. */
   weaponType?: string;
+  /** Selected weapon from the 2024 PHB weapon catalog. */
+  weaponId?: string;
+  /** Weapon range in feet, when the weapon has a Thrown or Ammunition range. */
+  weaponNormalRange?: number;
+  weaponLongRange?: number;
+  /** Ammunition type for ranged weapons. */
+  ammunitionType?: string;
   /** Alternate damage dice when a Versatile weapon is used with two hands. */
   versatileDamage?: string;
   /** Whether a Versatile weapon is currently being used with two hands. */
@@ -804,6 +816,10 @@ export function normalizeCharacter(
           versatileDamage: typeof attack.versatileDamage === "string" ? attack.versatileDamage : undefined,
           usingTwoHands: attack.usingTwoHands === true,
           damageType: typeof attack.damageType === "string" ? attack.damageType : "vágó",
+          weaponId: typeof attack.weaponId === "string" && attack.weaponId.trim() ? attack.weaponId : undefined,
+          weaponNormalRange: Number.isFinite(attack.weaponNormalRange) ? Math.max(0, Math.floor(attack.weaponNormalRange)) : undefined,
+          weaponLongRange: Number.isFinite(attack.weaponLongRange) ? Math.max(0, Math.floor(attack.weaponLongRange)) : undefined,
+          ammunitionType: typeof attack.ammunitionType === "string" ? attack.ammunitionType : undefined,
           attackType: attack.attackType === "melee" || attack.attackType === "ranged" ? attack.attackType : undefined,
           weaponType: typeof attack.weaponType === "string" && BARBARIAN_WEAPON_MASTERY_WEAPONS.some((weapon) => weapon.id === attack.weaponType) ? attack.weaponType : undefined,
           batteringRootsMastery: attack.batteringRootsMastery === "push" || attack.batteringRootsMastery === "topple" ? attack.batteringRootsMastery : undefined,
