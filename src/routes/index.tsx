@@ -26,6 +26,7 @@ import {
   type ProfLevel,
 } from "@/lib/character";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
+import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
 import { appendRoomLog, getOBR, getPlayerName, loadPlayerCharacter, openDiceModal, ROLL_CHANNEL, savePlayerCharacter, type OBR } from "@/lib/obr";
 import {
@@ -5652,6 +5653,61 @@ function Index() {
                       <details className="ddb-weapon-details">
                         <summary>Fegyvertulajdonságok és mesteri tulajdonság</summary>
                         <div className="ddb-inline-editor">
+                          <label className="ddb-inline-edit">
+                            2024-es fegyverkatalógus
+                            <select
+                              value={attack.weaponId ?? ""}
+                              onChange={(event) => {
+                                const weapon = WEAPON_CATALOG.find((item) => item.id === event.target.value);
+                                setCharacter((current) => ({
+                                  ...current,
+                                  attacks: current.attacks.map((item) => item.id === attack.id
+                                    ? weapon ? {
+                                        ...item,
+                                        weaponId: weapon.id,
+                                        name: `${weapon.name} (${weapon.englishName})`,
+                                        ability: weapon.attackType === "ranged" ? "dex" : "str",
+                                        attackType: weapon.attackType,
+                                        damage: weapon.damage,
+                                        damageType: weapon.damageType,
+                                        weaponProperties: [...weapon.properties],
+                                        weaponType: weapon.id,
+                                        mastery: weapon.mastery,
+                                        versatileDamage: weapon.versatileDamage,
+                                        usingTwoHands: false,
+                                        weaponNormalRange: weapon.normalRange,
+                                        weaponLongRange: weapon.longRange,
+                                        ammunitionType: weapon.ammunitionType,
+                                      } : {
+                                        ...item,
+                                        weaponId: undefined,
+                                        weaponNormalRange: undefined,
+                                        weaponLongRange: undefined,
+                                        ammunitionType: undefined,
+                                      }
+                                    : item),
+                                }));
+                              }}
+                            >
+                              <option value="">Egyedi / nincs kiválasztva</option>
+                              <optgroup label="Egyszerű közelharci fegyverek">
+                                {WEAPON_CATALOG.filter((weapon) => weapon.category === "simple" && weapon.attackType === "melee").map((weapon) => <option key={weapon.id} value={weapon.id}>{weapon.name} ({weapon.englishName})</option>)}
+                              </optgroup>
+                              <optgroup label="Egyszerű távolsági fegyverek">
+                                {WEAPON_CATALOG.filter((weapon) => weapon.category === "simple" && weapon.attackType === "ranged").map((weapon) => <option key={weapon.id} value={weapon.id}>{weapon.name} ({weapon.englishName})</option>)}
+                              </optgroup>
+                              <optgroup label="Hadi közelharci fegyverek">
+                                {WEAPON_CATALOG.filter((weapon) => weapon.category === "martial" && weapon.attackType === "melee").map((weapon) => <option key={weapon.id} value={weapon.id}>{weapon.name} ({weapon.englishName})</option>)}
+                              </optgroup>
+                              <optgroup label="Hadi távolsági fegyverek">
+                                {WEAPON_CATALOG.filter((weapon) => weapon.category === "martial" && weapon.attackType === "ranged").map((weapon) => <option key={weapon.id} value={weapon.id}>{weapon.name} ({weapon.englishName})</option>)}
+                              </optgroup>
+                            </select>
+                          </label>
+                          {attack.weaponId && (() => {
+                            const weapon = WEAPON_CATALOG.find((item) => item.id === attack.weaponId);
+                            return weapon ? <small>{weapon.category === "simple" ? "Egyszerű" : "Hadi"} fegyver · {weapon.weight} · {weapon.cost}{weapon.weaponNormalRange ? ` · Hatótáv: ${weapon.weaponNormalRange}/${weapon.weaponLongRange} láb` : ""}{weapon.ammunitionType ? ` · Lőszer: ${weapon.ammunitionType}` : ""}</small> : null;
+                          })()}
                           <label className="ddb-inline-edit">
                             Támadás típusa
                             <select
