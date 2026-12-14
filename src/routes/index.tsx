@@ -5582,6 +5582,8 @@ function Index() {
                     barbarianRecklessAttackActive: false,
                     barbarianWildHeartWolfTargetNearby: false,
                     barbarianWildHeartEagleBonusActionUsedThisTurn: false,
+                    barbarianWildHeartRamTargetEligible: false,
+                    barbarianWildHeartRamProneApplied: false,
                     barbarianInstinctivePounceAvailable: false,
                   }));
                   setBrutalStrikeAttackId(null);
