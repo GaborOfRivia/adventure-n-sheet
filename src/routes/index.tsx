@@ -748,6 +748,7 @@ function Index() {
         barbarianWildHeartAspectLockedUntilLongRest: false,
         barbarianZealotHealingDiceSpent: 0,
         barbarianPersistentRageUsedSinceLongRest: false,
+        barbarianPersistentRageRestorationAvailable: false,
         barbarianWeaponMasteryChangedSinceLongRest: false,
         barbarianZealotZealousPresenceUsedSinceLongRest: false,
         barbarianZealotRageOfTheGodsActive: false,
@@ -1723,6 +1724,18 @@ function Index() {
       const mode = kind === "damage" ? "normal" : modeOverride ?? resolveRollMode(derived.rollAdjustments, target, rollMode);
       const rolledResult = await roll(formula, label, { kind, mode, critical });
       const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+      const rageResourceForPersistentRage = derived.resources.find((item) => item.id === "barbarian.rage");
+      if (
+        kind === "initiative" &&
+        barbarianLevel >= 15 &&
+        character.barbarianPersistentRageUsedSinceLongRest !== true &&
+        rageResourceForPersistentRage &&
+        rageResourceForPersistentRage.current < rageResourceForPersistentRage.max
+      ) {
+        setCharacter((current) => current.barbarianPersistentRageUsedSinceLongRest === true
+          ? current
+          : { ...current, barbarianPersistentRageRestorationAvailable: true });
+      }
       const primalKnowledgeActive = character.barbarianRageActive === true && barbarianLevel >= 3;
       const indomitableTarget = indomitableMightTarget(target, primalKnowledgeActive);
       const adjustedTotal = kind === "check" || kind === "skill" || kind === "save"
@@ -3660,13 +3673,14 @@ function Index() {
                             <button
                               type="button"
                               className="ddb-secondary-button"
-                              disabled={character.barbarianPersistentRageUsedSinceLongRest === true || (derived.resources.find((item) => item.id === "barbarian.rage")?.current ?? 0) >= (derived.resources.find((item) => item.id === "barbarian.rage")?.max ?? 0)}
+                              disabled={character.barbarianPersistentRageUsedSinceLongRest === true || character.barbarianPersistentRageRestorationAvailable !== true || (derived.resources.find((item) => item.id === "barbarian.rage")?.current ?? 0) >= (derived.resources.find((item) => item.id === "barbarian.rage")?.max ?? 0)}
                               onClick={() => {
                                 const rageResource = derived.resources.find((item) => item.id === "barbarian.rage");
-                                if (!rageResource) return;
+                                if (!rageResource || character.barbarianPersistentRageRestorationAvailable !== true || character.barbarianPersistentRageUsedSinceLongRest === true) return;
                                 setCharacter((current) => ({
                                   ...current,
                                   barbarianPersistentRageUsedSinceLongRest: true,
+                                  barbarianPersistentRageRestorationAvailable: false,
                                   resources: {
                                     ...current.resources,
                                     featureUses: {
@@ -3680,7 +3694,9 @@ function Index() {
                             >
                               {character.barbarianPersistentRageUsedSinceLongRest
                                 ? "Tartós düh · felhasználva hosszú pihenőig"
-                                : "Dühöngés-használatok visszaállítása"}
+                                : character.barbarianPersistentRageRestorationAvailable
+                                  ? "Dühöngés-használatok visszaállítása"
+                                  : "Kezdeményezésdobás után használható"}
                             </button>
                           </div>
                         )}
