@@ -140,6 +140,8 @@ export interface Character {
   barbarianBerserkerRetaliationUsedThisRound?: boolean;
   /** Whether Persistent Rage restored Rage uses since the last Long Rest. */
   barbarianPersistentRageUsedSinceLongRest?: boolean;
+  /** Whether an initiative roll has made Persistent Rage's restoration available. */
+  barbarianPersistentRageRestorationAvailable?: boolean;
   barbarianWeaponMasteryChoices?: string[];
   barbarianWeaponMasteryChangedSinceLongRest?: boolean;
   /** Whether the character wears heavy armor; undefined preserves legacy armor behavior. */
@@ -309,6 +311,7 @@ export function defaultCharacter(): Character {
     wearingHeavyArmor: false,
     usingShield: false,
     barbarianRecklessAttackActive: false,
+    barbarianPersistentRageRestorationAvailable: false,
     barbarianRageExtensionDue: false,
     barbarianRageExtendedThisTurn: false,
     barbarianFrenzyUsedThisTurn: false,
@@ -830,6 +833,7 @@ export function normalizeCharacter(
     barbarianZealotRescueReactionUsedThisRound: r.barbarianZealotRescueReactionUsedThisRound === true,
     barbarianRelentlessRageDc: typeof r.barbarianRelentlessRageDc === "number" && Number.isFinite(r.barbarianRelentlessRageDc) ? Math.max(10, Math.min(100, Math.floor(r.barbarianRelentlessRageDc))) : 10,
     barbarianPersistentRageUsedSinceLongRest: r.barbarianPersistentRageUsedSinceLongRest === true,
+    barbarianPersistentRageRestorationAvailable: r.barbarianPersistentRageRestorationAvailable === true,
     barbarianWeaponMasteryChoices: Array.isArray(r.barbarianWeaponMasteryChoices)
       ? r.barbarianWeaponMasteryChoices.slice(0, barbarianWeaponMasteryCount(classLevels.find((entry) => entry.classId === "barbarian")?.level ?? 0)).map((choice, index, all) =>
           typeof choice === "string" && BARBARIAN_WEAPON_MASTERY_WEAPONS.some((weapon) => weapon.id === choice) && all.indexOf(choice) === index ? choice : "")
