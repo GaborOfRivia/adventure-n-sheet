@@ -420,6 +420,7 @@ function Index() {
       setCharacter((current) => ({
         ...current,
         barbarianZealotRageOfTheGodsActive: false,
+        barbarianZealotRageOfTheGodsRoundsElapsed: 0,
         // Rage of the Gods ends at 0 HP, but Relentless Rage may keep the underlying Rage active.
         barbarianWorldTreeFreeTeleportAvailable: false,
         barbarianWorldTreeTeleportUsedThisTurn: false,
@@ -3765,7 +3766,7 @@ function Index() {
                                 className="ddb-secondary-button"
                                 disabled={!character.barbarianZealotRageOfTheGodsActive}
                                 onClick={() => {
-                                  setCharacter((current) => ({ ...current, barbarianZealotRageOfTheGodsActive: false }));
+                                  setCharacter((current) => ({ ...current, barbarianZealotRageOfTheGodsActive: false, barbarianZealotRageOfTheGodsRoundsElapsed: 0 }));
                                   setSpellCastNotice("Az isteni harcos alak véget ért.");
                                 }}
                               >
@@ -4078,6 +4079,7 @@ function Index() {
                                   turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
                                   barbarianWildHeartEagleBonusActionUsedThisTurn: current.subclasses?.barbarian === "path-of-the-wild-heart" && current.barbarianWildHeartRageChoice === "eagle",
                                   barbarianZealotRageOfTheGodsActive: current.subclasses?.barbarian === "path-of-the-zealot" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && current.barbarianZealotRageOfTheGodsOnNextRage === true && current.barbarianZealotRageOfTheGodsUsedSinceLongRest !== true,
+                                  barbarianZealotRageOfTheGodsRoundsElapsed: 0,
                                   barbarianZealotRageOfTheGodsUsedSinceLongRest: current.subclasses?.barbarian === "path-of-the-zealot" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && current.barbarianZealotRageOfTheGodsOnNextRage === true && current.barbarianZealotRageOfTheGodsUsedSinceLongRest !== true ? true : current.barbarianZealotRageOfTheGodsUsedSinceLongRest,
                                   barbarianZealotRageOfTheGodsOnNextRage: false,
                                   // Entering Rage immediately ends any active Concentration.
@@ -5879,8 +5881,14 @@ function Index() {
                       current.barbarianRageExtendedThisTurn === true,
                     );
                     const rageEnded = current.barbarianRageActive === true && !rageTurn.active;
+                    const rageOfTheGodsRoundsElapsed = current.barbarianZealotRageOfTheGodsActive === true
+                      ? Math.min(10, (current.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0) + 1)
+                      : (current.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0);
+                    const rageOfTheGodsExpired = current.barbarianZealotRageOfTheGodsActive === true && rageOfTheGodsRoundsElapsed >= 10;
                     return {
                       ...current,
+                      barbarianZealotRageOfTheGodsRoundsElapsed: rageOfTheGodsRoundsElapsed,
+                      ...(rageOfTheGodsExpired ? { barbarianZealotRageOfTheGodsActive: false } : {}),
                       barbarianRageActive: rageTurn.active,
                       barbarianRageExtensionDue: rageTurn.extensionDue,
                       barbarianRageExtendedThisTurn: rageTurn.extendedThisTurn,
