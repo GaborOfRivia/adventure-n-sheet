@@ -5713,7 +5713,7 @@ function Index() {
                     barbarianWildHeartEagleBonusActionUsedThisTurn: false,
                     barbarianWorldTreeFreeTeleportAvailable: false,
                     barbarianWorldTreeTeleportUsedThisTurn: false,
-barbarianWildHeartRamTargetEligible: false,
+                    barbarianWildHeartRamTargetEligible: false,
                     barbarianWildHeartRamProneApplied: false,
                     barbarianInstinctivePounceAvailable: false,
                   }));
