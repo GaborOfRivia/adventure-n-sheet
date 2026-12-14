@@ -1553,6 +1553,8 @@ describe("Bard · Mindenes mestere", () => {
   it("uses Bard class level rather than total character level", () => {
     const character = characterWithClass("bard", 2);
     character.abilities.dex = 14;
+    character.skills.acrobatics = 0;
+    character.classSkills = [];
     const sheet = deriveSheet(character, SRD_CONTENT);
     expect(sheet.skills.acrobatics?.bonus).toBe(sheet.abilities.dex.modifier + 1);
 
@@ -1560,6 +1562,8 @@ describe("Bard · Mindenes mestere", () => {
     multiclass.classLevels = [{ classId: "bard", level: 1 }, { classId: "fighter", level: 3 }];
     multiclass.classId = "bard";
     multiclass.abilities.dex = 14;
+    multiclass.skills.acrobatics = 0;
+    multiclass.classSkills = [];
     const multiclassSheet = deriveSheet(multiclass, SRD_CONTENT);
     expect(multiclassSheet.skills.acrobatics?.bonus).toBe(multiclassSheet.abilities.dex.modifier);
   });
