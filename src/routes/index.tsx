@@ -3361,7 +3361,7 @@ function Index() {
                                           try {
                                             const result = await performRoll(
                                               `${count}d12`,
-                                              `Az istenek harcosa · `${count}d12 gyógyítás`,
+                                              `Az istenek harcosa · ${count}d12 gyógyítás`,
                                               "check",
                                             );
                                             if (result) {
