@@ -1682,7 +1682,7 @@ describe("2024 Bard spell preparation and Magical Secrets", () => {
   });
 
   it("keeps Magical Secrets unavailable before Bard 10", () => {
-    expect(canChooseBardSpell(spell("healing-word", 1, ["cleric"]), 9)).toBe(false);
+    expect(canChooseBardSpell(spell("cleric-only-spell", 1, ["cleric"]), 9)).toBe(false);
     expect(canChooseBardSpell(spell("healing-word", 1, ["cleric"]), 10)).toBe(true);
     expect(canChooseBardSpell(spell("fireball", 3, ["wizard"]), 10)).toBe(true);
     expect(canChooseBardSpell(spell("cure-wounds", 1, ["druid"]), 10)).toBe(true);
@@ -1706,7 +1706,7 @@ describe("2024 Bard spell preparation and Magical Secrets", () => {
   it("does not automatically prepare spells and enforces the level-based limit", () => {
     const bard = { ...defaultCharacter(), classId: "bard", classLevels: [{ classId: "bard", level: 1 }] };
     const known = spell("charm-person", 1, ["bard"]);
-    const extra = spell("healing-word", 1, ["cleric"]);
+    const extra = spell("guiding-bolt", 1, ["cleric"]);
     const spells = [known, extra];
     expect(preparedBardSpells(bard, spells)).toEqual([]);
     const selected = toggleBardSpell(bard, known, spells);
