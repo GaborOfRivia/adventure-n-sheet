@@ -447,6 +447,7 @@ function Index() {
         barbarianWildHeartRamTargetEligible: false,
         barbarianWildHeartRamProneApplied: false,
         barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
+        barbarianWorldTreeVitalitySurgeAvailable: false,
         barbarianInstinctivePounceAvailable: false,
         barbarianZealotFanaticalFocusUsedThisRage: false,
       }));
