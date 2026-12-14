@@ -75,6 +75,28 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
         <span>Előkészített varázslatok: {prepared.length}/{preparationLimit}</span>
         <span>Karizma módosító: {character.abilities.cha >= 10 ? "+" : ""}{Math.floor((character.abilities.cha - 10) / 2)}</span>
       </div>
+      <section className="ddb-prepared-spells" aria-label="Kiválasztott bárd varázstrükkök">
+        <h4>Kiválasztott varázstrükkök</h4>
+        {bardSpells.filter((spell) => spell.level === 0 && cantrips.includes(spell.id)).length ? (
+          <div className="ddb-prepared-spell-list">
+            {bardSpells.filter((spell) => spell.level === 0 && cantrips.includes(spell.id)).map((spell) => (
+              <div className="ddb-prepared-spell" key={spell.id}>
+                <div className="ddb-prepared-spell-main">
+                  <strong>{displayName(spell)}</strong>
+                  <small>Varázstrükk · {spell.school ?? "Iskola nincs megadva"}</small>
+                  <button type="button" className="ddb-spellbook-detail-button"
+                    aria-expanded={expandedSpellId === `cantrip:${spell.id}`}
+                    onClick={() => setExpandedSpellId(expandedSpellId === `cantrip:${spell.id}` ? null : `cantrip:${spell.id}`)}>
+                    {expandedSpellId === `cantrip:${spell.id}` ? "Leírás elrejtése" : "Részletes leírás"}
+                  </button>
+                </div>
+                <button type="button" onClick={() => onCast(spell)}>Elmondás</button>
+                {expandedSpellId === `cantrip:${spell.id}` && <SpellDetails spell={spell} />}
+              </div>
+            ))}
+          </div>
+        ) : <p className="ddb-muted">Még nincs kiválasztott varázstrükk.</p>}
+      </section>
       <section className="ddb-prepared-spells" aria-label="Előkészített bárdvarázslatok">
         <h4>Előkészített varázslatok</h4>
         {bardSpells.filter((spell) => spell.level > 0 && prepared.includes(spell.id)).length ? (
