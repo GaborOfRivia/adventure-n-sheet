@@ -67,6 +67,33 @@ describe("2024 PHB weapon catalog", () => {
   });
 });
 
+describe("Legacy armor normalization", () => {
+  it("does not infer Heavy Armor from the legacy any-armor flag", () => {
+    const character = defaultCharacter();
+    const legacy = normalizeCharacter({
+      ...character,
+      wearingArmor: true,
+      wearingHeavyArmor: undefined,
+    }, [SRD_CONTENT]);
+    expect(legacy?.wearingArmor).toBe(true);
+    expect(legacy?.wearingHeavyArmor).toBe(false);
+
+    const modernHeavy = normalizeCharacter({
+      ...character,
+      wearingArmor: true,
+      wearingHeavyArmor: true,
+    }, [SRD_CONTENT]);
+    expect(modernHeavy?.wearingHeavyArmor).toBe(true);
+
+    const modernMedium = normalizeCharacter({
+      ...character,
+      wearingArmor: true,
+      wearingHeavyArmor: false,
+    }, [SRD_CONTENT]);
+    expect(modernMedium?.wearingHeavyArmor).toBe(false);
+  });
+});
+
 describe("2024 character calculations", () => {
   it("persists the mounted state for a Lance and its conditional two-handed property", () => {
     const character = defaultCharacter();
