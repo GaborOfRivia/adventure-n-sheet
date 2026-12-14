@@ -3889,7 +3889,7 @@ function Index() {
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.wearingHeavyArmor === true) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.turnActionUsage?.bonusAction === true) ||
                             (entry.feature.id === "berserker-intimidating-presence" && character.turnActionUsage?.bonusAction === true) ||
-                            (entry.feature.id === "rage" && !character.barbarianRageActive && ((character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 15 ? character.conditions.includes("unconscious") : character.conditions.includes("incapacitated"))) ||
+                            (entry.feature.id === "rage" && !character.barbarianRageActive && hasIncapacitatingCondition(character.conditions)) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && !character.barbarianWildHeartRageChoice) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && !character.barbarianWildHeartPowerChoice) ||
                             (resource !== undefined &&
