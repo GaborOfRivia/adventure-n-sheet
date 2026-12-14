@@ -1808,6 +1808,7 @@ function Index() {
           brutalStrikeSecondEffect,
         },
       }));
+      if (isReactionAttack && brutalStrikeAttackId === attack.id) setBrutalStrikeAttackId(null);
       setCharacter((current) => ({
         ...current,
         turnActionUsage: {
@@ -1828,7 +1829,7 @@ function Index() {
     const isReactionAttack = attackContext.actionType === "reaction";
     const critical = pendingCritical[attack.id] ?? false;
     const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0;
-    const usesDivineStrike = clericLevel >= 7 && character.blessedStrikes === "divine-strike" && !divineStrikeUsed;
+    const usesDivineStrike = !isReactionAttack && clericLevel >= 7 && character.blessedStrikes === "divine-strike" && !divineStrikeUsed;
     const rageLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
     const barbarianPath = character.subclasses?.barbarian;
     const rageBonus = character.barbarianRageActive && attack.ability === "str"
@@ -1872,6 +1873,7 @@ function Index() {
         delete next[attack.id];
         return next;
       });
+      setAttackActionTypes((previous) => ({ ...previous, [attack.id]: "action" }));
     }
   }
 
