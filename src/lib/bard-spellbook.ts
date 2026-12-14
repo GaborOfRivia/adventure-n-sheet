@@ -5,6 +5,29 @@ const BARD_PREPARED_SPELLS = [
   0, 4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22,
 ] as const;
 
+/**
+ * 2024 PHB Bard spell list entries already present in the bundled spell catalogue.
+ * The catalogue is still being expanded; keeping this list explicit prevents
+ * missing class metadata from silently hiding valid Bard spells.
+ */
+const BARD_SPELL_IDS = new Set([
+  "light", "mage-hand", "mending",
+  "bane", "charm-person", "command", "cure-wounds", "detect-magic",
+  "disguise-self", "faerie-fire", "healing-word", "speak-with-animals",
+  "aid", "blindness-deafness", "calm-emotions", "enhance-ability",
+  "hold-person", "invisibility", "lesser-restoration", "locate-object",
+  "see-invisibility", "silence", "zone-of-truth",
+  "bestow-curse", "clairvoyance", "dispel-magic", "feign-death",
+  "glyph-of-warding", "hypnotic-pattern", "mass-healing-word",
+  "nondetection", "sending", "speak-with-dead", "tongues",
+  "confusion", "dimension-door", "freedom-of-movement", "locate-creature",
+  "dominate-person", "geas", "legend-lore", "mass-cure-wounds",
+  "modify-memory", "planar-binding", "raise-dead", "scrying",
+  "find-the-path", "heroes-feast", "true-seeing",
+  "etherealness", "power-word-fortify", "regenerate", "resurrection", "symbol",
+  "power-word-heal",
+]);
+
 export function bardClassLevel(character: Character): number {
   const level = character.classLevels
     ?.filter((entry) => entry.classId === "bard")
@@ -28,14 +51,14 @@ function spellClassIds(spell: SpellRule): string[] | undefined {
 }
 
 export function isBardSpell(spell: SpellRule): boolean {
-  return spellClassIds(spell)?.includes("bard") ?? false;
+  return BARD_SPELL_IDS.has(spell.id) || (spellClassIds(spell)?.includes("bard") ?? false);
 }
 
 /** Magical Secrets applies from Bard 10 and makes these spells Bard spells for this character. */
 export function canChooseBardSpell(spell: SpellRule, bardLevel: number): boolean {
   const classes = spellClassIds(spell);
+  if (isBardSpell(spell)) return true;
   if (!classes) return false;
-  if (classes.includes("bard")) return true;
   return bardLevel >= 10 && ["cleric", "druid", "wizard"].some((id) => classes.includes(id));
 }
 
