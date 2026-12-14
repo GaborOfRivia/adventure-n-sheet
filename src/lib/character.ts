@@ -801,7 +801,8 @@ export function normalizeCharacter(
           ? Math.min(40, Math.max(1, Math.floor((r as { ac: number }).ac)))
           : null,
     wearingArmor: r.wearingArmor === true,
-    wearingHeavyArmor: r.wearingHeavyArmor === true || (r.wearingHeavyArmor === undefined && r.wearingArmor === true),
+    // Legacy wearingArmor records only whether any armor was worn; it cannot establish Heavy Armor.
+    wearingHeavyArmor: r.wearingHeavyArmor === true,
     barbarianInstinctivePounceAvailable: r.barbarianInstinctivePounceAvailable === true,
     usingShield: r.usingShield === true,
     barbarianRecklessAttackActive: r.barbarianRecklessAttackActive === true,
