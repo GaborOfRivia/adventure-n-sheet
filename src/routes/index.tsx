@@ -292,7 +292,6 @@ function Index() {
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
   const [brutalStrikeAttackId, setBrutalStrikeAttackId] = useState<string | null>(null);
-  const [brutalStrikeUsedThisTurn, setBrutalStrikeUsedThisTurn] = useState(false);
   const [brutalStrikeEffect, setBrutalStrikeEffect] = useState<"forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow">("forceful-blow");
   const [brutalStrikeSecondEffect, setBrutalStrikeSecondEffect] = useState<"forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow">("hamstring-blow");
   const [brutalStrikeMessage, setBrutalStrikeMessage] = useState<string | null>(null);
@@ -400,6 +399,7 @@ function Index() {
 
   const characterClass = classes.find((item) => item.id === character.classId) ?? classes[0]!;
   const barbarianClassLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+  const brutalStrikeUsedThisTurn = character.barbarianBrutalStrikeUsedThisTurn === true;
   const hasWildHeartRitualSpells = character.subclasses?.barbarian === "path-of-the-wild-heart" && barbarianClassLevel >= 3;
   const canUseSpellbook = characterClass.casterType !== "none" || hasWildHeartRitualSpells;
   const classSubclasses = subclasses.filter((item) => item.classId === character.classId);
@@ -713,6 +713,7 @@ function Index() {
       // A rest ends combat-time Rage effects and clears per-turn/reaction trackers.
       barbarianFrenzyUsedThisTurn: false,
       barbarianDivineFuryUsedThisTurn: false,
+      barbarianBrutalStrikeUsedThisTurn: false,
       barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
       barbarianWorldTreeBranchesReactionUsed: false,
       barbarianZealotRescueReactionUsedThisRound: false,
@@ -1824,7 +1825,7 @@ function Index() {
     if (result && usesFrenzy) setCharacter((current) => ({ ...current, barbarianFrenzyUsedThisTurn: true }));
     if (result && usesDivineFury) setCharacter((current) => ({ ...current, barbarianDivineFuryUsedThisTurn: true }));
     if (result && usesBrutalStrike) {
-      setBrutalStrikeUsedThisTurn(true);
+      setCharacter((current) => ({ ...current, barbarianBrutalStrikeUsedThisTurn: true }));
       const effectDescriptions = {
         "forceful-blow": "Erőteljes ütés: a célpont 15 lábbal hátralökődik; ezután legfeljebb fél sebességgel egyenesen felé mozoghatsz alkalmi támadás kiváltása nélkül.",
         "hamstring-blow": "Térdgyengítő ütés: a célpont sebessége 15 lábbal csökken a következő köröd kezdetéig. Egy célponton egyszerre csak egy Térdgyengítő ütés hat; mindig a legutóbbi érvényesül.",
@@ -5576,6 +5577,7 @@ function Index() {
                     ...current,
                     barbarianFrenzyUsedThisTurn: false,
                     barbarianDivineFuryUsedThisTurn: false,
+                    barbarianBrutalStrikeUsedThisTurn: false,
                     barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
                     barbarianWorldTreeBranchesReactionUsed: false,
                     barbarianZealotRescueReactionUsedThisRound: false,
@@ -5588,7 +5590,6 @@ function Index() {
                   }));
                   setBrutalStrikeAttackId(null);
                   setCharacter((current) => ({ ...current, barbarianBerserkerRetaliationUsedThisRound: false }));
-                  setBrutalStrikeUsedThisTurn(false);
                   setBrutalStrikeMessage(null);
                   setPendingCritical({});
                   setDivineStrikeUsed(false);
