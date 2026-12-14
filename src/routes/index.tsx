@@ -3350,6 +3350,7 @@ function Index() {
                               onClick={() => setCharacter((current) => ({
                                 ...current,
                                 barbarianWorldTreeTravel150UsedThisRage: true,
+                                turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
                               }))}
                             >
                               {character.barbarianWorldTreeTravel150UsedThisRage
