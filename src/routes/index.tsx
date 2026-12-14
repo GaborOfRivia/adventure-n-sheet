@@ -3997,7 +3997,6 @@ function Index() {
                                   barbarianZealotFanaticalFocusUsedThisRage: false,
                                   barbarianInstinctivePounceAvailable: (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 7,
                                   barbarianWildHeartWolfTargetNearby: false,
-                                  barbarianWildHeartEagleBonusActionUsedThisTurn: false,
                                   barbarianWildHeartLionAuraApplied: false,
                                   barbarianWildHeartRamTargetEligible: false,
                                   barbarianWildHeartRamProneApplied: false,
