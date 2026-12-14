@@ -1719,6 +1719,7 @@ function Index() {
     target: string = kind,
     modeOverride?: "normal",
     isReactionAttack = false,
+    countsAsOwnTurnAttack = !isReactionAttack,
   ): Promise<RollResult | null> {
     if (!rollReady) return null;
     if (kind === "save" && automaticallyFailsSavingThrow(character.conditions ?? [], target)) {
@@ -1730,7 +1731,7 @@ function Index() {
     try {
       const mode = kind === "damage" ? "normal" : modeOverride ?? resolveRollMode(derived.rollAdjustments, target, rollMode);
       const rolledResult = await roll(formula, label, { kind, mode, critical });
-      if (kind === "attack" && !isReactionAttack) {
+      if (kind === "attack" && countsAsOwnTurnAttack) {
         setCharacter((current) => ({
           ...current,
           barbarianFirstAttackRollMadeThisTurn: true,
@@ -1845,6 +1846,7 @@ function Index() {
       target,
       usesBrutalStrike ? "normal" : undefined,
       isReactionAttack,
+      isOnOwnTurn,
     );
     if (result) {
       setPendingCritical((previous) => ({ ...previous, [attack.id]: result.natural === 20 }));
