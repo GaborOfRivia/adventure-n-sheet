@@ -621,6 +621,14 @@ export function deriveSheet(
   if (barbarianLevel >= 3 && typeof primalKnowledgeSkill === "string" && Array.isArray(barbarianSkillOptions) && barbarianSkillOptions.includes(primalKnowledgeSkill)) {
     skillProficiencies[primalKnowledgeSkill] = Math.max(skillProficiencies[primalKnowledgeSkill] ?? 0, 1) as ProfLevel;
   }
+  const bardExpertiseLimit = bardLevel >= 9 ? 4 : bardLevel >= 2 ? 2 : 0;
+  const validSkillIds = new Set(SKILLS.map((skill) => skill.id));
+  const bardExpertiseSkills = [...new Set((character.bardExpertiseSkills ?? []).filter(
+    (skillId) => typeof skillId === "string" && validSkillIds.has(skillId) && (skillProficiencies[skillId] ?? 0) >= 1,
+  ))].slice(0, bardExpertiseLimit);
+  for (const skillId of bardExpertiseSkills) {
+    skillProficiencies[skillId] = 2;
+  }
   const saveProficiencies: Record<AbilityId, ProfLevel> = { ...character.saves };
   const otherProficiencies: Record<string, ProfLevel> = {};
   const modifiers: Record<string, number> = {};
