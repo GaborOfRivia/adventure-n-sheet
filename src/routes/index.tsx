@@ -3499,10 +3499,11 @@ function Index() {
                               <button
                                 type="button"
                                 className="ddb-secondary-button"
-                                disabled={character.barbarianWildHeartEagleBonusActionUsedThisTurn === true}
+                                disabled={character.barbarianWildHeartEagleBonusActionUsedThisTurn === true || character.turnActionUsage?.bonusAction === true}
                                 onClick={() => setCharacter((current) => ({
                                   ...current,
                                   barbarianWildHeartEagleBonusActionUsedThisTurn: true,
+                                  turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
                                 }))}
                               >
                                 {character.barbarianWildHeartEagleBonusActionUsedThisTurn
@@ -3708,10 +3709,14 @@ function Index() {
                               <button
                                 type="button"
                                 className="ddb-secondary-button"
-                                disabled={character.barbarianZealotZealousPresenceUsedSinceLongRest === true}
+                                disabled={character.barbarianZealotZealousPresenceUsedSinceLongRest === true || character.turnActionUsage?.bonusAction === true}
                                 onClick={() => {
-                                  if (character.barbarianZealotZealousPresenceUsedSinceLongRest) return;
-                                  setCharacter((current) => ({ ...current, barbarianZealotZealousPresenceUsedSinceLongRest: true }));
+                                  if (character.barbarianZealotZealousPresenceUsedSinceLongRest || character.turnActionUsage?.bonusAction === true) return;
+                                  setCharacter((current) => ({
+                                    ...current,
+                                    barbarianZealotZealousPresenceUsedSinceLongRest: true,
+                                    turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                                  }));
                                   setSpellCastNotice("A Buzgó jelenlét használatban. Legfeljebb 10 másik, általad választott, 60 lábon belüli lény előnyt kap a támadódobásaira és mentődobásaira a következő köröd kezdetéig.");
                                 }}
                               >
@@ -3847,6 +3852,7 @@ function Index() {
                           disabled={
                             ((rollCount > 0 || entry.feature.id === "channel-divinity") && !rollReady) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.wearingHeavyArmor === true) ||
+                            (entry.feature.id === "rage" && !character.barbarianRageActive && character.turnActionUsage?.bonusAction === true) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && ((character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 15 ? character.conditions.includes("unconscious") : character.conditions.includes("incapacitated"))) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && !character.barbarianWildHeartRageChoice) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && !character.barbarianWildHeartPowerChoice) ||
@@ -3880,6 +3886,8 @@ function Index() {
                                 setCharacter((current) => ({
                                   ...current,
                                   barbarianRageActive: true,
+                                  turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                                  barbarianWildHeartEagleBonusActionUsedThisTurn: current.subclasses?.barbarian === "path-of-the-wild-heart" && current.barbarianWildHeartRageChoice === "eagle",
                                   barbarianZealotRageOfTheGodsActive: current.subclasses?.barbarian === "path-of-the-zealot" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && current.barbarianZealotRageOfTheGodsOnNextRage === true && current.barbarianZealotRageOfTheGodsUsedSinceLongRest !== true,
                                   barbarianZealotRageOfTheGodsUsedSinceLongRest: current.subclasses?.barbarian === "path-of-the-zealot" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && current.barbarianZealotRageOfTheGodsOnNextRage === true && current.barbarianZealotRageOfTheGodsUsedSinceLongRest !== true ? true : current.barbarianZealotRageOfTheGodsUsedSinceLongRest,
                                   barbarianZealotRageOfTheGodsOnNextRage: false,
