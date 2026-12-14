@@ -198,7 +198,7 @@ export interface Character {
   barbarianZealotFanaticalFocusUsedThisRage?: boolean;
   /** Whether Zealous Presence has been used since the last Long Rest. */
   barbarianZealotZealousPresenceUsedSinceLongRest?: boolean;
-  /** Whether the Zealot has assumed the divine warrior form during the current Rage. */
+  /** Whether the Zealot's divine warrior form is active; it lasts up to one minute independently of Rage. */
   barbarianZealotRageOfTheGodsActive?: boolean;
   /** Number of the Zealot's turn starts elapsed since Rage of the Gods was activated (10 rounds = 1 minute). */
   barbarianZealotRageOfTheGodsRoundsElapsed?: number;
