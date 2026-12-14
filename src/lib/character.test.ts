@@ -94,6 +94,30 @@ describe("Legacy armor normalization", () => {
   });
 });
 
+describe("Rage of the Gods duration normalization", () => {
+  it("defaults missing duration progress to zero and clamps saved progress to ten rounds", () => {
+    const character = defaultCharacter();
+    const legacy = normalizeCharacter({
+      ...character,
+      barbarianZealotRageOfTheGodsActive: true,
+    }, [SRD_CONTENT]);
+    expect(legacy?.barbarianZealotRageOfTheGodsRoundsElapsed).toBe(0);
+
+    const savedProgress = normalizeCharacter({
+      ...character,
+      barbarianZealotRageOfTheGodsActive: true,
+      barbarianZealotRageOfTheGodsRoundsElapsed: 4.8,
+    }, [SRD_CONTENT]);
+    expect(savedProgress?.barbarianZealotRageOfTheGodsRoundsElapsed).toBe(4);
+
+    const excessiveProgress = normalizeCharacter({
+      ...character,
+      barbarianZealotRageOfTheGodsRoundsElapsed: 99,
+    }, [SRD_CONTENT]);
+    expect(excessiveProgress?.barbarianZealotRageOfTheGodsRoundsElapsed).toBe(10);
+  });
+});
+
 describe("2024 character calculations", () => {
   it("persists the mounted state for a Lance and its conditional two-handed property", () => {
     const character = defaultCharacter();
