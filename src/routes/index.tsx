@@ -3809,8 +3809,20 @@ function Index() {
                                 onClick={() => {
                                   const rageResource = derived.resources.find((item) => item.id === "barbarian.rage");
                                   if (!rageResource || rageResource.current <= 0 || !character.barbarianZealotZealousPresenceUsedSinceLongRest) return;
-                                  spendFeatureResource(rageResource);
-                                  setCharacter((current) => ({ ...current, barbarianZealotZealousPresenceUsedSinceLongRest: false }));
+                                  setCharacter((current) => {
+                                    if (current.barbarianZealotZealousPresenceUsedSinceLongRest !== true) return current;
+                                    const featureUses = current.resources?.featureUses ?? {};
+                                    const currentUses = featureUses[rageResource.id] ?? rageResource.max;
+                                    if (currentUses <= 0) return current;
+                                    return {
+                                      ...current,
+                                      resources: {
+                                        ...current.resources,
+                                        featureUses: { ...featureUses, [rageResource.id]: currentUses - 1 },
+                                      },
+                                      barbarianZealotZealousPresenceUsedSinceLongRest: false,
+                                    };
+                                  });
                                   setSpellCastNotice("Elköltöttél egy Dühöngés-használatot, így visszaállítottad a Buzgó jelenlétet. Ezt akció nélkül teheted meg.");
                                 }}
                               >
