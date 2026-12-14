@@ -435,6 +435,7 @@ function Index() {
         barbarianRageActive: false,
         barbarianWorldTreeFreeTeleportAvailable: false,
         barbarianWorldTreeTeleportUsedThisTurn: false,
+        barbarianWorldTreeTravel150UsedThisRage: false,
         barbarianWildHeartWolfTargetNearby: false,
         barbarianWildHeartEagleBonusActionUsedThisTurn: false,
         barbarianWildHeartLionAuraApplied: false,
@@ -717,6 +718,7 @@ function Index() {
       barbarianRageActive: false,
       barbarianWorldTreeFreeTeleportAvailable: false,
       barbarianWorldTreeTeleportUsedThisTurn: false,
+      barbarianWorldTreeTravel150UsedThisRage: false,
       barbarianRecklessAttackActive: false,
       turnActionUsage: { action: false, bonusAction: false, reaction: false },
       // A rest ends combat-time Rage effects and clears per-turn/reaction trackers.
