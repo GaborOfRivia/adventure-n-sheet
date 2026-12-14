@@ -4189,17 +4189,22 @@ function Index() {
                           onClick={() => {
                             const rageResource = derived.resources.find((item) => item.id === "barbarian.rage");
                             if (!rageResource || rageResource.current <= 0) return;
-                            spendFeatureResource(rageResource);
-                            setCharacter((current) => ({
-                              ...current,
-                              resources: {
-                                ...current.resources,
-                                featureUses: {
-                                  ...(current.resources?.featureUses ?? {}),
-                                  [resource.id]: resource.max,
+                            setCharacter((current) => {
+                              const featureUses = current.resources?.featureUses ?? {};
+                              const currentRageUses = featureUses[rageResource.id] ?? rageResource.max;
+                              if (currentRageUses <= 0) return current;
+                              return {
+                                ...current,
+                                resources: {
+                                  ...current.resources,
+                                  featureUses: {
+                                    ...featureUses,
+                                    [rageResource.id]: currentRageUses - 1,
+                                    [resource.id]: resource.max,
+                                  },
                                 },
-                              },
-                            }));
+                              };
+                            });
                             setSpellCastNotice("A Félelmetes jelenlét használata visszaállt egy Dühöngés-használat elköltésével. Ez nem igényelt akciót.");
                           }}
                         >
