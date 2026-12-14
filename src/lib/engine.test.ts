@@ -205,6 +205,26 @@ describe("Barbár · Ősi tudás", () => {
     }
   });
 
+  it("uses Strength for Primal Knowledge skill bonuses only while Rage is active", () => {
+    const character = characterWithClass("barbarian", 3);
+    character.abilities.str = 16;
+    character.abilities.dex = 14;
+
+    character.barbarianRageActive = true;
+    const ragingSheet = deriveSheet(character, SRD_CONTENT);
+    expect(ragingSheet.skills.acrobatics?.bonus).toBe(
+      ragingSheet.abilities.str.modifier +
+        (ragingSheet.skills.acrobatics?.proficiency ?? 0) * ragingSheet.proficiencyBonus,
+    );
+
+    character.barbarianRageActive = false;
+    const normalSheet = deriveSheet(character, SRD_CONTENT);
+    expect(normalSheet.skills.acrobatics?.bonus).toBe(
+      normalSheet.abilities.dex.modifier +
+        (normalSheet.skills.acrobatics?.proficiency ?? 0) * normalSheet.proficiencyBonus,
+    );
+  });
+
   it("does not grant Primal Knowledge skill advantage when Rage is inactive", () => {
     const character = characterWithClass("barbarian", 3);
     const sheet = deriveSheet(character, SRD_CONTENT);
