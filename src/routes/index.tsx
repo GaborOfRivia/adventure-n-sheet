@@ -294,8 +294,9 @@ function Index() {
   const [lastResourceUse, setLastResourceUse] = useState<{ id: string; name: string; max: number } | null>(null);
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
-  const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { actionType: "action" | "bonusAction" | "reaction"; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow" }>>({});
+  const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow" }>>({});
   const [attackActionTypes, setAttackActionTypes] = useState<Record<string, "action" | "bonusAction" | "reaction">>({});
+  const [reactionAttacksOnOwnTurn, setReactionAttacksOnOwnTurn] = useState<Record<string, boolean>>({});
   const [brutalStrikeAttackId, setBrutalStrikeAttackId] = useState<string | null>(null);
   const [brutalStrikeEffect, setBrutalStrikeEffect] = useState<"forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow">("forceful-blow");
   const [brutalStrikeSecondEffect, setBrutalStrikeSecondEffect] = useState<"forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow">("hamstring-blow");
@@ -1718,6 +1719,7 @@ function Index() {
     target: string = kind,
     modeOverride?: "normal",
     isReactionAttack = false,
+    countsAsOwnTurnAttack = !isReactionAttack,
   ): Promise<RollResult | null> {
     if (!rollReady) return null;
     if (kind === "save" && automaticallyFailsSavingThrow(character.conditions ?? [], target)) {
@@ -1729,7 +1731,7 @@ function Index() {
     try {
       const mode = kind === "damage" ? "normal" : modeOverride ?? resolveRollMode(derived.rollAdjustments, target, rollMode);
       const rolledResult = await roll(formula, label, { kind, mode, critical });
-      if (kind === "attack" && !isReactionAttack) {
+      if (kind === "attack" && countsAsOwnTurnAttack) {
         setCharacter((current) => ({
           ...current,
           barbarianFirstAttackRollMadeThisTurn: true,
@@ -1819,7 +1821,8 @@ function Index() {
     const attackActionType = attackActionTypes[attack.id] ?? "action";
     const isReactionAttack = attackActionType === "reaction";
     const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
-    const usesBrutalStrike = brutalStrikeAttackId === attack.id && !isReactionAttack;
+    const isOnOwnTurn = !isReactionAttack || reactionAttacksOnOwnTurn[attack.id] === true;
+    const usesBrutalStrike = brutalStrikeAttackId === attack.id && isOnOwnTurn;
     const target = `attack.${attack.ability}`;
     if (usesBrutalStrike) {
       if (brutalStrikeUsedThisTurn) {
@@ -1843,6 +1846,7 @@ function Index() {
       target,
       usesBrutalStrike ? "normal" : undefined,
       isReactionAttack,
+      isOnOwnTurn,
     );
     if (result) {
       setPendingCritical((previous) => ({ ...previous, [attack.id]: result.natural === 20 }));
@@ -1850,6 +1854,7 @@ function Index() {
         ...previous,
         [attack.id]: {
           actionType: attackActionType,
+          isOnOwnTurn,
           usesBrutalStrike,
           brutalStrikeEffect,
           brutalStrikeSecondEffect,
@@ -1874,6 +1879,7 @@ function Index() {
       return;
     }
     const isReactionAttack = attackContext.actionType === "reaction";
+    const isOnOwnTurn = attackContext.isOnOwnTurn;
     const critical = pendingCritical[attack.id] ?? false;
     const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0;
     const usesDivineStrike = !isReactionAttack && clericLevel >= 7 && character.blessedStrikes === "divine-strike" && !divineStrikeUsed;
@@ -1882,9 +1888,9 @@ function Index() {
     const rageBonus = character.barbarianRageActive && attack.ability === "str"
       ? rageLevel >= 16 ? 4 : rageLevel >= 9 ? 3 : 2
       : 0;
-    const usesFrenzy = !isReactionAttack && barbarianPath === "path-of-the-berserker" && rageLevel >= 3 && character.barbarianRageActive && character.barbarianRecklessAttackActive && attack.ability === "str" && !character.barbarianFrenzyUsedThisTurn;
-    const usesDivineFury = !isReactionAttack && barbarianPath === "path-of-the-zealot" && rageLevel >= 3 && character.barbarianRageActive && isWeaponOrUnarmedStrike(attack) && !character.barbarianDivineFuryUsedThisTurn;
-    const usesBrutalStrike = !isReactionAttack && attackContext.usesBrutalStrike && rageLevel >= 9 && attack.ability === "str" && character.barbarianRecklessAttackActive;
+    const usesFrenzy = isOnOwnTurn && barbarianPath === "path-of-the-berserker" && rageLevel >= 3 && character.barbarianRageActive && character.barbarianRecklessAttackActive && attack.ability === "str" && !character.barbarianFrenzyUsedThisTurn;
+    const usesDivineFury = isOnOwnTurn && barbarianPath === "path-of-the-zealot" && rageLevel >= 3 && character.barbarianRageActive && isWeaponOrUnarmedStrike(attack) && !character.barbarianDivineFuryUsedThisTurn;
+    const usesBrutalStrike = isOnOwnTurn && attackContext.usesBrutalStrike && rageLevel >= 9 && attack.ability === "str" && character.barbarianRecklessAttackActive;
     const reservationKeys: string[] = [];
     if (usesFrenzy) reservationKeys.push("barbarian.berserker.frenzy-damage");
     if (usesDivineFury) reservationKeys.push("barbarian.zealot.divine-fury-damage");
@@ -1936,6 +1942,7 @@ function Index() {
           return next;
         });
         setAttackActionTypes((previous) => ({ ...previous, [attack.id]: "action" }));
+        setReactionAttacksOnOwnTurn((previous) => ({ ...previous, [attack.id]: false }));
       }
     } finally {
       acquiredReservations.forEach(releaseResource);
@@ -5925,6 +5932,7 @@ function Index() {
                   setPendingAttackContexts({});
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});
+                  setReactionAttacksOnOwnTurn({});
                 }}>Új kör · körönkénti képességek visszaállítása</button>
             </div>
             {(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 5 && (
@@ -6267,6 +6275,16 @@ function Index() {
                         <option value="reaction">Reakció</option>
                       </select>
                     </label>
+                    {attackActionTypes[attack.id] === "reaction" && (
+                      <label className="ddb-inline-edit">
+                        <input
+                          type="checkbox"
+                          checked={reactionAttacksOnOwnTurn[attack.id] === true}
+                          onChange={(event) => setReactionAttacksOnOwnTurn((current) => ({ ...current, [attack.id]: event.target.checked }))}
+                        />
+                        Ez a reakció a saját körömben történik
+                      </label>
+                    )}
                     <button
                       type="button"
                       disabled={!rollReady}
