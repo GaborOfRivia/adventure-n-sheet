@@ -48,6 +48,7 @@ import {
   hasIncapacitatingCondition,
   isMindlessRageImmuneCondition,
   shouldEndBarbarianRage,
+  advanceBarbarianRageTurn,
   indomitableMightTotal,
   indomitableMightTarget,
   blessedHealerBonus,
@@ -434,6 +435,8 @@ function Index() {
       setCharacter((current) => ({
         ...current,
         barbarianRageActive: false,
+        barbarianRageExtensionDue: false,
+        barbarianRageExtendedThisTurn: false,
         barbarianWorldTreeFreeTeleportAvailable: false,
         barbarianWorldTreeTeleportUsedThisTurn: false,
         barbarianWorldTreeTravel150UsedThisRage: false,
@@ -717,6 +720,8 @@ function Index() {
       ...applyRest(current, deriveSheet(current, loadedContent), rest),
       // A rest lasts longer than Rage's 10-minute maximum duration.
       barbarianRageActive: false,
+      barbarianRageExtensionDue: false,
+      barbarianRageExtendedThisTurn: false,
       barbarianWorldTreeFreeTeleportAvailable: false,
       barbarianWorldTreeTeleportUsedThisTurn: false,
       barbarianWorldTreeTravel150UsedThisRage: false,
@@ -1827,6 +1832,11 @@ function Index() {
           bonusAction: (current.turnActionUsage?.bonusAction ?? false) || attackActionType === "bonusAction",
           reaction: (current.turnActionUsage?.reaction ?? false) || attackActionType === "reaction",
         },
+        ...(attackActionType !== "reaction" && current.barbarianRageActive === true &&
+          (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) < 15 &&
+          current.barbarianRageExtensionDue === true
+          ? { barbarianRageExtendedThisTurn: true }
+          : {}),
       }));
     }
   }
@@ -3856,6 +3866,32 @@ function Index() {
                             <small>Siker esetén a barbár szinted kétszeresére áll az ÉP-d. Sikertelenség esetén a következő DC +5. Rövid vagy hosszú pihenő visszaállítja DC 10-re.</small>
                           </div>
                         )}
+                        {entry.feature.id === "rage" && character.barbarianRageActive && barbarianClassLevel < 15 && character.barbarianRageExtensionDue === true && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              A Dühöngés a következő köröd végéig tart. Meghosszabbíthatod, ha támadódobást végzel egy ellenség ellen,
+                              mentődobásra kényszerítesz egy ellenséget, vagy bónuszakciót költesz erre.
+                              A támadódobás automatikusan jelöli a hosszabbítást; a Félelmetes jelenlét is számít.
+                            </small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={character.barbarianRageExtendedThisTurn === true || character.turnActionUsage?.bonusAction === true}
+                              onClick={() => setCharacter((current) => {
+                                if (current.barbarianRageExtendedThisTurn === true || current.turnActionUsage?.bonusAction === true) return current;
+                                return {
+                                  ...current,
+                                  barbarianRageExtendedThisTurn: true,
+                                  turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                                };
+                              })}
+                            >
+                              {character.barbarianRageExtendedThisTurn === true
+                                ? "Dühöngés meghosszabbítva erre a körre"
+                                : "Dühöngés meghosszabbítása · bónuszakció"}
+                            </button>
+                          </div>
+                        )}
                         {entry.feature.id === "instinctive-pounce" && character.barbarianRageActive && character.barbarianInstinctivePounceAvailable === true && (
                           <div className="ddb-feature-controls">
                             <small>A Dühöngés aktiválásakor a bónuszakció részeként legfeljebb {derived.speed / 2} lábat mozoghatsz. Ez a mozgás a jelenlegi sebességed felével egyenlő.</small>
@@ -3930,6 +3966,8 @@ function Index() {
                                 setCharacter((current) => ({
                                   ...current,
                                   barbarianRageActive: true,
+                                  barbarianRageExtensionDue: false,
+                                  barbarianRageExtendedThisTurn: false,
                                   barbarianWorldTreeFreeTeleportAvailable: current.subclasses?.barbarian === "path-of-the-world-tree" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14,
                                   barbarianWorldTreeTeleportUsedThisTurn: false,
                                   turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
@@ -3984,6 +4022,11 @@ function Index() {
                               setCharacter((current) => ({
                                 ...current,
                                 turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                                ...(current.barbarianRageActive === true &&
+                                  (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) < 15 &&
+                                  current.barbarianRageExtensionDue === true
+                                  ? { barbarianRageExtendedThisTurn: true }
+                                  : {}),
                               }));
                               void activateFeature(entry);
                               setSpellCastNotice("Félelmetes jelenlét aktiválva: az általad választott lények 50 lábon belül Bölcsesség-mentőt dobnak DC " + (8 + derived.abilities.str.modifier + derived.proficiencyBonus) + " ellen. Sikertelenség esetén 1 percig Rémültek; a mentést minden érintett a saját köre végén megismétli. Hosszú pihenőig nem használhatod újra, kivéve ha egy Dühöngés-használatot költesz el a visszaállítására.");
@@ -5719,24 +5762,43 @@ function Index() {
                 <h3>Támadások</h3>
               </div>
               <button type="button" className="ddb-secondary-button" onClick={() => {
-                  setCharacter((current) => ({
-                    ...current,
-                    turnActionUsage: { action: false, bonusAction: false, reaction: false },
-                    barbarianFrenzyUsedThisTurn: false,
-                    barbarianDivineFuryUsedThisTurn: false,
-                    barbarianBrutalStrikeUsedThisTurn: false,
-                    barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
-                    barbarianWorldTreeBranchesReactionUsed: false,
-                    barbarianZealotRescueReactionUsedThisRound: false,
-                    barbarianRecklessAttackActive: false,
-                    barbarianWildHeartWolfTargetNearby: false,
-                    barbarianWildHeartEagleBonusActionUsedThisTurn: false,
-                    barbarianWorldTreeFreeTeleportAvailable: false,
-                    barbarianWorldTreeTeleportUsedThisTurn: false,
-                    barbarianWildHeartRamTargetEligible: false,
-                    barbarianWildHeartRamProneApplied: false,
-                    barbarianInstinctivePounceAvailable: false,
-                  }));
+                  setCharacter((current) => {
+                    const barbarianLevel = current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+                    const rageTurn = advanceBarbarianRageTurn(
+                      barbarianLevel,
+                      current.barbarianRageActive === true,
+                      current.barbarianRageExtensionDue === true,
+                      current.barbarianRageExtendedThisTurn === true,
+                    );
+                    const rageEnded = current.barbarianRageActive === true && !rageTurn.active;
+                    return {
+                      ...current,
+                      barbarianRageActive: rageTurn.active,
+                      barbarianRageExtensionDue: rageTurn.extensionDue,
+                      barbarianRageExtendedThisTurn: rageTurn.extendedThisTurn,
+                      ...(rageEnded ? {
+                        barbarianWorldTreeTravel150UsedThisRage: false,
+                        barbarianWildHeartLionAuraApplied: false,
+                        barbarianWorldTreeVitalitySurgeAvailable: false,
+                        barbarianZealotFanaticalFocusUsedThisRage: false,
+                      } : {}),
+                      turnActionUsage: { action: false, bonusAction: false, reaction: false },
+                      barbarianFrenzyUsedThisTurn: false,
+                      barbarianDivineFuryUsedThisTurn: false,
+                      barbarianBrutalStrikeUsedThisTurn: false,
+                      barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
+                      barbarianWorldTreeBranchesReactionUsed: false,
+                      barbarianZealotRescueReactionUsedThisRound: false,
+                      barbarianRecklessAttackActive: false,
+                      barbarianWildHeartWolfTargetNearby: false,
+                      barbarianWildHeartEagleBonusActionUsedThisTurn: false,
+                      barbarianWorldTreeFreeTeleportAvailable: false,
+                      barbarianWorldTreeTeleportUsedThisTurn: false,
+                      barbarianWildHeartRamTargetEligible: false,
+                      barbarianWildHeartRamProneApplied: false,
+                      barbarianInstinctivePounceAvailable: false,
+                    };
+                  });
                   setBrutalStrikeAttackId(null);
                   setCharacter((current) => ({ ...current, barbarianBerserkerRetaliationUsedThisRound: false }));
                   setBrutalStrikeMessage(null);
