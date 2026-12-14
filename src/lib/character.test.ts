@@ -67,6 +67,80 @@ describe("2024 PHB weapon catalog", () => {
   });
 });
 
+describe("Barbarian · Őserejű bajnok", () => {
+  it("adds four Strength and Constitution at Barbarian level 20, capped at 25", () => {
+    const character = defaultCharacter();
+    character.classId = "barbarian";
+    character.level = 20;
+    character.classLevels = [{ classId: "barbarian", level: 20 }];
+    // Isolate Primal Champion from the default Soldier background's ability boosts.
+    character.backgroundBoosts = [];
+    character.abilities.str = 20;
+    character.abilities.con = 19;
+    character.abilities.dex = 16;
+
+    const withChampion = effectiveAbilities(character);
+    const withoutChampion = effectiveAbilities({
+      ...character,
+      classId: "fighter",
+      classLevels: [{ classId: "fighter", level: 20 }],
+    });
+    expect(withChampion.str).toBe(Math.min(25, withoutChampion.str + 4));
+    expect(withChampion.con).toBe(Math.min(25, withoutChampion.con + 4));
+    expect(withChampion.dex).toBe(withoutChampion.dex);
+
+    character.abilities.str = 23;
+    character.abilities.con = 25;
+    const capped = effectiveAbilities(character);
+    expect(capped.str).toBe(25);
+    expect(capped.con).toBe(25);
+  });
+
+  it("does not grant Primal Champion before Barbarian level 20 or from total character level", () => {
+    const level19 = defaultCharacter();
+    level19.classId = "barbarian";
+    level19.level = 19;
+    level19.classLevels = [{ classId: "barbarian", level: 19 }];
+    level19.backgroundBoosts = [];
+    const level19WithoutFeature = effectiveAbilities({
+      ...level19,
+      classId: "fighter",
+      classLevels: [{ classId: "fighter", level: 19 }],
+    });
+    expect(effectiveAbilities(level19).str).toBe(level19WithoutFeature.str);
+    expect(effectiveAbilities(level19).con).toBe(level19WithoutFeature.con);
+
+    const multiclass = defaultCharacter();
+    multiclass.classId = "barbarian";
+    multiclass.level = 20;
+    multiclass.classLevels = [
+      { classId: "barbarian", level: 19 },
+      { classId: "cleric", level: 1 },
+    ];
+    multiclass.backgroundBoosts = [];
+    const multiclassWithoutFeature = effectiveAbilities({
+      ...multiclass,
+      classId: "fighter",
+      classLevels: [
+        { classId: "fighter", level: 19 },
+        { classId: "cleric", level: 1 },
+      ],
+    });
+    expect(effectiveAbilities(multiclass).str).toBe(multiclassWithoutFeature.str);
+    expect(effectiveAbilities(multiclass).con).toBe(multiclassWithoutFeature.con);
+  });
+
+  it("supports legacy single-class level data when classLevels is empty", () => {
+    const legacy = defaultCharacter();
+    legacy.classId = "barbarian";
+    legacy.level = 20;
+    legacy.classLevels = [];
+    legacy.abilities.str = 21;
+    legacy.abilities.con = 22;
+    expect(effectiveAbilities(legacy)).toMatchObject({ str: 25, con: 25 });
+  });
+});
+
 describe("Legacy armor normalization", () => {
   it("does not infer Heavy Armor from the legacy any-armor flag", () => {
     const character = defaultCharacter();
