@@ -884,6 +884,25 @@ describe("data-driven rules engine", () => {
     );
   });
 
+  it("Font of Inspiration restores uses on a Short Rest from Bard level 5", () => {
+    const character = defaultCharacter();
+    character.classId = "bard";
+    character.level = 4;
+    character.classLevels = [{ classId: "bard", level: 4 }];
+    character.resources!.featureUses = { "bard.bardic-inspiration": 0 };
+
+    const level4 = deriveSheet(character, SRD_CONTENT);
+    expect(level4.resources.find((resource) => resource.id === "bard.bardic-inspiration")?.recharge).toBe("long");
+    expect(applyRest(character, level4, "short").resources?.featureUses?.["bard.bardic-inspiration"]).toBe(0);
+    expect(applyRest(character, level4, "long").resources?.featureUses?.["bard.bardic-inspiration"]).toBe(1);
+
+    character.level = 5;
+    character.classLevels = [{ classId: "bard", level: 5 }];
+    const level5 = deriveSheet(character, SRD_CONTENT);
+    expect(level5.resources.find((resource) => resource.id === "bard.bardic-inspiration")?.recharge).toBe("short");
+    expect(applyRest(character, level5, "short").resources?.featureUses?.["bard.bardic-inspiration"]).toBe(1);
+  });
+
   it("scales Bardic Inspiration die at Bard class levels 1, 5, 10, and 15", () => {
     for (const [level, die] of [[1, "d6"], [4, "d6"], [5, "d8"], [9, "d8"], [10, "d10"], [14, "d10"], [15, "d12"], [20, "d12"]] as const) {
       const character = defaultCharacter();
