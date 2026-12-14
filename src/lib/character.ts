@@ -144,6 +144,8 @@ export interface Character {
   barbarianRecklessAttackActive?: boolean;
   /** Once-per-turn damage features used by the selected Barbarian path. */
   barbarianFrenzyUsedThisTurn?: boolean;
+  /** Whether Brutal Strike has been used during the current turn. */
+  barbarianBrutalStrikeUsedThisTurn?: boolean;
   barbarianDivineFuryUsedThisTurn?: boolean;
   barbarianDivineFuryDamageType?: "radiant" | "necrotic";
   /** Extra skill proficiency selected from the Barbarian skill list through Primal Knowledge. */
@@ -781,6 +783,7 @@ export function normalizeCharacter(
     barbarianRecklessAttackActive: r.barbarianRecklessAttackActive === true,
     barbarianBerserkerRetaliationUsedThisRound: r.barbarianBerserkerRetaliationUsedThisRound === true,
     barbarianFrenzyUsedThisTurn: r.barbarianFrenzyUsedThisTurn === true,
+    barbarianBrutalStrikeUsedThisTurn: r.barbarianBrutalStrikeUsedThisTurn === true,
     barbarianDivineFuryUsedThisTurn: r.barbarianDivineFuryUsedThisTurn === true,
     barbarianDivineFuryDamageType: r.barbarianDivineFuryDamageType === "necrotic" ? "necrotic" : "radiant",
     barbarianPrimalKnowledgeSkill: typeof r.barbarianPrimalKnowledgeSkill === "string" ? r.barbarianPrimalKnowledgeSkill : undefined,
