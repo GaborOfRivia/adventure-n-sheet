@@ -5653,7 +5653,12 @@ function Index() {
               <span>◈</span>
             </div>
             <div className="ddb-skills-grid">
-              {SKILLS.map((skill) => (
+              {SKILLS.map((skill) => {
+                const usesPrimalKnowledge =
+                  character.barbarianRageActive === true &&
+                  (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 3 &&
+                  ["acrobatics", "intimidation", "perception", "stealth", "survival"].includes(skill.id);
+                return (
                 <div className="ddb-skill-row" key={skill.id}>
                   <button
                     type="button"
@@ -5679,7 +5684,7 @@ function Index() {
                   <span>
                     {skill.name}{" "}
                     <small>
-                      ({ABILITIES.find((ability) => ability.id === skill.ability)?.short})
+                      ({ABILITIES.find((ability) => ability.id === (usesPrimalKnowledge ? "str" : skill.ability))?.short})
                     </small>
                   </span>
                   <button
@@ -5700,7 +5705,8 @@ function Index() {
                     {signed(derived.skills[skill.id]?.bonus ?? 0)}
                   </button>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </article>
           <article className="ddb-panel ddb-attacks-panel">
