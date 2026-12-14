@@ -319,8 +319,8 @@
           "id": "countercharm",
           "name": "Ellenvarázs",
           "level": 7,
-          "description": "Reakcióként újradobathatod egy általad vagy 30 lábon belül lévő lény által elrontott mentődobást, ha az hatás Bűvölt vagy Rémült állapotot okozna. Az új dobás előnnyel történik.",
-          "activation": "passive",
+          "description": "Ha te vagy egy 30 lábon belüli lény elbukik egy mentődobást egy olyan hatás ellen, amely Bűvölt vagy Rémült állapotot okozna, reakcióként újradobathatod a mentődobást előnnyel.",
+          "activation": "reaction",
           "effects": []
         },
         {
