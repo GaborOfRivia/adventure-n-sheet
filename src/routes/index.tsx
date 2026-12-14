@@ -859,6 +859,27 @@ function Index() {
     });
   }
 
+  function restoreBardicInspirationWithSlot(slot: DerivedSpellSlot) {
+    const inspiration = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
+    const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+    if (!inspiration || bardLevel < 5 || inspiration.current >= inspiration.max || slot.current <= 0) return;
+    setCharacter((current) => {
+      const featureUses = current.resources?.featureUses ?? {};
+      const spellSlots = current.resources?.spellSlots ?? {};
+      const currentInspiration = featureUses[inspiration.id] ?? inspiration.max;
+      const currentSlot = spellSlots[slot.id] ?? slot.max;
+      if (currentInspiration >= inspiration.max || currentSlot <= 0) return current;
+      return {
+        ...current,
+        resources: {
+          ...current.resources,
+          featureUses: { ...featureUses, [inspiration.id]: currentInspiration + 1 },
+          spellSlots: { ...spellSlots, [slot.id]: currentSlot - 1 },
+        },
+      };
+    });
+  }
+
   function reserveResource(id: string): boolean {
     if (reservedResources.current.has(id)) return false;
     reservedResources.current.add(id);
@@ -4196,6 +4217,23 @@ function Index() {
                                 ? "Használat / dobás"
                                 : "Használat"}
                         </button>
+                      )}
+                      {entry.feature.id === "bardic-inspiration" &&
+                        (character.classLevels.find((item) => item.classId === "bard")?.level ?? 0) >= 5 &&
+                        resource && resource.current < resource.max && derived.spellSlots.some((slot) => slot.current > 0) && (
+                        <div className="ddb-feature-controls">
+                          <small>Az Inspiráció forrása képességgel egy varázslathely elköltésével, akció nélkül visszanyerhetsz egy Bárdi inspirációt.</small>
+                          {derived.spellSlots.filter((slot) => slot.current > 0).map((slot) => (
+                            <button
+                              key={slot.id}
+                              type="button"
+                              className="ddb-secondary-button"
+                              onClick={() => restoreBardicInspirationWithSlot(slot)}
+                            >
+                              {slot.casterType === "pact" ? "Paktumhely" : `${slot.level}. szintű varázslathely`} elköltése · 1 inspiráció vissza
+                            </button>
+                          ))}
+                        </div>
                       )}
                       {entry.feature.id === "berserker-intimidating-presence" && resource && resource.current <= 0 && (
                         <button
