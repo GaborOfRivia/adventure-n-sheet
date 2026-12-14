@@ -429,6 +429,32 @@ describe("Barbarian Rage scaling", () => {
   });
 });
 
+  it("uses Barbarian class level, not total character level, for Rage uses", () => {
+    const character = defaultCharacter();
+    character.classId = "barbarian";
+    character.level = 5;
+    character.classLevels = [
+      { classId: "barbarian", level: 2 },
+      { classId: "cleric", level: 3 },
+    ];
+    const derived = deriveSheet(character, SRD_CONTENT);
+    expect(derived.resources.find((resource) => resource.id === "barbarian.rage")?.max).toBe(2);
+  });
+
+  it("uses Barbarian class level, not total character level, for Rage damage scaling", () => {
+    const character = defaultCharacter();
+    character.classId = "barbarian";
+    character.level = 10;
+    character.classLevels = [
+      { classId: "barbarian", level: 8 },
+      { classId: "cleric", level: 2 },
+    ];
+    const rage = deriveSheet(character, SRD_CONTENT).features.find(
+      (feature) => feature.ownerId === "barbarian" && feature.feature.id === "rage",
+    );
+    expect(rage?.scalingValue).toBe("+2 sebzés");
+  });
+
 describe("Cleric Channel Divinity", () => {
   it("maximizes all healing dice while preserving flat modifiers", () => {
     expect(maximizeHealingFormula("2d8+3")).toBe("16+3");
