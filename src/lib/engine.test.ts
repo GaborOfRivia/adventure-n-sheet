@@ -6,6 +6,7 @@ import {
   hasIncapacitatingCondition,
   isMindlessRageImmuneCondition,
   shouldEndBarbarianRage,
+  advanceBarbarianRageTurn,
   indomitableMightTotal,
   indomitableMightTarget,
   divineSparkDiceAtLevel,
@@ -121,6 +122,38 @@ function characterWithClass(classId: string, level: number) {
   }
   return character;
 }
+
+describe("Barbarian · Dühöngés időtartama", () => {
+  it("allows the initial turn after Rage activation before requiring an extension", () => {
+    expect(advanceBarbarianRageTurn(14, true, false, false)).toEqual({
+      active: true, extensionDue: true, extendedThisTurn: false,
+    });
+  });
+
+  it("ends Rage at the end of the following turn if it was not extended", () => {
+    expect(advanceBarbarianRageTurn(14, true, true, false)).toEqual({
+      active: false, extensionDue: false, extendedThisTurn: false,
+    });
+  });
+
+  it("keeps Rage active for another round when an extension was made", () => {
+    expect(advanceBarbarianRageTurn(14, true, true, true)).toEqual({
+      active: true, extensionDue: true, extendedThisTurn: false,
+    });
+  });
+
+  it("does not require extensions from level 15 onward", () => {
+    expect(advanceBarbarianRageTurn(15, true, true, false)).toEqual({
+      active: true, extensionDue: false, extendedThisTurn: false,
+    });
+  });
+
+  it("clears duration trackers when Rage is inactive", () => {
+    expect(advanceBarbarianRageTurn(14, false, true, true)).toEqual({
+      active: false, extensionDue: false, extendedThisTurn: false,
+    });
+  });
+});
 
 describe("Barbarian · Dühöngés megszakadása", () => {
   it("blocks Charmed and Frightened while a level 6+ Berserker is raging", () => {
