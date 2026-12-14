@@ -3995,8 +3995,10 @@ function Index() {
                           }
                           onClick={() => {
                             if (entry.feature.id === "reckless-attack") {
-                              if (!canChooseRecklessAttack(character.barbarianFirstAttackRollMadeThisTurn === true)) return;
-                              setCharacter((current) => ({ ...current, barbarianRecklessAttackActive: !current.barbarianRecklessAttackActive }));
+                              setCharacter((current) => {
+                                if (!canChooseRecklessAttack(current.barbarianFirstAttackRollMadeThisTurn === true)) return current;
+                                return { ...current, barbarianRecklessAttackActive: !current.barbarianRecklessAttackActive };
+                              });
                             } else if (entry.feature.id === "rage") {
                               if (!character.barbarianRageActive && hasIncapacitatingCondition(character.conditions)) return;
                               if (character.barbarianRageActive) {
