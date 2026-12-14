@@ -4076,37 +4076,53 @@ function Index() {
                               if (character.barbarianRageActive) {
                                 setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianRageExtensionDue: false, barbarianRageExtendedThisTurn: false, barbarianWorldTreeFreeTeleportAvailable: false, barbarianWorldTreeTeleportUsedThisTurn: false, barbarianWorldTreeTravel150UsedThisRage: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWildHeartLionAuraApplied: false, barbarianWildHeartRamTargetEligible: false, barbarianWildHeartRamProneApplied: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false, barbarianZealotFanaticalFocusUsedThisRage: false, barbarianWorldTreeVitalitySurgeAvailable: false }));
                               } else if (resource && resource.current > 0) {
-                                spendFeatureResource(resource);
-                                setCharacter((current) => ({
-                                  ...current,
-                                  barbarianRageActive: true,
-                                  barbarianRageExtensionDue: false,
-                                  barbarianRageExtendedThisTurn: false,
-                                  barbarianWorldTreeFreeTeleportAvailable: current.subclasses?.barbarian === "path-of-the-world-tree" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14,
-                                  barbarianWorldTreeTeleportUsedThisTurn: false,
-                                  turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
-                                  barbarianWildHeartEagleBonusActionUsedThisTurn: current.subclasses?.barbarian === "path-of-the-wild-heart" && current.barbarianWildHeartRageChoice === "eagle",
-                                  // The divine warrior form outlasts Rage itself, so a later Rage must not end or restart its timer.
-                                  barbarianZealotRageOfTheGodsActive: current.barbarianZealotRageOfTheGodsActive === true || (current.subclasses?.barbarian === "path-of-the-zealot" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && current.barbarianZealotRageOfTheGodsOnNextRage === true && current.barbarianZealotRageOfTheGodsUsedSinceLongRest !== true),
-                                  barbarianZealotRageOfTheGodsRoundsElapsed: current.barbarianZealotRageOfTheGodsActive === true ? (current.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0) : 0,
-                                  barbarianZealotRageOfTheGodsUsedSinceLongRest: current.subclasses?.barbarian === "path-of-the-zealot" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && current.barbarianZealotRageOfTheGodsOnNextRage === true && current.barbarianZealotRageOfTheGodsUsedSinceLongRest !== true ? true : current.barbarianZealotRageOfTheGodsUsedSinceLongRest,
-                                  barbarianZealotRageOfTheGodsOnNextRage: false,
-                                  // Entering Rage immediately ends any active Concentration.
-                                  concentrationSpell: undefined,
-                                  conditions: current.subclasses?.barbarian === "path-of-the-berserker" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 6 ? current.conditions.filter((condition) => condition !== "charmed" && condition !== "frightened") : current.conditions,
-                                  barbarianZealotFanaticalFocusUsedThisRage: false,
-                                  barbarianInstinctivePounceAvailable: (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 7,
-                                  barbarianWildHeartWolfTargetNearby: false,
-                                  barbarianWildHeartLionAuraApplied: false,
-                                  barbarianWildHeartRamTargetEligible: false,
-                                  barbarianWildHeartRamProneApplied: false,
-                                  barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
-                                  barbarianWorldTreeTravel150UsedThisRage: false,
-                                  hp: current.hp,
-                                  barbarianWorldTreeVitalitySurgeAvailable:
-                                    current.subclasses?.barbarian === "path-of-the-world-tree" &&
-                                    (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 3,
-                                }));
+                                setLastResourceUse({ id: resource.id, name: resource.name, max: resource.max });
+                                setCharacter((current) => {
+                                  const featureUses = current.resources?.featureUses ?? {};
+                                  const currentRageUses = featureUses[resource.id] ?? resource.max;
+                                  const currentBarbarianLevel = current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+                                  if (
+                                    current.barbarianRageActive === true ||
+                                    currentRageUses <= 0 ||
+                                    current.wearingHeavyArmor === true ||
+                                    hasIncapacitatingCondition(current.conditions) ||
+                                    current.turnActionUsage?.bonusAction === true
+                                  ) return current;
+                                  return {
+                                    ...current,
+                                    resources: {
+                                      ...current.resources,
+                                      featureUses: { ...featureUses, [resource.id]: currentRageUses - 1 },
+                                    },
+                                    barbarianRageActive: true,
+                                    barbarianRageExtensionDue: false,
+                                    barbarianRageExtendedThisTurn: false,
+                                    barbarianWorldTreeFreeTeleportAvailable: current.subclasses?.barbarian === "path-of-the-world-tree" && currentBarbarianLevel >= 14,
+                                    barbarianWorldTreeTeleportUsedThisTurn: false,
+                                    turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                                    barbarianWildHeartEagleBonusActionUsedThisTurn: current.subclasses?.barbarian === "path-of-the-wild-heart" && current.barbarianWildHeartRageChoice === "eagle",
+                                    // The divine warrior form outlasts Rage itself, so a later Rage must not end or restart its timer.
+                                    barbarianZealotRageOfTheGodsActive: current.barbarianZealotRageOfTheGodsActive === true || (current.subclasses?.barbarian === "path-of-the-zealot" && currentBarbarianLevel >= 14 && current.barbarianZealotRageOfTheGodsOnNextRage === true && current.barbarianZealotRageOfTheGodsUsedSinceLongRest !== true),
+                                    barbarianZealotRageOfTheGodsRoundsElapsed: current.barbarianZealotRageOfTheGodsActive === true ? (current.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0) : 0,
+                                    barbarianZealotRageOfTheGodsUsedSinceLongRest: current.subclasses?.barbarian === "path-of-the-zealot" && currentBarbarianLevel >= 14 && current.barbarianZealotRageOfTheGodsOnNextRage === true && current.barbarianZealotRageOfTheGodsUsedSinceLongRest !== true ? true : current.barbarianZealotRageOfTheGodsUsedSinceLongRest,
+                                    barbarianZealotRageOfTheGodsOnNextRage: false,
+                                    // Entering Rage immediately ends any active Concentration.
+                                    concentrationSpell: undefined,
+                                    conditions: current.subclasses?.barbarian === "path-of-the-berserker" && currentBarbarianLevel >= 6 ? current.conditions.filter((condition) => condition !== "charmed" && condition !== "frightened") : current.conditions,
+                                    barbarianZealotFanaticalFocusUsedThisRage: false,
+                                    barbarianInstinctivePounceAvailable: currentBarbarianLevel >= 7,
+                                    barbarianWildHeartWolfTargetNearby: false,
+                                    barbarianWildHeartLionAuraApplied: false,
+                                    barbarianWildHeartRamTargetEligible: false,
+                                    barbarianWildHeartRamProneApplied: false,
+                                    barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
+                                    barbarianWorldTreeTravel150UsedThisRage: false,
+                                    hp: current.hp,
+                                    barbarianWorldTreeVitalitySurgeAvailable:
+                                      current.subclasses?.barbarian === "path-of-the-world-tree" &&
+                                      currentBarbarianLevel >= 3,
+                                  };
+                                });
                               }
                             } else if (entry.feature.id === "invoke-duplicity") {
                               if (character.invokeDuplicityActive) {
