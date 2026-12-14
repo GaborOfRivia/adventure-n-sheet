@@ -7,6 +7,7 @@ import {
   isMindlessRageImmuneCondition,
   shouldEndBarbarianRage,
   indomitableMightTotal,
+  indomitableMightTarget,
   divineSparkDiceAtLevel,
   radianceOfTheDawnDamageFormula,
   improvedWardingFlareTempHpFormula,
@@ -1331,6 +1332,16 @@ describe("Barbarian Rage · aktív hatások", () => {
 });
 
 describe("Barbarian · Legyőzhetetlen erő", () => {
+  it("recognizes all Strength-based skill checks, including active Primal Knowledge skills", () => {
+    expect(indomitableMightTarget("skill.athletics", false)).toBe("ability-check.str");
+    for (const skillId of ["acrobatics", "intimidation", "perception", "stealth", "survival"]) {
+      expect(indomitableMightTarget(`skill.${skillId}`, true)).toBe("ability-check.str");
+      expect(indomitableMightTarget(`skill.${skillId}`, false)).toBe(`skill.${skillId}`);
+    }
+    expect(indomitableMightTarget("skill.acrobatics", false)).toBe("skill.acrobatics");
+    expect(indomitableMightTarget("save.str", true)).toBe("save.str");
+  });
+
   it.each(["ability-check.str", "save.str"])(
     "uses the Strength score instead of a lower total for %s from level 18",
     (target) => {
