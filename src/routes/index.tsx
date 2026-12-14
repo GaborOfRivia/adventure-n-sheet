@@ -710,6 +710,20 @@ function Index() {
       // A rest lasts longer than Rage's 10-minute maximum duration.
       barbarianRageActive: false,
       barbarianRecklessAttackActive: false,
+      // A rest ends combat-time Rage effects and clears per-turn/reaction trackers.
+      barbarianFrenzyUsedThisTurn: false,
+      barbarianDivineFuryUsedThisTurn: false,
+      barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
+      barbarianWorldTreeBranchesReactionUsed: false,
+      barbarianZealotRescueReactionUsedThisRound: false,
+      barbarianBerserkerRetaliationUsedThisRound: false,
+      barbarianWildHeartWolfTargetNearby: false,
+      barbarianWildHeartEagleBonusActionUsedThisTurn: false,
+      barbarianWildHeartLionAuraApplied: false,
+      barbarianWildHeartRamTargetEligible: false,
+      barbarianWildHeartRamProneApplied: false,
+      barbarianInstinctivePounceAvailable: false,
+      barbarianWorldTreeVitalitySurgeAvailable: false,
       barbarianZealotRageOfTheGodsActive: false,
       barbarianRelentlessRageDc: 10,
       ...(rest === "long" ? {
