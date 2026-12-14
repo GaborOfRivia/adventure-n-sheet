@@ -26,6 +26,7 @@ import {
   improvedPotentSpellcastingTempHp,
   isClericCantrip,
   spellSaveDC,
+  jackOfAllTradesBonus,
   searUndeadDamageFormula,
   deriveSheet,
   evaluateFormula,
@@ -1532,5 +1533,43 @@ describe("Barbarian · Vad szív rituális varázslatai", () => {
     character.subclasses = { barbarian: "path-of-the-berserker" };
     const sheet = deriveSheet(character, SRD_CONTENT);
     expect(sheet.spells.map((spell) => spell.id)).not.toEqual(expect.arrayContaining(["speak-with-animals", "beast-sense", "commune-with-nature"]));
+  });
+});
+
+
+describe("Bard · Mindenes mestere", () => {
+  it("adds half proficiency bonus to unproficient skill checks from Bard level 2", () => {
+    expect(jackOfAllTradesBonus(1, 3, 0)).toBe(0);
+    expect(jackOfAllTradesBonus(2, 2, 0)).toBe(1);
+    expect(jackOfAllTradesBonus(2, 3, 0)).toBe(1);
+    expect(jackOfAllTradesBonus(2, 4, 0)).toBe(2);
+  });
+
+  it("does not add the bonus to proficient or Expertise skills", () => {
+    expect(jackOfAllTradesBonus(2, 3, 1)).toBe(0);
+    expect(jackOfAllTradesBonus(9, 4, 2)).toBe(0);
+  });
+
+  it("uses Bard class level rather than total character level", () => {
+    const character = characterWithClass("bard", 2);
+    character.abilities.dex = 14;
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.skills.acrobatics?.bonus).toBe(sheet.abilities.dex.modifier + 1);
+
+    const multiclass = characterWithClass("fighter", 4);
+    multiclass.classLevels = [{ classId: "bard", level: 1 }, { classId: "fighter", level: 3 }];
+    multiclass.classId = "bard";
+    multiclass.abilities.dex = 14;
+    const multiclassSheet = deriveSheet(multiclass, SRD_CONTENT);
+    expect(multiclassSheet.skills.acrobatics?.bonus).toBe(multiclassSheet.abilities.dex.modifier);
+  });
+
+  it("does not stack Jack of All Trades on a proficient skill", () => {
+    const character = characterWithClass("bard", 2);
+    character.skills.acrobatics = 1;
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.skills.acrobatics?.bonus).toBe(
+      sheet.abilities.dex.modifier + sheet.proficiencyBonus,
+    );
   });
 });
