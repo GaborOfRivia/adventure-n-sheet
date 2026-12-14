@@ -32,6 +32,19 @@ export function spellSaveDC(proficiencyBonus: number, abilityModifier: number): 
   return 8 + proficiencyBonus + abilityModifier;
 }
 
+export function indomitableMightTarget(target: string, primalKnowledgeActive: boolean): string {
+  if (target === "skill.athletics") return "ability-check.str";
+  if (
+    primalKnowledgeActive &&
+    ["acrobatics", "intimidation", "perception", "stealth", "survival"].some(
+      (skillId) => target === `skill.${skillId}`,
+    )
+  ) {
+    return "ability-check.str";
+  }
+  return target;
+}
+
 export function indomitableMightTotal(
   total: number,
   strengthScore: number,

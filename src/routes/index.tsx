@@ -49,6 +49,7 @@ import {
   isMindlessRageImmuneCondition,
   shouldEndBarbarianRage,
   indomitableMightTotal,
+  indomitableMightTarget,
   blessedHealerBonus,
   divineSparkDiceAtLevel,
   radianceOfTheDawnDamageFormula,
@@ -1717,8 +1718,10 @@ function Index() {
       const mode = kind === "damage" ? "normal" : modeOverride ?? resolveRollMode(derived.rollAdjustments, target, rollMode);
       const rolledResult = await roll(formula, label, { kind, mode, critical });
       const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
-      const adjustedTotal = kind === "check"
-        ? indomitableMightTotal(rolledResult.total, derived.abilities.str.score, barbarianLevel, target)
+      const primalKnowledgeActive = character.barbarianRageActive === true && barbarianLevel >= 3;
+      const indomitableTarget = indomitableMightTarget(target, primalKnowledgeActive);
+      const adjustedTotal = kind === "check" || kind === "skill" || kind === "save"
+        ? indomitableMightTotal(rolledResult.total, derived.abilities.str.score, barbarianLevel, indomitableTarget)
         : rolledResult.total;
       const indomitableMightApplies = adjustedTotal !== rolledResult.total;
       const rawResult: RollResult = indomitableMightApplies
