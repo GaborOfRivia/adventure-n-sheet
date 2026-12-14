@@ -3326,7 +3326,7 @@ function Index() {
                         {entry.feature.id === "countercharm" && (
                           <div className="ddb-feature-controls">
                             <small>
-                              Csak akkor használd, ha te vagy egy általad látott, 30 lábon belüli lény már elbukott egy mentődobást olyan hatás ellen, amely Bűvölt vagy Rémült állapotot okozna.
+                              Csak akkor használd, ha te vagy egy 30 lábon belüli lény már elbukott egy mentődobást olyan hatás ellen, amely Bűvölt vagy Rémült állapotot okozna.
                               A reakció elköltése után az új mentődobás előnnyel történik. Saját mentődobásnál állítsd előnyre a dobás módját, majd dobd újra a megfelelő mentődobást; szövetséges esetén a társad karakterlapján kell újradobni. A korábbi dobás eredményét ne írd át.
                             </small>
                             <button
