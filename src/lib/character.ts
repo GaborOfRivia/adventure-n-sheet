@@ -180,6 +180,10 @@ export interface Character {
   barbarianWorldTreeBranchesReactionUsed?: boolean;
   /** Whether the World Tree 150-foot group teleport has been used during the current Rage. */
   barbarianWorldTreeTravel150UsedThisRage?: boolean;
+  /** Whether the World Tree teleport granted on Rage activation is still available this turn. */
+  barbarianWorldTreeFreeTeleportAvailable?: boolean;
+  /** Whether the World Tree teleport has been used this turn. */
+  barbarianWorldTreeTeleportUsedThisTurn?: boolean;
   /** Spent d12s from the Zealot Warrior of the Gods healing pool since the last Long Rest. */
   barbarianZealotHealingDiceSpent?: number;
   /** Whether Fanatical Focus has been used during the current Rage. */
@@ -807,6 +811,8 @@ export function normalizeCharacter(
     barbarianWorldTreeVitalitySurgeAvailable: r.barbarianWorldTreeVitalitySurgeAvailable === true,
     barbarianWorldTreeBranchesReactionUsed: r.barbarianWorldTreeBranchesReactionUsed === true,
     barbarianWorldTreeTravel150UsedThisRage: r.barbarianWorldTreeTravel150UsedThisRage === true,
+    barbarianWorldTreeFreeTeleportAvailable: r.barbarianWorldTreeFreeTeleportAvailable === true,
+    barbarianWorldTreeTeleportUsedThisTurn: r.barbarianWorldTreeTeleportUsedThisTurn === true,
     barbarianZealotHealingDiceSpent: typeof r.barbarianZealotHealingDiceSpent === "number" && Number.isFinite(r.barbarianZealotHealingDiceSpent) ? Math.min(7, Math.max(0, Math.floor(r.barbarianZealotHealingDiceSpent))) : 0,
     barbarianZealotFanaticalFocusUsedThisRage: r.barbarianZealotFanaticalFocusUsedThisRage === true,
     barbarianZealotZealousPresenceUsedSinceLongRest: r.barbarianZealotZealousPresenceUsedSinceLongRest === true,

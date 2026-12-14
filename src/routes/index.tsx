@@ -3342,29 +3342,55 @@ function Index() {
                         {entry.feature.id === "world-tree-travel-along-the-tree" && (
                           <div className="ddb-feature-controls">
                             <small>
-                              A Dühöngés aktiválásakor azonnal, illetve Dühöngés közben bónuszakcióként
-                              legfeljebb 60 lábra teleportálhatsz egy általad látható, üres helyre.
+                              Dühöngés aktiválásakor ingyenesen teleportálhatsz legfeljebb 60 lábra.
+                              Dühöngés közben ugyanez bónuszakcióként használható. Körönként egyszer
+                              teleportálhatsz ezzel a képességgel.
                             </small>
                             <button
                               type="button"
                               className="ddb-secondary-button"
-                              disabled={!character.barbarianRageActive || character.barbarianWorldTreeTravel150UsedThisRage === true || character.turnActionUsage?.bonusAction === true}
-                              onClick={() => setCharacter((current) => ({
-                                ...current,
-                                barbarianWorldTreeTravel150UsedThisRage: true,
-                                turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
-                              }))}
+                              disabled={!character.barbarianRageActive || character.barbarianWorldTreeTeleportUsedThisTurn === true || (character.turnActionUsage?.bonusAction === true && character.barbarianWorldTreeFreeTeleportAvailable !== true)}
+                              onClick={() => setCharacter((current) => {
+                                const freeUse = current.barbarianWorldTreeFreeTeleportAvailable === true;
+                                return {
+                                  ...current,
+                                  barbarianWorldTreeFreeTeleportAvailable: false,
+                                  barbarianWorldTreeTeleportUsedThisTurn: true,
+                                  turnActionUsage: freeUse
+                                    ? current.turnActionUsage
+                                    : { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                                };
+                              })}
+                            >
+                              60 lábas teleportálás · {character.barbarianWorldTreeTeleportUsedThisTurn ? "felhasználva ebben a körben" : character.barbarianWorldTreeFreeTeleportAvailable ? "ingyenes Dühöngés-aktiválás" : "bónuszakció"}
+                            </button>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={!character.barbarianRageActive || character.barbarianWorldTreeTravel150UsedThisRage === true || character.barbarianWorldTreeTeleportUsedThisTurn === true || (character.turnActionUsage?.bonusAction === true && character.barbarianWorldTreeFreeTeleportAvailable !== true)}
+                              onClick={() => setCharacter((current) => {
+                                const freeUse = current.barbarianWorldTreeFreeTeleportAvailable === true;
+                                return {
+                                  ...current,
+                                  barbarianWorldTreeTravel150UsedThisRage: true,
+                                  barbarianWorldTreeFreeTeleportAvailable: false,
+                                  barbarianWorldTreeTeleportUsedThisTurn: true,
+                                  turnActionUsage: freeUse
+                                    ? current.turnActionUsage
+                                    : { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                                };
+                              })}
                             >
                               {character.barbarianWorldTreeTravel150UsedThisRage
                                 ? "150 lábas csoportos teleport · felhasználva ebben a Dühöngésben"
-                                : "150 lábas csoportos teleport használata"}
+                                : "150 lábas csoportos teleport · bónuszakció / ingyenes aktiválás"}
                             </button>
                             <small>
                               Dühöngésenként egyszer 150 lábra növelheted a teleport távolságát.
                               Magaddal vihetsz legfeljebb 6 önkéntes lényt, akik a teleportáláskor
                               10 lábon belül vannak tőled; mindegyikük a célhelyedtől legfeljebb
                               10 lábra lévő, általad választott üres helyre érkezik.
-                              A gomb csak a használatot követi; a helyeket és a résztvevőket kézzel kezeld.
+                              A két gomb ugyanazt a körönkénti teleporthasználatot követi; a helyeket és a résztvevőket kézzel kezeld.
                             </small>
                           </div>
                         )}
@@ -3884,12 +3910,14 @@ function Index() {
                             } else if (entry.feature.id === "rage") {
                               if (!character.barbarianRageActive && hasIncapacitatingCondition(character.conditions)) return;
                               if (character.barbarianRageActive) {
-                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWildHeartLionAuraApplied: false, barbarianWildHeartRamTargetEligible: false, barbarianWildHeartRamProneApplied: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false, barbarianZealotFanaticalFocusUsedThisRage: false, barbarianWorldTreeVitalitySurgeAvailable: false }));
+                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWorldTreeFreeTeleportAvailable: false, barbarianWorldTreeTeleportUsedThisTurn: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWildHeartLionAuraApplied: false, barbarianWildHeartRamTargetEligible: false, barbarianWildHeartRamProneApplied: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false, barbarianZealotFanaticalFocusUsedThisRage: false, barbarianWorldTreeVitalitySurgeAvailable: false }));
                               } else if (resource && resource.current > 0) {
                                 spendFeatureResource(resource);
                                 setCharacter((current) => ({
                                   ...current,
                                   barbarianRageActive: true,
+                                  barbarianWorldTreeFreeTeleportAvailable: current.subclasses?.barbarian === "path-of-the-world-tree" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14,
+                                  barbarianWorldTreeTeleportUsedThisTurn: false,
                                   turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
                                   barbarianWildHeartEagleBonusActionUsedThisTurn: current.subclasses?.barbarian === "path-of-the-wild-heart" && current.barbarianWildHeartRageChoice === "eagle",
                                   barbarianZealotRageOfTheGodsActive: current.subclasses?.barbarian === "path-of-the-zealot" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && current.barbarianZealotRageOfTheGodsOnNextRage === true && current.barbarianZealotRageOfTheGodsUsedSinceLongRest !== true,
@@ -5683,6 +5711,8 @@ function Index() {
                     barbarianRecklessAttackActive: false,
                     barbarianWildHeartWolfTargetNearby: false,
                     barbarianWildHeartEagleBonusActionUsedThisTurn: false,
+                    barbarianWorldTreeFreeTeleportAvailable: false,
+                    barbarianWorldTreeTeleportUsedThisTurn: false,
                     barbarianWildHeartRamTargetEligible: false,
                     barbarianWildHeartRamProneApplied: false,
                     barbarianInstinctivePounceAvailable: false,
