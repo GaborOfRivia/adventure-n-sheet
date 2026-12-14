@@ -3879,17 +3879,29 @@ function Index() {
                                     className="ddb-secondary-button"
                                     disabled={!rollReady || character.barbarianZealotFanaticalFocusUsedThisRage === true}
                                     onClick={async () => {
-                                      if (!character.barbarianRageActive || character.barbarianZealotFanaticalFocusUsedThisRage) return;
-                                      const result = await performRoll(
-                                        `1d20${signed(derived.savingThrows[ability].bonus + rageDamageBonus)}`,
-                                        `Fanatikus összpontosítás · ${label} mentődobás`,
-                                        "save",
-                                        false,
-                                        `save.${ability}`,
-                                      );
-                                      if (!result) return;
-                                      setCharacter((current) => ({ ...current, barbarianZealotFanaticalFocusUsedThisRage: true }));
-                                      setSpellCastNotice("A Fanatikus összpontosítást felhasználtad erre a Dühöngésre. Az új mentődobás eredményét kell használnod.");
+                                      const reservationKey = "barbarian.zealot.fanatical-focus";
+                                      if (
+                                        !character.barbarianRageActive ||
+                                        character.barbarianZealotFanaticalFocusUsedThisRage ||
+                                        !reserveResource(reservationKey)
+                                      ) return;
+                                      try {
+                                        const result = await performRoll(
+                                          `1d20${signed(derived.savingThrows[ability].bonus + rageDamageBonus)}`,
+                                          `Fanatikus összpontosítás · ${label} mentődobás`,
+                                          "save",
+                                          false,
+                                          `save.${ability}`,
+                                        );
+                                        if (!result) return;
+                                        setCharacter((current) => {
+                                          if (!current.barbarianRageActive || current.barbarianZealotFanaticalFocusUsedThisRage) return current;
+                                          return { ...current, barbarianZealotFanaticalFocusUsedThisRage: true };
+                                        });
+                                        setSpellCastNotice("A Fanatikus összpontosítást felhasználtad erre a Dühöngésre. Az új mentődobás eredményét kell használnod.");
+                                      } finally {
+                                        releaseResource(reservationKey);
+                                      }
                                     }}
                                   >
                                     {label} mentő
