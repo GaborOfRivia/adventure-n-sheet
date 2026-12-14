@@ -39,6 +39,8 @@ import {
 } from "./engine";
 import { ABILITY_IDS, SRD_CONTENT, type AbilityId } from "./rules";
 import { contentPackSchema, type ContentPack, type SpellRule } from "@/types/rules";
+
+import { bardCantripLimit, bardPreparationLimit, canChooseBardSpell, isBardSpell, preparedBardSpells, toggleBardSpell } from "./bard-spellbook";
 import { clericDomainSpellIds, clericPreparationLimit, isClericSpell, preparedClericSpells, toggleClericSpell } from "./cleric-spellbook";
 
 const srd = contentPackSchema.parse({
@@ -1659,5 +1661,56 @@ describe("Bard · Bűbájtörés (Countercharm)", () => {
 
   it("cannot be used for a successful save or an unrelated effect", () => {
     expect(canUseCountercharm(7, true, false)).toBe(false);
+  });
+});
+
+describe("2024 Bard spell preparation and Magical Secrets", () => {
+  const spell = (id: string, level: number, classes: string[]) => ({
+    id, level, classes, name: id, source: "PHB2024", castingTime: "1 action", range: "60 feet",
+    components: { verbal: true, somatic: false, material: false, materialDescription: "" },
+    description: "", features: [],
+  }) as unknown as SpellRule;
+
+  it("uses the Bard Features table for prepared spell and cantrip limits", () => {
+    expect(bardPreparationLimit(1)).toBe(4);
+    expect(bardPreparationLimit(5)).toBe(9);
+    expect(bardPreparationLimit(10)).toBe(15);
+    expect(bardPreparationLimit(20)).toBe(22);
+    expect(bardCantripLimit(3)).toBe(2);
+    expect(bardCantripLimit(4)).toBe(3);
+    expect(bardCantripLimit(10)).toBe(4);
+  });
+
+  it("keeps Magical Secrets unavailable before Bard 10", () => {
+    expect(canChooseBardSpell(spell("healing-word", 1, ["cleric"]), 9)).toBe(false);
+    expect(canChooseBardSpell(spell("healing-word", 1, ["cleric"]), 10)).toBe(true);
+    expect(canChooseBardSpell(spell("fireball", 3, ["wizard"]), 10)).toBe(true);
+    expect(canChooseBardSpell(spell("cure-wounds", 1, ["druid"]), 10)).toBe(true);
+    expect(canChooseBardSpell(spell("bard-spell", 1, ["bard"]), 1)).toBe(true);
+    expect(canChooseBardSpell(spell("paladin-only", 1, ["paladin"]), 20)).toBe(false);
+  });
+
+  it("recognizes class metadata regardless of classes field spelling", () => {
+    expect(isBardSpell(spell("mockery", 0, ["bard"]))).toBe(true);
+    expect(isBardSpell({ ...spell("mockery", 0, []), classIds: ["bard"], classes: undefined })).toBe(true);
+  });
+
+  it("does not automatically prepare spells and enforces the level-based limit", () => {
+    const bard = { ...defaultCharacter(), classId: "bard", classLevels: [{ classId: "bard", level: 1 }] };
+    const known = spell("charm-person", 1, ["bard"]);
+    const extra = spell("healing-word", 1, ["cleric"]);
+    const spells = [known, extra];
+    expect(preparedBardSpells(bard, spells)).toEqual([]);
+    const selected = toggleBardSpell(bard, known, spells);
+    expect(selected.preparedSpellIds).toEqual(["charm-person"]);
+    expect(toggleBardSpell(selected, extra, spells)).toEqual(selected);
+  });
+
+  it("allows a Bard 10 character to select a cross-list spell as a Bard spell", () => {
+    const bard = { ...defaultCharacter(), classId: "bard", classLevels: [{ classId: "bard", level: 10 }] };
+    const secret = spell("healing-word", 1, ["cleric"]);
+    const selected = toggleBardSpell(bard, secret, [secret]);
+    expect(selected.preparedSpellIds).toEqual(["healing-word"]);
+    expect(preparedBardSpells(selected, [secret])).toEqual(["healing-word"]);
   });
 });
