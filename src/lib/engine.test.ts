@@ -1690,7 +1690,15 @@ describe("2024 Bard spell preparation and Magical Secrets", () => {
     expect(canChooseBardSpell(spell("paladin-only", 1, ["paladin"]), 20)).toBe(false);
   });
 
-  it("recognizes Bard spells in the 2024 PHB list even when the bundled entry lacks class metadata", () => {\n    const cureWounds = SRD_CONTENT.spells.find((entry) => entry.id === "cure-wounds")!;\n    const speakWithAnimals = SRD_CONTENT.spells.find((entry) => entry.id === "speak-with-animals")!;\n    expect(isBardSpell(cureWounds)).toBe(true);\n    expect(isBardSpell(speakWithAnimals)).toBe(true);\n    expect(isBardSpell(SRD_CONTENT.spells.find((entry) => entry.id === "shield-of-faith")!)).toBe(false);\n  });\n\n  it("recognizes class metadata regardless of classes field spelling", () => {
+  it("recognizes Bard spells in the 2024 PHB list even when the bundled entry lacks class metadata", () => {
+    const cureWounds = SRD_CONTENT.spells.find((entry) => entry.id === "cure-wounds")!;
+    const speakWithAnimals = SRD_CONTENT.spells.find((entry) => entry.id === "speak-with-animals")!;
+    expect(isBardSpell(cureWounds)).toBe(true);
+    expect(isBardSpell(speakWithAnimals)).toBe(true);
+    expect(isBardSpell(SRD_CONTENT.spells.find((entry) => entry.id === "shield-of-faith")!)).toBe(false);
+  });
+
+  it("recognizes class metadata regardless of classes field spelling", () => {
     expect(isBardSpell(spell("mockery", 0, ["bard"]))).toBe(true);
     expect(isBardSpell({ ...spell("mockery", 0, []), classIds: ["bard"], classes: undefined })).toBe(true);
   });
