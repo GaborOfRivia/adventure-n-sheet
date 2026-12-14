@@ -73,6 +73,8 @@ describe("Barbarian · Őserejű bajnok", () => {
     character.classId = "barbarian";
     character.level = 20;
     character.classLevels = [{ classId: "barbarian", level: 20 }];
+    // Isolate Primal Champion from the default Soldier background's ability boosts.
+    character.backgroundBoosts = [];
     character.abilities.str = 20;
     character.abilities.con = 19;
     character.abilities.dex = 16;
@@ -99,6 +101,7 @@ describe("Barbarian · Őserejű bajnok", () => {
     level19.classId = "barbarian";
     level19.level = 19;
     level19.classLevels = [{ classId: "barbarian", level: 19 }];
+    level19.backgroundBoosts = [];
     const level19WithoutFeature = effectiveAbilities({
       ...level19,
       classId: "fighter",
@@ -114,6 +117,7 @@ describe("Barbarian · Őserejű bajnok", () => {
       { classId: "barbarian", level: 19 },
       { classId: "cleric", level: 1 },
     ];
+    multiclass.backgroundBoosts = [];
     const multiclassWithoutFeature = effectiveAbilities({
       ...multiclass,
       classId: "fighter",
