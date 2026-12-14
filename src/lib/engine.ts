@@ -694,9 +694,10 @@ export function deriveSheet(
         Math.floor(evaluateFormula(resourceScaleValue ?? feature.uses.max, context)),
       );
       const recharge =
-        feature.id === "warding-flare" &&
-        character.subclasses?.cleric === "light-domain" &&
-        (classLevelMap.cleric ?? 0) >= 6
+        (feature.id === "warding-flare" &&
+          character.subclasses?.cleric === "light-domain" &&
+          (classLevelMap.cleric ?? 0) >= 6) ||
+        (feature.id === "bardic-inspiration" && (classLevelMap.bard ?? 0) >= 5)
           ? "short"
           : feature.uses.recharge;
       featureResources.push({
