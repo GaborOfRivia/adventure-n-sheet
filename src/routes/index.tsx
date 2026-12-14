@@ -435,6 +435,7 @@ function Index() {
         barbarianRageActive: false,
         barbarianWorldTreeFreeTeleportAvailable: false,
         barbarianWorldTreeTeleportUsedThisTurn: false,
+        barbarianWorldTreeTravel150UsedThisRage: false,
         barbarianWildHeartWolfTargetNearby: false,
         barbarianWildHeartEagleBonusActionUsedThisTurn: false,
         barbarianWildHeartLionAuraApplied: false,
@@ -717,6 +718,7 @@ function Index() {
       barbarianRageActive: false,
       barbarianWorldTreeFreeTeleportAvailable: false,
       barbarianWorldTreeTeleportUsedThisTurn: false,
+      barbarianWorldTreeTravel150UsedThisRage: false,
       barbarianRecklessAttackActive: false,
       turnActionUsage: { action: false, bonusAction: false, reaction: false },
       // A rest ends combat-time Rage effects and clears per-turn/reaction trackers.
@@ -3919,7 +3921,7 @@ function Index() {
                             } else if (entry.feature.id === "rage") {
                               if (!character.barbarianRageActive && hasIncapacitatingCondition(character.conditions)) return;
                               if (character.barbarianRageActive) {
-                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWorldTreeFreeTeleportAvailable: false, barbarianWorldTreeTeleportUsedThisTurn: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWildHeartLionAuraApplied: false, barbarianWildHeartRamTargetEligible: false, barbarianWildHeartRamProneApplied: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false, barbarianZealotFanaticalFocusUsedThisRage: false, barbarianWorldTreeVitalitySurgeAvailable: false }));
+                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianWorldTreeFreeTeleportAvailable: false, barbarianWorldTreeTeleportUsedThisTurn: false, barbarianWorldTreeTravel150UsedThisRage: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWildHeartLionAuraApplied: false, barbarianWildHeartRamTargetEligible: false, barbarianWildHeartRamProneApplied: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false, barbarianZealotFanaticalFocusUsedThisRage: false, barbarianWorldTreeVitalitySurgeAvailable: false }));
                               } else if (resource && resource.current > 0) {
                                 spendFeatureResource(resource);
                                 setCharacter((current) => ({
