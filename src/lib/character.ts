@@ -200,6 +200,8 @@ export interface Character {
   barbarianZealotZealousPresenceUsedSinceLongRest?: boolean;
   /** Whether the Zealot has assumed the divine warrior form during the current Rage. */
   barbarianZealotRageOfTheGodsActive?: boolean;
+  /** Number of the Zealot's turn starts elapsed since Rage of the Gods was activated (10 rounds = 1 minute). */
+  barbarianZealotRageOfTheGodsRoundsElapsed?: number;
   /** Whether to activate Rage of the Gods automatically with the next Rage activation. */
   barbarianZealotRageOfTheGodsOnNextRage?: boolean;
   /** Whether Rage of the Gods has been used since the last Long Rest. */
@@ -833,6 +835,7 @@ export function normalizeCharacter(
     barbarianZealotFanaticalFocusUsedThisRage: r.barbarianZealotFanaticalFocusUsedThisRage === true,
     barbarianZealotZealousPresenceUsedSinceLongRest: r.barbarianZealotZealousPresenceUsedSinceLongRest === true,
     barbarianZealotRageOfTheGodsActive: r.barbarianZealotRageOfTheGodsActive === true,
+    barbarianZealotRageOfTheGodsRoundsElapsed: typeof r.barbarianZealotRageOfTheGodsRoundsElapsed === "number" && Number.isFinite(r.barbarianZealotRageOfTheGodsRoundsElapsed) ? Math.min(10, Math.max(0, Math.floor(r.barbarianZealotRageOfTheGodsRoundsElapsed))) : 0,
     barbarianZealotRageOfTheGodsOnNextRage: r.barbarianZealotRageOfTheGodsOnNextRage === true,
     barbarianZealotRageOfTheGodsUsedSinceLongRest: r.barbarianZealotRageOfTheGodsUsedSinceLongRest === true,
     barbarianZealotRescueReactionUsedThisRound: r.barbarianZealotRescueReactionUsedThisRound === true,
