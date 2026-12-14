@@ -69,6 +69,10 @@ export function improvedWardingFlareTempHpFormula(wisdomModifier: number): strin
   return `2d6${wisdomModifier < 0 ? "" : "+"}${Math.trunc(wisdomModifier)}`;
 }
 
+export function canChooseRecklessAttack(firstAttackRollMadeThisTurn: boolean): boolean {
+  return !firstAttackRollMadeThisTurn;
+}
+
 export function barbarianFrenzyDamageFormula(rageDamageBonus: number): string {
   return `${Math.max(0, Math.trunc(rageDamageBonus))}d6`;
 }
