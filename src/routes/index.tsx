@@ -3267,6 +3267,10 @@ function Index() {
                               onClick={() => setCharacter((current) => ({
                                 ...current,
                                 barbarianWorldTreeBranchesReactionUsed: true,
+                                turnActionUsage: {
+                                  ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }),
+                                  reaction: true,
+                                },
                               }))}
                             >
                               {character.barbarianWorldTreeBranchesReactionUsed
@@ -3669,7 +3673,14 @@ function Index() {
                                 onClick={() => {
                                   const rageResource = derived.resources.find((item) => item.id === "barbarian.rage");
                                   if (!character.barbarianZealotRageOfTheGodsActive || character.barbarianZealotRescueReactionUsedThisRound || !rageResource || rageResource.current <= 0) return;
-                                  setCharacter((current) => ({ ...current, barbarianZealotRescueReactionUsedThisRound: true }));
+                                  setCharacter((current) => ({
+                                    ...current,
+                                    barbarianZealotRescueReactionUsedThisRound: true,
+                                    turnActionUsage: {
+                                      ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }),
+                                      reaction: true,
+                                    },
+                                  }));
                                   spendFeatureResource(rageResource);
                                   setSpellCastNotice("Az istenek dühe reakcióját használtad. Csak akkor alkalmazd, amikor egy 50 lábon belüli lény 0 ÉP-re csökkenne; állítsd az ÉP-jét a Barbár-szinteddel megegyező értékre.");
                                 }}
