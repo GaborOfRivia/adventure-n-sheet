@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { BardSpellbook } from "@/components/BardSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
 import { Heart, Skull } from "lucide-react";
 import {
@@ -99,6 +100,7 @@ import {
   selectedClericCantrips,
   toggleClericSpell,
 } from "@/lib/cleric-spellbook";
+import { bardClassLevel, canChooseBardSpell, isBardSpell, preparedBardSpells, selectedBardCantrips } from "@/lib/bard-spellbook";
 import {
   validateContentPack,
   type ContentPack,
@@ -458,6 +460,8 @@ function Index() {
     }
   }, [character.barbarianRageActive, character.wearingHeavyArmor, character.conditions, character.classLevels]);
   const clericLevel = getClericClassLevel(character);
+  const bardLevel = bardClassLevel(character);
+  const bardSpellList = contentSpells.filter(isBardSpell).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, "hu"));
   useEffect(() => {
     if (!canUseSpellbook && spellTab) setSpellTab(false);
   }, [canUseSpellbook, spellTab]);
@@ -1406,6 +1410,15 @@ function Index() {
     if (asRitual && (viaDivineIntervention || !spell.ritual || spell.level === 0)) {
       setRollError("Ezt a varázslatot nem lehet rituáléként elmondani.");
       return;
+    }
+    if (!viaDivineIntervention && bardLevel > 0 && canChooseBardSpell(spell, bardLevel)) {
+      const selectedForBard = spell.level === 0
+        ? selectedBardCantrips(character, bardSpellList).includes(spell.id)
+        : preparedBardSpells(character, bardSpellList).includes(spell.id);
+      if (!selectedForBard) {
+        setRollError("Ezt a bárdvarázslatot előbb ki kell választanod vagy elő kell készítened.");
+        return;
+      }
     }
     if (!viaDivineIntervention && clericLevel > 0 && isClericSpell(spell) && !canCastClericSpell(character, spell, clericAutomaticSpellIds)) {
       setRollError("Ezt a papi varázslatot előbb ki kell választanod vagy elő kell készítened.");
@@ -5617,6 +5630,14 @@ function Index() {
                     </button>
                   </div>
                 </div>
+              )}
+              {bardLevel > 0 && (
+                <BardSpellbook
+                  character={character}
+                  spells={bardSpellList}
+                  onCharacterChange={setCharacter}
+                  onCast={(spell) => void castSpell(spell)}
+                />
               )}
               {clericLevel > 0 && (
                 <section className="ddb-cleric-spellbook" aria-label="Papi varázskönyv">
