@@ -299,6 +299,42 @@ describe("Barbár · Ősi tudás", () => {
   });
 });
 
+describe("Barbár · Gyors mozgás", () => {
+  it("adds 10 feet from Barbarian level 5 unless wearing Heavy Armor", () => {
+    const below = deriveSheet(characterWithClass("barbarian", 4), SRD_CONTENT);
+    const atLevel = deriveSheet(characterWithClass("barbarian", 5), SRD_CONTENT);
+    const heavyArmorCharacter = characterWithClass("barbarian", 5);
+    heavyArmorCharacter.wearingHeavyArmor = true;
+    const heavyArmor = deriveSheet(heavyArmorCharacter, SRD_CONTENT);
+
+    expect(below.speed).toBe(30);
+    expect(atLevel.speed).toBe(40);
+    expect(heavyArmor.speed).toBe(30);
+  });
+
+  it("does not grant the speed bonus to a non-Barbarian", () => {
+    expect(deriveSheet(characterWithClass("fighter", 5), SRD_CONTENT).speed).toBe(30);
+  });
+});
+
+describe("Barbár · Extra támadás", () => {
+  it("unlocks at Barbarian level 5, not from total character level", () => {
+    const below = deriveSheet(characterWithClass("barbarian", 4), SRD_CONTENT);
+    const atLevel = deriveSheet(characterWithClass("barbarian", 5), SRD_CONTENT);
+    const multiclass = characterWithClass("barbarian", 2);
+    multiclass.level = 5;
+    multiclass.classLevels = [
+      { classId: "barbarian", level: 2 },
+      { classId: "wizard", level: 3 },
+    ];
+    const multiclassSheet = deriveSheet(multiclass, SRD_CONTENT);
+
+    expect(below.features.some(({ feature }) => feature.id === "extra-attack")).toBe(false);
+    expect(atLevel.features.some(({ feature }) => feature.id === "extra-attack")).toBe(true);
+    expect(multiclassSheet.features.some(({ feature }) => feature.id === "extra-attack")).toBe(false);
+  });
+});
+
 describe("Barbár · Vad ösztön", () => {
   it("grants initiative advantage from Barbarian level 7", () => {
     const below = deriveSheet(characterWithClass("barbarian", 6), SRD_CONTENT);
