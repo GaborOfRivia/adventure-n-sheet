@@ -111,6 +111,8 @@ export interface CharacterResourceState {
 }
 
 export interface Character {
+  /** Per-round action economy markers; manually adjustable and reset at the start of a new turn. */
+  turnActionUsage?: { action: boolean; bonusAction: boolean; reaction: boolean };
   version: 1;
   name: string;
   alignment: string;
@@ -271,6 +273,7 @@ export function defaultCharacter(): Character {
     preparedSpellIds: [],
     conditions: [],
     activeDefenses: [],
+    turnActionUsage: { action: false, bonusAction: false, reaction: false },
     resources: {
       hitDice: { [characterClass.id]: 1 },
       featureUses: {},
@@ -717,6 +720,11 @@ export function normalizeCharacter(
           }))
           .filter((defense, index, defenses) => defenses.findIndex((candidate) => candidate.id === defense.id) === index)
       : [],
+    turnActionUsage: {
+      action: r.turnActionUsage?.action === true,
+      bonusAction: r.turnActionUsage?.bonusAction === true,
+      reaction: r.turnActionUsage?.reaction === true,
+    },
     divineInterventionCooldown:
       typeof r.divineInterventionCooldown === "number" && Number.isFinite(r.divineInterventionCooldown)
         ? Math.max(0, Math.min(8, Math.floor(r.divineInterventionCooldown)))
