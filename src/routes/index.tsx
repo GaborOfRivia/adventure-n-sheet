@@ -4079,8 +4079,9 @@ function Index() {
                                   barbarianWorldTreeTeleportUsedThisTurn: false,
                                   turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
                                   barbarianWildHeartEagleBonusActionUsedThisTurn: current.subclasses?.barbarian === "path-of-the-wild-heart" && current.barbarianWildHeartRageChoice === "eagle",
-                                  barbarianZealotRageOfTheGodsActive: current.subclasses?.barbarian === "path-of-the-zealot" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && current.barbarianZealotRageOfTheGodsOnNextRage === true && current.barbarianZealotRageOfTheGodsUsedSinceLongRest !== true,
-                                  barbarianZealotRageOfTheGodsRoundsElapsed: 0,
+                                  // The divine warrior form outlasts Rage itself, so a later Rage must not end or restart its timer.
+                                  barbarianZealotRageOfTheGodsActive: current.barbarianZealotRageOfTheGodsActive === true || (current.subclasses?.barbarian === "path-of-the-zealot" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && current.barbarianZealotRageOfTheGodsOnNextRage === true && current.barbarianZealotRageOfTheGodsUsedSinceLongRest !== true),
+                                  barbarianZealotRageOfTheGodsRoundsElapsed: current.barbarianZealotRageOfTheGodsActive === true ? (current.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0) : 0,
                                   barbarianZealotRageOfTheGodsUsedSinceLongRest: current.subclasses?.barbarian === "path-of-the-zealot" && (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && current.barbarianZealotRageOfTheGodsOnNextRage === true && current.barbarianZealotRageOfTheGodsUsedSinceLongRest !== true ? true : current.barbarianZealotRageOfTheGodsUsedSinceLongRest,
                                   barbarianZealotRageOfTheGodsOnNextRage: false,
                                   // Entering Rage immediately ends any active Concentration.
