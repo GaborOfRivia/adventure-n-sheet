@@ -264,6 +264,26 @@ export function shouldEndBarbarianRage(
     : hasIncapacitatingCondition(conditions);
 }
 
+export interface BarbarianRageTurnState {
+  active: boolean;
+  extensionDue: boolean;
+  extendedThisTurn: boolean;
+}
+
+/** Advance Rage duration when the player starts their next turn. */
+export function advanceBarbarianRageTurn(
+  barbarianLevel: number,
+  active: boolean,
+  extensionDue: boolean,
+  extendedThisTurn: boolean,
+): BarbarianRageTurnState {
+  if (!active) return { active: false, extensionDue: false, extendedThisTurn: false };
+  if (barbarianLevel >= 15) return { active: true, extensionDue: false, extendedThisTurn: false };
+  if (!extensionDue) return { active: true, extensionDue: true, extendedThisTurn: false };
+  if (!extendedThisTurn) return { active: false, extensionDue: false, extendedThisTurn: false };
+  return { active: true, extensionDue: true, extendedThisTurn: false };
+}
+
 export const CONDITION_LABELS: Record<ConditionId, string> = {
   charmed: "Bűvölt",
   blinded: "Vak",
