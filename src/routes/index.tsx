@@ -1727,7 +1727,15 @@ function Index() {
       const mode = kind === "damage" ? "normal" : modeOverride ?? resolveRollMode(derived.rollAdjustments, target, rollMode);
       const rolledResult = await roll(formula, label, { kind, mode, critical });
       if (kind === "attack" && !isReactionAttack) {
-        setCharacter((current) => ({ ...current, barbarianFirstAttackRollMadeThisTurn: true }));
+        setCharacter((current) => ({
+          ...current,
+          barbarianFirstAttackRollMadeThisTurn: true,
+          ...(current.barbarianRageActive === true &&
+            (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) < 15 &&
+            current.barbarianRageExtensionDue === true
+            ? { barbarianRageExtendedThisTurn: true }
+            : {}),
+        }));
       }
       const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
       const rageResourceForPersistentRage = derived.resources.find((item) => item.id === "barbarian.rage");
@@ -1852,11 +1860,6 @@ function Index() {
           bonusAction: (current.turnActionUsage?.bonusAction ?? false) || attackActionType === "bonusAction",
           reaction: (current.turnActionUsage?.reaction ?? false) || attackActionType === "reaction",
         },
-        ...(attackActionType !== "reaction" && current.barbarianRageActive === true &&
-          (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) < 15 &&
-          current.barbarianRageExtensionDue === true
-          ? { barbarianRageExtendedThisTurn: true }
-          : {}),
       }));
     }
   }
