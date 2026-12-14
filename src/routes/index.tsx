@@ -418,6 +418,8 @@ function Index() {
         ...current,
         barbarianZealotRageOfTheGodsActive: false,
         barbarianRageActive: false,
+        barbarianWorldTreeFreeTeleportAvailable: false,
+        barbarianWorldTreeTeleportUsedThisTurn: false,
       }));
     }
   }, [character.hp.current, character.barbarianZealotRageOfTheGodsActive]);
@@ -431,6 +433,8 @@ function Index() {
       setCharacter((current) => ({
         ...current,
         barbarianRageActive: false,
+        barbarianWorldTreeFreeTeleportAvailable: false,
+        barbarianWorldTreeTeleportUsedThisTurn: false,
         barbarianWildHeartWolfTargetNearby: false,
         barbarianWildHeartEagleBonusActionUsedThisTurn: false,
         barbarianWildHeartLionAuraApplied: false,
@@ -711,6 +715,8 @@ function Index() {
       ...applyRest(current, deriveSheet(current, loadedContent), rest),
       // A rest lasts longer than Rage's 10-minute maximum duration.
       barbarianRageActive: false,
+      barbarianWorldTreeFreeTeleportAvailable: false,
+      barbarianWorldTreeTeleportUsedThisTurn: false,
       barbarianRecklessAttackActive: false,
       turnActionUsage: { action: false, bonusAction: false, reaction: false },
       // A rest ends combat-time Rage effects and clears per-turn/reaction trackers.
