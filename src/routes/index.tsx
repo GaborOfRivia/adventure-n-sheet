@@ -1420,7 +1420,8 @@ function Index() {
         return;
       }
     }
-    if (!viaDivineIntervention && clericLevel > 0 && isClericSpell(spell) && !canCastClericSpell(character, spell, clericAutomaticSpellIds)) {
+    const preparedAsBardSpell = bardLevel > 0 && canChooseBardSpell(spell, bardLevel) && preparedBardSpells(character, bardSpellList).includes(spell.id);
+    if (!viaDivineIntervention && clericLevel > 0 && isClericSpell(spell) && !preparedAsBardSpell && !canCastClericSpell(character, spell, clericAutomaticSpellIds)) {
       setRollError("Ezt a papi varázslatot előbb ki kell választanod vagy elő kell készítened.");
       return;
     }
