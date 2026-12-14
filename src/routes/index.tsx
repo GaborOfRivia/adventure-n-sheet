@@ -747,6 +747,7 @@ function Index() {
       barbarianInstinctivePounceAvailable: false,
       barbarianWorldTreeVitalitySurgeAvailable: false,
       barbarianZealotRageOfTheGodsActive: false,
+      barbarianZealotRageOfTheGodsRoundsElapsed: 0,
       barbarianRelentlessRageDc: 10,
       ...(rest === "long" ? {
         barbarianWildHeartAspectLockedUntilLongRest: false,
@@ -3758,7 +3759,7 @@ function Index() {
                               </label>
                             )}
                             {character.barbarianZealotRageOfTheGodsActive && (
-                              <strong>Isteni harcos alak aktív · 1 percig</strong>
+                              <strong>Isteni harcos alak aktív · még {Math.max(0, 10 - (character.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0))} saját kör</strong>
                             )}
                             <div className="ddb-feature-button-row">
                               <button
