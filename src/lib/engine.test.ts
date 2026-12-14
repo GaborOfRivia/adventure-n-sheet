@@ -155,7 +155,7 @@ describe("Barbarian · Dühöngés időtartama", () => {
   });
 });
 
-describe("Barbarian · Dühöngés megszakadása", () =>
+describe("Barbarian · Dühöngés megszakadása", () => {
   it("blocks Charmed and Frightened while a level 6+ Berserker is raging", () => {
     expect(isMindlessRageImmuneCondition(6, true, true, "charmed")).toBe(true);
     expect(isMindlessRageImmuneCondition(6, true, true, "frightened")).toBe(true);
