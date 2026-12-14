@@ -148,8 +148,10 @@ export interface Character {
   wearingHeavyArmor?: boolean;
   /** Whether Instinctive Pounce movement is still available for the current Rage. */
   barbarianInstinctivePounceAvailable?: boolean;
-  /** Whether Reckless Attack is active until manually ended at the start of the next turn. */
+  /** Whether Reckless Attack is active until the start of the next turn. */
   barbarianRecklessAttackActive?: boolean;
+  /** Whether the character has made their first attack roll on the current turn. */
+  barbarianFirstAttackRollMadeThisTurn?: boolean;
   /** Once-per-turn damage features used by the selected Barbarian path. */
   barbarianFrenzyUsedThisTurn?: boolean;
   /** Whether Brutal Strike has been used during the current turn. */
@@ -311,6 +313,7 @@ export function defaultCharacter(): Character {
     wearingHeavyArmor: false,
     usingShield: false,
     barbarianRecklessAttackActive: false,
+    barbarianFirstAttackRollMadeThisTurn: false,
     barbarianPersistentRageRestorationAvailable: false,
     barbarianRageExtensionDue: false,
     barbarianRageExtendedThisTurn: false,
@@ -802,6 +805,7 @@ export function normalizeCharacter(
     barbarianInstinctivePounceAvailable: r.barbarianInstinctivePounceAvailable === true,
     usingShield: r.usingShield === true,
     barbarianRecklessAttackActive: r.barbarianRecklessAttackActive === true,
+    barbarianFirstAttackRollMadeThisTurn: r.barbarianFirstAttackRollMadeThisTurn === true,
     barbarianRageExtensionDue: r.barbarianRageExtensionDue === true,
     barbarianRageExtendedThisTurn: r.barbarianRageExtendedThisTurn === true,
     barbarianBerserkerRetaliationUsedThisRound: r.barbarianBerserkerRetaliationUsedThisRound === true,

@@ -48,6 +48,7 @@ import {
   hasIncapacitatingCondition,
   isMindlessRageImmuneCondition,
   shouldEndBarbarianRage,
+  canChooseRecklessAttack,
   advanceBarbarianRageTurn,
   indomitableMightTotal,
   indomitableMightTarget,
@@ -726,6 +727,7 @@ function Index() {
       barbarianWorldTreeTeleportUsedThisTurn: false,
       barbarianWorldTreeTravel150UsedThisRage: false,
       barbarianRecklessAttackActive: false,
+      barbarianFirstAttackRollMadeThisTurn: false,
       turnActionUsage: { action: false, bonusAction: false, reaction: false },
       // A rest ends combat-time Rage effects and clears per-turn/reaction trackers.
       barbarianFrenzyUsedThisTurn: false,
@@ -1712,6 +1714,7 @@ function Index() {
     critical = false,
     target: string = kind,
     modeOverride?: "normal",
+    isReactionAttack = false,
   ): Promise<RollResult | null> {
     if (!rollReady) return null;
     if (kind === "save" && automaticallyFailsSavingThrow(character.conditions ?? [], target)) {
@@ -1723,6 +1726,17 @@ function Index() {
     try {
       const mode = kind === "damage" ? "normal" : modeOverride ?? resolveRollMode(derived.rollAdjustments, target, rollMode);
       const rolledResult = await roll(formula, label, { kind, mode, critical });
+      if (kind === "attack" && !isReactionAttack) {
+        setCharacter((current) => ({
+          ...current,
+          barbarianFirstAttackRollMadeThisTurn: true,
+          ...(current.barbarianRageActive === true &&
+            (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) < 15 &&
+            current.barbarianRageExtensionDue === true
+            ? { barbarianRageExtendedThisTurn: true }
+            : {}),
+        }));
+      }
       const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
       const rageResourceForPersistentRage = derived.resources.find((item) => item.id === "barbarian.rage");
       if (
@@ -1825,6 +1839,7 @@ function Index() {
       false,
       target,
       usesBrutalStrike ? "normal" : undefined,
+      isReactionAttack,
     );
     if (result) {
       setPendingCritical((previous) => ({ ...previous, [attack.id]: result.natural === 20 }));
@@ -1845,11 +1860,6 @@ function Index() {
           bonusAction: (current.turnActionUsage?.bonusAction ?? false) || attackActionType === "bonusAction",
           reaction: (current.turnActionUsage?.reaction ?? false) || attackActionType === "reaction",
         },
-        ...(attackActionType !== "reaction" && current.barbarianRageActive === true &&
-          (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) < 15 &&
-          current.barbarianRageExtensionDue === true
-          ? { barbarianRageExtendedThisTurn: true }
-          : {}),
       }));
     }
   }
@@ -3948,6 +3958,7 @@ function Index() {
                             ((rollCount > 0 || entry.feature.id === "channel-divinity") && !rollReady) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.wearingHeavyArmor === true) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.turnActionUsage?.bonusAction === true) ||
+                            (entry.feature.id === "reckless-attack" && !canChooseRecklessAttack(character.barbarianFirstAttackRollMadeThisTurn === true)) ||
                             (entry.feature.id === "berserker-intimidating-presence" && character.turnActionUsage?.bonusAction === true) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && hasIncapacitatingCondition(character.conditions)) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && !character.barbarianWildHeartRageChoice) ||
@@ -3972,6 +3983,7 @@ function Index() {
                           }
                           onClick={() => {
                             if (entry.feature.id === "reckless-attack") {
+                              if (!canChooseRecklessAttack(character.barbarianFirstAttackRollMadeThisTurn === true)) return;
                               setCharacter((current) => ({ ...current, barbarianRecklessAttackActive: !current.barbarianRecklessAttackActive }));
                             } else if (entry.feature.id === "rage") {
                               if (!character.barbarianRageActive && hasIncapacitatingCondition(character.conditions)) return;
@@ -4051,7 +4063,11 @@ function Index() {
                           }}
                         >
                           {entry.feature.id === "reckless-attack"
-                            ? (character.barbarianRecklessAttackActive ? "Vakmerő támadás kikapcsolása" : "Vakmerő támadás aktiválása")
+                            ? (character.barbarianRecklessAttackActive
+                              ? "Vakmerő támadás · aktív a kör végéig"
+                              : character.barbarianFirstAttackRollMadeThisTurn
+                                ? "Vakmerő támadás · már késő ebben a körben"
+                                : "Vakmerő támadás aktiválása")
                             : entry.feature.id === "rage"
                             ? (character.barbarianRageActive ? "Dühöngés befejezése" : "Dühöngés aktiválása")
                             : entry.feature.id === "invoke-duplicity"
@@ -5805,6 +5821,7 @@ function Index() {
                       barbarianWorldTreeBranchesReactionUsed: false,
                       barbarianZealotRescueReactionUsedThisRound: false,
                       barbarianRecklessAttackActive: false,
+                      barbarianFirstAttackRollMadeThisTurn: false,
                       barbarianWildHeartWolfTargetNearby: false,
                       barbarianWildHeartEagleBonusActionUsedThisTurn: false,
                       barbarianWorldTreeFreeTeleportAvailable: false,

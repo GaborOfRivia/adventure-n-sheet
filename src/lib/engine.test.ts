@@ -6,6 +6,7 @@ import {
   hasIncapacitatingCondition,
   isMindlessRageImmuneCondition,
   shouldEndBarbarianRage,
+  canChooseRecklessAttack,
   advanceBarbarianRageTurn,
   indomitableMightTotal,
   indomitableMightTarget,
@@ -122,6 +123,13 @@ function characterWithClass(classId: string, level: number) {
   }
   return character;
 }
+
+describe("Barbarian · Vakmerő támadás", () => {
+  it("can only be chosen before the first attack roll of the turn", () => {
+    expect(canChooseRecklessAttack(false)).toBe(true);
+    expect(canChooseRecklessAttack(true)).toBe(false);
+  });
+});
 
 describe("Barbarian · Dühöngés időtartama", () => {
   it("allows the initial turn after Rage activation before requiring an extension", () => {
