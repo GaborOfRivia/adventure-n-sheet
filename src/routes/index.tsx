@@ -417,7 +417,7 @@ function Index() {
       setCharacter((current) => ({
         ...current,
         barbarianZealotRageOfTheGodsActive: false,
-        barbarianRageActive: false,
+        // Rage of the Gods ends at 0 HP, but Relentless Rage may keep the underlying Rage active.
         barbarianWorldTreeFreeTeleportAvailable: false,
         barbarianWorldTreeTeleportUsedThisTurn: false,
       }));
