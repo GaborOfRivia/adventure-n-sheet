@@ -32,6 +32,16 @@ export function spellSaveDC(proficiencyBonus: number, abilityModifier: number): 
   return 8 + proficiencyBonus + abilityModifier;
 }
 
+export function jackOfAllTradesBonus(
+  bardLevel: number,
+  proficiencyBonus: number,
+  skillProficiency: ProfLevel,
+): number {
+  return bardLevel >= 2 && skillProficiency === 0
+    ? Math.floor(proficiencyBonus / 2)
+    : 0;
+}
+
 export function indomitableMightTarget(target: string, primalKnowledgeActive: boolean): string {
   if (target === "skill.athletics") return "ability-check.str";
   if (
@@ -502,6 +512,7 @@ export function deriveSheet(
   const proficiencyBonus = 2 + Math.floor((level - 1) / 4);
   const classLevelMap = Object.fromEntries(classLevels.map((item) => [item.classId, item.level]));
   const barbarianLevel = classLevelMap.barbarian ?? 0;
+  const bardLevel = classLevelMap.bard ?? 0;
   const classRules: Array<{ classLevel: ClassLevel; rule: ClassRule }> = classLevels.map(
     (item) => ({
       classLevel: item,
@@ -800,6 +811,7 @@ export function deriveSheet(
             setValues[`skill.${skillId}`] ??
             abilities[ability].modifier +
               proficiency * proficiencyBonus +
+              jackOfAllTradesBonus(bardLevel, proficiencyBonus, proficiency) +
               (modifiers[`skill.${skillId}`] ?? 0),
         },
       ];
