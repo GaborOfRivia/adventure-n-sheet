@@ -3205,7 +3205,7 @@ function Index() {
                         {entry.feature.id === "berserker-retaliation" && (
                           <div className="ddb-feature-controls">
                             <small>Ha egy 5 lábon belüli lény megsebez, reakcióként egy közelharci támadást hajthatsz végre ellene. A támadást a Támadások résznél dobd.</small>
-                            <button type="button" className="ddb-secondary-button" disabled={character.barbarianBerserkerRetaliationUsedThisRound === true} onClick={() => setCharacter((current) => ({ ...current, barbarianBerserkerRetaliationUsedThisRound: true, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), reaction: true } }))}>
+                            <button type="button" className="ddb-secondary-button" disabled={character.barbarianBerserkerRetaliationUsedThisRound === true || character.turnActionUsage?.reaction === true} onClick={() => { if (character.turnActionUsage?.reaction === true || character.barbarianBerserkerRetaliationUsedThisRound === true) return; setCharacter((current) => ({ ...current, barbarianBerserkerRetaliationUsedThisRound: true, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), reaction: true } })); }}>
                               {character.barbarianBerserkerRetaliationUsedThisRound ? "Reakció felhasználva ebben a körben" : "Megtorlás reakció felhasználása"}
                             </button>
                             <small>Ez a jelölő a reakció elköltését követi; ha más reakciót használsz, itt is jelöld elhasználtnak.</small>
@@ -3269,15 +3269,18 @@ function Index() {
                             <button
                               type="button"
                               className="ddb-secondary-button"
-                              disabled={character.barbarianWorldTreeBranchesReactionUsed === true}
-                              onClick={() => setCharacter((current) => ({
+                              disabled={character.barbarianWorldTreeBranchesReactionUsed === true || character.turnActionUsage?.reaction === true}
+                              onClick={() => {
+                                if (character.turnActionUsage?.reaction === true || character.barbarianWorldTreeBranchesReactionUsed === true) return;
+                                setCharacter((current) => ({
                                 ...current,
                                 barbarianWorldTreeBranchesReactionUsed: true,
                                 turnActionUsage: {
                                   ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }),
                                   reaction: true,
                                 },
-                              }))}
+                              }));
+                              }}
                             >
                               {character.barbarianWorldTreeBranchesReactionUsed
                                 ? "A fa ágai · reakció felhasználva"
@@ -3705,10 +3708,10 @@ function Index() {
                               <button
                                 type="button"
                                 className="ddb-secondary-button"
-                                disabled={!character.barbarianZealotRageOfTheGodsActive || character.barbarianZealotRescueReactionUsedThisRound === true || !derived.resources.some((item) => item.id === "barbarian.rage" && item.current > 0)}
+                                disabled={!character.barbarianZealotRageOfTheGodsActive || character.barbarianZealotRescueReactionUsedThisRound === true || character.turnActionUsage?.reaction === true || !derived.resources.some((item) => item.id === "barbarian.rage" && item.current > 0)}
                                 onClick={() => {
                                   const rageResource = derived.resources.find((item) => item.id === "barbarian.rage");
-                                  if (!character.barbarianZealotRageOfTheGodsActive || character.barbarianZealotRescueReactionUsedThisRound || !rageResource || rageResource.current <= 0) return;
+                                  if (!character.barbarianZealotRageOfTheGodsActive || character.barbarianZealotRescueReactionUsedThisRound || character.turnActionUsage?.reaction === true || !rageResource || rageResource.current <= 0) return;
                                   setCharacter((current) => ({
                                     ...current,
                                     barbarianZealotRescueReactionUsedThisRound: true,
