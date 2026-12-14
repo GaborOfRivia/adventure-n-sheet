@@ -1883,42 +1883,59 @@ function Index() {
     const usesFrenzy = !isReactionAttack && barbarianPath === "path-of-the-berserker" && rageLevel >= 3 && character.barbarianRageActive && character.barbarianRecklessAttackActive && attack.ability === "str" && !character.barbarianFrenzyUsedThisTurn;
     const usesDivineFury = !isReactionAttack && barbarianPath === "path-of-the-zealot" && rageLevel >= 3 && character.barbarianRageActive && isWeaponOrUnarmedStrike(attack) && !character.barbarianDivineFuryUsedThisTurn;
     const usesBrutalStrike = !isReactionAttack && attackContext.usesBrutalStrike && rageLevel >= 9 && attack.ability === "str" && character.barbarianRecklessAttackActive;
-    const damageParts = [damageFormula(character, attack)];
-    if (usesBrutalStrike) damageParts.push(rageLevel >= 17 ? "2d10" : "1d10");
-    if (rageBonus) damageParts.push(String(rageBonus));
-    if (usesFrenzy && rageBonus > 0) damageParts.push(barbarianFrenzyDamageFormula(rageBonus));
-    if (usesDivineFury) damageParts.push(barbarianDivineFuryDamageFormula(rageLevel));    const rageDamage = damageParts.join("+");
-    const formula = usesDivineStrike
-      ? divineStrikeDamageFormula(rageDamage, character.divineStrikeDamageType ?? "radiant", clericLevel)
-      : rageDamage;
-    const result = await performRoll(
-      formula,
-      `${attack.name} sebzése${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
-      "damage",
-      critical,
-    );
-    if (usesDivineStrike && result) setDivineStrikeUsed(true);
-    if (result && usesFrenzy) setCharacter((current) => ({ ...current, barbarianFrenzyUsedThisTurn: true }));
-    if (result && usesDivineFury) setCharacter((current) => ({ ...current, barbarianDivineFuryUsedThisTurn: true }));
-    if (result && usesBrutalStrike) {
-      setCharacter((current) => ({ ...current, barbarianBrutalStrikeUsedThisTurn: true }));
-      const effectDescriptions = {
-        "forceful-blow": "Erőteljes ütés: a célpont 15 lábbal hátralökődik; ezután legfeljebb fél sebességgel egyenesen felé mozoghatsz alkalmi támadás kiváltása nélkül.",
-        "hamstring-blow": "Térdgyengítő ütés: a célpont sebessége 15 lábbal csökken a következő köröd kezdetéig. Egy célponton egyszerre csak egy Térdgyengítő ütés hat; mindig a legutóbbi érvényesül.",
-        "staggering-blow": "Megtántorító csapás: a célpont hátrányt kap a következő mentődobására, és nem hajthat végre alkalmi támadást a következő köröd kezdetéig.",
-        "sundering-blow": "Páncéltörő csapás: a következő köröd kezdete előtt egy másik lény következő támadódobása +5 bónuszt kap a célpont ellen. Egy támadódobás legfeljebb egy Páncéltörő csapás bónuszt kaphat.",
-      } as const;
-      setBrutalStrikeMessage([effectDescriptions[attackContext.brutalStrikeEffect], ...(rageLevel >= 17 ? [effectDescriptions[attackContext.brutalStrikeSecondEffect]] : [])].join(" "));
-      setBrutalStrikeAttackId(null);
+    const reservationKeys: string[] = [];
+    if (usesFrenzy) reservationKeys.push("barbarian.berserker.frenzy-damage");
+    if (usesDivineFury) reservationKeys.push("barbarian.zealot.divine-fury-damage");
+    if (usesBrutalStrike) reservationKeys.push("barbarian.brutal-strike-damage");
+    const acquiredReservations: string[] = [];
+    for (const key of reservationKeys) {
+      if (!reserveResource(key)) {
+        acquiredReservations.forEach(releaseResource);
+        return;
+      }
+      acquiredReservations.push(key);
     }
-    if (result) {
-      if (critical) setPendingCritical((previous) => ({ ...previous, [attack.id]: false }));
-      setPendingAttackContexts((previous) => {
-        const next = { ...previous };
-        delete next[attack.id];
-        return next;
-      });
-      setAttackActionTypes((previous) => ({ ...previous, [attack.id]: "action" }));
+
+    try {
+      const damageParts = [damageFormula(character, attack)];
+      if (usesBrutalStrike) damageParts.push(rageLevel >= 17 ? "2d10" : "1d10");
+      if (rageBonus) damageParts.push(String(rageBonus));
+      if (usesFrenzy && rageBonus > 0) damageParts.push(barbarianFrenzyDamageFormula(rageBonus));
+      if (usesDivineFury) damageParts.push(barbarianDivineFuryDamageFormula(rageLevel));    const rageDamage = damageParts.join("+");
+      const formula = usesDivineStrike
+        ? divineStrikeDamageFormula(rageDamage, character.divineStrikeDamageType ?? "radiant", clericLevel)
+        : rageDamage;
+      const result = await performRoll(
+        formula,
+        `${attack.name} sebzése${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
+        "damage",
+        critical,
+      );
+      if (usesDivineStrike && result) setDivineStrikeUsed(true);
+      if (result && usesFrenzy) setCharacter((current) => ({ ...current, barbarianFrenzyUsedThisTurn: true }));
+      if (result && usesDivineFury) setCharacter((current) => ({ ...current, barbarianDivineFuryUsedThisTurn: true }));
+      if (result && usesBrutalStrike) {
+        setCharacter((current) => ({ ...current, barbarianBrutalStrikeUsedThisTurn: true }));
+        const effectDescriptions = {
+          "forceful-blow": "Erőteljes ütés: a célpont 15 lábbal hátralökődik; ezután legfeljebb fél sebességgel egyenesen felé mozoghatsz alkalmi támadás kiváltása nélkül.",
+          "hamstring-blow": "Térdgyengítő ütés: a célpont sebessége 15 lábbal csökken a következő köröd kezdetéig. Egy célponton egyszerre csak egy Térdgyengítő ütés hat; mindig a legutóbbi érvényesül.",
+          "staggering-blow": "Megtántorító csapás: a célpont hátrányt kap a következő mentődobására, és nem hajthat végre alkalmi támadást a következő köröd kezdetéig.",
+          "sundering-blow": "Páncéltörő csapás: a következő köröd kezdete előtt egy másik lény következő támadódobása +5 bónuszt kap a célpont ellen. Egy támadódobás legfeljebb egy Páncéltörő csapás bónuszt kaphat.",
+        } as const;
+        setBrutalStrikeMessage([effectDescriptions[attackContext.brutalStrikeEffect], ...(rageLevel >= 17 ? [effectDescriptions[attackContext.brutalStrikeSecondEffect]] : [])].join(" "));
+        setBrutalStrikeAttackId(null);
+      }
+      if (result) {
+        if (critical) setPendingCritical((previous) => ({ ...previous, [attack.id]: false }));
+        setPendingAttackContexts((previous) => {
+          const next = { ...previous };
+          delete next[attack.id];
+          return next;
+        });
+        setAttackActionTypes((previous) => ({ ...previous, [attack.id]: "action" }));
+      }
+    } finally {
+      acquiredReservations.forEach(releaseResource);
     }
   }
 
