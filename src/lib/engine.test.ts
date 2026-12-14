@@ -1643,7 +1643,7 @@ describe("Bard · Mindenes mestere", () => {
 });
 
 
-describe("Bard · Ellenvarázs (Countercharm)", () => {
+describe("Bard · Bűbájtörés (Countercharm)", () => {
   it("is available from Bard level 7 after a failed save against a Charmed or Frightened effect", () => {
     expect(canUseCountercharm(7, true, true)).toBe(true);
     expect(canUseCountercharm(20, true, true)).toBe(true);
