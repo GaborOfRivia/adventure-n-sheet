@@ -1940,6 +1940,7 @@ function Index() {
           return next;
         });
         setAttackActionTypes((previous) => ({ ...previous, [attack.id]: "action" }));
+        setReactionAttacksOnOwnTurn((previous) => ({ ...previous, [attack.id]: false }));
       }
     } finally {
       acquiredReservations.forEach(releaseResource);
