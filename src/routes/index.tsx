@@ -3898,7 +3898,19 @@ function Index() {
                               A Dühöngés a következő köröd végéig tart. Meghosszabbíthatod, ha támadódobást végzel egy ellenség ellen,
                               mentődobásra kényszerítesz egy ellenséget, vagy bónuszakciót költesz erre.
                               A támadódobás automatikusan jelöli a hosszabbítást; a Félelmetes jelenlét is számít.
+                              Más, mentődobásra kényszerítő képességnél használd az alábbi jelölőt.
                             </small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={character.barbarianRageExtendedThisTurn === true}
+                              onClick={() => setCharacter((current) => {
+                                if (current.barbarianRageExtendedThisTurn === true) return current;
+                                return { ...current, barbarianRageExtendedThisTurn: true };
+                              })}
+                            >
+                              Ellenség mentődobásra kényszerítése · hosszabbítás jelölése
+                            </button>
                             <button
                               type="button"
                               className="ddb-secondary-button"
