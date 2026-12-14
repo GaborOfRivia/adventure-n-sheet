@@ -1537,6 +1537,69 @@ describe("Barbarian · Vad szív rituális varázslatai", () => {
 });
 
 
+describe("Bard · Szakértelem", () => {
+  it("grants Expertise to two proficient skills from Bard level 2", () => {
+    const character = characterWithClass("bard", 2);
+    character.skills.acrobatics = 1;
+    character.skills.perception = 1;
+    character.bardExpertiseSkills = ["acrobatics", "perception"];
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.skills.acrobatics?.proficiency).toBe(2);
+    expect(sheet.skills.perception?.proficiency).toBe(2);
+  });
+
+  it("allows four Expertise skills from Bard level 9", () => {
+    const character = characterWithClass("bard", 9);
+    for (const id of ["acrobatics", "perception", "stealth", "survival"]) character.skills[id] = 1;
+    character.bardExpertiseSkills = ["acrobatics", "perception", "stealth", "survival"];
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    for (const id of character.bardExpertiseSkills) expect(sheet.skills[id]?.proficiency).toBe(2);
+  });
+
+  it("ignores unproficient and unknown skill selections", () => {
+    const character = characterWithClass("bard", 9);
+    character.skills.acrobatics = 1;
+    character.bardExpertiseSkills = ["acrobatics", "arcana", "perception"];
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.skills.acrobatics?.proficiency).toBe(2);
+    expect(sheet.skills.perception?.proficiency).toBe(0);
+  });
+
+  it("counts duplicate selections only once", () => {
+    const character = characterWithClass("bard", 9);
+    character.skills.acrobatics = 1;
+    character.skills.perception = 1;
+    character.bardExpertiseSkills = ["acrobatics", "acrobatics", "perception"];
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.skills.acrobatics?.proficiency).toBe(2);
+    expect(sheet.skills.perception?.proficiency).toBe(2);
+  });
+
+  it("does not grant Expertise before Bard level 2", () => {
+    const character = characterWithClass("bard", 1);
+    character.skills.acrobatics = 1;
+    character.bardExpertiseSkills = ["acrobatics"];
+    expect(deriveSheet(character, SRD_CONTENT).skills.acrobatics?.proficiency).toBe(1);
+  });
+
+  it("uses Bard class level rather than total character level", () => {
+    const character = characterWithClass("fighter", 9);
+    character.classId = "bard";
+    character.classLevels = [{ classId: "bard", level: 1 }, { classId: "fighter", level: 8 }];
+    character.skills.acrobatics = 1;
+    character.bardExpertiseSkills = ["acrobatics"];
+    expect(deriveSheet(character, SRD_CONTENT).skills.acrobatics?.proficiency).toBe(1);
+  });
+
+  it("does not apply Jack of All Trades to an Expertise skill", () => {
+    const character = characterWithClass("bard", 2);
+    character.skills.acrobatics = 1;
+    character.bardExpertiseSkills = ["acrobatics"];
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.skills.acrobatics?.bonus).toBe(sheet.abilities.dex.modifier + 2 * sheet.proficiencyBonus);
+  });
+});
+
 describe("Bard · Mindenes mestere", () => {
   it("adds half proficiency bonus to unproficient skill checks from Bard level 2", () => {
     expect(jackOfAllTradesBonus(1, 3, 0)).toBe(0);
