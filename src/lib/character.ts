@@ -160,6 +160,8 @@ export interface Character {
   barbarianDivineFuryDamageType?: "radiant" | "necrotic";
   /** Extra skill proficiency selected from the Barbarian skill list through Primal Knowledge. */
   barbarianPrimalKnowledgeSkill?: string;
+  /** Bard Expertise skill selections (up to two at Bard 2, four at Bard 9). */
+  bardExpertiseSkills?: string[];
   /** Selected Path of the Wild Heart option for the current/next Rage. */
   barbarianWildHeartRageChoice?: "bear" | "eagle" | "wolf";
   /** Chosen level-6 Path of the Wild Heart aspect. */
