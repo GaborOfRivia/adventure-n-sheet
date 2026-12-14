@@ -317,7 +317,7 @@
         },
         {
           "id": "countercharm",
-          "name": "Ellenvarázs",
+          "name": "Bűbájtörés",
           "level": 7,
           "description": "Ha te vagy egy 30 lábon belüli lény elbukik egy mentődobást egy olyan hatás ellen, amely Bűvölt vagy Rémült állapotot okozna, reakcióként újradobathatod a mentődobást előnnyel.",
           "activation": "reaction",
