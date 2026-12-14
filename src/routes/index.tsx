@@ -78,6 +78,7 @@ import {
   spellRollOptionFormulaAtLevel,
   spellTargetCountAtLevel,
   spellSaveDC,
+  canUseCountercharm,
   searUndeadDamageFormula,
   type DerivedFeature,
   type DerivedSpellSlot,
@@ -3322,6 +3323,43 @@ function Index() {
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "countercharm" && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Csak akkor használd, ha te vagy egy általad látott, 30 lábon belüli lény már elbukott egy mentődobást olyan hatás ellen, amely Bűvölt vagy Rémült állapotot okozna.
+                              A reakció elköltése után az új mentődobás előnnyel történik. Saját mentődobásnál állítsd előnyre a dobás módját, majd dobd újra a megfelelő mentődobást; szövetséges esetén a társad karakterlapján kell újradobni. A korábbi dobás eredményét ne írd át.
+                            </small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={!canUseCountercharm(
+                                character.classLevels.find((item) => item.classId === "bard")?.level ?? 0,
+                                character.turnActionUsage?.reaction !== true,
+                                true,
+                              )}
+                              onClick={() => {
+                                if (!canUseCountercharm(
+                                  character.classLevels.find((item) => item.classId === "bard")?.level ?? 0,
+                                  character.turnActionUsage?.reaction !== true,
+                                  true,
+                                )) return;
+                                setCharacter((current) => ({
+                                  ...current,
+                                  turnActionUsage: {
+                                    ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }),
+                                    reaction: true,
+                                  },
+                                }));
+                                setRollMode("advantage");
+                                setSpellCastNotice("Ellenvarázs: a reakciót elköltötted, a következő mentődobást előnnyel dobd újra.");
+                              }}
+                            >
+                              {character.turnActionUsage?.reaction === true
+                                ? "Ellenvarázs · a reakció már felhasználva"
+                                : "Ellenvarázs · reakció elköltése és előny bekapcsolása"}
+                            </button>
+                          </div>
+                        )}
                         {entry.feature.id === "berserker-mindless-rage" && character.barbarianRageActive && (
                           <div className="ddb-feature-controls"><strong>Immunitás aktív</strong><small>Dühöngés közben nem lehetsz Bűvölt vagy Rémült. A Dühöngés aktiválásakor ezek az állapotok megszűnnek.</small></div>
                         )}
