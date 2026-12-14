@@ -141,6 +141,42 @@ describe("Barbarian · Őserejű bajnok", () => {
   });
 });
 
+describe("Multiclass normalization", () => {
+  it("filters invalid class entries and caps the combined level at 20", () => {
+    const character = defaultCharacter();
+    const normalized = normalizeCharacter({
+      ...character,
+      classId: "barbarian",
+      level: 20,
+      classLevels: [
+        { classId: "barbarian", level: 15 },
+        { classId: "cleric", level: 10 },
+        { classId: "not-a-class", level: 4 },
+        { classId: "wizard", level: 0 },
+      ],
+    }, [SRD_CONTENT]);
+
+    expect(normalized?.level).toBe(20);
+    expect(normalized?.classLevels).toEqual([
+      { classId: "barbarian", level: 15 },
+      { classId: "cleric", level: 5 },
+    ]);
+  });
+
+  it("restores the legacy single-class level when imported classLevels are empty", () => {
+    const character = defaultCharacter();
+    const normalized = normalizeCharacter({
+      ...character,
+      classId: "barbarian",
+      level: 7,
+      classLevels: [],
+    }, [SRD_CONTENT]);
+
+    expect(normalized?.level).toBe(7);
+    expect(normalized?.classLevels).toEqual([{ classId: "barbarian", level: 7 }]);
+  });
+});
+
 describe("Legacy armor normalization", () => {
   it("does not infer Heavy Armor from the legacy any-armor flag", () => {
     const character = defaultCharacter();

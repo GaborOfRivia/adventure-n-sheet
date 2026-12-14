@@ -231,6 +231,13 @@ describe("Barbarian · Veszélyérzék", () => {
     },
   );
 
+  it("does not grant advantage while the character is petrified", () => {
+    const character = characterWithClass("barbarian", 2);
+    character.conditions = ["petrified"];
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(resolveRollMode(sheet.rollAdjustments, "save.dex", "normal")).toBe("normal");
+  });
+
   it("does not grant the feature to a non-Barbarian", () => {
     const character = characterWithClass("fighter", 5);
     expect(resolveRollMode(deriveSheet(character, SRD_CONTENT).rollAdjustments, "save.dex", "normal")).toBe("normal");
@@ -238,6 +245,22 @@ describe("Barbarian · Veszélyérzék", () => {
 });
 
 describe("Barbár · Ősi tudás", () => {
+  it("grants the selected extra skill proficiency from Barbarian level 3", () => {
+    const below = characterWithClass("barbarian", 2);
+    below.barbarianPrimalKnowledgeSkill = "nature";
+    expect(deriveSheet(below, SRD_CONTENT).skills.nature?.proficiency ?? 0).toBe(0);
+
+    const atLevel = characterWithClass("barbarian", 3);
+    atLevel.barbarianPrimalKnowledgeSkill = "nature";
+    expect(deriveSheet(atLevel, SRD_CONTENT).skills.nature?.proficiency).toBe(1);
+  });
+
+  it("does not grant an extra proficiency for a skill outside the Barbarian list", () => {
+    const character = characterWithClass("barbarian", 3);
+    character.barbarianPrimalKnowledgeSkill = "arcana";
+    expect(deriveSheet(character, SRD_CONTENT).skills.arcana?.proficiency ?? 0).toBe(0);
+  });
+
   it("grants Strength-check advantage to all Primal Knowledge skills while raging", () => {
     const character = characterWithClass("barbarian", 3);
     character.barbarianRageActive = true;
@@ -273,6 +296,42 @@ describe("Barbár · Ősi tudás", () => {
     for (const skillId of ["acrobatics", "intimidation", "perception", "stealth", "survival"]) {
       expect(resolveRollMode(sheet.rollAdjustments, `skill.${skillId}`, "normal")).toBe("normal");
     }
+  });
+});
+
+describe("Barbár · Gyors mozgás", () => {
+  it("adds 10 feet from Barbarian level 5 unless wearing Heavy Armor", () => {
+    const below = deriveSheet(characterWithClass("barbarian", 4), SRD_CONTENT);
+    const atLevel = deriveSheet(characterWithClass("barbarian", 5), SRD_CONTENT);
+    const heavyArmorCharacter = characterWithClass("barbarian", 5);
+    heavyArmorCharacter.wearingHeavyArmor = true;
+    const heavyArmor = deriveSheet(heavyArmorCharacter, SRD_CONTENT);
+
+    expect(below.speed).toBe(30);
+    expect(atLevel.speed).toBe(40);
+    expect(heavyArmor.speed).toBe(30);
+  });
+
+  it("does not grant the speed bonus to a non-Barbarian", () => {
+    expect(deriveSheet(characterWithClass("fighter", 5), SRD_CONTENT).speed).toBe(30);
+  });
+});
+
+describe("Barbár · Extra támadás", () => {
+  it("unlocks at Barbarian level 5, not from total character level", () => {
+    const below = deriveSheet(characterWithClass("barbarian", 4), SRD_CONTENT);
+    const atLevel = deriveSheet(characterWithClass("barbarian", 5), SRD_CONTENT);
+    const multiclass = characterWithClass("barbarian", 2);
+    multiclass.level = 5;
+    multiclass.classLevels = [
+      { classId: "barbarian", level: 2 },
+      { classId: "wizard", level: 3 },
+    ];
+    const multiclassSheet = deriveSheet(multiclass, SRD_CONTENT);
+
+    expect(below.features.some(({ feature }) => feature.id === "extra-attack")).toBe(false);
+    expect(atLevel.features.some(({ feature }) => feature.id === "extra-attack")).toBe(true);
+    expect(multiclassSheet.features.some(({ feature }) => feature.id === "extra-attack")).toBe(false);
   });
 });
 
