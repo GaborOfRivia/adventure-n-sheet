@@ -309,6 +309,7 @@ function Index() {
   const [clericSpellLevelFilter, setClericSpellLevelFilter] = useState("all");
   const [expandedClericSpellId, setExpandedClericSpellId] = useState<string | null>(null);
   const [spellCastNotice, setSpellCastNotice] = useState<string | null>(null);
+  const [countercharmTriggerConfirmed, setCountercharmTriggerConfirmed] = useState(false);
   const [tollTheDeadTargetMissingHp, setTollTheDeadTargetMissingHp] = useState(false);
   const [selectedSpellSlotLevels, setSelectedSpellSlotLevels] = useState<Record<string, number>>({});
   const reservedResources = useRef(new Set<string>());
@@ -3329,19 +3330,28 @@ function Index() {
                               Csak akkor használd, ha te vagy egy 30 lábon belüli lény már elbukott egy mentődobást olyan hatás ellen, amely Bűvölt vagy Rémült állapotot okozna.
                               A reakció elköltése után az új mentődobás előnnyel történik. Saját mentődobásnál állítsd előnyre a dobás módját, majd dobd újra a megfelelő mentődobást; szövetséges esetén a társad karakterlapján kell újradobni. A korábbi dobás eredményét ne írd át.
                             </small>
+                            <label className="ddb-inline-checkbox">
+                              <input
+                                type="checkbox"
+                                checked={countercharmTriggerConfirmed}
+                                onChange={(event) => setCountercharmTriggerConfirmed(event.target.checked)}
+                                disabled={character.turnActionUsage?.reaction === true}
+                              />
+                              Megerősítem: én vagy egy 30 lábon belüli szövetségesem elbukott egy mentődobást Bűvölt vagy Rémült állapotot okozó hatás ellen.
+                            </label>
                             <button
                               type="button"
                               className="ddb-secondary-button"
                               disabled={!canUseCountercharm(
                                 character.classLevels.find((item) => item.classId === "bard")?.level ?? 0,
                                 character.turnActionUsage?.reaction !== true,
-                                true,
+                                countercharmTriggerConfirmed,
                               )}
                               onClick={() => {
                                 if (!canUseCountercharm(
                                   character.classLevels.find((item) => item.classId === "bard")?.level ?? 0,
                                   character.turnActionUsage?.reaction !== true,
-                                  true,
+                                  countercharmTriggerConfirmed,
                                 )) return;
                                 setCharacter((current) => ({
                                   ...current,
@@ -3350,8 +3360,9 @@ function Index() {
                                     reaction: true,
                                   },
                                 }));
+                                setCountercharmTriggerConfirmed(false);
                                 setRollMode("advantage");
-                                setSpellCastNotice("Bűbájtörés: a reakciót elköltötted, a következő mentődobást előnnyel dobd újra.");
+                                setSpellCastNotice("Bűbájtörés: a reakciót elköltötted. Dobd újra a megfelelő mentődobást előnnyel; szövetséges esetén a saját karakterlapján.");
                               }}
                             >
                               {character.turnActionUsage?.reaction === true
