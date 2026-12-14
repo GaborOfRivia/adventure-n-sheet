@@ -3199,7 +3199,7 @@ function Index() {
                         {entry.feature.id === "berserker-retaliation" && (
                           <div className="ddb-feature-controls">
                             <small>Ha egy 5 lábon belüli lény megsebez, reakcióként egy közelharci támadást hajthatsz végre ellene. A támadást a Támadások résznél dobd.</small>
-                            <button type="button" className="ddb-secondary-button" disabled={character.barbarianBerserkerRetaliationUsedThisRound === true} onClick={() => setCharacter((current) => ({ ...current, barbarianBerserkerRetaliationUsedThisRound: true }))}>
+                            <button type="button" className="ddb-secondary-button" disabled={character.barbarianBerserkerRetaliationUsedThisRound === true} onClick={() => setCharacter((current) => ({ ...current, barbarianBerserkerRetaliationUsedThisRound: true, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), reaction: true } }))}>
                               {character.barbarianBerserkerRetaliationUsedThisRound ? "Reakció felhasználva ebben a körben" : "Megtorlás reakció felhasználása"}
                             </button>
                             <small>Ez a jelölő a reakció elköltését követi; ha más reakciót használsz, itt is jelöld elhasználtnak.</small>
