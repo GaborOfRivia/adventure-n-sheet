@@ -3856,6 +3856,7 @@ function Index() {
                             ((rollCount > 0 || entry.feature.id === "channel-divinity") && !rollReady) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.wearingHeavyArmor === true) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.turnActionUsage?.bonusAction === true) ||
+                            (entry.feature.id === "berserker-intimidating-presence" && character.turnActionUsage?.bonusAction === true) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && ((character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 15 ? character.conditions.includes("unconscious") : character.conditions.includes("incapacitated"))) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && !character.barbarianWildHeartRageChoice) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && !character.barbarianWildHeartPowerChoice) ||
@@ -3937,6 +3938,11 @@ function Index() {
                             } else if (entry.feature.id === "divine-intervention") {
                               setDivineInterventionOpen((open) => !open);
                             } else if (entry.feature.id === "berserker-intimidating-presence") {
+                              if (character.turnActionUsage?.bonusAction === true) return;
+                              setCharacter((current) => ({
+                                ...current,
+                                turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                              }));
                               void activateFeature(entry);
                               setSpellCastNotice("Félelmetes jelenlét aktiválva: az általad választott lények 50 lábon belül Bölcsesség-mentőt dobnak DC " + (8 + derived.abilities.str.modifier + derived.proficiencyBonus) + " ellen. Sikertelenség esetén 1 percig Rémültek; a mentést minden érintett a saját köre végén megismétli. Hosszú pihenőig nem használhatod újra, kivéve ha egy Dühöngés-használatot költesz el a visszaállítására.");
                             } else {
