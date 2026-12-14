@@ -1901,7 +1901,8 @@ function Index() {
       if (usesBrutalStrike) damageParts.push(rageLevel >= 17 ? "2d10" : "1d10");
       if (rageBonus) damageParts.push(String(rageBonus));
       if (usesFrenzy && rageBonus > 0) damageParts.push(barbarianFrenzyDamageFormula(rageBonus));
-      if (usesDivineFury) damageParts.push(barbarianDivineFuryDamageFormula(rageLevel));    const rageDamage = damageParts.join("+");
+      if (usesDivineFury) damageParts.push(barbarianDivineFuryDamageFormula(rageLevel));
+      const rageDamage = damageParts.join("+");
       const formula = usesDivineStrike
         ? divineStrikeDamageFormula(rageDamage, character.divineStrikeDamageType ?? "radiant", clericLevel)
         : rageDamage;
