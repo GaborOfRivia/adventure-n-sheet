@@ -67,6 +67,59 @@ describe("2024 PHB weapon catalog", () => {
   });
 });
 
+describe("Barbarian · Őserejű bajnok", () => {
+  it("adds four Strength and Constitution at Barbarian level 20, capped at 25", () => {
+    const character = defaultCharacter();
+    character.classId = "barbarian";
+    character.level = 20;
+    character.classLevels = [{ classId: "barbarian", level: 20 }];
+    character.abilities.str = 20;
+    character.abilities.con = 19;
+    character.abilities.dex = 16;
+
+    expect(effectiveAbilities(character)).toMatchObject({
+      str: 24,
+      con: 23,
+      dex: 16,
+    });
+
+    character.abilities.str = 23;
+    character.abilities.con = 25;
+    expect(effectiveAbilities(character)).toMatchObject({
+      str: 25,
+      con: 25,
+    });
+  });
+
+  it("does not grant Primal Champion before Barbarian level 20 or from total character level", () => {
+    const level19 = defaultCharacter();
+    level19.classId = "barbarian";
+    level19.level = 19;
+    level19.classLevels = [{ classId: "barbarian", level: 19 }];
+    expect(effectiveAbilities(level19).str).toBe(level19.abilities.str);
+
+    const multiclass = defaultCharacter();
+    multiclass.classId = "barbarian";
+    multiclass.level = 20;
+    multiclass.classLevels = [
+      { classId: "barbarian", level: 19 },
+      { classId: "cleric", level: 1 },
+    ];
+    expect(effectiveAbilities(multiclass).str).toBe(multiclass.abilities.str);
+    expect(effectiveAbilities(multiclass).con).toBe(multiclass.abilities.con);
+  });
+
+  it("supports legacy single-class level data when classLevels is empty", () => {
+    const legacy = defaultCharacter();
+    legacy.classId = "barbarian";
+    legacy.level = 20;
+    legacy.classLevels = [];
+    legacy.abilities.str = 21;
+    legacy.abilities.con = 22;
+    expect(effectiveAbilities(legacy)).toMatchObject({ str: 25, con: 25 });
+  });
+});
+
 describe("Legacy armor normalization", () => {
   it("does not infer Heavy Armor from the legacy any-armor flag", () => {
     const character = defaultCharacter();
