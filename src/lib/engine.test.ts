@@ -1682,12 +1682,20 @@ describe("2024 Bard spell preparation and Magical Secrets", () => {
   });
 
   it("keeps Magical Secrets unavailable before Bard 10", () => {
-    expect(canChooseBardSpell(spell("healing-word", 1, ["cleric"]), 9)).toBe(false);
+    expect(canChooseBardSpell(spell("cleric-only-spell", 1, ["cleric"]), 9)).toBe(false);
     expect(canChooseBardSpell(spell("healing-word", 1, ["cleric"]), 10)).toBe(true);
     expect(canChooseBardSpell(spell("fireball", 3, ["wizard"]), 10)).toBe(true);
     expect(canChooseBardSpell(spell("cure-wounds", 1, ["druid"]), 10)).toBe(true);
     expect(canChooseBardSpell(spell("bard-spell", 1, ["bard"]), 1)).toBe(true);
     expect(canChooseBardSpell(spell("paladin-only", 1, ["paladin"]), 20)).toBe(false);
+  });
+
+  it("recognizes Bard spells in the 2024 PHB list even when the bundled entry lacks class metadata", () => {
+    const cureWounds = SRD_CONTENT.spells.find((entry) => entry.id === "cure-wounds")!;
+    const speakWithAnimals = SRD_CONTENT.spells.find((entry) => entry.id === "speak-with-animals")!;
+    expect(isBardSpell(cureWounds)).toBe(true);
+    expect(isBardSpell(speakWithAnimals)).toBe(true);
+    expect(isBardSpell(SRD_CONTENT.spells.find((entry) => entry.id === "shield-of-faith")!)).toBe(false);
   });
 
   it("recognizes class metadata regardless of classes field spelling", () => {
@@ -1698,7 +1706,7 @@ describe("2024 Bard spell preparation and Magical Secrets", () => {
   it("does not automatically prepare spells and enforces the level-based limit", () => {
     const bard = { ...defaultCharacter(), classId: "bard", classLevels: [{ classId: "bard", level: 1 }] };
     const known = spell("charm-person", 1, ["bard"]);
-    const extra = spell("healing-word", 1, ["cleric"]);
+    const extra = spell("guiding-bolt", 1, ["cleric"]);
     const spells = [known, extra];
     expect(preparedBardSpells(bard, spells)).toEqual([]);
     const selected = toggleBardSpell(bard, known, spells);
