@@ -3351,12 +3351,12 @@ function Index() {
                                   },
                                 }));
                                 setRollMode("advantage");
-                                setSpellCastNotice("Ellenvarázs: a reakciót elköltötted, a következő mentődobást előnnyel dobd újra.");
+                                setSpellCastNotice("Bűbájtörés: a reakciót elköltötted, a következő mentődobást előnnyel dobd újra.");
                               }}
                             >
                               {character.turnActionUsage?.reaction === true
-                                ? "Ellenvarázs · a reakció már felhasználva"
-                                : "Ellenvarázs · reakció elköltése és előny bekapcsolása"}
+                                ? "Bűbájtörés · a reakció már felhasználva"
+                                : "Bűbájtörés · reakció elköltése és előny bekapcsolása"}
                             </button>
                           </div>
                         )}
