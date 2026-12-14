@@ -78,6 +78,7 @@ import {
   spellRollOptionFormulaAtLevel,
   spellTargetCountAtLevel,
   spellSaveDC,
+  canUseCountercharm,
   searUndeadDamageFormula,
   type DerivedFeature,
   type DerivedSpellSlot,
@@ -308,6 +309,7 @@ function Index() {
   const [clericSpellLevelFilter, setClericSpellLevelFilter] = useState("all");
   const [expandedClericSpellId, setExpandedClericSpellId] = useState<string | null>(null);
   const [spellCastNotice, setSpellCastNotice] = useState<string | null>(null);
+  const [countercharmTriggerConfirmed, setCountercharmTriggerConfirmed] = useState(false);
   const [tollTheDeadTargetMissingHp, setTollTheDeadTargetMissingHp] = useState(false);
   const [selectedSpellSlotLevels, setSelectedSpellSlotLevels] = useState<Record<string, number>>({});
   const reservedResources = useRef(new Set<string>());
@@ -3322,6 +3324,53 @@ function Index() {
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "countercharm" && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Csak akkor használd, ha te vagy egy 30 lábon belüli lény már elbukott egy mentődobást olyan hatás ellen, amely Bűvölt vagy Rémült állapotot okozna.
+                              A reakció elköltése után az új mentődobás előnnyel történik. Saját mentődobásnál állítsd előnyre a dobás módját, majd dobd újra a megfelelő mentődobást; szövetséges esetén a társad karakterlapján kell újradobni. A korábbi dobás eredményét ne írd át.
+                            </small>
+                            <label className="ddb-inline-checkbox">
+                              <input
+                                type="checkbox"
+                                checked={countercharmTriggerConfirmed}
+                                onChange={(event) => setCountercharmTriggerConfirmed(event.target.checked)}
+                                disabled={character.turnActionUsage?.reaction === true}
+                              />
+                              Megerősítem: én vagy egy 30 lábon belüli szövetségesem elbukott egy mentődobást Bűvölt vagy Rémült állapotot okozó hatás ellen.
+                            </label>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={!canUseCountercharm(
+                                character.classLevels.find((item) => item.classId === "bard")?.level ?? 0,
+                                character.turnActionUsage?.reaction !== true,
+                                countercharmTriggerConfirmed,
+                              )}
+                              onClick={() => {
+                                if (!canUseCountercharm(
+                                  character.classLevels.find((item) => item.classId === "bard")?.level ?? 0,
+                                  character.turnActionUsage?.reaction !== true,
+                                  countercharmTriggerConfirmed,
+                                )) return;
+                                setCharacter((current) => ({
+                                  ...current,
+                                  turnActionUsage: {
+                                    ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }),
+                                    reaction: true,
+                                  },
+                                }));
+                                setCountercharmTriggerConfirmed(false);
+                                setRollMode("advantage");
+                                setSpellCastNotice("Bűbájtörés: a reakciót elköltötted. Dobd újra a megfelelő mentődobást előnnyel; szövetséges esetén a saját karakterlapján.");
+                              }}
+                            >
+                              {character.turnActionUsage?.reaction === true
+                                ? "Bűbájtörés · a reakció már felhasználva"
+                                : "Bűbájtörés · reakció elköltése és előny bekapcsolása"}
+                            </button>
+                          </div>
+                        )}
                         {entry.feature.id === "berserker-mindless-rage" && character.barbarianRageActive && (
                           <div className="ddb-feature-controls"><strong>Immunitás aktív</strong><small>Dühöngés közben nem lehetsz Bűvölt vagy Rémült. A Dühöngés aktiválásakor ezek az állapotok megszűnnek.</small></div>
                         )}

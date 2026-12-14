@@ -28,6 +28,14 @@ export function formulaContextFor(
   };
 }
 
+export function canUseCountercharm(
+  bardLevel: number,
+  reactionAvailable: boolean,
+  failedSaveAgainstCharmOrFear: boolean,
+): boolean {
+  return bardLevel >= 7 && reactionAvailable && failedSaveAgainstCharmOrFear;
+}
+
 export function spellSaveDC(proficiencyBonus: number, abilityModifier: number): number {
   return 8 + proficiencyBonus + abilityModifier;
 }

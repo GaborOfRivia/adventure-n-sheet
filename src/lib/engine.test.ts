@@ -26,6 +26,7 @@ import {
   improvedPotentSpellcastingTempHp,
   isClericCantrip,
   spellSaveDC,
+  canUseCountercharm,
   jackOfAllTradesBonus,
   searUndeadDamageFormula,
   deriveSheet,
@@ -1638,5 +1639,25 @@ describe("Bard · Mindenes mestere", () => {
     expect(sheet.skills.acrobatics?.bonus).toBe(
       sheet.abilities.dex.modifier + sheet.proficiencyBonus,
     );
+  });
+});
+
+
+describe("Bard · Bűbájtörés (Countercharm)", () => {
+  it("is available from Bard level 7 after a failed save against a Charmed or Frightened effect", () => {
+    expect(canUseCountercharm(7, true, true)).toBe(true);
+    expect(canUseCountercharm(20, true, true)).toBe(true);
+  });
+
+  it("is unavailable before Bard level 7", () => {
+    expect(canUseCountercharm(6, true, true)).toBe(false);
+  });
+
+  it("requires an unused reaction", () => {
+    expect(canUseCountercharm(7, false, true)).toBe(false);
+  });
+
+  it("cannot be used for a successful save or an unrelated effect", () => {
+    expect(canUseCountercharm(7, true, false)).toBe(false);
   });
 });
