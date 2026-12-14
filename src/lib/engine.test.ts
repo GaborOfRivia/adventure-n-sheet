@@ -1346,9 +1346,10 @@ describe("Barbarian Rage · aktív hatások", () => {
   });
 
   it("limits Zealot Divine Fury to weapon and Unarmed Strike attacks", () => {
-    expect(isWeaponOrUnarmedStrike({ weaponId: "longsword" })).toBe(true);
-    expect(isWeaponOrUnarmedStrike({ attackType: "ranged" })).toBe(true);
+    expect(isWeaponOrUnarmedStrike({ weaponId: "longsword", attackType: "melee" })).toBe(true);
+    expect(isWeaponOrUnarmedStrike({ weaponId: "longbow", attackType: "ranged" })).toBe(true);
     expect(isWeaponOrUnarmedStrike({ attackType: "melee" })).toBe(true);
+    expect(isWeaponOrUnarmedStrike({ attackType: "ranged" })).toBe(false);
     expect(isWeaponOrUnarmedStrike({})).toBe(false);
   });
 

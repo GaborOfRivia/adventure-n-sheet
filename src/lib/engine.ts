@@ -74,7 +74,7 @@ export function barbarianFrenzyDamageFormula(rageDamageBonus: number): string {
 }
 
 export function isWeaponOrUnarmedStrike(attack: Pick<Attack, "weaponId" | "attackType">): boolean {
-  return Boolean(attack.weaponId) || attack.attackType !== undefined;
+  return Boolean(attack.weaponId) || attack.attackType === "melee";
 }
 
 export function barbarianDivineFuryDamageFormula(barbarianLevel: number): string {
