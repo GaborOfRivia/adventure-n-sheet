@@ -291,6 +291,7 @@ function Index() {
   const [lastResourceUse, setLastResourceUse] = useState<{ id: string; name: string; max: number } | null>(null);
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
+  const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { actionType: "action" | "bonusAction" | "reaction"; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow" }>>({});
   const [attackActionTypes, setAttackActionTypes] = useState<Record<string, "action" | "bonusAction" | "reaction">>({});
   const [brutalStrikeAttackId, setBrutalStrikeAttackId] = useState<string | null>(null);
   const [brutalStrikeEffect, setBrutalStrikeEffect] = useState<"forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow">("forceful-blow");
@@ -1796,20 +1797,35 @@ function Index() {
       target,
       usesBrutalStrike ? "normal" : undefined,
     );
-    setPendingCritical((previous) => ({ ...previous, [attack.id]: result?.natural === 20 }));
-    setCharacter((current) => ({
-      ...current,
-      turnActionUsage: {
-        action: (current.turnActionUsage?.action ?? false) || attackActionType === "action",
-        bonusAction: (current.turnActionUsage?.bonusAction ?? false) || attackActionType === "bonusAction",
-        reaction: (current.turnActionUsage?.reaction ?? false) || attackActionType === "reaction",
-      },
-    }));
+    if (result) {
+      setPendingCritical((previous) => ({ ...previous, [attack.id]: result.natural === 20 }));
+      setPendingAttackContexts((previous) => ({
+        ...previous,
+        [attack.id]: {
+          actionType: attackActionType,
+          usesBrutalStrike,
+          brutalStrikeEffect,
+          brutalStrikeSecondEffect,
+        },
+      }));
+      setCharacter((current) => ({
+        ...current,
+        turnActionUsage: {
+          action: (current.turnActionUsage?.action ?? false) || attackActionType === "action",
+          bonusAction: (current.turnActionUsage?.bonusAction ?? false) || attackActionType === "bonusAction",
+          reaction: (current.turnActionUsage?.reaction ?? false) || attackActionType === "reaction",
+        },
+      }));
+    }
   }
 
   async function performDamageRoll(attack: Character["attacks"][number]) {
-    const attackActionType = attackActionTypes[attack.id] ?? "action";
-    const isReactionAttack = attackActionType === "reaction";
+    const attackContext = pendingAttackContexts[attack.id];
+    if (!attackContext) {
+      setRollError("Előbb dobd el a támadást, utána következhet a sebzés.");
+      return;
+    }
+    const isReactionAttack = attackContext.actionType === "reaction";
     const critical = pendingCritical[attack.id] ?? false;
     const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0;
     const usesDivineStrike = clericLevel >= 7 && character.blessedStrikes === "divine-strike" && !divineStrikeUsed;
@@ -1820,7 +1836,7 @@ function Index() {
       : 0;
     const usesFrenzy = !isReactionAttack && barbarianPath === "path-of-the-berserker" && rageLevel >= 3 && character.barbarianRageActive && character.barbarianRecklessAttackActive && attack.ability === "str" && !character.barbarianFrenzyUsedThisTurn;
     const usesDivineFury = !isReactionAttack && barbarianPath === "path-of-the-zealot" && rageLevel >= 3 && character.barbarianRageActive && isWeaponOrUnarmedStrike(attack) && !character.barbarianDivineFuryUsedThisTurn;
-    const usesBrutalStrike = !isReactionAttack && brutalStrikeAttackId === attack.id && rageLevel >= 9 && attack.ability === "str" && character.barbarianRecklessAttackActive;
+    const usesBrutalStrike = !isReactionAttack && attackContext.usesBrutalStrike && rageLevel >= 9 && attack.ability === "str" && character.barbarianRecklessAttackActive;
     const damageParts = [damageFormula(character, attack)];
     if (usesBrutalStrike) damageParts.push(rageLevel >= 17 ? "2d10" : "1d10");
     if (rageBonus) damageParts.push(String(rageBonus));
@@ -1831,7 +1847,7 @@ function Index() {
       : rageDamage;
     const result = await performRoll(
       formula,
-      `${attack.name} sebzése${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : "Térdgyengítő ütés"})` : ""}`,
+      `${attack.name} sebzése${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
       "damage",
       critical,
     );
@@ -1846,10 +1862,17 @@ function Index() {
         "staggering-blow": "Megtántorító csapás: a célpont hátrányt kap a következő mentődobására, és nem hajthat végre alkalmi támadást a következő köröd kezdetéig.",
         "sundering-blow": "Páncéltörő csapás: a következő köröd kezdete előtt egy másik lény következő támadódobása +5 bónuszt kap a célpont ellen. Egy támadódobás legfeljebb egy Páncéltörő csapás bónuszt kaphat.",
       } as const;
-      setBrutalStrikeMessage([effectDescriptions[brutalStrikeEffect], ...(rageLevel >= 17 ? [effectDescriptions[brutalStrikeSecondEffect]] : [])].join(" "));
+      setBrutalStrikeMessage([effectDescriptions[attackContext.brutalStrikeEffect], ...(rageLevel >= 17 ? [effectDescriptions[attackContext.brutalStrikeSecondEffect]] : [])].join(" "));
       setBrutalStrikeAttackId(null);
     }
-    if (critical) setPendingCritical((previous) => ({ ...previous, [attack.id]: false }));
+    if (result) {
+      if (critical) setPendingCritical((previous) => ({ ...previous, [attack.id]: false }));
+      setPendingAttackContexts((previous) => {
+        const next = { ...previous };
+        delete next[attack.id];
+        return next;
+      });
+    }
   }
 
   function exportCharacter() {
@@ -5638,6 +5661,7 @@ function Index() {
                   setCharacter((current) => ({ ...current, barbarianBerserkerRetaliationUsedThisRound: false }));
                   setBrutalStrikeMessage(null);
                   setPendingCritical({});
+                  setPendingAttackContexts({});
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});
                 }}>Új kör · körönkénti képességek visszaállítása</button>
@@ -5991,7 +6015,7 @@ function Index() {
                     </button>
                     <button
                       type="button"
-                      disabled={!rollReady}
+                      disabled={!rollReady || !pendingAttackContexts[attack.id]}
                       onClick={() => void performDamageRoll(attack)}
                     >
                       Sebzés{pendingCritical[attack.id] ? " · kritikus" : ""}
