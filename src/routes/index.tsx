@@ -3248,6 +3248,42 @@ function Index() {
                   )}
                 </section>
               )}
+              {(character.classLevels.find((item) => item.classId === "bard")?.level ?? 0) >= 2 && (
+                <section className="ddb-feature-group">
+                  <h4>Szakértelem (Expertise)</h4>
+                  <p className="ddb-muted">
+                    Válassz két, már meglévő jártasságodat. A 9. Bárd-szinttől további kettőt választhatsz.
+                  </p>
+                  {Array.from({
+                    length: (character.classLevels.find((item) => item.classId === "bard")?.level ?? 0) >= 9 ? 4 : 2,
+                  }, (_, index) => {
+                    const selected = character.bardExpertiseSkills ?? [];
+                    const selectedId = selected[index] ?? "";
+                    return (
+                      <label className="ddb-inline-edit" key={`bard-expertise-${index}`}>
+                        {index + 1}. szakértelem
+                        <select
+                          aria-label={`Szakértelem ${index + 1}. választás`}
+                          value={selectedId}
+                          onChange={(event) => setCharacter((current) => {
+                            const choices = [...(current.bardExpertiseSkills ?? [])];
+                            choices[index] = event.target.value;
+                            return { ...current, bardExpertiseSkills: choices };
+                          })}
+                        >
+                          <option value="">Válassz jártasságot…</option>
+                          {SKILLS.filter((skill) =>
+                            (derived.skills[skill.id]?.proficiency ?? 0) >= 1 &&
+                            (!selected.includes(skill.id) || selectedId === skill.id)
+                          ).map((skill) => (
+                            <option key={skill.id} value={skill.id}>{skill.name}</option>
+                          ))}
+                        </select>
+                      </label>
+                    );
+                  })}
+                </section>
+              )}
               <div className="ddb-feature-groups">
                 {([
                   ["species", "Faji képességek"],
