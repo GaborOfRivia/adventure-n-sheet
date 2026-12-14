@@ -301,7 +301,7 @@
         },
         {
           "id": "jack-of-all-trades",
-          "name": "Mindenes",
+          "name": "Sokoldalú",
           "level": 2,
           "description": "A jártassági bónuszod felét (lefelé kerekítve) hozzáadhatod minden olyan képességpróbához, amelyhez nem rendelkezel jártassággal, és más szabály nem adja hozzá a jártassági bónuszodat.",
           "activation": "passive",
