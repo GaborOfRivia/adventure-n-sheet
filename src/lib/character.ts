@@ -132,6 +132,10 @@ export interface Character {
   tricksterBlessingActive?: boolean;
   /** Whether the Barbarian Rage is currently active. */
   barbarianRageActive?: boolean;
+  /** Whether the current turn is the turn in which Rage must be extended to continue. */
+  barbarianRageExtensionDue?: boolean;
+  /** Whether Rage has been extended during the current turn. */
+  barbarianRageExtendedThisTurn?: boolean;
   /** Whether the Berserker used its Retaliation reaction this round. */
   barbarianBerserkerRetaliationUsedThisRound?: boolean;
   /** Whether Persistent Rage restored Rage uses since the last Long Rest. */
@@ -305,6 +309,8 @@ export function defaultCharacter(): Character {
     wearingHeavyArmor: false,
     usingShield: false,
     barbarianRecklessAttackActive: false,
+    barbarianRageExtensionDue: false,
+    barbarianRageExtendedThisTurn: false,
     barbarianFrenzyUsedThisTurn: false,
     barbarianDivineFuryUsedThisTurn: false,
     barbarianDivineFuryDamageType: "radiant",
@@ -793,6 +799,8 @@ export function normalizeCharacter(
     barbarianInstinctivePounceAvailable: r.barbarianInstinctivePounceAvailable === true,
     usingShield: r.usingShield === true,
     barbarianRecklessAttackActive: r.barbarianRecklessAttackActive === true,
+    barbarianRageExtensionDue: r.barbarianRageExtensionDue === true,
+    barbarianRageExtendedThisTurn: r.barbarianRageExtendedThisTurn === true,
     barbarianBerserkerRetaliationUsedThisRound: r.barbarianBerserkerRetaliationUsedThisRound === true,
     barbarianFrenzyUsedThisTurn: r.barbarianFrenzyUsedThisTurn === true,
     barbarianBrutalStrikeUsedThisTurn: r.barbarianBrutalStrikeUsedThisTurn === true,
