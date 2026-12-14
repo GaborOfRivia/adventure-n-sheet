@@ -3355,25 +3355,31 @@ function Index() {
                                         className="ddb-secondary-button"
                                         disabled={!rollReady || character.turnActionUsage?.bonusAction === true}
                                         onClick={async () => {
-                                          if (character.turnActionUsage?.bonusAction === true) return;
-                                          const result = await performRoll(
-                                            `${count}d12`,
-                                            `Az istenek harcosa · ${count}d12 gyógyítás`,
-                                            "check",
-                                          );
-                                          if (result) {
-                                            setCharacter((current) => ({
-                                              ...current,
-                                              barbarianZealotHealingDiceSpent: Math.min(
-                                                maximumDice,
-                                                (current.barbarianZealotHealingDiceSpent ?? 0) + count,
-                                              ),
-                                              turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
-                                               hp: {
-                                                ...current.hp,
-                                                current: Math.min(current.hp.max, current.hp.current + result.total),
-                                              },
-                                            }));
+                                          const reservationKey = "barbarian.zealot.warrior-of-the-gods";
+                                          if (character.turnActionUsage?.bonusAction === true || reservedResources.current.has(reservationKey)) return;
+                                          reservedResources.current.add(reservationKey);
+                                          try {
+                                            const result = await performRoll(
+                                              `${count}d12`,
+                                              `Az istenek harcosa · ${count}d12 gyógyítás`,
+                                              "check",
+                                            );
+                                            if (result) {
+                                              setCharacter((current) => ({
+                                                ...current,
+                                                barbarianZealotHealingDiceSpent: Math.min(
+                                                  maximumDice,
+                                                  (current.barbarianZealotHealingDiceSpent ?? 0) + count,
+                                                ),
+                                                turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                                                hp: {
+                                                  ...current.hp,
+                                                  current: Math.min(current.hp.max, current.hp.current + result.total),
+                                                },
+                                              }));
+                                            }
+                                          } finally {
+                                            reservedResources.current.delete(reservationKey);
                                           }
                                         }}
                                       >
