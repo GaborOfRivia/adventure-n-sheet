@@ -461,7 +461,7 @@ function Index() {
   }, [character.barbarianRageActive, character.wearingHeavyArmor, character.conditions, character.classLevels]);
   const clericLevel = getClericClassLevel(character);
   const bardLevel = bardClassLevel(character);
-  const bardSpellList = contentSpells.filter(isBardSpell).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, "hu"));
+  const bardSpellList = contentSpells.filter((spell) => canChooseBardSpell(spell, bardLevel)).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, "hu"));
   useEffect(() => {
     if (!canUseSpellbook && spellTab) setSpellTab(false);
   }, [canUseSpellbook, spellTab]);
