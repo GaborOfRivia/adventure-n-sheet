@@ -291,6 +291,7 @@ function Index() {
   const [lastResourceUse, setLastResourceUse] = useState<{ id: string; name: string; max: number } | null>(null);
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
+  const [attackActionTypes, setAttackActionTypes] = useState<Record<string, "action" | "bonusAction" | "reaction">>({});
   const [brutalStrikeAttackId, setBrutalStrikeAttackId] = useState<string | null>(null);
   const [brutalStrikeEffect, setBrutalStrikeEffect] = useState<"forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow">("forceful-blow");
   const [brutalStrikeSecondEffect, setBrutalStrikeSecondEffect] = useState<"forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow">("hamstring-blow");
@@ -710,6 +711,7 @@ function Index() {
       // A rest lasts longer than Rage's 10-minute maximum duration.
       barbarianRageActive: false,
       barbarianRecklessAttackActive: false,
+      turnActionUsage: { action: false, bonusAction: false, reaction: false },
       // A rest ends combat-time Rage effects and clears per-turn/reaction trackers.
       barbarianFrenzyUsedThisTurn: false,
       barbarianDivineFuryUsedThisTurn: false,
@@ -1767,8 +1769,10 @@ function Index() {
   }
 
   async function performAttackRoll(attack: Character["attacks"][number]) {
+    const attackActionType = attackActionTypes[attack.id] ?? "action";
+    const isReactionAttack = attackActionType === "reaction";
     const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
-    const usesBrutalStrike = brutalStrikeAttackId === attack.id;
+    const usesBrutalStrike = brutalStrikeAttackId === attack.id && !isReactionAttack;
     const target = `attack.${attack.ability}`;
     if (usesBrutalStrike) {
       if (brutalStrikeUsedThisTurn) {
@@ -1793,9 +1797,19 @@ function Index() {
       usesBrutalStrike ? "normal" : undefined,
     );
     setPendingCritical((previous) => ({ ...previous, [attack.id]: result?.natural === 20 }));
+    setCharacter((current) => ({
+      ...current,
+      turnActionUsage: {
+        action: (current.turnActionUsage?.action ?? false) || attackActionType === "action",
+        bonusAction: (current.turnActionUsage?.bonusAction ?? false) || attackActionType === "bonusAction",
+        reaction: (current.turnActionUsage?.reaction ?? false) || attackActionType === "reaction",
+      },
+    }));
   }
 
   async function performDamageRoll(attack: Character["attacks"][number]) {
+    const attackActionType = attackActionTypes[attack.id] ?? "action";
+    const isReactionAttack = attackActionType === "reaction";
     const critical = pendingCritical[attack.id] ?? false;
     const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0;
     const usesDivineStrike = clericLevel >= 7 && character.blessedStrikes === "divine-strike" && !divineStrikeUsed;
@@ -1804,9 +1818,9 @@ function Index() {
     const rageBonus = character.barbarianRageActive && attack.ability === "str"
       ? rageLevel >= 16 ? 4 : rageLevel >= 9 ? 3 : 2
       : 0;
-    const usesFrenzy = barbarianPath === "path-of-the-berserker" && rageLevel >= 3 && character.barbarianRageActive && character.barbarianRecklessAttackActive && attack.ability === "str" && !character.barbarianFrenzyUsedThisTurn;
-    const usesDivineFury = barbarianPath === "path-of-the-zealot" && rageLevel >= 3 && character.barbarianRageActive && isWeaponOrUnarmedStrike(attack) && !character.barbarianDivineFuryUsedThisTurn;
-    const usesBrutalStrike = brutalStrikeAttackId === attack.id && rageLevel >= 9 && attack.ability === "str" && character.barbarianRecklessAttackActive;
+    const usesFrenzy = !isReactionAttack && barbarianPath === "path-of-the-berserker" && rageLevel >= 3 && character.barbarianRageActive && character.barbarianRecklessAttackActive && attack.ability === "str" && !character.barbarianFrenzyUsedThisTurn;
+    const usesDivineFury = !isReactionAttack && barbarianPath === "path-of-the-zealot" && rageLevel >= 3 && character.barbarianRageActive && isWeaponOrUnarmedStrike(attack) && !character.barbarianDivineFuryUsedThisTurn;
+    const usesBrutalStrike = !isReactionAttack && brutalStrikeAttackId === attack.id && rageLevel >= 9 && attack.ability === "str" && character.barbarianRecklessAttackActive;
     const damageParts = [damageFormula(character, attack)];
     if (usesBrutalStrike) damageParts.push(rageLevel >= 17 ? "2d10" : "1d10");
     if (rageBonus) damageParts.push(String(rageBonus));
@@ -2845,6 +2859,38 @@ function Index() {
             <div className="ddb-panel-heading">
               <h3>ERŐFORRÁSOK ÉS ÁLLAPOTOK</h3>
               <span>✦</span>
+            </div>
+            <div className="ddb-feature-controls" aria-label="Körön belüli akciók">
+              <strong>Körön belüli akciók</strong>
+              <div className="ddb-choice-row">
+                {([
+                  ["action", "Akció"],
+                  ["bonusAction", "Bónusz akció"],
+                  ["reaction", "Reakció"],
+                ] as const).map(([key, label]) => {
+                  const used = character.turnActionUsage?.[key] ?? false;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className={used ? "ddb-secondary-button" : "ddb-primary-button"}
+                      aria-pressed={used}
+                      onClick={() => setCharacter((current) => ({
+                        ...current,
+                        turnActionUsage: {
+                          action: current.turnActionUsage?.action ?? false,
+                          bonusAction: current.turnActionUsage?.bonusAction ?? false,
+                          reaction: current.turnActionUsage?.reaction ?? false,
+                          [key]: !used,
+                        },
+                      }))}
+                    >
+                      {label} · {used ? "Felhasználva" : "Elérhető"}
+                    </button>
+                  );
+                })}
+              </div>
+              <small>A támadás indításakor a kiválasztott akciótípus automatikusan felhasználtnak jelöli; a jelölők kézzel is módosíthatók.</small>
             </div>
             <div className="ddb-rest-actions">
               <button type="button" onClick={() => takeRest("short")}>
@@ -5571,10 +5617,10 @@ function Index() {
                 <span className="ddb-eyebrow">DOBÁSOK</span>
                 <h3>Támadások</h3>
               </div>
-              {character.classLevels.some((item) => item.classId === "barbarian") && (
-                <button type="button" className="ddb-secondary-button" onClick={() => {
+              <button type="button" className="ddb-secondary-button" onClick={() => {
                   setCharacter((current) => ({
                     ...current,
+                    turnActionUsage: { action: false, bonusAction: false, reaction: false },
                     barbarianFrenzyUsedThisTurn: false,
                     barbarianDivineFuryUsedThisTurn: false,
                     barbarianBrutalStrikeUsedThisTurn: false,
@@ -5593,8 +5639,8 @@ function Index() {
                   setBrutalStrikeMessage(null);
                   setPendingCritical({});
                   setDivineStrikeUsed(false);
+                  setAttackActionTypes({});
                 }}>Új kör · körönkénti képességek visszaállítása</button>
-              )}
             </div>
             {(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 5 && (
               <section className="ddb-feature-controls" role="status">
@@ -5922,6 +5968,20 @@ function Index() {
                           </div>
                         )}
                     </div>
+                    <label className="ddb-inline-edit">
+                      Akció típusa
+                      <select
+                        value={attackActionTypes[attack.id] ?? "action"}
+                        onChange={(event) => setAttackActionTypes((current) => ({
+                          ...current,
+                          [attack.id]: event.target.value === "bonusAction" || event.target.value === "reaction" ? event.target.value : "action",
+                        }))}
+                      >
+                        <option value="action">Akció</option>
+                        <option value="bonusAction">Bónusz akció</option>
+                        <option value="reaction">Reakció</option>
+                      </select>
+                    </label>
                     <button
                       type="button"
                       disabled={!rollReady}
