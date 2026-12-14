@@ -3305,8 +3305,9 @@ function Index() {
                                         key={count}
                                         type="button"
                                         className="ddb-secondary-button"
-                                        disabled={!rollReady}
+                                        disabled={!rollReady || character.turnActionUsage?.bonusAction === true}
                                         onClick={async () => {
+                                          if (character.turnActionUsage?.bonusAction === true) return;
                                           const result = await performRoll(
                                             `${count}d12`,
                                             `Az istenek harcosa · ${count}d12 gyógyítás`,
@@ -3319,7 +3320,8 @@ function Index() {
                                                 maximumDice,
                                                 (current.barbarianZealotHealingDiceSpent ?? 0) + count,
                                               ),
-                                              hp: {
+                                              turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                                               hp: {
                                                 ...current.hp,
                                                 current: Math.min(current.hp.max, current.hp.current + result.total),
                                               },
@@ -3346,7 +3348,7 @@ function Index() {
                             <button
                               type="button"
                               className="ddb-secondary-button"
-                              disabled={!character.barbarianRageActive || character.barbarianWorldTreeTravel150UsedThisRage === true}
+                              disabled={!character.barbarianRageActive || character.barbarianWorldTreeTravel150UsedThisRage === true || character.turnActionUsage?.bonusAction === true}
                               onClick={() => setCharacter((current) => ({
                                 ...current,
                                 barbarianWorldTreeTravel150UsedThisRage: true,
