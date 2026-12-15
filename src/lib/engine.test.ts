@@ -28,6 +28,10 @@ import {
   spellSaveDC,
   canUseCountercharm,
   bardicInspirationDieAtLevel,
+  bardDanceUnarmoredArmorClass,
+  canUseInspiringMovement,
+  canUseTandemFootwork,
+  leadingEvasionAppliesToAlly,
   canTriggerBeguilingMagic,
   canTriggerUnbreakableMajesty,
   jackOfAllTradesBonus,
@@ -1812,5 +1816,42 @@ describe("Unbreakable Majesty", () => {
   it("triggers only once per turn and cannot protect an incapacitated Bard", () => {
     expect(canTriggerUnbreakableMajesty(14, "college-of-glamour", true, true, false)).toBe(false);
     expect(canTriggerUnbreakableMajesty(14, "college-of-glamour", true, false, true)).toBe(false);
+  });
+});
+
+
+describe("College of Dance", () => {
+  it("uses Dexterity plus Charisma for Unarmored Defense only without armor or a shield", () => {
+    expect(bardDanceUnarmoredArmorClass(3, "college-of-dance", 3, 4, false, false)).toBe(17);
+    expect(bardDanceUnarmoredArmorClass(2, "college-of-dance", 3, 4, false, false)).toBeUndefined();
+    expect(bardDanceUnarmoredArmorClass(3, "college-of-lore", 3, 4, false, false)).toBeUndefined();
+    expect(bardDanceUnarmoredArmorClass(3, "college-of-dance", 3, 4, true, false)).toBeUndefined();
+    expect(bardDanceUnarmoredArmorClass(3, "college-of-dance", 3, 4, false, true)).toBeUndefined();
+  });
+
+  it("requires the level-6 trigger, reaction, and Bardic Inspiration for Inspiring Movement", () => {
+    expect(canUseInspiringMovement(6, "college-of-dance", true, true, true)).toBe(true);
+    expect(canUseInspiringMovement(5, "college-of-dance", true, true, true)).toBe(false);
+    expect(canUseInspiringMovement(6, "college-of-lore", true, true, true)).toBe(false);
+    expect(canUseInspiringMovement(6, "college-of-dance", false, true, true)).toBe(false);
+    expect(canUseInspiringMovement(6, "college-of-dance", true, false, true)).toBe(false);
+    expect(canUseInspiringMovement(6, "college-of-dance", true, true, false)).toBe(false);
+  });
+
+  it("allows Tandem Footwork on initiative only when conscious and inspiration is available", () => {
+    expect(canUseTandemFootwork(6, "college-of-dance", false, true)).toBe(true);
+    expect(canUseTandemFootwork(5, "college-of-dance", false, true)).toBe(false);
+    expect(canUseTandemFootwork(6, "college-of-valor", false, true)).toBe(false);
+    expect(canUseTandemFootwork(6, "college-of-dance", true, true)).toBe(false);
+    expect(canUseTandemFootwork(6, "college-of-dance", false, false)).toBe(false);
+  });
+
+  it("shares Leading Evasion only with an ally making the same Dexterity save within 5 feet", () => {
+    expect(leadingEvasionAppliesToAlly(14, "college-of-dance", false, true, true)).toBe(true);
+    expect(leadingEvasionAppliesToAlly(13, "college-of-dance", false, true, true)).toBe(false);
+    expect(leadingEvasionAppliesToAlly(14, "college-of-lore", false, true, true)).toBe(false);
+    expect(leadingEvasionAppliesToAlly(14, "college-of-dance", true, true, true)).toBe(false);
+    expect(leadingEvasionAppliesToAlly(14, "college-of-dance", false, false, true)).toBe(false);
+    expect(leadingEvasionAppliesToAlly(14, "college-of-dance", false, true, false)).toBe(false);
   });
 });
