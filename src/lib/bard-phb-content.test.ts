@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import bardPhbContent from "@/data/rules/bard-phb-2024.json";
+import { SPELLS } from "@/lib/rules";
+import { contentPackSchema } from "@/types/rules";
+
+describe("2024 PHB Bard spell catalogue", () => {
+  it("validates the added Bard spell pack", () => {
+    const parsed = contentPackSchema.parse(bardPhbContent);
+    expect(parsed.spells).toHaveLength(20);
+  });
+
+  it("loads every added Bard cantrip and 1st-level spell into the shared catalogue", () => {
+    const addedIds = [
+      "blade-ward", "dancing-lights", "friends", "message", "minor-illusion",
+      "prestidigitation", "starry-wisp", "thunderclap", "true-strike",
+      "animal-friendship", "color-spray", "comprehend-languages",
+      "dissonant-whispers", "feather-fall", "heroism", "identify",
+      "illusory-script", "longstrider", "silent-image", "sleep",
+    ];
+    const loaded = new Set(SPELLS.map((spell) => spell.id));
+
+    for (const id of addedIds) expect(loaded.has(id), id).toBe(true);
+  });
+
+  it("marks every added entry as a Bard spell and retains its English name", () => {
+    const added = SPELLS.filter((spell) => spell.source === "PHB2024");
+    expect(added).toHaveLength(20);
+    expect(added.every((spell) => spell.classIds?.includes("bard"))).toBe(true);
+    expect(added.every((spell) => Boolean(spell.englishName))).toBe(true);
+  });
+
+  it("does not duplicate spell IDs in the combined catalogue", () => {
+    const ids = SPELLS.map((spell) => spell.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});
