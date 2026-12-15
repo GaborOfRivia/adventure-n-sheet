@@ -9,6 +9,8 @@ import {
   bardPreparationLimit,
   canChooseBardSpell,
   isBardSpell,
+  loreMagicalDiscoveryOptions,
+  loreMagicalDiscoverySpellIds,
   manuallyPreparedBardSpells,
   preparedBardSpells,
   selectedBardCantrips,
@@ -28,10 +30,13 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
   const [levelFilter, setLevelFilter] = useState("all");
   const [expandedSpellId, setExpandedSpellId] = useState<string | null>(null);
   const bardLevel = bardClassLevel(character);
+  const discoveryIds = loreMagicalDiscoverySpellIds(character, spells);
+  const discoveryOptions = loreMagicalDiscoveryOptions(spells, bardLevel);
+  const selectedDiscoveries = spells.filter((spell) => discoveryIds.includes(spell.id));
   const bardSpells = useMemo(
-    () => spells.filter((spell) => canChooseBardSpell(spell, bardLevel, character.subclasses?.bard))
+    () => spells.filter((spell) => canChooseBardSpell(spell, bardLevel, character.subclasses?.bard, discoveryIds))
       .sort((a, b) => a.level - b.level || spellDisplayName(a).localeCompare(spellDisplayName(b), "hu")),
-    [spells, bardLevel, character.subclasses?.bard],
+    [spells, bardLevel, character.subclasses?.bard, discoveryIds.join("|")],
   );
   const cantrips = selectedBardCantrips(character, spells);
   const prepared = preparedBardSpells(character, spells);
@@ -102,6 +107,57 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
           </div>
         ) : <p className="ddb-muted">Még nincs kiválasztott varázstrükk.</p>}
       </section>
+      {character.subclasses?.bard === "college-of-lore" && bardLevel >= 6 && (
+        <section className="ddb-prepared-spells" aria-label="Mágikus felfedezések">
+          <h4>Mágikus felfedezések (Magical Discoveries)</h4>
+          <p className="ddb-muted">Válassz két varázslatot a papi, druida vagy varázsló listáról. Ezek mindig elő vannak készítve, bárdvarázslatnak számítanak, és nem foglalják a bárd előkészíthető varázslatainak helyét.</p>
+          {Array.from({ length: 2 }, (_, index) => {
+            const selectedId = discoveryIds[index] ?? "";
+            return (
+              <label className="ddb-inline-edit" key={"bard-lore-discovery-" + index}>
+                {index + 1}. felfedezett varázslat
+                <select
+                  aria-label={"Mágikus felfedezés " + (index + 1) + ". választás"}
+                  value={selectedId}
+                  onChange={(event) => {
+                    const next = [...discoveryIds];
+                    if (event.target.value) next[index] = event.target.value;
+                    else next.splice(index, 1);
+                    onCharacterChange({
+                      ...character,
+                      bardLoreMagicalDiscoverySpellIds: [...new Set(next)].slice(0, 2),
+                    });
+                  }}
+                >
+                  <option value="">Válassz varázslatot…</option>
+                  {discoveryOptions.filter((spell) =>
+                    !discoveryIds.includes(spell.id) || spell.id === selectedId
+                  ).map((spell) => (
+                    <option key={spell.id} value={spell.id}>
+                      {spellDisplayName(spell)} · {spell.level === 0 ? "Varázstrükk" : spell.level + ". szint"}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            );
+          })}
+          {selectedDiscoveries.map((spell) => (
+            <div className="ddb-prepared-spell" key={spell.id}>
+              <div className="ddb-prepared-spell-main">
+                <strong>{displayName(spell)}</strong>
+                <small>{spell.level === 0 ? "Varázstrükk" : spell.level + ". szint"} · Mindig előkészítve · Bárdvarázslat</small>
+                <button type="button" className="ddb-spellbook-detail-button"
+                  aria-expanded={expandedSpellId === "discovery:" + spell.id}
+                  onClick={() => setExpandedSpellId(expandedSpellId === "discovery:" + spell.id ? null : "discovery:" + spell.id)}>
+                  {expandedSpellId === "discovery:" + spell.id ? "Leírás elrejtése" : "Részletes leírás"}
+                </button>
+              </div>
+              <button type="button" onClick={() => onCast(spell)}>Elmondás</button>
+              {expandedSpellId === "discovery:" + spell.id && <SpellDetails spell={spell} />}
+            </div>
+          ))}
+        </section>
+      )}
       <section className="ddb-prepared-spells" aria-label="Előkészített bárdvarázslatok">
         <h4>Előkészített varázslatok</h4>
         {bardSpells.filter((spell) => spell.level > 0 && prepared.includes(spell.id)).length ? (
