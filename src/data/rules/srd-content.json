@@ -1233,7 +1233,7 @@
           "id": "combat-inspiration",
           "name": "Harci inspiráció",
           "level": 3,
-          "description": "A tőled kapott Bárdi inspirációt birtokló lény a kockát arra is felhasználhatja, hogy reakcióként hozzáadja az eredményt az őt eltaláló támadás elleni AC-jához, vagy közvetlenül egy sikeres támadása után hozzáadja a dobást a támadás sebzéséhez.",
+          "description": "Egy olyan lény, aki rendelkezik a tőled kapott Bárdi inspirációval, a kockát az alábbiak egyikére használhatja: Védekezés: amikor egy támadás eltalálja, reakcióként dobja el a kockát, és az eredményt hozzáadja az AC-jához az adott támadás ellen, ami így akár mellé is mehet. Támadás: közvetlenül azután, hogy egy támadódobással eltalál egy célpontot, dobja el a kockát, és az eredményt adja hozzá a támadás sebzéséhez.",
           "activation": "passive",
           "effects": []
         },
@@ -1241,7 +1241,7 @@
           "id": "martial-training",
           "name": "Harci kiképzés",
           "level": 3,
-          "description": "Jártasságot szerzel a hadi fegyverekkel, valamint közepes páncélzat és pajzs használatában. A bárd varázslatlistájáról származó varázslataidhoz egyszerű vagy hadi fegyvert is használhatsz varázslási fókuszként.",
+          "description": "Jártasságot szerzel a hadi fegyverekkel, valamint a közepes páncélok és pajzsok használatában. A bárd varázslatlistájáról származó varázslataidhoz egyszerű vagy hadi fegyvert is használhatsz varázslási fókuszként.",
           "activation": "passive",
           "effects": []
         },
