@@ -128,3 +128,9 @@ export function toggleBardSpell(character: Character, spell: SpellRule, spells: 
 
   return { ...character, [key]: [...selected, spell.id] };
 }
+
+
+/** Mantle of Majesty lets a Glamour Bard cast Command as a Bonus Action without a slot while concentrating. */
+export function canCastCommandWithMantle(bardLevel: number, subclassId: string | undefined, mantleActive: boolean): boolean {
+  return bardLevel >= 6 && subclassId === "college-of-glamour" && mantleActive;
+}
