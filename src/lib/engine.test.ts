@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { defaultCharacter } from "./character";
 import {
+  isEligibleLoreMagicalDiscovery,
+  loreMagicalDiscoverySpellIds,
+  preparedBardSpells,
+} from "./bard-spellbook";
+import type { SpellRule } from "@/types/rules";
+import {
   applyRest,
   automaticallyFailsSavingThrow,
   hasIncapacitatingCondition,
@@ -1940,5 +1946,63 @@ describe("College of Lore", () => {
     expect(cuttingWordsTotal(22, 6)).toBe(16);
     expect(cuttingWordsTotal(4, 8)).toBe(-4);
     expect(cuttingWordsTotal(12, -2)).toBe(12);
+  });
+});
+
+describe("College of Lore Magical Discoveries", () => {
+  const spell = (overrides: Partial<SpellRule> = {}): SpellRule => ({
+    id: "discovery-test",
+    name: "Felfedezés",
+    source: "PHB2024",
+    features: [],
+    level: 2,
+    castingTime: "Akció",
+    range: "60 láb",
+    components: { verbal: true, somatic: true, material: false, materialDescription: "" },
+    classes: ["wizard"],
+    description: "",
+    ritual: false,
+    concentration: false,
+    ...overrides,
+  });
+
+  it("allows Cleric, Druid, or Wizard spells within the Bard's available spell-slot level", () => {
+    expect(isEligibleLoreMagicalDiscovery(spell({ classes: ["cleric"] }), 6)).toBe(true);
+    expect(isEligibleLoreMagicalDiscovery(spell({ classes: ["druid"], level: 0 }), 6)).toBe(true);
+    expect(isEligibleLoreMagicalDiscovery(spell({ classes: ["wizard"], level: 4 }), 6)).toBe(false);
+    expect(isEligibleLoreMagicalDiscovery(spell({ classes: ["bard"] }), 6)).toBe(false);
+    expect(isEligibleLoreMagicalDiscovery(spell(), 5)).toBe(false);
+  });
+
+  it("rejects costly or consumed material components", () => {
+    expect(isEligibleLoreMagicalDiscovery(spell({ components: { verbal: true, somatic: false, material: true, materialDescription: "25+ arany értékű gyémántpor" } }), 6)).toBe(false);
+    expect(isEligibleLoreMagicalDiscovery(spell({ components: { verbal: true, somatic: false, material: true, materialDescription: "a varázslat felemészti" } }), 6)).toBe(false);
+    expect(isEligibleLoreMagicalDiscovery(spell({ components: { verbal: true, somatic: false, material: true, materialDescription: "egy csipet homok" } }), 6)).toBe(true);
+  });
+
+  it("keeps selected discoveries always prepared without using the Bard preparation limit", () => {
+    const chosen = spell({ id: "chosen-discovery", level: 2 });
+    const character = defaultCharacter();
+    character.classId = "bard";
+    character.level = 6;
+    character.classLevels = [{ classId: "bard", level: 6 }];
+    character.subclasses = { bard: "college-of-lore" };
+    character.bardLoreMagicalDiscoverySpellIds = ["chosen-discovery"];
+    expect(loreMagicalDiscoverySpellIds(character, [chosen])).toEqual(["chosen-discovery"]);
+    expect(preparedBardSpells(character, [chosen])).toContain("chosen-discovery");
+    expect(character.preparedSpellIds ?? []).not.toContain("chosen-discovery");
+  });
+
+  it("ignores invalid selections and only keeps two eligible spells", () => {
+    const one = spell({ id: "one" });
+    const two = spell({ id: "two", classes: ["druid"] });
+    const invalid = spell({ id: "invalid", classes: ["bard"] });
+    const character = defaultCharacter();
+    character.classId = "bard";
+    character.level = 6;
+    character.classLevels = [{ classId: "bard", level: 6 }];
+    character.subclasses = { bard: "college-of-lore" };
+    character.bardLoreMagicalDiscoverySpellIds = ["one", "two", "invalid"];
+    expect(loreMagicalDiscoverySpellIds(character, [one, two, invalid])).toEqual(["one", "two"]);
   });
 });
