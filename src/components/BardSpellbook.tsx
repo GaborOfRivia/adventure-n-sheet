@@ -3,6 +3,7 @@ import type { Character } from "@/lib/character";
 import { spellDisplayName } from "@/lib/rules";
 import {
   canCastCommandWithMantle,
+  canChangeLoreMagicalDiscoveries,
   bardAutomaticSpellIds,
   bardCantripLimit,
   bardClassLevel,
@@ -33,6 +34,7 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
   const discoveryIds = loreMagicalDiscoverySpellIds(character, spells);
   const discoveryOptions = loreMagicalDiscoveryOptions(spells, bardLevel);
   const selectedDiscoveries = spells.filter((spell) => discoveryIds.includes(spell.id));
+  const canEditDiscoveries = canChangeLoreMagicalDiscoveries(character);
   const bardSpells = useMemo(
     () => spells.filter((spell) => canChooseBardSpell(spell, bardLevel, character.subclasses?.bard, discoveryIds))
       .sort((a, b) => a.level - b.level || spellDisplayName(a).localeCompare(spellDisplayName(b), "hu")),
@@ -110,7 +112,7 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
       {character.subclasses?.bard === "college-of-lore" && bardLevel >= 6 && (
         <section className="ddb-prepared-spells" aria-label="Mágikus felfedezések">
           <h4>Mágikus felfedezések (Magical Discoveries)</h4>
-          <p className="ddb-muted">Válassz két varázslatot a papi, druida vagy varázsló listáról. Ezek mindig elő vannak készítve, bárdvarázslatnak számítanak, és nem foglalják a bárd előkészíthető varázslatainak helyét.</p>
+          <p className="ddb-muted">Válassz két varázslatot a papi, druida vagy varázsló listáról. Ezek mindig elő vannak készítve, bárdvarázslatnak számítanak, és nem foglalják a bárd előkészíthető varázslatainak helyét. A választásaidat csak bárdszintlépéskor cserélheted le, egyszerre legfeljebb az egyiket.</p>
           {Array.from({ length: 2 }, (_, index) => {
             const selectedId = discoveryIds[index] ?? "";
             return (
@@ -119,17 +121,19 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
                 <select
                   aria-label={"Mágikus felfedezés " + (index + 1) + ". választás"}
                   value={selectedId}
+                  disabled={!canEditDiscoveries}
                   onChange={(event) => {
+                    if (!event.target.value) return;
                     const next = [...discoveryIds];
-                    if (event.target.value) next[index] = event.target.value;
-                    else next.splice(index, 1);
+                    next[index] = event.target.value;
                     onCharacterChange({
                       ...character,
                       bardLoreMagicalDiscoverySpellIds: [...new Set(next)].slice(0, 2),
+                      bardLoreMagicalDiscoveryLastChangedAtLevel: bardLevel,
                     });
                   }}
                 >
-                  <option value="">Válassz varázslatot…</option>
+                  {!selectedId && <option value="">Válassz varázslatot…</option>}
                   {discoveryOptions.filter((spell) =>
                     !discoveryIds.includes(spell.id) || spell.id === selectedId
                   ).map((spell) => (
@@ -141,6 +145,9 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
               </label>
             );
           })}
+          {!canEditDiscoveries && selectedDiscoveries.length === 2 && (
+            <p className="ddb-muted">A következő cserére a következő bárdszint elérésekor lesz lehetőséged.</p>
+          )}
           {selectedDiscoveries.map((spell) => (
             <div className="ddb-prepared-spell" key={spell.id}>
               <div className="ddb-prepared-spell-main">
