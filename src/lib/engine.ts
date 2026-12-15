@@ -36,6 +36,54 @@ export function canUseCountercharm(
   return bardLevel >= 7 && reactionAvailable && failedSaveAgainstCharmOrFear;
 }
 
+/** College of Dance AC applies only without armor or a shield. */
+export function bardDanceUnarmoredArmorClass(
+  bardLevel: number,
+  subclassId: string | undefined,
+  dexterityModifier: number,
+  charismaModifier: number,
+  wearingArmor: boolean,
+  usingShield: boolean,
+): number | undefined {
+  if (bardLevel < 3 || subclassId !== "college-of-dance" || wearingArmor || usingShield) return undefined;
+  return 10 + dexterityModifier + charismaModifier;
+}
+
+/** Inspiring Movement is available after a visible enemy ends its turn within 5 feet. */
+export function canUseInspiringMovement(
+  bardLevel: number,
+  subclassId: string | undefined,
+  enemyVisibleWithin5Feet: boolean,
+  reactionAvailable: boolean,
+  inspirationAvailable: boolean,
+): boolean {
+  return bardLevel >= 6 && subclassId === "college-of-dance" &&
+    enemyVisibleWithin5Feet && reactionAvailable && inspirationAvailable;
+}
+
+/** Tandem Footwork can be chosen when rolling initiative, unless the Bard is incapacitated. */
+export function canUseTandemFootwork(
+  bardLevel: number,
+  subclassId: string | undefined,
+  incapacitated: boolean,
+  inspirationAvailable: boolean,
+): boolean {
+  return bardLevel >= 6 && subclassId === "college-of-dance" &&
+    !incapacitated && inspirationAvailable;
+}
+
+/** Leading Evasion shares Evasion with nearby allies only for the same Dexterity save. */
+export function leadingEvasionAppliesToAlly(
+  bardLevel: number,
+  subclassId: string | undefined,
+  incapacitated: boolean,
+  sameDexteritySave: boolean,
+  allyWithin5Feet: boolean,
+): boolean {
+  return bardLevel >= 14 && subclassId === "college-of-dance" &&
+    !incapacitated && sameDexteritySave && allyWithin5Feet;
+}
+
 export function bardicInspirationDieAtLevel(bardLevel: number): "1d6" | "1d8" | "1d10" | "1d12" {
   if (bardLevel >= 15) return "1d12";
   if (bardLevel >= 10) return "1d10";
