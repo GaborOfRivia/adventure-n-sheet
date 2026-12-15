@@ -194,7 +194,7 @@ export function canReplaceValorAttackWithCantrip(
   castingTime: string,
 ): boolean {
   return bardLevel >= 6 && subclassId === "college-of-valor" && spellLevel === 0 &&
-    /^(1\\s*)?(akció|action)$/i.test(castingTime.trim());
+    /^(1\s*)?(akció|action)$/i.test(castingTime.trim());
 }
 
 /** Peerless Skill can turn a failed ability check or attack roll into a success. */
