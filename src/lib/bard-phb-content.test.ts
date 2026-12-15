@@ -8,7 +8,7 @@ describe("2024 PHB Bard spell catalogue", () => {
   const parsedSpellIds = (bardPhbContent.spells as Array<{ id: string }>).map((spell) => spell.id);
   it("validates the added Bard spell pack", () => {
     const parsed = contentPackSchema.parse(bardPhbContent);
-    expect(parsed.spells).toHaveLength(42);
+    expect(parsed.spells).toHaveLength(59);
   });
 
   it("loads every added Bard cantrip and 1st-level spell into the shared catalogue", () => {
@@ -21,6 +21,11 @@ describe("2024 PHB Bard spell catalogue", () => {
       "zone-of-truth", "bestow-curse", "clairvoyance", "dispel-magic", "feign-death",
       "glyph-of-warding", "hypnotic-pattern", "mass-healing-word", "nondetection",
       "sending", "speak-with-dead", "tongues",
+      "charm-monster", "compulsion", "fount-of-moonlight", "freedom-of-movement",
+      "greater-invisibility", "hallucinatory-terrain", "phantasmal-killer", "polymorph",
+      "animate-objects", "awaken", "dream", "mislead", "rarys-telepathic-bond",
+      "seeming", "synaptic-static", "teleportation-circle", "yolandes-regal-presence",
+      "greater-restoration", "hold-monster",
     ];
     const bardSpells = new Set(SPELLS.filter(isBardSpell).map((spell) => spell.id));
 
@@ -30,9 +35,23 @@ describe("2024 PHB Bard spell catalogue", () => {
   it("marks every added entry as a Bard spell and retains its English name", () => {
     const addedIds = new Set(parsedSpellIds);
     const added = SPELLS.filter((spell) => addedIds.has(spell.id));
-    expect(added).toHaveLength(42);
+    expect(added).toHaveLength(59);
     expect(added.every(isBardSpell)).toBe(true);
     expect(added.every((spell) => Boolean(spell.englishName))).toBe(true);
+  });
+
+  it("recognizes the complete PHB 2024 Bard 4th- and 5th-level spell lists", () => {
+    const bardLevelFourAndFive = [
+      "charm-monster", "compulsion", "confusion", "dimension-door", "fount-of-moonlight",
+      "freedom-of-movement", "greater-invisibility", "hallucinatory-terrain", "locate-creature",
+      "phantasmal-killer", "polymorph", "animate-objects", "awaken", "dominate-person",
+      "dream", "geas", "greater-restoration", "hold-monster", "legend-lore",
+      "mass-cure-wounds", "mislead", "modify-memory", "planar-binding", "raise-dead",
+      "rarys-telepathic-bond", "scrying", "seeming", "synaptic-static",
+      "teleportation-circle", "yolandes-regal-presence",
+    ];
+    const bardSpellIds = new Set(SPELLS.filter(isBardSpell).map((spell) => spell.id));
+    for (const id of bardLevelFourAndFive) expect(bardSpellIds.has(id), id).toBe(true);
   });
 
   it("does not duplicate spell IDs in the combined catalogue", () => {
