@@ -80,6 +80,7 @@ import {
   spellTargetCountAtLevel,
   spellSaveDC,
   canUseCountercharm,
+  superiorInspirationUsesAfterInitiative,
   searUndeadDamageFormula,
   type DerivedFeature,
   type DerivedSpellSlot,
@@ -1778,6 +1779,30 @@ function Index() {
             ? { barbarianRageExtendedThisTurn: true }
             : {}),
         }));
+      }
+      const bardLevelForSuperiorInspiration = bardClassLevel(character);
+      const bardInspirationResource = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
+      if (kind === "initiative" && bardInspirationResource) {
+        const restoredUses = superiorInspirationUsesAfterInitiative(
+          bardInspirationResource.current,
+          bardLevelForSuperiorInspiration,
+        );
+        if (restoredUses > bardInspirationResource.current) {
+          setCharacter((current) => {
+            const featureUses = current.resources?.featureUses ?? {};
+            const currentUses = featureUses[bardInspirationResource.id] ?? bardInspirationResource.current;
+            const nextUses = superiorInspirationUsesAfterInitiative(currentUses, bardLevelForSuperiorInspiration);
+            return nextUses > currentUses
+              ? {
+                  ...current,
+                  resources: {
+                    ...current.resources,
+                    featureUses: { ...featureUses, [bardInspirationResource.id]: nextUses },
+                  },
+                }
+              : current;
+          });
+        }
       }
       const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
       const rageResourceForPersistentRage = derived.resources.find((item) => item.id === "barbarian.rage");
