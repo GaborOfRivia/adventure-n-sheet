@@ -1193,13 +1193,13 @@
           "id": "bonus-proficiencies",
           "name": "Bónusz jártasságok",
           "level": 3,
-          "description": "Három általad választott képességben jártasságot szerzel.",
+          "description": "Három általad választott képzettségben jártasságot szerzel.",
           "activation": "passive",
           "effects": []
         },
         {
           "id": "cutting-words",
-          "name": "Sebző szavak",
+          "name": "Metsző szavak",
           "level": 3,
           "description": "Amikor egy általad látott, 60 lábon belüli lény sebzést dob, vagy sikeres képességpróbát vagy támadódobást hajt végre, reakcióként elkölthetsz egy Bárdi inspirációt. Dobd el az inspirációs kockát, és vond le az eredményt a lény dobásából; ezzel csökkentheted a sebzést vagy a sikert kudarcba fordíthatod.",
           "activation": "passive",

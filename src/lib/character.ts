@@ -160,6 +160,8 @@ export interface Character {
   barbarianDivineFuryDamageType?: "radiant" | "necrotic";
   /** Extra skill proficiency selected from the Barbarian skill list through Primal Knowledge. */
   barbarianPrimalKnowledgeSkill?: string;
+  /** College of Lore's three additional skill proficiencies. */
+  bardLoreBonusSkills?: string[];
   /** Bard Expertise skill selections (up to two at Bard 2, four at Bard 9). */
   bardExpertiseSkills?: string[];
   /** Whether College of Glamour Unbreakable Majesty is currently active. */

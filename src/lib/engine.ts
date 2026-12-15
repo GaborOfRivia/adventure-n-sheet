@@ -152,6 +152,24 @@ export function canTriggerUnbreakableMajesty(
   return bardLevel >= 14 && subclassId === "college-of-glamour" && active && !alreadyTriggeredThisTurn && !incapacitated;
 }
 
+/** Cutting Words can alter only a visible creature's damage roll, ability check, or attack roll within 60 feet. */
+export function canUseCuttingWords(
+  bardLevel: number,
+  subclassId: string | undefined,
+  targetVisible: boolean,
+  targetWithin60Feet: boolean,
+  reactionAvailable: boolean,
+  inspirationAvailable: boolean,
+  rollType: "damage" | "ability-check" | "attack" | "saving-throw",
+): boolean {
+  return bardLevel >= 3 && subclassId === "college-of-lore" && targetVisible && targetWithin60Feet &&
+    reactionAvailable && inspirationAvailable && rollType !== "saving-throw";
+}
+
+export function cuttingWordsTotal(originalTotal: number, inspirationRoll: number): number {
+  return originalTotal - Math.max(0, Math.trunc(inspirationRoll));
+}
+
 export function spellSaveDC(proficiencyBonus: number, abilityModifier: number): number {
   return 8 + proficiencyBonus + abilityModifier;
 }
@@ -750,6 +768,12 @@ export function deriveSheet(
   const primalKnowledgeSkill = character.barbarianPrimalKnowledgeSkill;
   if (barbarianLevel >= 3 && typeof primalKnowledgeSkill === "string" && Array.isArray(barbarianSkillOptions) && barbarianSkillOptions.includes(primalKnowledgeSkill)) {
     skillProficiencies[primalKnowledgeSkill] = Math.max(skillProficiencies[primalKnowledgeSkill] ?? 0, 1) as ProfLevel;
+  }
+  const bardLoreBonusSkills = character.subclasses?.bard === "college-of-lore" && bardLevel >= 3
+    ? [...new Set((character.bardLoreBonusSkills ?? []).filter((skillId) => typeof skillId === "string" && SKILLS.some((skill) => skill.id === skillId)))].slice(0, 3)
+    : [];
+  for (const skillId of bardLoreBonusSkills) {
+    skillProficiencies[skillId] = Math.max(skillProficiencies[skillId] ?? 0, 1) as ProfLevel;
   }
   const bardExpertiseLimit = bardLevel >= 9 ? 4 : bardLevel >= 2 ? 2 : 0;
   const validSkillIds = new Set(SKILLS.map((skill) => skill.id));
