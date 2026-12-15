@@ -81,6 +81,8 @@ import {
   spellSaveDC,
   canUseCountercharm,
   bardicInspirationDieAtLevel,
+  canUsePeerlessSkill,
+  peerlessSkillTotal,
   danceUnarmedDamageFormula,
   canTriggerBeguilingMagic,
   canTriggerUnbreakableMajesty,
@@ -301,6 +303,8 @@ function Index() {
   const [searUndeadEnabled, setSearUndeadEnabled] = useState(true);
   const [lastResourceUse, setLastResourceUse] = useState<{ id: string; name: string; max: number } | null>(null);
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
+  const [peerlessTargetDraft, setPeerlessTargetDraft] = useState<{ result: RollResult; targetNumber: string } | null>(null);
+  const [peerlessSkillMessage, setPeerlessSkillMessage] = useState<string | null>(null);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
   const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow" }>>({});
   const [attackActionTypes, setAttackActionTypes] = useState<Record<string, "action" | "bonusAction" | "reaction">>({});
@@ -1846,6 +1850,48 @@ function Index() {
           ),
         }));
       }
+    }
+  }
+
+  async function usePeerlessSkill() {
+    const draft = peerlessTargetDraft;
+    if (!draft) return;
+    const bardLevel = bardClassLevel(character);
+    const resource = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
+    const targetNumber = Number(draft.targetNumber);
+    if (!Number.isInteger(targetNumber) || targetNumber < 1) {
+      setPeerlessSkillMessage("Adj meg érvényes, pozitív célszámot (DC vagy AC).");
+      return;
+    }
+    if (!resource || resource.current <= 0 ||
+      !canUsePeerlessSkill(bardLevel, character.subclasses?.bard, draft.result.kind, draft.result.total, targetNumber, true)) {
+      setPeerlessSkillMessage("Ehhez a dobáshoz a Páratlan képesség nem használható, vagy nincs elérhető Bárdi inspirációd.");
+      return;
+    }
+    if (!reserveResource(resource.id)) {
+      setPeerlessSkillMessage("A Bárdi inspiráció éppen használatban van.");
+      return;
+    }
+    try {
+      setPeerlessSkillMessage("Bárdi inspiráció dobása…");
+      const inspirationRoll = await performRoll(
+        bardicInspirationDieAtLevel(bardLevel),
+        "Páratlan képesség · Bárdi inspiráció",
+        "check",
+      );
+      if (!inspirationRoll) {
+        setPeerlessSkillMessage("A dobás nem sikerült; a Bárdi inspiráció megmaradt.");
+        return;
+      }
+      const total = peerlessSkillTotal(draft.result.total, inspirationRoll.total);
+      if (total >= targetNumber) {
+        spendFeatureResource(resource);
+        setPeerlessSkillMessage(`Sikerült! ${draft.result.total} + ${inspirationRoll.total} = ${total} (célszám: ${targetNumber}). A Bárdi inspiráció felhasználva.`);
+      } else {
+        setPeerlessSkillMessage(`Továbbra is sikertelen: ${draft.result.total} + ${inspirationRoll.total} = ${total} (célszám: ${targetNumber}). A Bárdi inspiráció nem fogyott el.`);
+      }
+    } finally {
+      releaseResource(resource.id);
     }
   }
 
@@ -6891,6 +6937,26 @@ function Index() {
                     <span>
                       <strong>{entry.playerName ? `${entry.playerName} · ${entry.label.replace(`${entry.playerName} · `, "")}` : entry.label}</strong>
                       <small>{entry.formula}</small>
+                      {bardClassLevel(character) >= 14 && character.subclasses?.bard === "college-of-lore" &&
+                        ["check", "skill", "initiative", "attack"].includes(entry.kind) &&
+                        !(entry.kind === "attack" && entry.natural === 20) && (
+                        <button type="button" className="ddb-spellbook-detail-button"
+                          onClick={() => { setPeerlessSkillMessage(null); setPeerlessTargetDraft({ result: entry, targetNumber: "" }); }}>
+                          Páratlan képesség használata
+                        </button>
+                      )}
+                      {peerlessTargetDraft?.result === entry && (
+                        <form className="ddb-inline-edit" onSubmit={(event) => { event.preventDefault(); void usePeerlessSkill(); }}>
+                          <label>
+                            Célszám (DC / AC)
+                            <input type="number" min="1" step="1" value={peerlessTargetDraft.targetNumber}
+                              onChange={(event) => setPeerlessTargetDraft({ result: entry, targetNumber: event.target.value })} />
+                          </label>
+                          <button type="submit" disabled={!rollReady || isRolling}>Bárdi inspiráció dobása</button>
+                          <button type="button" onClick={() => { setPeerlessTargetDraft(null); setPeerlessSkillMessage(null); }}>Mégse</button>
+                          {peerlessSkillMessage && <small role="status">{peerlessSkillMessage}</small>}
+                        </form>
+                      )}
                     </span>
                     <b>{entry.total}</b>
                   </li>
