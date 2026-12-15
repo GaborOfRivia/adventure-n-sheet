@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import bardPhbContent from "@/data/rules/bard-phb-2024.json";
 import { SPELLS } from "@/lib/rules";
+import { isBardSpell } from "@/lib/bard-spellbook";
 import { contentPackSchema } from "@/types/rules";
 
 describe("2024 PHB Bard spell catalogue", () => {
@@ -20,7 +21,7 @@ describe("2024 PHB Bard spell catalogue", () => {
       "dissonant-whispers", "feather-fall", "heroism", "identify",
       "illusory-script", "longstrider", "silent-image", "sleep",
     ];
-    const bardSpells = new Set(SPELLS.filter((spell) => spell.classIds?.includes("bard")).map((spell) => spell.id));
+    const bardSpells = new Set(SPELLS.filter(isBardSpell).map((spell) => spell.id));
 
     for (const id of addedIds) expect(bardSpells.has(id), id).toBe(true);
   });
@@ -29,7 +30,7 @@ describe("2024 PHB Bard spell catalogue", () => {
     const addedIds = new Set(parsedSpellIds);
     const added = SPELLS.filter((spell) => addedIds.has(spell.id));
     expect(added).toHaveLength(21);
-    expect(added.every((spell) => spell.classIds?.includes("bard"))).toBe(true);
+    expect(added.every(isBardSpell)).toBe(true);
     expect(added.every((spell) => Boolean(spell.englishName))).toBe(true);
   });
 
