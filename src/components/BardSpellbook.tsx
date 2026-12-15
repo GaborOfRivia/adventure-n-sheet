@@ -28,14 +28,14 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
   const [expandedSpellId, setExpandedSpellId] = useState<string | null>(null);
   const bardLevel = bardClassLevel(character);
   const bardSpells = useMemo(
-    () => spells.filter((spell) => canChooseBardSpell(spell, bardLevel))
+    () => spells.filter((spell) => canChooseBardSpell(spell, bardLevel, character.subclasses?.bard))
       .sort((a, b) => a.level - b.level || spellDisplayName(a).localeCompare(spellDisplayName(b), "hu")),
     [spells, bardLevel],
   );
   const cantrips = selectedBardCantrips(character, spells);
   const prepared = preparedBardSpells(character, spells);
   const manuallyPrepared = manuallyPreparedBardSpells(character, spells);
-  const automaticPreparedIds = new Set(bardAutomaticSpellIds(bardLevel));
+  const automaticPreparedIds = new Set(bardAutomaticSpellIds(bardLevel, character.subclasses?.bard));
   const cantripLimit = bardCantripLimit(bardLevel);
   const preparationLimit = bardPreparationLimit(bardLevel);
   const maxSpellLevel = Math.min(9, Math.floor((bardLevel + 1) / 2));
@@ -109,7 +109,7 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
               <div className="ddb-prepared-spell" key={spell.id}>
                 <div className="ddb-prepared-spell-main">
                   <strong>{displayName(spell)}</strong>
-                  <small>{spell.level}. szint · {spell.school ?? "Iskola nincs megadva"} · {automaticPreparedIds.has(spell.id) ? "Automatikusan előkészítve · Teremtés szavai" : "Előkészítve"}</small>
+                  <small>{spell.level}. szint · {spell.school ?? "Iskola nincs megadva"} · {automaticPreparedIds.has(spell.id) ? automaticPreparedIds.has(spell.id) && character.subclasses?.bard === "college-of-glamour" ? "Automatikusan előkészítve · A Káprázat kollégiuma" : "Automatikusan előkészítve · Teremtés szavai" : "Előkészítve"}</small>
                   <button type="button" className="ddb-spellbook-detail-button"
                     aria-expanded={expandedSpellId === `prepared:${spell.id}`}
                     onClick={() => setExpandedSpellId(expandedSpellId === `prepared:${spell.id}` ? null : `prepared:${spell.id}`)}>
