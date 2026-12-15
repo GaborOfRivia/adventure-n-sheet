@@ -1153,7 +1153,7 @@
           "id": "mantle-of-inspiration",
           "name": "Az inspiráció köpenye",
           "level": 3,
-          "description": "Bónuszakcióként elkölthetsz egy Bárdi inspirációt, és dobsz az inspirációs kockáddal. Karizma-módosítódnak megfelelő számú (legalább egy) másik, 60 lábon belüli lényt választhatsz. Mindegyikük a dobás kétszeresének megfelelő ideiglenes életerőt kap, és reakcióként a sebességével mozoghat lehetőség támadás kiváltása nélkül.",
+          "description": "Bónuszakcióként elkölthetsz egy Bárdi inspirációt, és dobsz az inspirációs kockáddal. Válassz legfeljebb a Karizma-módosítóddal megegyező számú (legalább egy) másik, 60 lábon belüli lényt. Mindegyikük a dobás eredményének kétszeresével megegyező ideiglenes életerőpontot kap, majd a reakciójával a sebességéig mozoghat anélkül, hogy lehetőség támadást váltana ki.",
           "activation": "passive",
           "effects": []
         },

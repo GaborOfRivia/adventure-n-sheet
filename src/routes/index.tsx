@@ -80,6 +80,7 @@ import {
   spellTargetCountAtLevel,
   spellSaveDC,
   canUseCountercharm,
+  bardicInspirationDieAtLevel,
   canTriggerBeguilingMagic,
   superiorInspirationUsesAfterInitiative,
   searUndeadDamageFormula,
@@ -317,6 +318,7 @@ function Index() {
   const [beguilingMagicPendingSpell, setBeguilingMagicPendingSpell] = useState<string | null>(null);
   const [beguilingMagicTarget, setBeguilingMagicTarget] = useState("");
   const [beguilingMagicCondition, setBeguilingMagicCondition] = useState<"charmed" | "frightened">("charmed");
+  const [mantleOfInspirationTargets, setMantleOfInspirationTargets] = useState("");
   const [tollTheDeadTargetMissingHp, setTollTheDeadTargetMissingHp] = useState(false);
   const [selectedSpellSlotLevels, setSelectedSpellSlotLevels] = useState<Record<string, number>>({});
   const reservedResources = useRef(new Set<string>());
@@ -3417,6 +3419,47 @@ function Index() {
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "mantle-of-inspiration" && (
+                          <div className="ddb-feature-controls">
+                            {(() => {
+                              const inspiration = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
+                              const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+                              const maxTargets = Math.max(1, derived.abilities.cha.modifier);
+                              const targets = mantleOfInspirationTargets.split(/[\n,;]+/).map((name) => name.trim()).filter(Boolean);
+                              return (
+                                <>
+                                  <p>Válaszd ki a közeledben lévő, legfeljebb {maxTargets} másik lényt (60 lábon belül). Mindegyikük ideiglenes életerőpontot kap, és felhasználhatja a reakcióját mozgásra.</p>
+                                  <label className="ddb-inline-edit">Célpontok neve (vesszővel vagy új sorral elválasztva)
+                                    <textarea value={mantleOfInspirationTargets} onChange={(event) => setMantleOfInspirationTargets(event.target.value)} placeholder="Első szövetséges, második szövetséges" rows={2} />
+                                  </label>
+                                  <small>{targets.length}/{maxTargets} célpont · Bárdi inspiráció kockája: {bardicInspirationDieAtLevel(bardLevel)}</small>
+                                  <button
+                                    type="button"
+                                    className="ddb-secondary-button"
+                                    disabled={!inspiration || inspiration.current <= 0 || targets.length < 1 || targets.length > maxTargets || !rollReady}
+                                    onClick={async () => {
+                                      if (!inspiration || inspiration.current <= 0 || targets.length < 1 || targets.length > maxTargets) return;
+                                      const result = await performRoll(
+                                        bardicInspirationDieAtLevel(bardLevel),
+                                        "Az inspiráció köpenye · Bárdi inspiráció",
+                                        "check",
+                                        false,
+                                        "ability-check",
+                                      );
+                                      if (!result) return;
+                                      spendFeatureResource(inspiration);
+                                      const temporaryHp = result.total * 2;
+                                      setSpellCastNotice(`Az inspiráció köpenye: ${targets.join(", ")} mindegyike ${temporaryHp} ideiglenes életerőpontot kap. Mindegyik célpont a reakciójával a sebességéig mozoghat anélkül, hogy lehetőség támadást váltana ki.`);
+                                      setMantleOfInspirationTargets("");
+                                    }}
+                                  >
+                                    Az inspiráció köpenyének használata · bónuszakció
+                                  </button>
+                                </>
+                              );
+                            })()}
+                          </div>
+                        )}
                         {entry.feature.id === "beguiling-magic" && (
                           <div className="ddb-feature-controls">
                             {beguilingMagicPendingSpell ? (

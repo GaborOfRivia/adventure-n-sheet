@@ -27,6 +27,7 @@ import {
   isClericCantrip,
   spellSaveDC,
   canUseCountercharm,
+  bardicInspirationDieAtLevel,
   canTriggerBeguilingMagic,
   jackOfAllTradesBonus,
   superiorInspirationUsesAfterInitiative,
@@ -1769,5 +1770,21 @@ describe("Bard · Bűvölő mágia", () => {
 
   it("does not trigger for spells from other schools", () => {
     expect(canTriggerBeguilingMagic(3, "college-of-glamour", 1, "Nekromancia", true)).toBe(false);
+  });
+});
+
+
+describe("Bardic Inspiration die progression", () => {
+  it.each([
+    [1, "1d6"],
+    [4, "1d6"],
+    [5, "1d8"],
+    [9, "1d8"],
+    [10, "1d10"],
+    [14, "1d10"],
+    [15, "1d12"],
+    [20, "1d12"],
+  ] as const)("uses %s Bard levels for %s", (level, expected) => {
+    expect(bardicInspirationDieAtLevel(level)).toBe(expected);
   });
 });
