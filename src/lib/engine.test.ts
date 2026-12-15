@@ -37,6 +37,7 @@ import {
   cuttingWordsTotal,
   canUseCombatInspiration,
   combatInspirationBonus,
+  canReplaceValorAttackWithCantrip,
   canUsePeerlessSkill,
   peerlessSkillTotal,
   bardDanceUnarmoredArmorClass,
@@ -2044,5 +2045,20 @@ describe("College of Valor Combat Inspiration", () => {
   it("uses the Bardic Inspiration roll as a nonnegative bonus", () => {
     expect(combatInspirationBonus(5)).toBe(5);
     expect(combatInspirationBonus(-1)).toBe(0);
+  });
+});
+
+
+describe("College of Valor Extra Attack", () => {
+  it("allows a known action cantrip to replace one attack from level 6", () => {
+    expect(canReplaceValorAttackWithCantrip(6, "college-of-valor", 0, "1 akció")).toBe(true);
+    expect(canReplaceValorAttackWithCantrip(6, "college-of-valor", 0, "Action")).toBe(true);
+  });
+
+  it("rejects leveled spells, bonus-action cantrips, other subclasses, and lower levels", () => {
+    expect(canReplaceValorAttackWithCantrip(5, "college-of-valor", 0, "1 akció")).toBe(false);
+    expect(canReplaceValorAttackWithCantrip(6, "college-of-lore", 0, "1 akció")).toBe(false);
+    expect(canReplaceValorAttackWithCantrip(6, "college-of-valor", 1, "1 akció")).toBe(false);
+    expect(canReplaceValorAttackWithCantrip(6, "college-of-valor", 0, "1 bónuszakció")).toBe(false);
   });
 });
