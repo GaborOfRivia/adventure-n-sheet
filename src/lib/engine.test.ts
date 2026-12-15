@@ -5,7 +5,6 @@ import {
   loreMagicalDiscoverySpellIds,
   preparedBardSpells,
 } from "./bard-spellbook";
-import type { SpellRule } from "@/types/rules";
 import {
   applyRest,
   automaticallyFailsSavingThrow,
@@ -59,7 +58,7 @@ import {
 import { ABILITY_IDS, SRD_CONTENT, type AbilityId } from "./rules";
 import { contentPackSchema, type ContentPack, type SpellRule } from "@/types/rules";
 
-import { bardCantripLimit, bardPreparationLimit, canChooseBardSpell, isBardSpell, preparedBardSpells, toggleBardSpell } from "./bard-spellbook";
+import { bardCantripLimit, bardPreparationLimit, canChooseBardSpell, isBardSpell, toggleBardSpell } from "./bard-spellbook";
 import { clericDomainSpellIds, clericPreparationLimit, isClericSpell, preparedClericSpells, toggleClericSpell } from "./cleric-spellbook";
 
 const srd = contentPackSchema.parse({
