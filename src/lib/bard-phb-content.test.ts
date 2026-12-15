@@ -3,6 +3,7 @@ import bardPhbContent from "@/data/rules/bard-phb-2024.json";
 import { SPELLS } from "@/lib/rules";
 import {
   bardAutomaticSpellIds,
+  canChangeLoreMagicalDiscoveries,
   canCastCommandWithMantle,
   canChooseBardSpell,
   isBardSpell,
@@ -168,3 +169,41 @@ describe("Bard · Fenség köpenye (Mantle of Majesty)", () => {
     expect(canCastCommandWithMantle(6, "college-of-glamour", false)).toBe(false);
   });
 });
+
+describe("Bard · Tudás kollégiuma Mágikus felfedezések cseréje", () => {
+  const loreCharacter = (
+    level: number,
+    selected: string[],
+    lastChangedAtLevel?: number,
+  ): Character => ({
+    classId: "bard",
+    level,
+    classLevels: [{ classId: "bard", level }],
+    subclasses: { bard: "college-of-lore" },
+    bardLoreMagicalDiscoverySpellIds: selected,
+    bardLoreMagicalDiscoveryLastChangedAtLevel: lastChangedAtLevel,
+  } as unknown as Character);
+
+  it("allows filling either missing discovery at level 6", () => {
+    expect(canChangeLoreMagicalDiscoveries(loreCharacter(6, []))).toBe(true);
+    expect(canChangeLoreMagicalDiscoveries(loreCharacter(6, ["bless"]))).toBe(true);
+  });
+
+  it("locks both choices until the Bard gains another level", () => {
+    expect(canChangeLoreMagicalDiscoveries(loreCharacter(6, ["bless", "guidance"], 6))).toBe(false);
+    expect(canChangeLoreMagicalDiscoveries(loreCharacter(7, ["bless", "guidance"], 6))).toBe(true);
+  });
+
+  it("allows only one replacement for each recorded Bard level", () => {
+    expect(canChangeLoreMagicalDiscoveries(loreCharacter(7, ["bless", "guidance"], 7))).toBe(false);
+    expect(canChangeLoreMagicalDiscoveries(loreCharacter(8, ["bless", "guidance"], 7))).toBe(true);
+  });
+
+  it("does not grant discovery changes to another subclass or below level 6", () => {
+    const wrongSubclass = loreCharacter(8, ["bless", "guidance"], 7);
+    wrongSubclass.subclasses = { bard: "college-of-valor" };
+    expect(canChangeLoreMagicalDiscoveries(wrongSubclass)).toBe(false);
+    expect(canChangeLoreMagicalDiscoveries(loreCharacter(5, [], 5))).toBe(false);
+  });
+});
+
