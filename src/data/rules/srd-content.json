@@ -2534,7 +2534,13 @@
       "duration": "Azonnali",
       "concentration": false,
       "ritual": false,
-      "englishName": "Cure Wounds"
+      "englishName": "Cure Wounds",
+      "classes": [
+        "Bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
     },
     {
       "id": "mage-hand",
@@ -2550,7 +2556,13 @@
         "materialDescription": ""
       },
       "features": [],
-      "englishName": "Mage Hand"
+      "englishName": "Mage Hand",
+      "classes": [
+        "Bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
     },
     {
       "id": "guidance",
@@ -2589,7 +2601,13 @@
         "materialDescription": "szentjánosbogár vagy foszforeszkáló moha"
       },
       "features": [],
-      "englishName": "Light"
+      "englishName": "Light",
+      "classes": [
+        "Bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
     },
     {
       "id": "mending",
@@ -2608,7 +2626,13 @@
         "materialDescription": "két mágneskő"
       },
       "features": [],
-      "englishName": "Mending"
+      "englishName": "Mending",
+      "classes": [
+        "Bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
     },
     {
       "id": "resistance",
@@ -2769,7 +2793,13 @@
       "targetUpcast": {
         "additionalTargetsPerLevel": 1,
         "startsAtLevel": 1
-      }
+      },
+      "classes": [
+        "Bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
     },
     {
       "id": "bless",
@@ -2820,7 +2850,13 @@
       "targetUpcast": {
         "additionalTargetsPerLevel": 1,
         "startsAtLevel": 1
-      }
+      },
+      "classes": [
+        "Bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -2883,7 +2919,13 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Detect Magic"
+      "englishName": "Detect Magic",
+      "classes": [
+        "Bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -2961,7 +3003,13 @@
         "formulaPerLevel": "2d4",
         "startsAtLevel": 1
       },
-      "englishName": "Healing Word"
+      "englishName": "Healing Word",
+      "classes": [
+        "Bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -5264,9 +5312,13 @@
       },
       "classes": [
         "bard",
-        "druid"
+        "druid",
+        "Bard"
       ],
-      "features": []
+      "features": [],
+      "classIds": [
+        "bard"
+      ]
     },
     {
       "id": "scorching-ray",
@@ -5415,9 +5467,13 @@
         "druid",
         "sorcerer",
         "warlock",
-        "wizard"
+        "wizard",
+        "Bard"
       ],
-      "features": []
+      "features": [],
+      "classIds": [
+        "bard"
+      ]
     },
     {
       "id": "disguise-self",
@@ -5441,9 +5497,13 @@
       "classes": [
         "bard",
         "sorcerer",
-        "wizard"
+        "wizard",
+        "Bard"
       ],
-      "features": []
+      "features": [],
+      "classIds": [
+        "bard"
+      ]
     },
     {
       "id": "invisibility",
@@ -5870,9 +5930,13 @@
         "materialDescription": ""
       },
       "classes": [
-        "barbarian"
+        "barbarian",
+        "Bard"
       ],
-      "features": []
+      "features": [],
+      "classIds": [
+        "bard"
+      ]
     },
     {
       "id": "beast-sense",
