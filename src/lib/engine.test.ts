@@ -1906,12 +1906,21 @@ describe("College of Lore", () => {
     expect(derived.skills.stealth?.proficiency).toBe(0);
   });
 
-  it("does not grant Lore proficiencies to another subclass or below level 3", () => {
+  it("does not grant Lore proficiencies to another Bard subclass", () => {
+    const character = defaultCharacter();
+    character.classId = "bard";
+    character.classLevels = [{ classId: "bard", level: 3 }];
+    character.level = 3;
+    character.subclasses = { bard: "college-of-glamour" };
+    character.bardLoreBonusSkills = ["arcana", "history", "nature"];
+    expect(deriveSheet(character, SRD_CONTENT).skills.arcana?.proficiency).toBe(0);
+  });
+
+  it("does not grant Lore proficiencies below Bard level 3", () => {
     const character = defaultCharacter();
     character.classId = "bard";
     character.classLevels = [{ classId: "bard", level: 2 }];
     character.level = 2;
-    character.subclasses = { bard: "college-of-glamour" };
     character.bardLoreBonusSkills = ["arcana", "history", "nature"];
     expect(deriveSheet(character, SRD_CONTENT).skills.arcana?.proficiency).toBe(0);
   });
