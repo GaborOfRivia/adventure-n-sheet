@@ -1628,33 +1628,6 @@
       ]
     },
     {
-      "id": "find-the-path",
-      "name": "Az út megtalálása",
-      "englishName": "Find the Path",
-      "source": "PHB2024",
-      "features": [],
-      "description": "Megtalálod a legrövidebb, legközvetlenebb fizikai útvonalat egy általad ismert, ugyanazon a létsíkon lévő célhelyhez.",
-      "school": "Divination",
-      "level": 6,
-      "castingTime": "1 minute",
-      "range": "Self",
-      "duration": "Concentration, up to 1 day",
-      "ritual": false,
-      "concentration": true,
-      "components": {
-        "verbal": true,
-        "somatic": true,
-        "material": true,
-        "materialDescription": ""
-      },
-      "classes": [
-        "bard"
-      ],
-      "classIds": [
-        "bard"
-      ]
-    },
-    {
       "id": "guards-and-wards",
       "name": "Őrzővarázs",
       "englishName": "Guards and Wards",
