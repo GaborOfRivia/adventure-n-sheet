@@ -60,9 +60,9 @@ export function isBardSpell(spell: SpellRule): boolean {
 }
 
 /** Magical Secrets applies from Bard 10 and makes these spells Bard spells for this character. */
-export function canChooseBardSpell(spell: SpellRule, bardLevel: number): boolean {
+export function canChooseBardSpell(spell: SpellRule, bardLevel: number, subclassId?: string): boolean {
   const classes = spellClassIds(spell);
-  if (isBardSpell(spell)) return true;
+  if (isBardSpell(spell) || bardAutomaticSpellIds(bardLevel, subclassId).includes(spell.id)) return true;
   if (!classes) return false;
   return bardLevel >= 10 && ["cleric", "druid", "wizard"].some((id) => classes.includes(id));
 }
@@ -73,14 +73,26 @@ export function selectedBardCantrips(character: Character, spells: SpellRule[]):
     .map((spell) => spell.id);
 }
 
-/** The Bard's level-20 Words of Creation feature grants these spells without using preparation choices. */
-export function bardAutomaticSpellIds(level: number): string[] {
-  return level >= 20 ? ["power-word-heal", "power-word-kill"] : [];
+/** Always-prepared spells granted by Bard subclasses and class features. */
+export function bardAutomaticSpellIds(level: number, subclassId?: string): string[] {
+  const spells = new Set<string>();
+  if (subclassId === "college-of-glamour") {
+    if (level >= 3) {
+      spells.add("charm-person");
+      spells.add("mirror-image");
+    }
+    if (level >= 6) spells.add("command");
+  }
+  if (level >= 20) {
+    spells.add("power-word-heal");
+    spells.add("power-word-kill");
+  }
+  return [...spells];
 }
 
 export function manuallyPreparedBardSpells(character: Character, spells: SpellRule[]): string[] {
   return spells
-    .filter((spell) => canChooseBardSpell(spell, bardClassLevel(character)) &&
+    .filter((spell) => canChooseBardSpell(spell, bardClassLevel(character), character.subclasses?.bard) &&
       spell.level > 0 && (character.preparedSpellIds ?? []).includes(spell.id))
     .map((spell) => spell.id);
 }
@@ -90,19 +102,19 @@ export function preparedBardSpells(character: Character, spells: SpellRule[]): s
   const knownSpellIds = new Set(spells.filter((spell) => canChooseBardSpell(spell, level) && spell.level > 0).map((spell) => spell.id));
   return [...new Set([
     ...manuallyPreparedBardSpells(character, spells),
-    ...bardAutomaticSpellIds(level).filter((id) => knownSpellIds.has(id)),
+    ...bardAutomaticSpellIds(level, character.subclasses?.bard).filter((id) => knownSpellIds.has(id)),
   ])];
 }
 
 /** Adds or removes one player-selected Bard spell without ever auto-preparing anything. */
 export function toggleBardSpell(character: Character, spell: SpellRule, spells: SpellRule[]): Character {
   const level = bardClassLevel(character);
-  if (!level || !canChooseBardSpell(spell, level)) return character;
+  if (!level || !canChooseBardSpell(spell, level, character.subclasses?.bard)) return character;
 
   const key = spell.level === 0 ? "spellIds" : "preparedSpellIds";
   const selected = character[key] ?? [];
   if (selected.includes(spell.id)) {
-    if (spell.level > 0 && bardAutomaticSpellIds(level).includes(spell.id)) return character;
+    if (spell.level > 0 && bardAutomaticSpellIds(level, character.subclasses?.bard).includes(spell.id)) return character;
     return { ...character, [key]: selected.filter((id) => id !== spell.id) };
   }
 
