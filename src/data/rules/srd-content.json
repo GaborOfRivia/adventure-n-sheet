@@ -1101,7 +1101,7 @@
           "id": "dazzling-footwork",
           "name": "Káprázatos lábmunka",
           "level": 3,
-          "description": "Páncél és pajzs nélkül előnyöd van a táncot is magában foglaló Előadás-próbákon; AC-d 10 + Ügyesség- és Karizma-módosítód. Ha Bárdi inspirációt használsz egy akció, bónuszakció vagy reakció részeként, ugyanannak a műveletnek a részeként pusztakezes csapást is végrehajthatsz. Pusztakezes támadásaidhoz Erő helyett Ügyességet használhatsz, sebzésük pedig az inspirációs kockád + Ügyesség módosítód.",
+          "description": "Amíg nem viselsz páncélt és nem használsz pajzsot, előnyöd van a táncot is magában foglaló Karizma (Előadás) próbákon, és az AC-d 10 + Ügyesség- és Karizma-módosítód. Ha Bárdi inspirációt költesz el egy akció, bónuszakció vagy reakció részeként, ugyanennek a műveletnek a részeként egy pusztakezes csapást is végrehajthatsz. Pusztakezes támadásaid támadódobásához Erő helyett Ügyességet használhatsz; sebzéskor a szokásos sebzés helyett az inspirációs kockáddal dobhatsz, és hozzáadhatod az Ügyesség-módosítódat. Ez a sebzésdobás nem fogyasztja el az inspirációs kockát.",
           "activation": "passive",
           "effects": []
         },
