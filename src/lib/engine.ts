@@ -170,6 +170,16 @@ export function cuttingWordsTotal(originalTotal: number, inspirationRoll: number
   return originalTotal - Math.max(0, Math.trunc(inspirationRoll));
 }
 
+/** Battle Magic allows a Valor Bard to make a weapon attack as a Bonus Action after casting an action-time spell. */
+export function canUseValorBattleMagic(
+  bardLevel: number,
+  subclassId: string | undefined,
+  spellCastingTime: string | undefined,
+): boolean {
+  return bardLevel >= 14 && subclassId === "college-of-valor" &&
+    spellCastingTime?.trim().toLocaleLowerCase("hu") === "1 akció";
+}
+
 /** College of Valor Extra Attack grants two attacks with the Attack action from Bard level 6. */
 export function valorExtraAttackCount(bardLevel: number, subclassId: string | undefined): number {
   return bardLevel >= 6 && subclassId === "college-of-valor" ? 2 : 1;
