@@ -160,9 +160,9 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
       )}
       <section className="ddb-prepared-spells" aria-label="Előkészített bárdvarázslatok">
         <h4>Előkészített varázslatok</h4>
-        {bardSpells.filter((spell) => spell.level > 0 && prepared.includes(spell.id)).length ? (
+        {bardSpells.filter((spell) => spell.level > 0 && prepared.includes(spell.id) && !discoveryIds.includes(spell.id)).length ? (
           <div className="ddb-prepared-spell-list">
-            {bardSpells.filter((spell) => spell.level > 0 && prepared.includes(spell.id)).map((spell) => (
+            {bardSpells.filter((spell) => spell.level > 0 && prepared.includes(spell.id) && !discoveryIds.includes(spell.id)).map((spell) => (
               <div className="ddb-prepared-spell" key={spell.id}>
                 <div className="ddb-prepared-spell-main">
                   <strong>{displayName(spell)}</strong>
