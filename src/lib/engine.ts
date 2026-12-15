@@ -994,6 +994,8 @@ export function applyRest(
 
   return {
     ...character,
+    unbreakableMajestyActive: false,
+    unbreakableMajestyTriggeredThisTurn: false,
     tricksterBlessingActive: rest === "long" ? false : character.tricksterBlessingActive,
     invokeDuplicityActive: rest === "long" ? false : character.invokeDuplicityActive,
     invokeDuplicityLocation: rest === "long" ? "" : character.invokeDuplicityLocation,
