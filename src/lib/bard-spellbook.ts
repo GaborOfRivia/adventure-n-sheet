@@ -74,6 +74,14 @@ export function loreMagicalDiscoveryOptions(spells: SpellRule[], bardLevel: numb
   return spells.filter((spell) => isEligibleLoreMagicalDiscovery(spell, bardLevel));
 }
 
+/** A Lore Bard can fill missing discoveries at level 6, then replace one only after gaining a Bard level. */
+export function canChangeLoreMagicalDiscoveries(character: Character): boolean {
+  const level = bardClassLevel(character);
+  if (character.subclasses?.bard !== "college-of-lore" || level < 6) return false;
+  const selectedCount = [...new Set(character.bardLoreMagicalDiscoverySpellIds ?? [])].length;
+  return selectedCount < 2 || level > (character.bardLoreMagicalDiscoveryLastChangedAtLevel ?? level);
+}
+
 export function loreMagicalDiscoverySpellIds(character: Character, spells: SpellRule[]): string[] {
   if (character.subclasses?.bard !== "college-of-lore" || bardClassLevel(character) < 6) return [];
   const selected = character.bardLoreMagicalDiscoverySpellIds ?? [];
