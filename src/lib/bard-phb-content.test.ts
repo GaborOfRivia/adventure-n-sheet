@@ -6,13 +6,13 @@ import { contentPackSchema } from "@/types/rules";
 describe("2024 PHB Bard spell catalogue", () => {
   it("validates the added Bard spell pack", () => {
     const parsed = contentPackSchema.parse(bardPhbContent);
-    expect(parsed.spells).toHaveLength(20);
+    expect(parsed.spells).toHaveLength(21);
   });
 
   it("loads every added Bard cantrip and 1st-level spell into the shared catalogue", () => {
     const addedIds = [
       "blade-ward", "dancing-lights", "friends", "message", "minor-illusion",
-      "prestidigitation", "starry-wisp", "thunderclap", "true-strike",
+      "prestidigitation", "starry-wisp", "thunderclap", "true-strike", "vicious-mockery",
       "animal-friendship", "color-spray", "comprehend-languages",
       "dissonant-whispers", "feather-fall", "heroism", "identify",
       "illusory-script", "longstrider", "silent-image", "sleep",
