@@ -39,6 +39,7 @@ import {
   combatInspirationBonus,
   valorExtraAttackCount,
   canReplaceValorAttackWithCantrip,
+  canUseValorBattleMagic,
   canUsePeerlessSkill,
   peerlessSkillTotal,
   bardDanceUnarmoredArmorClass,
@@ -2028,6 +2029,15 @@ describe("College of Lore Magical Discoveries", () => {
     character.subclasses = { bard: "college-of-lore" };
     character.bardLoreMagicalDiscoverySpellIds = ["one", "two", "invalid"];
     expect(loreMagicalDiscoverySpellIds(character, [one, two, invalid])).toEqual(["one", "two"]);
+  });
+});
+
+describe("College of Valor Battle Magic", () => {
+  it("allows a weapon attack as a Bonus Action after an action-time spell from Bard level 14", () => {
+    expect(canUseValorBattleMagic(14, "college-of-valor", "1 akció")).toBe(true);
+    expect(canUseValorBattleMagic(13, "college-of-valor", "1 akció")).toBe(false);
+    expect(canUseValorBattleMagic(14, "college-of-lore", "1 akció")).toBe(false);
+    expect(canUseValorBattleMagic(14, "college-of-valor", "1 bónuszakció")).toBe(false);
   });
 });
 

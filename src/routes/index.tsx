@@ -83,6 +83,7 @@ import {
   bardicInspirationDieAtLevel,
   canUsePeerlessSkill,
   valorExtraAttackCount,
+  canUseValorBattleMagic,
   peerlessSkillTotal,
   danceUnarmedDamageFormula,
   canTriggerBeguilingMagic,
@@ -3575,6 +3576,21 @@ function Index() {
                                     Harci inspiráció · támadás ({die})
                                   </button>
                                 </>
+                              );
+                            })()}
+                          </div>
+                        )}
+                        {entry.feature.id === "battle-magic" && (
+                          <div className="ddb-feature-controls">
+                            {(() => {
+                              const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+                              const available = canUseValorBattleMagic(bardLevel, character.subclasses?.bard, "1 akció");
+                              return (
+                                <p>
+                                  {available
+                                    ? "Ha egy akció varázslási idejű varázslatot vetsz be, a körödben bónuszakcióként egy fegyveres támadást is végrehajthatsz. A bónuszakciót külön vezesd, és válaszd ki a fegyvered támadását a támadások között."
+                                    : "Ez a képesség a Hősiesség kollégiuma bárdjának 14. szintjétől használható."}
+                                </p>
                               );
                             })()}
                           </div>
