@@ -20,7 +20,7 @@ const BARD_SPELL_IDS = new Set([
   "bestow-curse", "clairvoyance", "dispel-magic", "feign-death",
   "glyph-of-warding", "hypnotic-pattern", "mass-healing-word",
   "nondetection", "sending", "speak-with-dead", "tongues",
-  "confusion", "dimension-door", "freedom-of-movement", "locate-creature",
+  "confusion", "dimension-door", "freedom-of-movement", "greater-restoration", "locate-creature",
   "dominate-person", "geas", "legend-lore", "mass-cure-wounds",
   "modify-memory", "planar-binding", "raise-dead", "scrying",
   "find-the-path", "heroes-feast", "true-seeing",
