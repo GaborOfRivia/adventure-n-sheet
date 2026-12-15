@@ -80,6 +80,7 @@ import {
   spellTargetCountAtLevel,
   spellSaveDC,
   canUseCountercharm,
+  canReplaceValorAttackWithCantrip,
   bardicInspirationDieAtLevel,
   canUsePeerlessSkill,
   peerlessSkillTotal,
@@ -3541,6 +3542,22 @@ function Index() {
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "extra-attack" && (
+                          <div className="ddb-feature-controls">
+                            <p>A Bárd varázskönyvében kiválasztott, akció varázslási idejű varázstrükkök egyikét a Támadás akció két támadása közül az egyik helyett mondhatod el.</p>
+                            <div className="ddb-feature-actions">
+                              {selectedBardCantrips(character, bardSpellList)
+                                .map((spellId) => bardSpellList.find((spell) => spell.id === spellId))
+                                .filter((spell): spell is SpellRule => spell !== undefined && canReplaceValorAttackWithCantrip(bardLevel, character.subclasses?.bard, spell.level, spell.castingTime))
+                                .map((spell) => (
+                                  <button key={spell.id} type="button" className="ddb-secondary-button" disabled={!rollReady} onClick={() => void castSpell(spell)}>
+                                    {spellDisplayName(spell)} · Extra támadásként
+                                  </button>
+                                ))}
+                            </div>
+                            <small>A varázstrükk elmondását a vezérlő elindítja; a két támadásból felhasznált egy támadást és a köröd akcióját az asztalnál kövesd.</small>
+                          </div>
+                        )}
                         {entry.feature.id === "combat-inspiration" && (
                           <div className="ddb-feature-controls">
                             {(() => {

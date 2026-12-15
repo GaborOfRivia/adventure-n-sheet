@@ -1249,7 +1249,7 @@
           "id": "extra-attack",
           "name": "Extra támadás",
           "level": 6,
-          "description": "A Támadás akcióddal egy helyett két támadást hajthatsz végre. E támadások egyikét helyettesítheted egy olyan cantrip elvarázslásával, amelynek varázslási ideje egy akció.",
+          "description": "Amikor a körödben a Támadás akciót használod, egy helyett két támadást hajthatsz végre. E két támadás egyikét helyettesítheted egy általad ismert bárd varázstrükk elmondásával, ha annak varázslási ideje egy akció.",
           "activation": "passive",
           "effects": []
         },
