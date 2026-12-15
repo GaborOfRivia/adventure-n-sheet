@@ -110,6 +110,7 @@ export function preparedBardSpells(character: Character, spells: SpellRule[]): s
 export function toggleBardSpell(character: Character, spell: SpellRule, spells: SpellRule[]): Character {
   const level = bardClassLevel(character);
   if (!level || !canChooseBardSpell(spell, level, character.subclasses?.bard)) return character;
+  if (spell.level > 0 && bardAutomaticSpellIds(level, character.subclasses?.bard).includes(spell.id)) return character;
 
   const key = spell.level === 0 ? "spellIds" : "preparedSpellIds";
   const selected = character[key] ?? [];
