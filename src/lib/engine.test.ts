@@ -28,6 +28,7 @@ import {
   spellSaveDC,
   canUseCountercharm,
   jackOfAllTradesBonus,
+  superiorInspirationUsesAfterInitiative,
   searUndeadDamageFormula,
   deriveSheet,
   evaluateFormula,
@@ -1720,5 +1721,27 @@ describe("2024 Bard spell preparation and Magical Secrets", () => {
     const selected = toggleBardSpell(bard, secret, [secret]);
     expect(selected.preparedSpellIds).toEqual(["healing-word"]);
     expect(preparedBardSpells(selected, [secret])).toEqual(["healing-word"]);
+  });
+});
+
+
+describe("Bard · Felsőbbrendű inspiráció (Superior Inspiration)", () => {
+  it("restores expended Bardic Inspiration uses to two on an initiative roll from Bard level 18", () => {
+    expect(superiorInspirationUsesAfterInitiative(0, 18)).toBe(2);
+    expect(superiorInspirationUsesAfterInitiative(1, 18)).toBe(2);
+  });
+
+  it("does not reduce a pool that already has at least two uses", () => {
+    expect(superiorInspirationUsesAfterInitiative(2, 18)).toBe(2);
+    expect(superiorInspirationUsesAfterInitiative(4, 18)).toBe(4);
+  });
+
+  it("does not restore uses before Bard level 18", () => {
+    expect(superiorInspirationUsesAfterInitiative(0, 17)).toBe(0);
+    expect(superiorInspirationUsesAfterInitiative(1, 5)).toBe(1);
+  });
+
+  it("uses the Bard class level, not total character level", () => {
+    expect(superiorInspirationUsesAfterInitiative(0, 1)).toBe(0);
   });
 });
