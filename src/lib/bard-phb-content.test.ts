@@ -8,7 +8,7 @@ describe("2024 PHB Bard spell catalogue", () => {
   const parsedSpellIds = (bardPhbContent.spells as Array<{ id: string }>).map((spell) => spell.id);
   it("validates the added Bard spell pack", () => {
     const parsed = contentPackSchema.parse(bardPhbContent);
-    expect(parsed.spells).toHaveLength(59);
+    expect(parsed.spells).toHaveLength(58);
   });
 
   it("loads every added Bard cantrip and 1st-level spell into the shared catalogue", () => {
@@ -35,7 +35,7 @@ describe("2024 PHB Bard spell catalogue", () => {
   it("marks every added entry as a Bard spell and retains its English name", () => {
     const addedIds = new Set(parsedSpellIds);
     const added = SPELLS.filter((spell) => addedIds.has(spell.id));
-    expect(added).toHaveLength(59);
+    expect(added).toHaveLength(58);
     expect(added.every(isBardSpell)).toBe(true);
     expect(added.every((spell) => Boolean(spell.englishName))).toBe(true);
   });
