@@ -36,6 +36,22 @@ export function canUseCountercharm(
   return bardLevel >= 7 && reactionAvailable && failedSaveAgainstCharmOrFear;
 }
 
+/** Beguiling Magic triggers only after a Glamour Bard spends a spell slot on a leveled Enchantment or Illusion spell. */
+export function canTriggerBeguilingMagic(
+  bardLevel: number,
+  subclassId: string | undefined,
+  spellLevel: number,
+  school: string | undefined,
+  usedSpellSlot: boolean,
+): boolean {
+  const normalizedSchool = school?.trim().toLocaleLowerCase("hu");
+  return bardLevel >= 3 &&
+    subclassId === "college-of-glamour" &&
+    spellLevel > 0 &&
+    usedSpellSlot &&
+    (normalizedSchool === "bűbáj" || normalizedSchool === "illúzió");
+}
+
 export function spellSaveDC(proficiencyBonus: number, abilityModifier: number): number {
   return 8 + proficiencyBonus + abilityModifier;
 }

@@ -1141,6 +1141,10 @@
           "id": "beguiling-magic",
           "name": "Bűvölő mágia",
           "level": 3,
+          "uses": {
+            "max": "1",
+            "recharge": "long"
+          },
           "description": "A Charm Person és Mirror Image varázslatok mindig elő vannak készítve számodra. Miután varázshely felhasználásával Elbűvölés vagy Illúzió varázslatot varázsolsz, egy általad látott, 60 lábon belüli lény Bölcsesség mentődobást tesz a varázslatmentő DC-d ellen. Kudarc esetén 1 percre Bűvölt vagy Rémült állapotba kerül (te választod); a mentést minden köre végén megismételheti. Használat után hosszú pihenővel vagy egy Bárdi inspiráció elköltésével töltődik vissza.",
           "activation": "passive",
           "effects": []

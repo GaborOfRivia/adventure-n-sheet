@@ -27,6 +27,7 @@ import {
   isClericCantrip,
   spellSaveDC,
   canUseCountercharm,
+  canTriggerBeguilingMagic,
   jackOfAllTradesBonus,
   superiorInspirationUsesAfterInitiative,
   searUndeadDamageFormula,
@@ -1743,5 +1744,30 @@ describe("Bard · Felsőbbrendű inspiráció (Superior Inspiration)", () => {
 
   it("uses the Bard class level, not total character level", () => {
     expect(superiorInspirationUsesAfterInitiative(0, 1)).toBe(0);
+  });
+});
+
+
+describe("Bard · Bűvölő mágia", () => {
+  it("triggers after a Glamour Bard 3+ spends a slot on an Enchantment spell", () => {
+    expect(canTriggerBeguilingMagic(3, "college-of-glamour", 1, "Bűbáj", true)).toBe(true);
+  });
+
+  it("triggers after a Glamour Bard spends a slot on an Illusion spell", () => {
+    expect(canTriggerBeguilingMagic(6, "college-of-glamour", 3, "Illúzió", true)).toBe(true);
+  });
+
+  it("does not trigger for cantrips, rituals without slots, or spells cast without a slot", () => {
+    expect(canTriggerBeguilingMagic(3, "college-of-glamour", 0, "Illúzió", false)).toBe(false);
+    expect(canTriggerBeguilingMagic(3, "college-of-glamour", 1, "Bűbáj", false)).toBe(false);
+  });
+
+  it("does not trigger for another Bard college or below Bard level 3", () => {
+    expect(canTriggerBeguilingMagic(3, "college-of-lore", 1, "Bűbáj", true)).toBe(false);
+    expect(canTriggerBeguilingMagic(2, "college-of-glamour", 1, "Bűbáj", true)).toBe(false);
+  });
+
+  it("does not trigger for spells from other schools", () => {
+    expect(canTriggerBeguilingMagic(3, "college-of-glamour", 1, "Nekromancia", true)).toBe(false);
   });
 });
