@@ -4,6 +4,7 @@ import { SPELLS } from "@/lib/rules";
 import {
   bardAutomaticSpellIds,
   canChangeLoreMagicalDiscoveries,
+  canReplaceBardSpellSelection,
   canCastCommandWithMantle,
   canChooseBardSpell,
   isBardSpell,
@@ -207,3 +208,45 @@ describe("Bard · Tudás kollégiuma Mágikus felfedezések cseréje", () => {
   });
 });
 
+
+describe("Bard · varázslatcsere szintlépéskor", () => {
+  const spellCharacter = (level: number, prepared: string[], cantrips: string[], spellChangedAt?: number, cantripChangedAt?: number): Character => ({
+    classId: "bard",
+    level,
+    preparedSpellIds: prepared,
+    spellIds: cantrips,
+    bardSpellReplacementLastChangedAtLevel: spellChangedAt,
+    bardCantripReplacementLastChangedAtLevel: cantripChangedAt,
+  } as unknown as Character);
+
+  it("allows only one prepared-spell replacement at a Bard level", () => {
+    const cureWounds = SPELLS.find((spell) => spell.id === "cure-wounds")!;
+    const used = spellCharacter(3, ["cure-wounds"], [], 3);
+    expect(canReplaceBardSpellSelection(used, false)).toBe(false);
+    expect(toggleBardSpell(used, cureWounds, SPELLS)).toBe(used);
+
+    const available = spellCharacter(4, ["cure-wounds"], [], 3);
+    expect(canReplaceBardSpellSelection(available, false)).toBe(true);
+    const changed = toggleBardSpell(available, cureWounds, SPELLS);
+    expect(changed.preparedSpellIds).toEqual([]);
+    expect(changed.bardSpellReplacementLastChangedAtLevel).toBe(4);
+  });
+
+  it("tracks cantrip replacement separately from prepared spells", () => {
+    const light = SPELLS.find((spell) => spell.id === "light")!;
+    const character = spellCharacter(5, [], ["light"], 5, 4);
+    expect(canReplaceBardSpellSelection(character, true)).toBe(true);
+    const changed = toggleBardSpell(character, light, SPELLS);
+    expect(changed.spellIds).toEqual([]);
+    expect(changed.bardCantripReplacementLastChangedAtLevel).toBe(5);
+    expect(changed.bardSpellReplacementLastChangedAtLevel).toBe(5);
+  });
+
+  it("does not consume the replacement when adding a spell into an available slot", () => {
+    const cureWounds = SPELLS.find((spell) => spell.id === "cure-wounds")!;
+    const character = spellCharacter(3, [], [], 2);
+    const changed = toggleBardSpell(character, cureWounds, SPELLS);
+    expect(changed.preparedSpellIds).toContain("cure-wounds");
+    expect(changed.bardSpellReplacementLastChangedAtLevel).toBe(2);
+  });
+});
