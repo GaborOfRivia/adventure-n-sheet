@@ -6934,7 +6934,7 @@ function Index() {
               <ol>
                 {rollLog.map((entry, index) => (
                   <li key={`${entry.time}-${index}`}>
-                    <span>
+                    <div className="ddb-roll-entry">
                       <strong>{entry.playerName ? `${entry.playerName} · ${entry.label.replace(`${entry.playerName} · `, "")}` : entry.label}</strong>
                       <small>{entry.formula}</small>
                       {bardClassLevel(character) >= 14 && character.subclasses?.bard === "college-of-lore" &&
@@ -6957,7 +6957,7 @@ function Index() {
                           {peerlessSkillMessage && <small role="status">{peerlessSkillMessage}</small>}
                         </form>
                       )}
-                    </span>
+                    </div>
                     <b>{entry.total}</b>
                   </li>
                 ))}
