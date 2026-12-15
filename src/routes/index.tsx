@@ -81,6 +81,7 @@ import {
   spellSaveDC,
   canUseCountercharm,
   bardicInspirationDieAtLevel,
+  danceUnarmedDamageFormula,
   canTriggerBeguilingMagic,
   canTriggerUnbreakableMajesty,
   superiorInspirationUsesAfterInitiative,
@@ -320,6 +321,9 @@ function Index() {
   const [beguilingMagicTarget, setBeguilingMagicTarget] = useState("");
   const [beguilingMagicCondition, setBeguilingMagicCondition] = useState<"charmed" | "frightened">("charmed");
   const [mantleOfInspirationTargets, setMantleOfInspirationTargets] = useState("");
+  const [danceInspiringMovementEnemyConfirmed, setDanceInspiringMovementEnemyConfirmed] = useState(false);
+  const [danceInspiringMovementAlly, setDanceInspiringMovementAlly] = useState("");
+
   const [tollTheDeadTargetMissingHp, setTollTheDeadTargetMissingHp] = useState(false);
   const [selectedSpellSlotLevels, setSelectedSpellSlotLevels] = useState<Record<string, number>>({});
   const reservedResources = useRef(new Set<string>());
@@ -3458,6 +3462,114 @@ function Index() {
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "dazzling-footwork" && (
+                          <div className="ddb-feature-controls">
+                            {(() => {
+                              const inspiration = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
+                              const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+                              const unarmored = character.wearingArmor !== true && character.usingShield !== true;
+                              const damageFormula = danceUnarmedDamageFormula(bardLevel, derived.abilities.dex.modifier);
+                              const attackBonus = derived.abilities.dex.modifier + derived.proficiencyBonus;
+                              return (
+                                <>
+                                  <p>Védtelen táncos: {unarmored ? "a páncél nélküli és pajzs nélküli feltétel teljesül." : "vedd le a páncélt és a pajzsot a képesség használatához."} A táncot is magában foglaló Karizma (Előadás) próbák előnnyel történnek.</p>
+                                  <p>Pusztakezes támadás: Ügyesség alapú támadódobás (+{attackBonus}); sebzés: {damageFormula} zúzó sebzés. A sebzésdobás nem fogyasztja el az inspirációs kockát.</p>
+                                  <button
+                                    type="button"
+                                    className="ddb-secondary-button"
+                                    disabled={!unarmored || !inspiration || inspiration.current <= 0 || !rollReady}
+                                    onClick={async () => {
+                                      if (!unarmored || !inspiration || inspiration.current <= 0) return;
+                                      const result = await performRoll(`1d20+${attackBonus}`, "Káprázatos lábmunka · pusztakezes támadás", "attack");
+                                      if (!result) return;
+                                      spendFeatureResource(inspiration);
+                                      setSpellCastNotice("Elköltöttél egy Bárdi inspirációt, és végrehajtottad a pusztakezes támadást. Az Agile Strikes részeként ez ugyanannak az akciónak, bónuszakciónak vagy reakciónak a része; nem igényel külön műveletet.");
+                                    }}
+                                  >
+                                    Bárdi inspiráció elköltése · pusztakezes támadás
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="ddb-secondary-button"
+                                    disabled={!unarmored || !rollReady}
+                                    onClick={() => void performRoll(damageFormula, "Káprázatos lábmunka · pusztakezes sebzés", "damage")}
+                                  >
+                                    Pusztakezes sebzés dobása
+                                  </button>
+                                </>
+                              );
+                            })()}
+                          </div>
+                        )}
+                        {entry.feature.id === "inspiring-movement" && (
+                          <div className="ddb-feature-controls">
+                            {(() => {
+                              const inspiration = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
+                              const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+                              return (
+                                <>
+                                  <label className="ddb-inline-edit">
+                                    Szövetséges neve (50 lábon belül)
+                                    <input value={danceInspiringMovementAlly} onChange={(event) => setDanceInspiringMovementAlly(event.target.value)} placeholder="Szövetséges neve" />
+                                  </label>
+                                  <label className="ddb-inline-edit">
+                                    <input type="checkbox" checked={danceInspiringMovementEnemyConfirmed} onChange={(event) => setDanceInspiringMovementEnemyConfirmed(event.target.checked)} />
+                                    Megerősítem: egy általam látott ellenség 5 lábon belül fejezte be a körét.
+                                  </label>
+                                  <small>Te és a kiválasztott szövetséges legfeljebb a saját sebességetek felével mozoghattok. A mozgás nem vált ki lehetőség támadást; mindketten a reakciótokat használjátok.</small>
+                                  <button
+                                    type="button"
+                                    className="ddb-secondary-button"
+                                    disabled={bardLevel < 6 || !inspiration || inspiration.current <= 0 || !danceInspiringMovementEnemyConfirmed || !danceInspiringMovementAlly.trim()}
+                                    onClick={() => {
+                                      if (!inspiration || inspiration.current <= 0 || !danceInspiringMovementEnemyConfirmed || !danceInspiringMovementAlly.trim()) return;
+                                      spendFeatureResource(inspiration);
+                                      setSpellCastNotice(`Inspiráló mozgás: te és ${danceInspiringMovementAlly.trim()} legfeljebb a sebességetek felével mozoghattok, lehetőség támadás kiváltása nélkül. Mindketten felhasználtátok a reakciótokat.`);
+                                      setDanceInspiringMovementEnemyConfirmed(false);
+                                      setDanceInspiringMovementAlly("");
+                                    }}
+                                  >
+                                    Inspiráló mozgás használata · reakció
+                                  </button>
+                                </>
+                              );
+                            })()}
+                          </div>
+                        )}
+                        {entry.feature.id === "tandem-footwork" && (
+                          <div className="ddb-feature-controls">
+                            {(() => {
+                              const inspiration = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
+                              const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+                              const incapacitated = hasIncapacitatingCondition(character.conditions);
+                              const die = bardicInspirationDieAtLevel(bardLevel);
+                              return (
+                                <>
+                                  <p>A kezdeményezésdobás után használható. A 30 lábon belüli, téged látó vagy halló szövetségesek ugyanazt a bónuszt kapják a kezdeményezésükhöz.</p>
+                                  <button
+                                    type="button"
+                                    className="ddb-secondary-button"
+                                    disabled={bardLevel < 6 || incapacitated || !inspiration || inspiration.current <= 0 || rollLog[0]?.kind !== "initiative" || !rollReady}
+                                    onClick={async () => {
+                                      if (!inspiration || inspiration.current <= 0 || incapacitated) return;
+                                      const result = await performRoll(die, "Összehangolt lábmunka · kezdeményezési bónusz", "check", false, "initiative");
+                                      if (!result) return;
+                                      spendFeatureResource(inspiration);
+                                      setSpellCastNotice(`Összehangolt lábmunka: te és a 30 lábon belüli, téged látó vagy halló szövetségeseid +${result.total} bónuszt kaptok a kezdeményezéshez.`);
+                                    }}
+                                  >
+                                    Összehangolt lábmunka · {die} dobása
+                                  </button>
+                                </>
+                              );
+                            })()}
+                          </div>
+                        )}
+                        {entry.feature.id === "leading-evasion" && (
+                          <div className="ddb-feature-controls">
+                            <p>A 14. szintű képesség saját Kitérésed mellett az 5 lábon belüli szövetségesekre is kiterjeszthető, ha ugyanazt az Ügyesség mentődobást végzik. Cselekvőképtelenül nem működik.</p>
+                          </div>
+                        )}
                         {entry.feature.id === "mantle-of-inspiration" && (
                           <div className="ddb-feature-controls">
                             {(() => {

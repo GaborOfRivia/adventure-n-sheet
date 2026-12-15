@@ -36,6 +36,89 @@ export function canUseCountercharm(
   return bardLevel >= 7 && reactionAvailable && failedSaveAgainstCharmOrFear;
 }
 
+/** College of Dance AC applies only without armor or a shield. */
+export function bardDanceUnarmoredArmorClass(
+  bardLevel: number,
+  subclassId: string | undefined,
+  dexterityModifier: number,
+  charismaModifier: number,
+  wearingArmor: boolean,
+  usingShield: boolean,
+): number | undefined {
+  if (bardLevel < 3 || subclassId !== "college-of-dance" || wearingArmor || usingShield) return undefined;
+  return 10 + dexterityModifier + charismaModifier;
+}
+
+/** Dance Virtuoso grants advantage only on dancing-related Charisma (Performance) checks. */
+export function hasDanceVirtuosoAdvantage(
+  bardLevel: number,
+  subclassId: string | undefined,
+  wearingArmor: boolean,
+  usingShield: boolean,
+  checkAbility: string,
+  skillId: string,
+  involvesDancing: boolean,
+): boolean {
+  return bardLevel >= 3 && subclassId === "college-of-dance" &&
+    !wearingArmor && !usingShield &&
+    checkAbility === "cha" && skillId === "performance" && involvesDancing;
+}
+
+/** All Dazzling Footwork benefits require no armor and no shield. */
+export function canUseDanceAgileStrikes(
+  bardLevel: number,
+  subclassId: string | undefined,
+  wearingArmor: boolean,
+  usingShield: boolean,
+  expendedBardicInspirationAsPartOfAction: boolean,
+): boolean {
+  return bardLevel >= 3 && subclassId === "college-of-dance" &&
+    !wearingArmor && !usingShield && expendedBardicInspirationAsPartOfAction;
+}
+
+/** Dance Bard unarmed strike damage replaces normal damage with BI die + Dexterity modifier. */
+export function danceUnarmedDamageFormula(
+  bardLevel: number,
+  dexterityModifier: number,
+): string {
+  return `${bardicInspirationDieAtLevel(bardLevel)}${dexterityModifier < 0 ? "" : "+"}${dexterityModifier}`;
+}
+
+/** Inspiring Movement is available after a visible enemy ends its turn within 5 feet. */
+export function canUseInspiringMovement(
+  bardLevel: number,
+  subclassId: string | undefined,
+  enemyVisibleWithin5Feet: boolean,
+  reactionAvailable: boolean,
+  inspirationAvailable: boolean,
+): boolean {
+  return bardLevel >= 6 && subclassId === "college-of-dance" &&
+    enemyVisibleWithin5Feet && reactionAvailable && inspirationAvailable;
+}
+
+/** Tandem Footwork can be chosen when rolling initiative, unless the Bard is incapacitated. */
+export function canUseTandemFootwork(
+  bardLevel: number,
+  subclassId: string | undefined,
+  incapacitated: boolean,
+  inspirationAvailable: boolean,
+): boolean {
+  return bardLevel >= 6 && subclassId === "college-of-dance" &&
+    !incapacitated && inspirationAvailable;
+}
+
+/** Leading Evasion shares Evasion with nearby allies only for the same Dexterity save. */
+export function leadingEvasionAppliesToAlly(
+  bardLevel: number,
+  subclassId: string | undefined,
+  incapacitated: boolean,
+  sameDexteritySave: boolean,
+  allyWithin5Feet: boolean,
+): boolean {
+  return bardLevel >= 14 && subclassId === "college-of-dance" &&
+    !incapacitated && sameDexteritySave && allyWithin5Feet;
+}
+
 export function bardicInspirationDieAtLevel(bardLevel: number): "1d6" | "1d8" | "1d10" | "1d12" {
   if (bardLevel >= 15) return "1d12";
   if (bardLevel >= 10) return "1d10";
@@ -809,9 +892,19 @@ export function deriveSheet(
   }
   const barbarianUsesUnarmoredDefense =
     (classLevelMap.barbarian ?? 0) >= 1 && character.wearingArmor !== true;
-  const calculatedBaseArmorClass = barbarianUsesUnarmoredDefense
-    ? 10 + abilities.dex.modifier + abilities.con.modifier + (modifiers["ac"] ?? 0)
-    : 10 + abilities.dex.modifier + (modifiers["ac"] ?? 0);
+  const bardDanceArmorClass = bardDanceUnarmoredArmorClass(
+    classLevelMap.bard ?? 0,
+    character.subclasses?.bard,
+    abilities.dex.modifier,
+    abilities.cha.modifier,
+    character.wearingArmor === true,
+    character.usingShield === true,
+  );
+  const calculatedBaseArmorClass = bardDanceArmorClass !== undefined
+    ? bardDanceArmorClass + (modifiers["ac"] ?? 0)
+    : barbarianUsesUnarmoredDefense
+      ? 10 + abilities.dex.modifier + abilities.con.modifier + (modifiers["ac"] ?? 0)
+      : 10 + abilities.dex.modifier + (modifiers["ac"] ?? 0);
   const baseArmorClass = character.acOverride ?? setValues["ac"] ?? calculatedBaseArmorClass;
   const shieldOfFaithOnSelf =
     (character.concentrationSpell?.spellId === "shield-of-faith" && character.concentrationSpell.targetIsSelf === true) ||

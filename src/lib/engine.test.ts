@@ -28,6 +28,13 @@ import {
   spellSaveDC,
   canUseCountercharm,
   bardicInspirationDieAtLevel,
+  bardDanceUnarmoredArmorClass,
+  hasDanceVirtuosoAdvantage,
+  canUseDanceAgileStrikes,
+  danceUnarmedDamageFormula,
+  canUseInspiringMovement,
+  canUseTandemFootwork,
+  leadingEvasionAppliesToAlly,
   canTriggerBeguilingMagic,
   canTriggerUnbreakableMajesty,
   jackOfAllTradesBonus,
@@ -1812,5 +1819,71 @@ describe("Unbreakable Majesty", () => {
   it("triggers only once per turn and cannot protect an incapacitated Bard", () => {
     expect(canTriggerUnbreakableMajesty(14, "college-of-glamour", true, true, false)).toBe(false);
     expect(canTriggerUnbreakableMajesty(14, "college-of-glamour", true, false, true)).toBe(false);
+  });
+});
+
+
+describe("College of Dance", () => {
+  it("uses Dexterity plus Charisma for Unarmored Defense only without armor or a shield", () => {
+    expect(bardDanceUnarmoredArmorClass(3, "college-of-dance", 3, 4, false, false)).toBe(17);
+    expect(bardDanceUnarmoredArmorClass(2, "college-of-dance", 3, 4, false, false)).toBeUndefined();
+    expect(bardDanceUnarmoredArmorClass(3, "college-of-lore", 3, 4, false, false)).toBeUndefined();
+    expect(bardDanceUnarmoredArmorClass(3, "college-of-dance", 3, 4, true, false)).toBeUndefined();
+    expect(bardDanceUnarmoredArmorClass(3, "college-of-dance", 3, 4, false, true)).toBeUndefined();
+  });
+
+  it("requires the level-6 trigger, reaction, and Bardic Inspiration for Inspiring Movement", () => {
+    expect(canUseInspiringMovement(6, "college-of-dance", true, true, true)).toBe(true);
+    expect(canUseInspiringMovement(5, "college-of-dance", true, true, true)).toBe(false);
+    expect(canUseInspiringMovement(6, "college-of-lore", true, true, true)).toBe(false);
+    expect(canUseInspiringMovement(6, "college-of-dance", false, true, true)).toBe(false);
+    expect(canUseInspiringMovement(6, "college-of-dance", true, false, true)).toBe(false);
+    expect(canUseInspiringMovement(6, "college-of-dance", true, true, false)).toBe(false);
+  });
+
+  it("allows Tandem Footwork on initiative only when conscious and inspiration is available", () => {
+    expect(canUseTandemFootwork(6, "college-of-dance", false, true)).toBe(true);
+    expect(canUseTandemFootwork(5, "college-of-dance", false, true)).toBe(false);
+    expect(canUseTandemFootwork(6, "college-of-valor", false, true)).toBe(false);
+    expect(canUseTandemFootwork(6, "college-of-dance", true, true)).toBe(false);
+    expect(canUseTandemFootwork(6, "college-of-dance", false, false)).toBe(false);
+  });
+
+  it("shares Leading Evasion only with an ally making the same Dexterity save within 5 feet", () => {
+    expect(leadingEvasionAppliesToAlly(14, "college-of-dance", false, true, true)).toBe(true);
+    expect(leadingEvasionAppliesToAlly(13, "college-of-dance", false, true, true)).toBe(false);
+    expect(leadingEvasionAppliesToAlly(14, "college-of-lore", false, true, true)).toBe(false);
+    expect(leadingEvasionAppliesToAlly(14, "college-of-dance", true, true, true)).toBe(false);
+    expect(leadingEvasionAppliesToAlly(14, "college-of-dance", false, false, true)).toBe(false);
+    expect(leadingEvasionAppliesToAlly(14, "college-of-dance", false, true, false)).toBe(false);
+  });
+});
+
+describe("College of Dance Dazzling Footwork", () => {
+  it("grants Dance Virtuoso advantage only on dancing-related Charisma Performance checks without armor or shield", () => {
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", false, false, "cha", "performance", true)).toBe(true);
+    expect(hasDanceVirtuosoAdvantage(2, "college-of-dance", false, false, "cha", "performance", true)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-lore", false, false, "cha", "performance", true)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", true, false, "cha", "performance", true)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", false, true, "cha", "performance", true)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", false, false, "cha", "performance", false)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", false, false, "dex", "performance", true)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", false, false, "cha", "acrobatics", true)).toBe(false);
+  });
+
+  it("allows Agile Strikes only when Bardic Inspiration is expended as part of an action, without armor or shield", () => {
+    expect(canUseDanceAgileStrikes(3, "college-of-dance", false, false, true)).toBe(true);
+    expect(canUseDanceAgileStrikes(2, "college-of-dance", false, false, true)).toBe(false);
+    expect(canUseDanceAgileStrikes(3, "college-of-glamour", false, false, true)).toBe(false);
+    expect(canUseDanceAgileStrikes(3, "college-of-dance", true, false, true)).toBe(false);
+    expect(canUseDanceAgileStrikes(3, "college-of-dance", false, true, true)).toBe(false);
+    expect(canUseDanceAgileStrikes(3, "college-of-dance", false, false, false)).toBe(false);
+  });
+
+  it("uses the Bardic Inspiration die plus Dexterity modifier for Dance unarmed strike damage", () => {
+    expect(danceUnarmedDamageFormula(3, 3)).toBe("1d6+3");
+    expect(danceUnarmedDamageFormula(5, 2)).toBe("1d8+2");
+    expect(danceUnarmedDamageFormula(10, 4)).toBe("1d10+4");
+    expect(danceUnarmedDamageFormula(15, -1)).toBe("1d12-1");
   });
 });
