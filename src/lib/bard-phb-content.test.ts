@@ -115,3 +115,39 @@ describe("Bard · Teremtés szavai (Words of Creation)", () => {
     expect(toggleBardSpell(character, kill!, SPELLS)).toBe(character);
   });
 });
+
+
+describe("Bard · A Káprázat kollégiuma automatikusan előkészített varázslatai", () => {
+  const glamourCharacter = (level: number): Character => ({
+    classId: "bard",
+    level,
+    subclasses: { bard: "college-of-glamour" },
+    preparedSpellIds: [],
+  } as unknown as Character);
+
+  it("automatically prepares Charm Person and Mirror Image from level 3", () => {
+    const character = glamourCharacter(3);
+    expect(bardAutomaticSpellIds(3, character.subclasses?.bard)).toEqual(["charm-person", "mirror-image"]);
+    expect(preparedBardSpells(character, SPELLS)).toEqual(["charm-person", "mirror-image"]);
+  });
+
+  it("adds Command at level 6 without counting subclass spells against the manual preparation limit", () => {
+    const character = glamourCharacter(6);
+    expect(preparedBardSpells(character, SPELLS)).toEqual(["charm-person", "mirror-image", "command"]);
+    expect(manuallyPreparedBardSpells(character, SPELLS)).toEqual([]);
+  });
+
+  it("does not grant Glamour spells to another Bard subclass or to a Bard without a subclass", () => {
+    expect(bardAutomaticSpellIds(6, "college-of-lore")).toEqual([]);
+    expect(bardAutomaticSpellIds(6)).toEqual([]);
+  });
+
+  it("prevents manually removing always-prepared Glamour spells", () => {
+    const character = glamourCharacter(6);
+    for (const id of ["charm-person", "mirror-image", "command"]) {
+      const spell = SPELLS.find((entry) => entry.id === id);
+      expect(spell, id).toBeDefined();
+      expect(toggleBardSpell(character, spell!, SPELLS)).toBe(character);
+    }
+  });
+});
