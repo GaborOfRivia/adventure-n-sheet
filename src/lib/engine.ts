@@ -49,6 +49,41 @@ export function bardDanceUnarmoredArmorClass(
   return 10 + dexterityModifier + charismaModifier;
 }
 
+/** Dance Virtuoso grants advantage only on dancing-related Charisma (Performance) checks. */
+export function hasDanceVirtuosoAdvantage(
+  bardLevel: number,
+  subclassId: string | undefined,
+  wearingArmor: boolean,
+  usingShield: boolean,
+  checkAbility: string,
+  skillId: string,
+  involvesDancing: boolean,
+): boolean {
+  return bardLevel >= 3 && subclassId === "college-of-dance" &&
+    !wearingArmor && !usingShield &&
+    checkAbility === "cha" && skillId === "performance" && involvesDancing;
+}
+
+/** All Dazzling Footwork benefits require no armor and no shield. */
+export function canUseDanceAgileStrikes(
+  bardLevel: number,
+  subclassId: string | undefined,
+  wearingArmor: boolean,
+  usingShield: boolean,
+  expendedBardicInspirationAsPartOfAction: boolean,
+): boolean {
+  return bardLevel >= 3 && subclassId === "college-of-dance" &&
+    !wearingArmor && !usingShield && expendedBardicInspirationAsPartOfAction;
+}
+
+/** Dance Bard unarmed strike damage replaces normal damage with BI die + Dexterity modifier. */
+export function danceUnarmedDamageFormula(
+  bardLevel: number,
+  dexterityModifier: number,
+): string {
+  return `${bardicInspirationDieAtLevel(bardLevel)}${dexterityModifier < 0 ? "" : "+"}${dexterityModifier}`;
+}
+
 /** Inspiring Movement is available after a visible enemy ends its turn within 5 feet. */
 export function canUseInspiringMovement(
   bardLevel: number,
