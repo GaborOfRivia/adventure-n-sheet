@@ -50,6 +50,12 @@ export function jackOfAllTradesBonus(
     : 0;
 }
 
+/** Superior Inspiration restores expended Bardic Inspiration uses to a minimum of two on initiative. */
+export function superiorInspirationUsesAfterInitiative(currentUses: number, bardLevel: number): number {
+  const uses = Number.isFinite(currentUses) ? Math.max(0, Math.trunc(currentUses)) : 0;
+  return bardLevel >= 18 ? Math.max(uses, 2) : uses;
+}
+
 export function indomitableMightTarget(target: string, primalKnowledgeActive: boolean): string {
   if (target === "skill.athletics") return "ability-check.str";
   if (
