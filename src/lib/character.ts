@@ -164,6 +164,8 @@ export interface Character {
   bardLoreBonusSkills?: string[];
   /** Two always-prepared Cleric, Druid, or Wizard spells learned through College of Lore. */
   bardLoreMagicalDiscoverySpellIds?: string[];
+  /** Bard level at which the last College of Lore Magical Discovery choice was made. */
+  bardLoreMagicalDiscoveryLastChangedAtLevel?: number;
   /** Bard Expertise skill selections (up to two at Bard 2, four at Bard 9). */
   bardExpertiseSkills?: string[];
   /** Whether College of Glamour Unbreakable Majesty is currently active. */
@@ -582,6 +584,15 @@ export function normalizeCharacter(
         )
       : {};
   const clericLevel = classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;
+  const bardClassLevel = classLevels.find((entry) => entry.classId === "bard")?.level ?? 0;
+  const bardLoreMagicalDiscoverySpellIds = Array.isArray(r.bardLoreMagicalDiscoverySpellIds)
+    ? [...new Set(r.bardLoreMagicalDiscoverySpellIds.filter((id): id is string => typeof id === "string"))].slice(0, 2)
+    : [];
+  const bardLoreMagicalDiscoveryLastChangedAtLevel = bardClassLevel >= 6
+    ? typeof r.bardLoreMagicalDiscoveryLastChangedAtLevel === "number" && Number.isInteger(r.bardLoreMagicalDiscoveryLastChangedAtLevel)
+      ? Math.min(bardClassLevel, Math.max(6, r.bardLoreMagicalDiscoveryLastChangedAtLevel))
+      : bardLoreMagicalDiscoverySpellIds.length >= 2 ? bardClassLevel : undefined
+    : undefined;
   const divineOrder = clericLevel >= 1 && (r.divineOrder === "protector" || r.divineOrder === "thaumaturge") ? r.divineOrder : undefined;
   const availableCantripIds = contentPacks.flatMap((pack) => pack.spells).filter((spell) => spell.level === 0).map((spell) => spell.id);
   const divineOrderCantripId = divineOrder === "thaumaturge" && typeof r.divineOrderCantripId === "string" && availableCantripIds.includes(r.divineOrderCantripId) ? r.divineOrderCantripId : undefined;
@@ -668,6 +679,8 @@ export function normalizeCharacter(
     hitPointGains: normalizeHitPointGains(r.hitPointGains, classes),
     classLevels,
     subclasses,
+    bardLoreMagicalDiscoverySpellIds,
+    bardLoreMagicalDiscoveryLastChangedAtLevel,
     divineOrder,
     divineOrderCantripId,
     blessedStrikes,
