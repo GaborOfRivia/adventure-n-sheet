@@ -549,6 +549,33 @@
       "classIds": [
         "bard"
       ]
+    },
+    {
+      "id": "vicious-mockery",
+      "name": "Gúnyos szavak",
+      "englishName": "Vicious Mockery",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy lényt mágikus sértéssel támadsz meg. Sikertelen Bölcsesség-mentődobás esetén pszichikus sebzést szenved, és hátrányt kap a következő támadódobására.",
+      "school": "Enchantment",
+      "level": 0,
+      "castingTime": "1 action",
+      "range": "60 feet",
+      "duration": "Instantaneous",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
     }
   ]
 }
