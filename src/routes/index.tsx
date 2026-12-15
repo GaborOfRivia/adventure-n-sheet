@@ -81,6 +81,7 @@ import {
   spellSaveDC,
   canUseCountercharm,
   bardicInspirationDieAtLevel,
+  danceUnarmedDamageFormula,
   canTriggerBeguilingMagic,
   canTriggerUnbreakableMajesty,
   superiorInspirationUsesAfterInitiative,
