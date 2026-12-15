@@ -851,6 +851,23 @@ function Index() {
     setLastResourceUse(null);
   }
 
+  function restoreMantleOfMajestyWithSlot(slot: DerivedSpellSlot) {
+    const resource = derived.resources.find((item) => item.id === "bard.mantle-of-majesty");
+    const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+    if (!resource || bardLevel < 6 || slot.level < 5 || slot.current <= 0 || resource.current >= resource.max) return;
+    setCharacter((current) => {
+      const featureUses = current.resources?.featureUses ?? {};
+      const spellSlots = current.resources?.spellSlots ?? {};
+      const currentUses = featureUses[resource.id] ?? resource.max;
+      const currentSlot = spellSlots[slot.id] ?? slot.max;
+      if (currentUses >= resource.max || currentSlot <= 0) return current;
+      return { ...current, resources: { ...current.resources,
+        featureUses: { ...featureUses, [resource.id]: currentUses + 1 },
+        spellSlots: { ...spellSlots, [slot.id]: currentSlot - 1 },
+      } };
+    });
+  }
+
   function spendSpellSlot(slot: DerivedSpellSlot) {
     setCharacter((current) => {
       const spellSlots = current.resources?.spellSlots ?? {};
@@ -1396,7 +1413,7 @@ function Index() {
     }
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false) {
     if (!rollReady) return;
     setRollError("");
     if (character.barbarianRageActive) {
@@ -1439,8 +1456,22 @@ function Index() {
       return;
     }
     const tollTheDeadTargetWasMissingHp = spell.id === "toll-the-dead" && tollTheDeadTargetMissingHp;
-    const slot = viaDivineIntervention || asRitual ? undefined : availableSpellSlot(spell, preferredSlotLevel);
-    if (!viaDivineIntervention && !asRitual && spell.level > 0 && !slot) {
+    const mantleActive = character.concentrationSpell?.spellId === "mantle-of-majesty";
+    const mantleResource = derived.resources.find((item) => item.id === "bard.mantle-of-majesty");
+    if (viaMantleOfMajesty && (spell.id !== "command" || bardLevel < 6 || character.subclasses?.bard !== "college-of-glamour")) {
+      setRollError("A Fenség köpenyével csak a Káprázat kollégiumának 6. szintű vagy magasabb bárdja mondhatja el így a Parancsot.");
+      return;
+    }
+    if (viaMantleOfMajesty && character.turnActionUsage?.bonusAction === true) {
+      setRollError("Ebben a körben már felhasználtad a bónuszakciódat.");
+      return;
+    }
+    if (viaMantleOfMajesty && !mantleActive && (!mantleResource || mantleResource.current <= 0)) {
+      setRollError("A Fenség köpenye használata már elfogyott. Hosszú pihenővel vagy legalább 5. szintű varázshely elköltésével töltheted vissza.");
+      return;
+    }
+    const slot = viaDivineIntervention || asRitual || viaMantleOfMajesty ? undefined : availableSpellSlot(spell, preferredSlotLevel);
+    if (!viaDivineIntervention && !asRitual && !viaMantleOfMajesty && spell.level > 0 && !slot) {
       setRollError("Nincs elérhető varázslathely ehhez a varázslathoz.");
       return;
     }
@@ -1448,7 +1479,11 @@ function Index() {
     if (viaDivineIntervention && interventionResource && !reserveResource(interventionResource.id)) return;
     const targetCount = spellTargetCountForSlot(spell, slot?.level ?? spell.level);
     setSpellCastNotice(
-      asRitual
+      viaMantleOfMajesty
+        ? mantleActive
+          ? "Parancs (Command): bónuszakcióként, varázshely nélkül elmondva a Fenség köpenyével. Ha a célpont Bűvölt állapotban van általad, automatikusan elbukja a mentődobást."
+          : "Fenség köpenye aktiválva: Parancs (Command) bónuszakcióként, varázshely nélkül. 1 percig összpontosítást tartasz fenn, és ezalatt további Parancsokat mondhatsz el bónuszakcióként, varázshely nélkül. Az általad Bűvölt célpont automatikusan elbukja a mentődobást."
+        : asRitual
         ? `${spellDisplayName(spell)}: rituáléként elmondva, varázshely felhasználása nélkül (+10 perc elmondási idő).`
         : viaDivineIntervention
           ? `${spellDisplayName(spell)}: elmondva az Isteni közbeavatkozással.`
@@ -1458,6 +1493,14 @@ function Index() {
     );
     if (slot) spendSpellSlot(slot);
     if (viaDivineIntervention && interventionResource) spendFeatureResource(interventionResource);
+    if (viaMantleOfMajesty) {
+      if (!mantleActive && mantleResource) spendFeatureResource(mantleResource);
+      setCharacter((current) => ({
+        ...current,
+        ...(!mantleActive ? { concentrationSpell: { spellId: "mantle-of-majesty", name: "Fenség köpenye", duration: "1 perc", remainingSeconds: 60 } } : {}),
+        turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+      }));
+    }
     const timedDurationSeconds = spell.concentration ? undefined : spellDurationSeconds(spell.duration);
     if (spell.concentration || timedDurationSeconds) {
       setCharacter((current) => {
@@ -4342,6 +4385,20 @@ function Index() {
                                 : "Használat"}
                         </button>
                       )}
+                      {entry.feature.id === "mantle-of-majesty" && resource && (character.classLevels.find((item) => item.classId === "bard")?.level ?? 0) >= 6 && (
+                        <div className="ddb-feature-controls">
+                          {character.concentrationSpell?.spellId === "mantle-of-majesty" ? (
+                            <small>Fenség köpenye aktív · {character.concentrationSpell.remainingSeconds ?? 60} mp · összpontosítás. A Parancs varázslatot a bárdvarázskönyvben bónuszakcióként mondhatod el varázshely nélkül.</small>
+                          ) : (
+                            <button type="button" className="ddb-secondary-button" disabled={resource.current <= 0 || character.turnActionUsage?.bonusAction === true || !rollReady} onClick={() => { const command = bardSpellList.find((spell) => spell.id === "command"); if (command) void castSpell(command, false, false, undefined, true); }}>Fenség köpenye aktiválása · Parancs</button>
+                          )}
+                          {resource.current < resource.max && derived.spellSlots.filter((slot) => slot.level >= 5 && slot.current > 0).map((slot) => (
+                            <button key={slot.id} type="button" className="ddb-secondary-button" onClick={() => restoreMantleOfMajestyWithSlot(slot)}>
+                              {slot.level}. szintű varázshely elköltése · Fenség köpenye visszaállítása
+                            </button>
+                          ))}
+                        </div>
+                      )}
                       {entry.feature.id === "bardic-inspiration" &&
                         (character.classLevels.find((item) => item.classId === "bard")?.level ?? 0) >= 5 &&
                         resource && resource.current < resource.max && derived.spellSlots.some((slot) => slot.current > 0) && (
@@ -5662,7 +5719,7 @@ function Index() {
                   character={character}
                   spells={bardSpellList}
                   onCharacterChange={setCharacter}
-                  onCast={(spell) => void castSpell(spell)}
+                  onCast={(spell, viaMantle) => void castSpell(spell, false, false, undefined, viaMantle)}
                 />
               )}
               {clericLevel > 0 && (

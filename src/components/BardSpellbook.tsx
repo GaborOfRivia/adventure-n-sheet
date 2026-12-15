@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import type { Character } from "@/lib/character";
 import { spellDisplayName } from "@/lib/rules";
 import {
+  canCastCommandWithMantle,
   bardAutomaticSpellIds,
   bardCantripLimit,
   bardClassLevel,
@@ -19,7 +20,7 @@ interface BardSpellbookProps {
   character: Character;
   spells: SpellRule[];
   onCharacterChange: (character: Character) => void;
-  onCast: (spell: SpellRule) => void;
+  onCast: (spell: SpellRule, viaMantle?: boolean) => void;
 }
 
 export function BardSpellbook({ character, spells, onCharacterChange, onCast }: BardSpellbookProps) {
@@ -117,6 +118,9 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
                   </button>
                 </div>
                 <button type="button" onClick={() => onCast(spell)}>Elmondás</button>
+                {spell.id === "command" && canCastCommandWithMantle(bardLevel, character.subclasses?.bard, character.concentrationSpell?.spellId === "mantle-of-majesty") && (
+                  <button type="button" onClick={() => onCast(spell, true)}>Parancs · bónuszakció · varázshely nélkül</button>
+                )}
                 {expandedSpellId === `prepared:${spell.id}` && <SpellDetails spell={spell} />}
               </div>
             ))}
