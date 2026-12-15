@@ -80,6 +80,7 @@ import {
   spellTargetCountAtLevel,
   spellSaveDC,
   canUseCountercharm,
+  canTriggerBeguilingMagic,
   superiorInspirationUsesAfterInitiative,
   searUndeadDamageFormula,
   type DerivedFeature,
@@ -313,6 +314,9 @@ function Index() {
   const [expandedClericSpellId, setExpandedClericSpellId] = useState<string | null>(null);
   const [spellCastNotice, setSpellCastNotice] = useState<string | null>(null);
   const [countercharmTriggerConfirmed, setCountercharmTriggerConfirmed] = useState(false);
+  const [beguilingMagicPendingSpell, setBeguilingMagicPendingSpell] = useState<string | null>(null);
+  const [beguilingMagicTarget, setBeguilingMagicTarget] = useState("");
+  const [beguilingMagicCondition, setBeguilingMagicCondition] = useState<"charmed" | "frightened">("charmed");
   const [tollTheDeadTargetMissingHp, setTollTheDeadTargetMissingHp] = useState(false);
   const [selectedSpellSlotLevels, setSelectedSpellSlotLevels] = useState<Record<string, number>>({});
   const reservedResources = useRef(new Set<string>());
@@ -1491,7 +1495,14 @@ function Index() {
             ? `${spellDisplayName(spell)}: elmondva, ${slot.level}. szintű varázshely felhasználásával${targetCount === undefined ? "" : ` · legfeljebb ${targetCount} célpont`}.`
             : `${spellDisplayName(spell)}: varázstrükk elmondva.`,
     );
-    if (slot) spendSpellSlot(slot);
+    if (slot) {
+      spendSpellSlot(slot);
+      if (canTriggerBeguilingMagic(bardLevel, character.subclasses?.bard, spell.level, spell.school, true)) {
+        setBeguilingMagicPendingSpell(spellDisplayName(spell));
+        setBeguilingMagicTarget("");
+        setBeguilingMagicCondition("charmed");
+      }
+    }
     if (viaDivineIntervention && interventionResource) spendFeatureResource(interventionResource);
     if (viaMantleOfMajesty) {
       if (!mantleActive && mantleResource) spendFeatureResource(mantleResource);
@@ -3406,6 +3417,71 @@ function Index() {
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "beguiling-magic" && (
+                          <div className="ddb-feature-controls">
+                            {beguilingMagicPendingSpell ? (
+                              <>
+                                <p role="status">A(z) {beguilingMagicPendingSpell} varázslatot varázshely felhasználásával mondtad el. Ha szeretnéd használni a Bűvölő mágiát, válassz egy általad látott, 60 lábon belüli lényt.</p>
+                                <label className="ddb-inline-edit">Célpont neve
+                                  <input value={beguilingMagicTarget} onChange={(event) => setBeguilingMagicTarget(event.target.value)} placeholder="A célpont neve" />
+                                </label>
+                                <label className="ddb-inline-edit">Állapot
+                                  <select value={beguilingMagicCondition} onChange={(event) => setBeguilingMagicCondition(event.target.value as "charmed" | "frightened")}>
+                                    <option value="charmed">Bűvölt</option>
+                                    <option value="frightened">Rémült</option>
+                                  </select>
+                                </label>
+                                <button
+                                  type="button"
+                                  className="ddb-secondary-button"
+                                  disabled={!resource || resource.current <= 0 || !beguilingMagicTarget.trim()}
+                                  onClick={() => {
+                                    if (!resource || resource.current <= 0 || !beguilingMagicTarget.trim()) return;
+                                    spendFeatureResource(resource);
+                                    setSpellCastNotice(`Bűvölő mágia: ${beguilingMagicTarget.trim()} Bölcsesség mentődobást tesz a varázslatmentő DC-d ellen. Sikertelenség esetén 1 percre ${beguilingMagicCondition === "charmed" ? "Bűvölt" : "Rémült"} állapotba kerül; minden saját köre végén új mentőt dobhat, siker esetén a hatás véget ér. A mesélő dobja a mentőt.`);
+                                    setBeguilingMagicPendingSpell(null);
+                                    setBeguilingMagicTarget("");
+                                  }}
+                                >
+                                  Bűvölő mágia használata · töltet elköltése
+                                </button>
+                              </>
+                            ) : (
+                              <small>A képesség akkor választható, ha varázshely felhasználásával Bűbáj vagy Illúzió iskolájú varázslatot mondtál el. A következő ilyen varázslat után itt jelenik meg a célpont kiválasztása.</small>
+                            )}
+                            {resource && resource.current < resource.max && (
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                disabled={(derived.resources.find((item) => item.id === "bard.bardic-inspiration")?.current ?? 0) <= 0}
+                                onClick={() => {
+                                  const inspiration = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
+                                  if (!inspiration || inspiration.current <= 0 || resource.current >= resource.max) return;
+                                  setCharacter((current) => {
+                                    const featureUses = current.resources?.featureUses ?? {};
+                                    const currentInspiration = featureUses[inspiration.id] ?? inspiration.max;
+                                    const currentBeguilingUses = featureUses[resource.id] ?? resource.max;
+                                    if (currentInspiration <= 0 || currentBeguilingUses >= resource.max) return current;
+                                    return {
+                                      ...current,
+                                      resources: {
+                                        ...current.resources,
+                                        featureUses: {
+                                          ...featureUses,
+                                          [inspiration.id]: currentInspiration - 1,
+                                          [resource.id]: currentBeguilingUses + 1,
+                                        },
+                                      },
+                                    };
+                                  });
+                                  setSpellCastNotice("Egy Bárdi inspirációt elköltöttél; a Bűvölő mágia használata visszatöltődött. Ez nem igényelt akciót.");
+                                }}
+                              >
+                                Bárdi inspiráció elköltése · Bűvölő mágia visszatöltése
+                              </button>
+                            )}
+                          </div>
+                        )}
                         {entry.feature.id === "countercharm" && (
                           <div className="ddb-feature-controls">
                             <small>
