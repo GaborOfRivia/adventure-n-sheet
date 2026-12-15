@@ -1,0 +1,166 @@
+import { useMemo, useState } from "react";
+import type { Character } from "@/lib/character";
+import { spellDisplayName } from "@/lib/rules";
+import {
+  bardCantripLimit,
+  bardClassLevel,
+  bardPreparationLimit,
+  canChooseBardSpell,
+  isBardSpell,
+  preparedBardSpells,
+  selectedBardCantrips,
+  toggleBardSpell,
+} from "@/lib/bard-spellbook";
+import type { SpellRule } from "@/types/rules";
+
+interface BardSpellbookProps {
+  character: Character;
+  spells: SpellRule[];
+  onCharacterChange: (character: Character) => void;
+  onCast: (spell: SpellRule) => void;
+}
+
+export function BardSpellbook({ character, spells, onCharacterChange, onCast }: BardSpellbookProps) {
+  const [search, setSearch] = useState("");
+  const [levelFilter, setLevelFilter] = useState("all");
+  const [expandedSpellId, setExpandedSpellId] = useState<string | null>(null);
+  const bardLevel = bardClassLevel(character);
+  const bardSpells = useMemo(
+    () => spells.filter((spell) => canChooseBardSpell(spell, bardLevel))
+      .sort((a, b) => a.level - b.level || spellDisplayName(a).localeCompare(spellDisplayName(b), "hu")),
+    [spells, bardLevel],
+  );
+  const cantrips = selectedBardCantrips(character, spells);
+  const prepared = preparedBardSpells(character, spells);
+  const cantripLimit = bardCantripLimit(bardLevel);
+  const preparationLimit = bardPreparationLimit(bardLevel);
+  const maxSpellLevel = Math.min(9, Math.floor((bardLevel + 1) / 2));
+  const filteredSpells = bardSpells.filter((spell) => {
+    if (spell.level > maxSpellLevel) return false;
+    const query = search.trim().toLocaleLowerCase("hu-HU");
+    const matchesQuery = !query || [spellDisplayName(spell), spell.englishName, spell.description, spell.school]
+      .some((value) => value?.toLocaleLowerCase("hu-HU").includes(query));
+    return matchesQuery && (levelFilter === "all" || spell.level === Number(levelFilter));
+  });
+  const selectedIds = new Set([...cantrips, ...prepared]);
+
+  function toggle(spell: SpellRule) {
+    onCharacterChange(toggleBardSpell(character, spell, spells));
+  }
+
+  function displayName(spell: SpellRule) {
+    return spell.englishName ? `${spellDisplayName(spell)} (${spell.englishName})` : spellDisplayName(spell);
+  }
+
+  return (
+    <section className="ddb-cleric-spellbook" aria-label="Bárd varázskönyve">
+      <div className="ddb-spellbook-toolbar">
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Varázslat keresése név vagy leírás alapján…"
+          aria-label="Bárd varázslatok keresése"
+        />
+        <select value={levelFilter} onChange={(event) => setLevelFilter(event.target.value)} aria-label="Varázslatszint szűrése">
+          <option value="all">Minden szint</option>
+          <option value="0">Varázstrükkök</option>
+          {Array.from({ length: 9 }, (_, index) => (
+            <option key={index + 1} value={String(index + 1)}>{index + 1}. szint</option>
+          ))}
+        </select>
+      </div>
+      <div className="ddb-spellbook-limits">
+        <span>Varázstrükkök: {cantrips.length}/{cantripLimit}</span>
+        <span>Előkészített varázslatok: {prepared.length}/{preparationLimit}</span>
+        <span>Karizma módosító: {character.abilities.cha >= 10 ? "+" : ""}{Math.floor((character.abilities.cha - 10) / 2)}</span>
+      </div>
+      <section className="ddb-prepared-spells" aria-label="Kiválasztott bárd varázstrükkök">
+        <h4>Kiválasztott varázstrükkök</h4>
+        {bardSpells.filter((spell) => spell.level === 0 && cantrips.includes(spell.id)).length ? (
+          <div className="ddb-prepared-spell-list">
+            {bardSpells.filter((spell) => spell.level === 0 && cantrips.includes(spell.id)).map((spell) => (
+              <div className="ddb-prepared-spell" key={spell.id}>
+                <div className="ddb-prepared-spell-main">
+                  <strong>{displayName(spell)}</strong>
+                  <small>Varázstrükk · {spell.school ?? "Iskola nincs megadva"}</small>
+                  <button type="button" className="ddb-spellbook-detail-button"
+                    aria-expanded={expandedSpellId === `cantrip:${spell.id}`}
+                    onClick={() => setExpandedSpellId(expandedSpellId === `cantrip:${spell.id}` ? null : `cantrip:${spell.id}`)}>
+                    {expandedSpellId === `cantrip:${spell.id}` ? "Leírás elrejtése" : "Részletes leírás"}
+                  </button>
+                </div>
+                <button type="button" onClick={() => onCast(spell)}>Elmondás</button>
+                {expandedSpellId === `cantrip:${spell.id}` && <SpellDetails spell={spell} />}
+              </div>
+            ))}
+          </div>
+        ) : <p className="ddb-muted">Még nincs kiválasztott varázstrükk.</p>}
+      </section>
+      <section className="ddb-prepared-spells" aria-label="Előkészített bárdvarázslatok">
+        <h4>Előkészített varázslatok</h4>
+        {bardSpells.filter((spell) => spell.level > 0 && prepared.includes(spell.id)).length ? (
+          <div className="ddb-prepared-spell-list">
+            {bardSpells.filter((spell) => spell.level > 0 && prepared.includes(spell.id)).map((spell) => (
+              <div className="ddb-prepared-spell" key={spell.id}>
+                <div className="ddb-prepared-spell-main">
+                  <strong>{displayName(spell)}</strong>
+                  <small>{spell.level}. szint · {spell.school ?? "Iskola nincs megadva"} · Előkészítve</small>
+                  <button type="button" className="ddb-spellbook-detail-button"
+                    aria-expanded={expandedSpellId === `prepared:${spell.id}`}
+                    onClick={() => setExpandedSpellId(expandedSpellId === `prepared:${spell.id}` ? null : `prepared:${spell.id}`)}>
+                    {expandedSpellId === `prepared:${spell.id}` ? "Leírás elrejtése" : "Részletes leírás"}
+                  </button>
+                </div>
+                <button type="button" onClick={() => onCast(spell)}>Elmondás</button>
+                {expandedSpellId === `prepared:${spell.id}` && <SpellDetails spell={spell} />}
+              </div>
+            ))}
+          </div>
+        ) : <p className="ddb-muted">Még nincs kiválasztott varázslat.</p>}
+      </section>
+      <div className="ddb-spellbook-list">
+        {filteredSpells.map((spell) => {
+          const selected = selectedIds.has(spell.id);
+          const isCantrip = spell.level === 0;
+          const atLimit = isCantrip ? cantrips.length >= cantripLimit : prepared.length >= preparationLimit;
+          const canSelect = selected || !atLimit;
+          return (
+            <div className="ddb-spellbook-entry" key={spell.id}>
+              <div className="ddb-spellbook-entry-main">
+                <strong>{displayName(spell)}</strong>
+                <small>{isCantrip ? "Varázstrükk" : `${spell.level}. szint`} · {spell.school ?? "Iskola nincs megadva"}</small>
+                <button type="button" className="ddb-spellbook-detail-button"
+                  aria-expanded={expandedSpellId === spell.id}
+                  onClick={() => setExpandedSpellId(expandedSpellId === spell.id ? null : spell.id)}>
+                  {expandedSpellId === spell.id ? "Leírás elrejtése" : "Részletes leírás"}
+                </button>
+              </div>
+              <button type="button" disabled={!canSelect} onClick={() => toggle(spell)}>
+                {selected ? "Eltávolítás" : isCantrip ? "Varázstrükk kiválasztása" : "Előkészítés"}
+              </button>
+              {expandedSpellId === spell.id && <SpellDetails spell={spell} />}
+            </div>
+          );
+        })}
+        {filteredSpells.length === 0 && <p className="ddb-muted">Nincs a keresésnek megfelelő, jelenleg elérhető varázslat.</p>}
+      </div>
+    </section>
+  );
+}
+
+function SpellDetails({ spell }: { spell: SpellRule }) {
+  return (
+    <div className="ddb-spellbook-details ddb-prepared-spell-details">
+      <p>{spell.description || "Ehhez a varázslathoz még nincs leírás."}</p>
+      <div className="ddb-spellbook-metadata">
+        <span>Varázslási idő: {spell.castingTime}</span>
+        <span>Hatótáv: {spell.range}</span>
+        <span>Időtartam: {spell.duration ?? "—"}</span>
+        <span>Összetevők: {[spell.components.verbal ? "V" : "", spell.components.somatic ? "S" : "", spell.components.material ? "M" : ""].filter(Boolean).join(", ") || "—"}{spell.components.material && spell.components.materialDescription ? ` · ${spell.components.materialDescription}` : ""}</span>
+        <span>{spell.concentration ? "Összpontosítást igényel" : "Nem igényel összpontosítást"}</span>
+        {spell.ritual && <span>Rituálé: +10 perc, varázshely nélkül</span>}
+      </div>
+    </div>
+  );
+}
