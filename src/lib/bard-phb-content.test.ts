@@ -94,7 +94,7 @@ describe("Bard · Teremtés szavai (Words of Creation)", () => {
       classId: "bard",
       level: 20,
       preparedSpellIds: ["power-word-fortify"],
-    } as Character;
+    } as unknown as Character;
     expect(preparedBardSpells(character, SPELLS)).toEqual([
       "power-word-fortify", "power-word-heal", "power-word-kill",
     ]);
@@ -106,7 +106,7 @@ describe("Bard · Teremtés szavai (Words of Creation)", () => {
       classId: "bard",
       level: 20,
       preparedSpellIds: ["power-word-heal", "power-word-kill"],
-    } as Character;
+    } as unknown as Character;
     const heal = SPELLS.find((spell) => spell.id === "power-word-heal");
     const kill = SPELLS.find((spell) => spell.id === "power-word-kill");
     expect(heal).toBeDefined();
