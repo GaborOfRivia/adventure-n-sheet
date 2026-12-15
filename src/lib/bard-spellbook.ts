@@ -59,10 +59,38 @@ export function isBardSpell(spell: SpellRule): boolean {
   return BARD_SPELL_IDS.has(spell.id) || (spellClassIds(spell)?.includes("bard") ?? false);
 }
 
-/** Magical Secrets applies from Bard 10 and makes these spells Bard spells for this character. */
-export function canChooseBardSpell(spell: SpellRule, bardLevel: number, subclassId?: string): boolean {
+/** Lore's discoveries exclude costly/consumed material components and use Bard spell-slot access. */
+export function isEligibleLoreMagicalDiscovery(spell: SpellRule, bardLevel: number): boolean {
   const classes = spellClassIds(spell);
-  if (isBardSpell(spell) || bardAutomaticSpellIds(bardLevel, subclassId).includes(spell.id)) return true;
+  if (bardLevel < 6 || !classes || !["cleric", "druid", "wizard"].some((id) => classes.includes(id))) return false;
+  if (spell.level > Math.min(9, Math.floor((bardLevel + 1) / 2))) return false;
+  if (!spell.components.material) return true;
+  const material = (spell.components.materialDescription ?? "").toLocaleLowerCase("hu-HU");
+  return !material.includes("worth") && !material.includes("értékű") &&
+    !material.includes("felemészt") && !material.includes("elfogyaszt") && !material.includes("consume");
+}
+
+export function loreMagicalDiscoveryOptions(spells: SpellRule[], bardLevel: number): SpellRule[] {
+  return spells.filter((spell) => isEligibleLoreMagicalDiscovery(spell, bardLevel));
+}
+
+export function loreMagicalDiscoverySpellIds(character: Character, spells: SpellRule[]): string[] {
+  if (character.subclasses?.bard !== "college-of-lore" || bardClassLevel(character) < 6) return [];
+  const selected = character.bardLoreMagicalDiscoverySpellIds ?? [];
+  return [...new Set(selected.filter((id) => spells.some((spell) =>
+    spell.id === id && isEligibleLoreMagicalDiscovery(spell, bardClassLevel(character))
+  )))].slice(0, 2);
+}
+
+/** Magical Secrets applies from Bard 10 and makes these spells Bard spells for this character. */
+export function canChooseBardSpell(
+  spell: SpellRule,
+  bardLevel: number,
+  subclassId?: string,
+  loreDiscoveryIds: string[] = [],
+): boolean {
+  const classes = spellClassIds(spell);
+  if (isBardSpell(spell) || bardAutomaticSpellIds(bardLevel, subclassId, loreDiscoveryIds).includes(spell.id)) return true;
   if (!classes) return false;
   return bardLevel >= 10 && ["cleric", "druid", "wizard"].some((id) => classes.includes(id));
 }
@@ -74,8 +102,9 @@ export function selectedBardCantrips(character: Character, spells: SpellRule[]):
 }
 
 /** Always-prepared spells granted by Bard subclasses and class features. */
-export function bardAutomaticSpellIds(level: number, subclassId?: string): string[] {
+export function bardAutomaticSpellIds(level: number, subclassId?: string, loreDiscoveryIds: string[] = []): string[] {
   const spells = new Set<string>();
+  if (subclassId === "college-of-lore" && level >= 6) loreDiscoveryIds.forEach((id) => spells.add(id));
   if (subclassId === "college-of-glamour") {
     if (level >= 3) {
       spells.add("charm-person");
@@ -91,26 +120,32 @@ export function bardAutomaticSpellIds(level: number, subclassId?: string): strin
 }
 
 export function manuallyPreparedBardSpells(character: Character, spells: SpellRule[]): string[] {
+  const discoveryIds = loreMagicalDiscoverySpellIds(character, spells);
+  const automaticIds = bardAutomaticSpellIds(bardClassLevel(character), character.subclasses?.bard, discoveryIds);
   return spells
-    .filter((spell) => canChooseBardSpell(spell, bardClassLevel(character), character.subclasses?.bard) &&
-      spell.level > 0 && (character.preparedSpellIds ?? []).includes(spell.id))
+    .filter((spell) => canChooseBardSpell(spell, bardClassLevel(character), character.subclasses?.bard, discoveryIds) &&
+      spell.level > 0 && !automaticIds.includes(spell.id) && (character.preparedSpellIds ?? []).includes(spell.id))
     .map((spell) => spell.id);
 }
 
 export function preparedBardSpells(character: Character, spells: SpellRule[]): string[] {
   const level = bardClassLevel(character);
-  const knownSpellIds = new Set(spells.filter((spell) => canChooseBardSpell(spell, level, character.subclasses?.bard) && spell.level > 0).map((spell) => spell.id));
+  const discoveryIds = loreMagicalDiscoverySpellIds(character, spells);
+  const knownSpellIds = new Set(spells.filter((spell) =>
+    canChooseBardSpell(spell, level, character.subclasses?.bard, discoveryIds)
+  ).map((spell) => spell.id));
   return [...new Set([
     ...manuallyPreparedBardSpells(character, spells),
-    ...bardAutomaticSpellIds(level, character.subclasses?.bard).filter((id) => knownSpellIds.has(id)),
+    ...bardAutomaticSpellIds(level, character.subclasses?.bard, discoveryIds).filter((id) => knownSpellIds.has(id)),
   ])];
 }
 
 /** Adds or removes one player-selected Bard spell without ever auto-preparing anything. */
 export function toggleBardSpell(character: Character, spell: SpellRule, spells: SpellRule[]): Character {
   const level = bardClassLevel(character);
-  if (!level || !canChooseBardSpell(spell, level, character.subclasses?.bard)) return character;
-  if (spell.level > 0 && bardAutomaticSpellIds(level, character.subclasses?.bard).includes(spell.id)) return character;
+  const discoveryIds = loreMagicalDiscoverySpellIds(character, spells);
+  if (!level || !canChooseBardSpell(spell, level, character.subclasses?.bard, discoveryIds)) return character;
+  if (bardAutomaticSpellIds(level, character.subclasses?.bard, discoveryIds).includes(spell.id)) return character;
 
   const key = spell.level === 0 ? "spellIds" : "preparedSpellIds";
   const selected = character[key] ?? [];
