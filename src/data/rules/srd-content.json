@@ -1209,7 +1209,7 @@
           "id": "magical-discoveries",
           "name": "Mágikus felfedezések",
           "level": 6,
-          "description": "Tanulj meg két varázslatot a pap, druida vagy varázsló varázslatlistájáról. Mindkettő lehet cantrip vagy olyan szintű varázslat, amelyhez van varázshelyed. Mindig elő vannak készítve számodra; bárdszintlépéskor az egyiket lecserélheted egy megfelelő másik varázslatra.",
+          "description": "Válassz két varázslatot a pap, druida vagy varázsló varázslatlistájáról. Mindkettő lehet varázstrükk vagy olyan szintű varázslat, amelyhez a bárd kasztszinted alapján van varázshelyed. A választott varázslatnak nem lehet költséges vagy a varázslat által felemésztett anyagi összetevője. Mindig elő vannak készítve, bárdvarázslatnak számítanak, és nem számítanak bele az előkészíthető bárdvarázslatok számába. Amikor bárd szintet szerzel, az egyik választásodat lecserélheted egy másik, feltételeknek megfelelő varázslatra.",
           "activation": "passive",
           "effects": []
         },
