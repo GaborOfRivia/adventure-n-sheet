@@ -857,9 +857,19 @@ export function deriveSheet(
   }
   const barbarianUsesUnarmoredDefense =
     (classLevelMap.barbarian ?? 0) >= 1 && character.wearingArmor !== true;
-  const calculatedBaseArmorClass = barbarianUsesUnarmoredDefense
-    ? 10 + abilities.dex.modifier + abilities.con.modifier + (modifiers["ac"] ?? 0)
-    : 10 + abilities.dex.modifier + (modifiers["ac"] ?? 0);
+  const bardDanceArmorClass = bardDanceUnarmoredArmorClass(
+    classLevelMap.bard ?? 0,
+    character.subclasses?.bard,
+    abilities.dex.modifier,
+    abilities.cha.modifier,
+    character.wearingArmor === true,
+    character.usingShield === true,
+  );
+  const calculatedBaseArmorClass = bardDanceArmorClass !== undefined
+    ? bardDanceArmorClass + (modifiers["ac"] ?? 0)
+    : barbarianUsesUnarmoredDefense
+      ? 10 + abilities.dex.modifier + abilities.con.modifier + (modifiers["ac"] ?? 0)
+      : 10 + abilities.dex.modifier + (modifiers["ac"] ?? 0);
   const baseArmorClass = character.acOverride ?? setValues["ac"] ?? calculatedBaseArmorClass;
   const shieldOfFaithOnSelf =
     (character.concentrationSpell?.spellId === "shield-of-faith" && character.concentrationSpell.targetIsSelf === true) ||
