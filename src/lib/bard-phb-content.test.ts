@@ -13,6 +13,8 @@ describe("2024 PHB Bard spell catalogue", () => {
     const addedIds = [
       "blade-ward", "dancing-lights", "friends", "light", "mage-hand", "mending", "message", "minor-illusion",
       "prestidigitation", "starry-wisp", "thunderclap", "true-strike", "vicious-mockery",
+      "bane", "charm-person", "command", "cure-wounds", "detect-magic", "disguise-self",
+      "faerie-fire", "healing-word", "light", "mage-hand", "mending", "speak-with-animals",
       "animal-friendship", "color-spray", "comprehend-languages",
       "dissonant-whispers", "feather-fall", "heroism", "identify",
       "illusory-script", "longstrider", "silent-image", "sleep",
