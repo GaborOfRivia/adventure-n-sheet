@@ -82,6 +82,7 @@ import {
   canUseCountercharm,
   bardicInspirationDieAtLevel,
   canTriggerBeguilingMagic,
+  canTriggerUnbreakableMajesty,
   superiorInspirationUsesAfterInitiative,
   searUndeadDamageFormula,
   type DerivedFeature,
@@ -1341,6 +1342,44 @@ function Index() {
     } finally {
       releaseResource(resource.id);
     }
+  }
+
+  function activateUnbreakableMajesty() {
+    const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+    if (character.unbreakableMajestyActive) {
+      setCharacter((current) => ({ ...current, unbreakableMajestyActive: false, unbreakableMajestyTriggeredThisTurn: false }));
+      setSpellCastNotice("A Törhetetlen fenség hatását befejezted.");
+      return;
+    }
+    const entry = derived.features.find((feature) => feature.ownerType === "subclass" && feature.ownerId === "college-of-glamour" && feature.feature.id === "unbreakable-majesty");
+    const resource = entry ? featureResource(entry) : undefined;
+    if (bardLevel < 14 || !resource || resource.current <= 0 || character.turnActionUsage?.bonusAction === true || hasIncapacitatingCondition(character.conditions) || !reserveResource(resource.id)) return;
+    try {
+      spendFeatureResource(resource);
+      setCharacter((current) => ({
+        ...current,
+        unbreakableMajestyActive: true,
+        unbreakableMajestyTriggeredThisTurn: false,
+        turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+      }));
+      setSpellCastNotice("A Törhetetlen fenség aktív 1 percig, vagy amíg Cselekvőképtelenné nem válsz. Körönként az első támadódobásos találatodnál a támadónak Karizma mentőt kell tennie a varázslatmentő DC-d ellen; sikertelenség esetén a támadás elhibáz. A körönkénti kiváltást az alábbi vezérlővel jelöld.");
+    } finally {
+      releaseResource(resource.id);
+    }
+  }
+
+  function markUnbreakableMajestyTrigger() {
+    const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+    if (!canTriggerUnbreakableMajesty(bardLevel, character.subclasses?.bard, character.unbreakableMajestyActive === true, character.unbreakableMajestyTriggeredThisTurn === true, hasIncapacitatingCondition(character.conditions))) return;
+    const dc = spellSaveDC(derived.proficiencyBonus, derived.abilities.cha.modifier);
+    setCharacter((current) => ({ ...current, unbreakableMajestyTriggeredThisTurn: true }));
+    setSpellCastNotice(`Törhetetlen fenség: a támadónak Karizma mentőt kell tennie DC ${dc} ellen. Sikertelen mentés esetén az első találat elhibáz. A kör további részében a képesség már nem vált ki újra.`);
+  }
+
+  function resetUnbreakableMajestyTurn() {
+    if (!character.unbreakableMajestyActive) return;
+    setCharacter((current) => ({ ...current, unbreakableMajestyTriggeredThisTurn: false }));
+    setSpellCastNotice("A Törhetetlen fenség körönkénti kiváltása újra elérhető.");
   }
 
   function applyWardingFlareTempHpToSelf() {
@@ -4351,6 +4390,7 @@ function Index() {
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.turnActionUsage?.bonusAction === true) ||
                             (entry.feature.id === "reckless-attack" && !canChooseRecklessAttack(character.barbarianFirstAttackRollMadeThisTurn === true)) ||
                             (entry.feature.id === "berserker-intimidating-presence" && character.turnActionUsage?.bonusAction === true) ||
+                            (entry.feature.id === "unbreakable-majesty" && !character.unbreakableMajestyActive && (character.turnActionUsage?.bonusAction === true || hasIncapacitatingCondition(character.conditions) || !rollReady)) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && hasIncapacitatingCondition(character.conditions)) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && !character.barbarianWildHeartRageChoice) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && !character.barbarianWildHeartPowerChoice) ||
@@ -4359,7 +4399,8 @@ function Index() {
                                 !(entry.feature.id === "divine-intervention" &&
                                   (character.divineInterventionCooldown ?? 0) > 0) &&
                                 !(entry.feature.id === "corona-of-light" && coronaOfLightActive) &&
-                                !(entry.feature.id === "rage" && character.barbarianRageActive)) ||
+                                !(entry.feature.id === "rage" && character.barbarianRageActive) &&
+                                !(entry.feature.id === "unbreakable-majesty" && character.unbreakableMajestyActive)) ||
                                 reservedResources.current.has(resource.id))) ||
                             (entry.feature.id === "invoke-duplicity" && !character.invokeDuplicityActive &&
                               (!channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id))) ||
@@ -4455,6 +4496,8 @@ function Index() {
                               activateCoronaOfLight();
                             } else if (entry.feature.id === "divine-intervention") {
                               setDivineInterventionOpen((open) => !open);
+                            } else if (entry.feature.id === "unbreakable-majesty") {
+                              activateUnbreakableMajesty();
                             } else if (entry.feature.id === "berserker-intimidating-presence") {
                               if (character.turnActionUsage?.bonusAction === true) return;
                               setCharacter((current) => ({
@@ -4495,7 +4538,9 @@ function Index() {
                               ? "Varázslat kiválasztása"
                               : entry.feature.id === "corona-of-light"
                                 ? (coronaOfLightActive ? "Fénykorona megszüntetése" : "Fénykorona aktiválása")
-                                : entry.feature.id === "bardic-inspiration"
+                                : entry.feature.id === "unbreakable-majesty"
+                              ? (character.unbreakableMajestyActive ? "Törhetetlen fenség befejezése" : "Törhetetlen fenség aktiválása")
+                              : entry.feature.id === "bardic-inspiration"
                               ? "Felhasználás rögzítése"
                               : entry.feature.id === "warding-flare"
                                 ? "Reakció használata"
@@ -4503,6 +4548,19 @@ function Index() {
                                 ? "Használat / dobás"
                                 : "Használat"}
                         </button>
+                      )}
+                      {entry.feature.id === "unbreakable-majesty" && resource && (character.classLevels.find((item) => item.classId === "bard")?.level ?? 0) >= 14 && (
+                        <div className="ddb-feature-controls">
+                          <small>{character.unbreakableMajestyActive && !hasIncapacitatingCondition(character.conditions) ? "Aktív · 1 percig vagy Cselekvőképtelenségig. A körönkénti kiváltás " + (character.unbreakableMajestyTriggeredThisTurn ? "már felhasználva." : "még elérhető.") : "A képesség jelenleg nem aktív."}</small>
+                          {character.unbreakableMajestyActive && !hasIncapacitatingCondition(character.conditions) && (
+                            <>
+                              <button type="button" className="ddb-secondary-button" disabled={character.unbreakableMajestyTriggeredThisTurn === true} onClick={markUnbreakableMajestyTrigger}>Első találat jelölése · Karizma mentő</button>
+                              <button type="button" className="ddb-secondary-button" onClick={resetUnbreakableMajestyTurn}>Új kör kezdete · kiváltás visszaállítása</button>
+                            </>
+                          )}
+                          {hasIncapacitatingCondition(character.conditions) && <small>A Cselekvőképtelen állapot véget vet a képességnek; kapcsold ki a fenti gombbal.</small>}
+                          <small>A támadó Karizma mentőjének DC-je: {spellSaveDC(derived.proficiencyBonus, derived.abilities.cha.modifier)}. A támadó mentődobását a mesélő kezeli.</small>
+                        </div>
                       )}
                       {entry.feature.id === "mantle-of-majesty" && resource && (character.classLevels.find((item) => item.classId === "bard")?.level ?? 0) >= 6 && (
                         <div className="ddb-feature-controls">
