@@ -28,6 +28,8 @@ import {
   spellSaveDC,
   canUseCountercharm,
   bardicInspirationDieAtLevel,
+  canUseCuttingWords,
+  cuttingWordsTotal,
   bardDanceUnarmoredArmorClass,
   hasDanceVirtuosoAdvantage,
   canUseDanceAgileStrikes,
@@ -1885,5 +1887,49 @@ describe("College of Dance Dazzling Footwork", () => {
     expect(danceUnarmedDamageFormula(5, 2)).toBe("1d8+2");
     expect(danceUnarmedDamageFormula(10, 4)).toBe("1d10+4");
     expect(danceUnarmedDamageFormula(15, -1)).toBe("1d12-1");
+  });
+});
+
+
+describe("College of Lore", () => {
+  it("grants up to three selected skill proficiencies only to a level-3 Lore Bard", () => {
+    const character = defaultCharacter();
+    character.classId = "bard";
+    character.classLevels = [{ classId: "bard", level: 3 }];
+    character.level = 3;
+    character.subclasses = { bard: "college-of-lore" };
+    character.bardLoreBonusSkills = ["arcana", "history", "nature", "stealth"];
+    const derived = deriveSheet(character, SRD_CONTENT);
+    expect(derived.skills.arcana?.proficiency).toBe(1);
+    expect(derived.skills.history?.proficiency).toBe(1);
+    expect(derived.skills.nature?.proficiency).toBe(1);
+    expect(derived.skills.stealth?.proficiency).toBe(0);
+  });
+
+  it("does not grant Lore proficiencies to another subclass or below level 3", () => {
+    const character = defaultCharacter();
+    character.classId = "bard";
+    character.classLevels = [{ classId: "bard", level: 2 }];
+    character.level = 2;
+    character.subclasses = { bard: "college-of-glamour" };
+    character.bardLoreBonusSkills = ["arcana", "history", "nature"];
+    expect(deriveSheet(character, SRD_CONTENT).skills.arcana?.proficiency).toBe(0);
+  });
+
+  it("allows Cutting Words only for the correct trigger and available reaction/inspiration", () => {
+    expect(canUseCuttingWords(3, "college-of-lore", true, true, true, true, "attack")).toBe(true);
+    expect(canUseCuttingWords(2, "college-of-lore", true, true, true, true, "attack")).toBe(false);
+    expect(canUseCuttingWords(3, "college-of-glamour", true, true, true, true, "attack")).toBe(false);
+    expect(canUseCuttingWords(3, "college-of-lore", false, true, true, true, "attack")).toBe(false);
+    expect(canUseCuttingWords(3, "college-of-lore", true, false, true, true, "damage")).toBe(false);
+    expect(canUseCuttingWords(3, "college-of-lore", true, true, false, true, "ability-check")).toBe(false);
+    expect(canUseCuttingWords(3, "college-of-lore", true, true, true, false, "damage")).toBe(false);
+    expect(canUseCuttingWords(3, "college-of-lore", true, true, true, true, "saving-throw")).toBe(false);
+  });
+
+  it("subtracts the Bardic Inspiration die from the triggering roll", () => {
+    expect(cuttingWordsTotal(22, 6)).toBe(16);
+    expect(cuttingWordsTotal(4, 8)).toBe(-4);
+    expect(cuttingWordsTotal(12, -2)).toBe(12);
   });
 });
