@@ -1234,33 +1234,6 @@
       ]
     },
     {
-      "id": "freedom-of-movement",
-      "name": "Mozgás szabadsága",
-      "englishName": "Freedom of Movement",
-      "source": "PHB2024",
-      "features": [],
-      "description": "Megérintesz egy készséges lényt. A célpont mozgását nem lassítja a nehéz terep, és a mágikus vagy nem mágikus hatások nem csökkenthetik a sebességét, illetve nem béníthatják vagy kötözhetik meg.",
-      "school": "Abjuration",
-      "level": 4,
-      "castingTime": "1 action",
-      "range": "Touch",
-      "duration": "1 hour",
-      "ritual": false,
-      "concentration": false,
-      "components": {
-        "verbal": true,
-        "somatic": true,
-        "material": true,
-        "materialDescription": "egy bőrszíj"
-      },
-      "classes": [
-        "bard"
-      ],
-      "classIds": [
-        "bard"
-      ]
-    },
-    {
       "id": "greater-invisibility",
       "name": "Nagyobb láthatatlanság",
       "englishName": "Greater Invisibility",
