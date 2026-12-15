@@ -170,6 +170,22 @@ export function cuttingWordsTotal(originalTotal: number, inspirationRoll: number
   return originalTotal - Math.max(0, Math.trunc(inspirationRoll));
 }
 
+/** Combat Inspiration is available only to a creature holding this Bard's Bardic Inspiration die. */
+export function canUseCombatInspiration(
+  bardLevel: number,
+  subclassId: string | undefined,
+  hasBardicInspirationDieFromThisBard: boolean,
+  use: "defense" | "offense",
+): boolean {
+  return bardLevel >= 3 && subclassId === "college-of-valor" &&
+    hasBardicInspirationDieFromThisBard &&
+    (use === "defense" || use === "offense");
+}
+
+export function combatInspirationBonus(inspirationRoll: number): number {
+  return Math.max(0, Math.trunc(inspirationRoll));
+}
+
 /** Peerless Skill can turn a failed ability check or attack roll into a success. */
 export function canUsePeerlessSkill(
   bardLevel: number,
