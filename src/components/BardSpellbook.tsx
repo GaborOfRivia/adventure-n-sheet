@@ -41,7 +41,7 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
   const cantrips = selectedBardCantrips(character, spells);
   const prepared = preparedBardSpells(character, spells);
   const manuallyPrepared = manuallyPreparedBardSpells(character, spells);
-  const automaticPreparedIds = new Set(bardAutomaticSpellIds(bardLevel, character.subclasses?.bard));
+  const automaticPreparedIds = new Set(bardAutomaticSpellIds(bardLevel, character.subclasses?.bard, discoveryIds));
   const cantripLimit = bardCantripLimit(bardLevel);
   const preparationLimit = bardPreparationLimit(bardLevel);
   const maxSpellLevel = Math.min(9, Math.floor((bardLevel + 1) / 2));
