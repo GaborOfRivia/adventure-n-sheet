@@ -170,6 +170,25 @@ export function cuttingWordsTotal(originalTotal: number, inspirationRoll: number
   return originalTotal - Math.max(0, Math.trunc(inspirationRoll));
 }
 
+/** Peerless Skill can turn a failed ability check or attack roll into a success. */
+export function canUsePeerlessSkill(
+  bardLevel: number,
+  subclassId: string | undefined,
+  rollType: "check" | "skill" | "initiative" | "attack" | "save" | "damage",
+  originalTotal: number,
+  targetNumber: number,
+  inspirationAvailable: boolean,
+): boolean {
+  return bardLevel >= 14 && subclassId === "college-of-lore" &&
+    (rollType === "check" || rollType === "skill" || rollType === "initiative" || rollType === "attack") &&
+    Number.isFinite(originalTotal) && Number.isFinite(targetNumber) &&
+    originalTotal < targetNumber && inspirationAvailable;
+}
+
+export function peerlessSkillTotal(originalTotal: number, inspirationRoll: number): number {
+  return Math.trunc(originalTotal) + Math.max(0, Math.trunc(inspirationRoll));
+}
+
 export function spellSaveDC(proficiencyBonus: number, abilityModifier: number): number {
   return 8 + proficiencyBonus + abilityModifier;
 }

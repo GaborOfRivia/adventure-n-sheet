@@ -35,6 +35,8 @@ import {
   bardicInspirationDieAtLevel,
   canUseCuttingWords,
   cuttingWordsTotal,
+  canUsePeerlessSkill,
+  peerlessSkillTotal,
   bardDanceUnarmoredArmorClass,
   hasDanceVirtuosoAdvantage,
   canUseDanceAgileStrikes,
@@ -1939,6 +1941,25 @@ describe("College of Lore", () => {
     expect(canUseCuttingWords(3, "college-of-lore", true, true, false, true, "ability-check")).toBe(false);
     expect(canUseCuttingWords(3, "college-of-lore", true, true, true, false, "damage")).toBe(false);
     expect(canUseCuttingWords(3, "college-of-lore", true, true, true, true, "saving-throw")).toBe(false);
+  });
+
+  it("allows Peerless Skill only for failed Lore Bard ability checks and attack rolls at level 14", () => {
+    expect(canUsePeerlessSkill(14, "college-of-lore", "check", 12, 15, true)).toBe(true);
+    expect(canUsePeerlessSkill(14, "college-of-lore", "skill", 12, 15, true)).toBe(true);
+    expect(canUsePeerlessSkill(14, "college-of-lore", "initiative", 12, 15, true)).toBe(true);
+    expect(canUsePeerlessSkill(14, "college-of-lore", "attack", 12, 15, true)).toBe(true);
+    expect(canUsePeerlessSkill(13, "college-of-lore", "check", 12, 15, true)).toBe(false);
+    expect(canUsePeerlessSkill(14, "college-of-glamour", "check", 12, 15, true)).toBe(false);
+    expect(canUsePeerlessSkill(14, "college-of-lore", "save", 12, 15, true)).toBe(false);
+    expect(canUsePeerlessSkill(14, "college-of-lore", "damage", 12, 15, true)).toBe(false);
+    expect(canUsePeerlessSkill(14, "college-of-lore", "check", 15, 15, true)).toBe(false);
+    expect(canUsePeerlessSkill(14, "college-of-lore", "check", 12, 15, false)).toBe(false);
+  });
+
+  it("adds the Bardic Inspiration die to the original d20 total without going below it", () => {
+    expect(peerlessSkillTotal(12, 5)).toBe(17);
+    expect(peerlessSkillTotal(12, 0)).toBe(12);
+    expect(peerlessSkillTotal(12, -3)).toBe(12);
   });
 
   it("subtracts the Bardic Inspiration die from the triggering roll", () => {
