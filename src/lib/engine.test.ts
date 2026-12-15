@@ -1792,6 +1792,16 @@ describe("Bardic Inspiration die progression", () => {
 
 
 describe("Unbreakable Majesty", () => {
+  it("ends its one-minute active state when the character takes a rest", () => {
+    const character = defaultCharacter();
+    character.unbreakableMajestyActive = true;
+    character.unbreakableMajestyTriggeredThisTurn = true;
+    const rested = applyRest(character, deriveSheet(character, SRD_CONTENT), "short");
+    expect(rested.unbreakableMajestyActive).toBe(false);
+    expect(rested.unbreakableMajestyTriggeredThisTurn).toBe(false);
+  });
+
+
   it("only triggers for an active level-14-or-higher College of Glamour Bard", () => {
     expect(canTriggerUnbreakableMajesty(14, "college-of-glamour", true, false, false)).toBe(true);
     expect(canTriggerUnbreakableMajesty(13, "college-of-glamour", true, false, false)).toBe(false);
