@@ -73,11 +73,25 @@ export function selectedBardCantrips(character: Character, spells: SpellRule[]):
     .map((spell) => spell.id);
 }
 
-export function preparedBardSpells(character: Character, spells: SpellRule[]): string[] {
+/** The Bard's level-20 Words of Creation feature grants these spells without using preparation choices. */
+export function bardAutomaticSpellIds(level: number): string[] {
+  return level >= 20 ? ["power-word-heal", "power-word-kill"] : [];
+}
+
+export function manuallyPreparedBardSpells(character: Character, spells: SpellRule[]): string[] {
   return spells
     .filter((spell) => canChooseBardSpell(spell, bardClassLevel(character)) &&
       spell.level > 0 && (character.preparedSpellIds ?? []).includes(spell.id))
     .map((spell) => spell.id);
+}
+
+export function preparedBardSpells(character: Character, spells: SpellRule[]): string[] {
+  const level = bardClassLevel(character);
+  const knownSpellIds = new Set(spells.filter((spell) => canChooseBardSpell(spell, level) && spell.level > 0).map((spell) => spell.id));
+  return [...new Set([
+    ...manuallyPreparedBardSpells(character, spells),
+    ...bardAutomaticSpellIds(level).filter((id) => knownSpellIds.has(id)),
+  ])];
 }
 
 /** Adds or removes one player-selected Bard spell without ever auto-preparing anything. */
@@ -88,12 +102,13 @@ export function toggleBardSpell(character: Character, spell: SpellRule, spells: 
   const key = spell.level === 0 ? "spellIds" : "preparedSpellIds";
   const selected = character[key] ?? [];
   if (selected.includes(spell.id)) {
+    if (spell.level > 0 && bardAutomaticSpellIds(level).includes(spell.id)) return character;
     return { ...character, [key]: selected.filter((id) => id !== spell.id) };
   }
 
   if (spell.level > 0) {
     if (spell.level > Math.min(9, Math.floor((level + 1) / 2))) return character;
-    if (preparedBardSpells(character, spells).length >= bardPreparationLimit(level)) return character;
+    if (manuallyPreparedBardSpells(character, spells).length >= bardPreparationLimit(level)) return character;
   } else if (selectedBardCantrips(character, spells).length >= bardCantripLimit(level)) {
     return character;
   }

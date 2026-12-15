@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import bardPhbContent from "@/data/rules/bard-phb-2024.json";
 import { SPELLS } from "@/lib/rules";
-import { isBardSpell } from "@/lib/bard-spellbook";
+import {
+  bardAutomaticSpellIds,
+  isBardSpell,
+  manuallyPreparedBardSpells,
+  preparedBardSpells,
+  toggleBardSpell,
+} from "@/lib/bard-spellbook";
+import type { Character } from "@/lib/character";
 import { contentPackSchema } from "@/types/rules";
 
 describe("2024 PHB Bard spell catalogue", () => {
@@ -72,5 +79,39 @@ describe("2024 PHB Bard spell catalogue", () => {
   it("does not duplicate spell IDs in the combined catalogue", () => {
     const ids = SPELLS.map((spell) => spell.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+
+describe("Bard · Teremtés szavai (Words of Creation)", () => {
+  it("automatically prepares Power Word Heal and Power Word Kill only at Bard level 20", () => {
+    expect(bardAutomaticSpellIds(19)).toEqual([]);
+    expect(bardAutomaticSpellIds(20)).toEqual(["power-word-heal", "power-word-kill"]);
+  });
+
+  it("includes the automatic spells in the prepared list without counting them against the choice limit", () => {
+    const character = {
+      classId: "bard",
+      level: 20,
+      preparedSpellIds: ["power-word-fortify"],
+    } as unknown as Character;
+    expect(preparedBardSpells(character, SPELLS)).toEqual([
+      "power-word-fortify", "power-word-heal", "power-word-kill",
+    ]);
+    expect(manuallyPreparedBardSpells(character, SPELLS)).toEqual(["power-word-fortify"]);
+  });
+
+  it("does not allow the automatically prepared spells to be removed manually", () => {
+    const character = {
+      classId: "bard",
+      level: 20,
+      preparedSpellIds: ["power-word-heal", "power-word-kill"],
+    } as unknown as Character;
+    const heal = SPELLS.find((spell) => spell.id === "power-word-heal");
+    const kill = SPELLS.find((spell) => spell.id === "power-word-kill");
+    expect(heal).toBeDefined();
+    expect(kill).toBeDefined();
+    expect(toggleBardSpell(character, heal!, SPELLS)).toBe(character);
+    expect(toggleBardSpell(character, kill!, SPELLS)).toBe(character);
   });
 });
