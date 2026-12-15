@@ -99,7 +99,7 @@ export function manuallyPreparedBardSpells(character: Character, spells: SpellRu
 
 export function preparedBardSpells(character: Character, spells: SpellRule[]): string[] {
   const level = bardClassLevel(character);
-  const knownSpellIds = new Set(spells.filter((spell) => canChooseBardSpell(spell, level) && spell.level > 0).map((spell) => spell.id));
+  const knownSpellIds = new Set(spells.filter((spell) => canChooseBardSpell(spell, level, character.subclasses?.bard) && spell.level > 0).map((spell) => spell.id));
   return [...new Set([
     ...manuallyPreparedBardSpells(character, spells),
     ...bardAutomaticSpellIds(level, character.subclasses?.bard).filter((id) => knownSpellIds.has(id)),
