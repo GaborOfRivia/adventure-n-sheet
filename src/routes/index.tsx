@@ -80,6 +80,7 @@ import {
   spellTargetCountAtLevel,
   spellSaveDC,
   canUseCountercharm,
+  canReplaceValorAttackWithCantrip,
   bardicInspirationDieAtLevel,
   canUsePeerlessSkill,
   peerlessSkillTotal,
@@ -3547,7 +3548,7 @@ function Index() {
                             <div className="ddb-feature-actions">
                               {selectedBardCantrips(character, bardSpellList)
                                 .map((spellId) => bardSpellList.find((spell) => spell.id === spellId))
-                                .filter((spell): spell is SpellRule => Boolean(spell) && canReplaceValorAttackWithCantrip(bardLevel, character.subclasses?.bard, spell.level, spell.castingTime))
+                                .filter((spell): spell is SpellRule => spell !== undefined && canReplaceValorAttackWithCantrip(bardLevel, character.subclasses?.bard, spell.level, spell.castingTime))
                                 .map((spell) => (
                                   <button key={spell.id} type="button" className="ddb-secondary-button" disabled={!rollReady} onClick={() => void castSpell(spell)}>
                                     {spellDisplayName(spell)} · Extra támadásként
