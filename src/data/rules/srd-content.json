@@ -1171,10 +1171,14 @@
         },
         {
           "id": "unbreakable-majesty",
-          "name": "Megtörhetetlen fenség",
+          "name": "Törhetetlen fenség",
           "level": 14,
-          "description": "Bónuszakcióként 1 percre vagy cselekvőképtelenné válásodig mágikus fenséget ölthetsz. Körönként első alkalommal, amikor egy lény támadódobással eltalál, Karizma mentődobást kell tennie a varázslatmentő DC-d ellen; kudarc esetén a támadás elhibáz. Rövid vagy hosszú pihenő után használhatod újra.",
-          "activation": "passive",
+          "uses": {
+            "max": "1",
+            "recharge": "short"
+          },
+          "description": "Bónuszakcióként 1 percre vagy cselekvőképtelenné válásodig mágikus fenséget ölthetsz. Az időtartam alatt, amikor egy lény egy körben először eltalál egy támadódobással, Karizma mentődobást tesz a varázslatmentő DC-d ellen. Sikertelen mentés esetén a támadás elhibáz. Rövid vagy hosszú pihenő után használhatod újra.",
+          "activation": "bonus",
           "effects": []
         }
       ]
