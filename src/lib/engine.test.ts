@@ -29,6 +29,7 @@ import {
   canUseCountercharm,
   bardicInspirationDieAtLevel,
   canTriggerBeguilingMagic,
+  canTriggerUnbreakableMajesty,
   jackOfAllTradesBonus,
   superiorInspirationUsesAfterInitiative,
   searUndeadDamageFormula,
@@ -1786,5 +1787,20 @@ describe("Bardic Inspiration die progression", () => {
     [20, "1d12"],
   ] as const)("uses %s Bard levels for %s", (level, expected) => {
     expect(bardicInspirationDieAtLevel(level)).toBe(expected);
+  });
+});
+
+
+describe("Unbreakable Majesty", () => {
+  it("only triggers for an active level-14-or-higher College of Glamour Bard", () => {
+    expect(canTriggerUnbreakableMajesty(14, "college-of-glamour", true, false, false)).toBe(true);
+    expect(canTriggerUnbreakableMajesty(13, "college-of-glamour", true, false, false)).toBe(false);
+    expect(canTriggerUnbreakableMajesty(14, "college-of-lore", true, false, false)).toBe(false);
+    expect(canTriggerUnbreakableMajesty(14, "college-of-glamour", false, false, false)).toBe(false);
+  });
+
+  it("triggers only once per turn and cannot protect an incapacitated Bard", () => {
+    expect(canTriggerUnbreakableMajesty(14, "college-of-glamour", true, true, false)).toBe(false);
+    expect(canTriggerUnbreakableMajesty(14, "college-of-glamour", true, false, true)).toBe(false);
   });
 });
