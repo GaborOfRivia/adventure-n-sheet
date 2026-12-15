@@ -4,6 +4,7 @@ import { spellDisplayName } from "@/lib/rules";
 import {
   canCastCommandWithMantle,
   canChangeLoreMagicalDiscoveries,
+  canReplaceBardSpellSelection,
   bardAutomaticSpellIds,
   bardCantripLimit,
   bardClassLevel,
@@ -196,7 +197,7 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
           const isCantrip = spell.level === 0;
           const automatic = automaticPreparedIds.has(spell.id);
           const atLimit = isCantrip ? cantrips.length >= cantripLimit : manuallyPrepared.length >= preparationLimit;
-          const canSelect = automatic ? false : selected || !atLimit;
+          const canSelect = automatic ? false : selected ? canReplaceBardSpellSelection(character, isCantrip) : !atLimit;
           return (
             <div className="ddb-spellbook-entry" key={spell.id}>
               <div className="ddb-spellbook-entry-main">
@@ -209,7 +210,7 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
                 </button>
               </div>
               <button type="button" disabled={!canSelect} onClick={() => toggle(spell)}>
-                {automatic ? "Automatikusan előkészítve" : selected ? "Eltávolítás" : isCantrip ? "Varázstrükk kiválasztása" : "Előkészítés"}
+                {automatic ? "Automatikusan előkészítve" : selected ? "Csere szintlépéskor" : isCantrip ? "Varázstrükk kiválasztása" : "Előkészítés"}
               </button>
               {expandedSpellId === spell.id && <SpellDetails spell={spell} />}
             </div>

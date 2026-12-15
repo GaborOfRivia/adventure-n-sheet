@@ -148,6 +148,16 @@ export function preparedBardSpells(character: Character, spells: SpellRule[]): s
   ])];
 }
 
+/** A Bard can replace at most one prepared spell and one cantrip when gaining a Bard level. */
+export function canReplaceBardSpellSelection(character: Character, isCantrip: boolean): boolean {
+  const level = bardClassLevel(character);
+  if (!level) return false;
+  const lastChanged = isCantrip
+    ? character.bardCantripReplacementLastChangedAtLevel
+    : character.bardSpellReplacementLastChangedAtLevel;
+  return lastChanged !== level;
+}
+
 /** Adds or removes one player-selected Bard spell without ever auto-preparing anything. */
 export function toggleBardSpell(character: Character, spell: SpellRule, spells: SpellRule[]): Character {
   const level = bardClassLevel(character);
@@ -159,7 +169,18 @@ export function toggleBardSpell(character: Character, spell: SpellRule, spells: 
   const selected = character[key] ?? [];
   if (selected.includes(spell.id)) {
     if (spell.level > 0 && bardAutomaticSpellIds(level, character.subclasses?.bard).includes(spell.id)) return character;
-    return { ...character, [key]: selected.filter((id) => id !== spell.id) };
+    if (!canReplaceBardSpellSelection(character, spell.level === 0)) return character;
+    return spell.level === 0
+      ? {
+          ...character,
+          [key]: selected.filter((id) => id !== spell.id),
+          bardCantripReplacementLastChangedAtLevel: level,
+        }
+      : {
+          ...character,
+          [key]: selected.filter((id) => id !== spell.id),
+          bardSpellReplacementLastChangedAtLevel: level,
+        };
   }
 
   if (spell.level > 0) {
