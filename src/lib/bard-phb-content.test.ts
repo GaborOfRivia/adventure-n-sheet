@@ -134,7 +134,8 @@ describe("Bard · A Káprázat kollégiuma automatikusan előkészített varázs
     const mirrorImage = SPELLS.find((spell) => spell.id === "mirror-image");
     expect(mirrorImage).toBeDefined();
     expect(canChooseBardSpell(mirrorImage!, 3, "college-of-glamour")).toBe(true);
-    expect(canChooseBardSpell(mirrorImage!, 3, "college-of-lore")).toBe(false);
+    // Mirror Image is also on the general Bard spell list, so other Bard colleges may choose it normally.
+    expect(canChooseBardSpell(mirrorImage!, 3, "college-of-lore")).toBe(true);
   });
 
   it("adds Command at level 6 without counting subclass spells against the manual preparation limit", () => {
