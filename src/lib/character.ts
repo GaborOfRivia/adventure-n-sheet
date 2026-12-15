@@ -166,6 +166,10 @@ export interface Character {
   bardLoreMagicalDiscoverySpellIds?: string[];
   /** Bard level at which the last College of Lore Magical Discovery choice was made. */
   bardLoreMagicalDiscoveryLastChangedAtLevel?: number;
+  /** Bard level at which a prepared spell was last replaced. */
+  bardSpellReplacementLastChangedAtLevel?: number;
+  /** Bard level at which a cantrip was last replaced. */
+  bardCantripReplacementLastChangedAtLevel?: number;
   /** Bard Expertise skill selections (up to two at Bard 2, four at Bard 9). */
   bardExpertiseSkills?: string[];
   /** Whether College of Glamour Unbreakable Majesty is currently active. */
@@ -585,6 +589,18 @@ export function normalizeCharacter(
       : {};
   const clericLevel = classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;
   const bardClassLevel = classLevels.find((entry) => entry.classId === "bard")?.level ?? 0;
+  const bardPreparedSpellIds = Array.isArray(r.preparedSpellIds) ? r.preparedSpellIds.filter((id): id is string => typeof id === "string") : [];
+  const bardCantripSpellIds = Array.isArray(r.spellIds) ? r.spellIds.filter((id): id is string => typeof id === "string") : [];
+  const bardSpellReplacementLastChangedAtLevel = bardClassLevel > 0
+    ? typeof r.bardSpellReplacementLastChangedAtLevel === "number" && Number.isInteger(r.bardSpellReplacementLastChangedAtLevel)
+      ? Math.min(bardClassLevel, Math.max(1, r.bardSpellReplacementLastChangedAtLevel))
+      : bardPreparedSpellIds.length > 0 ? bardClassLevel : undefined
+    : undefined;
+  const bardCantripReplacementLastChangedAtLevel = bardClassLevel > 0
+    ? typeof r.bardCantripReplacementLastChangedAtLevel === "number" && Number.isInteger(r.bardCantripReplacementLastChangedAtLevel)
+      ? Math.min(bardClassLevel, Math.max(1, r.bardCantripReplacementLastChangedAtLevel))
+      : bardCantripSpellIds.length > 0 ? bardClassLevel : undefined
+    : undefined;
   const bardLoreMagicalDiscoverySpellIds = Array.isArray(r.bardLoreMagicalDiscoverySpellIds)
     ? [...new Set(r.bardLoreMagicalDiscoverySpellIds.filter((id): id is string => typeof id === "string"))].slice(0, 2)
     : [];
@@ -681,6 +697,8 @@ export function normalizeCharacter(
     subclasses,
     bardLoreMagicalDiscoverySpellIds,
     bardLoreMagicalDiscoveryLastChangedAtLevel,
+    bardSpellReplacementLastChangedAtLevel,
+    bardCantripReplacementLastChangedAtLevel,
     divineOrder,
     divineOrderCantripId,
     blessedStrikes,
