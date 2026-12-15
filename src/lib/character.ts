@@ -162,6 +162,8 @@ export interface Character {
   barbarianPrimalKnowledgeSkill?: string;
   /** College of Lore's three additional skill proficiencies. */
   bardLoreBonusSkills?: string[];
+  /** Two always-prepared Cleric, Druid, or Wizard spells learned through College of Lore. */
+  bardLoreMagicalDiscoverySpellIds?: string[];
   /** Bard Expertise skill selections (up to two at Bard 2, four at Bard 9). */
   bardExpertiseSkills?: string[];
   /** Whether College of Glamour Unbreakable Majesty is currently active. */
