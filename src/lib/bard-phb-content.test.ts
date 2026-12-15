@@ -4,6 +4,7 @@ import { SPELLS } from "@/lib/rules";
 import {
   bardAutomaticSpellIds,
   canCastCommandWithMantle,
+  canChooseBardSpell,
   isBardSpell,
   manuallyPreparedBardSpells,
   preparedBardSpells,
@@ -130,6 +131,11 @@ describe("Bard · A Káprázat kollégiuma automatikusan előkészített varázs
     const character = glamourCharacter(3);
     expect(bardAutomaticSpellIds(3, character.subclasses?.bard)).toEqual(["charm-person", "mirror-image"]);
     expect(preparedBardSpells(character, SPELLS)).toEqual(["charm-person", "mirror-image"]);
+    const mirrorImage = SPELLS.find((spell) => spell.id === "mirror-image");
+    expect(mirrorImage).toBeDefined();
+    expect(canChooseBardSpell(mirrorImage!, 3, "college-of-glamour")).toBe(true);
+    // Mirror Image is also on the general Bard spell list, so other Bard colleges may choose it normally.
+    expect(canChooseBardSpell(mirrorImage!, 3, "college-of-lore")).toBe(true);
   });
 
   it("adds Command at level 6 without counting subclass spells against the manual preparation limit", () => {

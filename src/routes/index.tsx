@@ -462,7 +462,7 @@ function Index() {
   }, [character.barbarianRageActive, character.wearingHeavyArmor, character.conditions, character.classLevels]);
   const clericLevel = getClericClassLevel(character);
   const bardLevel = bardClassLevel(character);
-  const bardSpellList = contentSpells.filter((spell) => canChooseBardSpell(spell, bardLevel)).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, "hu"));
+  const bardSpellList = contentSpells.filter((spell) => canChooseBardSpell(spell, bardLevel, character.subclasses?.bard)).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, "hu"));
   useEffect(() => {
     if (!canUseSpellbook && spellTab) setSpellTab(false);
   }, [canUseSpellbook, spellTab]);
@@ -1429,7 +1429,7 @@ function Index() {
       setRollError("Ezt a varázslatot nem lehet rituáléként elmondani.");
       return;
     }
-    if (!viaDivineIntervention && bardLevel > 0 && canChooseBardSpell(spell, bardLevel)) {
+    if (!viaDivineIntervention && bardLevel > 0 && canChooseBardSpell(spell, bardLevel, character.subclasses?.bard)) {
       const selectedForBard = spell.level === 0
         ? selectedBardCantrips(character, bardSpellList).includes(spell.id)
         : preparedBardSpells(character, bardSpellList).includes(spell.id);
@@ -1438,7 +1438,7 @@ function Index() {
         return;
       }
     }
-    const preparedAsBardSpell = bardLevel > 0 && canChooseBardSpell(spell, bardLevel) && preparedBardSpells(character, bardSpellList).includes(spell.id);
+    const preparedAsBardSpell = bardLevel > 0 && canChooseBardSpell(spell, bardLevel, character.subclasses?.bard) && preparedBardSpells(character, bardSpellList).includes(spell.id);
     if (!viaDivineIntervention && clericLevel > 0 && isClericSpell(spell) && !preparedAsBardSpell && !canCastClericSpell(character, spell, clericAutomaticSpellIds)) {
       setRollError("Ezt a papi varázslatot előbb ki kell választanod vagy elő kell készítened.");
       return;

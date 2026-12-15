@@ -31,7 +31,7 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
   const bardSpells = useMemo(
     () => spells.filter((spell) => canChooseBardSpell(spell, bardLevel, character.subclasses?.bard))
       .sort((a, b) => a.level - b.level || spellDisplayName(a).localeCompare(spellDisplayName(b), "hu")),
-    [spells, bardLevel],
+    [spells, bardLevel, character.subclasses?.bard],
   );
   const cantrips = selectedBardCantrips(character, spells);
   const prepared = preparedBardSpells(character, spells);
