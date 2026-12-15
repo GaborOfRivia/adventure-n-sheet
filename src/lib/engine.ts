@@ -36,6 +36,13 @@ export function canUseCountercharm(
   return bardLevel >= 7 && reactionAvailable && failedSaveAgainstCharmOrFear;
 }
 
+export function bardicInspirationDieAtLevel(bardLevel: number): "1d6" | "1d8" | "1d10" | "1d12" {
+  if (bardLevel >= 15) return "1d12";
+  if (bardLevel >= 10) return "1d10";
+  if (bardLevel >= 5) return "1d8";
+  return "1d6";
+}
+
 /** Beguiling Magic triggers only after a Glamour Bard spends a spell slot on a leveled Enchantment or Illusion spell. */
 export function canTriggerBeguilingMagic(
   bardLevel: number,
