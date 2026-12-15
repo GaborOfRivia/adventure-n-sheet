@@ -59,6 +59,16 @@ export function canTriggerBeguilingMagic(
     (normalizedSchool === "bűbáj" || normalizedSchool === "illúzió");
 }
 
+export function canTriggerUnbreakableMajesty(
+  bardLevel: number,
+  subclassId: string | undefined,
+  active: boolean,
+  alreadyTriggeredThisTurn: boolean,
+  incapacitated: boolean,
+): boolean {
+  return bardLevel >= 14 && subclassId === "college-of-glamour" && active && !alreadyTriggeredThisTurn && !incapacitated;
+}
+
 export function spellSaveDC(proficiencyBonus: number, abilityModifier: number): number {
   return 8 + proficiencyBonus + abilityModifier;
 }
