@@ -2,11 +2,13 @@ import { useMemo, useState } from "react";
 import type { Character } from "@/lib/character";
 import { spellDisplayName } from "@/lib/rules";
 import {
+  bardAutomaticSpellIds,
   bardCantripLimit,
   bardClassLevel,
   bardPreparationLimit,
   canChooseBardSpell,
   isBardSpell,
+  manuallyPreparedBardSpells,
   preparedBardSpells,
   selectedBardCantrips,
   toggleBardSpell,
@@ -32,6 +34,8 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
   );
   const cantrips = selectedBardCantrips(character, spells);
   const prepared = preparedBardSpells(character, spells);
+  const manuallyPrepared = manuallyPreparedBardSpells(character, spells);
+  const automaticPreparedIds = new Set(bardAutomaticSpellIds(bardLevel));
   const cantripLimit = bardCantripLimit(bardLevel);
   const preparationLimit = bardPreparationLimit(bardLevel);
   const maxSpellLevel = Math.min(9, Math.floor((bardLevel + 1) / 2));
@@ -72,7 +76,7 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
       </div>
       <div className="ddb-spellbook-limits">
         <span>Varázstrükkök: {cantrips.length}/{cantripLimit}</span>
-        <span>Előkészített varázslatok: {prepared.length}/{preparationLimit}</span>
+        <span>Előkészített varázslatok: {manuallyPrepared.length}/{preparationLimit}</span>
         <span>Karizma módosító: {character.abilities.cha >= 10 ? "+" : ""}{Math.floor((character.abilities.cha - 10) / 2)}</span>
       </div>
       <section className="ddb-prepared-spells" aria-label="Kiválasztott bárd varázstrükkök">
@@ -105,7 +109,7 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
               <div className="ddb-prepared-spell" key={spell.id}>
                 <div className="ddb-prepared-spell-main">
                   <strong>{displayName(spell)}</strong>
-                  <small>{spell.level}. szint · {spell.school ?? "Iskola nincs megadva"} · Előkészítve</small>
+                  <small>{spell.level}. szint · {spell.school ?? "Iskola nincs megadva"} · {automaticPreparedIds.has(spell.id) ? "Automatikusan előkészítve · Teremtés szavai" : "Előkészítve"}</small>
                   <button type="button" className="ddb-spellbook-detail-button"
                     aria-expanded={expandedSpellId === `prepared:${spell.id}`}
                     onClick={() => setExpandedSpellId(expandedSpellId === `prepared:${spell.id}` ? null : `prepared:${spell.id}`)}>
@@ -123,8 +127,9 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
         {filteredSpells.map((spell) => {
           const selected = selectedIds.has(spell.id);
           const isCantrip = spell.level === 0;
-          const atLimit = isCantrip ? cantrips.length >= cantripLimit : prepared.length >= preparationLimit;
-          const canSelect = selected || !atLimit;
+          const automatic = automaticPreparedIds.has(spell.id);
+          const atLimit = isCantrip ? cantrips.length >= cantripLimit : manuallyPrepared.length >= preparationLimit;
+          const canSelect = automatic ? false : selected || !atLimit;
           return (
             <div className="ddb-spellbook-entry" key={spell.id}>
               <div className="ddb-spellbook-entry-main">
@@ -137,7 +142,7 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
                 </button>
               </div>
               <button type="button" disabled={!canSelect} onClick={() => toggle(spell)}>
-                {selected ? "Eltávolítás" : isCantrip ? "Varázstrükk kiválasztása" : "Előkészítés"}
+                {automatic ? "Automatikusan előkészítve" : selected ? "Eltávolítás" : isCantrip ? "Varázstrükk kiválasztása" : "Előkészítés"}
               </button>
               {expandedSpellId === spell.id && <SpellDetails spell={spell} />}
             </div>
