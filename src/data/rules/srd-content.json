@@ -1217,7 +1217,7 @@
           "id": "peerless-skill",
           "name": "Páratlan képesség",
           "level": 14,
-          "description": "Amikor elrontasz egy képességpróbát vagy támadódobást, elkölthetsz egy Bárdi inspirációt, dobhatsz az inspirációs kockáddal, és hozzáadhatod az eredményt a d20-hoz. Ha így is kudarcot vallasz, az inspirációs kocka nem fogy el.",
+          "description": "Amikor elbuksz egy képességpróbát vagy támadódobást, dobhatsz a Bárdi inspirációs kockáddal, és hozzáadhatod az eredményt a d20-hoz. Ha az új összeg eléri a célszámot, felhasználsz egy Bárdi inspirációt; ha továbbra is kudarcot vallasz, az inspiráció nem fogy el.",
           "activation": "passive",
           "effects": []
         }
