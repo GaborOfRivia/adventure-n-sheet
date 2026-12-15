@@ -8,18 +8,19 @@ describe("2024 PHB Bard spell catalogue", () => {
   const parsedSpellIds = (bardPhbContent.spells as Array<{ id: string }>).map((spell) => spell.id);
   it("validates the added Bard spell pack", () => {
     const parsed = contentPackSchema.parse(bardPhbContent);
-    expect(parsed.spells).toHaveLength(21);
+    expect(parsed.spells).toHaveLength(42);
   });
 
   it("loads every added Bard cantrip and 1st-level spell into the shared catalogue", () => {
     const addedIds = [
-      "blade-ward", "dancing-lights", "friends", "light", "mage-hand", "mending", "message", "minor-illusion",
-      "prestidigitation", "starry-wisp", "thunderclap", "true-strike", "vicious-mockery",
-      "bane", "charm-person", "command", "cure-wounds", "detect-magic", "disguise-self",
-      "faerie-fire", "healing-word", "light", "mage-hand", "mending", "speak-with-animals",
-      "animal-friendship", "color-spray", "comprehend-languages",
-      "dissonant-whispers", "feather-fall", "heroism", "identify",
-      "illusory-script", "longstrider", "silent-image", "sleep",
+      ...parsedSpellIds,
+      "light", "mage-hand", "mending", "bane", "charm-person", "command", "cure-wounds",
+      "detect-magic", "disguise-self", "faerie-fire", "healing-word", "speak-with-animals",
+      "aid", "blindness-deafness", "calm-emotions", "enhance-ability", "hold-person",
+      "invisibility", "lesser-restoration", "locate-object", "see-invisibility", "silence",
+      "zone-of-truth", "bestow-curse", "clairvoyance", "dispel-magic", "feign-death",
+      "glyph-of-warding", "hypnotic-pattern", "mass-healing-word", "nondetection",
+      "sending", "speak-with-dead", "tongues",
     ];
     const bardSpells = new Set(SPELLS.filter(isBardSpell).map((spell) => spell.id));
 
