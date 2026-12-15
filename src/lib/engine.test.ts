@@ -1855,3 +1855,32 @@ describe("College of Dance", () => {
     expect(leadingEvasionAppliesToAlly(14, "college-of-dance", false, true, false)).toBe(false);
   });
 });
+
+describe("College of Dance Dazzling Footwork", () => {
+  it("grants Dance Virtuoso advantage only on dancing-related Charisma Performance checks without armor or shield", () => {
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", false, false, "cha", "performance", true)).toBe(true);
+    expect(hasDanceVirtuosoAdvantage(2, "college-of-dance", false, false, "cha", "performance", true)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-lore", false, false, "cha", "performance", true)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", true, false, "cha", "performance", true)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", false, true, "cha", "performance", true)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", false, false, "cha", "performance", false)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", false, false, "dex", "performance", true)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", false, false, "cha", "acrobatics", true)).toBe(false);
+  });
+
+  it("allows Agile Strikes only when Bardic Inspiration is expended as part of an action, without armor or shield", () => {
+    expect(canUseDanceAgileStrikes(3, "college-of-dance", false, false, true)).toBe(true);
+    expect(canUseDanceAgileStrikes(2, "college-of-dance", false, false, true)).toBe(false);
+    expect(canUseDanceAgileStrikes(3, "college-of-glamour", false, false, true)).toBe(false);
+    expect(canUseDanceAgileStrikes(3, "college-of-dance", true, false, true)).toBe(false);
+    expect(canUseDanceAgileStrikes(3, "college-of-dance", false, true, true)).toBe(false);
+    expect(canUseDanceAgileStrikes(3, "college-of-dance", false, false, false)).toBe(false);
+  });
+
+  it("uses the Bardic Inspiration die plus Dexterity modifier for Dance unarmed strike damage", () => {
+    expect(danceUnarmedDamageFormula(3, 3)).toBe("1d6+3");
+    expect(danceUnarmedDamageFormula(5, 2)).toBe("1d8+2");
+    expect(danceUnarmedDamageFormula(10, 4)).toBe("1d10+4");
+    expect(danceUnarmedDamageFormula(15, -1)).toBe("1d12-1");
+  });
+});
