@@ -30,7 +30,7 @@ describe("2024 PHB Bard spell catalogue", () => {
   it("marks every added entry as a Bard spell and retains its English name", () => {
     const addedIds = new Set(parsedSpellIds);
     const added = SPELLS.filter((spell) => addedIds.has(spell.id));
-    expect(added).toHaveLength(21);
+    expect(added).toHaveLength(42);
     expect(added.every(isBardSpell)).toBe(true);
     expect(added.every((spell) => Boolean(spell.englishName))).toBe(true);
   });
