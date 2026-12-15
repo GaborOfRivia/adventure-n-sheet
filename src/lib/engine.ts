@@ -186,6 +186,17 @@ export function combatInspirationBonus(inspirationRoll: number): number {
   return Math.max(0, Math.trunc(inspirationRoll));
 }
 
+/** Valor Extra Attack can replace one attack with a known Bard cantrip that takes an action to cast. */
+export function canReplaceValorAttackWithCantrip(
+  bardLevel: number,
+  subclassId: string | undefined,
+  spellLevel: number,
+  castingTime: string,
+): boolean {
+  return bardLevel >= 6 && subclassId === "college-of-valor" && spellLevel === 0 &&
+    /^(1\\s*)?(akció|action)$/i.test(castingTime.trim());
+}
+
 /** Peerless Skill can turn a failed ability check or attack roll into a success. */
 export function canUsePeerlessSkill(
   bardLevel: number,
