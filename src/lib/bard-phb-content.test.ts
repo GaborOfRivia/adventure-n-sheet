@@ -11,15 +11,15 @@ describe("2024 PHB Bard spell catalogue", () => {
 
   it("loads every added Bard cantrip and 1st-level spell into the shared catalogue", () => {
     const addedIds = [
-      "blade-ward", "dancing-lights", "friends", "message", "minor-illusion",
+      "blade-ward", "dancing-lights", "friends", "light", "mage-hand", "mending", "message", "minor-illusion",
       "prestidigitation", "starry-wisp", "thunderclap", "true-strike", "vicious-mockery",
       "animal-friendship", "color-spray", "comprehend-languages",
       "dissonant-whispers", "feather-fall", "heroism", "identify",
       "illusory-script", "longstrider", "silent-image", "sleep",
     ];
-    const loaded = new Set(SPELLS.map((spell) => spell.id));
+    const bardSpells = new Set(SPELLS.filter((spell) => spell.classIds?.includes("bard")).map((spell) => spell.id));
 
-    for (const id of addedIds) expect(loaded.has(id), id).toBe(true);
+    for (const id of addedIds) expect(bardSpells.has(id), id).toBe(true);
   });
 
   it("marks every added entry as a Bard spell and retains its English name", () => {
