@@ -1157,7 +1157,10 @@
           "id": "mantle-of-majesty",
           "name": "Fenség köpenye",
           "level": 6,
-          "uses": { "max": 1, "recharge": "long" },
+          "uses": {
+            "max": "1",
+            "recharge": "long"
+          },
           "description": "A Command varázslat mindig elő van készítve. Bónuszakcióként egyszer varázshely nélkül elvarázsolhatod, és 1 percre természetfeletti megjelenést öltesz; ezalatt koncentráció fenntartása mellett bónuszakcióként is elvarázsolhatod a Commandot varázshely nélkül. Az általad Bűvölt lény automatikusan elbukja az ezzel a tulajdonsággal varázsolt Command elleni mentődobást. Hosszú pihenővel, vagy 5. szintű varázshely elköltésével töltődik vissza.",
           "activation": "passive",
           "effects": []
