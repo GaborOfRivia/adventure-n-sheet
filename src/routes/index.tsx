@@ -6039,7 +6039,7 @@ function Index() {
               {bardLevel > 0 && (
                 <BardSpellbook
                   character={character}
-                  spells={bardSpellList}
+                  spells={contentSpells}
                   onCharacterChange={setCharacter}
                   onCast={(spell, viaMantle) => void castSpell(spell, false, false, undefined, viaMantle)}
                 />
