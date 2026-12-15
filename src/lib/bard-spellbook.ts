@@ -24,6 +24,11 @@ const BARD_SPELL_IDS = new Set([
   "dominate-person", "geas", "legend-lore", "mass-cure-wounds",
   "modify-memory", "planar-binding", "raise-dead", "scrying",
   "find-the-path", "heroes-feast", "true-seeing",
+  "eyebite", "guards-and-wards", "mass-suggestion", "ottos-irresistible-dance", "programmed-illusion",
+  "forcecage", "mirage-arcane", "mordenkainens-magnificent-mansion", "mordenkainens-sword",
+  "prismatic-spray", "project-image", "teleport",
+  "antipathy-sympathy", "befuddlement", "dominate-monster", "glibness", "mind-blank", "power-word-stun",
+  "foresight", "power-word-kill", "prismatic-wall", "true-polymorph",
   "etherealness", "power-word-fortify", "regenerate", "resurrection", "symbol",
   "power-word-heal",
 ]);

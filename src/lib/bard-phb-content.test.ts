@@ -8,7 +8,7 @@ describe("2024 PHB Bard spell catalogue", () => {
   const parsedSpellIds = (bardPhbContent.spells as Array<{ id: string }>).map((spell) => spell.id);
   it("validates the added Bard spell pack", () => {
     const parsed = contentPackSchema.parse(bardPhbContent);
-    expect(parsed.spells).toHaveLength(58);
+    expect(parsed.spells).toHaveLength(80);
   });
 
   it("loads every added Bard cantrip and 1st-level spell into the shared catalogue", () => {
@@ -35,7 +35,7 @@ describe("2024 PHB Bard spell catalogue", () => {
   it("marks every added entry as a Bard spell and retains its English name", () => {
     const addedIds = new Set(parsedSpellIds);
     const added = SPELLS.filter((spell) => addedIds.has(spell.id));
-    expect(added).toHaveLength(58);
+    expect(added).toHaveLength(80);
     expect(added.every(isBardSpell)).toBe(true);
     expect(added.every((spell) => Boolean(spell.englishName))).toBe(true);
   });
@@ -52,6 +52,21 @@ describe("2024 PHB Bard spell catalogue", () => {
     ];
     const bardSpellIds = new Set(SPELLS.filter(isBardSpell).map((spell) => spell.id));
     for (const id of bardLevelFourAndFive) expect(bardSpellIds.has(id), id).toBe(true);
+  });
+
+  it("recognizes the complete PHB 2024 Bard 6th- through 9th-level spell lists", () => {
+    const bardHighLevelSpellIds = [
+      "eyebite", "find-the-path", "guards-and-wards", "heroes-feast", "mass-suggestion",
+      "ottos-irresistible-dance", "programmed-illusion", "true-seeing",
+      "etherealness", "forcecage", "mirage-arcane", "mordenkainens-magnificent-mansion",
+      "mordenkainens-sword", "power-word-fortify", "prismatic-spray", "project-image",
+      "regenerate", "resurrection", "symbol", "teleport",
+      "antipathy-sympathy", "befuddlement", "dominate-monster", "glibness", "mind-blank",
+      "power-word-stun", "foresight", "power-word-heal", "power-word-kill", "prismatic-wall",
+      "true-polymorph",
+    ];
+    const bardSpellIds = new Set(SPELLS.filter(isBardSpell).map((spell) => spell.id));
+    for (const id of bardHighLevelSpellIds) expect(bardSpellIds.has(id), id).toBe(true);
   });
 
   it("does not duplicate spell IDs in the combined catalogue", () => {
