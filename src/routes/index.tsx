@@ -3549,7 +3549,7 @@ function Index() {
                                   <button
                                     type="button"
                                     className="ddb-secondary-button"
-                                    disabled={bardLevel < 6 || incapacitated || !inspiration || inspiration.current <= 0 || !rollReady}
+                                    disabled={bardLevel < 6 || incapacitated || !inspiration || inspiration.current <= 0 || rollLog[0]?.kind !== "initiative" || !rollReady}
                                     onClick={async () => {
                                       if (!inspiration || inspiration.current <= 0 || incapacitated) return;
                                       const result = await performRoll(die, "Összehangolt lábmunka · kezdeményezési bónusz", "check", false, "initiative");
