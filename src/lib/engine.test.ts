@@ -37,6 +37,8 @@ import {
   cuttingWordsTotal,
   canUseCombatInspiration,
   combatInspirationBonus,
+  valorExtraAttackCount,
+  canReplaceValorAttackWithCantrip,
   canUsePeerlessSkill,
   peerlessSkillTotal,
   bardDanceUnarmoredArmorClass,
@@ -2026,6 +2028,22 @@ describe("College of Lore Magical Discoveries", () => {
     character.subclasses = { bard: "college-of-lore" };
     character.bardLoreMagicalDiscoverySpellIds = ["one", "two", "invalid"];
     expect(loreMagicalDiscoverySpellIds(character, [one, two, invalid])).toEqual(["one", "two"]);
+  });
+});
+
+describe("College of Valor Extra Attack", () => {
+  it("grants two attacks from Bard level 6 only to the College of Valor", () => {
+    expect(valorExtraAttackCount(5, "college-of-valor")).toBe(1);
+    expect(valorExtraAttackCount(6, "college-of-valor")).toBe(2);
+    expect(valorExtraAttackCount(20, "college-of-lore")).toBe(1);
+  });
+
+  it("allows replacing one attack only with an action-time Bard cantrip", () => {
+    expect(canReplaceValorAttackWithCantrip(6, "college-of-valor", true, "1 akció")).toBe(true);
+    expect(canReplaceValorAttackWithCantrip(6, "college-of-valor", false, "1 akció")).toBe(false);
+    expect(canReplaceValorAttackWithCantrip(6, "college-of-valor", true, "1 bónuszakció")).toBe(false);
+    expect(canReplaceValorAttackWithCantrip(5, "college-of-valor", true, "1 akció")).toBe(false);
+    expect(canReplaceValorAttackWithCantrip(6, "college-of-lore", true, "1 akció")).toBe(false);
   });
 });
 

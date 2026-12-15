@@ -82,6 +82,7 @@ import {
   canUseCountercharm,
   bardicInspirationDieAtLevel,
   canUsePeerlessSkill,
+  valorExtraAttackCount,
   peerlessSkillTotal,
   danceUnarmedDamageFormula,
   canTriggerBeguilingMagic,
@@ -3574,6 +3575,19 @@ function Index() {
                                     Harci inspiráció · támadás ({die})
                                   </button>
                                 </>
+                              );
+                            })()}
+                          </div>
+                        )}
+                        {entry.feature.id === "extra-attack" && (
+                          <div className="ddb-feature-controls">
+                            {(() => {
+                              const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+                              const attackCount = valorExtraAttackCount(bardLevel, character.subclasses?.bard);
+                              return (
+                                <p>
+                                  A Támadás akcióddal {attackCount} támadást hajthatsz végre. Használd a fegyvered támadásgombját kétszer; az egyik támadás helyett egy, 1 akció varázslási idejű bárd cantripet is elvarázsolhatsz.
+                                </p>
                               );
                             })()}
                           </div>

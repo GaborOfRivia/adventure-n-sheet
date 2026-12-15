@@ -170,6 +170,22 @@ export function cuttingWordsTotal(originalTotal: number, inspirationRoll: number
   return originalTotal - Math.max(0, Math.trunc(inspirationRoll));
 }
 
+/** College of Valor Extra Attack grants two attacks with the Attack action from Bard level 6. */
+export function valorExtraAttackCount(bardLevel: number, subclassId: string | undefined): number {
+  return bardLevel >= 6 && subclassId === "college-of-valor" ? 2 : 1;
+}
+
+/** One Valor Extra Attack can be replaced only by a Bard cantrip with an action casting time. */
+export function canReplaceValorAttackWithCantrip(
+  bardLevel: number,
+  subclassId: string | undefined,
+  isCantrip: boolean,
+  castingTime: string | undefined,
+): boolean {
+  return bardLevel >= 6 && subclassId === "college-of-valor" &&
+    isCantrip && castingTime?.trim().toLocaleLowerCase("hu") === "1 akció";
+}
+
 /** Combat Inspiration is available only to a creature holding this Bard's Bardic Inspiration die. */
 export function canUseCombatInspiration(
   bardLevel: number,
