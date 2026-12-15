@@ -3541,6 +3541,48 @@ function Index() {
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "combat-inspiration" && (
+                          <div className="ddb-feature-controls">
+                            {(() => {
+                              const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+                              const die = bardicInspirationDieAtLevel(bardLevel);
+                              return (
+                                <>
+                                  <p>A dobást az a szövetséges végzi, aki rendelkezik a tőled kapott Bárdi inspirációval. Ez a használat nem költ el újabb inspirációt a bárd saját készletéből.</p>
+                                  <button
+                                    type="button"
+                                    className="ddb-secondary-button"
+                                    disabled={!rollReady}
+                                    onClick={async () => {
+                                      const result = await performRoll(die, "Harci inspiráció · AC-bónusz", "check");
+                                      if (!result) return;
+                                      setSpellCastNotice(`Harci inspiráció · Védekezés: a következő, téged eltaláló támadás ellen +${result.total} AC-t kapsz. A kockát a reakcióddal használtad fel.`);
+                                    }}
+                                  >
+                                    Harci inspiráció · védekezés ({die})
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="ddb-secondary-button"
+                                    disabled={!rollReady}
+                                    onClick={async () => {
+                                      const result = await performRoll(die, "Harci inspiráció · sebzésbónusz", "damage");
+                                      if (!result) return;
+                                      setSpellCastNotice(`Harci inspiráció · Támadás: +${result.total} sebzést adsz a mostani sikeres támadásodhoz.`);
+                                    }}
+                                  >
+                                    Harci inspiráció · támadás ({die})
+                                  </button>
+                                </>
+                              );
+                            })()}
+                          </div>
+                        )}
+                        {entry.feature.id === "martial-training" && (
+                          <div className="ddb-feature-controls">
+                            <p>A karakter hadi fegyverekkel, közepes páncéllal és pajzzsal is jártas. A felszerelésnél a páncél- és pajzshasználatot ennek megfelelően állítsd be. Bárdvarázslathoz egyszerű vagy hadi fegyver is lehet varázslási fókusz.</p>
+                          </div>
+                        )}
                         {entry.feature.id === "dazzling-footwork" && (
                           <div className="ddb-feature-controls">
                             {(() => {

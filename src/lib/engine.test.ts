@@ -35,6 +35,8 @@ import {
   bardicInspirationDieAtLevel,
   canUseCuttingWords,
   cuttingWordsTotal,
+  canUseCombatInspiration,
+  combatInspirationBonus,
   canUsePeerlessSkill,
   peerlessSkillTotal,
   bardDanceUnarmoredArmorClass,
@@ -2024,5 +2026,23 @@ describe("College of Lore Magical Discoveries", () => {
     character.subclasses = { bard: "college-of-lore" };
     character.bardLoreMagicalDiscoverySpellIds = ["one", "two", "invalid"];
     expect(loreMagicalDiscoverySpellIds(character, [one, two, invalid])).toEqual(["one", "two"]);
+  });
+});
+
+describe("College of Valor Combat Inspiration", () => {
+  it("allows the die holder to use it defensively or offensively", () => {
+    expect(canUseCombatInspiration(3, "college-of-valor", true, "defense")).toBe(true);
+    expect(canUseCombatInspiration(3, "college-of-valor", true, "offense")).toBe(true);
+  });
+
+  it("rejects the wrong subclass, insufficient level, or a die not granted by this Bard", () => {
+    expect(canUseCombatInspiration(2, "college-of-valor", true, "defense")).toBe(false);
+    expect(canUseCombatInspiration(3, "college-of-lore", true, "offense")).toBe(false);
+    expect(canUseCombatInspiration(3, "college-of-valor", false, "defense")).toBe(false);
+  });
+
+  it("uses the Bardic Inspiration roll as a nonnegative bonus", () => {
+    expect(combatInspirationBonus(5)).toBe(5);
+    expect(combatInspirationBonus(-1)).toBe(0);
   });
 });
