@@ -3,6 +3,7 @@ import bardPhbContent from "@/data/rules/bard-phb-2024.json";
 import { SPELLS } from "@/lib/rules";
 import {
   bardAutomaticSpellIds,
+  canCastCommandWithMantle,
   isBardSpell,
   manuallyPreparedBardSpells,
   preparedBardSpells,
@@ -149,5 +150,15 @@ describe("Bard · A Káprázat kollégiuma automatikusan előkészített varázs
       expect(spell, id).toBeDefined();
       expect(toggleBardSpell(character, spell!, SPELLS)).toBe(character);
     }
+  });
+});
+
+
+describe("Bard · Fenség köpenye (Mantle of Majesty)", () => {
+  it("allows bonus-action Command only while the Glamour Bard maintains the feature", () => {
+    expect(canCastCommandWithMantle(6, "college-of-glamour", true)).toBe(true);
+    expect(canCastCommandWithMantle(5, "college-of-glamour", true)).toBe(false);
+    expect(canCastCommandWithMantle(6, "college-of-lore", true)).toBe(false);
+    expect(canCastCommandWithMantle(6, "college-of-glamour", false)).toBe(false);
   });
 });
