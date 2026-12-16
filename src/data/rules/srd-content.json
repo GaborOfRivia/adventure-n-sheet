@@ -2685,7 +2685,15 @@
         "materialDescription": ""
       },
       "features": [],
-      "englishName": "Resistance"
+      "englishName": "Resistance",
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "cleric",
+        "druid"
+      ]
     },
     {
       "id": "sacred-flame",
@@ -2729,7 +2737,15 @@
         "materialDescription": ""
       },
       "features": [],
-      "englishName": "Spare The Dying"
+      "englishName": "Spare The Dying",
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "cleric",
+        "druid"
+      ]
     },
     {
       "id": "thaumaturgy",
