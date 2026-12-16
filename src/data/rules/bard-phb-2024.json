@@ -205,7 +205,7 @@
     },
     {
       "id": "thunderclap",
-      "name": "Mennydörgéscsapás",
+      "name": "Mennydörgő taps",
       "englishName": "Thunderclap",
       "source": "PHB2024",
       "features": [],
@@ -1080,7 +1080,7 @@
     },
     {
       "id": "plant-growth",
-      "name": "Növények növekedése",
+      "name": "Növények növesztése",
       "englishName": "Plant Growth",
       "source": "PHB2024",
       "features": [],
