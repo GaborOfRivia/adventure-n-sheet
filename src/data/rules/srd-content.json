@@ -5530,7 +5530,15 @@
         "material": true,
         "materialDescription": "legalább 25 000 arany értékű gyémánt, amelyet a varázslat elfogyaszt"
       },
-      "englishName": "True Resurrection"
+      "englishName": "True Resurrection",
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "cleric",
+        "druid"
+      ]
     },
     {
       "id": "faerie-fire",
