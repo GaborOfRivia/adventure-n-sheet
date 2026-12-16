@@ -4205,13 +4205,11 @@ function Index() {
                             <p>Írd fel azoknak a szövetségeseknek a nevét, akik a Dühöngésed alatt 5 lábon belüli ellenfél ellen támadva előnyt kapnak.</p>
                             <textarea
                               rows={3}
-                              value={(character.barbarianWildHeartWolfAllies ?? []).join("
-")}
+                              value={(character.barbarianWildHeartWolfAllies ?? []).join("\n")}
                               onChange={(event) => setCharacter((current) => ({
                                 ...current,
                                 barbarianWildHeartWolfAllies: event.target.value
-                                  .split("
-")
+                                  .split("\n")
                                   .map((name) => name.trim())
                                   .filter(Boolean),
                               }))}
