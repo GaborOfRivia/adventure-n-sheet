@@ -3704,13 +3704,7 @@
         "somatic": true,
         "materialDescription": ""
       },
-      "englishName": "Aura Of Vitality",
-      "classes": [
-        "druid"
-      ],
-      "classIds": [
-        "druid"
-      ]
+      "englishName": "Aura Of Vitality"
     },
     {
       "source": "PHB2024",
@@ -3819,13 +3813,7 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Daylight",
-      "classes": [
-        "druid"
-      ],
-      "classIds": [
-        "druid"
-      ]
+      "englishName": "Daylight"
     },
     {
       "source": "PHB2024",
@@ -3846,13 +3834,7 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Dispel Magic",
-      "classes": [
-        "druid"
-      ],
-      "classIds": [
-        "druid"
-      ]
+      "englishName": "Dispel Magic"
     },
     {
       "source": "PHB2024",
@@ -3873,13 +3855,7 @@
         "material": true,
         "materialDescription": "egy csipet temetőföld"
       },
-      "englishName": "Feign Death",
-      "classes": [
-        "druid"
-      ],
-      "classIds": [
-        "druid"
-      ]
+      "englishName": "Feign Death"
     },
     {
       "source": "PHB2024",
@@ -3969,13 +3945,7 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Meld Into Stone",
-      "classes": [
-        "druid"
-      ],
-      "classIds": [
-        "druid"
-      ]
+      "englishName": "Meld Into Stone"
     },
     {
       "source": "PHB2024",
@@ -3996,13 +3966,7 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Protection From Energy",
-      "classes": [
-        "druid"
-      ],
-      "classIds": [
-        "druid"
-      ]
+      "englishName": "Protection From Energy"
     },
     {
       "source": "PHB2024",
@@ -4044,13 +4008,7 @@
         "material": true,
         "materialDescription": "legalább 300 arany értékű gyémánt, amelyet a varázslat elfogyaszt"
       },
-      "englishName": "Revivify",
-      "classes": [
-        "druid"
-      ],
-      "classIds": [
-        "druid"
-      ]
+      "englishName": "Revivify"
     },
     {
       "source": "PHB2024",
@@ -4177,13 +4135,7 @@
         "material": true,
         "materialDescription": "egy darab parafa"
       },
-      "englishName": "Water Walk",
-      "classes": [
-        "druid"
-      ],
-      "classIds": [
-        "druid"
-      ]
+      "englishName": "Water Walk"
     },
     {
       "source": "PHB2024",
@@ -5501,11 +5453,7 @@
         "bard",
         "druid"
       ],
-      "features": [],
-      "classIds": [
-        "bard",
-        "druid"
-      ]
+      "features": []
     },
     {
       "id": "scorching-ray",
@@ -5656,14 +5604,7 @@
         "warlock",
         "wizard"
       ],
-      "features": [],
-      "classIds": [
-        "bard",
-        "druid",
-        "sorcerer",
-        "warlock",
-        "wizard"
-      ]
+      "features": []
     },
     {
       "id": "disguise-self",
@@ -5745,11 +5686,7 @@
         "druid",
         "ranger"
       ],
-      "features": [],
-      "classIds": [
-        "druid",
-        "ranger"
-      ]
+      "features": []
     },
     {
       "id": "hypnotic-pattern",
@@ -5837,13 +5774,7 @@
         "sorcerer",
         "wizard"
       ],
-      "features": [],
-      "classIds": [
-        "bard",
-        "druid",
-        "sorcerer",
-        "wizard"
-      ]
+      "features": []
     },
     {
       "id": "dimension-door",
@@ -5965,12 +5896,7 @@
       "upcast": {
         "formulaPerLevel": "1d8",
         "startsAtLevel": 4
-      },
-      "classIds": [
-        "druid",
-        "sorcerer",
-        "wizard"
-      ]
+      }
     },
     {
       "id": "magic-weapon",
@@ -6047,12 +5973,7 @@
         "sorcerer",
         "wizard"
       ],
-      "features": [],
-      "classIds": [
-        "druid",
-        "sorcerer",
-        "wizard"
-      ]
+      "features": []
     },
     {
       "id": "hold-monster",
