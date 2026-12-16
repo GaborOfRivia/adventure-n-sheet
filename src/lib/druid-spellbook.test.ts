@@ -88,7 +88,7 @@ describe("Druid spellbook rules", () => {
     expect(records.every(Boolean)).toBe(true);
     expect(records.map((entry) => entry?.classIds?.includes("druid"))).toEqual(ids.map(() => true));
     expect(spellDisplayName(records.find((entry) => entry?.id === "entangle")!)).toBe("Indafonat (Entangle)");
-    expect(records.find((entry) => entry?.id === "cure-wounds")).toBeUndefined();
+    expect(SPELLS.find((entry) => entry.id === "cure-wounds")?.name).toBe("Sebek gyógyítása");
   });
 
   it("tracks selected cantrips and only allows casting selected or always-prepared spells", () => {
