@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { BardSpellbook } from "@/components/BardSpellbook";\nimport { DruidSpellbook } from "@/components/DruidSpellbook";
+import { BardSpellbook } from "@/components/BardSpellbook";
+import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
 import { Heart, Skull } from "lucide-react";
 import {
@@ -109,7 +110,8 @@ import {
   selectedClericCantrips,
   toggleClericSpell,
 } from "@/lib/cleric-spellbook";
-import { bardClassLevel, canChooseBardSpell, isBardSpell, preparedBardSpells, selectedBardCantrips, loreMagicalDiscoverySpellIds } from "@/lib/bard-spellbook";\nimport { canCastDruidSpell, druidClassLevel, isDruidSpell } from "@/lib/druid-spellbook";
+import { bardClassLevel, canChooseBardSpell, isBardSpell, preparedBardSpells, selectedBardCantrips, loreMagicalDiscoverySpellIds } from "@/lib/bard-spellbook";
+import { canCastDruidSpell, druidClassLevel, isDruidSpell } from "@/lib/druid-spellbook";
 import {
   validateContentPack,
   type ContentPack,
@@ -1499,7 +1501,13 @@ function Index() {
       setRollError("Ezt a papi varázslatot előbb ki kell választanod vagy elő kell készítened.");
       return;
     }
-    const preparedAsClericSpell = clericLevel > 0 && isClericSpell(spell) && canCastClericSpell(character, spell, clericAutomaticSpellIds);\n    const preparedAsDruidSpell = druidLevel > 0 && isDruidSpell(spell) && canCastDruidSpell(character, spell);\n    if (!viaDivineIntervention && druidLevel > 0 && isDruidSpell(spell) && !preparedAsDruidSpell && !preparedAsBardSpell && !preparedAsClericSpell) {\n      setRollError("Ezt a druida varázslatot előbb ki kell választanod vagy elő kell készítened.");\n      return;\n    }\n    const interventionEntry = viaDivineIntervention
+    const preparedAsClericSpell = clericLevel > 0 && isClericSpell(spell) && canCastClericSpell(character, spell, clericAutomaticSpellIds);
+    const preparedAsDruidSpell = druidLevel > 0 && isDruidSpell(spell) && canCastDruidSpell(character, spell);
+    if (!viaDivineIntervention && druidLevel > 0 && isDruidSpell(spell) && !preparedAsDruidSpell && !preparedAsBardSpell && !preparedAsClericSpell) {
+      setRollError("Ezt a druida varázslatot előbb ki kell választanod vagy elő kell készítened.");
+      return;
+    }
+    const interventionEntry = viaDivineIntervention
       ? derived.features.find((feature) => feature.ownerType === "class" && feature.ownerId === "cleric" && feature.feature.id === "divine-intervention")
       : undefined;
     const interventionResource = interventionEntry ? featureResource(interventionEntry) : undefined;
@@ -3727,7 +3735,8 @@ function Index() {
                               const inspiration = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
                               const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
                               const maxTargets = Math.max(1, derived.abilities.cha.modifier);
-                              const targets = mantleOfInspirationTargets.split(/[\n,;]+/).map((name) => name.trim()).filter(Boolean);
+                              const targets = mantleOfInspirationTargets.split(/[
+,;]+/).map((name) => name.trim()).filter(Boolean);
                               return (
                                 <>
                                   <p>Válaszd ki a közeledben lévő, legfeljebb {maxTargets} másik lényt (60 lábon belül). Mindegyikük ideiglenes életerőpontot kap, és felhasználhatja a reakcióját mozgásra.</p>
@@ -4197,11 +4206,13 @@ function Index() {
                             <p>Írd fel azoknak a szövetségeseknek a nevét, akik a Dühöngésed alatt 5 lábon belüli ellenfél ellen támadva előnyt kapnak.</p>
                             <textarea
                               rows={3}
-                              value={(character.barbarianWildHeartWolfAllies ?? []).join("\n")}
+                              value={(character.barbarianWildHeartWolfAllies ?? []).join("
+")}
                               onChange={(event) => setCharacter((current) => ({
                                 ...current,
                                 barbarianWildHeartWolfAllies: event.target.value
-                                  .split("\n")
+                                  .split("
+")
                                   .map((name) => name.trim())
                                   .filter(Boolean),
                               }))}
