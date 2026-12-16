@@ -943,7 +943,7 @@
     },
     {
       "id": "conjure-minor-elementals",
-      "name": "Kisebb elemi lények megidézése",
+      "name": "Kisebb elementálok megidézése",
       "englishName": "Conjure Minor Elementals",
       "source": "PHB2024",
       "level": 4,
@@ -1185,7 +1185,7 @@
     },
     {
       "id": "summon-elemental",
-      "name": "Elemi lény megidézése",
+      "name": "Elementál megidézése",
       "englishName": "Summon Elemental",
       "source": "PHB2024",
       "level": 4,
