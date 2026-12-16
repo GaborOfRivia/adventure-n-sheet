@@ -135,6 +135,16 @@ describe("Druid spellbook rules", () => {
     expect(spellDisplayName(SPELLS.find((entry) => entry.id === "cone-of-cold")!)).toBe("Fagykúp (Cone of Cold)");
   });
 
+  it("loads all 10 sixth-level Druid PHB spells", () => {
+    const ids = ["conjure-fey", "find-the-path", "flesh-to-stone", "heal", "heroes-feast", "move-earth", "sunbeam", "transport-via-plants", "wall-of-thorns", "wind-walk"];
+    const records = ids.map((id) => SPELLS.find((entry) => entry.id === id));
+    expect(records.every(Boolean)).toBe(true);
+    expect(SPELLS.filter((entry) => entry.level === 6 && isDruidSpell(entry))).toHaveLength(10);
+    expect(records.map((entry) => entry?.classIds?.includes("druid") || isDruidSpell(entry!))).toEqual(ids.map(() => true));
+    expect(spellDisplayName(SPELLS.find((entry) => entry.id === "conjure-fey")!)).toBe("Tündérszellem megidézése (Conjure Fey)");
+    expect(spellDisplayName(SPELLS.find((entry) => entry.id === "wind-walk")!)).toBe("Széljárás (Wind Walk)");
+  });
+
   it("tracks selected cantrips and only allows casting selected or always-prepared spells", () => {
     const spells = [spell("guidance", 0), spell("cure-wounds", 1)];
     const druid = character(1, { spellIds: ["guidance"], preparedSpellIds: ["cure-wounds"] });

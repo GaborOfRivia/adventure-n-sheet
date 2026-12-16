@@ -499,7 +499,7 @@ describe("Cleric spellbook rules", () => {
       formula: "6d8",
       damageType: "sugárzó",
     });
-    expect(spell.description).toContain("újra kibocsáthatod a sugarat");
+    expect(spell.description).toContain("Mágikus akcióként újabb fénysugarat hozhatsz létre");
   });
 
   it("documents Insect Plague's 2024 PHB terrain, obscuration, damage, and upcast", () => {

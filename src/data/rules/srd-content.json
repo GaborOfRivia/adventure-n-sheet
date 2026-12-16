@@ -4778,7 +4778,7 @@
       "ritual": false,
       "concentration": true,
       "id": "find-the-path",
-      "name": "Útmutatás",
+      "name": "Útkeresés",
       "level": 6,
       "school": "Jóslás",
       "description": "Megnevezel egy általad ismert, ugyanazon a létsíkon lévő célpontot. Amíg a varázslat tart, érzékeled a legrövidebb fizikai útvonalat, amely oda vezet, és tudod, merre kell haladnod.",
@@ -4791,7 +4791,17 @@
         "material": true,
         "materialDescription": "egy jóslóeszköz, például kristálygömb vagy csontkockák"
       },
-      "englishName": "Find The Path"
+      "englishName": "Find The Path",
+      "classes": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4850,7 +4860,7 @@
       "name": "Gyógyítás",
       "level": 6,
       "school": "Abjuráció",
-      "description": "Gyógyító energia árad egy általad látott lénybe, amely nagy mennyiségű életerőt nyer vissza. A varázslat megszüntet bizonyos betegségeket, vakságot és süketséget is, de nem hat élőhalottakra vagy szerkezetekre.",
+      "description": "Egy általad látott lénybe gyógyító energia áramlik, amely 70 ÉP-t nyer vissza. A varázslat a célponton megszünteti a Vak, Siket és Mérgezett állapotot is. Magasabb szintű varázslathely esetén a gyógyítás minden 6. szint feletti szint után további 10 ÉP-vel nő.",
       "castingTime": "1 akció",
       "range": "60 láb",
       "duration": "Azonnali",
@@ -4866,7 +4876,15 @@
       "upcast": {
         "formulaPerLevel": "10",
         "startsAtLevel": 6
-      }
+      },
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "cleric",
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4877,7 +4895,7 @@
       "name": "Hősök lakomája",
       "level": 6,
       "school": "Megidézés",
-      "description": "Egy üres, 10 láb oldalú kockában, egy melletted lévő felületen jelenik meg a lakoma. Legfeljebb tizenkét lény fogyaszthat belőle; az elfogyasztása 1 órát vesz igénybe, és a jótékony hatások csak ezután lépnek életbe. A résztvevők 24 órán át ellenállnak a méregsebzésnek, immunisak a Megrémült és Mérgezett állapotra, maximális ÉP-jük 2d10-zel nő, és ugyanennyi ÉP-t vissza is nyernek.",
+      "description": "Egy lakomát idézel meg, amely egy melletted lévő, üres, 10 láb oldalhosszúságú kockában lévő felületen jelenik meg. A lakoma elfogyasztása 1 órát vesz igénybe, és a jótékony hatások csak ennek letelte után lépnek életbe. Legfeljebb tizenkét lény vehet részt rajta. A résztvevők 24 órán át ellenállást kapnak a méregsebzéssel szemben, immunissá válnak a Megrémült és Mérgezett állapotra, maximális ÉP-jük 2d10-zel nő, és ugyanennyi ÉP-t vissza is nyernek.",
       "castingTime": "10 perc",
       "range": "Önmagad",
       "duration": "Azonnali (a lakoma hatása 24 óráig)",
@@ -4887,7 +4905,17 @@
         "material": true,
         "materialDescription": "legalább 1000 arany értékű, drágakövekkel díszített tál, amelyet a varázslat elfogyaszt"
       },
-      "englishName": "Heroes' Feast"
+      "englishName": "Heroes' Feast",
+      "classes": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4919,15 +4947,15 @@
       "name": "Napsugár",
       "level": 6,
       "school": "Evokáció",
-      "description": "Ragyogó fénysugarat bocsátasz ki magadból. A sugár útjában lévő lények Állóképesség mentőt dobnak; sikertelenség esetén sugárzó sebzést szenvednek és megvakulnak a következő köröd kezdetéig. A varázslat ideje alatt újra kibocsáthatod a sugarat.",
+      "description": "Egy 5 láb széles és 60 láb hosszú fénysugarat bocsátasz ki magadból. A vonalban lévő minden lény Állóképesség mentődobást tesz; sikertelenség esetén 6d8 sugárzó sebzést szenved, és a következő köröd kezdetéig Vak állapotba kerül. Siker esetén csak feleannyi sebzést szenved. A varázslat végéig Mágikus akcióként újabb fénysugarat hozhatsz létre. Az időtartam alatt ragyogó fénygömb lebeg feletted: 50 láb sugarú fényes és további 50 láb sugarú halvány fényt ad. Ez a fény napfénynek számít.",
       "castingTime": "1 akció",
       "range": "Önmagad (60 láb hosszú, 5 láb széles vonal)",
       "duration": "Összpontosítás, legfeljebb 1 perc",
       "components": {
         "verbal": true,
         "somatic": true,
-        "material": false,
-        "materialDescription": ""
+        "material": true,
+        "materialDescription": "egy nagyító"
       },
       "saveOrAttack": {
         "type": "save",
@@ -4943,6 +4971,18 @@
           "formula": "6d8",
           "damageType": "sugárzó"
         }
+      ],
+      "classes": [
+        "cleric",
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "sorcerer",
+        "wizard"
       ]
     },
     {
