@@ -132,7 +132,7 @@ describe("Druid spellbook rules", () => {
     expect(SPELLS.filter((entry) => entry.level === 5 && isDruidSpell(entry))).toHaveLength(15);
     expect(records.map((entry) => entry?.classIds?.includes("druid") || isDruidSpell(entry!))).toEqual(ids.map(() => true));
     expect(spellDisplayName(SPELLS.find((entry) => entry.id === "conjure-elemental")!)).toBe("Elementál megidézése (Conjure Elemental)");
-    expect(spellDisplayName(SPELLS.find((entry) => entry.id === "cone-of-cold")!)).toBe("Fagyos kúp (Cone of Cold)");
+    expect(spellDisplayName(SPELLS.find((entry) => entry.id === "cone-of-cold")!)).toBe("Fagykúp (Cone of Cold)");
   });
 
   it("tracks selected cantrips and only allows casting selected or always-prepared spells", () => {
