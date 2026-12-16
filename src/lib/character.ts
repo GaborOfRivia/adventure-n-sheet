@@ -110,6 +110,38 @@ export interface CharacterResourceState {
   deathSaves?: { successes: number; failures: number; instantDeath?: boolean };
 }
 
+export type EquipmentSlot = "armor" | "shield" | "head" | "cloak" | "hands" | "feet" | "ring" | "neck" | "belt" | "other";
+export interface EquipmentEntry {
+  id: string;
+  itemId?: string;
+  name: string;
+  quantity: number;
+  weight: number;
+  equipped: boolean;
+  slot: EquipmentSlot;
+  armorClass?: number;
+  armorType?: "light" | "medium" | "heavy";
+  dexterityCap?: number;
+  stealthDisadvantage?: boolean;
+  strengthRequirement?: number;
+  shieldBonus?: number;
+  description?: string;
+}
+export interface WildShapeForm {
+  id: string;
+  name: string;
+  creatureType: string;
+  size: "tiny" | "small" | "medium" | "large" | "huge";
+  challengeRating: string;
+  armorClass: number;
+  hitPoints: number;
+  speeds: Partial<Record<"walk" | "climb" | "swim" | "fly" | "burrow", number>>;
+  senses: string[];
+  traits: string[];
+  actions: string[];
+  notes?: string;
+}
+
 export interface Character {
   /** Per-round action economy markers; manually adjustable and reset at the start of a new turn. */
   turnActionUsage?: { action: boolean; bonusAction: boolean; reaction: boolean };
@@ -244,6 +276,12 @@ export interface Character {
   activeDefenses?: ActiveDefense[];
   featIds?: string[];
   itemIds?: string[];
+  /** Full player-managed inventory; itemIds remains for legacy saves. */
+  equipment?: EquipmentEntry[];
+  /** Saved Beast forms for the Druid Wild Shape page. */
+  wildShapeForms?: WildShapeForm[];
+  /** ID of the currently active saved Wild Shape form. */
+  activeWildShapeFormId?: string;
   spellIds?: string[];
   /** Prepared leveled spells; spellIds still stores selected/known spells. */
   preparedSpellIds?: string[];
@@ -305,6 +343,9 @@ export function defaultCharacter(): Character {
     subclasses: {},
     featIds: [],
     itemIds: [],
+    equipment: [],
+    wildShapeForms: [],
+    activeWildShapeFormId: undefined,
     spellIds: [],
     preparedSpellIds: [],
     conditions: [],
@@ -804,6 +845,56 @@ export function normalizeCharacter(
     itemIds: Array.isArray(r.itemIds)
       ? r.itemIds.filter((id): id is string => typeof id === "string")
       : [],
+    equipment: Array.isArray(r.equipment)
+      ? r.equipment.filter((entry): entry is EquipmentEntry => Boolean(entry) && typeof entry === "object").slice(0, 200).flatMap((entry, index) => {
+          const candidate = entry as EquipmentEntry;
+          if (typeof candidate.name !== "string" || !candidate.name.trim()) return [];
+          const slots: EquipmentSlot[] = ["armor", "shield", "head", "cloak", "hands", "feet", "ring", "neck", "belt", "other"];
+          const armorTypes = ["light", "medium", "heavy"] as const;
+          return [{
+            id: typeof candidate.id === "string" && candidate.id.trim() ? candidate.id.trim().slice(0, 100) : `equipment-${index + 1}`,
+            ...(typeof candidate.itemId === "string" && candidate.itemId.trim() ? { itemId: candidate.itemId.trim().slice(0, 100) } : {}),
+            name: candidate.name.trim().slice(0, 120),
+            quantity: Number.isFinite(candidate.quantity) ? Math.min(999, Math.max(1, Math.floor(candidate.quantity))) : 1,
+            weight: Number.isFinite(candidate.weight) ? Math.min(10000, Math.max(0, candidate.weight)) : 0,
+            equipped: candidate.equipped === true,
+            slot: slots.includes(candidate.slot) ? candidate.slot : "other",
+            ...(Number.isFinite(candidate.armorClass) ? { armorClass: Math.min(30, Math.max(1, Math.floor(candidate.armorClass!))) } : {}),
+            ...(armorTypes.includes(candidate.armorType as typeof armorTypes[number]) ? { armorType: candidate.armorType } : {}),
+            ...(Number.isFinite(candidate.dexterityCap) ? { dexterityCap: Math.min(10, Math.max(0, Math.floor(candidate.dexterityCap!))) } : {}),
+            ...(candidate.stealthDisadvantage === true ? { stealthDisadvantage: true } : {}),
+            ...(Number.isFinite(candidate.strengthRequirement) ? { strengthRequirement: Math.min(30, Math.max(0, Math.floor(candidate.strengthRequirement!))) } : {}),
+            ...(Number.isFinite(candidate.shieldBonus) ? { shieldBonus: Math.min(10, Math.max(0, Math.floor(candidate.shieldBonus!))) } : {}),
+            ...(typeof candidate.description === "string" && candidate.description.trim() ? { description: candidate.description.trim().slice(0, 2000) } : {}),
+          }];
+        })
+      : [],
+    wildShapeForms: Array.isArray(r.wildShapeForms)
+      ? r.wildShapeForms.filter((form): form is WildShapeForm => Boolean(form) && typeof form === "object").slice(0, 100).flatMap((form, index) => {
+          const candidate = form as WildShapeForm;
+          const sizes = ["tiny", "small", "medium", "large", "huge"] as const;
+          if (typeof candidate.name !== "string" || !candidate.name.trim()) return [];
+          const speeds = candidate.speeds && typeof candidate.speeds === "object" ? candidate.speeds : {};
+          const speedKeys = ["walk", "climb", "swim", "fly", "burrow"] as const;
+          const normalizedSpeeds = Object.fromEntries(speedKeys.flatMap((key) => Number.isFinite(speeds[key]) && speeds[key]! >= 0 ? [[key, Math.min(500, Math.floor(speeds[key]!))]] : [])) as WildShapeForm["speeds"];
+          const cleanList = (value: unknown) => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string" && item.trim().length > 0).slice(0, 30).map((item) => item.trim().slice(0, 500)) : [];
+          return [{
+            id: typeof candidate.id === "string" && candidate.id.trim() ? candidate.id.trim().slice(0, 100) : `wild-shape-${index + 1}`,
+            name: candidate.name.trim().slice(0, 120),
+            creatureType: typeof candidate.creatureType === "string" && candidate.creatureType.trim() ? candidate.creatureType.trim().slice(0, 80) : "Beast",
+            size: sizes.includes(candidate.size) ? candidate.size : "medium",
+            challengeRating: typeof candidate.challengeRating === "string" ? candidate.challengeRating.trim().slice(0, 20) : "0",
+            armorClass: Number.isFinite(candidate.armorClass) ? Math.min(40, Math.max(1, Math.floor(candidate.armorClass))) : 10,
+            hitPoints: Number.isFinite(candidate.hitPoints) ? Math.min(10000, Math.max(1, Math.floor(candidate.hitPoints))) : 1,
+            speeds: normalizedSpeeds,
+            senses: cleanList(candidate.senses),
+            traits: cleanList(candidate.traits),
+            actions: cleanList(candidate.actions),
+            ...(typeof candidate.notes === "string" && candidate.notes.trim() ? { notes: candidate.notes.trim().slice(0, 2000) } : {}),
+          }];
+        })
+      : [],
+    activeWildShapeFormId: typeof r.activeWildShapeFormId === "string" && Array.isArray(r.wildShapeForms) && r.wildShapeForms.some((form) => form && typeof form === "object" && (form as WildShapeForm).id === r.activeWildShapeFormId) ? r.activeWildShapeFormId : undefined,
     spellIds: Array.isArray(r.spellIds)
       ? r.spellIds.filter((id): id is string => typeof id === "string")
       : [],
