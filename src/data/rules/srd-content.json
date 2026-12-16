@@ -3704,7 +3704,13 @@
         "somatic": true,
         "materialDescription": ""
       },
-      "englishName": "Aura Of Vitality"
+      "englishName": "Aura Of Vitality",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3813,7 +3819,13 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Daylight"
+      "englishName": "Daylight",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3834,7 +3846,13 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Dispel Magic"
+      "englishName": "Dispel Magic",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3855,7 +3873,13 @@
         "material": true,
         "materialDescription": "egy csipet temetőföld"
       },
-      "englishName": "Feign Death"
+      "englishName": "Feign Death",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3945,7 +3969,13 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Meld Into Stone"
+      "englishName": "Meld Into Stone",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3966,7 +3996,13 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Protection From Energy"
+      "englishName": "Protection From Energy",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4008,7 +4044,13 @@
         "material": true,
         "materialDescription": "legalább 300 arany értékű gyémánt, amelyet a varázslat elfogyaszt"
       },
-      "englishName": "Revivify"
+      "englishName": "Revivify",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4135,7 +4177,13 @@
         "material": true,
         "materialDescription": "egy darab parafa"
       },
-      "englishName": "Water Walk"
+      "englishName": "Water Walk",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
