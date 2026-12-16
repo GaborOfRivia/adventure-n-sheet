@@ -488,7 +488,7 @@
       "saveOrAttack": {
         "type": "attack"
       },
-      "damageFormula": "5d6 + varázslási képesség módosító",
+      "damageFormula": "5d6",
       "damageType": "tűz",
       "upcast": {
         "formulaPerLevel": "1d6",
@@ -638,7 +638,7 @@
         "material": true,
         "materialDescription": "hét tövis"
       },
-      "damageFormula": "2d4 / minden 5 láb mozgás",
+      "damageFormula": "2d4",
       "damageType": "szúró",
       "classes": [
         "druid",
