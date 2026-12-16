@@ -37,6 +37,8 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
   const cantripLimit = druidCantripLimit(level, character.druidPrimalOrder);
   const preparationLimit = druidPreparationLimit(level);
   const maxSpellLevel = Math.min(9, Math.floor((level + 1) / 2));
+  const [editingPreparation, setEditingPreparation] = useState(false);
+  const [draftPreparedIds, setDraftPreparedIds] = useState<string[]>([]);
   const filtered = druidSpells.filter((spell) => {
     if (spell.level > maxSpellLevel) return false;
     const query = search.trim().toLocaleLowerCase("hu-HU");
@@ -45,15 +47,48 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
     return matches && (levelFilter === "all" || spell.level === Number(levelFilter));
   });
   const selectedIds = new Set([...cantrips, ...prepared, ...automaticIds]);
+  const displayedPrepared = editingPreparation ? draftPreparedIds : prepared;
 
   function displayName(spell: SpellRule) {
     return spell.englishName ? `${spellDisplayName(spell)} (${spell.englishName})` : spellDisplayName(spell);
   }
 
+  function toggleDraftPreparation(spellId: string) {
+    setDraftPreparedIds((current) => current.includes(spellId)
+      ? current.filter((id) => id !== spellId)
+      : current.length < preparationLimit ? [...current, spellId] : current);
+  }
+
+  function confirmPreparation() {
+    const druidSpellIds = new Set(druidSpells.filter((spell) => spell.level > 0).map((spell) => spell.id));
+    onCharacterChange({
+      ...character,
+      preparedSpellIds: [
+        ...(character.preparedSpellIds ?? []).filter((id) => !druidSpellIds.has(id)),
+        ...draftPreparedIds,
+      ],
+      druidSpellPreparationAvailable: false,
+    });
+    setEditingPreparation(false);
+  }
+
   return (
     <section className="ddb-cleric-spellbook" aria-label="Druida varázskönyve">
       <h3>Druida varázskönyve</h3>
-      <p className="ddb-muted">A hosszú pihenő végén az összes előkészített varázslatodat lecserélheted. Varázstrükkből druida-szintlépésenként egyet cserélhetsz.</p>
+      <p className="ddb-muted">Az előkészített varázslataidat hosszú pihenő után módosíthatod. Varázstrükkből druida-szintlépésenként egyet cserélhetsz.</p>
+      <section className="ddb-prepared-spells" aria-label="Ősi rend választása">
+        <h4>Ősi rend</h4>
+        <label className="ddb-field">Válaszd ki a druida rendjét
+          <select value={character.druidPrimalOrder ?? ""} onChange={(event) => onCharacterChange({
+            ...character,
+            druidPrimalOrder: (event.target.value || undefined) as Character["druidPrimalOrder"],
+          })}>
+            <option value="">Válassz…</option>
+            <option value="magician">Mágus · +1 druida varázstrükk</option>
+            <option value="warden">Őrző · hadi fegyverek és közepes páncélzat</option>
+          </select>
+        </label>
+      </section>
       <div className="ddb-spellbook-toolbar">
         <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
           placeholder="Varázslat keresése név vagy leírás alapján…" aria-label="Druida varázslatok keresése" />
@@ -97,9 +132,22 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
       </section>
       <section className="ddb-prepared-spells" aria-label="Előkészített druida varázslatok">
         <h4>Előkészített varázslatok</h4>
+        {character.druidSpellPreparationAvailable && !editingPreparation && (
+          <button type="button" onClick={() => {
+            setDraftPreparedIds(prepared);
+            setEditingPreparation(true);
+          }}>Előkészítés módosítása</button>
+        )}
+        {editingPreparation && (
+          <div className="ddb-inline-editor">
+            <p>Válaszd ki a hosszú pihenő után előkészítendő varázslatokat ({draftPreparedIds.length}/{preparationLimit}).</p>
+            <button type="button" disabled={draftPreparedIds.length !== preparationLimit} onClick={confirmPreparation}>Választás mentése</button>
+            <button type="button" onClick={() => setEditingPreparation(false)}>Mégse</button>
+          </div>
+        )}
         {prepared.length ? (
           <div className="ddb-prepared-spell-list">
-            {druidSpells.filter((spell) => spell.level > 0 && prepared.includes(spell.id)).map((spell) => (
+            {druidSpells.filter((spell) => spell.level > 0 && displayedPrepared.includes(spell.id)).map((spell) => (
               <div className="ddb-prepared-spell" key={spell.id}>
                 <div className="ddb-prepared-spell-main"><strong>{displayName(spell)}</strong><small>{spell.level}. szint · {spell.school ?? "Iskola nincs megadva"}</small></div>
                 <button type="button" onClick={() => onCast(spell)}>Elmondás</button>
@@ -112,7 +160,7 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
         <h4>Választható varázslatok</h4>
         <div className="ddb-prepared-spell-list">
           {filtered.map((spell) => {
-            const selected = selectedIds.has(spell.id);
+            const selected = selectedIds.has(spell.id) || (editingPreparation && draftPreparedIds.includes(spell.id));
             const locked = spell.id === "speak-with-animals";
             const full = spell.level === 0 ? cantrips.length >= cantripLimit : prepared.length >= preparationLimit;
             const canReplace = spell.level === 0 && canReplaceDruidCantrip(character);
@@ -123,9 +171,11 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
                   <small>{spell.level === 0 ? "Varázstrükk" : `${spell.level}. szint`} · {spell.school ?? "Iskola nincs megadva"}</small>
                   {spell.description && <p>{spell.description}</p>}
                 </div>
-                <button type="button" disabled={locked || (!selected && full) || (selected && spell.level === 0 && !canReplace)}
-                  onClick={() => onCharacterChange(toggleDruidSpell(character, spell, spells, automaticIds))}>
-                  {locked ? "Mindig előkészítve" : selected ? (spell.level === 0 ? "Csere" : "Eltávolítás") : "Kiválasztás"}
+                <button type="button" disabled={locked || (spell.level > 0 && !editingPreparation) || (!selected && full) || (selected && spell.level === 0 && !canReplace)}
+                  onClick={() => spell.level === 0
+                    ? onCharacterChange(toggleDruidSpell(character, spell, spells, automaticIds))
+                    : editingPreparation && toggleDraftPreparation(spell.id)}>
+                  {locked ? "Mindig előkészítve" : spell.level === 0 ? (selected ? "Csere" : "Kiválasztás") : !editingPreparation ? "Hosszú pihenő után" : selected ? "Eltávolítás" : "Kiválasztás"}
                 </button>
               </div>
             );
