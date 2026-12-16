@@ -1606,7 +1606,7 @@
           "id": "moonlight-step",
           "name": "Holdfénylépés",
           "level": 10,
-          "activation": "bonus_action",
+          "activation": "bonus",
           "effects": [],
           "description": "Bónuszakcióként legfeljebb 30 lábra teleportálhatsz egy általad látott, szabad helyre, holdfényvillanás kíséretében. A köröd végéig előnyöd van a következő támadódobásodon. A képességet a Bölcsesség módosítóddal megegyező alkalommal használhatod (legalább egyszer), és minden elköltött használatát visszanyered hosszú pihenő végén. Egy használat visszanyeréséért 2. szintű vagy magasabb varázshelyet is elkölthetsz, külön cselekvés nélkül."
         },
