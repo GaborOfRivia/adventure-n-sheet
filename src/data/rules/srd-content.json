@@ -1577,7 +1577,48 @@
       "name": "A Hold köre",
       "source": "2024 PHB",
       "classId": "druid",
-      "features": []
+      "features": [
+        {
+          "id": "circle-forms",
+          "name": "Körformák",
+          "level": 3,
+          "activation": "passive",
+          "effects": [],
+          "description": "Amikor Alakváltással állatalakot öltesz, a következő előnyöket kapod: az alak maximális kihívási értéke a druida szinted harmada, lefelé kerekítve; amíg az alakban vagy, a Védettséged 13 + a Bölcsesség módosítód, ha ez magasabb, mint a bestia Védettsége; ideiglenes életerőpontjaid száma a druida szinted háromszorosa."
+        },
+        {
+          "id": "circle-of-the-moon-spells",
+          "name": "A Hold körének varázslatai",
+          "level": 3,
+          "activation": "passive",
+          "effects": [],
+          "description": "A táblázatban megadott druida szintek elérésekor az adott varázslatok mindig elő vannak készítve. Ezeket a varázslatokat Alakváltás közben is el tudod varázsolni. 3. szint: Cure Wounds, Moonbeam, Starry Wisp; 5. szint: Conjure Animals; 7. szint: Fount of Moonlight; 9. szint: Mass Cure Wounds."
+        },
+        {
+          "id": "improved-circle-forms",
+          "name": "Továbbfejlesztett körformák",
+          "level": 6,
+          "activation": "passive",
+          "effects": [],
+          "description": "Amíg Alakváltás formájában vagy, a támadásaid minden találatakor választhatod, hogy az adott támadás normál sebzéstípusa helyett sugárzó sebzést okozzon. Emellett hozzáadhatod a Bölcsesség módosítódat a Konstitúció-mentődobásaidhoz."
+        },
+        {
+          "id": "moonlight-step",
+          "name": "Holdfénylépés",
+          "level": 10,
+          "activation": "bonus",
+          "effects": [],
+          "description": "Bónuszakcióként legfeljebb 30 lábra teleportálhatsz egy általad látott, szabad helyre, holdfényvillanás kíséretében. A köröd végéig előnyöd van a következő támadódobásodon. A képességet a Bölcsesség módosítóddal megegyező alkalommal használhatod (legalább egyszer), és minden elköltött használatát visszanyered hosszú pihenő végén. Egy használat visszanyeréséért 2. szintű vagy magasabb varázshelyet is elkölthetsz, külön cselekvés nélkül."
+        },
+        {
+          "id": "lunar-form",
+          "name": "Holdforma",
+          "level": 14,
+          "activation": "passive",
+          "effects": [],
+          "description": "A Hold ereje átjárja a formádat. Továbbfejlesztett holdfény: körönként egyszer további 2d10 sugárzó sebzést okozhatsz egy célpontnak, amelyet Alakváltás formájában végrehajtott támadással eltalálsz. Megosztott holdfény: amikor használod a Holdfénylépést, egy önkéntes lényt is teleportálhatsz, amely legfeljebb 10 lábra van tőled; a célpont a célhelyedtől legfeljebb 10 lábra lévő, általad látott szabad helyre kerül."
+        }
+      ]
     },
     {
       "id": "circle-of-the-sea",
