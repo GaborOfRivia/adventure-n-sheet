@@ -749,6 +749,7 @@ function Index() {
     setLastResourceUse(null);
     setCharacter((current) => ({
       ...applyRest(current, deriveSheet(current, loadedContent), rest),
+      ...(rest === "long" ? { druidSpellPreparationAvailable: true } : {}),
       // A rest lasts longer than Rage's 10-minute maximum duration.
       barbarianRageActive: false,
       barbarianRageExtensionDue: false,
@@ -6168,6 +6169,14 @@ function Index() {
                   spells={contentSpells}
                   onCharacterChange={setCharacter}
                   onCast={(spell, viaMantle) => void castSpell(spell, false, false, undefined, viaMantle)}
+                />
+              )}
+              {druidClassLevel(character) > 0 && (
+                <DruidSpellbook
+                  character={character}
+                  spells={contentSpells}
+                  onCharacterChange={setCharacter}
+                  onCast={(spell) => void castSpell(spell)}
                 />
               )}
               {clericLevel > 0 && (
