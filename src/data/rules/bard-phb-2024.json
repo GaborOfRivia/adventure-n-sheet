@@ -618,10 +618,14 @@
         "materialDescription": "Egy falat étel"
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid",
+        "ranger"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid",
+        "ranger"
       ]
     },
     {
@@ -726,10 +730,16 @@
         "materialDescription": "Egy csipet vaspor"
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid",
+        "sorcerer",
+        "wizard"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid",
+        "sorcerer",
+        "wizard"
       ]
     },
     {
@@ -780,10 +790,12 @@
         "materialDescription": "Egy darab vas és láng"
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid"
       ]
     },
     {
@@ -834,10 +846,14 @@
         "materialDescription": "Egy véreb szőre"
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid",
+        "ranger"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid",
+        "ranger"
       ]
     },
     {
