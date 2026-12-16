@@ -145,6 +145,20 @@ describe("Druid spellbook rules", () => {
     expect(spellDisplayName(SPELLS.find((entry) => entry.id === "wind-walk")!)).toBe("Széljárás (Wind Walk)");
   });
 
+  it("loads all four ninth-level Druid PHB spells", () => {
+    const ids = ["foresight", "shapechange", "storm-of-vengeance", "true-resurrection"];
+    const records = ids.map((id) => SPELLS.find((entry) => entry.id === id));
+    expect(records.every(Boolean)).toBe(true);
+    expect(SPELLS.filter((entry) => entry.level === 9 && isDruidSpell(entry))).toHaveLength(4);
+    expect(records.map((entry) => isDruidSpell(entry!))).toEqual(ids.map(() => true));
+    expect(records.map((entry) => entry?.englishName)).toEqual([
+      "Foresight", "Shapechange", "Storm of Vengeance", "True Resurrection",
+    ]);
+    expect(spellDisplayName(SPELLS.find((entry) => entry.id === "foresight")!)).toBe("Előrelátás (Foresight)");
+    expect(spellDisplayName(SPELLS.find((entry) => entry.id === "shapechange")!)).toBe("Alakváltás (Shapechange)");
+    expect(spellDisplayName(SPELLS.find((entry) => entry.id === "storm-of-vengeance")!)).toBe("Bosszú vihara (Storm of Vengeance)");
+  });
+
   it("tracks selected cantrips and only allows casting selected or always-prepared spells", () => {
     const spells = [spell("guidance", 0), spell("cure-wounds", 1)];
     const druid = character(1, { spellIds: ["guidance"], preparedSpellIds: ["cure-wounds"] });
