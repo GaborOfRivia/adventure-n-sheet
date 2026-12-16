@@ -23,6 +23,8 @@ import {
   batteringRootsMasteryOptions,
   type ActiveDefense,
   type Character,
+  type EquipmentEntry,
+  type WildShapeForm,
   type ConditionId,
   type DefenseKind,
   type DamageType,
@@ -236,7 +238,7 @@ function Index() {
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState(false);
   const [spellTab, setSpellTab] = useState(false);
-  const [activePage, setActivePage] = useState<"overview" | "combat" | "spells" | "other">("overview");
+  const [activePage, setActivePage] = useState<"overview" | "combat" | "spells" | "equipment" | "wild-shape" | "other">("overview");
   const [levelUpOpen, setLevelUpOpen] = useState(false);
   const [levelUpClassId, setLevelUpClassId] = useState(character.classId);
   const [levelUpHpMethod, setLevelUpHpMethod] = useState<"fixed" | "roll">("fixed");
@@ -2408,6 +2410,8 @@ function Index() {
           <button type="button" className={!editing && activePage === "overview" ? "active" : ""} aria-current={!editing && activePage === "overview" ? "page" : undefined} onClick={() => { setActivePage("overview"); setSpellTab(false); setEditing(false); }}>ÁTTEKINTÉS</button>
           <button type="button" className={!editing && activePage === "combat" ? "active" : ""} aria-current={!editing && activePage === "combat" ? "page" : undefined} onClick={() => { setActivePage("combat"); setSpellTab(false); setEditing(false); }}>KÉPESSÉGEK ÉS HARC</button>
           {canUseSpellbook && <button type="button" className={!editing && activePage === "spells" ? "active" : ""} aria-current={!editing && activePage === "spells" ? "page" : undefined} onClick={() => { setActivePage("spells"); setSpellTab(false); setEditing(false); }}>VARÁZSLATOK</button>}
+          <button type="button" className={!editing && activePage === "equipment" ? "active" : ""} aria-current={!editing && activePage === "equipment" ? "page" : undefined} onClick={() => { setActivePage("equipment"); setSpellTab(false); setEditing(false); }}>FELSZERELÉS</button>
+          {character.classLevels.some((entry) => entry.classId === "druid") && <button type="button" className={!editing && activePage === "wild-shape" ? "active" : ""} aria-current={!editing && activePage === "wild-shape" ? "page" : undefined} onClick={() => { setActivePage("wild-shape"); setSpellTab(false); setEditing(false); }}>VAD ALAK</button>}
           <button type="button" className={!editing && activePage === "other" ? "active" : ""} aria-current={!editing && activePage === "other" ? "page" : undefined} onClick={() => { setActivePage("other"); setSpellTab(false); setEditing(false); }}>EGYÉB</button>
           <button type="button" className={editing ? "active" : ""} aria-current={editing ? "page" : undefined} onClick={() => { setSpellTab(false); if (!draft) openEditor(); else setEditing(true); }}>KARAKTERALKOTÓ</button>
         </nav>
@@ -7052,6 +7056,54 @@ function Index() {
               <p>{character.notes}</p>
             </article>
           )}
+          <article className="ddb-panel ddb-equipment-panel">
+            <div className="ddb-panel-heading"><div><span className="ddb-eyebrow">KARAKTERFELSZERELÉS</span><h3>Felszerelés</h3></div><strong>{(character.equipment ?? []).reduce((sum, item) => sum + item.quantity * item.weight, 0).toLocaleString("hu-HU")} font összsúly</strong></div>
+            <form className="ddb-equipment-form" onSubmit={(event) => {
+              event.preventDefault();
+              const data = new FormData(event.currentTarget);
+              const name = String(data.get("name") ?? "").trim();
+              if (!name) return;
+              const entry: EquipmentEntry = { id: `equipment-${Date.now()}`, name, quantity: Math.max(1, Math.floor(Number(data.get("quantity")) || 1)), weight: Math.max(0, Number(data.get("weight")) || 0), equipped: data.get("equipped") === "on", slot: String(data.get("slot") ?? "other") as EquipmentEntry["slot"] };
+              setCharacter((current) => ({ ...current, equipment: [...(current.equipment ?? []), entry] }));
+              event.currentTarget.reset();
+            }}>
+              <label>Tárgy neve<input name="name" required maxLength={120} placeholder="Pl. Hátizsák" /></label>
+              <label>Darab<input name="quantity" type="number" min="1" max="999" defaultValue="1" /></label>
+              <label>Súly (font)<input name="weight" type="number" min="0" step="0.1" defaultValue="0" /></label>
+              <label>Helye<select name="slot"><option value="other">Egyéb</option><option value="armor">Páncél</option><option value="shield">Pajzs</option><option value="head">Fej</option><option value="cloak">Köpeny</option><option value="hands">Kéz</option><option value="feet">Láb</option><option value="ring">Gyűrű</option><option value="neck">Nyak</option><option value="belt">Öv</option></select></label>
+              <label className="ddb-equipment-check"><input name="equipped" type="checkbox" /> Felszerelve</label>
+              <button type="submit" className="ddb-secondary-button">Tárgy hozzáadása</button>
+            </form>
+            {(character.equipment ?? []).length === 0 ? <p className="ddb-empty-state">Még nincs felvett felszerelés.</p> : <div className="ddb-equipment-list">{(character.equipment ?? []).map((item) => <div className="ddb-equipment-row" key={item.id}><div><strong>{item.name}</strong><small>{item.quantity} db · {item.weight} font/db · {item.slot === "armor" ? "Páncél" : item.slot === "shield" ? "Pajzs" : "Egyéb"}</small></div><label><input type="checkbox" checked={item.equipped} onChange={(event) => setCharacter((current) => ({ ...current, equipment: (current.equipment ?? []).map((entry) => entry.id === item.id ? { ...entry, equipped: event.target.checked } : entry) }))} /> Felszerelve</label><button type="button" aria-label={`${item.name} eltávolítása`} onClick={() => setCharacter((current) => ({ ...current, equipment: (current.equipment ?? []).filter((entry) => entry.id !== item.id) }))}>Eltávolítás</button></div>)}</div>}
+          </article>
+          <article className="ddb-panel ddb-wild-shape-panel">
+            <div className="ddb-panel-heading"><div><span className="ddb-eyebrow">DRUIDA · ALAK VÁLTÁSA</span><h3>Vad alakok</h3></div><strong>{(character.wildShapeForms ?? []).length} mentett forma</strong></div>
+            <form className="ddb-wild-shape-form" onSubmit={(event) => {
+              event.preventDefault();
+              const data = new FormData(event.currentTarget);
+              const name = String(data.get("name") ?? "").trim();
+              if (!name) return;
+              const split = (key: string) => String(data.get(key) ?? "").split(",").map((part) => part.trim()).filter(Boolean);
+              const speeds: WildShapeForm["speeds"] = {};
+              (["walk", "climb", "swim", "fly", "burrow"] as const).forEach((key) => { const value = Number(data.get(key)); if (Number.isFinite(value) && value > 0) speeds[key] = value; });
+              const form: WildShapeForm = { id: `wild-shape-${Date.now()}`, name, creatureType: "Beast", size: String(data.get("size") ?? "medium") as WildShapeForm["size"], challengeRating: String(data.get("cr") ?? "0"), armorClass: Math.max(1, Number(data.get("ac")) || 10), hitPoints: Math.max(1, Number(data.get("hp")) || 1), speeds, senses: split("senses"), traits: split("traits"), actions: split("actions") };
+              setCharacter((current) => ({ ...current, wildShapeForms: [...(current.wildShapeForms ?? []), form] }));
+              event.currentTarget.reset();
+            }}>
+              <label>Forma neve<input name="name" required maxLength={120} placeholder="Pl. Farkas" /></label>
+              <label>Méret<select name="size"><option value="tiny">Apró</option><option value="small">Kicsi</option><option value="medium" selected>Közepes</option><option value="large">Nagy</option><option value="huge">Hatalmas</option></select></label>
+              <label>Fokozat (FP)<input name="cr" defaultValue="1/4" /></label>
+              <label>Védettség (AC)<input name="ac" type="number" min="1" max="40" defaultValue="13" /></label>
+              <label>ÉP<input name="hp" type="number" min="1" defaultValue="11" /></label>
+              <label>Gyalogsebesség<input name="walk" type="number" min="0" placeholder="40" /></label>
+              <label>Mászás<input name="climb" type="number" min="0" /></label><label>Úszás<input name="swim" type="number" min="0" /></label><label>Repülés<input name="fly" type="number" min="0" /></label><label>Ásás<input name="burrow" type="number" min="0" /></label>
+              <label>Érzékek (vesszővel elválasztva)<input name="senses" placeholder="Sötétlátás 60 láb" /></label>
+              <label>Jellemvonások<input name="traits" placeholder="Éles szaglás" /></label>
+              <label>Akciók<input name="actions" placeholder="Harapás" /></label>
+              <button type="submit" className="ddb-secondary-button">Forma mentése</button>
+            </form>
+            {(character.wildShapeForms ?? []).length === 0 ? <p className="ddb-empty-state">Még nincs mentett állatforma. Add hozzá a PHB 2024 vagy más engedélyezett szabályforrás alapján.</p> : <div className="ddb-wild-shape-list">{(character.wildShapeForms ?? []).map((form) => <div className={character.activeWildShapeFormId === form.id ? "ddb-wild-shape-card active" : "ddb-wild-shape-card"} key={form.id}><div><strong>{form.name}</strong><small>{form.size} · FP {form.challengeRating} · AC {form.armorClass} · ÉP {form.hitPoints}</small><small>Sebességek: {Object.entries(form.speeds).map(([kind, value]) => `${kind} ${value} láb`).join(" · ") || "Nincs megadva"}</small>{form.senses.length > 0 && <small>Érzékek: {form.senses.join(", ")}</small>}{form.traits.length > 0 && <small>Jellemvonások: {form.traits.join(", ")}</small>}{form.actions.length > 0 && <small>Akciók: {form.actions.join(", ")}</small>}</div><div><button type="button" onClick={() => setCharacter((current) => ({ ...current, activeWildShapeFormId: current.activeWildShapeFormId === form.id ? undefined : form.id }))}>{character.activeWildShapeFormId === form.id ? "Forma kikapcsolása" : "Forma aktiválása"}</button><button type="button" onClick={() => setCharacter((current) => ({ ...current, wildShapeForms: (current.wildShapeForms ?? []).filter((entry) => entry.id !== form.id), activeWildShapeFormId: current.activeWildShapeFormId === form.id ? undefined : current.activeWildShapeFormId }))}>Törlés</button></div></div>)}</div>}
+          </article>
         </section>
       </div>
       <footer className="ddb-footer">
