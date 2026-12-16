@@ -90,6 +90,8 @@ describe("Druid spellbook rules", () => {
     expect(SPELLS.filter((entry) => entry.level === 1 && isDruidSpell(entry))).toHaveLength(18);
     expect(records.map((entry) => entry?.classIds?.includes("druid"))).toEqual(ids.map(() => true));
     expect(spellDisplayName(records.find((entry) => entry?.id === "entangle")!)).toBe("Indafonat (Entangle)");
+    expect(spellDisplayName(records.find((entry) => entry?.id === "druidcraft")!)).toBe("Druida bűbáj (Druidcraft)");
+    expect(spellDisplayName(records.find((entry) => entry?.id === "goodberry")!)).toBe("Finombogyó (Goodberry)");
     expect(SPELLS.find((entry) => entry.id === "cure-wounds")?.name).toBe("Sebek gyógyítása");
   });
 
