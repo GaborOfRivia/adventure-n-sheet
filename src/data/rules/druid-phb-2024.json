@@ -513,7 +513,7 @@
       "school": "Idézés",
       "description": "Egy 5 láb átmérőjű tűzgömböt hozol létre a földön egy üres helyen. A körük végén a gömbtől 5 lábon belül álló lények Ügyesség mentőt tesznek; sikertelenség esetén 2d6 tűzsebzést szenvednek, siker esetén feleannyit. Bónuszakcióként legfeljebb 30 lábbal mozgathatod a gömböt. A gömb akadályokon is átgördülhet, és meggyújtja az érintett gyúlékony tárgyakat. 20 láb sugarú fényes és további 20 lábnyi halvány fényt ad. Magasabb szintű varázslathely esetén a sebzés minden további szint után 1d6-tal nő.",
       "castingTime": "1 akció",
-      "range": "60 láb",
+      "range": "50 láb",
       "duration": "Összpontosítás, legfeljebb 1 perc",
       "ritual": false,
       "concentration": true,
