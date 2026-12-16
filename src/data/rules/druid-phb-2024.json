@@ -1858,6 +1858,95 @@
         "druid"
       ],
       "features": []
+    },
+    {
+      "id": "foresight",
+      "name": "Előrelátás",
+      "englishName": "Foresight",
+      "source": "PHB2024",
+      "level": 9,
+      "school": "Jóslás",
+      "description": "Megérintesz egy készséges lényt, és korlátozott képességet adsz neki a közvetlen jövő érzékelésére. A varázslat időtartama alatt a célpont előnnyel hajt végre minden D20-próbát, más lények pedig hátránnyal támadnak ellene. A varázslat idő előtt véget ér, ha újra elmondod.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "8 óra",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy kolibri tolla"
+      },
+      "classes": [
+        "bard",
+        "druid",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "druid",
+        "warlock",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "shapechange",
+      "name": "Alakváltás",
+      "englishName": "Shapechange",
+      "source": "PHB2024",
+      "level": 9,
+      "school": "Transzmutáció",
+      "description": "A varázslat időtartamára másik lénnyé változol, vagy egy Mágia akcióval új, jogosult alakot ölthetsz. Csak olyan lény alakját választhatod, amelynek Kihívási Értéke nem haladja meg a szintedet vagy a saját Kihívási Értékedet; korábban látnod kellett az adott lénytípust, és Konstrukció vagy Élőholt nem lehet. Alakváltáskor az új forma életerőpontjaival megegyező ideiglenes életerőpontot kapsz; a varázslat véget ér, ha ezek elfogynak. Játékstatisztikáidat az új forma statisztikái váltják fel, de megtartod a lénytípusodat, igazodásodat, személyiségedet, Intelligencia-, Bölcsesség- és Karizma-értékedet, tényleges életerőpontjaidat, Életerőkockáidat, jártasságaidat, kommunikációs képességedet és a Varázslás tulajdonságodat. Felszerelésedet a földre ejtheted, vagy az új alakodhoz igazíthatod.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "legalább 1500 arany értékű jáde fejdísz"
+      },
+      "classes": [
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "storm-of-vengeance",
+      "name": "Bosszú vihara",
+      "englishName": "Storm of Vengeance",
+      "source": "PHB2024",
+      "level": 9,
+      "school": "Idézés",
+      "description": "Egy kavargó viharfelhőt hozol létre a hatótávon belül, amely 300 láb sugarú területet fed le. A megjelenésekor a felhő alatti lények Állóképesség mentőt tesznek; sikertelenség esetén 2d6 mennydörgéssebzést szenvednek, és a varázslat végéig Megsüketült állapotba kerülnek. A későbbi köreid elején a vihar más-más hatást fejt ki: a második körben savas eső 4d6 savsebzést okoz minden alatta lévő lénynek és tárgynak; a harmadikban hat villámcsapás hat különböző célpontot érhet, egyenként 10d6 villámsebzést okozva sikertelen Ügyesség mentő esetén, sikeresnél ennek felét; a negyedikben jégeső 2d6 zúzósebzést okoz; az ötödik körtől a varázslat végéig erős széllökések és fagyos eső 1d6 hidegsebzést okoznak körönként. Ez utóbbi időszakban a terület nehéz terep és erősen homályosított, a távolsági fegyveres támadások lehetetlenné válnak, és erős szél fúj.",
+      "castingTime": "1 akció",
+      "range": "1 mérföld",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
     }
   ]
 }
