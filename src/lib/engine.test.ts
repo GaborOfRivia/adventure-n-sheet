@@ -42,7 +42,7 @@ import {
   canUseValorBattleMagic,
   canUsePeerlessSkill,
   peerlessSkillTotal,
-  bardDanceUnarmoredArmorClass,
+  bardDanceUnarmoredArmorClass,\n  equipmentArmorState,
   hasDanceVirtuosoAdvantage,
   canUseDanceAgileStrikes,
   danceUnarmedDamageFormula,
@@ -2072,5 +2072,68 @@ describe("College of Valor Combat Inspiration", () => {
   it("uses the Bardic Inspiration roll as a nonnegative bonus", () => {
     expect(combatInspirationBonus(5)).toBe(5);
     expect(combatInspirationBonus(-1)).toBe(0);
+  });
+});
+
+
+describe("Felszerelés · automatikus páncélosztály", () => {
+  it("uses the full Dexterity modifier for light armor and caps medium armor at +2", () => {
+    const light = equipmentArmorState([{
+      id: "leather", name: "Bőrvért", quantity: 1, weight: 10, equipped: true,
+      slot: "armor", armorClass: 11, armorType: "light",
+    }], 4);
+    const medium = equipmentArmorState([{
+      id: "scale", name: " pikkelyvért", quantity: 1, weight: 45, equipped: true,
+      slot: "armor", armorClass: 14, armorType: "medium",
+    }], 4);
+    expect(light.armorClass).toBe(15);
+    expect(medium.armorClass).toBe(16);
+  });
+
+  it("does not add Dexterity to heavy armor and adds an equipped shield once", () => {
+    const character = defaultCharacter();
+    character.equipment = [
+      { id: "plate", name: "Vértezet", quantity: 1, weight: 65, equipped: true, slot: "armor", armorClass: 18, armorType: "heavy" },
+      { id: "shield", name: "Pajzs", quantity: 1, weight: 6, equipped: true, slot: "shield", shieldBonus: 2 },
+    ];
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.armorClass).toBe(20);
+  });
+
+  it("keeps the legacy armor and shield toggles working for older characters", () => {
+    const character = defaultCharacter();
+    character.usingShield = true;
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(14);
+  });
+});
+
+describe("Druida · aktív Vad alak harci értékei", () => {
+  it("uses the Beast AC and walking speed without changing the character's own data", () => {
+    const character = characterWithClass("druid", 3);
+    const form = {
+      id: "wolf", name: "Farkas", creatureType: "Beast" as const, size: "medium" as const,
+      challengeRating: "1/4", armorClass: 13, hitPoints: 11,
+      speeds: { walk: 40, climb: 20 }, senses: ["Éles szaglás"], traits: ["Falka taktika"], actions: ["Harapás"],
+    };
+    character.wildShapeForms = [form];
+    character.activeWildShapeFormId = "wolf";
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.armorClass).toBe(13);
+    expect(sheet.speed).toBe(40);
+    expect(sheet.activeWildShapeForm?.name).toBe("Farkas");
+    expect(character.abilities).toEqual({ str: 15, dex: 14, con: 14, int: 12, wis: 10, cha: 8 });
+  });
+
+  it("applies Circle of the Moon's level 3 AC floor when it exceeds the Beast's AC", () => {
+    const character = characterWithClass("druid", 3);
+    character.subclasses = { druid: "circle-of-the-moon" };
+    character.abilities.wis = 16;
+    character.wildShapeForms = [{
+      id: "bear", name: "Medve", creatureType: "Beast", size: "large",
+      challengeRating: "1", armorClass: 12, hitPoints: 30,
+      speeds: { walk: 40 }, senses: [], traits: [], actions: [],
+    }];
+    character.activeWildShapeFormId = "bear";
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(16);
   });
 });
