@@ -7117,7 +7117,7 @@ function Index() {
               event.currentTarget.reset();
             }}>
               <label>Forma neve<input name="name" required maxLength={120} placeholder="Pl. Farkas" /></label>
-              <label>Méret<select name="size"><option value="tiny">Apró</option><option value="small">Kicsi</option><option value="medium" selected>Közepes</option><option value="large">Nagy</option><option value="huge">Hatalmas</option></select></label>
+              <label>Méret<select name="size" defaultValue="medium"><option value="tiny">Apró</option><option value="small">Kicsi</option><option value="medium">Közepes</option><option value="large">Nagy</option><option value="huge">Hatalmas</option></select></label>
               <label>Fokozat (FP)<input name="cr" defaultValue="1/4" /></label>
               <label>Védettség (AC)<input name="ac" type="number" min="1" max="40" defaultValue="13" /></label>
               <label>ÉP<input name="hp" type="number" min="1" defaultValue="11" /></label>
