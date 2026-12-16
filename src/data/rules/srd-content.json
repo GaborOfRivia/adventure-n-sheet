@@ -1529,7 +1529,48 @@
       "name": "A Föld köre",
       "source": "2024 PHB",
       "classId": "druid",
-      "features": []
+      "features": [
+        {
+          "id": "land-circle-spells",
+          "name": "Körvarázslatok",
+          "level": 3,
+          "description": "Minden hosszú pihenő végén válassz egy földtípust: száraz, sarki, mérsékelt vagy trópusi. Az adott földtípushoz tartozó táblázatban a druida szintedhez és az alacsonyabb szintekhez felsorolt varázslatok mindig elő vannak készítve. Száraz: 3. szint – Blur, Burning Hands, Fire Bolt; 5. – Fireball; 7. – Blight; 9. – Wall of Stone. Sarki: 3. szint – Fog Cloud, Hold Person, Ray of Frost; 5. – Sleet Storm; 7. – Ice Storm; 9. – Cone of Cold. Mérsékelt: 3. szint – Misty Step, Shocking Grasp, Sleep; 5. – Lightning Bolt; 7. – Freedom of Movement; 9. – Tree Stride. Trópusi: 3. szint – Acid Splash, Ray of Sickness, Web; 5. – Stinking Cloud; 7. – Polymorph; 9. – Insect Plague.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "lands-aid",
+          "name": "A föld segítsége",
+          "level": 3,
+          "description": "Mágikus cselekvésként elköltheted az Alakváltásod egy használatát, és kiválaszthatsz egy pontot 60 lábon belül. A pont körüli 10 láb sugarú gömbben életerőt adó virágok és életet elszívó tövisek jelennek meg. A gömbben általad választott minden lény Konstitúció-mentődobást tesz a varázslatmentő DC-d ellen. Sikertelenség esetén 2d6 nekrotikus sebzést szenved, siker esetén ennek felét. A területen lévő egy általad választott lény 2d6 életerőpontot visszanyer. A sebzés és a gyógyítás 10. druida szinten 3d6-ra, 14. szinten 4d6-ra nő.",
+          "activation": "action",
+          "effects": []
+        },
+        {
+          "id": "natural-recovery",
+          "name": "Természetes felépülés",
+          "level": 6,
+          "description": "Hosszú pihenőnként egyszer varázshely felhasználása nélkül elvarázsolhatsz egy, a Körvarázslatok képességedből előkészített, legalább 1. szintű varázslatot. Rövid pihenő végén visszanyerhetsz elköltött varázshelyeket: a visszanyert varázshelyek összesített szintje legfeljebb a druida szinted felének felfelé kerekített értéke lehet, és egyik varázshely sem lehet 6. vagy magasabb szintű. Ezt a varázshely-visszanyerést hosszú pihenőnként egyszer használhatod.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "natures-ward",
+          "name": "A természet oltalma",
+          "level": 10,
+          "description": "Immunis vagy a Mérgezett állapotra. Emellett ellenállást szerzel az aktuálisan választott földtípushoz tartozó sebzéstípussal szemben: száraz – tűz; sarki – hideg; mérsékelt – villám; trópusi – méreg.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "natures-sanctuary",
+          "name": "A természet menedéke",
+          "level": 14,
+          "description": "Mágikus cselekvésként elköltheted az Alakváltásod egy használatát, és egy 15 láb oldalhosszúságú kockában kísérteties fákat és indákat idézhetsz meg egy általad látott, 120 lábon belüli talajon lévő pont körül. A terület 1 percig marad meg, vagy amíg Cselekvőképtelen állapotba nem kerülsz vagy meg nem halsz. Te és szövetségeseid félfedezéket kaptok a területen belül; szövetségeseid emellett megkapják a Természet oltalma képességed aktuális ellenállását. Bónuszakcióként a kockát legfeljebb 60 lábbal arrébb helyezheted, egy olyan talajon lévő pontra, amely legfeljebb 120 lábra van tőled.",
+          "activation": "action",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "circle-of-the-moon",
