@@ -5320,7 +5320,13 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Control Weather"
+      "englishName": "Control Weather",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -5345,7 +5351,17 @@
       "saveOrAttack": {
         "type": "save",
         "ability": "dex"
-      }
+      },
+      "classes": [
+        "cleric",
+        "druid",
+        "sorcerer"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "sorcerer"
+      ]
     },
     {
       "source": "PHB2024",
@@ -5393,7 +5409,17 @@
       },
       "damageFormula": "12d6",
       "damageType": "sugárzó",
-      "englishName": "Sunburst"
+      "englishName": "Sunburst",
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ]
     },
     {
       "source": "PHB2024",
