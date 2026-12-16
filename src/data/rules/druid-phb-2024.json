@@ -1687,6 +1687,177 @@
         "druid"
       ],
       "features": []
+    },
+    {
+      "id": "animal-shapes",
+      "name": "Állatalakok",
+      "englishName": "Animal Shapes",
+      "source": "PHB2024",
+      "level": 8,
+      "school": "Transzmutáció",
+      "description": "Válassz tetszőleges számú, általad látott, készséges lényt a hatótávon belül. Mindegyik célpont egy általad választott, Nagy vagy kisebb, legfeljebb 4-es Kihívási Értékű Bestia alakját ölti. Célpontonként eltérő alakot is választhatsz. Későbbi köreidben Mágia akcióval újra átalakíthatod a célpontokat. A célpont játékstatisztikái a választott Bestia értékeire cserélődnek, de megtartja lénytípusát, életerőpontjait, Életerőkockáit, beállítottságát, kommunikációs képességét, valamint Intelligencia, Bölcsesség és Karizma értékét. A célpont nem varázsolhat, felszerelése beleolvad az új alakba. A célpont a Bestia életerőpontjaival megegyező ideiglenes életerőpontot kap. Az átalakulás 24 óráig tart, vagy amíg a célpontnak elfogy az ideiglenes életerőpontja, illetve bónuszakcióval vissza nem tér eredeti alakjába.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "24 óra",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "antipathy-sympathy",
+      "name": "Ellenszenv/Szimpátia",
+      "englishName": "Antipathy/Sympathy",
+      "source": "PHB2024",
+      "level": 8,
+      "school": "Bűbáj",
+      "description": "A varázslat elmondásakor válaszd ki, hogy ellenszenvet vagy szimpátiát keltesz, majd jelölj ki egy Nagy vagy kisebb lényt vagy tárgyat, valamint egy lényfajtát. A választott fajtához tartozó lényeknek Bölcsesség mentődobást kell tenniük, amikor 120 lábon belül kerülnek a célponttól. Sikertelenség esetén ellenszenvnél Megrémült, szimpátiánál Elbűvölt állapotba kerülnek, és mozgásukat a célponttól való eltávolodásra, illetve közeledésre kell fordítaniuk. A szimpátiával elbűvölt lény 5 lábon belül nem távolodhat el önként; ha a célpont megsebzi, újabb mentődobással megszüntetheti a hatást. Ha az érintett lény a köre végén 120 lábnál távolabb van a célponttól, újabb Bölcsesség mentőt tehet. Siker esetén a hatás megszűnik, és 1 percig immunis erre a varázslatra. A hatás 10 napig tart.",
+      "castingTime": "1 óra",
+      "range": "60 láb",
+      "duration": "10 nap",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "ecet és méz keveréke"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "classes": [
+        "bard",
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "druid",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "befuddlement",
+      "name": "Elmekábítás",
+      "englishName": "Befuddlement",
+      "source": "PHB2024",
+      "level": 8,
+      "school": "Bűbáj",
+      "description": "Mentális energiával sújtasz egy általad látott lényt a hatótávon belül. A célpont Intelligencia mentődobást tesz. Sikertelenség esetén 10d12 pszichikus sebzést szenved, és nem tud varázslatot elmondani vagy Mágia akciót végrehajtani. A célpont minden 30 nap elteltével megismételheti a mentődobást; siker esetén a hatás véget ér. A hatás a Nagyobb helyreállítás, a Gyógyítás vagy a Kívánság varázslattal is megszüntethető. Sikeres mentődobás esetén a célpont csak a sebzés felét szenvedi el.",
+      "castingTime": "1 akció",
+      "range": "150 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy kulcskarika kulcsok nélkül"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "int"
+      },
+      "damageFormula": "10d12",
+      "damageType": "pszichikus",
+      "classes": [
+        "bard",
+        "druid",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "druid",
+        "warlock",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "incendiary-cloud",
+      "name": "Gyújtófelhő",
+      "englishName": "Incendiary Cloud",
+      "source": "PHB2024",
+      "level": 8,
+      "school": "Idézés",
+      "description": "Parázsból és füstből kavargó, 20 láb sugarú gömböt hozol létre a hatótávon belül. A felhő területe erősen homályosított, és a varázslat végéig megmarad, hacsak erős szél el nem oszlatja. Megjelenésekor minden benne lévő lény Ügyesség mentődobást tesz; sikertelenség esetén 10d8 tűzsebzést szenved, siker esetén feleannyit. A mentőt akkor is meg kell ismételni, amikor a gömb egy lény terébe mozog, amikor a lény belép a gömbbe, vagy ott fejezi be a körét, de egy lény körönként csak egyszer dob ellene. A felhő minden köröd elején 10 lábat mozog az általad választott, tőled elfelé mutató irányba.",
+      "castingTime": "1 akció",
+      "range": "150 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "10d8",
+      "damageType": "tűz",
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "tsunami",
+      "name": "Cunami",
+      "englishName": "Tsunami",
+      "source": "PHB2024",
+      "level": 8,
+      "school": "Idézés",
+      "description": "Hatalmas vízfal tör elő egy általad választott, 1 mérföldön belüli ponton. A fal legfeljebb 500 láb hosszú, 500 láb magas és 50 láb vastag lehet. Megjelenésekor a területén lévő minden lény Erő mentődobást tesz; sikertelenség esetén 6d10 zúzó sebzést szenved, siker esetén feleannyit. Minden későbbi köröd elején a fal és a benne lévő lények 50 lábbal távolodnak tőled. A falban lévő vagy az útjába kerülő Nagy vagy kisebb lény Erő mentőt tesz; sikertelenség esetén 5d10 zúzó sebzést szenved, körönként legfeljebb egyszer. A fal magassága minden kör végén 50 lábbal, későbbi sebzése pedig 1d10-zel csökken. A falban rekedt lény úszással mozoghat, de a mozgáshoz Erő (Atlétika) próbát kell tennie a varázslat mentődobásának nehézségi foka ellen; sikertelenség esetén nem tud mozogni. A falból kilépő lény a földre zuhan.",
+      "castingTime": "1 perc",
+      "range": "1 mérföld",
+      "duration": "Összpontosítás, legfeljebb 6 kör",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "str"
+      },
+      "damageFormula": "6d10",
+      "damageType": "zúzó",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
     }
   ]
 }
