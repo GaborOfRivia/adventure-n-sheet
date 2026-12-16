@@ -4778,7 +4778,7 @@
       "ritual": false,
       "concentration": true,
       "id": "find-the-path",
-      "name": "Útmutatás",
+      "name": "Útkeresés",
       "level": 6,
       "school": "Jóslás",
       "description": "Megnevezel egy általad ismert, ugyanazon a létsíkon lévő célpontot. Amíg a varázslat tart, érzékeled a legrövidebb fizikai útvonalat, amely oda vezet, és tudod, merre kell haladnod.",
