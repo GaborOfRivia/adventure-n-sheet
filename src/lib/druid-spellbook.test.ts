@@ -93,6 +93,14 @@ describe("Druid spellbook rules", () => {
     expect(spellDisplayName(records.find((entry) => entry?.id === "druidcraft")!)).toBe("Druida bűbáj (Druidcraft)");
     expect(spellDisplayName(records.find((entry) => entry?.id === "goodberry")!)).toBe("Finombogyó (Goodberry)");
     expect(SPELLS.find((entry) => entry.id === "cure-wounds")?.name).toBe("Sebek gyógyítása");
+    const levelTwoIds = ["aid", "animal-messenger", "augury", "barkskin", "beast-sense", "continual-flame", "darkvision", "enhance-ability", "enlarge-reduce", "find-traps", "flame-blade", "flaming-sphere", "gust-of-wind", "heat-metal", "hold-person", "lesser-restoration", "locate-animals-or-plants", "locate-object", "moonbeam", "pass-without-trace", "protection-from-poison", "spike-growth", "summon-beast"];
+    const levelTwoRecords = levelTwoIds.map((id) => SPELLS.find((entry) => entry.id === id));
+    expect(levelTwoRecords.every(Boolean)).toBe(true);
+    expect(SPELLS.filter((entry) => entry.level === 2 && isDruidSpell(entry))).toHaveLength(23);
+    expect(levelTwoRecords.map((entry) => entry?.classIds?.includes("druid") || isDruidSpell(entry!))).toEqual(levelTwoIds.map(() => true));
+    expect(spellDisplayName(SPELLS.find((entry) => entry.id === "barkskin")!)).toBe("Kéregbőr (Barkskin)");
+    expect(spellDisplayName(SPELLS.find((entry) => entry.id === "moonbeam")!)).toBe("Holdfénysugár (Moonbeam)");
+
   });
 
   it("tracks selected cantrips and only allows casting selected or always-prepared spells", () => {
