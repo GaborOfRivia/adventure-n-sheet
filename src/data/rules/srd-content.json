@@ -5139,10 +5139,12 @@
       "damageType": "tűz",
       "englishName": "Fire Storm",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -5166,10 +5168,12 @@
       },
       "englishName": "Plane Shift",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "saveOrAttack": {
         "type": "save",
@@ -5218,10 +5222,12 @@
       },
       "englishName": "Regenerate",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -5266,10 +5272,12 @@
       },
       "englishName": "Symbol",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
