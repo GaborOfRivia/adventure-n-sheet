@@ -5121,7 +5121,7 @@
       "name": "Tűzvihar",
       "level": 7,
       "school": "Evokáció",
-      "description": "Lángokból álló vihar söpör végig egy 10 láb magas, 10 láb sugarú hengeren. A területen lévő lények Ügyesség mentőt dobnak; sikertelenség esetén teljes, siker esetén fél tűzsebzést szenvednek.",
+      "description": "Legfeljebb tíz, egymással szomszédos 10 láb oldalhosszúságú kockából álló tűzvihart hozol létre a hatótávon belül, a kockákat tetszőlegesen elrendezve. A területen lévő minden lény Ügyesség mentődobást tesz; sikertelenség esetén 7d10 tűzsebzést szenved, siker esetén ennek felét. A viselt vagy hordott tárgyakon kívüli gyúlékony tárgyak lángra kapnak.",
       "castingTime": "1 akció",
       "range": "150 láb",
       "duration": "Azonnali",
@@ -5137,7 +5137,15 @@
       },
       "damageFormula": "7d10",
       "damageType": "tűz",
-      "englishName": "Fire Storm"
+      "englishName": "Fire Storm",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -5145,10 +5153,10 @@
       "ritual": false,
       "concentration": false,
       "id": "plane-shift",
-      "name": "Síkok közötti utazás",
+      "name": "Síkváltás",
       "level": 7,
       "school": "Megidézés",
-      "description": "Te és legfeljebb nyolc készséges lény egy másik létsíkra utaztok, vagy megpróbálsz egy lényt száműzni. A nem készséges célpont Karizma mentőt dob; sikertelenség esetén a megnevezett síkra kerül.",
+      "description": "Te és legfeljebb nyolc, egymás kezét fogó, készséges lény egy másik létsíkra utaztok. Megnevezhetsz egy másik síkon található teleportációs körjelet is, amelyhez eljuttok. Nem készséges lényt közelharci varázslattámadással érinthetsz meg; találat esetén Karizma mentődobást tesz, és sikertelenség esetén a megnevezett síkra kerül.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Azonnali",
@@ -5158,7 +5166,19 @@
         "material": true,
         "materialDescription": "egy villás fémrúd, amely a cél síkhoz hangolt"
       },
-      "englishName": "Plane Shift"
+      "englishName": "Plane Shift",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "cha"
+      }
     },
     {
       "source": "PHB2024",
@@ -5190,7 +5210,7 @@
       "name": "Regeneráció",
       "level": 7,
       "school": "Transzmutáció",
-      "description": "Megérintesz egy lényt, amely nagy mennyiségű életerőt nyer vissza. A varázslat ideje alatt minden körében további életerőt regenerál, és a levágott testrészei idővel visszanőhetnek.",
+      "description": "A megérintett lény 4d8 + 15 életerőpontot nyer vissza. A varázslat 1 órás időtartama alatt minden köre elején további 1 életerőpontot nyer vissza, és az esetlegesen levágott testrészei 2 perc alatt visszanőnek.",
       "castingTime": "1 perc",
       "range": "Érintés",
       "duration": "1 óra",
@@ -5200,7 +5220,15 @@
         "material": true,
         "materialDescription": "egy imamalom"
       },
-      "englishName": "Regenerate"
+      "englishName": "Regenerate",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -5232,7 +5260,7 @@
       "name": "Jelkép",
       "level": 7,
       "school": "Abjuráció",
-      "description": "Mágikus rúnát vésel egy felületre vagy tárgyba. Meghatározol egy kiváltó feltételt és egy mágikus hatást, például halált, viszályt, félelmet, reménytelenséget, őrületet, fájdalmat, alvást vagy kábulatot. A jelkép aktiválódik, amikor a feltétel teljesül.",
+      "description": "Mágikus jelképet vésel egy felületre vagy tárgyba, majd meghatározol egy kiváltó feltételt és egy hatást: halál, viszály, félelem, reménytelenség, őrület, fájdalom, alvás vagy kábulat. A jelkép a feltétel teljesülésekor aktiválódik; a hatás a választott jelképtípustól függ, és mentődobással hárítható.",
       "castingTime": "1 perc",
       "range": "Érintés",
       "duration": "Amíg el nem oszlatják vagy aktiválódik",
@@ -5242,7 +5270,15 @@
         "material": true,
         "materialDescription": "legalább 1000 arany értékű higany, foszfor és gyémántpor"
       },
-      "englishName": "Symbol"
+      "englishName": "Symbol",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",

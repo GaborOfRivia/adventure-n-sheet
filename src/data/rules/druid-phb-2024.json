@@ -1629,6 +1629,64 @@
         "druid"
       ],
       "features": []
+    },
+    {
+      "id": "mirage-arcane",
+      "name": "Délibáb",
+      "englishName": "Mirage Arcane",
+      "source": "PHB2024",
+      "level": 7,
+      "school": "Illúzió",
+      "description": "Legfeljebb 1 mérföld oldalhosszúságú terület terepét úgy változtatod meg, hogy másféle tájnak tűnjön, és annak hangját, szagát, tapintását is utánozza. Épületek megjelenését is megváltoztathatod, vagy újakat hozhatsz létre, lényeket azonban nem rejthetsz el és nem teremthetsz. Az illúzió a mozgást is akadályozhatja vagy megkönnyítheti; az eltávolított illuzórikus tereptárgyak eltűnnek.",
+      "castingTime": "10 perc",
+      "range": "Látótávolság",
+      "duration": "10 nap",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "reverse-gravity",
+      "name": "Fordított gravitáció",
+      "englishName": "Reverse Gravity",
+      "source": "PHB2024",
+      "level": 7,
+      "school": "Transzmutáció",
+      "description": "Egy 50 láb sugarú, 100 láb magas hengerben megfordítod a gravitációt. A talajhoz nem rögzített lények és tárgyak felfelé zuhannak a henger tetejéig. Egy lény Ügyesség mentődobással megkapaszkodhat egy elérhető, rögzített tárgyban. A henger tetején lévő lények ott lebegnek; ha a varázslat véget ér, visszazuhannak.",
+      "castingTime": "1 akció",
+      "range": "100 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy mágneskő és vasreszelék"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
     }
   ]
 }
