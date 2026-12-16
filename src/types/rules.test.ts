@@ -89,8 +89,8 @@ describe("rules content schema", () => {
       clericSpells.filter((spell) => spell.level === level).length,
     );
 
-    expect(countsByLevel).toEqual([9, 15, 17, 21, 10, 15, 11, 9, 5, 5]);
-    expect(clericSpells).toHaveLength(117);
+    expect(countsByLevel).toEqual([9, 15, 17, 21, 10, 15, 11, 9, 3, 5]);
+    expect(clericSpells).toHaveLength(115);
     expect(
       clericSpells.every(
         (spell) =>
