@@ -1200,14 +1200,16 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": "legalább 400 arany értékű, drágakővel díszített üvegcse, amelyet a varázslat elfogyaszt"
+        "materialDescription": "levegő, egy kavics, hamu és víz egy legalább 400 arany értékű, arannyal díszített üvegcsében"
       },
       "classes": [
         "druid",
+        "ranger",
         "wizard"
       ],
       "classIds": [
         "druid",
+        "ranger",
         "wizard"
       ],
       "features": []
