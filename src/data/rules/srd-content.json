@@ -3283,7 +3283,7 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": "50 arany értékű rubinpor, amelyet a varázslat elfogyaszt"
+        "materialDescription": "legalább 50 réz értékű rubinpor, amelyet a varázslat elfogyaszt"
       },
       "englishName": "Continual Flame",
       "classes": [
@@ -3295,8 +3295,7 @@
         "cleric",
         "druid",
         "wizard"
-      ],
-      "materialDescription": "legalább 50 réz értékű rubinpor, amelyet a varázslat elfogyaszt"
+      ]
     },
     {
       "source": "PHB2024",
