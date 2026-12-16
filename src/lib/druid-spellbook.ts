@@ -33,8 +33,7 @@ export function druidClassLevel(character: Character): number {
 
 export function isDruidSpell(spell: SpellRule): boolean {
   const classes = spell.classIds ?? spell.classes;
-  if (classes) return classes.some((id) => id.toLowerCase() === "druid");
-  return DRUID_SPELL_IDS.has(spell.id);
+  return (classes?.some((id) => id.toLowerCase() === "druid") ?? false) || DRUID_SPELL_IDS.has(spell.id);
 }
 
 export function druidPreparationLimit(level: number): number {
