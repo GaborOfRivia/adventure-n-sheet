@@ -12,7 +12,7 @@
   "spells": [
     {
       "id": "druidcraft",
-      "name": "Természet szava",
+      "name": "Druida bűbáj",
       "englishName": "Druidcraft",
       "source": "PHB2024",
       "level": 0,
@@ -136,7 +136,7 @@
     },
     {
       "id": "goodberry",
-      "name": "Jó bogyók",
+      "name": "Finombogyó",
       "englishName": "Goodberry",
       "source": "PHB2024",
       "level": 1,
