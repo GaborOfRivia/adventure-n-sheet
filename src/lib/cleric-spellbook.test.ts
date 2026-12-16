@@ -86,8 +86,8 @@ describe("Cleric spellbook rules", () => {
     ]);
   });
 
-  it("recognizes all 115 PHB 2024 Cleric spells, excluding domain-only additions", () => {
-    expect(clericSpells).toHaveLength(115);
+  it("recognizes all 117 PHB 2024 Cleric spells, excluding domain-only additions", () => {
+    expect(clericSpells).toHaveLength(117);
     expect(clericSpells.every(isClericSpell)).toBe(true);
   });
 
