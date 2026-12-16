@@ -3173,7 +3173,17 @@
       "upcast": {
         "formulaPerLevel": "5",
         "startsAtLevel": 2
-      }
+      },
+      "classes": [
+        "cleric",
+        "druid",
+        "paladin"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "paladin"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3194,7 +3204,17 @@
         "material": true,
         "materialDescription": "különleges jelölőpálcák, csontok vagy hasonló eszközök"
       },
-      "englishName": "Augury"
+      "englishName": "Augury",
+      "classes": [
+        "cleric",
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "wizard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3265,7 +3285,17 @@
         "material": true,
         "materialDescription": "50 arany értékű rubinpor, amelyet a varázslat elfogyaszt"
       },
-      "englishName": "Continual Flame"
+      "englishName": "Continual Flame",
+      "classes": [
+        "cleric",
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "wizard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3311,7 +3341,17 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Find Traps"
+      "englishName": "Find Traps",
+      "classes": [
+        "cleric",
+        "druid",
+        "ranger"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "ranger"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3357,7 +3397,23 @@
       "targetUpcast": {
         "additionalTargetsPerLevel": 1,
         "startsAtLevel": 2
-      }
+      },
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3378,7 +3434,21 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Lesser Restoration"
+      "englishName": "Lesser Restoration",
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3399,7 +3469,23 @@
         "material": true,
         "materialDescription": "egy elágazó gally"
       },
-      "englishName": "Locate Object"
+      "englishName": "Locate Object",
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger",
+        "wizard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3447,7 +3533,19 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Protection From Poison"
+      "englishName": "Protection From Poison",
+      "classes": [
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger"
+      ]
     },
     {
       "source": "PHB2024",
@@ -5967,9 +6065,14 @@
         "materialDescription": ""
       },
       "classes": [
-        "barbarian"
+        "druid",
+        "ranger"
       ],
-      "features": []
+      "features": [],
+      "classIds": [
+        "druid",
+        "ranger"
+      ]
     },
     {
       "id": "commune-with-nature",
