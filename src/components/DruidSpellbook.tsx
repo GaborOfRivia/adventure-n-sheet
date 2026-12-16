@@ -79,7 +79,7 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
       <section className="ddb-prepared-spells" aria-label="Ősi rend választása">
         <h4>Ősi rend</h4>
         <label className="ddb-field">Válaszd ki a druida rendjét
-          <select value={character.druidPrimalOrder ?? ""} onChange={(event) => onCharacterChange({
+          <select value={character.druidPrimalOrder ?? ""} disabled={Boolean(character.druidPrimalOrder)} onChange={(event) => onCharacterChange({
             ...character,
             druidPrimalOrder: (event.target.value || undefined) as Character["druidPrimalOrder"],
           })}>
@@ -88,6 +88,7 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
             <option value="warden">Őrző · hadi fegyverek és közepes páncélzat</option>
           </select>
         </label>
+        {character.druidPrimalOrder && <p className="ddb-muted">A választott Ősi Rend: {character.druidPrimalOrder === "magician" ? "Mágus" : "Őrző"}. Ez a választás később nem módosítható.</p>}
       </section>
       <div className="ddb-spellbook-toolbar">
         <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
