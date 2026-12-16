@@ -1503,7 +1503,7 @@ function Index() {
       return;
     }
     const preparedAsClericSpell = clericLevel > 0 && isClericSpell(spell) && canCastClericSpell(character, spell, clericAutomaticSpellIds);
-    const preparedAsDruidSpell = druidLevel > 0 && isDruidSpell(spell) && canCastDruidSpell(character, spell);
+    const preparedAsDruidSpell = druidLevel > 0 && isDruidSpell(spell) && canCastDruidSpell(character, spell, druidAutomaticSpellIds(druidLevel));
     if (!viaDivineIntervention && druidLevel > 0 && isDruidSpell(spell) && !preparedAsDruidSpell && !preparedAsBardSpell && !preparedAsClericSpell) {
       setRollError("Ezt a druida varázslatot előbb ki kell választanod vagy elő kell készítened.");
       return;
