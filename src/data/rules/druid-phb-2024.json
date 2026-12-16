@@ -1312,7 +1312,7 @@
       "source": "PHB2024",
       "level": 5,
       "school": "Megidézés",
-      "description": "Egy nagy, megfoghatatlan elementálszellemet idézel meg az Elementálsíkokról egy szabad helyre a hatótávon belül. Válaszd ki az elemét: levegő (villám), föld (mennydörgés), tűz (tűz) vagy víz (hideg). Ha a szellem még nem tart fogva lényt, és egy általad látott lény belép a helyére vagy a szellem 5 lábán belül kezdi a körét, a célpont Ügyesség mentőt dob. Sikertelenség esetén 8d8, az elemnek megfelelő sebzést szenved és Bénult állapotba kerül a varázslat végéig. A célpont minden köre elején megismétli a mentőt; sikertelenség esetén további 4d8 sebzést szenved, siker esetén kiszabadul. Magasabb szintű varázslathely esetén a sebzés minden 5. szint feletti helyszint után 2d8-cal nő.",
+      "description": "Egy nagy, megfoghatatlan elementálszellemet idézel meg az Elementálsíkokról egy szabad helyre a hatótávon belül. Válaszd ki az elemét: levegő (villám), föld (mennydörgés), tűz (tűz) vagy víz (hideg). Ha a szellem még nem tart fogva lényt, és egy általad látott lény belép a helyére vagy a szellem 5 lábán belül kezdi a körét, a célpont Ügyesség mentőt dob. Sikertelenség esetén 8d8, az elemnek megfelelő sebzést szenved és Megkötözött állapotba kerül a varázslat végéig. A célpont minden köre elején megismétli a mentőt; sikertelenség esetén további 4d8 sebzést szenved, siker esetén kiszabadul. Magasabb szintű varázslathely esetén a sebzés minden 5. szint feletti helyszint után 2d8-cal nő.",
       "castingTime": "1 akció",
       "range": "50 láb",
       "duration": "Összpontosítás, legfeljebb 10 perc",
