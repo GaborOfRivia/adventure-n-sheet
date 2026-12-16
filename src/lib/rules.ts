@@ -3,6 +3,7 @@ import abilitiesData from "@/data/rules/abilities.json";
 import characterOptionsData from "@/data/rules/character-options.json";
 import srdContentData from "@/data/rules/srd-content.json";
 import bardPhbContentData from "@/data/rules/bard-phb-2024.json";
+import druidPhbContentData from "@/data/rules/druid-phb-2024.json";
 import {
   contentPackSchema,
   type BackgroundRule,
@@ -63,6 +64,7 @@ export interface CharacterOptions {
 
 export const SRD_CONTENT: ContentPack = contentPackSchema.parse(srdContentData);
 const BARD_PHB_CONTENT: ContentPack = contentPackSchema.parse(bardPhbContentData);
+const DRUID_PHB_CONTENT: ContentPack = contentPackSchema.parse(druidPhbContentData);
 export const SKILLS = skillsData as SkillDef[];
 export function toClassDef(rule: ClassRule): ClassDef {
   return {
@@ -109,7 +111,7 @@ export const BACKGROUNDS: BackgroundDef[] = SRD_CONTENT.backgrounds.map((rule) =
 export const SUBCLASSES = SRD_CONTENT.subclasses;
 export const FEATS = SRD_CONTENT.feats;
 export const ITEMS = SRD_CONTENT.items;
-export const SPELLS = [...SRD_CONTENT.spells, ...BARD_PHB_CONTENT.spells];
+export const SPELLS = [...SRD_CONTENT.spells, ...BARD_PHB_CONTENT.spells, ...DRUID_PHB_CONTENT.spells];
 
 /** Display a localized spell name together with its original English title. */
 export function spellDisplayName(spell: Pick<import("@/types/rules").SpellRule, "id" | "name" | "englishName">): string {
