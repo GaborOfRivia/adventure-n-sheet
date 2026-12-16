@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "id": "druid-phb-2024",
+  "name": "Druida varázslatok",
+  "source": "PHB2024",
+  "classes": [],
+  "subclasses": [],
+  "species": [],
+  "backgrounds": [],
+  "feats": [],
+  "items": [],
+  "spells": [
+    {
+      "id": "druidcraft",
+      "name": "Természet szava",
+      "englishName": "Druidcraft",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Transzmutáció",
+      "description": "A természet szellemeihez suttogva egy apró, ártalmatlan hatást hozol létre a hatótávon belül: előrejelzed a következő 24 óra helyi időjárását; virágot, magtokot vagy levélrügyet fakasztasz; apró, ártalmatlan érzéki jelenséget keltesz; vagy meggyújtasz, illetve eloltasz egy gyertyát, fáklyát vagy tábortüzet.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "elementalism",
+      "name": "Elemi formálás",
+      "englishName": "Elementalism",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Transzmutáció",
+      "description": "Az elemeket irányítod, és egy apró hatást hozol létre: enyhe szelet keltesz; port vagy homokot terítesz szét, illetve szót írsz vele; ártalmatlan parazsat és füstöt idézel; vízpermetet vagy egy csésze tiszta vizet teremtesz; vagy a földet, homokot, tüzet, füstöt, ködöt vagy vizet egyszerű alakzattá formálod.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "entangle",
+      "name": "Indafonat",
+      "englishName": "Entangle",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Idézés",
+      "description": "A földből kapaszkodó növények törnek elő egy 20 láb oldalhosszúságú négyzetben. A terület nehéz tereppé válik. A varázslat létrejöttekor a területen lévő, általad kiválasztottakon kívüli minden lénynek Erő mentődobást kell tennie; sikertelenség esetén a varázslat végéig Megkötözött állapotba kerül. A megkötözött lény akcióként Erő (Atlétika) próbát tehet a varázslat mentődobásának nehézségi foka ellen, hogy kiszabaduljon.",
+      "castingTime": "1 akció",
+      "range": "90 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "str"
+      },
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "classIds": [
+        "druid",
+        "ranger"
+      ],
+      "features": []
+    },
+    {
+      "id": "fog-cloud",
+      "name": "Ködfelhő",
+      "englishName": "Fog Cloud",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Idézés",
+      "description": "Egy 20 láb sugarú ködgömböt hozol létre a hatótávon belül kijelölt pont körül. A terület erősen homályosított. A köd a varázslat végéig vagy addig marad meg, amíg erős szél szét nem oszlatja.",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "goodberry",
+      "name": "Jó bogyók",
+      "englishName": "Goodberry",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Idézés",
+      "description": "Tíz, a varázslat időtartamáig mágikus erővel átitatott bogyó jelenik meg a kezedben. Egy bogyót bónuszakcióként lehet elfogyasztani; elfogyasztója 1 életerőpontot nyer vissza, és a bogyó egy napra elegendő táplálékot biztosít. A fel nem használt bogyók a varázslat végén eltűnnek.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "24 óra",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy fagyöngyág"
+      },
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "classIds": [
+        "druid",
+        "ranger"
+      ],
+      "features": []
+    },
+    {
+      "id": "ice-knife",
+      "name": "Jégtőr",
+      "englishName": "Ice Knife",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Idézés",
+      "description": "Jégszilánkot hozol létre, és egy általad látott lény felé hajítod. Végezz távolsági varázsl attackot a célpont ellen; találat esetén 1d10 szúró sebzést okoz. Találattól függetlenül a szilánk felrobban: a célpontnak és a tőle 5 lábon belül lévő minden lénynek Ügyesség mentődobást kell tennie, sikertelenség esetén 2d6 hideg sebzést szenved.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": false,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy csepp víz vagy egy darab jég"
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "1d10",
+      "damageType": "szúró",
+      "features": [],
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ]
+    },
+    {
+      "id": "jump",
+      "name": "Ugrás",
+      "englishName": "Jump",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Transzmutáció",
+      "description": "Megérintesz egy készséges lényt. A varázslat végéig a lény minden körében egyszer legfeljebb 30 lábat ugorhat 10 láb mozgás felhasználásával.",
+      "castingTime": "1 bónuszakció",
+      "range": "Érintés",
+      "duration": "1 perc",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy szöcske hátsó lába"
+      },
+      "classes": [
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    }
+  ]
+}
