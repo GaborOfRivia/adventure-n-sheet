@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Character } from "./character";
 import type { SpellRule } from "@/types/rules";
+import { SPELLS, spellDisplayName } from "./rules";
+
 import {
   canCastDruidSpell,
   canReplaceDruidCantrip,
@@ -77,6 +79,16 @@ describe("Druid spellbook rules", () => {
     const druid = character(1, { preparedSpellIds: ["spell-0", "spell-1", "spell-2", "spell-3"] });
     expect(toggleDruidSpell(druid, spells[4], spells)).toEqual(druid);
     expect(toggleDruidSpell(character(1), spell("too-high", 2, ["druid"]), [spell("too-high", 2, ["druid"])] )).toEqual(character(1));
+  });
+
+
+  it("loads the first verified Druid PHB spell-data batch with localized and original names", () => {
+    const ids = ["druidcraft", "elementalism", "entangle", "fog-cloud", "goodberry", "ice-knife", "jump"];
+    const records = ids.map((id) => SPELLS.find((entry) => entry.id === id));
+    expect(records.every(Boolean)).toBe(true);
+    expect(records.map((entry) => entry?.classIds?.includes("druid"))).toEqual(ids.map(() => true));
+    expect(spellDisplayName(records.find((entry) => entry?.id === "entangle")!)).toBe("Indafonat (Entangle)");
+    expect(records.find((entry) => entry?.id === "cure-wounds")).toBeUndefined();
   });
 
   it("tracks selected cantrips and only allows casting selected or always-prepared spells", () => {
