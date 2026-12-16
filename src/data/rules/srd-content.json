@@ -3173,7 +3173,17 @@
       "upcast": {
         "formulaPerLevel": "5",
         "startsAtLevel": 2
-      }
+      },
+      "classes": [
+        "cleric",
+        "druid",
+        "paladin"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "paladin"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3194,7 +3204,17 @@
         "material": true,
         "materialDescription": "különleges jelölőpálcák, csontok vagy hasonló eszközök"
       },
-      "englishName": "Augury"
+      "englishName": "Augury",
+      "classes": [
+        "cleric",
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "wizard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3255,7 +3275,7 @@
       "name": "Örökláng",
       "level": 2,
       "school": "Evokáció",
-      "description": "Egy tárgyból lángszerű fény árad, amely nem termel hőt és nem fogyaszt oxigént. A fény a közönséges fáklyához hasonlóan világít, és csak mágikus sötétség vagy a varázslat eloszlatása szünteti meg.",
+      "description": "Egy láng tör elő az általad megérintett tárgyból. 20 láb sugarú fényes és további 20 lábnyi halvány fényt ad. Közönséges lángnak tűnik, de nem termel hőt és nem fogyaszt üzemanyagot. Letakarható vagy elrejthető, de elfújni vagy vízzel eloltani nem lehet.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Amíg el nem oszlatják",
@@ -3263,9 +3283,19 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": "50 arany értékű rubinpor, amelyet a varázslat elfogyaszt"
+        "materialDescription": "legalább 50 réz értékű rubinpor, amelyet a varázslat elfogyaszt"
       },
-      "englishName": "Continual Flame"
+      "englishName": "Continual Flame",
+      "classes": [
+        "cleric",
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "wizard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3276,7 +3306,7 @@
       "name": "Képesség fokozása",
       "level": 2,
       "school": "Transzmutáció",
-      "description": "Megérintesz egy lényt, és az alábbi előnyök egyikét adod neki: Medve ereje (Erő-próbák előnye és nagyobb teherbírás), Bika kitartása (ideiglenes életerő), Macska kecsessége (Ügyesség-próbák előnye és esés elleni védelem), Sas ragyogása (Karizma-próbák előnye), Róka ravaszsága (Intelligencia-próbák előnye) vagy Bagoly bölcsessége (Bölcsesség-próbák előnye).",
+      "description": "Megérintesz egy lényt, és kiválasztasz egy képességet: Erő, Ügyesség, Intelligencia, Bölcsesség vagy Karizma. A varázslat időtartama alatt a célpont előnyt kap a kiválasztott képességhez tartozó képességpróbákra. Magasabb szintű varázslathely esetén minden további szint után egy további lényt célozhatsz meg.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Összpontosítás, legfeljebb 1 óra",
@@ -3290,7 +3320,23 @@
       "targetUpcast": {
         "additionalTargetsPerLevel": 1,
         "startsAtLevel": 2
-      }
+      },
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3301,7 +3347,7 @@
       "name": "Csapdák felkutatása",
       "level": 2,
       "school": "Jóslás",
-      "description": "Érzékeled a hatótávon belüli, látóteredben lévő olyan csapdákat, amelyek veszélyt jelentenek. A varázslat jelzi, hogy a területen csapda található, de nem fedi fel annak pontos helyét vagy működését.",
+      "description": "Érzékeled minden olyan csapda jelenlétét a hatótávon belül, amely a látóteredben van. Csapdának számít minden olyan eszköz vagy mágikus hatás, amelyet alkotója kifejezetten csapdának szánt, és amely hirtelen vagy váratlanul veszélyt vagy nem kívánt hatást okozna. A varázslat a csapda pontos helyét és működését nem fedi fel.",
       "castingTime": "1 akció",
       "range": "120 láb",
       "duration": "Azonnali",
@@ -3311,7 +3357,17 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Find Traps"
+      "englishName": "Find Traps",
+      "classes": [
+        "cleric",
+        "druid",
+        "ranger"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "ranger"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3357,7 +3413,23 @@
       "targetUpcast": {
         "additionalTargetsPerLevel": 1,
         "startsAtLevel": 2
-      }
+      },
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3368,7 +3440,7 @@
       "name": "Kisebb helyreállítás",
       "level": 2,
       "school": "Abjuráció",
-      "description": "Megérintesz egy lényt, és megszüntetsz rajta egy betegséget, illetve a Megvakult, Megsüketült vagy Mérgezett állapot egyikét.",
+      "description": "Megérintesz egy lényt, és megszünteted rajta az alábbi állapotok egyikét: Megvakult, Megsüketült, Bénult vagy Mérgezett.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Azonnali",
@@ -3378,7 +3450,21 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Lesser Restoration"
+      "englishName": "Lesser Restoration",
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3399,7 +3485,23 @@
         "material": true,
         "materialDescription": "egy elágazó gally"
       },
-      "englishName": "Locate Object"
+      "englishName": "Locate Object",
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger",
+        "wizard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3437,7 +3539,7 @@
       "name": "Védelem a méregtől",
       "level": 2,
       "school": "Abjuráció",
-      "description": "Megérintesz egy lényt, és semlegesíted a benne lévő mérget. A varázslat időtartama alatt a célpont előnyt kap a mérgezés elleni mentődobásokra, és ellenállást szerez a méregsebzéssel szemben.",
+      "description": "Megérintesz egy lényt, és megszünteted rajta a Mérgezett állapotot. A varázslat időtartama alatt a célpont előnyt kap a mérgezett állapot elkerülésére vagy megszüntetésére irányuló mentődobásokra, és ellenállást szerez a méregsebzéssel szemben.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "1 óra",
@@ -3447,7 +3549,19 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Protection From Poison"
+      "englishName": "Protection From Poison",
+      "classes": [
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger"
+      ]
     },
     {
       "source": "PHB2024",
@@ -5967,9 +6081,14 @@
         "materialDescription": ""
       },
       "classes": [
-        "barbarian"
+        "druid",
+        "ranger"
       ],
-      "features": []
+      "features": [],
+      "classIds": [
+        "druid",
+        "ranger"
+      ]
     },
     {
       "id": "commune-with-nature",

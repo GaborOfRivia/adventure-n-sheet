@@ -618,10 +618,14 @@
         "materialDescription": "Egy falat étel"
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid",
+        "ranger"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid",
+        "ranger"
       ]
     },
     {
@@ -726,10 +730,16 @@
         "materialDescription": "Egy csipet vaspor"
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid",
+        "sorcerer",
+        "wizard"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid",
+        "sorcerer",
+        "wizard"
       ]
     },
     {
@@ -765,11 +775,11 @@
       "englishName": "Heat Metal",
       "source": "PHB2024",
       "features": [],
-      "description": "Felhevítesz egy általad látott, fémből készült tárgyat. A tárgyat viselő vagy tartó lény tűzsebzést szenved, és eldobhatja a tárgyat; ha nem tudja, hátrányt szenved a támadásaira és képességpróbáira.",
+      "description": "Egy általad látott, hatótávon belüli fémtárgyat izzásig hevítesz. A tárggyal érintkező lény a varázslat létrejöttekor 2d8 tűzsebzést szenved. Későbbi köreidben bónuszakcióként újra okozhatod ezt a sebzést, ha a tárgy még hatótávon belül van. Ha a tárgyat viselő vagy tartó lény sebzést szenved, Állóképesség mentőt tesz; sikertelenség esetén, ha képes rá, elejti a tárgyat. Ha nem ejti el, a következő köröd kezdetéig hátrányt szenved a támadásaira és képességpróbáira. Magasabb szintű varázslathely esetén a sebzés minden további szint után 1d8-cal nő.",
       "school": "Transmutation",
       "level": 2,
       "castingTime": "1 akció",
-      "range": "60 láb",
+      "range": "50 láb",
       "duration": "Összpontosítás, legfeljebb 1 perc",
       "ritual": false,
       "concentration": true,
@@ -780,11 +790,19 @@
         "materialDescription": "Egy darab vas és láng"
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid"
       ],
       "classIds": [
-        "bard"
-      ]
+        "bard",
+        "druid"
+      ],
+      "damageFormula": "2d8",
+      "damageType": "tűz",
+      "upcast": {
+        "formulaPerLevel": "1d8",
+        "startsAtLevel": 2
+      }
     },
     {
       "id": "knock",
@@ -834,10 +852,14 @@
         "materialDescription": "Egy véreb szőre"
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid",
+        "ranger"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid",
+        "ranger"
       ]
     },
     {
