@@ -129,6 +129,8 @@ export interface Character {
   divineOrderCantripId?: string;
   /** Chosen Druid Primal Order; Magician grants one additional Druid cantrip. */
   druidPrimalOrder?: "magician" | "warden";
+  /** A long rest has just completed; Druid prepared spells may now be changed. */
+  druidSpellPreparationAvailable?: boolean;
   /** Druid level at which the last cantrip replacement was made. */
   druidCantripReplacementLastChangedAtLevel?: number;
   blessedStrikes?: "divine-strike" | "potent-spellcasting";
