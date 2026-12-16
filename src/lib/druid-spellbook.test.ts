@@ -121,7 +121,8 @@ describe("Druid spellbook rules", () => {
     expect(SPELLS.filter((entry) => entry.level === 4 && isDruidSpell(entry))).toHaveLength(21);
     expect(records.map((entry) => entry?.classIds?.includes("druid") || isDruidSpell(entry!))).toEqual(ids.map(() => true));
     expect(spellDisplayName(SPELLS.find((entry) => entry.id === "conjure-woodland-beings")!)).toBe("Erdei lények megidézése (Conjure Woodland Beings)");
-    expect(spellDisplayName(SPELLS.find((entry) => entry.id === "summon-elemental")!)).toBe("Elemi lény megidézése (Summon Elemental)");
+    expect(spellDisplayName(SPELLS.find((entry) => entry.id === "summon-elemental")!)).toBe("Elementál megidézése (Summon Elemental)");
+    expect(spellDisplayName(SPELLS.find((entry) => entry.id === "conjure-minor-elementals")!)).toBe("Kisebb elementálok megidézése (Conjure Minor Elementals)");
   });
 
   it("tracks selected cantrips and only allows casting selected or always-prepared spells", () => {
