@@ -5322,10 +5322,12 @@
       },
       "englishName": "Control Weather",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -5413,12 +5415,14 @@
       "classes": [
         "druid",
         "sorcerer",
-        "wizard"
+        "wizard",
+        "cleric"
       ],
       "classIds": [
         "druid",
         "sorcerer",
-        "wizard"
+        "wizard",
+        "cleric"
       ]
     },
     {
