@@ -141,7 +141,7 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
         {editingPreparation && (
           <div className="ddb-inline-editor">
             <p>Válaszd ki a hosszú pihenő után előkészítendő varázslatokat ({draftPreparedIds.length}/{preparationLimit}).</p>
-            <button type="button" disabled={draftPreparedIds.length !== preparationLimit} onClick={confirmPreparation}>Választás mentése</button>
+            <button type="button" onClick={confirmPreparation}>Választás mentése</button>
             <button type="button" onClick={() => setEditingPreparation(false)}>Mégse</button>
           </div>
         )}
@@ -160,7 +160,9 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
         <h4>Választható varázslatok</h4>
         <div className="ddb-prepared-spell-list">
           {filtered.map((spell) => {
-            const selected = selectedIds.has(spell.id) || (editingPreparation && draftPreparedIds.includes(spell.id));
+            const selected = spell.level === 0
+              ? selectedIds.has(spell.id)
+              : (editingPreparation ? draftPreparedIds.includes(spell.id) : prepared.includes(spell.id));
             const locked = spell.id === "speak-with-animals";
             const full = spell.level === 0 ? cantrips.length >= cantripLimit : prepared.length >= preparationLimit;
             const canReplace = spell.level === 0 && canReplaceDruidCantrip(character);
