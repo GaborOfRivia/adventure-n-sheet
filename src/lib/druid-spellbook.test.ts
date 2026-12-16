@@ -83,9 +83,11 @@ describe("Druid spellbook rules", () => {
 
 
   it("loads the first verified Druid PHB spell-data batch with localized and original names", () => {
-    const ids = ["druidcraft", "elementalism", "entangle", "fog-cloud", "goodberry", "ice-knife", "jump"];
+    const ids = ["druidcraft", "elementalism", "entangle", "fog-cloud", "goodberry", "ice-knife", "jump", "poison-spray", "produce-flame", "shillelagh", "thorn-whip", "thunderwave"];
     const records = ids.map((id) => SPELLS.find((entry) => entry.id === id));
     expect(records.every(Boolean)).toBe(true);
+    expect(SPELLS.filter((entry) => entry.level === 0 && isDruidSpell(entry))).toHaveLength(13);
+    expect(SPELLS.filter((entry) => entry.level === 1 && isDruidSpell(entry))).toHaveLength(18);
     expect(records.map((entry) => entry?.classIds?.includes("druid"))).toEqual(ids.map(() => true));
     expect(spellDisplayName(records.find((entry) => entry?.id === "entangle")!)).toBe("Indafonat (Entangle)");
     expect(SPELLS.find((entry) => entry.id === "cure-wounds")?.name).toBe("Sebek gyógyítása");
