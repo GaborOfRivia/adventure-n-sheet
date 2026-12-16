@@ -514,14 +514,45 @@
           "id": "druidic",
           "name": "Druida nyelv",
           "level": 1,
-          "description": "",
+          "description": "Ismered a druidák titkos nyelvét, a Druidát. Ezzel rejtett üzeneteket hagyhatsz. Aki ismeri ezt a nyelvet, automatikusan felismeri az ilyen üzenetet; mások sikeres, 15-ös nehézségű Intelligencia (Nyomozás) próbával észreveszik, de mágia nélkül nem tudják megfejteni. Mindig előkészítve tartod az Állatokkal beszélgetés varázslatot (Speak with Animals).",
           "activation": "passive",
-          "effects": [
-            {
-              "type": "grantProficiency",
-              "target": "tool.herbalism"
-            }
-          ]
+          "effects": []
+        },
+        {
+          "id": "druid-spellcasting",
+          "name": "Varázslás",
+          "level": 1,
+          "description": "Bölcsesség a varázslási képességed. 1. szinten két általad választott druida varázstrükköt ismersz. A druida szinttáblázata határozza meg az ismert varázstrükkök, az előkészíthető 1. vagy magasabb szintű varázslatok és a varázshelyek számát. Hosszú pihenő végén visszanyered az összes elköltött varázshelyedet. Hosszú pihenő végén az előkészített varázslataidat teljesen lecserélheted; csak olyan szintű varázslatot választhatsz, amelyhez van varázshelyed. Minden druida szintlépéskor egy ismert varázstrükködet is lecserélheted egy másik druida varázstrükkre. A 4. és 10. szinten további varázstrükköt tanulsz. Druida fókuszt használhatsz varázslási fókuszként.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "primal-order",
+          "name": "Ősi rend",
+          "level": 1,
+          "description": "Válaszd ki, melyik ősi rendhez tartozol. Mágus: egy további druida varázstrükköt tanulsz, és a Bölcsesség módosítódat (legalább +1) hozzáadod az Intelligencia (Mágia vagy Természet) próbáidhoz. Őrző: jártasságot szerzel a hadi fegyverekkel, valamint a közepes páncélok viselésében.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "wild-shape",
+          "name": "Alakváltás",
+          "level": 2,
+          "description": "Bónuszakcióként Vadállat alakot ölthetsz egy általad ismert formában. Az alak legfeljebb a druida szinted felének megfelelő óráig tart, illetve korábban véget ér, ha újra alakot váltasz, Cselekvőképtelen állapotba kerülsz vagy meghalsz. Bónuszakcióként visszatérhetsz a normál alakodba. Két használatod van; rövid pihenő végén egyet, hosszú pihenő végén mindet visszanyered. A druida szinttáblázat bizonyos szinteken növeli a használatok és az ismert formák számát, valamint az alakok megengedett kihívásértékét. 8. szinttől repülő sebességű forma is választható. Alakváltáskor a druida szinteddel megegyező ideiglenes életerőpontot kapsz. Megtartod a személyiségedet, emlékeidet, beszédképességedet, a kasztképességeidet, a nyelveidet és a jártasságaidat; az alak statisztikái váltják fel a saját statisztikáidat a szabályban felsorolt kivételekkel. Vadállat alakban nem varázsolhatsz, de a koncentrációd nem szakad meg.",
+          "activation": "bonus",
+          "uses": {
+            "max": "2",
+            "recharge": "long"
+          },
+          "effects": []
+        },
+        {
+          "id": "wild-companion",
+          "name": "Vad társ",
+          "level": 2,
+          "description": "Mágikus cselekvésként elkölthetsz egy varázshelyet vagy az Alakváltás egy használatát, hogy anyagi összetevők nélkül elvarázsold az Ismerős megidézése (Find Familiar) varázslatot. Az így megidézett ismerős Tündér típusú, és a következő hosszú pihenőd végén eltűnik.",
+          "activation": "action",
+          "effects": []
         }
       ]
     },
