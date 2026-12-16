@@ -1062,7 +1062,7 @@ export function deriveSheet(
     setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0);
   const fastMovementBonus = barbarianLevel >= 5 && !wearingHeavyArmor ? 10 : 0;
   const speed = activeWildShapeForm
-    ? activeWildShapeForm.speeds.walk ?? species.speed
+    ? setValues["speed"] === 0 ? 0 : activeWildShapeForm.speeds.walk ?? species.speed
     : setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus;
   const hitPointsMax =
     setValues["hp.max"] ??
