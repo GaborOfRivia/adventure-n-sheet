@@ -678,6 +678,225 @@
         "ranger"
       ],
       "features": []
+    },
+    {
+      "id": "call-lightning",
+      "name": "Villámhívás",
+      "englishName": "Call Lightning",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Idézés",
+      "description": "Viharos felhőt idézel egy általad látott pont fölé. A felhő 10 láb magas, 60 láb sugarú henger. A varázslat létrejöttekor válassz egy pontot a felhő alatt: villám csap oda, és a pont 5 láb sugarú körében minden lény Ügyesség mentőt tesz; sikertelenség esetén 3d10 villámsebzést szenved, siker esetén feleannyit. A varázslat tartama alatt akcióként újabb villámot hívhatsz ugyanoda vagy másik pontra. Kültéri viharban a varázslat a meglévő vihart irányítja, és a sebzés 1d10-zel nő. Magasabb szintű varázslathely esetén a sebzés minden 3. szint feletti szint után 1d10-zel nő.",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "3d10",
+      "damageType": "villám",
+      "upcast": {
+        "formulaPerLevel": "1d10",
+        "startsAtLevel": 3
+      }
+    },
+    {
+      "id": "conjure-animals",
+      "name": "Állatok megidézése",
+      "englishName": "Conjure Animals",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Idézés",
+      "description": "Természeti szellemeket idézel meg, amelyek egy nagy méretű, spektrális, testetlen állatfalkaként jelennek meg egy általad látott üres helyen. Te választod meg az állatok formáját. Amíg a falka 5 lábon belül van tőled, előnyt kapsz az Erő mentődobásokra; amikor a körödben mozogsz, a falkát is legfeljebb 50 lábbal mozgathatod egy általad látott üres helyre. Amikor a falka 10 lábon belülre kerül egy általad látott lénytől, vagy egy lény belép a falka 10 lábas körzetébe, illetve ott fejezi be a körét, Ügyesség mentőt kényszeríthetsz rá. Sikertelenség esetén 3d10 vágó sebzést szenved. Egy lény körönként csak egyszer szenvedheti el ezt a hatást. Magasabb szintű varázslathely esetén a sebzés minden 3. szint feletti szint után 1d10-zel nő.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "3d10",
+      "damageType": "vágó",
+      "upcast": {
+        "formulaPerLevel": "1d10",
+        "startsAtLevel": 3
+      }
+    },
+    {
+      "id": "elemental-weapon",
+      "name": "Elemi fegyver",
+      "englishName": "Elemental Weapon",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Transzmutáció",
+      "description": "Megérintesz egy nem mágikus fegyvert. A varázslat végéig mágikussá válik, és választásod szerint sav-, hideg-, tűz-, villám- vagy mennydörgéssebzést okoz. A fegyverrel végzett támadódobások +1 bónuszt kapnak, és találatkor további 1d4 választott elemi sebzést okoz. Magasabb szintű varázslathely esetén a fegyver támadás- és sebzésbónusza 5. szinten +2-re, 7. szinten +3-ra nő.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "sleet-storm",
+      "name": "Jégesővihar",
+      "englishName": "Sleet Storm",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Idézés",
+      "description": "Ónos eső hullik egy 40 láb magas, 20 láb sugarú hengerben, amelyet a hatótávon belüli pontra középpontozol. A terület erősen homályosított, a fedetlen lángok kialszanak, a talaj nehéz tereppé válik. Amikor egy lény először lép be a hengerbe egy körben, vagy ott kezdi a körét, Ügyesség mentőt tesz; sikertelenség esetén Elterült állapotba kerül, és elveszíti az összpontosítását.",
+      "castingTime": "1 akció",
+      "range": "150 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy apró esernyő"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      }
+    },
+    {
+      "id": "summon-fey",
+      "name": "Tündérlény megidézése",
+      "englishName": "Summon Fey",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Idézés",
+      "description": "Egy tündérszellemet idézel meg egy általad látott, üres helyre. A szellem a te és szövetségeseid szövetségese, veled azonos kezdeményezésen cselekszik, és szóbeli parancsaidat követi. A tündérszellem statisztikái és támadásai a felhasznált varázslathely szintjével skálázódnak; a szellem különleges tündérlépéssel rövid távolságra teleportálhat. A szellem 0 életerőnél vagy a varázslat végén eltűnik.",
+      "castingTime": "1 akció",
+      "range": "90 láb",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy arannyal futtatott virág, legalább 300 arany értékben"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "water-breathing",
+      "name": "Víz alatti légzés",
+      "englishName": "Water Breathing",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Transzmutáció",
+      "description": "Legfeljebb tíz készséges lény számára lehetővé teszed, hogy a varázslat időtartama alatt víz alatt lélegezzenek. Az érintett lények továbbra is képesek a levegőt is belélegezni.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "24 óra",
+      "ritual": true,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy rövid nád"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "wind-wall",
+      "name": "Szélfal",
+      "englishName": "Wind Wall",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Evokáció",
+      "description": "Erős szélből álló falat hozol létre a hatótávon belül. A fal legfeljebb 50 láb hosszú, 15 láb magas és 1 láb vastag. A távolsági fegyvertámadások, amelyek áthaladnak rajta, automatikusan célt tévesztenek; a falon áthaladó lényeknek Erő mentőt kell tenniük, sikertelenség esetén 3d8 ütő sebzést szenvednek és 15 lábbal eltávolodnak tőle. A fal szétszórja a ködöt, a gázt és a kisebb repülő tárgyakat.",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy apró legyező és egy toll"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "str"
+      },
+      "damageFormula": "3d8",
+      "damageType": "ütő"
     }
   ]
 }
