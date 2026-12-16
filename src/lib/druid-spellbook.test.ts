@@ -111,6 +111,7 @@ describe("Druid spellbook rules", () => {
     expect(records.map((entry) => entry?.classIds?.includes("druid") || isDruidSpell(entry!))).toEqual(ids.map(() => true));
     expect(spellDisplayName(SPELLS.find((entry) => entry.id === "call-lightning")!)).toBe("Villámhívás (Call Lightning)");
     expect(spellDisplayName(SPELLS.find((entry) => entry.id === "sleet-storm")!)).toBe("Jégesővihar (Sleet Storm)");
+    expect(spellDisplayName(SPELLS.find((entry) => entry.id === "summon-fey")!)).toBe("Tündérlény megidézése (Summon Fey)");
   });
 
   it("tracks selected cantrips and only allows casting selected or always-prepared spells", () => {
