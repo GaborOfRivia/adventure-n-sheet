@@ -112,10 +112,12 @@
         "materialDescription": ""
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid"
       ]
     },
     {
@@ -193,10 +195,12 @@
         "materialDescription": ""
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid"
       ]
     },
     {
@@ -220,10 +224,18 @@
         "materialDescription": ""
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
       ]
     },
     {
@@ -274,10 +286,12 @@
         "materialDescription": "Egy falat étel"
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid"
       ]
     },
     {
@@ -490,10 +504,16 @@
         "materialDescription": "Egy csipetnyi föld"
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid",
+        "ranger",
+        "wizard"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid",
+        "ranger",
+        "wizard"
       ]
     },
     {
