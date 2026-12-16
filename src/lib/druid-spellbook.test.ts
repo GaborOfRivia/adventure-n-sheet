@@ -125,6 +125,16 @@ describe("Druid spellbook rules", () => {
     expect(spellDisplayName(SPELLS.find((entry) => entry.id === "conjure-minor-elementals")!)).toBe("Kisebb elementálok megidézése (Conjure Minor Elementals)");
   });
 
+  it("loads all 15 fifth-level Druid PHB spells", () => {
+    const ids = ["antilife-shell", "awaken", "commune-with-nature", "cone-of-cold", "conjure-elemental", "contagion", "geas", "greater-restoration", "insect-plague", "mass-cure-wounds", "planar-binding", "reincarnate", "scrying", "tree-stride", "wall-of-stone"];
+    const records = ids.map((id) => SPELLS.find((entry) => entry.id === id));
+    expect(records.every(Boolean)).toBe(true);
+    expect(SPELLS.filter((entry) => entry.level === 5 && isDruidSpell(entry))).toHaveLength(15);
+    expect(records.map((entry) => entry?.classIds?.includes("druid") || isDruidSpell(entry!))).toEqual(ids.map(() => true));
+    expect(spellDisplayName(SPELLS.find((entry) => entry.id === "conjure-elemental")!)).toBe("Elementál megidézése (Conjure Elemental)");
+    expect(spellDisplayName(SPELLS.find((entry) => entry.id === "cone-of-cold")!)).toBe("Fagyos kúp (Cone of Cold)");
+  });
+
   it("tracks selected cantrips and only allows casting selected or always-prepared spells", () => {
     const spells = [spell("guidance", 0), spell("cure-wounds", 1)];
     const druid = character(1, { spellIds: ["guidance"], preparedSpellIds: ["cure-wounds"] });
