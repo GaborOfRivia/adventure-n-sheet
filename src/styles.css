@@ -1034,3 +1034,29 @@ body {
   .ddb-app .ddb-wild-shape-card { align-items: flex-start; flex-direction: column; }
   .ddb-app .ddb-wild-shape-card > div:last-child { width: 100%; }
 }
+
+
+/* Active Wild Shape combat reference */
+.ddb-active-wild-shape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--ddb-border, rgba(160, 170, 190, 0.3));
+  border-radius: 12px;
+  background: var(--ddb-panel, rgba(100, 110, 130, 0.08));
+}
+.ddb-active-wild-shape strong {
+  flex-basis: 100%;
+}
+.ddb-active-wild-shape span {
+  font-size: 0.88rem;
+  color: var(--ddb-muted, inherit);
+}
+@media (max-width: 600px) {
+  .ddb-active-wild-shape {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
