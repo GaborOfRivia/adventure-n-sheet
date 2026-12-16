@@ -76,7 +76,7 @@ describe("Druid spellbook rules", () => {
     const spells = Array.from({ length: 5 }, (_, index) => spell("spell-" + index, 1, ["druid"]));
     const druid = character(1, { preparedSpellIds: ["spell-0", "spell-1", "spell-2", "spell-3"] });
     expect(toggleDruidSpell(druid, spells[4], spells)).toEqual(druid);
-    expect(toggleDruidSpell(character(1), spell("too-high", 2, ["druid"]), [spell("too-high", 2, ["druid"])]).preparedSpellIds).toBeUndefined();
+    expect(toggleDruidSpell(character(1), spell("too-high", 2, ["druid"]), [spell("too-high", 2, ["druid"])] )).toEqual(character(1));
   });
 
   it("tracks selected cantrips and only allows casting selected or always-prepared spells", () => {
