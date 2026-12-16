@@ -1858,6 +1858,95 @@
         "druid"
       ],
       "features": []
+    },
+    {
+      "id": "foresight",
+      "name": "Előrelátás",
+      "englishName": "Foresight",
+      "source": "PHB2024",
+      "level": 9,
+      "school": "Jóslás",
+      "description": "Megérinted a készséges lényt, amely a varázslat időtartama alatt nem érhető meglepetésként. A célpont előnnyel hajt végre minden D20-próbát, és a más lények ellene intézett támadásai hátránnyal történnek. A varázslat idő előtt véget ér, ha újra elmondod.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "8 óra",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy kolibri tolla"
+      },
+      "classes": [
+        "bard",
+        "druid",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "druid",
+        "warlock",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "shapechange",
+      "name": "Alakváltás",
+      "englishName": "Shapechange",
+      "source": "PHB2024",
+      "level": 9,
+      "school": "Transzmutáció",
+      "description": "Másik lény alakját öltöd, amelynek Kihívási Értéke nem haladja meg a szintedet. Nem választhatsz Konstrukció vagy Élőholt típust. Megtartod a személyiségedet, emlékeidet, valamint Intelligencia, Bölcsesség és Karizma értékedet; a célforma többi játékstatisztikáját használod, és felveszed annak életerőpontjait. A varázslat alatt akcióként új alakot választhatsz. A felszerelésed beleolvad az új alakba. Nem használhatod a legendás vagy fészekakciókat.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "legalább 1500 arany értékű jáde fejdísz"
+      },
+      "classes": [
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "storm-of-vengeance",
+      "name": "Bosszú vihara",
+      "englishName": "Storm of Vengeance",
+      "source": "PHB2024",
+      "level": 9,
+      "school": "Idézés",
+      "description": "Viharos felhőt hozol létre a hatótávon belül, amely 300 láb sugarú területet fed le. Megjelenésekor a felhő alatti lények Állóképesség mentőt tesznek; sikertelenség esetén 2d6 mennydörgéssebzést szenvednek és Megsüketült állapotba kerülnek. A későbbi köreid elején a vihar savas esőt, villámcsapásokat, jégesőt, majd erős szelet és fagyos esőt zúdít a területre, különböző sav-, villám-, zúzó- és hidegsebzést okozva. A terület nehéz tereppé és erősen homályosítottá válik.",
+      "castingTime": "1 akció",
+      "range": "1 mérföld",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
     }
   ]
 }
