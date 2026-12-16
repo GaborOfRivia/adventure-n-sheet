@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { BardSpellbook } from "@/components/BardSpellbook";
+import { BardSpellbook } from "@/components/BardSpellbook";\nimport { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
 import { Heart, Skull } from "lucide-react";
 import {
@@ -109,7 +109,7 @@ import {
   selectedClericCantrips,
   toggleClericSpell,
 } from "@/lib/cleric-spellbook";
-import { bardClassLevel, canChooseBardSpell, isBardSpell, preparedBardSpells, selectedBardCantrips, loreMagicalDiscoverySpellIds } from "@/lib/bard-spellbook";
+import { bardClassLevel, canChooseBardSpell, isBardSpell, preparedBardSpells, selectedBardCantrips, loreMagicalDiscoverySpellIds } from "@/lib/bard-spellbook";\nimport { canCastDruidSpell, druidClassLevel, isDruidSpell } from "@/lib/druid-spellbook";
 import {
   validateContentPack,
   type ContentPack,
@@ -1499,7 +1499,7 @@ function Index() {
       setRollError("Ezt a papi varázslatot előbb ki kell választanod vagy elő kell készítened.");
       return;
     }
-    const interventionEntry = viaDivineIntervention
+    const preparedAsClericSpell = clericLevel > 0 && isClericSpell(spell) && canCastClericSpell(character, spell, clericAutomaticSpellIds);\n    const preparedAsDruidSpell = druidLevel > 0 && isDruidSpell(spell) && canCastDruidSpell(character, spell);\n    if (!viaDivineIntervention && druidLevel > 0 && isDruidSpell(spell) && !preparedAsDruidSpell && !preparedAsBardSpell && !preparedAsClericSpell) {\n      setRollError("Ezt a druida varázslatot előbb ki kell választanod vagy elő kell készítened.");\n      return;\n    }\n    const interventionEntry = viaDivineIntervention
       ? derived.features.find((feature) => feature.ownerType === "class" && feature.ownerId === "cleric" && feature.feature.id === "divine-intervention")
       : undefined;
     const interventionResource = interventionEntry ? featureResource(interventionEntry) : undefined;
