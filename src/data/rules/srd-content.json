@@ -1600,7 +1600,7 @@
           "level": 6,
           "activation": "passive",
           "effects": [],
-          "description": "Amíg Alakváltás formájában vagy, minden támadásod normál sebzéstípusa helyett vagy mellett választhatóan sugárzó sebzést is okozhat; a választást minden találatkor teszed meg. Emellett hozzáadhatod a Bölcsesség módosítódat a Konstitúció-mentődobásaidhoz."
+          "description": "Amíg Alakváltás formájában vagy, a támadásaid minden találatakor választhatod, hogy az adott támadás normál sebzéstípusa helyett sugárzó sebzést okozzon. Emellett hozzáadhatod a Bölcsesség módosítódat a Konstitúció-mentődobásaidhoz."
         },
         {
           "id": "moonlight-step",
