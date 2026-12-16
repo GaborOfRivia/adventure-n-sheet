@@ -5501,7 +5501,11 @@
         "bard",
         "druid"
       ],
-      "features": []
+      "features": [],
+      "classIds": [
+        "bard",
+        "druid"
+      ]
     },
     {
       "id": "scorching-ray",
@@ -5652,7 +5656,14 @@
         "warlock",
         "wizard"
       ],
-      "features": []
+      "features": [],
+      "classIds": [
+        "bard",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ]
     },
     {
       "id": "disguise-self",
@@ -5734,7 +5745,11 @@
         "druid",
         "ranger"
       ],
-      "features": []
+      "features": [],
+      "classIds": [
+        "druid",
+        "ranger"
+      ]
     },
     {
       "id": "hypnotic-pattern",
@@ -5822,7 +5837,13 @@
         "sorcerer",
         "wizard"
       ],
-      "features": []
+      "features": [],
+      "classIds": [
+        "bard",
+        "druid",
+        "sorcerer",
+        "wizard"
+      ]
     },
     {
       "id": "dimension-door",
@@ -5944,7 +5965,12 @@
       "upcast": {
         "formulaPerLevel": "1d8",
         "startsAtLevel": 4
-      }
+      },
+      "classIds": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ]
     },
     {
       "id": "magic-weapon",
@@ -6021,7 +6047,12 @@
         "sorcerer",
         "wizard"
       ],
-      "features": []
+      "features": [],
+      "classIds": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ]
     },
     {
       "id": "hold-monster",
