@@ -20,6 +20,58 @@ import { SRD_CONTENT } from "./rules";
 import { contentPackSchema } from "@/types/rules";
 import { WEAPON_CATALOG, WEAPON_BY_ID } from "./weapons";
 
+describe("Equipment and Wild Shape character data", () => {
+  it("initializes empty inventory and saved-form collections", () => {
+    const character = defaultCharacter();
+    expect(character.equipment).toEqual([]);
+    expect(character.wildShapeForms).toEqual([]);
+    expect(character.activeWildShapeFormId).toBeUndefined();
+  });
+
+  it("normalizes equipment quantities, weights, slots, and armor fields", () => {
+    const character = defaultCharacter();
+    const normalized = normalizeCharacter({
+      ...character,
+      equipment: [
+        { id: "chain-mail", itemId: "chain-mail", name: "Láncing", quantity: 2.8, weight: 55.5, equipped: true, slot: "armor", armorClass: 16, armorType: "heavy", dexterityCap: 0, stealthDisadvantage: true, strengthRequirement: 13 },
+        { id: "bad", name: "Érvénytelen mennyiség", quantity: -4, weight: -10, equipped: false, slot: "invalid" },
+        { id: "empty", name: "   " },
+      ],
+    }, [SRD_CONTENT]);
+    expect(normalized?.equipment).toHaveLength(2);
+    expect(normalized?.equipment[0]).toMatchObject({ quantity: 2, weight: 55.5, equipped: true, slot: "armor", armorClass: 16, armorType: "heavy", dexterityCap: 0, stealthDisadvantage: true, strengthRequirement: 13 });
+    expect(normalized?.equipment[1]).toMatchObject({ quantity: 1, weight: 0, slot: "other" });
+  });
+
+  it("normalizes saved Beast forms and only retains a valid active form ID", () => {
+    const character = defaultCharacter();
+    const form = {
+      id: "wolf", name: "Farkas", creatureType: "Beast", size: "medium", challengeRating: "1/4",
+      armorClass: 13, hitPoints: 11, speeds: { walk: 40, climb: -5, fly: 600 },
+      senses: ["Sötétlátás 60 láb"], traits: ["Éles szaglás"], actions: ["Harapás"],
+    };
+    const normalized = normalizeCharacter({ ...character, wildShapeForms: [form], activeWildShapeFormId: "wolf" }, [SRD_CONTENT]);
+    expect(normalized?.wildShapeForms).toHaveLength(1);
+    expect(normalized?.wildShapeForms[0]).toMatchObject({ size: "medium", challengeRating: "1/4", armorClass: 13, hitPoints: 11, speeds: { walk: 40, fly: 500 }, senses: ["Sötétlátás 60 láb"], traits: ["Éles szaglás"], actions: ["Harapás"] });
+    expect(normalized?.activeWildShapeFormId).toBe("wolf");
+
+    const invalidActive = normalizeCharacter({ ...character, wildShapeForms: [form], activeWildShapeFormId: "owl" }, [SRD_CONTENT]);
+    expect(invalidActive?.activeWildShapeFormId).toBeUndefined();
+  });
+
+  it("keeps older character saves valid when the new collections are absent", () => {
+    const character = defaultCharacter();
+    const legacy = { ...character } as Record<string, unknown>;
+    delete legacy.equipment;
+    delete legacy.wildShapeForms;
+    delete legacy.activeWildShapeFormId;
+    const normalized = normalizeCharacter(legacy, [SRD_CONTENT]);
+    expect(normalized?.equipment).toEqual([]);
+    expect(normalized?.wildShapeForms).toEqual([]);
+    expect(normalized?.activeWildShapeFormId).toBeUndefined();
+  });
+});
+
 describe("Barbarian Weapon Mastery progression", () => {
   it("grants the correct number of weapon mastery choices at each level threshold", () => {
     expect([0, 1, 3, 4, 7, 8, 11, 12, 15, 16, 18, 19, 20].map(barbarianWeaponMasteryCount)).toEqual([
