@@ -900,7 +900,7 @@
     },
     {
       "id": "blight",
-      "name": "Elsorvasztás",
+      "name": "Sorvasztás",
       "englishName": "Blight",
       "source": "PHB2024",
       "level": 4,
@@ -1270,7 +1270,7 @@
     },
     {
       "id": "cone-of-cold",
-      "name": "Fagyos kúp",
+      "name": "Fagykúp",
       "englishName": "Cone of Cold",
       "source": "PHB2024",
       "level": 5,
