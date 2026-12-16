@@ -1213,6 +1213,215 @@
         "wizard"
       ],
       "features": []
+    },
+    {
+      "id": "antilife-shell",
+      "name": "Életellenes burok",
+      "englishName": "Antilife Shell",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Abjuráció",
+      "description": "10 láb sugarú aurát hozol létre magad körül. Az aura megakadályozza, hogy az Élőholtakon és Szerkezeteken kívüli lények áthaladjanak rajta vagy elérjenek téged rajta keresztül. Az érintett lények a védőhatáson keresztül is varázsolhatnak, illetve távolsági vagy Elérési tulajdonságú fegyverrel támadhatnak. Ha úgy mozogsz, hogy egy érintett lényt az aurán való áthaladásra kényszerítesz, a varázslat véget ér.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "awaken",
+      "name": "Felébresztés",
+      "englishName": "Awaken",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Transzmutáció",
+      "description": "A varázslás 8 órája alatt mágikus ösvényeket rajzolsz egy értékes drágakőbe, majd megérintesz egy célpontot. A célpont legfeljebb 5-ös Intelligenciájú Bestia vagy Növény lény, illetve nem lénynek számító természetes növény lehet. A célpont Intelligenciája 10-re nő, és képessé válik egy általad ismert nyelven beszélni. A természetes növény Növény lénnyé válik, mozgatni tudja részeit, és az emberéhez hasonló érzékeket kap. A célpont 30 napig Bűvölt állapotú, vagy addig, amíg te vagy szövetségeseid sebzést nem okoztok neki; ezután maga választja meg a hozzáállását.",
+      "castingTime": "8 óra",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "legalább 10 arany értékű achát, amelyet a varázslat elfogyaszt"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "cone-of-cold",
+      "name": "Fagyos kúp",
+      "englishName": "Cone of Cold",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Evokáció",
+      "description": "Jeges levegő robban ki belőled egy 60 láb hosszú kúpban. A területen lévő minden lény Állóképesség mentőt dob; sikertelenség esetén 8d8 hidegsebzést szenved, siker esetén a sebzés felét. A varázslat által megölt lény megfagyott szoborrá válik, amíg ki nem olvad. Magasabb szintű varázslathely esetén a sebzés minden 5. szint feletti helyszint után 1d8-cal nő.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (60 láb hosszú kúp)",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy kis kristály vagy üvegkúp"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": [],
+      "damageFormula": "8d8",
+      "damageType": "hideg",
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "upcast": {
+        "formulaPerLevel": "1d8",
+        "startsAtLevel": 5
+      }
+    },
+    {
+      "id": "conjure-elemental",
+      "name": "Elementál megidézése",
+      "englishName": "Conjure Elemental",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Megidézés",
+      "description": "Egy nagy, megfoghatatlan elementálszellemet idézel meg az Elementálsíkokról egy szabad helyre a hatótávon belül. Válaszd ki az elemét: levegő (villám), föld (mennydörgés), tűz (tűz) vagy víz (hideg). Ha a szellem még nem tart fogva lényt, és egy általad látott lény belép a helyére vagy a szellem 5 lábán belül kezdi a körét, a célpont Ügyesség mentőt dob. Sikertelenség esetén 8d8, az elemnek megfelelő sebzést szenved és Megkötözött állapotba kerül a varázslat végéig. A célpont minden köre elején megismétli a mentőt; sikertelenség esetén további 4d8 sebzést szenved, siker esetén kiszabadul. Magasabb szintű varázslathely esetén a sebzés minden 5. szint feletti helyszint után 2d8-cal nő.",
+      "castingTime": "1 akció",
+      "range": "50 láb",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": [],
+      "damageFormula": "8d8",
+      "damageType": "elemtől függő",
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "upcast": {
+        "formulaPerLevel": "2d8",
+        "startsAtLevel": 5
+      }
+    },
+    {
+      "id": "reincarnate",
+      "name": "Újjászületés",
+      "englishName": "Reincarnate",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Nekromancia",
+      "description": "Megérintesz egy halott Humanoidot vagy annak egy darabját. Ha legfeljebb 10 napja halt meg, a varázslat új testet alkot számára, és a lelket ebbe hívja. Dobj d10-zel a test fajának meghatározásához, vagy a KM választhat más játszható fajt. Az újjászületett lény emlékszik korábbi életére és megtartja képességeit, de elveszíti korábbi faji tulajdonságait, és megkapja az új faj tulajdonságait.",
+      "castingTime": "1 óra",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "legalább 10 arany értékű ritka olajok, amelyeket a varázslat elfogyaszt"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "tree-stride",
+      "name": "Fák közötti lépés",
+      "englishName": "Tree Stride",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Megidézés",
+      "description": "Képessé válsz belépni egy fába, majd annak belsejéből egy másik, azonos fajtájú, legfeljebb 500 lábon belüli fába átlépni. Mindkét fának élőnek és legalább akkorának kell lennie, mint te. A fába lépés 5 láb mozgásba kerül; azonnal érzékeled az összes megfelelő fa helyét a közelben. Körönként egyszer használhatod ezt az utazást, és minden körödet egy fán kívül kell befejezned.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "wall-of-stone",
+      "name": "Kőfal",
+      "englishName": "Wall of Stone",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Evokáció",
+      "description": "Nem mágikus, tömör kőfalat hozol létre a hatótávon belül. A fal 6 hüvelyk vastag, tíz, egyenként 10×10 lábas panelből áll, vagy 10×20 lábas, 5 hüvelyk vastag panelekből. A paneleknek össze kell érniük. A fal tetszőleges alakú lehet, de szilárdan meglévő kőhöz kell kapcsolódnia; hídként vagy rámpaként is kialakítható. A fal megsérthető és áttörhető. Ha a teljes időtartamon át fenntartod az összpontosítást, a fal állandóvá válik; máskülönben a varázslat végén eltűnik.",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy gránitkocka"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
     }
   ]
 }

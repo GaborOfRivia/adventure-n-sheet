@@ -111,7 +111,32 @@ export const BACKGROUNDS: BackgroundDef[] = SRD_CONTENT.backgrounds.map((rule) =
 export const SUBCLASSES = SRD_CONTENT.subclasses;
 export const FEATS = SRD_CONTENT.feats;
 export const ITEMS = SRD_CONTENT.items;
-export const SPELLS = [...SRD_CONTENT.spells, ...BARD_PHB_CONTENT.spells, ...DRUID_PHB_CONTENT.spells];
+const spellContentPacks: ContentPack["spells"][] = [
+  SRD_CONTENT.spells,
+  BARD_PHB_CONTENT.spells,
+  DRUID_PHB_CONTENT.spells,
+];
+
+export const SPELLS = (() => {
+  const catalogue = new Map<string, ContentPack["spells"][number]>();
+
+  for (const spell of spellContentPacks.flat()) {
+    const existing = catalogue.get(spell.id);
+    if (!existing) {
+      catalogue.set(spell.id, spell);
+      continue;
+    }
+
+    catalogue.set(spell.id, {
+      ...existing,
+      ...spell,
+      classes: [...new Set([...(existing.classes ?? []), ...(spell.classes ?? [])])],
+      classIds: [...new Set([...(existing.classIds ?? []), ...(spell.classIds ?? [])])],
+    });
+  }
+
+  return [...catalogue.values()];
+})();
 
 /** Display a localized spell name together with its original English title. */
 export function spellDisplayName(spell: Pick<import("@/types/rules").SpellRule, "id" | "name" | "englishName">): string {
