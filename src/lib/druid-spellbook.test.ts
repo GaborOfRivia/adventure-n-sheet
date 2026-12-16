@@ -114,6 +114,16 @@ describe("Druid spellbook rules", () => {
     expect(spellDisplayName(SPELLS.find((entry) => entry.id === "summon-fey")!)).toBe("Tündérlény megidézése (Summon Fey)");
   });
 
+  it("loads all 21 fourth-level Druid PHB spells", () => {
+    const ids = ["blight", "charm-monster", "confusion", "conjure-minor-elementals", "conjure-woodland-beings", "control-water", "divination", "dominate-beast", "fire-shield", "fount-of-moonlight", "freedom-of-movement", "giant-insect", "grasping-vine", "hallucinatory-terrain", "ice-storm", "locate-creature", "polymorph", "stone-shape", "stoneskin", "summon-elemental", "wall-of-fire"];
+    const records = ids.map((id) => SPELLS.find((entry) => entry.id === id));
+    expect(records.every(Boolean)).toBe(true);
+    expect(SPELLS.filter((entry) => entry.level === 4 && isDruidSpell(entry))).toHaveLength(21);
+    expect(records.map((entry) => entry?.classIds?.includes("druid") || isDruidSpell(entry!))).toEqual(ids.map(() => true));
+    expect(spellDisplayName(SPELLS.find((entry) => entry.id === "conjure-woodland-beings")!)).toBe("Erdei lények megidézése (Conjure Woodland Beings)");
+    expect(spellDisplayName(SPELLS.find((entry) => entry.id === "summon-elemental")!)).toBe("Elemi lény megidézése (Summon Elemental)");
+  });
+
   it("tracks selected cantrips and only allows casting selected or always-prepared spells", () => {
     const spells = [spell("guidance", 0), spell("cure-wounds", 1)];
     const druid = character(1, { spellIds: ["guidance"], preparedSpellIds: ["cure-wounds"] });
