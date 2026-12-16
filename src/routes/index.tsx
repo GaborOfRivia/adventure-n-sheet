@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BardSpellbook } from "@/components/BardSpellbook";
+import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
 import { Heart, Skull } from "lucide-react";
 import {
@@ -110,6 +111,7 @@ import {
   toggleClericSpell,
 } from "@/lib/cleric-spellbook";
 import { bardClassLevel, canChooseBardSpell, isBardSpell, preparedBardSpells, selectedBardCantrips, loreMagicalDiscoverySpellIds } from "@/lib/bard-spellbook";
+import { canCastDruidSpell, druidAutomaticSpellIds, druidClassLevel, isDruidSpell } from "@/lib/druid-spellbook";
 import {
   validateContentPack,
   type ContentPack,
@@ -747,6 +749,7 @@ function Index() {
     setLastResourceUse(null);
     setCharacter((current) => ({
       ...applyRest(current, deriveSheet(current, loadedContent), rest),
+      ...(rest === "long" ? { druidSpellPreparationAvailable: true } : {}),
       // A rest lasts longer than Rage's 10-minute maximum duration.
       barbarianRageActive: false,
       barbarianRageExtensionDue: false,
@@ -1497,6 +1500,12 @@ function Index() {
     const preparedAsBardSpell = bardLevel > 0 && canChooseBardSpell(spell, bardLevel, character.subclasses?.bard, bardLoreDiscoveryIds) && preparedBardSpells(character, bardSpellList).includes(spell.id);
     if (!viaDivineIntervention && clericLevel > 0 && isClericSpell(spell) && !preparedAsBardSpell && !canCastClericSpell(character, spell, clericAutomaticSpellIds)) {
       setRollError("Ezt a papi varázslatot előbb ki kell választanod vagy elő kell készítened.");
+      return;
+    }
+    const preparedAsClericSpell = clericLevel > 0 && isClericSpell(spell) && canCastClericSpell(character, spell, clericAutomaticSpellIds);
+    const preparedAsDruidSpell = druidLevel > 0 && isDruidSpell(spell) && canCastDruidSpell(character, spell, druidAutomaticSpellIds(druidLevel));
+    if (!viaDivineIntervention && druidLevel > 0 && isDruidSpell(spell) && !preparedAsDruidSpell && !preparedAsBardSpell && !preparedAsClericSpell) {
+      setRollError("Ezt a druida varázslatot előbb ki kell választanod vagy elő kell készítened.");
       return;
     }
     const interventionEntry = viaDivineIntervention
@@ -6160,6 +6169,14 @@ function Index() {
                   spells={contentSpells}
                   onCharacterChange={setCharacter}
                   onCast={(spell, viaMantle) => void castSpell(spell, false, false, undefined, viaMantle)}
+                />
+              )}
+              {druidClassLevel(character) > 0 && (
+                <DruidSpellbook
+                  character={character}
+                  spells={contentSpells}
+                  onCharacterChange={setCharacter}
+                  onCast={(spell) => void castSpell(spell)}
                 />
               )}
               {clericLevel > 0 && (

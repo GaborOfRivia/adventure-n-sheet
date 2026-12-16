@@ -1,0 +1,89 @@
+import { describe, expect, it } from "vitest";
+import type { Character } from "./character";
+import type { SpellRule } from "@/types/rules";
+import {
+  canCastDruidSpell,
+  canReplaceDruidCantrip,
+  druidAutomaticSpellIds,
+  druidCantripLimit,
+  druidClassLevel,
+  druidPreparationLimit,
+  isDruidSpell,
+  preparedDruidSpells,
+  selectedDruidCantrips,
+  toggleDruidSpell,
+} from "./druid-spellbook";
+
+const spell = (id: string, level: number, classes?: string[]): SpellRule => ({
+  id, name: id, source: "PHB2024", level, castingTime: "1 akció", range: "Érintés",
+  components: { verbal: true, somatic: true, material: false, materialDescription: "" },
+  description: "", ritual: false, concentration: false, features: [], classes,
+});
+
+const character = (level: number, extra: Partial<Character> = {}): Character => ({
+  version: 1, name: "Druida", alignment: "neutral", notes: "", classId: "druid",
+  level, experiencePoints: 0, advancementMode: "milestone",
+  classLevels: [{ classId: "druid", level }], subclasses: {}, featIds: [], itemIds: [],
+  spellIds: [], preparedSpellIds: [], conditions: [], speciesId: "human",
+  backgroundId: "soldier", abilityMethod: "standard", boostMode: "two",
+  backgroundBoosts: [], classSkills: [], abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+  saves: { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 }, skills: {},
+  acOverride: null, hp: { current: 8, max: 8, temp: 0 }, speed: 30, initiativeBonus: 0, attacks: [],
+  ...extra,
+});
+
+describe("Druid spellbook rules", () => {
+  it("uses the PHB prepared-spell progression, independent of Wisdom", () => {
+    expect([1, 2, 5, 10, 20].map(druidPreparationLimit)).toEqual([4, 5, 9, 15, 22]);
+  });
+
+  it("uses the correct cantrip progression and grants Magician one extra", () => {
+    expect([1, 4, 10].map((level) => druidCantripLimit(level))).toEqual([2, 3, 4]);
+    expect(druidCantripLimit(1, "magician")).toBe(3);
+  });
+
+  it("resolves multiclass Druid level", () => {
+    expect(druidClassLevel(character(8, { classId: "fighter", level: 8, classLevels: [
+      { classId: "fighter", level: 6 }, { classId: "druid", level: 2 },
+    ] }))).toBe(2);
+  });
+
+  it("recognizes PHB spells without class metadata and rejects explicit other-class lists", () => {
+    expect(isDruidSpell(spell("cure-wounds", 1))).toBe(true);
+    expect(isDruidSpell(spell("fireball", 3, ["wizard", "sorcerer"]))).toBe(false);
+  });
+
+  it("always prepares Speak with Animals without using the preparation limit", () => {
+    const druid = character(1);
+    const automatic = druidAutomaticSpellIds(1);
+    expect(automatic).toContain("speak-with-animals");
+    expect(canCastDruidSpell(druid, spell("speak-with-animals", 1), automatic)).toBe(true);
+    expect(preparedDruidSpells(druid, [spell("speak-with-animals", 1)], automatic)).toEqual([]);
+  });
+
+  it("allows replacing one cantrip per Druid level, not repeatedly at the same level", () => {
+    const spells = [spell("guidance", 0), spell("mending", 0), spell("resistance", 0)];
+    const initial = character(2, { spellIds: ["guidance", "mending"] });
+    expect(canReplaceDruidCantrip(initial)).toBe(true);
+    const replaced = toggleDruidSpell(initial, spells[0], spells);
+    expect(replaced.spellIds).toEqual(["mending"]);
+    expect(canReplaceDruidCantrip(replaced)).toBe(false);
+    expect(toggleDruidSpell(replaced, spells[2], spells).spellIds).toEqual(["mending", "resistance"]);
+    expect(toggleDruidSpell(replaced, spells[1], spells)).toEqual(replaced);
+  });
+
+  it("enforces the prepared spell count and maximum spell level", () => {
+    const spells = Array.from({ length: 5 }, (_, index) => spell("spell-" + index, 1, ["druid"]));
+    const druid = character(1, { preparedSpellIds: ["spell-0", "spell-1", "spell-2", "spell-3"] });
+    expect(toggleDruidSpell(druid, spells[4], spells)).toEqual(druid);
+    expect(toggleDruidSpell(character(1), spell("too-high", 2, ["druid"]), [spell("too-high", 2, ["druid"])] )).toEqual(character(1));
+  });
+
+  it("tracks selected cantrips and only allows casting selected or always-prepared spells", () => {
+    const spells = [spell("guidance", 0), spell("cure-wounds", 1)];
+    const druid = character(1, { spellIds: ["guidance"], preparedSpellIds: ["cure-wounds"] });
+    expect(selectedDruidCantrips(druid, spells)).toEqual(["guidance"]);
+    expect(canCastDruidSpell(druid, spells[0])).toBe(true);
+    expect(canCastDruidSpell(druid, spells[1])).toBe(true);
+  });
+});

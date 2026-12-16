@@ -127,6 +127,12 @@ export interface Character {
   subclasses?: Record<string, string>;
   divineOrder?: "protector" | "thaumaturge";
   divineOrderCantripId?: string;
+  /** Chosen Druid Primal Order; Magician grants one additional Druid cantrip. */
+  druidPrimalOrder?: "magician" | "warden";
+  /** A long rest has just completed; Druid prepared spells may now be changed. */
+  druidSpellPreparationAvailable?: boolean;
+  /** Druid level at which the last cantrip replacement was made. */
+  druidCantripReplacementLastChangedAtLevel?: number;
   blessedStrikes?: "divine-strike" | "potent-spellcasting";
   /** Active Trickery Domain Blessing of the Trickster on this character. */
   tricksterBlessingActive?: boolean;
