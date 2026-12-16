@@ -231,6 +231,178 @@
         "wizard"
       ],
       "features": []
+    },
+    {
+      "id": "poison-spray",
+      "name": "Méregpermet",
+      "englishName": "Poison Spray",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Nekromancia",
+      "description": "Mérgező ködöt permetezel egy hatótávon belüli lényre. Végezz távolsági varázslattámadást; találat esetén a célpont 1d12 méregsebzést szenved. A sebzés a karakter szintjével növekszik.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "1d12",
+      "damageType": "méreg",
+      "classes": [
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "produce-flame",
+      "name": "Láng teremtése",
+      "englishName": "Produce Flame",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Idézés",
+      "description": "Pislákoló láng jelenik meg a kezedben, amely nem ad hőt és nem gyújt meg tárgyakat. 20 láb sugarú fényes és további 20 lábnyi halvány fényt ad. Amíg a varázslat tart, akcióként a lángot egy 60 lábon belüli lényre vagy tárgyra hajthatod; távolsági varázslattámadás találatakor 1d8 tűzsebzést okoz.",
+      "castingTime": "1 bónuszakció",
+      "range": "Önmagad",
+      "duration": "10 perc",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "1d8",
+      "damageType": "tűz",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "shillelagh",
+      "name": "Suhogó bot",
+      "englishName": "Shillelagh",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Transzmutáció",
+      "description": "A kezedben tartott bunkót vagy harci botot a természet erejével itatod át. A varázslat végéig a fegyver közelharci támadásainak támadó- és sebzésdobásához az Erő helyett a varázslási képességedet használhatod, a fegyver sebzéskockája pedig d8 lesz. A sebzés lehet erősebzés vagy a fegyver szokásos sebzéstípusa. A varázslat korábban véget ér, ha újra elvarázsolod vagy elengeded a fegyvert.",
+      "castingTime": "1 bónuszakció",
+      "range": "Önmagad",
+      "duration": "1 perc",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "fagyöngy"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "thorn-whip",
+      "name": "Tövisostor",
+      "englishName": "Thorn Whip",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Transzmutáció",
+      "description": "Tövisekkel borított, indaszerű ostort hozol létre, amely egy általad választott lényre csap. Végezz közelharci varázslattámadást; találat esetén a célpont 1d6 szúró sebzést szenved. Ha Nagy vagy kisebb, legfeljebb 10 lábbal közelebb húzhatod magadhoz. A sebzés a karakter szintjével növekszik.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy tüskés növény szára"
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "1d6",
+      "damageType": "szúró",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "thunderwave",
+      "name": "Mennydörgő hullám",
+      "englishName": "Thunderwave",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Evokáció",
+      "description": "Mennydörgő energiát bocsátasz ki magadból egy 15 láb oldalhosszúságú kockában. A területen lévő minden lénynek Állóképesség mentődobást kell tennie; sikertelenség esetén 2d8 mennydörgés sebzést szenved és 10 lábbal hátralökődik, siker esetén feleannyi sebzést szenved, de nem lökődik hátra. A kockában lévő rögzítetlen tárgyak is 10 lábbal eltávolodnak tőled, és a hangrobbanás 300 láb távolságig hallható.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (15 láb kocka)",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "damageFormula": "2d8",
+      "damageType": "mennydörgés",
+      "upcast": {
+        "formulaPerLevel": "1d8",
+        "startsAtLevel": 1
+      },
+      "classes": [
+        "bard",
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
     }
   ]
 }
