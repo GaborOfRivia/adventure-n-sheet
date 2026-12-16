@@ -1099,10 +1099,12 @@
         "materialDescription": ""
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid"
       ]
     },
     {
@@ -1153,10 +1155,12 @@
         "materialDescription": ""
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid"
       ]
     },
     {
