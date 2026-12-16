@@ -111,7 +111,7 @@ import {
   toggleClericSpell,
 } from "@/lib/cleric-spellbook";
 import { bardClassLevel, canChooseBardSpell, isBardSpell, preparedBardSpells, selectedBardCantrips, loreMagicalDiscoverySpellIds } from "@/lib/bard-spellbook";
-import { canCastDruidSpell, druidClassLevel, isDruidSpell } from "@/lib/druid-spellbook";
+import { canCastDruidSpell, druidAutomaticSpellIds, druidClassLevel, isDruidSpell } from "@/lib/druid-spellbook";
 import {
   validateContentPack,
   type ContentPack,
