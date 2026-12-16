@@ -236,6 +236,7 @@ function Index() {
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState(false);
   const [spellTab, setSpellTab] = useState(false);
+  const [activePage, setActivePage] = useState<"overview" | "combat" | "spells" | "other">("overview");
   const [levelUpOpen, setLevelUpOpen] = useState(false);
   const [levelUpClassId, setLevelUpClassId] = useState(character.classId);
   const [levelUpHpMethod, setLevelUpHpMethod] = useState<"fixed" | "roll">("fixed");
@@ -2395,7 +2396,7 @@ function Index() {
   }
 
   return (
-    <main className="ddb-app" data-spell-tab={spellTab && !editing ? "true" : "false"}>
+    <main className="ddb-app" data-spell-tab={spellTab && !editing ? "true" : "false"} data-character-page={activePage}>
       <header className="ddb-topbar">
         <div className="ddb-brand">
           <span className="ddb-brand-mark">✦</span>
@@ -2403,22 +2404,12 @@ function Index() {
             OWLBEAR <b>KARAKTERLAP</b>
           </span>
         </div>
-        <nav className="ddb-nav" aria-label="Fő nézetek">
-          <button type="button" className={!editing && !spellTab ? "active" : ""} aria-current={!editing && !spellTab ? "page" : undefined} onClick={() => { setSpellTab(false); setEditing(false); }}>
-            KARAKTERLAP
-          </button>
-          {canUseSpellbook && (
-          <button type="button" className={!editing && spellTab ? "active" : ""} aria-current={!editing && spellTab ? "page" : undefined} onClick={() => { setSpellTab(true); setEditing(false); }}>
-            VARÁZSLATOK
-          </button>
-          )}
-          <button type="button" className={editing ? "active" : ""} aria-current={editing ? "page" : undefined} onClick={() => {
-            setSpellTab(false);
-            if (!draft) openEditor();
-            else setEditing(true);
-          }}>
-            KARAKTERALKOTÓ
-          </button>
+        <nav className="ddb-nav ddb-page-nav" aria-label="Karakterlap oldalai">
+          <button type="button" className={!editing && activePage === "overview" ? "active" : ""} aria-current={!editing && activePage === "overview" ? "page" : undefined} onClick={() => { setActivePage("overview"); setSpellTab(false); setEditing(false); }}>ÁTTEKINTÉS</button>
+          <button type="button" className={!editing && activePage === "combat" ? "active" : ""} aria-current={!editing && activePage === "combat" ? "page" : undefined} onClick={() => { setActivePage("combat"); setSpellTab(false); setEditing(false); }}>KÉPESSÉGEK ÉS HARC</button>
+          {canUseSpellbook && <button type="button" className={!editing && activePage === "spells" ? "active" : ""} aria-current={!editing && activePage === "spells" ? "page" : undefined} onClick={() => { setActivePage("spells"); setSpellTab(false); setEditing(false); }}>VARÁZSLATOK</button>}
+          <button type="button" className={!editing && activePage === "other" ? "active" : ""} aria-current={!editing && activePage === "other" ? "page" : undefined} onClick={() => { setActivePage("other"); setSpellTab(false); setEditing(false); }}>EGYÉB</button>
+          <button type="button" className={editing ? "active" : ""} aria-current={editing ? "page" : undefined} onClick={() => { setSpellTab(false); if (!draft) openEditor(); else setEditing(true); }}>KARAKTERALKOTÓ</button>
         </nav>
         <div className="ddb-connection">
           <i />
