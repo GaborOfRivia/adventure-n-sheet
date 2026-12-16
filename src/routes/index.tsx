@@ -3735,8 +3735,7 @@ function Index() {
                               const inspiration = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
                               const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
                               const maxTargets = Math.max(1, derived.abilities.cha.modifier);
-                              const targets = mantleOfInspirationTargets.split(/[
-,;]+/).map((name) => name.trim()).filter(Boolean);
+                              const targets = mantleOfInspirationTargets.split(/[\n,;]+/).map((name) => name.trim()).filter(Boolean);
                               return (
                                 <>
                                   <p>Válaszd ki a közeledben lévő, legfeljebb {maxTargets} másik lényt (60 lábon belül). Mindegyikük ideiglenes életerőpontot kap, és felhasználhatja a reakcióját mozgásra.</p>
