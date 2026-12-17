@@ -65,9 +65,12 @@ describe("fourth batch of 2025 Monster Manual Beast forms", () => {
     expect(form("mm2025-giant-venomous-snake")).toMatchObject({ challengeRating: "1/4", armorClass: 14, hitPoints: 11 });
     expect(form("mm2025-giant-weasel")).toMatchObject({ challengeRating: "1/8", armorClass: 13, hitPoints: 9 });
     expect(form("mm2025-giant-wolf-spider")).toMatchObject({ challengeRating: "1/4", armorClass: 13, hitPoints: 11 });
-    expect(form("mm2025-hippopotamus")).toMatchObject({ challengeRating: "4", armorClass: 14, hitPoints: 82 });
-    expect(form("mm2025-hunter-shark")).toMatchObject({ challengeRating: "2", armorClass: 12, hitPoints: 45 });
+    expect(form("mm2025-hippopotamus")).toMatchObject({ challengeRating: "4", armorClass: 14, hitPoints: 82, speeds: { swim: 30 } });
+    expect(form("mm2025-hunter-shark")).toMatchObject({ challengeRating: "2", armorClass: 12, hitPoints: 45, speeds: { swim: 40 } });
     expect(form("mm2025-hyena")).toMatchObject({ challengeRating: "0", armorClass: 11, hitPoints: 5 });
+    const squidRules = form("mm2025-giant-squid").actions?.join(" ") ?? "";
+    expect(squidRules).toContain("Tintafelhő");
+    expect(squidRules).toContain("naponta 1");
     const toadSwallow = form("mm2025-giant-toad").actions?.join(" ") ?? "";
     expect(toadSwallow).toContain("egyszerre csak egy célpontot");
     expect(toadSwallow).toContain("3d6 savsebzést");
