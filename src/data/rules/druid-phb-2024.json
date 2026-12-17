@@ -2041,6 +2041,292 @@
         "formulaPerLevel": "1d6",
         "startsAtLevel": 3
       }
+    },
+    {
+      "id": "blur",
+      "name": "Elmosódás",
+      "englishName": "Blur",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Illúzió",
+      "description": "A tested elmosódik, és nehezebben követhetővé válik. A varázslat végéig a támadódobások hátránnyal történnek ellened, kivéve ha a támadó átlát az illúzión.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [],
+      "classIds": [],
+      "features": []
+    },
+    {
+      "id": "misty-step",
+      "name": "Ködlépés",
+      "englishName": "Misty Step",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Idézés",
+      "description": "Ezüstös köd vesz körül egy pillanatra, és legfeljebb 30 lábnyira teleportálsz egy általad látott, szabad helyre.",
+      "castingTime": "Bónuszakció",
+      "range": "Önmagad",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [],
+      "classIds": [],
+      "features": []
+    },
+    {
+      "id": "shocking-grasp",
+      "name": "Sokkoló érintés",
+      "englishName": "Shocking Grasp",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Evokáció",
+      "description": "Villámot vezetsz át egy közeli célponton. Közelharci varázslattámadást végzel; találat esetén a célpont 1d8 villámsebzést szenved, és a következő köre kezdetéig nem használhat reakciót.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "1d8",
+      "damageType": "villám",
+      "classes": [],
+      "classIds": [],
+      "features": []
+    },
+    {
+      "id": "sleep",
+      "name": "Altatás",
+      "englishName": "Sleep",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Bűbáj",
+      "description": "Egy pont körül 5 láb sugarú gömbben az általad választott lényeknek Bölcsesség mentődobást kell tenniük. Sikertelenség esetén a következő körük végéig Eszméletlen állapotba kerülnek.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": ""
+      },
+      "classes": [],
+      "classIds": [],
+      "features": []
+    },
+    {
+      "id": "acid-splash",
+      "name": "Savfröccsenés",
+      "englishName": "Acid Splash",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Evokáció",
+      "description": "Savfröccsenést idézel egy vagy két, egymástól legfeljebb 5 lábra lévő lényre. Mindegyik célpont Ügyesség mentődobást tesz; sikertelenség esetén 1d6 savsebzést szenved.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "1d6",
+      "damageType": "sav",
+      "classes": [],
+      "classIds": [],
+      "features": []
+    },
+    {
+      "id": "ray-of-sickness",
+      "name": "Betegségsugár",
+      "englishName": "Ray of Sickness",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Nekromancia",
+      "description": "Mérgező energiájú sugarat lősz egy lényre. Távolsági varázslattámadást végzel; találat esetén a célpont 2d8 méregsebzést szenved, és Mérgezett állapotba kerül a következő köröd végéig.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "2d8",
+      "damageType": "méreg",
+      "classes": [],
+      "classIds": [],
+      "features": []
+    },
+    {
+      "id": "web",
+      "name": "Pókháló",
+      "englishName": "Web",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Idézés",
+      "description": "Sűrű, ragacsos hálót hozol létre egy 20 láb oldalhosszúságú kockában. A terület nehéz terep; a benne lévő lények Ügyesség mentődobást tesznek, sikertelenség esetén Megkötözött állapotba kerülnek. A háló gyúlékony.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": ""
+      },
+      "classes": [],
+      "classIds": [],
+      "features": []
+    },
+    {
+      "id": "stinking-cloud",
+      "name": "Bűzfelhő",
+      "englishName": "Stinking Cloud",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Idézés",
+      "description": "Bűzös, sárgászöld köd tölti meg a kijelölt pont körüli 20 láb sugarú gömböt. A terület erősen homályosított; a benne lévő lényeknek Állóképesség mentődobást kell tenniük, különben rosszul lesznek és nem tudnak megfelelően cselekedni.",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": ""
+      },
+      "classes": [],
+      "classIds": [],
+      "features": []
+    },
+    {
+      "id": "polymorph",
+      "name": "Átváltoztatás",
+      "englishName": "Polymorph",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Transzmutáció",
+      "description": "Egy általad látott lényt az általa választott vagy általad meghatározott Bestia alakjába változtatsz. A célpont játékstatisztikáit a Bestia statisztikái váltják fel, és a Bestia ÉP-jével megegyező ideiglenes ÉP-t kap; a varázslat összpontosítást igényel.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": ""
+      },
+      "classes": [],
+      "classIds": [],
+      "features": []
+    },
+    {
+      "id": "starry-wisp",
+      "name": "Csillagszikra",
+      "englishName": "Starry Wisp",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Evokáció",
+      "description": "Fényszikrát lősz egy általad látott lényre vagy tárgyra. Távolsági varázslattámadást végzel; találat esetén 1d8 sugárzó sebzést okozol. A célpont a következő köröd végéig 10 láb sugarú félhomályt bocsát ki, és nem részesülhet a Láthatatlan állapot előnyeiből.",
+      "castingTime": "1 akció",
+      "range": "50 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "1d8",
+      "damageType": "sugárzó",
+      "classes": [
+        "bard",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "fount-of-moonlight",
+      "name": "Holdfényforrás",
+      "englishName": "Fount of Moonlight",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Evokáció",
+      "description": "Hűvös fény övezi a testedet: 20 láb sugarú fényes, majd további 20 láb sugarú félhomályt ad. Ellenállásod lesz a sugárzó sebzéssel szemben, közelharci támadásaid pedig találatkor további 2d6 sugárzó sebzést okoznak. Ha egy általad látott lény megsebez, reakcióként Állóképesség mentődobásra kényszerítheted; kudarc esetén a következő köröd végéig Vak lesz.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "druid"
+      ],
+      "features": []
     }
   ]
 }
