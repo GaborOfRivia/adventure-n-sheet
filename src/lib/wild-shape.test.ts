@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { druidWildShapeLimits, parseChallengeRating, validateWildShapeForm } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, druidWildShapeLimits, parseChallengeRating, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 
 describe("Druid Wild Shape limits (2024 PHB)", () => {
   it("tracks known form counts, CR limits, and flight progression", () => {
@@ -31,5 +31,20 @@ describe("Druid Wild Shape limits (2024 PHB)", () => {
     expect(validateWildShapeForm({ creatureType: "Dragon", challengeRating: "1/4", speeds: {} }, limits)).toContain("csak Bestia");
     expect(validateWildShapeForm({ creatureType: "Beast", challengeRating: "1", speeds: {} }, limits)).toContain("legfeljebb");
     expect(validateWildShapeForm({ creatureType: "Beast", challengeRating: "1/4", speeds: { fly: 30 } }, limits)).toContain("8. szintjétől");
+  });
+});
+
+describe("Wild Shape duration (2024 PHB)", () => {
+  it("uses half the Druid level in hours, rounded down, with a one-hour minimum", () => {
+    expect(wildShapeDurationSeconds(2)).toBe(3600);
+    expect(wildShapeDurationSeconds(3)).toBe(3600);
+    expect(wildShapeDurationSeconds(4)).toBe(7200);
+    expect(wildShapeDurationSeconds(20)).toBe(36000);
+  });
+
+  it("subtracts elapsed in-world time and expires at zero", () => {
+    expect(advanceWildShapeDuration(7200, 600)).toBe(6600);
+    expect(advanceWildShapeDuration(300, 3600)).toBe(0);
+    expect(advanceWildShapeDuration(300, -10)).toBe(300);
   });
 });
