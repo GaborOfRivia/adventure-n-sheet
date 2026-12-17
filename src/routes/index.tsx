@@ -30,6 +30,7 @@ import {
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
+import { druidWildShapeLimits, validateWildShapeForm } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -568,6 +569,10 @@ function Index() {
         );
   const armorClass = derived.armorClass;
   const activeWildShapeForm = derived.activeWildShapeForm;
+  const druidLevel = character.classLevels.find((entry) => entry.classId === "druid")?.level ?? 0;
+  const isCircleOfTheMoon = character.subclasses?.druid === "circle-of-the-moon";
+  const wildShapeLimits = druidWildShapeLimits(druidLevel, isCircleOfTheMoon);
+  const wildShapeResource = derived.resources.find((resource) => resource.id === "druid.wild-shape");
   const deathSaves = character.resources?.deathSaves ?? { successes: 0, failures: 0 };
 
   function completeLevelUp() {
@@ -749,12 +754,61 @@ function Index() {
     return next;
   }
 
+  function activateWildShape(formId: string) {
+    const form = (character.wildShapeForms ?? []).find((entry) => entry.id === formId);
+    if (!form) return;
+    const invalid = validateWildShapeForm(form, wildShapeLimits);
+    if (invalid) {
+      setSpellCastNotice(invalid);
+      return;
+    }
+    if (character.turnActionUsage?.bonusAction === true) {
+      setSpellCastNotice("Már felhasználtad a bónuszakciódat ebben a körben.");
+      return;
+    }
+    if (!wildShapeResource || wildShapeResource.current <= 0) {
+      setSpellCastNotice("Nincs több Alakváltás-használatod. Rövid vagy hosszú pihenővel szerezhetsz vissza használatokat.");
+      return;
+    }
+    const temporaryHitPoints = isCircleOfTheMoon ? druidLevel * 3 : druidLevel;
+    setCharacter((current) => {
+      const currentUses = current.resources?.featureUses?.["druid.wild-shape"] ?? wildShapeResource.current;
+      if (currentUses <= 0 || current.turnActionUsage?.bonusAction === true) return current;
+      return {
+        ...current,
+        activeWildShapeFormId: formId,
+        hp: { ...current.hp, temp: Math.max(current.hp.temp, temporaryHitPoints) },
+        resources: {
+          ...current.resources,
+          featureUses: { ...(current.resources?.featureUses ?? {}), "druid.wild-shape": currentUses - 1 },
+        },
+        turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+      };
+    });
+    setSpellCastNotice(`Alakváltás: ${form.name}. Elköltöttél 1 használatot, és ${temporaryHitPoints} ideiglenes ÉP-t kaptál. Az alak legfeljebb ${Math.max(1, Math.floor(druidLevel / 2))} óráig tarthat.`);
+  }
+
+  function endWildShape() {
+    if (!character.activeWildShapeFormId) return;
+    if (character.turnActionUsage?.bonusAction === true) {
+      setSpellCastNotice("Már felhasználtad a bónuszakciódat ebben a körben.");
+      return;
+    }
+    setCharacter((current) => ({
+      ...current,
+      activeWildShapeFormId: undefined,
+      turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+    }));
+    setSpellCastNotice("Visszatértél a normál alakodba. Az ideiglenes ÉP megmarad, amíg el nem fogy vagy új ideiglenes ÉP-t nem kapsz.");
+  }
+
   function takeRest(rest: "short" | "long") {
     setLastResourceUse(null);
     setCharacter((current) => ({
       ...applyRest(current, deriveSheet(current, loadedContent), rest),
       ...(rest === "long" ? {
         druidSpellPreparationAvailable: true,
+        druidWildShapeFormChangedSinceLongRest: false,
         ...(current.subclasses?.druid === "circle-of-the-land" ? { druidLandChoiceAvailable: true } : {}),
       } : {}),
       // A rest lasts longer than Rage's 10-minute maximum duration.
@@ -2879,7 +2933,7 @@ function Index() {
               </div>
               {activeWildShapeForm && <div className="ddb-active-wild-shape">
                 <strong>Aktív Vad alak: {activeWildShapeForm.name}</strong>
-                <span>AC {armorClass} · Állatforma ÉP {activeWildShapeForm.hitPoints}</span>
+                <span>AC {armorClass} · Ideiglenes ÉP {character.hp.temp}</span>
                 <span>Sebességek: {Object.entries(activeWildShapeForm.speeds).map(([kind, value]) => `${kind} ${value} láb`).join(" · ") || "Nincs megadva"}</span>
                 {activeWildShapeForm.senses.length > 0 && <span>Érzékek: {activeWildShapeForm.senses.join(", ")}</span>}
                 {activeWildShapeForm.traits.length > 0 && <span>Jellemvonások: {activeWildShapeForm.traits.join(", ")}</span>}
@@ -7119,7 +7173,9 @@ function Index() {
             {(character.equipment ?? []).length === 0 ? <p className="ddb-empty-state">Még nincs felvett felszerelés.</p> : <div className="ddb-equipment-list">{(character.equipment ?? []).map((item) => <div className="ddb-equipment-row" key={item.id}><div><strong>{item.name}</strong><small>{item.quantity} db · {item.weight} font/db · {item.slot === "armor" ? `Páncél${item.armorClass ? ` · AC ${item.armorClass}` : ""}${item.armorType ? ` · ${item.armorType}` : ""}` : item.slot === "shield" ? `Pajzs${item.shieldBonus ? ` · +${item.shieldBonus} AC` : ""}` : "Egyéb"}</small></div><label><input type="checkbox" checked={item.equipped} onChange={(event) => setCharacter((current) => ({ ...current, equipment: (current.equipment ?? []).map((entry) => entry.id === item.id ? { ...entry, equipped: event.target.checked } : entry) }))} /> Felszerelve</label><button type="button" aria-label={`${item.name} eltávolítása`} onClick={() => setCharacter((current) => ({ ...current, equipment: (current.equipment ?? []).filter((entry) => entry.id !== item.id) }))}>Eltávolítás</button></div>)}</div>}
           </article>
           <article className="ddb-panel ddb-wild-shape-panel">
-            <div className="ddb-panel-heading"><div><span className="ddb-eyebrow">DRUIDA · ALAK VÁLTÁSA</span><h3>Vad alakok</h3></div><strong>{(character.wildShapeForms ?? []).length} mentett forma</strong></div>
+            <div className="ddb-panel-heading"><div><span className="ddb-eyebrow">DRUIDA · ALAK VÁLTÁSA</span><h3>Vad alakok</h3></div><strong>{(character.wildShapeForms ?? []).length}/{wildShapeLimits.knownForms} ismert forma</strong></div>
+            <div className="ddb-wild-shape-rules"><span>Alakváltás: {wildShapeResource?.current ?? 0}/{wildShapeResource?.max ?? 0} használat</span><span>Max. FP: {wildShapeLimits.maximumChallengeRating}</span><span>Repülés: {wildShapeLimits.canFly ? "engedélyezett" : "8. druida szinttől"}</span><span>Időtartam: legfeljebb {Math.max(1, Math.floor(druidLevel / 2))} óra</span><span>Átváltozáskor kapott ideiglenes ÉP: {isCircleOfTheMoon ? druidLevel * 3 : druidLevel}</span></div>
+            {activeWildShapeForm && <div className="ddb-active-wild-shape"><strong>Aktív alak: {activeWildShapeForm.name}</strong><span>Az alakváltás bónuszakcióval ér véget. A forma statisztikái aktívak; az ideiglenes ÉP-t a karakterlap ÉP-mezője követi.</span><button type="button" className="ddb-secondary-button" disabled={character.turnActionUsage?.bonusAction === true} onClick={endWildShape}>Visszatérés normál alakba · bónuszakció</button></div>}
             <form className="ddb-wild-shape-form" onSubmit={(event) => {
               event.preventDefault();
               const data = new FormData(event.currentTarget);
@@ -7129,10 +7185,25 @@ function Index() {
               const speeds: WildShapeForm["speeds"] = {};
               (["walk", "climb", "swim", "fly", "burrow"] as const).forEach((key) => { const value = Number(data.get(key)); if (Number.isFinite(value) && value > 0) speeds[key] = value; });
               const form: WildShapeForm = { id: `wild-shape-${Date.now()}`, name, creatureType: "Beast", size: String(data.get("size") ?? "medium") as WildShapeForm["size"], challengeRating: String(data.get("cr") ?? "0"), armorClass: Math.max(1, Number(data.get("ac")) || 10), hitPoints: Math.max(1, Number(data.get("hp")) || 1), speeds, senses: split("senses"), traits: split("traits"), actions: split("actions") };
-              setCharacter((current) => ({ ...current, wildShapeForms: [...(current.wildShapeForms ?? []), form] }));
+              const invalid = validateWildShapeForm(form, wildShapeLimits);
+              if (invalid) { setSpellCastNotice(invalid); return; }
+              const replaceFormId = String(data.get("replaceFormId") ?? "");
+              const existingForms = character.wildShapeForms ?? [];
+              if (replaceFormId) {
+                if (character.druidWildShapeFormChangedSinceLongRest) { setSpellCastNotice("Hosszú pihenőnként csak egy ismert formát cserélhetsz le."); return; }
+                if (!existingForms.some((entry) => entry.id === replaceFormId)) return;
+                form.id = replaceFormId;
+                setCharacter((current) => ({ ...current, wildShapeForms: (current.wildShapeForms ?? []).map((entry) => entry.id === replaceFormId ? form : entry), druidWildShapeFormChangedSinceLongRest: true }));
+                setSpellCastNotice("Az ismert állatformát lecserélted. Újabb cserére a következő hosszú pihenő után lesz lehetőséged.");
+              } else {
+                if (existingForms.length >= wildShapeLimits.knownForms) { setSpellCastNotice("Elérted az ismert állatformák számodra engedélyezett maximumát. Hosszú pihenő után egy meglévő formát lecserélhetsz."); return; }
+                setCharacter((current) => ({ ...current, wildShapeForms: [...(current.wildShapeForms ?? []), form] }));
+                setSpellCastNotice("Az új állatformát elmentetted.");
+              }
               event.currentTarget.reset();
             }}>
               <label>Forma neve<input name="name" required maxLength={120} placeholder="Pl. Farkas" /></label>
+              {(character.wildShapeForms ?? []).length > 0 && <label>Ismert forma cseréje (hosszú pihenőnként 1)<select name="replaceFormId" defaultValue="" disabled={character.druidWildShapeFormChangedSinceLongRest}><option value="">Új forma hozzáadása</option>{(character.wildShapeForms ?? []).map((form) => <option key={form.id} value={form.id}>{form.name}</option>)}</select></label>}
               <label>Méret<select name="size" defaultValue="medium"><option value="tiny">Apró</option><option value="small">Kicsi</option><option value="medium">Közepes</option><option value="large">Nagy</option><option value="huge">Hatalmas</option></select></label>
               <label>Fokozat (FP)<input name="cr" defaultValue="1/4" /></label>
               <label>Védettség (AC)<input name="ac" type="number" min="1" max="40" defaultValue="13" /></label>
@@ -7144,7 +7215,7 @@ function Index() {
               <label>Akciók<input name="actions" placeholder="Harapás" /></label>
               <button type="submit" className="ddb-secondary-button">Forma mentése</button>
             </form>
-            {(character.wildShapeForms ?? []).length === 0 ? <p className="ddb-empty-state">Még nincs mentett állatforma. Add hozzá a PHB 2024 vagy más engedélyezett szabályforrás alapján.</p> : <div className="ddb-wild-shape-list">{(character.wildShapeForms ?? []).map((form) => <div className={character.activeWildShapeFormId === form.id ? "ddb-wild-shape-card active" : "ddb-wild-shape-card"} key={form.id}><div><strong>{form.name}</strong><small>{form.size} · FP {form.challengeRating} · AC {form.armorClass} · ÉP {form.hitPoints}</small><small>Sebességek: {Object.entries(form.speeds).map(([kind, value]) => `${kind} ${value} láb`).join(" · ") || "Nincs megadva"}</small>{form.senses.length > 0 && <small>Érzékek: {form.senses.join(", ")}</small>}{form.traits.length > 0 && <small>Jellemvonások: {form.traits.join(", ")}</small>}{form.actions.length > 0 && <small>Akciók: {form.actions.join(", ")}</small>}</div><div><button type="button" onClick={() => setCharacter((current) => ({ ...current, activeWildShapeFormId: current.activeWildShapeFormId === form.id ? undefined : form.id }))}>{character.activeWildShapeFormId === form.id ? "Forma kikapcsolása" : "Forma aktiválása"}</button><button type="button" onClick={() => setCharacter((current) => ({ ...current, wildShapeForms: (current.wildShapeForms ?? []).filter((entry) => entry.id !== form.id), activeWildShapeFormId: current.activeWildShapeFormId === form.id ? undefined : current.activeWildShapeFormId }))}>Törlés</button></div></div>)}</div>}
+            {(character.wildShapeForms ?? []).length === 0 ? <p className="ddb-empty-state">Még nincs mentett állatforma. Add hozzá a PHB 2024 vagy más engedélyezett szabályforrás alapján.</p> : <div className="ddb-wild-shape-list">{(character.wildShapeForms ?? []).map((form) => <div className={character.activeWildShapeFormId === form.id ? "ddb-wild-shape-card active" : "ddb-wild-shape-card"} key={form.id}><div><strong>{form.name}</strong><small>{form.size} · FP {form.challengeRating} · AC {form.armorClass} · ÉP {form.hitPoints}</small><small>Sebességek: {Object.entries(form.speeds).map(([kind, value]) => `${kind} ${value} láb`).join(" · ") || "Nincs megadva"}</small>{form.senses.length > 0 && <small>Érzékek: {form.senses.join(", ")}</small>}{form.traits.length > 0 && <small>Jellemvonások: {form.traits.join(", ")}</small>}{form.actions.length > 0 && <small>Akciók: {form.actions.join(", ")}</small>}</div><div><button type="button" disabled={character.turnActionUsage?.bonusAction === true || (character.activeWildShapeFormId !== form.id && (wildShapeResource?.current ?? 0) <= 0)} onClick={() => character.activeWildShapeFormId === form.id ? endWildShape() : activateWildShape(form.id)}>{character.activeWildShapeFormId === form.id ? "Aktív forma" : "Alakváltás · bónuszakció"}</button><button type="button" onClick={() => setCharacter((current) => ({ ...current, wildShapeForms: (current.wildShapeForms ?? []).filter((entry) => entry.id !== form.id), activeWildShapeFormId: current.activeWildShapeFormId === form.id ? undefined : current.activeWildShapeFormId }))}>Törlés</button></div></div>)}</div>}
           </article>
         </section>
       </div>

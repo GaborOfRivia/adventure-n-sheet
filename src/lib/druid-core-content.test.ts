@@ -20,6 +20,15 @@ describe("2024 PHB Druida – kasztképességek", () => {
     ]);
   });
 
+  it("recovers one Wild Shape use on a Short Rest and all uses on a Long Rest", () => {
+    const wildShape = druid?.features.find(({ id }) => id === "wild-shape");
+    expect(wildShape?.uses).toMatchObject({ max: "2", recharge: "short", shortRestRecovery: 1 });
+    expect(wildShape?.uses?.scaling?.values).toEqual([
+      { level: 6, value: "3" },
+      { level: 17, value: "4" },
+    ]);
+  });
+
   it("preserves the level 5 Wild Resurgence rules", () => {
     const description = druid?.features.find(({ id }) => id === "wild-resurgence")?.description ?? "";
     expect(description).toContain("nincs felhasználható Alakváltás-használatod");

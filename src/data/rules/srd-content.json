@@ -542,7 +542,7 @@
           "activation": "bonus",
           "uses": {
             "max": "2",
-            "recharge": "long",
+            "recharge": "short",
             "shortRestRecovery": 1,
             "scaling": {
               "classId": "druid",
