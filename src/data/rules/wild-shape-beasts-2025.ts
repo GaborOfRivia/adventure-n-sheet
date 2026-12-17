@@ -211,12 +211,13 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   },
 
   {
-    id: "mm2025-giant-squid", name: "Óriás tintahal (Giant Squid)", creatureType: "Beast", size: "huge", challengeRating: "5",
-    armorClass: 12, hitPoints: 120, speeds: { walk: 5, swim: 60 },
+    id: "mm2025-giant-squid", name: "Óriás tintahal (Giant Squid)", creatureType: "Beast", size: "huge", challengeRating: "6",
+    armorClass: 12, hitPoints: 120, speeds: { walk: 5, swim: 80 },
     senses: ["Sötétlátás 120 láb"], traits: ["Víz alatti légzés: kizárólag víz alatt képes lélegezni."],
     actions: [
       "Többtámadás: egy Harapás és egy Csáp támadást hajt végre.",
-      "Csáp: Hatalmas vagy kisebb célpontot megragad (menekülési SF 16), majd legfeljebb 10 lábbal egyenes vonalban maga felé húzhatja."
+      "Csáp: Hatalmas vagy kisebb célpontot megragad (menekülési SF 16), majd legfeljebb 10 lábbal egyenes vonalban maga felé húzhatja.",
+      "Reakció – Tintafelhő (naponta 1): ha víz alatt sebzést szenved, 15 láb oldalhosszúságú, erősen homályosított kockát hoz létre maga körül, majd úszási sebességével mozoghat. A felhő 1 percig tart, vagy amíg erős áramlat el nem oszlatja."
     ],
     attacks: [
       { id: "giant-squid-bite", name: "Harapás", attackBonus: 9, reach: "5 láb", damage: "4d10+6", damageType: "szúró" },
@@ -264,14 +265,14 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   },
   {
     id: "mm2025-hippopotamus", name: "Víziló (Hippopotamus)", creatureType: "Beast", size: "large", challengeRating: "4",
-    armorClass: 14, hitPoints: 82, speeds: { walk: 30 },
+    armorClass: 14, hitPoints: 82, speeds: { walk: 30, swim: 30 },
     senses: [], traits: ["Lélegzet-visszatartás: akár 10 percig vissza tudja tartani a lélegzetét."],
     actions: ["Többtámadás: két Harapás támadást hajt végre."],
     attacks: [{ id: "hippopotamus-bite", name: "Harapás", attackBonus: 7, reach: "5 láb", damage: "2d10+5", damageType: "szúró" }],
     abilityScores: { str: 21, dex: 7, con: 15 }, skillBonuses: { perception: 3 },
   },
   {
-    id: "mm2025-hunter-shark", name: "Vadócápa (Hunter Shark)", creatureType: "Beast", size: "large", challengeRating: "2",
+    id: "mm2025-hunter-shark", name: "Vadászcápa (Hunter Shark)", creatureType: "Beast", size: "large", challengeRating: "2",
     armorClass: 12, hitPoints: 45, speeds: { walk: 5, swim: 40 },
     senses: ["Vaksötétlátás 60 láb"], traits: ["Víz alatti légzés: kizárólag víz alatt képes lélegezni."],
     actions: [],
