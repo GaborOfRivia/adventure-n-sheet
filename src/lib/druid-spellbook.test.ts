@@ -187,6 +187,39 @@ describe("Druid spellbook rules", () => {
     expect(preparedDruidSpells(character(9), preparedRecords, automatic)).toEqual([]);
   });
 
+  it("has spell records for every Circle of the Land terrain and Circle of the Moon bonus spell", () => {
+    const ids = [
+      ...druidAutomaticSpellIds(9, "circle-of-the-land", "arid"),
+      ...druidAutomaticSpellIds(9, "circle-of-the-land", "polar"),
+      ...druidAutomaticSpellIds(9, "circle-of-the-land", "temperate"),
+      ...druidAutomaticSpellIds(9, "circle-of-the-land", "tropical"),
+      ...druidAutomaticSpellIds(9, "circle-of-the-moon"),
+    ];
+    expect(ids.every((id) => SPELLS.some((entry) => entry.id === id))).toBe(true);
+  });
+
+  it("automatically prepares Circle of the Moon spells at the PHB level milestones", () => {
+    const moon = druidAutomaticSpellIds(9, "circle-of-the-moon");
+    expect(druidAutomaticSpellIds(2, "circle-of-the-moon")).toEqual(["speak-with-animals"]);
+    expect(druidAutomaticSpellIds(3, "circle-of-the-moon").slice(1)).toEqual(["cure-wounds", "moonbeam", "starry-wisp"]);
+    expect(druidAutomaticSpellIds(5, "circle-of-the-moon").slice(1)).toEqual(["cure-wounds", "moonbeam", "starry-wisp", "conjure-animals"]);
+    expect(druidAutomaticSpellIds(7, "circle-of-the-moon").slice(1)).toEqual(["cure-wounds", "moonbeam", "starry-wisp", "conjure-animals", "fount-of-moonlight"]);
+    expect(moon.slice(1)).toEqual(["cure-wounds", "moonbeam", "starry-wisp", "conjure-animals", "fount-of-moonlight", "mass-cure-wounds"]);
+    const moonSpells = moon.slice(1).map((id, index) => spell(id, [1, 2, 0, 3, 4, 5][index]));
+    expect(moonSpells.every((entry) => canCastDruidSpell(character(9), entry, moon))).toBe(true);
+    expect(preparedDruidSpells(character(9), moonSpells, moon)).toEqual([]);
+  });
+
+  it("automatically prepares only the selected Circle of the Land terrain up to Druid level", () => {
+    const arid3 = druidAutomaticSpellIds(3, "circle-of-the-land", "arid");
+    expect(arid3.slice(1)).toEqual(["blur", "burning-hands", "fire-bolt"]);
+    expect(druidAutomaticSpellIds(5, "circle-of-the-land", "arid").slice(1)).toEqual(["blur", "burning-hands", "fire-bolt", "fireball"]);
+    expect(druidAutomaticSpellIds(9, "circle-of-the-land", "polar").slice(1)).toEqual(["fog-cloud", "hold-person", "ray-of-frost", "sleet-storm", "ice-storm", "cone-of-cold"]);
+    expect(druidAutomaticSpellIds(9, "circle-of-the-land", "temperate").slice(1)).toEqual(["misty-step", "shocking-grasp", "sleep", "lightning-bolt", "freedom-of-movement", "tree-stride"]);
+    expect(druidAutomaticSpellIds(9, "circle-of-the-land", "tropical").slice(1)).toEqual(["acid-splash", "ray-of-sickness", "web", "stinking-cloud", "polymorph", "insect-plague"]);
+    expect(druidAutomaticSpellIds(9, "circle-of-the-land")).toEqual(["speak-with-animals"]);
+  });
+
   it("automatically prepares Guidance and Guiding Bolt for Circle of the Stars only", () => {
     const stars = druidAutomaticSpellIds(3, "circle-of-the-stars");
     expect(stars).toContain("guidance");

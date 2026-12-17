@@ -180,18 +180,59 @@ export function preparedDruidSpells(character: Character, spells: SpellRule[], a
     .map((spell) => spell.id);
 }
 
-export function druidAutomaticSpellIds(level: number, subclassId?: string): string[] {
+export type DruidLandType = "arid" | "polar" | "temperate" | "tropical";
+
+const LAND_CIRCLE_SPELLS: Record<DruidLandType, { level: number; ids: string[] }[]> = {
+  arid: [
+    { level: 3, ids: ["blur", "burning-hands", "fire-bolt"] },
+    { level: 5, ids: ["fireball"] },
+    { level: 7, ids: ["blight"] },
+    { level: 9, ids: ["wall-of-stone"] },
+  ],
+  polar: [
+    { level: 3, ids: ["fog-cloud", "hold-person", "ray-of-frost"] },
+    { level: 5, ids: ["sleet-storm"] },
+    { level: 7, ids: ["ice-storm"] },
+    { level: 9, ids: ["cone-of-cold"] },
+  ],
+  temperate: [
+    { level: 3, ids: ["misty-step", "shocking-grasp", "sleep"] },
+    { level: 5, ids: ["lightning-bolt"] },
+    { level: 7, ids: ["freedom-of-movement"] },
+    { level: 9, ids: ["tree-stride"] },
+  ],
+  tropical: [
+    { level: 3, ids: ["acid-splash", "ray-of-sickness", "web"] },
+    { level: 5, ids: ["stinking-cloud"] },
+    { level: 7, ids: ["polymorph"] },
+    { level: 9, ids: ["insect-plague"] },
+  ],
+};
+
+export function druidAutomaticSpellIds(
+  level: number,
+  subclassId?: string,
+  landType?: DruidLandType,
+): string[] {
   const ids = level >= 1 ? ["speak-with-animals"] : [];
   if (subclassId === "circle-of-the-stars") {
     if (level >= 3) ids.push("guidance", "guiding-bolt");
-    return ids;
+  } else if (subclassId === "circle-of-the-sea") {
+    if (level >= 3) ids.push("fog-cloud", "gust-of-wind", "ray-of-frost", "shatter", "thunderwave");
+    if (level >= 5) ids.push("lightning-bolt", "water-breathing");
+    if (level >= 7) ids.push("control-water", "ice-storm");
+    if (level >= 9) ids.push("conjure-elemental", "hold-monster");
+  } else if (subclassId === "circle-of-the-moon") {
+    if (level >= 3) ids.push("cure-wounds", "moonbeam", "starry-wisp");
+    if (level >= 5) ids.push("conjure-animals");
+    if (level >= 7) ids.push("fount-of-moonlight");
+    if (level >= 9) ids.push("mass-cure-wounds");
+  } else if (subclassId === "circle-of-the-land" && landType) {
+    for (const tier of LAND_CIRCLE_SPELLS[landType]) {
+      if (level >= tier.level) ids.push(...tier.ids);
+    }
   }
-  if (subclassId !== "circle-of-the-sea") return ids;
-  if (level >= 3) ids.push("fog-cloud", "gust-of-wind", "ray-of-frost", "shatter", "thunderwave");
-  if (level >= 5) ids.push("lightning-bolt", "water-breathing");
-  if (level >= 7) ids.push("control-water", "ice-storm");
-  if (level >= 9) ids.push("conjure-elemental", "hold-monster");
-  return ids;
+  return [...new Set(ids)];
 }
 
 export function canCastDruidSpell(character: Character, spell: SpellRule, automaticIds: string[] = []): boolean {

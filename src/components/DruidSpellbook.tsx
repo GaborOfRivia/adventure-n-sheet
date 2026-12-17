@@ -27,7 +27,7 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
   const [levelFilter, setLevelFilter] = useState("all");
   const [expandedSpellId, setExpandedSpellId] = useState<string | null>(null);
   const level = druidClassLevel(character);
-  const automaticIds = druidAutomaticSpellIds(level, character.subclasses?.druid);
+  const automaticIds = druidAutomaticSpellIds(level, character.subclasses?.druid, character.druidLandType);
   const druidSpells = useMemo(
     () => spells.filter((spell) => isDruidSpell(spell) || automaticIds.includes(spell.id))
       .sort((a, b) => a.level - b.level || spellDisplayName(a).localeCompare(spellDisplayName(b), "hu")),
@@ -92,6 +92,32 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
         </label>
         {character.druidPrimalOrder && <p className="ddb-muted">A választott Ősi Rend: {character.druidPrimalOrder === "magician" ? "Mágus" : "Őrző"}. Ez a választás később nem módosítható.</p>}
       </section>
+      {character.subclasses?.druid === "circle-of-the-land" && level >= 3 && (
+        <section className="ddb-prepared-spells" aria-label="A Föld köre területtípus">
+          <h4>A Föld köre · Területtípus</h4>
+          <p className="ddb-muted">Hosszú pihenő végén válassz egy területtípust. A választott terület és az alacsonyabb szintek körvarázslatai mindig előkészítettek, és nem foglalják az előkészítési keretedet.</p>
+          <label className="ddb-field">Választott terület
+            <select
+              value={character.druidLandType ?? ""}
+              disabled={Boolean(character.druidLandType) && character.druidLandChoiceAvailable !== true}
+              onChange={(event) => onCharacterChange({
+                ...character,
+                druidLandType: (event.target.value || undefined) as Character["druidLandType"],
+                druidLandChoiceAvailable: false,
+              })}
+            >
+              <option value="">Válassz területet…</option>
+              <option value="arid">Száraz</option>
+              <option value="polar">Sarki</option>
+              <option value="temperate">Mérsékelt</option>
+              <option value="tropical">Trópusi</option>
+            </select>
+          </label>
+          {character.druidLandType && character.druidLandChoiceAvailable !== true
+            ? <p className="ddb-muted">A területtípus a következő hosszú pihenő végéig rögzített.</p>
+            : <p className="ddb-muted">A területtípus most kiválasztható.</p>}
+        </section>
+      )}
       <div className="ddb-spellbook-toolbar">
         <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
           placeholder="Varázslat keresése név vagy leírás alapján…" aria-label="Druida varázslatok keresése" />
@@ -164,7 +190,7 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
           <div className="ddb-prepared-spell-list">
             {druidSpells.filter((spell) => spell.level > 0 && displayedPrepared.includes(spell.id)).map((spell) => (
               <div className="ddb-prepared-spell" key={spell.id}>
-                <div className="ddb-prepared-spell-main"><strong>{displayName(spell)}</strong><small>{spell.level}. szint · {spell.school ?? "Iskola nincs megadva"}</small></div>
+                <div className="ddb-prepared-spell-main"><strong>{displayName(spell)}</strong><small>{spell.level}. szint · {spell.school ?? "Iskola nincs megadva"}</small>{spell.description && <p>{spell.description}</p>}</div>
                 <button type="button" onClick={() => onCast(spell)}>Elmondás</button>
               </div>
             ))}
