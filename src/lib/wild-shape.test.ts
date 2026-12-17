@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceWildShapeDuration, druidWildShapeLimits, parseChallengeRating, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, druidWildShapeLimits, parseChallengeRating, parseWildShapeAttacks, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 
 describe("Druid Wild Shape limits (2024 PHB)", () => {
   it("tracks known form counts, CR limits, and flight progression", () => {
@@ -46,5 +46,15 @@ describe("Wild Shape duration (2024 PHB)", () => {
     expect(advanceWildShapeDuration(7200, 600)).toBe(6600);
     expect(advanceWildShapeDuration(300, 3600)).toBe(0);
     expect(advanceWildShapeDuration(300, -10)).toBe(300);
+  });
+});
+
+describe("structured Wild Shape attacks", () => {
+  it("parses attack bonus, reach, range, damage, type, and effects", () => {
+    expect(parseWildShapeAttacks("Harapás | 5 | 5 láb | | 1d8+3 | szúró | A célpont elesik")).toEqual([{ id: "beast-attack-1", name: "Harapás", attackBonus: 5, reach: "5 láb", damage: "1d8+3", damageType: "szúró", effect: "A célpont elesik" }]);
+  });
+  it("ignores incomplete or invalid attacks and caps the number of entries", () => {
+    expect(parseWildShapeAttacks("Hiányos | +4\nRossz bónusz | +99 | 5 láb | | 1d6 | vágó")).toEqual([]);
+    expect(parseWildShapeAttacks(Array.from({ length: 25 }, (_, i) => `Támadás ${i} | 3 | 5 láb | | 1d4 | zúzó`).join("\n"))).toHaveLength(20);
   });
 });
