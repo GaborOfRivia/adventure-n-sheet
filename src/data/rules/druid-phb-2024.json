@@ -1967,12 +1967,8 @@
         "material": false,
         "materialDescription": ""
       },
-      "classes": [
-        "druid"
-      ],
-      "classIds": [
-        "druid"
-      ],
+      "classes": [],
+      "classIds": [],
       "features": [],
       "saveOrAttack": {
         "type": "attack"
@@ -1999,12 +1995,8 @@
         "material": true,
         "materialDescription": "egy csipet csillámpor"
       },
-      "classes": [
-        "druid"
-      ],
-      "classIds": [
-        "druid"
-      ],
+      "classes": [],
+      "classIds": [],
       "features": [],
       "saveOrAttack": {
         "type": "save",
@@ -2036,12 +2028,8 @@
         "material": true,
         "materialDescription": "egy darab szőrme és egy borostyán-, kristály- vagy üvegrúd"
       },
-      "classes": [
-        "druid"
-      ],
-      "classIds": [
-        "druid"
-      ],
+      "classes": [],
+      "classIds": [],
       "features": [],
       "saveOrAttack": {
         "type": "save",
