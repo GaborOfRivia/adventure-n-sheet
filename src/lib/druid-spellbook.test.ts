@@ -86,8 +86,8 @@ describe("Druid spellbook rules", () => {
     const ids = ["druidcraft", "elementalism", "entangle", "fog-cloud", "goodberry", "ice-knife", "jump", "poison-spray", "produce-flame", "shillelagh", "thorn-whip", "thunderwave"];
     const records = ids.map((id) => SPELLS.find((entry) => entry.id === id));
     expect(records.every(Boolean)).toBe(true);
-    expect(SPELLS.filter((entry) => entry.level === 0 && isDruidSpell(entry))).toHaveLength(14);
-    expect(SPELLS.filter((entry) => entry.level === 1 && isDruidSpell(entry))).toHaveLength(18);
+    expect(SPELLS.filter((entry) => entry.level === 0 && isDruidSpell(entry))).toHaveLength(13);
+    expect(SPELLS.filter((entry) => entry.level === 1 && isDruidSpell(entry))).toHaveLength(17);
     expect(records.map((entry) => entry?.classIds?.includes("druid"))).toEqual(ids.map(() => true));
     expect(spellDisplayName(records.find((entry) => entry?.id === "entangle")!)).toBe("Indafonat (Entangle)");
     expect(spellDisplayName(records.find((entry) => entry?.id === "druidcraft")!)).toBe("Druida bűbáj (Druidcraft)");
@@ -96,7 +96,7 @@ describe("Druid spellbook rules", () => {
     const levelTwoIds = ["aid", "animal-messenger", "augury", "barkskin", "beast-sense", "continual-flame", "darkvision", "enhance-ability", "enlarge-reduce", "find-traps", "flame-blade", "flaming-sphere", "gust-of-wind", "heat-metal", "hold-person", "lesser-restoration", "locate-animals-or-plants", "locate-object", "moonbeam", "pass-without-trace", "protection-from-poison", "spike-growth", "summon-beast"];
     const levelTwoRecords = levelTwoIds.map((id) => SPELLS.find((entry) => entry.id === id));
     expect(levelTwoRecords.every(Boolean)).toBe(true);
-    expect(SPELLS.filter((entry) => entry.level === 2 && isDruidSpell(entry))).toHaveLength(24);
+    expect(SPELLS.filter((entry) => entry.level === 2 && isDruidSpell(entry))).toHaveLength(23);
     expect(levelTwoRecords.map((entry) => entry?.classIds?.includes("druid") || isDruidSpell(entry!))).toEqual(levelTwoIds.map(() => true));
     expect(spellDisplayName(SPELLS.find((entry) => entry.id === "barkskin")!)).toBe("Kéregbőr (Barkskin)");
     expect(spellDisplayName(SPELLS.find((entry) => entry.id === "moonbeam")!)).toBe("Holdfénysugár (Moonbeam)");
