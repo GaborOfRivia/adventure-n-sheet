@@ -467,6 +467,7 @@ export interface DerivedSheet {
   armorClass: number;
   initiative: number;
   speed: number;
+  activeWildShapeForm?: WildShapeForm;
   hitPoints: { current: number; max: number; temporary: number };
   savingThrows: Record<AbilityId, { proficiency: ProfLevel; bonus: number }>;
   skills: Record<string, { proficiency: ProfLevel; bonus: number }>;
@@ -1132,6 +1133,7 @@ export function deriveSheet(
     armorClass,
     initiative,
     speed,
+    activeWildShapeForm,
     hitPoints: {
       current: Math.min(character.hp.current, hitPointsMax),
       max: hitPointsMax,
