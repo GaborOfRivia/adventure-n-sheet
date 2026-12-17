@@ -20,6 +20,6 @@ describe("2025 Monster Manual Wild Shape catalogue", () => {
     expect(validateWildShapeForm(WILD_SHAPE_BEASTS_2025.find((form) => form.id === "mm2025-blood-hawk")!, levelTwo)).toContain("8. druida");
     expect(validateWildShapeForm(WILD_SHAPE_BEASTS_2025.find((form) => form.id === "mm2025-brown-bear")!, levelTwo)).toContain("FP");
     expect(validateWildShapeForm(WILD_SHAPE_BEASTS_2025.find((form) => form.id === "mm2025-brown-bear")!, druidWildShapeLimits(8))).toBeNull();
-    expect(validateWildShapeForm(WILD_SHAPE_BEASTS_2025.find((form) => form.id === "mm2025-archelon")!, druidWildShapeLimits(12))).toBeNull();
+    expect(validateWildShapeForm(WILD_SHAPE_BEASTS_2025.find((form) => form.id === "mm2025-archelon")!, druidWildShapeLimits(12, true))).toBeNull();
   });
 });
