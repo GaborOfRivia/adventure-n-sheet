@@ -2933,7 +2933,7 @@ function Index() {
               </div>
               {activeWildShapeForm && <div className="ddb-active-wild-shape">
                 <strong>Aktív Vad alak: {activeWildShapeForm.name}</strong>
-                <span>AC {armorClass} · Állatforma ÉP {activeWildShapeForm.hitPoints}</span>
+                <span>AC {armorClass} · Ideiglenes ÉP {character.hp.temp}</span>
                 <span>Sebességek: {Object.entries(activeWildShapeForm.speeds).map(([kind, value]) => `${kind} ${value} láb`).join(" · ") || "Nincs megadva"}</span>
                 {activeWildShapeForm.senses.length > 0 && <span>Érzékek: {activeWildShapeForm.senses.join(", ")}</span>}
                 {activeWildShapeForm.traits.length > 0 && <span>Jellemvonások: {activeWildShapeForm.traits.join(", ")}</span>}
