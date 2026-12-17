@@ -18,7 +18,7 @@ describe("2024 PHB Druida – alapképességek", () => {
   });
 
   it("defines the level 1 and 2 Druid features with their PHB levels", () => {
-    expect(druid?.features.map(({ id, level }) => [id, level])).toEqual([
+    expect(druid?.features.filter(({ level }) => level <= 2).map(({ id, level }) => [id, level])).toEqual([
       ["druidic", 1],
       ["druid-spellcasting", 1],
       ["primal-order", 1],
@@ -46,6 +46,6 @@ describe("2024 PHB Druida – alapképességek", () => {
   it("keeps all Druid feature data valid under the shared content schema", () => {
     const parsed = contentPackSchema.parse(SRD_CONTENT);
     const parsedDruid = parsed.classes.find(({ id }) => id === "druid");
-    expect(parsedDruid?.features).toHaveLength(5);
+    expect(parsedDruid?.features).toHaveLength(10);
   });
 });
