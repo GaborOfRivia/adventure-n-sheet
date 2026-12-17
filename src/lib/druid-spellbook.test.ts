@@ -187,3 +187,16 @@ describe("Druid spellbook rules", () => {
     expect(preparedDruidSpells(character(9), preparedRecords, automatic)).toEqual([]);
   });
 
+  it("automatically prepares Guidance and Guiding Bolt for Circle of the Stars only", () => {
+    const stars = druidAutomaticSpellIds(3, "circle-of-the-stars");
+    expect(stars).toContain("guidance");
+    expect(stars).toContain("guiding-bolt");
+    expect(druidAutomaticSpellIds(2, "circle-of-the-stars")).toEqual(["speak-with-animals"]);
+    const guidance = SPELLS.find((entry) => entry.id === "guidance")!;
+    const guidingBolt = SPELLS.find((entry) => entry.id === "guiding-bolt")!;
+    expect(canCastDruidSpell(character(3), guidance, stars)).toBe(true);
+    expect(canCastDruidSpell(character(3), guidingBolt, stars)).toBe(true);
+    expect(isDruidSpell(guidingBolt)).toBe(false);
+    expect(preparedDruidSpells(character(3), [guidance, guidingBolt], stars)).toEqual([]);
+  });
+

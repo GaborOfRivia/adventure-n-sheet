@@ -1507,7 +1507,12 @@ function Index() {
       return;
     }
     const preparedAsClericSpell = clericLevel > 0 && isClericSpell(spell) && canCastClericSpell(character, spell, clericAutomaticSpellIds);
-    const preparedAsDruidSpell = druidLevel > 0 && isDruidSpell(spell) && canCastDruidSpell(character, spell, druidAutomaticSpellIds(druidLevel));
+    const preparedAsDruidSpell = druidLevel > 0 && canCastDruidSpell(character, spell, druidAutomaticSpellIds(druidLevel, character.subclasses?.druid));
+    const starMapEntry = character.subclasses?.druid === "circle-of-the-stars"
+      ? derived.features.find((feature) => feature.ownerType === "subclass" && feature.ownerId === "circle-of-the-stars" && feature.feature.id === "star-map")
+      : undefined;
+    const starMapResource = starMapEntry ? featureResource(starMapEntry) : undefined;
+    const useFreeGuidingBolt = spell.id === "guiding-bolt" && !!starMapResource && starMapResource.current > 0;
     if (!viaDivineIntervention && druidLevel > 0 && isDruidSpell(spell) && !preparedAsDruidSpell && !preparedAsBardSpell && !preparedAsClericSpell) {
       setRollError("Ezt a druida varázslatot előbb ki kell választanod vagy elő kell készítened.");
       return;
@@ -1539,12 +1544,16 @@ function Index() {
       setRollError("A Fenség köpenye használata már elfogyott. Hosszú pihenővel vagy legalább 5. szintű varázshely elköltésével töltheted vissza.");
       return;
     }
-    const slot = viaDivineIntervention || asRitual || viaMantleOfMajesty ? undefined : availableSpellSlot(spell, preferredSlotLevel);
-    if (!viaDivineIntervention && !asRitual && !viaMantleOfMajesty && spell.level > 0 && !slot) {
+    const slot = viaDivineIntervention || asRitual || viaMantleOfMajesty || useFreeGuidingBolt ? undefined : availableSpellSlot(spell, preferredSlotLevel);
+    if (!viaDivineIntervention && !asRitual && !viaMantleOfMajesty && !useFreeGuidingBolt && spell.level > 0 && !slot) {
       setRollError("Nincs elérhető varázslathely ehhez a varázslathoz.");
       return;
     }
     if (slot && !reserveResource(slot.id)) return;
+    if (useFreeGuidingBolt && starMapResource && !reserveResource(starMapResource.id)) {
+      if (slot) releaseResource(slot.id);
+      return;
+    }
     if (viaDivineIntervention && interventionResource && !reserveResource(interventionResource.id)) return;
     const targetCount = spellTargetCountForSlot(spell, slot?.level ?? spell.level);
     setSpellCastNotice(
@@ -1560,6 +1569,7 @@ function Index() {
             ? `${spellDisplayName(spell)}: elmondva, ${slot.level}. szintű varázshely felhasználásával${targetCount === undefined ? "" : ` · legfeljebb ${targetCount} célpont`}.`
             : `${spellDisplayName(spell)}: varázstrükk elmondva.`,
     );
+    if (useFreeGuidingBolt && starMapResource) spendFeatureResource(starMapResource);
     if (slot) {
       spendSpellSlot(slot);
       if (canTriggerBeguilingMagic(bardLevel, character.subclasses?.bard, spell.level, spell.school, true)) {
@@ -1754,6 +1764,7 @@ function Index() {
       }
     } finally {
       if (slot) releaseResource(slot.id);
+      if (useFreeGuidingBolt && starMapResource) releaseResource(starMapResource.id);
       if (viaDivineIntervention && interventionResource) releaseResource(interventionResource.id);
     }
   }
