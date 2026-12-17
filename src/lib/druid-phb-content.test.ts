@@ -31,7 +31,7 @@ describe("2024 PHB Druida – alapképességek", () => {
     const wildShape = druid?.features.find(({ id }) => id === "wild-shape");
     expect(wildShape?.uses).toMatchObject({
       max: "2",
-      recharge: "long",
+      recharge: "short",
       shortRestRecovery: 1,
       scaling: {
         classId: "druid",
