@@ -54,7 +54,7 @@ describe("2024 PHB Druida – A Tenger köre", () => {
 
   it("defines Oceanic Gift at level 14 with the PHB targeting and use-cost rules", () => {
     const gift = circle?.features.find(({ id }) => id === "oceanic-gift");
-    expect(gift).toMatchObject({ name: "Óceáni ajándék", level: 14 });
+    expect(gift).toMatchObject({ name: "Óceáni adottság", level: 14 });
     expect(gift?.description).toContain("60 lábra");
     expect(gift?.description).toContain("önkéntes lény");
     expect(gift?.description).toContain("két Alakváltás-használatot");
