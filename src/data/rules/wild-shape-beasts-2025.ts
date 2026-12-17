@@ -196,7 +196,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     ],
     actions: [
       "Harapás: Közepes vagy kisebb célpontot megragad (menekülési SF 11).",
-      "Lenyelés: egy általa megragadott Kicsi vagy kisebb célpontot lenyel. A célpont Vak és Megkötözött állapotba kerül, kívülről Teljes fedezék védi; a béka következő körének végén 2d4 savsebzést szenved, ha túléli, a béka kiköpi, és földre kerül."
+      "Lenyelés: egy általa megragadott Kicsi vagy kisebb célpontot lenyel. A célpont nem marad Megragadott, de Vak és Megkötözött állapotba kerül, kívülről Teljes fedezék védi. A béka lenyelés közben nem használhatja a Harapás támadást. A béka következő körének végén a célpont 2d4 savsebzést szenved; ha túléli, a béka kiköpi, és elesetten távozik. Ha a béka meghal, a célpont kiszabadul, és 5 láb mozgással kimászhat a tetemből, elesetten távozva."
     ],
     attacks: [{ id: "giant-frog-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d6+2", damageType: "szúró" }],
     abilityScores: { str: 12, dex: 13, con: 11 }, skillBonuses: { perception: 2, stealth: 4 },
