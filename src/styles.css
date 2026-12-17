@@ -1079,9 +1079,11 @@ body {
   display: block !important;
   margin-top: 0;
 }
-.ddb-app[data-character-page="overview"] .ddb-main > .ddb-combat-grid,
-.ddb-app[data-character-page="overview"] .ddb-main > .ddb-rest-panel {
+.ddb-app[data-character-page="overview"] .ddb-main > .ddb-combat-grid {
   display: grid !important;
+}
+.ddb-app[data-character-page="overview"] .ddb-main > .ddb-rest-panel {
+  display: block !important;
 }
 .ddb-app[data-character-page="combat"] .ddb-main > .ddb-combat-grid {
   display: grid !important;
