@@ -190,7 +190,7 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
           <div className="ddb-prepared-spell-list">
             {druidSpells.filter((spell) => spell.level > 0 && displayedPrepared.includes(spell.id)).map((spell) => (
               <div className="ddb-prepared-spell" key={spell.id}>
-                <div className="ddb-prepared-spell-main"><strong>{displayName(spell)}</strong><small>{spell.level}. szint · {spell.school ?? "Iskola nincs megadva"}</small></div>
+                <div className="ddb-prepared-spell-main"><strong>{displayName(spell)}</strong><small>{spell.level}. szint · {spell.school ?? "Iskola nincs megadva"}</small>{spell.description && <p>{spell.description}</p>}</div>
                 <button type="button" onClick={() => onCast(spell)}>Elmondás</button>
               </div>
             ))}
