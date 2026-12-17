@@ -130,4 +130,83 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     actions: [], attacks: [{ id: "frog-bite", name: "Harapás", attackBonus: 3, reach: "5 láb", damage: "1", damageType: "szúró" }],
     abilityScores: { str: 1, dex: 13, con: 8 }, skillBonuses: { perception: 1, stealth: 3 },
   },
+
+  {
+    id: "mm2025-giant-badger", name: "Óriásborz (Giant Badger)", creatureType: "Beast", size: "medium", challengeRating: "1/4",
+    armorClass: 13, hitPoints: 15, speeds: { walk: 30, burrow: 10 },
+    senses: ["Sötétlátás 60 láb"], traits: ["Méregellenállás"],
+    actions: [], attacks: [{ id: "giant-badger-bite", name: "Harapás", attackBonus: 3, reach: "5 láb", damage: "2d4+1", damageType: "szúró" }],
+    abilityScores: { str: 13, dex: 10, con: 17 }, skillBonuses: { perception: 3 },
+  },
+  {
+    id: "mm2025-giant-boar", name: "Óriás vaddisznó (Giant Boar)", creatureType: "Beast", size: "large", challengeRating: "2",
+    armorClass: 13, hitPoints: 42, speeds: { walk: 40 },
+    senses: [], traits: ["Vérzett düh: Vérzett állapotban előnnyel támad közelharci támadódobásaihoz."],
+    actions: ["Rohanás: ha legalább 20 lábat egyenes vonalban mozog a célpont felé, a találat további 2d6 szúró sebzést okoz, és a célpont elesik."],
+    attacks: [{ id: "giant-boar-gore", name: "Öklelés", attackBonus: 5, reach: "5 láb", damage: "2d6+3", damageType: "szúró" }],
+    abilityScores: { str: 17, dex: 10, con: 15 },
+  },
+  {
+    id: "mm2025-giant-centipede", name: "Óriás százlábú (Giant Centipede)", creatureType: "Beast", size: "small", challengeRating: "1/4",
+    armorClass: 14, hitPoints: 9, speeds: { walk: 30, climb: 30 },
+    senses: ["Vaksötétlátás 30 láb"], traits: [],
+    actions: ["Harapás találatakor a célpont a következő köre kezdetéig Mérgezett állapotba kerül."],
+    attacks: [{ id: "giant-centipede-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d4+2", damageType: "szúró" }],
+    abilityScores: { str: 5, dex: 14, con: 12 },
+  },
+  {
+    id: "mm2025-giant-constrictor-snake", name: "Óriás fojtókígyó (Giant Constrictor Snake)", creatureType: "Beast", size: "huge", challengeRating: "2",
+    armorClass: 12, hitPoints: 60, speeds: { walk: 30 },
+    senses: ["Vaksötétlátás 10 láb"], traits: [],
+    actions: [
+      "Többtámadás: egy Harapás támadást hajt végre, majd Fojtást alkalmaz.",
+      "Fojtás: Erő mentődobás (SF 14); egy legfeljebb Nagy méretű, 10 lábon belüli látható lényre. Sikertelenség esetén 2d8+4 zúzó sebzést szenved, és Megragadott állapotba kerül (menekülési SF 14)."
+    ],
+    attacks: [{ id: "giant-constrictor-bite", name: "Harapás", attackBonus: 6, reach: "10 láb", damage: "2d6+4", damageType: "szúró" }],
+    abilityScores: { str: 19, dex: 14, con: 12 }, skillBonuses: { perception: 2 },
+  },
+  {
+    id: "mm2025-giant-crab", name: "Óriásrák (Giant Crab)", creatureType: "Beast", size: "medium", challengeRating: "1/8",
+    armorClass: 15, hitPoints: 13, speeds: { walk: 30, swim: 30 },
+    senses: ["Vaksötétlátás 30 láb"], traits: ["Kétéltű: levegőben és vízben is lélegzik."],
+    actions: ["Az Olló támadással egy legfeljebb Közepes méretű célpontot megragad (menekülési SF 11)."],
+    attacks: [{ id: "giant-crab-claw", name: "Olló", attackBonus: 3, reach: "5 láb", damage: "1d6+1", damageType: "zúzó" }],
+    abilityScores: { str: 13, dex: 13, con: 11 }, skillBonuses: { stealth: 3 },
+  },
+  {
+    id: "mm2025-giant-crocodile", name: "Óriáskrokodil (Giant Crocodile)", creatureType: "Beast", size: "huge", challengeRating: "5",
+    armorClass: 14, hitPoints: 85, speeds: { walk: 30 },
+    senses: [], traits: ["Visszatartott lélegzet: akár 1 órán át vissza tudja tartani a lélegzetét."],
+    actions: [
+      "Többtámadás: egy Harapás és egy Farokcsapás támadást hajt végre.",
+      "A Harapás által megragadott célpont Megkötözött állapotba kerül, és a krokodil nem célozhatja Farokcsapással."
+    ],
+    attacks: [
+      { id: "giant-crocodile-bite", name: "Harapás", attackBonus: 8, reach: "5 láb", damage: "3d10+5", damageType: "szúró", effect: "Nagy vagy kisebb célpontot megragad (menekülési SF 15); amíg megragadott, Megkötözött." },
+      { id: "giant-crocodile-tail", name: "Farokcsapás", attackBonus: 8, reach: "10 láb", damage: "3d8+5", damageType: "zúzó", effect: "Nagy vagy kisebb célpont elesik." }
+    ],
+    abilityScores: { str: 21, dex: 9, con: 17 }, skillBonuses: { stealth: 5 },
+  },
+  {
+    id: "mm2025-giant-frog", name: "Óriásbéka (Giant Frog)", creatureType: "Beast", size: "medium", challengeRating: "1/4",
+    armorClass: 11, hitPoints: 18, speeds: { walk: 30, swim: 30 },
+    senses: ["Sötétlátás 30 láb"], traits: [
+      "Kétéltű: levegőben és vízben is lélegzik.",
+      "Helyből ugrás: nekifutás nélkül legfeljebb 20 láb hosszú és 10 láb magas ugrásra képes."
+    ],
+    actions: [
+      "Harapás: Közepes vagy kisebb célpontot megragad (menekülési SF 11).",
+      "Lenyelés: egy általa megragadott Kicsi vagy kisebb célpontot lenyel. A célpont nem marad Megragadott, de Vak és Megkötözött állapotba kerül, kívülről Teljes fedezék védi. A béka lenyelés közben nem használhatja a Harapás támadást. A béka következő körének végén a célpont 2d4 savsebzést szenved; ha túléli, a béka kiköpi, és elesetten távozik. Ha a béka meghal, a célpont kiszabadul, és 5 láb mozgással kimászhat a tetemből, elesetten távozva."
+    ],
+    attacks: [{ id: "giant-frog-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d6+2", damageType: "szúró" }],
+    abilityScores: { str: 12, dex: 13, con: 11 }, skillBonuses: { perception: 2, stealth: 4 },
+  },
+  {
+    id: "mm2025-giant-goat", name: "Óriáskecske (Giant Goat)", creatureType: "Beast", size: "large", challengeRating: "1/2",
+    armorClass: 11, hitPoints: 19, speeds: { walk: 40, climb: 30 },
+    senses: ["Sötétlátás 60 láb"], traits: [],
+    actions: ["Rohanás: ha legalább 20 lábat egyenes vonalban mozog a célpont felé, a találat további 2d4 zúzó sebzést okoz, és a célpont elesik."],
+    attacks: [{ id: "giant-goat-ram", name: "Öklelés", attackBonus: 5, reach: "5 láb", damage: "1d6+3", damageType: "zúzó" }],
+    abilityScores: { str: 17, dex: 13, con: 12 }, skillBonuses: { perception: 3 },
+  },
 ];
