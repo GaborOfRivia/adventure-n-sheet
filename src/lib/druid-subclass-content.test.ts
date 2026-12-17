@@ -65,3 +65,39 @@ describe("2024 PHB Druida – A Tenger köre", () => {
     expect(circle?.features.find(({ id }) => id === "stormborn")?.description).toContain("hideg-, villám- és mennydörgéssebzéssel szemben");
   });
 });
+
+
+describe("2024 PHB Druida – A Csillagok köre", () => {
+  const circle = SRD_CONTENT.subclasses.find((entry) => entry.id === "circle-of-the-stars");
+
+  it("defines Star Map, Starry Form, Cosmic Omen, Twinkling Constellations, and Full of Stars at the correct levels", () => {
+    expect(circle).toMatchObject({ name: "A Csillagok köre", classId: "druid", source: "2024 PHB" });
+    expect(circle?.features.map(({ id, level }) => [id, level])).toEqual([
+      ["star-map", 3],
+      ["starry-form", 3],
+      ["cosmic-omen", 6],
+      ["twinkling-constellations", 10],
+      ["full-of-stars", 14],
+    ]);
+  });
+
+  it("includes the Star Map and all three Starry Form constellations", () => {
+    const map = circle?.features.find(({ id }) => id === "star-map")?.description ?? "";
+    expect(map).toContain("Útmutatás (Guidance)");
+    expect(map).toContain("Vezető sugár (Guiding Bolt)");
+    expect(map).toContain("1 órás szertartással");
+    const form = circle?.features.find(({ id }) => id === "starry-form")?.description ?? "";
+    for (const detail of ["10 percig", "Íjász", "Kehely", "Sárkány", "1d8", "30 lábon", "60 lábon", "Koncentráció"]) {
+      expect(form).toContain(detail);
+    }
+  });
+
+  it("preserves Cosmic Omen uses and the level 10 and 14 improvements", () => {
+    const omen = circle?.features.find(({ id }) => id === "cosmic-omen")?.description ?? "";
+    for (const detail of ["Jószerencse", "Baljós jel", "1d6", "30 lábon", "reakcióként", "Bölcsesség-módosítóddal"]) {
+      expect(omen).toContain(detail);
+    }
+    expect(circle?.features.find(({ id }) => id === "twinkling-constellations")?.description).toContain("20 láb repülési sebességet");
+    expect(circle?.features.find(({ id }) => id === "full-of-stars")?.description).toContain("ellenállást szerzel az ütő, szúró és vágó sebzéssel szemben");
+  });
+});
