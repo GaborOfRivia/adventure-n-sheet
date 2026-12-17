@@ -37,3 +37,31 @@ describe("2024 PHB Druida – A Föld köre", () => {
     expect(sanctuary).toContain("60 lábbal");
   });
 });
+
+
+describe("2024 PHB Druida – A Tenger köre", () => {
+  const circle = SRD_CONTENT.subclasses.find((entry) => entry.id === "circle-of-the-sea");
+
+  it("defines the Circle Spells, Wrath of the Sea, Aquatic Affinity, and Stormborn at the correct levels", () => {
+    expect(circle).toMatchObject({ name: "A Tenger köre", classId: "druid", source: "2024 PHB" });
+    expect(circle?.features.map(({ id, level }) => [id, level])).toEqual([
+      ["circle-of-the-sea-spells", 3],
+      ["wrath-of-the-sea", 3],
+      ["aquatic-affinity", 6],
+      ["stormborn", 10],
+    ]);
+  });
+
+  it("preserves the Sea Spells level progression and Wrath of the Sea rules", () => {
+    const spells = circle?.features.find(({ id }) => id === "circle-of-the-sea-spells")?.description ?? "";
+    for (const spell of ["Fog Cloud", "Gust of Wind", "Ray of Frost", "Shatter", "Thunderwave", "Lightning Bolt", "Water Breathing", "Control Water", "Ice Storm", "Conjure Elemental", "Hold Monster"]) {
+      expect(spells).toContain(spell);
+    }
+    const wrath = circle?.features.find(({ id }) => id === "wrath-of-the-sea")?.description ?? "";
+    for (const detail of ["5 láb sugarú", "10 percre", "bónuszakcióként", "Állóképesség-mentődobást", "hidegsebzést", "15 lábbal"]) {
+      expect(wrath).toContain(detail);
+    }
+    expect(circle?.features.find(({ id }) => id === "aquatic-affinity")?.description).toContain("10 lábra");
+    expect(circle?.features.find(({ id }) => id === "stormborn")?.description).toContain("hideg-, villám- és mennydörgéssebzéssel szemben");
+  });
+});
