@@ -127,6 +127,17 @@ export interface EquipmentEntry {
   shieldBonus?: number;
   description?: string;
 }
+export interface WildShapeAttack {
+  id: string;
+  name: string;
+  attackBonus: number;
+  reach?: string;
+  range?: string;
+  damage: string;
+  damageType: string;
+  effect?: string;
+}
+
 export interface WildShapeForm {
   id: string;
   name: string;
@@ -139,6 +150,7 @@ export interface WildShapeForm {
   senses: string[];
   traits: string[];
   actions: string[];
+  attacks?: WildShapeAttack[];
   /** Beast Strength, Dexterity, and Constitution; the Druid retains Int/Wis/Cha. */
   abilityScores?: Partial<Record<"str" | "dex" | "con", number>>;
   /** Final stat-block bonuses, used only when higher than the character's bonus. */
@@ -907,6 +919,10 @@ export function normalizeCharacter(
             senses: cleanList(candidate.senses),
             traits: cleanList(candidate.traits),
             actions: cleanList(candidate.actions),
+            ...(Array.isArray(candidate.attacks) ? { attacks: candidate.attacks.slice(0, 20).flatMap((attack, attackIndex) => {
+              if (!attack || typeof attack !== "object" || typeof attack.name !== "string" || !attack.name.trim() || typeof attack.damage !== "string" || !attack.damage.trim()) return [];
+              return [{ id: typeof attack.id === "string" && attack.id.trim() ? attack.id.slice(0, 100) : `attack-${attackIndex + 1}`, name: attack.name.trim().slice(0, 100), attackBonus: Number.isFinite(attack.attackBonus) ? Math.min(30, Math.max(-20, Math.floor(attack.attackBonus))) : 0, ...(typeof attack.reach === "string" && attack.reach.trim() ? { reach: attack.reach.trim().slice(0, 40) } : {}), ...(typeof attack.range === "string" && attack.range.trim() ? { range: attack.range.trim().slice(0, 60) } : {}), damage: attack.damage.trim().slice(0, 80), damageType: typeof attack.damageType === "string" ? attack.damageType.trim().slice(0, 40) : "", ...(typeof attack.effect === "string" && attack.effect.trim() ? { effect: attack.effect.trim().slice(0, 500) } : {}) }];
+            }) } : {}),
             ...(candidate.abilityScores && typeof candidate.abilityScores === "object" ? {
               abilityScores: Object.fromEntries((["str", "dex", "con"] as const).flatMap((ability) => {
                 const score = candidate.abilityScores?.[ability];
