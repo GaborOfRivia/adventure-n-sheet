@@ -12,9 +12,6 @@ const DRUID_SPELL_IDS = new Set([
   "message",
   "poison-spray",
   "produce-flame",
-  "ray-of-frost",
-  "shatter",
-  "lightning-bolt",
   "resistance",
   "shillelagh",
   "spare-the-dying",
@@ -194,7 +191,7 @@ export function druidAutomaticSpellIds(level: number, subclassId?: string): stri
 }
 
 export function canCastDruidSpell(character: Character, spell: SpellRule, automaticIds: string[] = []): boolean {
-  if (!isDruidSpell(spell)) return false;
+  if (!isDruidSpell(spell) && !automaticIds.includes(spell.id)) return false;
   if (spell.level === 0) return (character.spellIds ?? []).includes(spell.id) || automaticIds.includes(spell.id);
   return (character.preparedSpellIds ?? []).includes(spell.id) || automaticIds.includes(spell.id);
 }
