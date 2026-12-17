@@ -566,7 +566,8 @@ function Index() {
             ((character.experiencePoints - currentLevelXp) / (nextLevelXp - currentLevelXp)) * 100,
           ),
         );
-  const armorClass = derived.armorClass;\n  const activeWildShapeForm = derived.activeWildShapeForm;
+  const armorClass = derived.armorClass;
+  const activeWildShapeForm = derived.activeWildShapeForm;
   const deathSaves = character.resources?.deathSaves ?? { successes: 0, failures: 0 };
 
   function completeLevelUp() {
