@@ -49,7 +49,17 @@ describe("2024 PHB Druida – A Tenger köre", () => {
       ["wrath-of-the-sea", 3],
       ["aquatic-affinity", 6],
       ["stormborn", 10],
+      ["oceanic-gift", 14],
     ]);
+  });
+
+  it("defines Oceanic Gift at level 14 with the PHB targeting and use-cost rules", () => {
+    const gift = circle?.features.find(({ id }) => id === "oceanic-gift");
+    expect(gift).toMatchObject({ name: "Óceáni adottság", level: 14 });
+    expect(gift?.description).toContain("60 lábra");
+    expect(gift?.description).toContain("önkéntes lény");
+    expect(gift?.description).toContain("két Alakváltás-használatot");
+    expect(gift?.description).toContain("Bölcsesség-módosítódat");
   });
 
   it("preserves the Sea Spells level progression and Wrath of the Sea rules", () => {
