@@ -50,3 +50,13 @@ export function validateWildShapeForm(
   }
   return null;
 }
+
+/** Wild Shape lasts half the Druid level in hours, rounded down, with a one-hour minimum. */
+export function wildShapeDurationSeconds(druidLevel: number): number {
+  return Math.max(1, Math.floor(Math.max(1, Math.min(20, druidLevel)) / 2)) * 3600;
+}
+
+/** Advance elapsed in-world time without allowing the remaining duration to go negative. */
+export function advanceWildShapeDuration(remainingSeconds: number, elapsedSeconds: number): number {
+  return Math.max(0, Math.floor(remainingSeconds) - Math.max(0, Math.floor(elapsedSeconds)));
+}
