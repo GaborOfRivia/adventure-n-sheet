@@ -29,8 +29,9 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
   const level = druidClassLevel(character);
   const automaticIds = druidAutomaticSpellIds(level, character.subclasses?.druid);
   const druidSpells = useMemo(
-    () => spells.filter(isDruidSpell).sort((a, b) => a.level - b.level || spellDisplayName(a).localeCompare(spellDisplayName(b), "hu")),
-    [spells],
+    () => spells.filter((spell) => isDruidSpell(spell) || automaticIds.includes(spell.id))
+      .sort((a, b) => a.level - b.level || spellDisplayName(a).localeCompare(spellDisplayName(b), "hu")),
+    [spells, automaticIds],
   );
   const cantrips = selectedDruidCantrips(character, spells);
   const prepared = preparedDruidSpells(character, spells, automaticIds);
@@ -44,7 +45,8 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
     const query = search.trim().toLocaleLowerCase("hu-HU");
     const matches = !query || [spellDisplayName(spell), spell.englishName, spell.description, spell.school]
       .some((value) => value?.toLocaleLowerCase("hu-HU").includes(query));
-    return matches && (levelFilter === "all" || spell.level === Number(levelFilter));
+    return matches && !automaticIds.includes(spell.id) &&
+      (levelFilter === "all" || spell.level === Number(levelFilter));
   });
   const selectedIds = new Set([...cantrips, ...prepared, ...automaticIds]);
   const displayedPrepared = editingPreparation ? draftPreparedIds : prepared;
