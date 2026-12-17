@@ -30,6 +30,7 @@ import {
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
+import { druidWildShapeLimits, validateWildShapeForm } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -568,6 +569,10 @@ function Index() {
         );
   const armorClass = derived.armorClass;
   const activeWildShapeForm = derived.activeWildShapeForm;
+  const druidLevel = character.classLevels.find((entry) => entry.classId === "druid")?.level ?? 0;
+  const isCircleOfTheMoon = character.subclasses?.druid === "circle-of-the-moon";
+  const wildShapeLimits = druidWildShapeLimits(druidLevel, isCircleOfTheMoon);
+  const wildShapeResource = derived.resources.find((resource) => resource.id === "druid.wild-shape");
   const deathSaves = character.resources?.deathSaves ?? { successes: 0, failures: 0 };
 
   function completeLevelUp() {
@@ -749,12 +754,61 @@ function Index() {
     return next;
   }
 
+  function activateWildShape(formId: string) {
+    const form = (character.wildShapeForms ?? []).find((entry) => entry.id === formId);
+    if (!form) return;
+    const invalid = validateWildShapeForm(form, wildShapeLimits);
+    if (invalid) {
+      setSpellCastNotice(invalid);
+      return;
+    }
+    if (character.turnActionUsage?.bonusAction === true) {
+      setSpellCastNotice("Már felhasználtad a bónuszakciódat ebben a körben.");
+      return;
+    }
+    if (!wildShapeResource || wildShapeResource.current <= 0) {
+      setSpellCastNotice("Nincs több Alakváltás-használatod. Rövid vagy hosszú pihenővel szerezhetsz vissza használatokat.");
+      return;
+    }
+    const temporaryHitPoints = isCircleOfTheMoon ? druidLevel * 3 : druidLevel;
+    setCharacter((current) => {
+      const currentUses = current.resources?.featureUses?.["druid.wild-shape"] ?? wildShapeResource.current;
+      if (currentUses <= 0 || current.turnActionUsage?.bonusAction === true) return current;
+      return {
+        ...current,
+        activeWildShapeFormId: formId,
+        hp: { ...current.hp, temp: Math.max(current.hp.temp, temporaryHitPoints) },
+        resources: {
+          ...current.resources,
+          featureUses: { ...(current.resources?.featureUses ?? {}), "druid.wild-shape": currentUses - 1 },
+        },
+        turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+      };
+    });
+    setSpellCastNotice(`Alakváltás: ${form.name}. Elköltöttél 1 használatot, és ${temporaryHitPoints} ideiglenes ÉP-t kaptál. Az alak legfeljebb ${Math.max(1, Math.floor(druidLevel / 2))} óráig tarthat.`);
+  }
+
+  function endWildShape() {
+    if (!character.activeWildShapeFormId) return;
+    if (character.turnActionUsage?.bonusAction === true) {
+      setSpellCastNotice("Már felhasználtad a bónuszakciódat ebben a körben.");
+      return;
+    }
+    setCharacter((current) => ({
+      ...current,
+      activeWildShapeFormId: undefined,
+      turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+    }));
+    setSpellCastNotice("Visszatértél a normál alakodba. Az ideiglenes ÉP megmarad, amíg el nem fogy vagy új ideiglenes ÉP-t nem kapsz.");
+  }
+
   function takeRest(rest: "short" | "long") {
     setLastResourceUse(null);
     setCharacter((current) => ({
       ...applyRest(current, deriveSheet(current, loadedContent), rest),
       ...(rest === "long" ? {
         druidSpellPreparationAvailable: true,
+        druidWildShapeFormChangedSinceLongRest: false,
         ...(current.subclasses?.druid === "circle-of-the-land" ? { druidLandChoiceAvailable: true } : {}),
       } : {}),
       // A rest lasts longer than Rage's 10-minute maximum duration.
