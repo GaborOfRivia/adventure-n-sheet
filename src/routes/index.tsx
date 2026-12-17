@@ -753,7 +753,10 @@ function Index() {
     setLastResourceUse(null);
     setCharacter((current) => ({
       ...applyRest(current, deriveSheet(current, loadedContent), rest),
-      ...(rest === "long" ? { druidSpellPreparationAvailable: true } : {}),
+      ...(rest === "long" ? {
+        druidSpellPreparationAvailable: true,
+        ...(current.subclasses?.druid === "circle-of-the-land" ? { druidLandChoiceAvailable: true } : {}),
+      } : {}),
       // A rest lasts longer than Rage's 10-minute maximum duration.
       barbarianRageActive: false,
       barbarianRageExtensionDue: false,
