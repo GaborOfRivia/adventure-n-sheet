@@ -1,5 +1,5 @@
 import { ABILITY_IDS, SKILLS, type AbilityId } from "./rules";
-import type { Attack, Character, ClassLevel, ConditionId, ProfLevel } from "./character";
+import type { Attack, Character, ClassLevel, ConditionId, EquipmentEntry, ProfLevel, WildShapeForm } from "./character";
 import type { ClassRule, ContentPack, FeatureEffect, RuleFeature, SpellRule } from "@/types/rules";
 import { clericDomainSpellIds } from "./cleric-spellbook";
 
@@ -37,6 +37,41 @@ export function canUseCountercharm(
 }
 
 /** College of Dance AC applies only without armor or a shield. */
+export interface EquipmentArmorState {
+  armorClass?: number;
+  wearingArmor: boolean;
+  wearingHeavyArmor: boolean;
+  usingShield: boolean;
+  shieldBonus: number;
+}
+
+/** Derive armor and shield values only from equipped items with explicit armor data. */
+export function equipmentArmorState(
+  equipment: readonly EquipmentEntry[] | undefined,
+  dexterityModifier: number,
+): EquipmentArmorState {
+  const equipped = (equipment ?? []).filter((item) => item.equipped);
+  const armor = equipped.find((item) => item.slot === "armor");
+  const shield = equipped.find((item) => item.slot === "shield");
+  let armorClass: number | undefined;
+  if (armor && Number.isFinite(armor.armorClass)) {
+    const base = Number(armor.armorClass);
+    const dexterityBonus = armor.armorType === "heavy"
+      ? 0
+      : armor.armorType === "medium"
+        ? Math.min(dexterityModifier, armor.dexterityCap ?? 2)
+        : dexterityModifier;
+    armorClass = base + dexterityBonus;
+  }
+  return {
+    armorClass,
+    wearingArmor: Boolean(armor),
+    wearingHeavyArmor: armor?.armorType === "heavy",
+    usingShield: Boolean(shield),
+    shieldBonus: shield ? Math.max(0, shield.shieldBonus ?? 2) : 0,
+  };
+}
+
 export function bardDanceUnarmoredArmorClass(
   bardLevel: number,
   subclassId: string | undefined,
@@ -432,6 +467,7 @@ export interface DerivedSheet {
   armorClass: number;
   initiative: number;
   speed: number;
+  activeWildShapeForm?: WildShapeForm;
   hitPoints: { current: number; max: number; temporary: number };
   savingThrows: Record<AbilityId, { proficiency: ProfLevel; bonus: number }>;
   skills: Record<string, { proficiency: ProfLevel; bonus: number }>;
@@ -975,35 +1011,60 @@ export function deriveSheet(
     }
     if (condition === "grappled" || condition === "restrained") setValues["speed"] = 0;
   }
+  const equipmentState = equipmentArmorState(character.equipment, abilities.dex.modifier);
+  const wearingArmor = equipmentState.wearingArmor || character.wearingArmor === true;
+  const usingShield = equipmentState.usingShield || character.usingShield === true;
+  const wearingHeavyArmor = equipmentState.wearingArmor
+    ? equipmentState.wearingHeavyArmor
+    : character.wearingHeavyArmor === true || (character.wearingHeavyArmor === undefined && character.wearingArmor === true);
   const barbarianUsesUnarmoredDefense =
-    (classLevelMap.barbarian ?? 0) >= 1 && character.wearingArmor !== true;
+    (classLevelMap.barbarian ?? 0) >= 1 && !wearingArmor;
   const bardDanceArmorClass = bardDanceUnarmoredArmorClass(
     classLevelMap.bard ?? 0,
     character.subclasses?.bard,
     abilities.dex.modifier,
     abilities.cha.modifier,
-    character.wearingArmor === true,
-    character.usingShield === true,
+    wearingArmor,
+    usingShield,
   );
-  const calculatedBaseArmorClass = bardDanceArmorClass !== undefined
-    ? bardDanceArmorClass + (modifiers["ac"] ?? 0)
-    : barbarianUsesUnarmoredDefense
-      ? 10 + abilities.dex.modifier + abilities.con.modifier + (modifiers["ac"] ?? 0)
-      : 10 + abilities.dex.modifier + (modifiers["ac"] ?? 0);
-  const baseArmorClass = character.acOverride ?? setValues["ac"] ?? calculatedBaseArmorClass;
+  const calculatedBaseArmorClass = equipmentState.armorClass !== undefined
+    ? equipmentState.armorClass + (modifiers["ac"] ?? 0)
+    : bardDanceArmorClass !== undefined
+      ? bardDanceArmorClass + (modifiers["ac"] ?? 0)
+      : barbarianUsesUnarmoredDefense
+        ? 10 + abilities.dex.modifier + abilities.con.modifier + (modifiers["ac"] ?? 0)
+        : 10 + abilities.dex.modifier + (modifiers["ac"] ?? 0);
+  const activeWildShapeForm = character.activeWildShapeFormId
+    ? character.wildShapeForms?.find((form) => form.id === character.activeWildShapeFormId)
+    : undefined;
+  const moonCircleArmorClass = (classLevelMap.druid ?? 0) >= 3 &&
+    character.subclasses?.druid === "circle-of-the-moon"
+      ? 13 + abilities.wis.modifier
+      : 0;
+  const wildShapeArmorClass = activeWildShapeForm
+    ? Math.max(activeWildShapeForm.armorClass, moonCircleArmorClass)
+    : undefined;
+  const baseArmorClass = character.acOverride ??
+    (wildShapeArmorClass ?? setValues["ac"] ?? calculatedBaseArmorClass);
   const shieldOfFaithOnSelf =
     (character.concentrationSpell?.spellId === "shield-of-faith" && character.concentrationSpell.targetIsSelf === true) ||
     character.warGodsBlessing?.shieldOfFaith?.targetIsSelf === true;
   const barkskinOnSelf = character.concentrationSpell?.spellId === "barkskin" && character.concentrationSpell.targetIsSelf === true;
+  const shieldBonus = activeWildShapeForm
+    ? 0
+    : equipmentState.usingShield
+      ? equipmentState.shieldBonus
+      : character.usingShield === true ? 2 : 0;
   const armorClass = Math.max(
-    baseArmorClass + (character.usingShield === true ? 2 : 0) + (shieldOfFaithOnSelf ? 2 : 0),
+    baseArmorClass + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
     barkskinOnSelf ? 17 : 0,
   );
   const initiative =
     setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0);
-  const wearingHeavyArmor = character.wearingHeavyArmor === true || (character.wearingHeavyArmor === undefined && character.wearingArmor === true);
   const fastMovementBonus = barbarianLevel >= 5 && !wearingHeavyArmor ? 10 : 0;
-  const speed = setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus;
+  const speed = activeWildShapeForm
+    ? setValues["speed"] === 0 ? 0 : activeWildShapeForm.speeds.walk ?? species.speed
+    : setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus;
   const hitPointsMax =
     setValues["hp.max"] ??
     calculateHitPoints(classRules, abilities.con.modifier, character.hitPointGains) + (modifiers["hp.max"] ?? 0);
@@ -1072,6 +1133,7 @@ export function deriveSheet(
     armorClass,
     initiative,
     speed,
+    activeWildShapeForm,
     hitPoints: {
       current: Math.min(character.hp.current, hitPointsMax),
       max: hitPointsMax,
