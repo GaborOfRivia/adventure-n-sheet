@@ -766,7 +766,15 @@ export function deriveSheet(
   );
   const species = findRule(rules.species, character.speciesId, "faj");
   const background = findRule(rules.backgrounds, character.backgroundId, "háttér");
-  const abilities = deriveAbilities(character, background.abilityOptions);
+  const baseAbilities = deriveAbilities(character, background.abilityOptions);
+  const activeWildShapeForm = character.activeWildShapeFormId
+    ? character.wildShapeForms?.find((form) => form.id === character.activeWildShapeFormId)
+    : undefined;
+  const abilities: ReturnType<typeof deriveAbilities> = { ...baseAbilities };
+  for (const ability of ["str", "dex", "con"] as const) {
+    const score = activeWildShapeForm?.abilityScores?.[ability];
+    if (score !== undefined) abilities[ability] = { score, modifier: Math.floor((score - 10) / 2) };
+  }
   const context: FormulaContext = {
     abilities: Object.fromEntries(ABILITY_IDS.map((id) => [id, abilities[id].score])) as Record<
       AbilityId,
@@ -1034,9 +1042,6 @@ export function deriveSheet(
       : barbarianUsesUnarmoredDefense
         ? 10 + abilities.dex.modifier + abilities.con.modifier + (modifiers["ac"] ?? 0)
         : 10 + abilities.dex.modifier + (modifiers["ac"] ?? 0);
-  const activeWildShapeForm = character.activeWildShapeFormId
-    ? character.wildShapeForms?.find((form) => form.id === character.activeWildShapeFormId)
-    : undefined;
   const moonCircleArmorClass = (classLevelMap.druid ?? 0) >= 3 &&
     character.subclasses?.druid === "circle-of-the-moon"
       ? 13 + abilities.wis.modifier
@@ -1067,19 +1072,18 @@ export function deriveSheet(
     : setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus;
   const hitPointsMax =
     setValues["hp.max"] ??
-    calculateHitPoints(classRules, abilities.con.modifier, character.hitPointGains) + (modifiers["hp.max"] ?? 0);
+    calculateHitPoints(classRules, baseAbilities.con.modifier, character.hitPointGains) + (modifiers["hp.max"] ?? 0);
   const savingThrows = Object.fromEntries(
     ABILITY_IDS.map((ability) => {
       const proficiency = saveProficiencies[ability] ?? 0;
+      const characterBonus = setValues[`save.${ability}`] ??
+        abilities[ability].modifier + proficiency * proficiencyBonus + (modifiers[`save.${ability}`] ?? 0);
+      const beastBonus = activeWildShapeForm?.savingThrowBonuses?.[ability];
       return [
         ability,
         {
           proficiency,
-          bonus:
-            setValues[`save.${ability}`] ??
-            abilities[ability].modifier +
-              proficiency * proficiencyBonus +
-              (modifiers[`save.${ability}`] ?? 0),
+          bonus: beastBonus === undefined ? characterBonus : Math.max(characterBonus, beastBonus),
         },
       ];
     }),
@@ -1097,16 +1101,15 @@ export function deriveSheet(
       const usesPrimalKnowledge = character.barbarianRageActive === true && barbarianLevel >= 3 && ["acrobatics", "intimidation", "perception", "stealth", "survival"].includes(skillId);
       const ability = usesPrimalKnowledge ? "str" : definition?.ability ?? "str";
       const proficiency = skillProficiencies[skillId] ?? 0;
+      const characterBonus = setValues[`skill.${skillId}`] ??
+        abilities[ability].modifier + proficiency * proficiencyBonus +
+        jackOfAllTradesBonus(bardLevel, proficiencyBonus, proficiency) + (modifiers[`skill.${skillId}`] ?? 0);
+      const beastBonus = activeWildShapeForm?.skillBonuses?.[skillId];
       return [
         skillId,
         {
           proficiency,
-          bonus:
-            setValues[`skill.${skillId}`] ??
-            abilities[ability].modifier +
-              proficiency * proficiencyBonus +
-              jackOfAllTradesBonus(bardLevel, proficiencyBonus, proficiency) +
-              (modifiers[`skill.${skillId}`] ?? 0),
+          bonus: beastBonus === undefined ? characterBonus : Math.max(characterBonus, beastBonus),
         },
       ];
     }),
