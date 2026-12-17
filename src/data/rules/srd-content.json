@@ -1671,6 +1671,7 @@
           "name": "Csillagtérkép",
           "level": 3,
           "activation": "passive",
+          "uses": { "max": "@wis.mod", "minimum": 1, "recharge": "long" },
           "effects": [],
           "description": "Létrehozol egy apró csillagtérképet, amely druida varázslataid varázsfókuszaként használható. Amíg a térképet a kezedben tartod, az Útmutatás (Guidance) és a Vezető sugár (Guiding Bolt) varázslat mindig elő van készítve. A Vezető sugarat varázshely felhasználása nélkül is elmondhatod a Bölcsesség-módosítóddal megegyező alkalommal (legalább egyszer); minden használatát hosszú pihenő végén visszanyered. Ha elveszíted a térképet, egy 1 órás szertartással újraalkothatod rövid vagy hosszú pihenő alatt; az új térkép megsemmisíti az előzőt. A térkép formáját választhatod vagy véletlenszerűen meghatározhatod: csillagképekkel díszített tekercs; apró lyukakkal átfúrt kőtábla; csillagjelekkel díszített owlbear-bőr; ébenfa borítású térképköteg; csillagmintás kristály; csillagképekkel vésett üveglemez."
         },
