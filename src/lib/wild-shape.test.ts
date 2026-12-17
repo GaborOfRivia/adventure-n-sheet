@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { druidWildShapeLimits, parseChallengeRating, validateWildShapeForm } from "@/lib/wild-shape";
+
+describe("Druid Wild Shape limits (2024 PHB)", () => {
+  it("tracks known form counts, CR limits, and flight progression", () => {
+    expect(druidWildShapeLimits(2)).toEqual({ knownForms: 4, maximumChallengeRating: 0.25, canFly: false });
+    expect(druidWildShapeLimits(4)).toEqual({ knownForms: 6, maximumChallengeRating: 0.5, canFly: false });
+    expect(druidWildShapeLimits(8)).toEqual({ knownForms: 8, maximumChallengeRating: 1, canFly: true });
+    expect(druidWildShapeLimits(17).knownForms).toBe(8);
+  });
+
+  it("uses Circle of the Moon's level-third CR limit without granting early flight", () => {
+    expect(druidWildShapeLimits(3, true)).toEqual({ knownForms: 4, maximumChallengeRating: 1, canFly: false });
+    expect(druidWildShapeLimits(6, true).maximumChallengeRating).toBe(2);
+    expect(druidWildShapeLimits(18, true).maximumChallengeRating).toBe(6);
+    expect(druidWildShapeLimits(8, true).canFly).toBe(true);
+  });
+
+  it("parses integer and fractional challenge ratings", () => {
+    expect(parseChallengeRating("1/4")).toBe(0.25);
+    expect(parseChallengeRating("1/2")).toBe(0.5);
+    expect(parseChallengeRating("1")).toBe(1);
+    expect(parseChallengeRating("0")).toBe(0);
+    expect(parseChallengeRating("1/0")).toBeNull();
+    expect(parseChallengeRating("unknown")).toBeNull();
+  });
+
+  it("rejects non-Beasts, over-limit CR, and early flying forms", () => {
+    const limits = druidWildShapeLimits(4);
+    expect(validateWildShapeForm({ creatureType: "Beast", challengeRating: "1/4", speeds: { walk: 40 } }, limits)).toBeNull();
+    expect(validateWildShapeForm({ creatureType: "Dragon", challengeRating: "1/4", speeds: {} }, limits)).toContain("csak Bestia");
+    expect(validateWildShapeForm({ creatureType: "Beast", challengeRating: "1", speeds: {} }, limits)).toContain("legfeljebb");
+    expect(validateWildShapeForm({ creatureType: "Beast", challengeRating: "1/4", speeds: { fly: 30 } }, limits)).toContain("8. szintjétől");
+  });
+});
