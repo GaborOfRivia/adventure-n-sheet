@@ -60,3 +60,14 @@ export function wildShapeDurationSeconds(druidLevel: number): number {
 export function advanceWildShapeDuration(remainingSeconds: number, elapsedSeconds: number): number {
   return Math.max(0, Math.floor(remainingSeconds) - Math.max(0, Math.floor(elapsedSeconds)));
 }
+
+/** Parse one Beast attack per line: name | attack bonus | reach | range | damage | damage type | extra effect. */
+export function parseWildShapeAttacks(input: string) {
+  return input.split("\n").map((line, index) => {
+    const [name, bonus, reach, range, damage, damageType, effect] = line.split("|").map((part) => part.trim());
+    if (!name || !damage) return null;
+    const parsedBonus = Number(bonus);
+    if (!Number.isInteger(parsedBonus) || parsedBonus < -20 || parsedBonus > 30) return null;
+    return { id: `beast-attack-${index + 1}`, name: name.slice(0, 100), attackBonus: parsedBonus, ...(reach ? { reach: reach.slice(0, 40) } : {}), ...(range ? { range: range.slice(0, 60) } : {}), damage: damage.slice(0, 80), damageType: (damageType ?? "").slice(0, 40), ...(effect ? { effect: effect.slice(0, 500) } : {}) };
+  }).filter((attack): attack is NonNullable<typeof attack> => attack !== null).slice(0, 20);
+}
