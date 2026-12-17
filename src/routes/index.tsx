@@ -30,7 +30,7 @@ import {
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
-import { druidWildShapeLimits, validateWildShapeForm } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, druidWildShapeLimits, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -777,7 +777,7 @@ function Index() {
       return {
         ...current,
         activeWildShapeFormId: formId,
-        wildShapeRemainingSeconds: Math.max(1, Math.floor(druidLevel / 2)) * 3600,
+        wildShapeRemainingSeconds: wildShapeDurationSeconds(druidLevel),
         hp: { ...current.hp, temp: Math.max(current.hp.temp, temporaryHitPoints) },
         resources: {
           ...current.resources,
@@ -791,7 +791,7 @@ function Index() {
 
   function advanceWildShapeTime(seconds: number) {
     if (!character.activeWildShapeFormId || typeof character.wildShapeRemainingSeconds !== "number") return;
-    const next = Math.max(0, character.wildShapeRemainingSeconds - seconds);
+    const next = advanceWildShapeDuration(character.wildShapeRemainingSeconds, seconds);
     setCharacter((current) => ({
       ...current,
       wildShapeRemainingSeconds: next,
