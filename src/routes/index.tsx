@@ -7189,7 +7189,7 @@ function Index() {
                 return Number.isFinite(value) && value >= 1 ? [[ability, Math.min(30, Math.floor(value))]] : [];
               })) as WildShapeForm["abilityScores"];
               const parseBonuses = (value: string, allowedKeys?: string[]) => Object.fromEntries(value.split(",").flatMap((part) => {
-                const match = part.trim().match(/^([a-z][a-z-]{0,40})\s*:\s*([+-]?\\d+)$/i);
+                const match = part.trim().match(/^([a-z][a-z-]{0,40})\s*:\s*([+-]?\d+)$/i);
                 if (!match || (allowedKeys && !allowedKeys.includes(match[1]!))) return [];
                 return [[match[1]!.toLowerCase(), Math.min(30, Math.max(-20, Number(match[2])))]];
               }));
