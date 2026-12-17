@@ -2061,8 +2061,16 @@
         "material": false,
         "materialDescription": ""
       },
-      "classes": [],
-      "classIds": [],
+      "classes": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
       "features": []
     },
     {
@@ -2084,8 +2092,16 @@
         "material": false,
         "materialDescription": ""
       },
-      "classes": [],
-      "classIds": [],
+      "classes": [
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
       "features": []
     },
     {
@@ -2112,8 +2128,14 @@
       },
       "damageFormula": "1d8",
       "damageType": "villám",
-      "classes": [],
-      "classIds": [],
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "wizard"
+      ],
       "features": []
     },
     {
@@ -2135,9 +2157,21 @@
         "material": true,
         "materialDescription": "egy csipet homok vagy rózsaszirom"
       },
-      "classes": [],
-      "classIds": [],
-      "features": []
+      "classes": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      }
     },
     {
       "id": "acid-splash",
@@ -2164,8 +2198,14 @@
       },
       "damageFormula": "1d6",
       "damageType": "sav",
-      "classes": [],
-      "classIds": [],
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "wizard"
+      ],
       "features": []
     },
     {
@@ -2192,8 +2232,14 @@
       },
       "damageFormula": "2d8",
       "damageType": "méreg",
-      "classes": [],
-      "classIds": [],
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "wizard"
+      ],
       "features": []
     },
     {
@@ -2215,9 +2261,19 @@
         "material": true,
         "materialDescription": "egy kevés pókháló"
       },
-      "classes": [],
-      "classIds": [],
-      "features": []
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "wizard"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      }
     },
     {
       "id": "stinking-cloud",
@@ -2238,9 +2294,21 @@
         "material": true,
         "materialDescription": "egy rohadt tojás"
       },
-      "classes": [],
-      "classIds": [],
-      "features": []
+      "classes": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      }
     },
     {
       "id": "polymorph",
@@ -2261,9 +2329,21 @@
         "material": true,
         "materialDescription": "egy hernyógubó"
       },
-      "classes": [],
-      "classIds": [],
-      "features": []
+      "classes": [
+        "bard",
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "druid",
+        "wizard"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      }
     },
     {
       "id": "starry-wisp",
