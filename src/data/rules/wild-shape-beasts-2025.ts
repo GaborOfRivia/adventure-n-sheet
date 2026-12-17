@@ -68,8 +68,8 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
       { id: "brown-bear-claw", name: "Karom", attackBonus: 5, reach: "5 láb", damage: "1d4+3", damageType: "vágó", effect: "Nagy vagy kisebb célpont elesik." },
     ],
     abilityScores: { str: 17, dex: 12, con: 15 }, skillBonuses: { perception: 3 },
-  },,
-{
+  },
+  {
     id: "mm2025-crocodile", name: "Krokodil (Crocodile)", creatureType: "Beast", size: "large", challengeRating: "1/2",
     armorClass: 12, hitPoints: 13, speeds: { walk: 20 },
     senses: [], traits: ["Visszatartott lélegzet: akár 1 órán át vissza tudja tartani a lélegzetét."],
