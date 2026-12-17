@@ -39,6 +39,9 @@ describe("additional 2025 Monster Manual Beast forms", () => {
     expect(form("mm2025-giant-crocodile")).toMatchObject({ challengeRating: "5", hitPoints: 85 });
     expect(form("mm2025-giant-frog")).toMatchObject({ challengeRating: "1/4", hitPoints: 18 });
     expect(form("mm2025-giant-goat")).toMatchObject({ challengeRating: "1/2", hitPoints: 19 });
+    const frogSwallow = form("mm2025-giant-frog").actions?.join(" ") ?? "";
+    expect(frogSwallow).toContain("nem használhatja a Harapás támadást");
+    expect(frogSwallow).toContain("5 láb mozgással");
   });
 
   it("applies level, Circle of the Moon, and CR limits to new forms", () => {
