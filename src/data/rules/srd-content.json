@@ -1665,7 +1665,48 @@
       "name": "A Csillagok köre",
       "source": "2024 PHB",
       "classId": "druid",
-      "features": []
+      "features": [
+        {
+          "id": "star-map",
+          "name": "Csillagtérkép",
+          "level": 3,
+          "activation": "passive",
+          "effects": [],
+          "description": "Létrehozol egy apró csillagtérképet, amely druida varázslataid varázsfókuszaként használható. Amíg a térképet a kezedben tartod, az Útmutatás (Guidance) és a Vezető sugár (Guiding Bolt) varázslat mindig elő van készítve. A Vezető sugarat varázshely felhasználása nélkül is elmondhatod a Bölcsesség-módosítóddal megegyező alkalommal (legalább egyszer); minden használatát hosszú pihenő végén visszanyered. Ha elveszíted a térképet, egy 1 órás szertartással újraalkothatod rövid vagy hosszú pihenő alatt; az új térkép megsemmisíti az előzőt. A térkép formáját választhatod vagy véletlenszerűen meghatározhatod: csillagképekkel díszített tekercs; apró lyukakkal átfúrt kőtábla; csillagjelekkel díszített owlbear-bőr; ébenfa borítású térképköteg; csillagmintás kristály; csillagképekkel vésett üveglemez."
+        },
+        {
+          "id": "starry-form",
+          "name": "Csillagforma",
+          "level": 3,
+          "activation": "bonus",
+          "effects": [],
+          "description": "Bónuszakcióként elköltheted az Alakváltásod egy használatát, hogy állatalak helyett csillagformát ölts. Megőrzöd a játékstatisztikáidat, tested fénylővé válik, és 10 percig 10 láb sugarú erős fényt, valamint további 10 láb sugarú félhomályt árasztasz. A forma idő előtt véget ér, ha külön akció nélkül megszünteted, Cselekvőképtelen állapotba kerülsz, vagy ismét használod ezt a képességet. A forma felvételekor válassz egy csillagképet: Íjász, Kehely vagy Sárkány. Íjász: a forma felvételekor, majd a további köreidben bónuszakcióként távolsági varázslattámadást végezhetsz egy 60 lábon belüli lény ellen; találatkor 1d8 + Bölcsesség-módosító sugárzó sebzést okozol. Kehely: amikor varázshely felhasználásával olyan varázslatot mondasz el, amely életerőt állít vissza, te vagy egy 30 lábon belüli lény 1d8 + Bölcsesség-módosító életerőt gyógyul. Sárkány: amikor Intelligencia- vagy Bölcsesség-próbát végzel, vagy Koncentráció fenntartásához Állóképesség-mentődobást teszel, a d20-on elért 9-es vagy kisebb eredményt 10-ként kezelheted."
+        },
+        {
+          "id": "cosmic-omen",
+          "name": "Kozmikus előjel",
+          "level": 6,
+          "activation": "reaction",
+          "effects": [],
+          "description": "Hosszú pihenő végén a Csillagtérképed segítségével előjeleket olvasol, és dobsz egy kockával. Páros eredmény esetén Jószerencse, páratlan eredmény esetén Baljós jel hatást kapsz a következő hosszú pihenőd végéig. Jószerencse: amikor egy általad látott, 30 lábon belüli lény d20-as próbát készül dobni, reakcióként dobhatsz 1d6-ot, és hozzáadhatod az eredményhez. Baljós jel: amikor egy általad látott, 30 lábon belüli lény d20-as próbát készül dobni, reakcióként dobhatsz 1d6-ot, és levonhatod az eredményből. A reakciót a Bölcsesség-módosítóddal megegyező alkalommal használhatod (legalább egyszer); minden használatát hosszú pihenő végén visszanyered."
+        },
+        {
+          "id": "twinkling-constellations",
+          "name": "Ragyogó csillagképek",
+          "level": 10,
+          "activation": "passive",
+          "effects": [],
+          "description": "A Csillagforma csillagképei erősebbé válnak: az Íjász és a Kehely 1d8-as kockája 2d8-ra nő. Amíg a Sárkány csillagkép aktív, 20 láb repülési sebességet kapsz, és lebeghetsz. Emellett minden köröd elején megváltoztathatod, melyik csillagkép ragyog rajtad."
+        },
+        {
+          "id": "full-of-stars",
+          "name": "Csillagokkal átitatva",
+          "level": 14,
+          "activation": "passive",
+          "effects": [],
+          "description": "Amíg Csillagformában vagy, tested részben testetlenné válik, és ellenállást szerzel az ütő, szúró és vágó sebzéssel szemben."
+        }
+      ]
     },
     {
       "id": "battle-master",
