@@ -567,6 +567,46 @@
           "description": "Mágikus cselekvésként elkölthetsz egy varázshelyet vagy az Alakváltás egy használatát, hogy anyagi összetevők nélkül elvarázsold az Ismerős megidézése (Find Familiar) varázslatot. Az így megidézett ismerős Tündér típusú, és a következő hosszú pihenőd végén eltűnik.",
           "activation": "action",
           "effects": []
+        },
+        {
+          "id": "wild-resurgence",
+          "name": "Vad megújulás",
+          "level": 5,
+          "description": "A természet erejével visszanyered az Alakváltás használatait. Ha nincs felhasználható Alakváltás-használatod, a körödben egyszer varázshely elköltésével visszaszerezhetsz egyet (nem igényel cselekvést). Emellett egy Alakváltás-használat elköltésével (nem igényel cselekvést) 1. szintű varázshelyet nyerhetsz vissza. Ezt a második lehetőséget hosszú pihenőnként csak egyszer használhatod.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "elemental-fury",
+          "name": "Elemi düh",
+          "level": 7,
+          "description": "Válassz az alábbi lehetőségek közül. Erőteljes varázslás: add hozzá a Bölcsesség-módosítódat a druida varázstrükkjeiddel okozott sebzéshez. Ősi csapás: körönként egyszer, amikor fegyverrel vagy Alakváltás közben vadállati támadással támadó dobással eltalálsz egy lényt, további 1d8 hideg, tűz, villám vagy mennydörgés sebzést okozhatsz (a sebzéstípust találatkor választod ki).",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "improved-elemental-fury",
+          "name": "Továbbfejlesztett elemi düh",
+          "level": 15,
+          "description": "Az Elemi düh választott lehetősége tovább erősödik. Erőteljes varázslás: ha legalább 10 láb hatótávú druida varázstrükköt varázsolsz, a varázslat hatótávja 300 lábbal nő. Ősi csapás: a további sebzés 2d8-ra nő.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "beast-spells",
+          "name": "Vadállati varázslatok",
+          "level": 18,
+          "description": "Alakváltás közben is varázsolhatsz vadállati alakban, kivéve azokat a varázslatokat, amelyeknek meghatározott értékű anyagi összetevőjük van, vagy amelyek anyagi összetevőjét a varázslat felemészti.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "archdruid",
+          "name": "Fődruida",
+          "level": 20,
+          "description": "A természet életereje folyamatosan átjár. Örökzöld Alakváltás: amikor Kezdeményezést dobsz, és nincs felhasználható Alakváltás-használatod, visszanyersz egyet. Természetmágus: hosszú pihenőnként egyszer több fel nem használt Alakváltás-használatot egyetlen varázshelyre válthatsz; minden elköltött használat 2 varázshelyszintet ad. Hosszú élet: a tested csak egy évet öregszik minden eltelt tíz év után.",
+          "activation": "passive",
+          "effects": []
         }
       ]
     },
@@ -1671,7 +1711,11 @@
           "name": "Csillagtérkép",
           "level": 3,
           "activation": "passive",
-          "uses": { "max": "@wis.mod", "minimum": 1, "recharge": "long" },
+          "uses": {
+            "max": "@wis.mod",
+            "minimum": 1,
+            "recharge": "long"
+          },
           "effects": [],
           "description": "Létrehozol egy apró csillagtérképet, amely druida varázslataid varázsfókuszaként használható. Amíg a térképet a kezedben tartod, az Útmutatás (Guidance) és a Jelölőcsóva (Guiding Bolt) varázslat mindig elő van készítve. A Jelölőcsóvát varázshely felhasználása nélkül is elmondhatod a Bölcsesség-módosítóddal megegyező alkalommal (legalább egyszer); minden használatát hosszú pihenő végén visszanyered. Ha elveszíted a térképet, egy 1 órás szertartással újraalkothatod rövid vagy hosszú pihenő alatt; az új térkép megsemmisíti az előzőt. A térkép formáját választhatod vagy véletlenszerűen meghatározhatod: csillagképekkel díszített tekercs; apró lyukakkal átfúrt kőtábla; csillagjelekkel díszített owlbear-bőr; ébenfa borítású térképköteg; csillagmintás kristály; csillagképekkel vésett üveglemez."
         },
