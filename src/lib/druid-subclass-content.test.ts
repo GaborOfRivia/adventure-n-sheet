@@ -84,7 +84,7 @@ describe("2024 PHB Druida – A Csillagok köre", () => {
   it("includes the Star Map and all three Starry Form constellations", () => {
     const map = circle?.features.find(({ id }) => id === "star-map")?.description ?? "";
     expect(map).toContain("Útmutatás (Guidance)");
-    expect(map).toContain("Vezető sugár (Guiding Bolt)");
+    expect(map).toContain("Jelölőcsóva (Guiding Bolt)");
     expect(map).toContain("1 órás szertartással");
     const form = circle?.features.find(({ id }) => id === "starry-form")?.description ?? "";
     for (const detail of ["10 percig", "Íjász", "Kehely", "Sárkány", "1d8", "30 lábon", "60 lábon", "Koncentráció"]) {
