@@ -207,11 +207,11 @@ describe("Druid · Vad alak statisztikái", () => {
     }];
     character.activeWildShapeFormId = "wolf";
 
-    const normalSheet = deriveSheet(character, SRD_CONTENT);
-    const shapedSheet = deriveSheet({ ...character, activeWildShapeFormId: undefined }, SRD_CONTENT);
-    expect(normalSheet.skills.perception?.bonus).toBe(5);
-    expect(normalSheet.savingThrows.dex.bonus).toBe(4);
-    expect(normalSheet.hitPoints.max).toBe(shapedSheet.hitPoints.max);
+    const shapedSheet = deriveSheet(character, SRD_CONTENT);
+    const normalSheet = deriveSheet({ ...character, activeWildShapeFormId: undefined }, SRD_CONTENT);
+    expect(shapedSheet.skills.perception?.bonus).toBe(5);
+    expect(shapedSheet.savingThrows.dex.bonus).toBe(4);
+    expect(shapedSheet.hitPoints.max).toBe(normalSheet.hitPoints.max);
   });
 });
 
