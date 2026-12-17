@@ -777,6 +777,7 @@ function Index() {
       return {
         ...current,
         activeWildShapeFormId: formId,
+        wildShapeRemainingSeconds: Math.max(1, Math.floor(druidLevel / 2)) * 3600,
         hp: { ...current.hp, temp: Math.max(current.hp.temp, temporaryHitPoints) },
         resources: {
           ...current.resources,
@@ -788,6 +789,17 @@ function Index() {
     setSpellCastNotice(`Alakváltás: ${form.name}. Elköltöttél 1 használatot, és ${temporaryHitPoints} ideiglenes ÉP-t kaptál. Az alak legfeljebb ${Math.max(1, Math.floor(druidLevel / 2))} óráig tarthat.`);
   }
 
+  function advanceWildShapeTime(seconds: number) {
+    if (!character.activeWildShapeFormId || typeof character.wildShapeRemainingSeconds !== "number") return;
+    const next = Math.max(0, character.wildShapeRemainingSeconds - seconds);
+    setCharacter((current) => ({
+      ...current,
+      wildShapeRemainingSeconds: next,
+      ...(next === 0 ? { activeWildShapeFormId: undefined } : {}),
+    }));
+    if (next === 0) setSpellCastNotice("Az Alakváltás időtartama lejárt; visszatértél a normál alakodba.");
+  }
+
   function endWildShape() {
     if (!character.activeWildShapeFormId) return;
     if (character.turnActionUsage?.bonusAction === true) {
@@ -797,6 +809,7 @@ function Index() {
     setCharacter((current) => ({
       ...current,
       activeWildShapeFormId: undefined,
+      wildShapeRemainingSeconds: undefined,
       turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
     }));
     setSpellCastNotice("Visszatértél a normál alakodba. Az ideiglenes ÉP megmarad, amíg el nem fogy vagy új ideiglenes ÉP-t nem kapsz.");
@@ -807,6 +820,8 @@ function Index() {
     setCharacter((current) => ({
       ...applyRest(current, deriveSheet(current, loadedContent), rest),
       ...(rest === "long" ? {
+        activeWildShapeFormId: undefined,
+        wildShapeRemainingSeconds: undefined,
         druidSpellPreparationAvailable: true,
         druidWildShapeFormChangedSinceLongRest: false,
         ...(current.subclasses?.druid === "circle-of-the-land" ? { druidLandChoiceAvailable: true } : {}),
@@ -7175,7 +7190,7 @@ function Index() {
           <article className="ddb-panel ddb-wild-shape-panel">
             <div className="ddb-panel-heading"><div><span className="ddb-eyebrow">DRUIDA · ALAK VÁLTÁSA</span><h3>Vad alakok</h3></div><strong>{(character.wildShapeForms ?? []).length}/{wildShapeLimits.knownForms} ismert forma</strong></div>
             <div className="ddb-wild-shape-rules"><span>Alakváltás: {wildShapeResource?.current ?? 0}/{wildShapeResource?.max ?? 0} használat</span><span>Max. FP: {wildShapeLimits.maximumChallengeRating}</span><span>Repülés: {wildShapeLimits.canFly ? "engedélyezett" : "8. druida szinttől"}</span><span>Időtartam: legfeljebb {Math.max(1, Math.floor(druidLevel / 2))} óra</span><span>Átváltozáskor kapott ideiglenes ÉP: {isCircleOfTheMoon ? druidLevel * 3 : druidLevel}</span></div>
-            {activeWildShapeForm && <div className="ddb-active-wild-shape"><strong>Aktív alak: {activeWildShapeForm.name}</strong><span>Az alakváltás bónuszakcióval ér véget. A forma statisztikái aktívak; az ideiglenes ÉP-t a karakterlap ÉP-mezője követi.</span><button type="button" className="ddb-secondary-button" disabled={character.turnActionUsage?.bonusAction === true} onClick={endWildShape}>Visszatérés normál alakba · bónuszakció</button></div>}
+            {activeWildShapeForm && <div className="ddb-active-wild-shape"><strong>Aktív alak: {activeWildShapeForm.name}</strong><span>Hátralévő idő: {typeof character.wildShapeRemainingSeconds === "number" ? `${Math.floor(character.wildShapeRemainingSeconds / 3600)} óra ${Math.floor((character.wildShapeRemainingSeconds % 3600) / 60)} perc` : "régi mentésből betöltött forma – az idő nincs követve"}. Az időt a játékban eltelt idő szerint vezesd.</span><div className="ddb-wild-shape-time-controls"><button type="button" className="ddb-secondary-button" disabled={typeof character.wildShapeRemainingSeconds !== "number"} onClick={() => advanceWildShapeTime(600)}>+10 perc eltelt</button><button type="button" className="ddb-secondary-button" disabled={typeof character.wildShapeRemainingSeconds !== "number"} onClick={() => advanceWildShapeTime(3600)}>+1 óra eltelt</button></div><span>A forma statisztikái aktívak; az ideiglenes ÉP-t a karakterlap ÉP-mezője követi.</span><button type="button" className="ddb-secondary-button" disabled={character.turnActionUsage?.bonusAction === true} onClick={endWildShape}>Visszatérés normál alakba · bónuszakció</button></div>}
             <form className="ddb-wild-shape-form" onSubmit={(event) => {
               event.preventDefault();
               const data = new FormData(event.currentTarget);
