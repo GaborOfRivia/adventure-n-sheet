@@ -87,7 +87,7 @@ describe("Druid spellbook rules", () => {
     const records = ids.map((id) => SPELLS.find((entry) => entry.id === id));
     expect(records.every(Boolean)).toBe(true);
     expect(SPELLS.filter((entry) => entry.level === 0 && isDruidSpell(entry))).toHaveLength(13);
-    expect(SPELLS.filter((entry) => entry.level === 1 && isDruidSpell(entry))).toHaveLength(17);
+    expect(SPELLS.filter((entry) => entry.level === 1 && isDruidSpell(entry))).toHaveLength(18);
     expect(records.map((entry) => entry?.classIds?.includes("druid"))).toEqual(ids.map(() => true));
     expect(spellDisplayName(records.find((entry) => entry?.id === "entangle")!)).toBe("Indafonat (Entangle)");
     expect(spellDisplayName(records.find((entry) => entry?.id === "druidcraft")!)).toBe("Druida bűbáj (Druidcraft)");
@@ -107,7 +107,7 @@ describe("Druid spellbook rules", () => {
     const ids = ["aura-of-vitality", "call-lightning", "conjure-animals", "daylight", "dispel-magic", "elemental-weapon", "feign-death", "meld-into-stone", "plant-growth", "protection-from-energy", "revivify", "sleet-storm", "speak-with-plants", "summon-fey", "water-breathing", "water-walk", "wind-wall"];
     const records = ids.map((id) => SPELLS.find((entry) => entry.id === id));
     expect(records.every(Boolean)).toBe(true);
-    expect(SPELLS.filter((entry) => entry.level === 3 && isDruidSpell(entry))).toHaveLength(18);
+    expect(SPELLS.filter((entry) => entry.level === 3 && isDruidSpell(entry))).toHaveLength(17);
     expect(records.map((entry) => entry?.classIds?.includes("druid") || isDruidSpell(entry!))).toEqual(ids.map(() => true));
     expect(spellDisplayName(SPELLS.find((entry) => entry.id === "call-lightning")!)).toBe("Villámhívás (Call Lightning)");
     expect(spellDisplayName(SPELLS.find((entry) => entry.id === "sleet-storm")!)).toBe("Jégesővihar (Sleet Storm)");
