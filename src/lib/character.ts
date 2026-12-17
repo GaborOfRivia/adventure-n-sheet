@@ -286,6 +286,8 @@ export interface Character {
   wildShapeForms?: WildShapeForm[];
   /** ID of the currently active saved Wild Shape form. */
   activeWildShapeFormId?: string;
+  /** Whether one known Beast form has been replaced since the last Long Rest. */
+  druidWildShapeFormChangedSinceLongRest?: boolean;
   spellIds?: string[];
   /** Prepared leveled spells; spellIds still stores selected/known spells. */
   preparedSpellIds?: string[];
@@ -350,6 +352,7 @@ export function defaultCharacter(): Character {
     equipment: [],
     wildShapeForms: [],
     activeWildShapeFormId: undefined,
+    druidWildShapeFormChangedSinceLongRest: false,
     spellIds: [],
     preparedSpellIds: [],
     conditions: [],
@@ -901,6 +904,7 @@ export function normalizeCharacter(
         })
       : [],
     activeWildShapeFormId: typeof r.activeWildShapeFormId === "string" && Array.isArray(r.wildShapeForms) && r.wildShapeForms.some((form) => form && typeof form === "object" && (form as WildShapeForm).id === r.activeWildShapeFormId) ? r.activeWildShapeFormId : undefined,
+    druidWildShapeFormChangedSinceLongRest: r.druidWildShapeFormChangedSinceLongRest === true,
     spellIds: Array.isArray(r.spellIds)
       ? r.spellIds.filter((id): id is string => typeof id === "string")
       : [],
