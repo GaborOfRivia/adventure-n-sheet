@@ -49,6 +49,7 @@ describe("2024 PHB Druida – A Tenger köre", () => {
       ["wrath-of-the-sea", 3],
       ["aquatic-affinity", 6],
       ["stormborn", 10],
+      ["oceanic-gift", 14],
     ]);
   });
 
