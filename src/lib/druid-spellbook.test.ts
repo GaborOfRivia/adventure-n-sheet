@@ -187,6 +187,17 @@ describe("Druid spellbook rules", () => {
     expect(preparedDruidSpells(character(9), preparedRecords, automatic)).toEqual([]);
   });
 
+  it("has spell records for every Circle of the Land terrain and Circle of the Moon bonus spell", () => {
+    const ids = [
+      ...druidAutomaticSpellIds(9, "circle-of-the-land", "arid"),
+      ...druidAutomaticSpellIds(9, "circle-of-the-land", "polar"),
+      ...druidAutomaticSpellIds(9, "circle-of-the-land", "temperate"),
+      ...druidAutomaticSpellIds(9, "circle-of-the-land", "tropical"),
+      ...druidAutomaticSpellIds(9, "circle-of-the-moon"),
+    ];
+    expect(ids.every((id) => SPELLS.some((entry) => entry.id === id))).toBe(true);
+  });
+
   it("automatically prepares Circle of the Moon spells at the PHB level milestones", () => {
     const moon = druidAutomaticSpellIds(9, "circle-of-the-moon");
     expect(druidAutomaticSpellIds(2, "circle-of-the-moon")).toEqual(["speak-with-animals"]);
