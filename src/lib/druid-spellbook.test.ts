@@ -182,7 +182,8 @@ describe("Druid spellbook rules", () => {
     const automatic = druidAutomaticSpellIds(9, "circle-of-the-sea");
     const preparedRecords = SPELLS.filter((entry) => automatic.includes(entry.id));
     expect(preparedRecords).toHaveLength(12);
-    expect(preparedRecords.every((entry) => isDruidSpell(entry))).toBe(true);
+    expect(preparedRecords.every((entry) => canCastDruidSpell(character(9), entry, automatic))).toBe(true);
+    expect(isDruidSpell(SPELLS.find((entry) => entry.id === "ray-of-frost")!)).toBe(false);
     expect(preparedDruidSpells(character(9), preparedRecords, automatic)).toEqual([]);
   });
 
