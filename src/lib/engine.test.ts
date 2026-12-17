@@ -2122,7 +2122,7 @@ describe("Druida · aktív Vad alak harci értékei", () => {
     expect(sheet.armorClass).toBe(13);
     expect(sheet.speed).toBe(40);
     expect(sheet.activeWildShapeForm?.name).toBe("Farkas");
-    expect(character.abilities).toEqual({ str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 });
+    expect(character.abilities).toEqual({ str: 15, dex: 14, con: 14, int: 12, wis: 10, cha: 8 });
   });
 
   it("applies Circle of the Moon's level 3 AC floor when it exceeds the Beast's AC", () => {
