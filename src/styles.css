@@ -1060,3 +1060,42 @@ body {
     gap: 6px;
   }
 }
+
+
+/* Stable character-page composition: avoid positional nth-of-type selectors. */
+.ddb-app[data-character-page="overview"] .ddb-main > :not(.ddb-section-heading):not(.ddb-roll-toolbar):not(.ddb-roll-error):not(.ddb-ability-grid):not(.ddb-skills-panel):not(.ddb-combat-grid):not(.ddb-rest-panel) {
+  display: none !important;
+}
+.ddb-app[data-character-page="combat"] .ddb-main > :not(.ddb-combat-grid):not(.ddb-rest-panel):not(.ddb-features-panel):not(.ddb-attacks-panel):not(.ddb-roll-log):not(.ddb-notes) {
+  display: none !important;
+}
+.ddb-app[data-character-page="spells"] .ddb-main > :not(.ddb-spells-panel) {
+  display: none !important;
+}
+.ddb-app[data-character-page="other"] .ddb-main > :not(.ddb-features-panel):not(.ddb-roll-log):not(.ddb-notes) {
+  display: none !important;
+}
+.ddb-app[data-character-page="overview"] .ddb-main > .ddb-skills-panel {
+  display: block !important;
+  margin-top: 0;
+}
+.ddb-app[data-character-page="overview"] .ddb-main > .ddb-combat-grid {
+  display: grid !important;
+}
+.ddb-app[data-character-page="overview"] .ddb-main > .ddb-rest-panel {
+  display: block !important;
+}
+.ddb-app[data-character-page="combat"] .ddb-main > .ddb-combat-grid {
+  display: grid !important;
+}
+.ddb-app[data-character-page="combat"] .ddb-main > .ddb-rest-panel,
+.ddb-app[data-character-page="combat"] .ddb-main > .ddb-features-panel,
+.ddb-app[data-character-page="combat"] .ddb-main > .ddb-attacks-panel,
+.ddb-app[data-character-page="combat"] .ddb-main > .ddb-roll-log,
+.ddb-app[data-character-page="combat"] .ddb-main > .ddb-notes,
+.ddb-app[data-character-page="spells"] .ddb-main > .ddb-spells-panel,
+.ddb-app[data-character-page="other"] .ddb-main > .ddb-features-panel,
+.ddb-app[data-character-page="other"] .ddb-main > .ddb-roll-log,
+.ddb-app[data-character-page="other"] .ddb-main > .ddb-notes {
+  display: block !important;
+}

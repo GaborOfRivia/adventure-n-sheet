@@ -2791,6 +2791,72 @@ function Index() {
             ))}
           </div>
 
+          <article className="ddb-panel ddb-skills-panel" id="kepzettsegek">
+            <div className="ddb-panel-heading">
+              <div>
+                <span className="ddb-eyebrow">PRÓBÁK</span>
+                <h3>Képzettségek</h3>
+              </div>
+              <span>◈</span>
+            </div>
+            <div className="ddb-skills-grid">
+              {SKILLS.map((skill) => {
+                const usesPrimalKnowledge =
+                  character.barbarianRageActive === true &&
+                  (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 3 &&
+                  ["acrobatics", "intimidation", "perception", "stealth", "survival"].includes(skill.id);
+                return (
+                <div className="ddb-skill-row" key={skill.id}>
+                  <button
+                    type="button"
+                    className={`ddb-proficiency-toggle ${character.skills[skill.id] ? "is-proficient" : ""}`}
+                    aria-label={`${skill.name} jártasságának váltása`}
+                    aria-pressed={(character.skills[skill.id] ?? 0) > 0}
+                    onClick={() =>
+                      setCharacter({
+                        ...character,
+                        skills: {
+                          ...character.skills,
+                          [skill.id]: (((character.skills[skill.id] ?? 0) + 1) % 3) as ProfLevel,
+                        },
+                      })
+                    }
+                  >
+                    {(character.skills[skill.id] ?? 0) === 2
+                      ? "E"
+                      : (character.skills[skill.id] ?? 0) === 1
+                        ? "J"
+                        : "·"}
+                  </button>
+                  <span>
+                    {skill.name}{" "}
+                    <small>
+                      ({ABILITIES.find((ability) => ability.id === (usesPrimalKnowledge ? "str" : skill.ability))?.short})
+                    </small>
+                  </span>
+                  <button
+                    className="ddb-row-roll"
+                    type="button"
+                    disabled={!rollReady}
+                    aria-label={`${skill.name}: ${signed(derived.skills[skill.id]?.bonus ?? 0)}`}
+                    onClick={() =>
+                      void performRoll(
+                        `1d20${signed(derived.skills[skill.id]?.bonus ?? 0)}`,
+                        skill.name,
+                        "skill",
+                        false,
+                        `skill.${skill.id}`,
+                      )
+                    }
+                  >
+                    {signed(derived.skills[skill.id]?.bonus ?? 0)}
+                  </button>
+                </div>
+                );
+              })}
+            </div>
+          </article>
+
           <div className="ddb-combat-grid">
             <article className="ddb-panel">
               <div className="ddb-panel-heading">
@@ -6518,71 +6584,6 @@ function Index() {
             </article>
           )}
 
-          <article className="ddb-panel ddb-skills-panel" id="kepzettsegek">
-            <div className="ddb-panel-heading">
-              <div>
-                <span className="ddb-eyebrow">PRÓBÁK</span>
-                <h3>Képzettségek</h3>
-              </div>
-              <span>◈</span>
-            </div>
-            <div className="ddb-skills-grid">
-              {SKILLS.map((skill) => {
-                const usesPrimalKnowledge =
-                  character.barbarianRageActive === true &&
-                  (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 3 &&
-                  ["acrobatics", "intimidation", "perception", "stealth", "survival"].includes(skill.id);
-                return (
-                <div className="ddb-skill-row" key={skill.id}>
-                  <button
-                    type="button"
-                    className={`ddb-proficiency-toggle ${character.skills[skill.id] ? "is-proficient" : ""}`}
-                    aria-label={`${skill.name} jártasságának váltása`}
-                    aria-pressed={(character.skills[skill.id] ?? 0) > 0}
-                    onClick={() =>
-                      setCharacter({
-                        ...character,
-                        skills: {
-                          ...character.skills,
-                          [skill.id]: (((character.skills[skill.id] ?? 0) + 1) % 3) as ProfLevel,
-                        },
-                      })
-                    }
-                  >
-                    {(character.skills[skill.id] ?? 0) === 2
-                      ? "E"
-                      : (character.skills[skill.id] ?? 0) === 1
-                        ? "J"
-                        : "·"}
-                  </button>
-                  <span>
-                    {skill.name}{" "}
-                    <small>
-                      ({ABILITIES.find((ability) => ability.id === (usesPrimalKnowledge ? "str" : skill.ability))?.short})
-                    </small>
-                  </span>
-                  <button
-                    className="ddb-row-roll"
-                    type="button"
-                    disabled={!rollReady}
-                    aria-label={`${skill.name}: ${signed(derived.skills[skill.id]?.bonus ?? 0)}`}
-                    onClick={() =>
-                      void performRoll(
-                        `1d20${signed(derived.skills[skill.id]?.bonus ?? 0)}`,
-                        skill.name,
-                        "skill",
-                        false,
-                        `skill.${skill.id}`,
-                      )
-                    }
-                  >
-                    {signed(derived.skills[skill.id]?.bonus ?? 0)}
-                  </button>
-                </div>
-                );
-              })}
-            </div>
-          </article>
           <article className="ddb-panel ddb-attacks-panel">
             <div className="ddb-panel-heading">
               <div>
