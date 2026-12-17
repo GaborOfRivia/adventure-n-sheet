@@ -139,6 +139,11 @@ export interface WildShapeForm {
   senses: string[];
   traits: string[];
   actions: string[];
+  /** Beast Strength, Dexterity, and Constitution; the Druid retains Int/Wis/Cha. */
+  abilityScores?: Partial<Record<"str" | "dex" | "con", number>>;
+  /** Final stat-block bonuses, used only when higher than the character's bonus. */
+  skillBonuses?: Record<string, number>;
+  savingThrowBonuses?: Partial<Record<AbilityId, number>>;
   notes?: string;
 }
 
@@ -899,6 +904,23 @@ export function normalizeCharacter(
             senses: cleanList(candidate.senses),
             traits: cleanList(candidate.traits),
             actions: cleanList(candidate.actions),
+            ...(candidate.abilityScores && typeof candidate.abilityScores === "object" ? {
+              abilityScores: Object.fromEntries((["str", "dex", "con"] as const).flatMap((ability) => {
+                const score = candidate.abilityScores?.[ability];
+                return Number.isFinite(score) ? [[ability, Math.min(30, Math.max(1, Math.floor(score!)))]] : [];
+              })) as WildShapeForm["abilityScores"],
+            } : {}),
+            ...(candidate.skillBonuses && typeof candidate.skillBonuses === "object" ? {
+              skillBonuses: Object.fromEntries(Object.entries(candidate.skillBonuses).flatMap(([key, value]) =>
+                /^[a-z][a-z-]{0,40}$/.test(key) && Number.isFinite(value) ? [[key, Math.min(30, Math.max(-20, Math.floor(value)))]] : []
+              )),
+            } : {}),
+            ...(candidate.savingThrowBonuses && typeof candidate.savingThrowBonuses === "object" ? {
+              savingThrowBonuses: Object.fromEntries(ABILITY_IDS.flatMap((ability) => {
+                const bonus = candidate.savingThrowBonuses?.[ability];
+                return Number.isFinite(bonus) ? [[ability, Math.min(30, Math.max(-20, Math.floor(bonus!)))]] : [];
+              })) as WildShapeForm["savingThrowBonuses"],
+            } : {}),
             ...(typeof candidate.notes === "string" && candidate.notes.trim() ? { notes: candidate.notes.trim().slice(0, 2000) } : {}),
           }];
         })
