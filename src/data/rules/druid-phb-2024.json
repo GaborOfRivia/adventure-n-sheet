@@ -1947,6 +1947,100 @@
         "druid"
       ],
       "features": []
+    },
+    {
+      "id": "ray-of-frost",
+      "name": "Fagyos sugár",
+      "englishName": "Ray of Frost",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Evokáció",
+      "description": "Távolsági varázslattámadást végzel egy 60 lábon belüli lény ellen. Találat esetén a célpont 1d8 hidegsebzést szenved, és a sebessége 10 lábbal csökken a következő köröd kezdetéig.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [],
+      "classIds": [],
+      "features": [],
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "1d8",
+      "damageType": "hideg"
+    },
+    {
+      "id": "shatter",
+      "name": "Zúzás",
+      "englishName": "Shatter",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Evokáció",
+      "description": "Egy általad választott pontból éles hangrobbanás tör elő. A pont körüli 10 láb sugarú gömbben minden lény Állóképesség-mentődobást tesz; sikertelenség esetén 3d8 mennydörgéssebzést szenved, siker esetén feleannyit. A területen lévő, nem viselt és nem hordozott nem mágikus tárgyak is elszenvedik a sebzést.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy csipet csillámpor"
+      },
+      "classes": [],
+      "classIds": [],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "damageFormula": "3d8",
+      "damageType": "mennydörgés",
+      "upcast": {
+        "formulaPerLevel": "1d8",
+        "startsAtLevel": 2
+      }
+    },
+    {
+      "id": "lightning-bolt",
+      "name": "Villámcsapás",
+      "englishName": "Lightning Bolt",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Evokáció",
+      "description": "Villám csap ki belőled egy 100 láb hosszú és 5 láb széles vonalban. A vonalban lévő minden lény Ügyesség-mentődobást tesz; sikertelenség esetén 8d6 villámsebzést szenved, siker esetén feleannyit. A vonalban lévő, viselt vagy hordozott tárgyakon kívüli gyúlékony tárgyak lángra lobbanhatnak.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (100 láb hosszú, 5 láb széles vonal)",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy darab szőrme és egy borostyán-, kristály- vagy üvegrúd"
+      },
+      "classes": [],
+      "classIds": [],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "8d6",
+      "damageType": "villám",
+      "upcast": {
+        "formulaPerLevel": "1d6",
+        "startsAtLevel": 3
+      }
     }
   ]
 }

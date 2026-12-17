@@ -1625,7 +1625,40 @@
       "name": "A Tenger köre",
       "source": "2024 PHB",
       "classId": "druid",
-      "features": []
+      "features": [
+        {
+          "id": "circle-of-the-sea-spells",
+          "name": "A Tenger körének varázslatai",
+          "level": 3,
+          "description": "A megadott druida-szintek elérésekor az adott varázslatok mindig elő vannak készítve. 3. szint: Fog Cloud, Gust of Wind, Ray of Frost, Shatter, Thunderwave; 5. szint: Lightning Bolt, Water Breathing; 7. szint: Control Water, Ice Storm; 9. szint: Conjure Elemental, Hold Monster.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "wrath-of-the-sea",
+          "name": "A tenger haragja",
+          "level": 3,
+          "description": "Bónuszakcióként elköltheted az Alakváltásod egy használatát, hogy 5 láb sugarú, tengeri permetből álló kisugárzást hozz létre magad körül 10 percre. A hatás korábban véget ér, ha külön cselekvés nélkül megszünteted, újra létrehozod, vagy Cselekvőképtelen állapotba kerülsz. A kisugárzás létrehozásakor, majd a következő köreidben bónuszakcióként választhatsz egy általad látott másik lényt a területen. A célpontnak Állóképesség-mentődobást kell tennie a varázslatmentő DC-d ellen. Sikertelenség esetén a Bölcsesség-módosítóddal megegyező számú d6 hidegsebzést szenved (legalább 1d6), és ha Nagy vagy kisebb, legfeljebb 15 lábbal eltávolodik tőled. Sikeres mentő esetén nem szenved sebzést és nem lökődik el.",
+          "activation": "bonus",
+          "effects": []
+        },
+        {
+          "id": "aquatic-affinity",
+          "name": "Vízi kötődés",
+          "level": 6,
+          "description": "A Tenger haragja kisugárzásod sugara 10 lábra nő. Emellett az úszási sebességed megegyezik a normál sebességeddel.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "stormborn",
+          "name": "Viharszülött",
+          "level": 10,
+          "description": "Amíg A tenger haragja aktív, repülési sebességet kapsz, amely megegyezik a normál sebességeddel, továbbá ellenállást szerzel a hideg-, villám- és mennydörgéssebzéssel szemben.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "circle-of-the-stars",

@@ -180,12 +180,18 @@ export function preparedDruidSpells(character: Character, spells: SpellRule[], a
     .map((spell) => spell.id);
 }
 
-export function druidAutomaticSpellIds(level: number): string[] {
-  return level >= 1 ? ["speak-with-animals"] : [];
+export function druidAutomaticSpellIds(level: number, subclassId?: string): string[] {
+  const ids = level >= 1 ? ["speak-with-animals"] : [];
+  if (subclassId !== "circle-of-the-sea") return ids;
+  if (level >= 3) ids.push("fog-cloud", "gust-of-wind", "ray-of-frost", "shatter", "thunderwave");
+  if (level >= 5) ids.push("lightning-bolt", "water-breathing");
+  if (level >= 7) ids.push("control-water", "ice-storm");
+  if (level >= 9) ids.push("conjure-elemental", "hold-monster");
+  return ids;
 }
 
 export function canCastDruidSpell(character: Character, spell: SpellRule, automaticIds: string[] = []): boolean {
-  if (!isDruidSpell(spell)) return false;
+  if (!isDruidSpell(spell) && !automaticIds.includes(spell.id)) return false;
   if (spell.level === 0) return (character.spellIds ?? []).includes(spell.id) || automaticIds.includes(spell.id);
   return (character.preparedSpellIds ?? []).includes(spell.id) || automaticIds.includes(spell.id);
 }

@@ -27,10 +27,11 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
   const [levelFilter, setLevelFilter] = useState("all");
   const [expandedSpellId, setExpandedSpellId] = useState<string | null>(null);
   const level = druidClassLevel(character);
-  const automaticIds = druidAutomaticSpellIds(level);
+  const automaticIds = druidAutomaticSpellIds(level, character.subclasses?.druid);
   const druidSpells = useMemo(
-    () => spells.filter(isDruidSpell).sort((a, b) => a.level - b.level || spellDisplayName(a).localeCompare(spellDisplayName(b), "hu")),
-    [spells],
+    () => spells.filter((spell) => isDruidSpell(spell) || automaticIds.includes(spell.id))
+      .sort((a, b) => a.level - b.level || spellDisplayName(a).localeCompare(spellDisplayName(b), "hu")),
+    [spells, automaticIds],
   );
   const cantrips = selectedDruidCantrips(character, spells);
   const prepared = preparedDruidSpells(character, spells, automaticIds);
@@ -44,7 +45,8 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
     const query = search.trim().toLocaleLowerCase("hu-HU");
     const matches = !query || [spellDisplayName(spell), spell.englishName, spell.description, spell.school]
       .some((value) => value?.toLocaleLowerCase("hu-HU").includes(query));
-    return matches && (levelFilter === "all" || spell.level === Number(levelFilter));
+    return matches && !automaticIds.includes(spell.id) &&
+      (levelFilter === "all" || spell.level === Number(levelFilter));
   });
   const selectedIds = new Set([...cantrips, ...prepared, ...automaticIds]);
   const displayedPrepared = editingPreparation ? draftPreparedIds : prepared;
@@ -106,7 +108,19 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
       </div>
       <section className="ddb-prepared-spells" aria-label="Mindig előkészített druida varázslatok">
         <h4>Mindig előkészítve</h4>
-        <p>Állatokkal beszélgetés (Speak with Animals) – a Druida nyelv képességből, nem számít bele az előkészítési keretbe.</p>
+        <p className="ddb-muted">Ezek a varázslatok képességből vagy alosztályból adódnak, nem számítanak bele az előkészítési keretbe.</p>
+        <div className="ddb-prepared-spell-list">
+          {druidSpells.filter((spell) => automaticIds.includes(spell.id)).map((spell) => (
+            <div className="ddb-prepared-spell" key={spell.id}>
+              <div className="ddb-prepared-spell-main">
+                <strong>{displayName(spell)}</strong>
+                <small>{spell.level === 0 ? "Varázstrükk" : `${spell.level}. szint`} · {spell.school ?? "Iskola nincs megadva"}</small>
+                {spell.description && <p>{spell.description}</p>}
+              </div>
+              <button type="button" onClick={() => onCast(spell)}>Elmondás</button>
+            </div>
+          ))}
+        </div>
       </section>
       <section className="ddb-prepared-spells" aria-label="Kiválasztott druida varázstrükkök">
         <h4>Kiválasztott varázstrükkök</h4>
