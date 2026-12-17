@@ -1510,7 +1510,7 @@ function Index() {
       return;
     }
     const preparedAsClericSpell = clericLevel > 0 && isClericSpell(spell) && canCastClericSpell(character, spell, clericAutomaticSpellIds);
-    const preparedAsDruidSpell = druidLevel > 0 && canCastDruidSpell(character, spell, druidAutomaticSpellIds(druidLevel, character.subclasses?.druid));
+    const preparedAsDruidSpell = druidLevel > 0 && canCastDruidSpell(character, spell, druidAutomaticSpellIds(druidLevel, character.subclasses?.druid, character.druidLandType));
     const starMapEntry = character.subclasses?.druid === "circle-of-the-stars"
       ? derived.features.find((feature) => feature.ownerType === "subclass" && feature.ownerId === "circle-of-the-stars" && feature.feature.id === "star-map")
       : undefined;
