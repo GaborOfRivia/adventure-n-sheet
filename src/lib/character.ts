@@ -161,6 +161,10 @@ export interface Character {
   divineOrderCantripId?: string;
   /** Chosen Druid Primal Order; Magician grants one additional Druid cantrip. */
   druidPrimalOrder?: "magician" | "warden";
+  /** The Circle of the Land terrain selected after a Long Rest. */
+  druidLandType?: "arid" | "polar" | "temperate" | "tropical";
+  /** A Long Rest has completed; the Circle of the Land terrain may be changed. */
+  druidLandChoiceAvailable?: boolean;
   /** A long rest has just completed; Druid prepared spells may now be changed. */
   druidSpellPreparationAvailable?: boolean;
   /** Druid level at which the last cantrip replacement was made. */
@@ -742,6 +746,8 @@ export function normalizeCharacter(
     hitPointGains: normalizeHitPointGains(r.hitPointGains, classes),
     classLevels,
     subclasses,
+    druidLandType: r.druidLandType === "arid" || r.druidLandType === "polar" || r.druidLandType === "temperate" || r.druidLandType === "tropical" ? r.druidLandType : undefined,
+    druidLandChoiceAvailable: r.druidLandChoiceAvailable === true,
     bardLoreMagicalDiscoverySpellIds,
     bardLoreMagicalDiscoveryLastChangedAtLevel,
     bardSpellReplacementLastChangedAtLevel,
