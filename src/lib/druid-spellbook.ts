@@ -182,6 +182,10 @@ export function preparedDruidSpells(character: Character, spells: SpellRule[], a
 
 export function druidAutomaticSpellIds(level: number, subclassId?: string): string[] {
   const ids = level >= 1 ? ["speak-with-animals"] : [];
+  if (subclassId === "circle-of-the-stars") {
+    if (level >= 3) ids.push("guidance", "guiding-bolt");
+    return ids;
+  }
   if (subclassId !== "circle-of-the-sea") return ids;
   if (level >= 3) ids.push("fog-cloud", "gust-of-wind", "ray-of-frost", "shatter", "thunderwave");
   if (level >= 5) ids.push("lightning-bolt", "water-breathing");
