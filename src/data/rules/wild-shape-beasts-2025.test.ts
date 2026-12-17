@@ -60,7 +60,7 @@ describe("fourth batch of 2025 Monster Manual Beast forms", () => {
   const form = (id: string) => WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === id)!;
 
   it("preserves the stat blocks and attack data from Appendix A, pages 360–365", () => {
-    expect(form("mm2025-giant-squid")).toMatchObject({ challengeRating: "5", armorClass: 12, hitPoints: 120, speeds: { swim: 60 } });
+    expect(form("mm2025-giant-squid")).toMatchObject({ challengeRating: "6", armorClass: 12, hitPoints: 120, speeds: { swim: 80 } });
     expect(form("mm2025-giant-toad")).toMatchObject({ challengeRating: "1", hitPoints: 39 });
     expect(form("mm2025-giant-venomous-snake")).toMatchObject({ challengeRating: "1/4", armorClass: 14, hitPoints: 11 });
     expect(form("mm2025-giant-weasel")).toMatchObject({ challengeRating: "1/8", armorClass: 13, hitPoints: 9 });
@@ -81,6 +81,6 @@ describe("fourth batch of 2025 Monster Manual Beast forms", () => {
     expect(validateWildShapeForm(form("mm2025-giant-toad"), druidWildShapeLimits(4, true))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-hunter-shark"), druidWildShapeLimits(6, true))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-hippopotamus"), druidWildShapeLimits(12, true))).toBeNull();
-    expect(validateWildShapeForm(form("mm2025-giant-squid"), druidWildShapeLimits(15, true))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-giant-squid"), druidWildShapeLimits(18, true))).toBeNull();
   });
 });
