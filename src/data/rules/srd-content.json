@@ -1700,7 +1700,7 @@
         },
         {
           "id": "oceanic-gift",
-          "name": "Óceáni ajándék",
+          "name": "Óceáni adottság",
           "level": 14,
           "description": "A Tenger haragja képesség kisugárzását nemcsak magad körül hozhatod létre: egy általad választott, legfeljebb 60 lábra lévő, önkéntes lény körül is megjelenítheted. A lény megkapja a kisugárzás minden előnyét, és a te varázslatmentő DC-det, valamint Bölcsesség-módosítódat használja. Ha egyszerre magad és a másik lény körül is létre akarod hozni a kisugárzást, két Alakváltás-használatot kell elköltened egy helyett.",
           "activation": "passive",
