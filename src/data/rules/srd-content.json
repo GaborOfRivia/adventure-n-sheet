@@ -1673,7 +1673,7 @@
           "activation": "passive",
           "uses": { "max": "@wis.mod", "minimum": 1, "recharge": "long" },
           "effects": [],
-          "description": "Létrehozol egy apró csillagtérképet, amely druida varázslataid varázsfókuszaként használható. Amíg a térképet a kezedben tartod, az Útmutatás (Guidance) és a Vezető sugár (Guiding Bolt) varázslat mindig elő van készítve. A Vezető sugarat varázshely felhasználása nélkül is elmondhatod a Bölcsesség-módosítóddal megegyező alkalommal (legalább egyszer); minden használatát hosszú pihenő végén visszanyered. Ha elveszíted a térképet, egy 1 órás szertartással újraalkothatod rövid vagy hosszú pihenő alatt; az új térkép megsemmisíti az előzőt. A térkép formáját választhatod vagy véletlenszerűen meghatározhatod: csillagképekkel díszített tekercs; apró lyukakkal átfúrt kőtábla; csillagjelekkel díszített owlbear-bőr; ébenfa borítású térképköteg; csillagmintás kristály; csillagképekkel vésett üveglemez."
+          "description": "Létrehozol egy apró csillagtérképet, amely druida varázslataid varázsfókuszaként használható. Amíg a térképet a kezedben tartod, az Útmutatás (Guidance) és a Jelölőcsóva (Guiding Bolt) varázslat mindig elő van készítve. A Jelölőcsóvát varázshely felhasználása nélkül is elmondhatod a Bölcsesség-módosítóddal megegyező alkalommal (legalább egyszer); minden használatát hosszú pihenő végén visszanyered. Ha elveszíted a térképet, egy 1 órás szertartással újraalkothatod rövid vagy hosszú pihenő alatt; az új térkép megsemmisíti az előzőt. A térkép formáját választhatod vagy véletlenszerűen meghatározhatod: csillagképekkel díszített tekercs; apró lyukakkal átfúrt kőtábla; csillagjelekkel díszített owlbear-bőr; ébenfa borítású térképköteg; csillagmintás kristály; csillagképekkel vésett üveglemez."
         },
         {
           "id": "starry-form",
@@ -3142,7 +3142,7 @@
       "ritual": false,
       "concentration": false,
       "id": "guiding-bolt",
-      "name": "Vezető sugár",
+      "name": "Jelölőcsóva",
       "level": 1,
       "school": "Evokáció",
       "description": "Fénylő energiát lövellsz egy hatótávon belüli lényre. Végezz távolsági varázslattámadást. Találat esetén a célpont sugárzó sebzést szenved, és a következő köröd végéig a következő ellene végrehajtott támadódobás előnnyel történik.",
