@@ -1,6 +1,6 @@
 import type { WildShapeForm } from "@/lib/character";
 
-// Transcribed from the user's 2025 Monster Manual, Appendix A: Animals, pp. 349–350.
+// Transcribed from the user's 2025 Monster Manual, Appendix A: Animals, pp. 349–365.
 // Rules text is summarized; numeric stat-block values and attack entries are retained.
 export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
@@ -237,7 +237,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
       "Lenyelés: egy általa megragadott Közepes vagy kisebb célpontot lenyel. A célpont nem marad Megragadott, de Vak és Megkötözött állapotba kerül, kívülről Teljes fedezék védi. A varangy egyszerre csak egy célpontot nyelhet le, és lenyelés közben nem használhatja a Harapás támadást. Minden körének végén a lenyelt célpont 3d6 savsebzést szenved. Ha a varangy meghal, a célpont kiszabadul, és 5 láb mozgással kimászhat a tetemből, elesetten távozva."
     ],
     attacks: [{ id: "giant-toad-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d6+2", damageType: "szúró", effect: "További 2d4 méregsebzés; Közepes vagy kisebb célpontot megragad (menekülési SF 12)." }],
-    abilityScores: { str: 15, dex: 13, con: 13 }, skillBonuses: { perception: 0 },
+    abilityScores: { str: 15, dex: 13, con: 13 },
   },
   {
     id: "mm2025-giant-venomous-snake", name: "Óriás mérges kígyó (Giant Venomous Snake)", creatureType: "Beast", size: "medium", challengeRating: "1/4",
