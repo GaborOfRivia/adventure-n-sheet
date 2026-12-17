@@ -291,6 +291,8 @@ export interface Character {
   wildShapeForms?: WildShapeForm[];
   /** ID of the currently active saved Wild Shape form. */
   activeWildShapeFormId?: string;
+  /** Remaining Wild Shape duration in seconds; elapsed in-world time is advanced manually. */
+  wildShapeRemainingSeconds?: number;
   /** Whether one known Beast form has been replaced since the last Long Rest. */
   druidWildShapeFormChangedSinceLongRest?: boolean;
   spellIds?: string[];
@@ -357,6 +359,7 @@ export function defaultCharacter(): Character {
     equipment: [],
     wildShapeForms: [],
     activeWildShapeFormId: undefined,
+    wildShapeRemainingSeconds: undefined,
     druidWildShapeFormChangedSinceLongRest: false,
     spellIds: [],
     preparedSpellIds: [],
@@ -926,6 +929,7 @@ export function normalizeCharacter(
         })
       : [],
     activeWildShapeFormId: typeof r.activeWildShapeFormId === "string" && Array.isArray(r.wildShapeForms) && r.wildShapeForms.some((form) => form && typeof form === "object" && (form as WildShapeForm).id === r.activeWildShapeFormId) ? r.activeWildShapeFormId : undefined,
+    wildShapeRemainingSeconds: Number.isFinite(r.wildShapeRemainingSeconds) && Number(r.wildShapeRemainingSeconds) >= 0 ? Math.min(72000, Math.floor(Number(r.wildShapeRemainingSeconds))) : undefined,
     druidWildShapeFormChangedSinceLongRest: r.druidWildShapeFormChangedSinceLongRest === true,
     spellIds: Array.isArray(r.spellIds)
       ? r.spellIds.filter((id): id is string => typeof id === "string")
