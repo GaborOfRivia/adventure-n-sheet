@@ -167,3 +167,22 @@ describe("Druid spellbook rules", () => {
     expect(canCastDruidSpell(druid, spells[1])).toBe(true);
   });
 });
+
+  it("automatically prepares Circle of the Sea spells at subclass level milestones", () => {
+    const expected = [
+      "fog-cloud", "gust-of-wind", "ray-of-frost", "shatter", "thunderwave",
+      "lightning-bolt", "water-breathing", "control-water", "ice-storm",
+      "conjure-elemental", "hold-monster",
+    ];
+    expect(druidAutomaticSpellIds(2, "circle-of-the-sea")).toEqual(["speak-with-animals"]);
+    expect(druidAutomaticSpellIds(3, "circle-of-the-sea").slice(1)).toEqual(expected.slice(0, 5));
+    expect(druidAutomaticSpellIds(5, "circle-of-the-sea").slice(1)).toEqual(expected.slice(0, 7));
+    expect(druidAutomaticSpellIds(7, "circle-of-the-sea").slice(1)).toEqual(expected.slice(0, 9));
+    expect(druidAutomaticSpellIds(9, "circle-of-the-sea").slice(1)).toEqual(expected);
+    const automatic = druidAutomaticSpellIds(9, "circle-of-the-sea");
+    const preparedRecords = SPELLS.filter((entry) => automatic.includes(entry.id));
+    expect(preparedRecords).toHaveLength(12);
+    expect(preparedRecords.every((entry) => isDruidSpell(entry))).toBe(true);
+    expect(preparedDruidSpells(character(9), preparedRecords, automatic)).toEqual([]);
+  });
+
