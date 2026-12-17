@@ -2123,7 +2123,7 @@
       "source": "PHB2024",
       "level": 1,
       "school": "Bűbáj",
-      "description": "Egy általad választott pont körüli 5 láb sugarú gömbben minden általad választott lénynek Bölcsesség mentődobást kell tennie. Sikertelenség esetén a lény a következő köre végéig Cselekvésképtelen lesz, majd megismétli a mentődobást. Újabb kudarc esetén a varázslat végéig Eszméletlen lesz. A varázslat véget ér az adott célponton, ha sebzést szenved, vagy valaki akcióval felébreszti. Az alvásra képtelen lények automatikusan sikerrel járnak.",
+      "description": "Egy általad választott pont körüli 5 láb sugarú gömbben minden általad választott lénynek Bölcsesség mentődobást kell tennie. Sikertelenség esetén a lény a következő köre végéig Cselekvésképtelen lesz, majd megismétli a mentődobást. Újabb kudarc esetén a varázslat végéig Eszméletlen lesz. A varázslat véget ér a célponton, ha sebzést szenved, vagy egy 5 lábon belüli lény akcióval felébreszti. Az alvásra képtelen vagy Kimerültségre immunis lények automatikusan sikerrel járnak.",
       "castingTime": "1 akció",
       "range": "50 láb",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -2133,7 +2133,7 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": ""
+        "materialDescription": "egy csipet homok vagy rózsaszirom"
       },
       "classes": [],
       "classIds": [],
@@ -2213,7 +2213,7 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": ""
+        "materialDescription": "egy kevés pókháló"
       },
       "classes": [],
       "classIds": [],
@@ -2236,7 +2236,7 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": ""
+        "materialDescription": "egy rohadt tojás"
       },
       "classes": [],
       "classIds": [],
@@ -2259,7 +2259,7 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": ""
+        "materialDescription": "egy hernyógubó"
       },
       "classes": [],
       "classIds": [],
