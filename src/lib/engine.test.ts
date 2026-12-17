@@ -154,6 +154,67 @@ function characterWithClass(classId: string, level: number) {
   return character;
 }
 
+describe("Druid · Vad alak statisztikái", () => {
+  it("uses the Beast's Strength, Dexterity and Constitution but retains Int, Wis and Cha", () => {
+    const character = characterWithClass("fighter", 5);
+    character.backgroundId = "soldier";
+    character.abilities = { str: 10, dex: 12, con: 18, int: 11, wis: 14, cha: 9 };
+    character.wildShapeForms = [{
+      id: "wolf",
+      name: "Farkas",
+      creatureType: "Beast",
+      size: "medium",
+      challengeRating: "1/4",
+      armorClass: 13,
+      hitPoints: 11,
+      speeds: { walk: 40 },
+      senses: [],
+      traits: [],
+      actions: [],
+      abilityScores: { str: 16, dex: 15, con: 14 },
+    }];
+    character.activeWildShapeFormId = "wolf";
+
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.abilities.str.score).toBe(16);
+    expect(sheet.abilities.dex.score).toBe(15);
+    expect(sheet.abilities.con.score).toBe(14);
+    expect(sheet.abilities.int.score).toBe(11);
+    expect(sheet.abilities.wis.score).toBe(14);
+    expect(sheet.abilities.cha.score).toBe(9);
+    expect(sheet.speed).toBe(40);
+  });
+
+  it("uses the higher of the character's and Beast's skill/save bonuses without changing the character's HP maximum", () => {
+    const character = characterWithClass("fighter", 5);
+    character.backgroundId = "soldier";
+    character.abilities = { str: 10, dex: 12, con: 18, int: 11, wis: 14, cha: 9 };
+    character.wildShapeForms = [{
+      id: "wolf",
+      name: "Farkas",
+      creatureType: "Beast",
+      size: "medium",
+      challengeRating: "1/4",
+      armorClass: 13,
+      hitPoints: 11,
+      speeds: { walk: 40 },
+      senses: [],
+      traits: [],
+      actions: [],
+      abilityScores: { str: 16, dex: 15, con: 14 },
+      skillBonuses: { perception: 5 },
+      savingThrowBonuses: { dex: 4 },
+    }];
+    character.activeWildShapeFormId = "wolf";
+
+    const normalSheet = deriveSheet(character, SRD_CONTENT);
+    const shapedSheet = deriveSheet({ ...character, activeWildShapeFormId: undefined }, SRD_CONTENT);
+    expect(normalSheet.skills.perception?.bonus).toBe(5);
+    expect(normalSheet.savingThrows.dex.bonus).toBe(4);
+    expect(normalSheet.hitPoints.max).toBe(shapedSheet.hitPoints.max);
+  });
+});
+
 describe("Barbarian · Vakmerő támadás", () => {
   it("can only be chosen before the first attack roll of the turn", () => {
     expect(canChooseRecklessAttack(false)).toBe(true);
