@@ -31,6 +31,7 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
   const [search, setSearch] = useState("");
   const [levelFilter, setLevelFilter] = useState("all");
   const [expandedSpellId, setExpandedSpellId] = useState<string | null>(null);
+  const [selectedAvailableSpellId, setSelectedAvailableSpellId] = useState("");
   const bardLevel = bardClassLevel(character);
   const discoveryIds = loreMagicalDiscoverySpellIds(character, spells);
   const discoveryOptions = loreMagicalDiscoveryOptions(spells, bardLevel);
@@ -191,33 +192,39 @@ export function BardSpellbook({ character, spells, onCharacterChange, onCast }: 
           </div>
         ) : <p className="ddb-muted">Még nincs kiválasztott varázslat.</p>}
       </section>
-      <div className="ddb-spellbook-list">
-        {filteredSpells.map((spell) => {
-          const selected = selectedIds.has(spell.id);
+      <section className="ddb-prepared-spells ddb-compact-spell-picker" aria-label="Választható bárdvarázslatok">
+        <h4>Választható varázslatok</h4>
+        <label className="ddb-field">Varázslat kiválasztása
+          <select value={selectedAvailableSpellId} onChange={(event) => setSelectedAvailableSpellId(event.target.value)}>
+            <option value="">Válassz varázslatot…</option>
+            {filteredSpells.map((spell) => (
+              <option key={spell.id} value={spell.id}>
+                {displayName(spell)} · {spell.level === 0 ? "Varázstrükk" : spell.level + ". szint"}
+              </option>
+            ))}
+          </select>
+        </label>
+        {(() => {
+          const spell = filteredSpells.find((entry) => entry.id === selectedAvailableSpellId);
+          if (!spell) return <p className="ddb-muted">Válassz egy varázslatot a teljes leírás megtekintéséhez.</p>;
           const isCantrip = spell.level === 0;
+          const selected = selectedIds.has(spell.id);
           const automatic = automaticPreparedIds.has(spell.id);
           const atLimit = isCantrip ? cantrips.length >= cantripLimit : manuallyPrepared.length >= preparationLimit;
           const canSelect = automatic ? false : selected ? canReplaceBardSpellSelection(character, isCantrip) : !atLimit;
           return (
-            <div className="ddb-spellbook-entry" key={spell.id}>
-              <div className="ddb-spellbook-entry-main">
-                <strong>{displayName(spell)}</strong>
-                <small>{isCantrip ? "Varázstrükk" : `${spell.level}. szint`} · {spell.school ?? "Iskola nincs megadva"}</small>
-                <button type="button" className="ddb-spellbook-detail-button"
-                  aria-expanded={expandedSpellId === spell.id}
-                  onClick={() => setExpandedSpellId(expandedSpellId === spell.id ? null : spell.id)}>
-                  {expandedSpellId === spell.id ? "Leírás elrejtése" : "Részletes leírás"}
-                </button>
-              </div>
+            <div className="ddb-compact-spell-preview">
+              <strong>{displayName(spell)}</strong>
+              <small>{isCantrip ? "Varázstrükk" : spell.level + ". szint"} · {spell.school ?? "Iskola nincs megadva"}</small>
+              <SpellDetails spell={spell} />
               <button type="button" disabled={!canSelect} onClick={() => toggle(spell)}>
                 {automatic ? "Automatikusan előkészítve" : selected ? "Csere szintlépéskor" : isCantrip ? "Varázstrükk kiválasztása" : "Előkészítés"}
               </button>
-              {expandedSpellId === spell.id && <SpellDetails spell={spell} />}
             </div>
           );
-        })}
-        {filteredSpells.length === 0 && <p className="ddb-muted">Nincs a keresésnek megfelelő, jelenleg elérhető varázslat.</p>}
-      </div>
+        })()}
+        {!filteredSpells.length && <p className="ddb-muted">Nincs a keresésnek megfelelő, jelenleg elérhető varázslat.</p>}
+      </section>
     </section>
   );
 }

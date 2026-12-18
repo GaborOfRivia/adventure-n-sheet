@@ -1242,3 +1242,82 @@ body {
     white-space: normal;
   }
 }
+
+
+/* Compact spell picker shared by Bard, Druid and Cleric spellbooks. */
+.ddb-app .ddb-compact-spell-picker {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+.ddb-app .ddb-compact-spell-picker .ddb-field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+.ddb-app .ddb-compact-spell-picker select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  white-space: normal;
+}
+.ddb-app .ddb-compact-spell-preview {
+  display: grid;
+  min-width: 0;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid #46596a;
+  border-radius: 6px;
+  background: #1b2631;
+}
+.ddb-app .ddb-compact-spell-preview > strong {
+  color: #f0f4f7;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.ddb-app .ddb-compact-spell-preview > small {
+  color: #aebdca;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.ddb-app .ddb-compact-spell-preview > button {
+  width: 100%;
+  min-height: 40px;
+  white-space: normal;
+}
+.ddb-app .ddb-compact-spell-preview .ddb-spellbook-details {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ddb-app .ddb-compact-spell-preview .ddb-spellbook-details p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.ddb-app .ddb-compact-spell-preview .ddb-spellbook-metadata {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 6px;
+}
+.ddb-app .ddb-compact-spell-preview .ddb-spellbook-entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ddb-app .ddb-compact-spell-preview .ddb-spell-slot-picker {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+@media (max-width: 600px) {
+  .ddb-app .ddb-compact-spell-preview { padding: 10px; }
+  .ddb-app .ddb-compact-spell-preview .ddb-spellbook-metadata {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ddb-app .ddb-compact-spell-preview .ddb-spellbook-entry-actions > button {
+    flex: 1 1 100%;
+  }
+}
