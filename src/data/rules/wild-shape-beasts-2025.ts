@@ -149,7 +149,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
     id: "mm2025-giant-centipede", name: "Óriás százlábú (Giant Centipede)", creatureType: "Beast", size: "small", challengeRating: "1/4",
     armorClass: 14, hitPoints: 9, speeds: { walk: 30, climb: 30 },
-    senses: ["Vaksötétlátás 30 láb"], traits: [],
+    senses: ["Vaklátás 30 láb"], traits: [],
     actions: ["Harapás találatakor a célpont a következő köre kezdetéig Mérgezett állapotba kerül."],
     attacks: [{ id: "giant-centipede-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d4+2", damageType: "szúró" }],
     abilityScores: { str: 5, dex: 14, con: 12 },
@@ -157,7 +157,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
     id: "mm2025-giant-constrictor-snake", name: "Óriás fojtókígyó (Giant Constrictor Snake)", creatureType: "Beast", size: "huge", challengeRating: "2",
     armorClass: 12, hitPoints: 60, speeds: { walk: 30 },
-    senses: ["Vaksötétlátás 10 láb"], traits: [],
+    senses: ["Vaklátás 10 láb"], traits: [],
     actions: [
       "Többtámadás: egy Harapás támadást hajt végre, majd Fojtást alkalmaz.",
       "Fojtás: Erő mentődobás (SF 14); egy legfeljebb Nagy méretű, 10 lábon belüli látható lényre. Sikertelenség esetén 2d8+4 zúzó sebzést szenved, és Megragadott állapotba kerül (menekülési SF 14)."
@@ -423,5 +423,77 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     actions: ["Fürge menekülés (Bónuszakció): a tigris a Kiválás vagy az Elrejtőzés akciót hajtja végre."],
     attacks: [{ id: "tiger-rend", name: "Hasítás", attackBonus: 5, reach: "5 láb", damage: "2d6+3", damageType: "vágó", effect: "Nagy vagy kisebb célpont elesik." }],
     abilityScores: { str: 17, dex: 16, con: 14 }, skillBonuses: { perception: 3, stealth: 7 },
+  },
+
+  {
+    id: "mm2025-camel", name: "Teve (Camel)", creatureType: "Beast", size: "large", challengeRating: "1/8",
+    armorClass: 10, hitPoints: 17, speeds: { walk: 50 }, senses: ["Sötétlátás 60 láb"],
+    traits: [], actions: [],
+    attacks: [{ id: "camel-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d4+2", damageType: "zúzó" }],
+    abilityScores: { str: 15, dex: 8, con: 17 },
+  },
+  {
+    id: "mm2025-constrictor-snake", name: "Fojtókígyó (Constrictor Snake)", creatureType: "Beast", size: "large", challengeRating: "1/4",
+    armorClass: 13, hitPoints: 13, speeds: { walk: 30, swim: 30 }, senses: ["Vaklátás 10 láb"], traits: [],
+    actions: ["Fojtás: Erő mentődobás (SF 12), egy Közepes vagy kisebb, 5 lábon belüli látható lény ellen; sikertelenség esetén 3d4 zúzó sebzést szenved, és Megragadott állapotba kerül (menekülési SF 12)."],
+    attacks: [{ id: "constrictor-snake-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d8+2", damageType: "szúró" }],
+    abilityScores: { str: 15, dex: 14, con: 12 }, skillBonuses: { perception: 2, stealth: 4 },
+  },
+  {
+    id: "mm2025-cat", name: "Macska (Cat)", creatureType: "Beast", size: "tiny", challengeRating: "0",
+    armorClass: 12, hitPoints: 2, speeds: { walk: 40, climb: 40 }, senses: ["Sötétlátás 60 láb"],
+    traits: ["Ugrás: az ugrástávolságát Erő helyett Ügyesség alapján határozza meg."], actions: [],
+    attacks: [{ id: "cat-scratch", name: "Karmolás", attackBonus: 4, reach: "5 láb", damage: "1", damageType: "vágó" }],
+    abilityScores: { str: 3, dex: 15, con: 10 }, skillBonuses: { perception: 3, stealth: 4 },
+  },
+  {
+    id: "mm2025-crab", name: "Rák (Crab)", creatureType: "Beast", size: "tiny", challengeRating: "0",
+    armorClass: 11, hitPoints: 3, speeds: { walk: 20, swim: 20 }, senses: ["Vaklátás 30 láb"],
+    traits: ["Kétéltű: levegőben és vízben is lélegzik."], actions: [],
+    attacks: [{ id: "crab-claw", name: "Olló", attackBonus: 2, reach: "5 láb", damage: "1", damageType: "zúzó" }],
+    abilityScores: { str: 6, dex: 11, con: 12 }, skillBonuses: { stealth: 2 },
+  },
+  {
+    id: "mm2025-giant-bat", name: "Óriásdenevér (Giant Bat)", creatureType: "Beast", size: "large", challengeRating: "1/4",
+    armorClass: 13, hitPoints: 22, speeds: { walk: 10, fly: 60 }, senses: ["Vaklátás 120 láb"], traits: [], actions: [],
+    attacks: [{ id: "giant-bat-bite", name: "Harapás", attackBonus: 5, reach: "5 láb", damage: "1d6+3", damageType: "szúró" }],
+    abilityScores: { str: 15, dex: 16, con: 11 },
+  },
+  {
+    id: "mm2025-giant-fire-beetle", name: "Óriás tűzbogár (Giant Fire Beetle)", creatureType: "Beast", size: "small", challengeRating: "0",
+    armorClass: 13, hitPoints: 4, speeds: { walk: 30, climb: 30 }, senses: ["Vaklátás 30 láb"],
+    traits: ["Fénykibocsátás: 10 láb sugarú erős fényt és további 10 lábnyi félhomályt bocsát ki."], actions: [],
+    attacks: [{ id: "giant-fire-beetle-bite", name: "Harapás", attackBonus: 1, reach: "5 láb", damage: "1", damageType: "tűz" }],
+    abilityScores: { str: 8, dex: 10, con: 12 }, notes: "Tűzellenállás.",
+  },
+  {
+    id: "mm2025-giant-hyena", name: "Óriáshiéna (Giant Hyena)", creatureType: "Beast", size: "large", challengeRating: "1",
+    armorClass: 12, hitPoints: 45, speeds: { walk: 50 }, senses: ["Sötétlátás 60 láb"], traits: [], actions: [],
+    attacks: [{ id: "giant-hyena-bite", name: "Harapás", attackBonus: 5, reach: "5 láb", damage: "2d6+3", damageType: "szúró" }],
+    abilityScores: { str: 16, dex: 14, con: 14 }, skillBonuses: { perception: 3 },
+    notes: "Vérzett célpont megsebzése után naponta egyszer bónuszakcióként a sebessége felével mozoghat, majd Harapás támadást hajthat végre.",
+  },
+  {
+    id: "mm2025-giant-lizard", name: "Óriásgyík (Giant Lizard)", creatureType: "Beast", size: "large", challengeRating: "1/4",
+    armorClass: 12, hitPoints: 19, speeds: { walk: 40, climb: 40 }, senses: ["Sötétlátás 60 láb"],
+    traits: ["Pókjárás: nehéz felületeken, akár mennyezeten is képes mászni képességpróba nélkül."], actions: [],
+    attacks: [{ id: "giant-lizard-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d8+2", damageType: "szúró" }],
+    abilityScores: { str: 15, dex: 12, con: 13 },
+  },
+  {
+    id: "mm2025-giant-octopus", name: "Óriáspolip (Giant Octopus)", creatureType: "Beast", size: "large", challengeRating: "1",
+    armorClass: 11, hitPoints: 45, speeds: { walk: 10, swim: 60 }, senses: ["Sötétlátás 60 láb"],
+    traits: ["Víz alatti légzés: kizárólag víz alatt képes lélegezni; a szárazföldön 1 órán át vissza tudja tartani a lélegzetét."],
+    actions: ["A Csáp találatakor egy Közepes vagy kisebb célpontot mind a nyolc csápjával megragad (menekülési SF 13), és amíg megragadott, Megkötözött."],
+    attacks: [{ id: "giant-octopus-tentacles", name: "Csápok", attackBonus: 5, reach: "10 láb", damage: "2d6+3", damageType: "zúzó" }],
+    abilityScores: { str: 17, dex: 13, con: 13 }, skillBonuses: { perception: 4, stealth: 5 },
+    notes: "Reakció – Tintafelhő (naponta 1): ha víz alatt sebzést szenved, 10 láb oldalhosszúságú, erősen homályosított kockát hoz létre maga körül, majd úszási sebességével mozoghat; a felhő 1 percig tart, vagy erős áramlat oszlatja el.",
+  },
+  {
+    id: "mm2025-giant-rat", name: "Óriáspatkány (Giant Rat)", creatureType: "Beast", size: "small", challengeRating: "1/8",
+    armorClass: 13, hitPoints: 7, speeds: { walk: 30, climb: 30 }, senses: ["Sötétlátás 60 láb"],
+    traits: ["Falkataktika: előnnyel támad, ha egy nem cselekvőképtelen szövetségese a célpont 5 lábán belül van."], actions: [],
+    attacks: [{ id: "giant-rat-bite", name: "Harapás", attackBonus: 5, reach: "5 láb", damage: "1d4+3", damageType: "szúró" }],
+    abilityScores: { str: 7, dex: 16, con: 11 }, skillBonuses: { perception: 2 },
   },
 ];
