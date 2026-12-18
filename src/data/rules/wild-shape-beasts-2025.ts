@@ -625,9 +625,8 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
       "Összenyomódás: akár 1 hüvelyk széles résen is átfér anélkül, hogy többletmozgást használna.",
       "Víz alatti légzés: kizárólag víz alatt képes lélegezni."
     ],
-    actions: [],
+    actions: ["Reakció – Tintafelhő (naponta 1): ha egy lény víz alatt befejezi a körét a polip 5 lábán belül, a polip tintát bocsát ki, amely 5 láb oldalhosszúságú, erősen homályosított kockát tölt meg maga körül 1 percre, vagy amíg erős áramlat el nem oszlatja; ezután a polip úszási sebességével mozoghat."],
     attacks: [{ id: "octopus-tentacles", name: "Csápok", attackBonus: 4, reach: "5 láb", damage: "1", damageType: "zúzó" }],
     abilityScores: { str: 4, dex: 15, con: 11 }, skillBonuses: { perception: 2, stealth: 6 },
-    reactions: ["Tintafelhő (naponta 1): ha egy lény víz alatt befejezi a körét a polip 5 lábán belül, a polip tintát bocsát ki, amely 5 láb oldalhosszúságú, erősen homályosított kockát tölt meg maga körül 1 percre, vagy amíg erős áramlat el nem oszlatja; ezután a polip úszási sebességével mozoghat."]
   },
 ];
