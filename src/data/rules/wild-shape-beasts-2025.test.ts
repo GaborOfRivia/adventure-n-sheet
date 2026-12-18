@@ -4,13 +4,13 @@ import { druidWildShapeLimits, validateWildShapeForm } from "@/lib/wild-shape";
 
 describe("2025 Monster Manual Wild Shape catalogue", () => {
   it("contains unique Beast forms with usable core stat blocks", () => {
-    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(40);
-    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(40);
+    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(48);
+    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(48);
     for (const form of WILD_SHAPE_BEASTS_2025) {
       expect(form.creatureType).toBe("Beast");
       expect(form.armorClass).toBeGreaterThan(0);
       expect(form.hitPoints).toBeGreaterThan(0);
-      expect(form.attacks?.length).toBeGreaterThan(0);
+      expect((form.attacks?.length ?? 0) + (form.actions?.length ?? 0)).toBeGreaterThan(0);
     }
   });
 
@@ -111,5 +111,36 @@ describe("fifth batch of 2025 Monster Manual Beast forms", () => {
     expect(validateWildShapeForm(form("mm2025-plesiosaurus"), druidWildShapeLimits(6, true))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-polar-bear"), druidWildShapeLimits(6, true))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-plesiosaurus"), druidWildShapeLimits(20))).toContain("FP");
+  });
+});
+
+
+describe("sixth batch of 2025 Monster Manual Beast forms", () => {
+  const form = (id: string) => WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === id)!;
+
+  it("preserves the stat blocks and attack data from Appendix A, pages 368–369", () => {
+    expect(form("mm2025-raven")).toMatchObject({ challengeRating: "0", armorClass: 12, hitPoints: 2, speeds: { fly: 50 } });
+    expect(form("mm2025-reef-shark")).toMatchObject({ challengeRating: "1/2", armorClass: 12, hitPoints: 22, speeds: { swim: 30 } });
+    expect(form("mm2025-rhinoceros")).toMatchObject({ challengeRating: "2", armorClass: 13, hitPoints: 45 });
+    expect(form("mm2025-riding-horse")).toMatchObject({ challengeRating: "1/4", armorClass: 11, hitPoints: 13, speeds: { walk: 60 } });
+    expect(form("mm2025-saber-toothed-tiger")).toMatchObject({ challengeRating: "2", armorClass: 13, hitPoints: 52 });
+    expect(form("mm2025-scorpion")).toMatchObject({ challengeRating: "0", armorClass: 11, hitPoints: 1 });
+    expect(form("mm2025-seahorse")).toMatchObject({ challengeRating: "0", armorClass: 12, hitPoints: 1, speeds: { swim: 20 }, attacks: [] });
+    expect(form("mm2025-spider")).toMatchObject({ challengeRating: "0", armorClass: 12, hitPoints: 1, speeds: { climb: 20 } });
+    expect(form("mm2025-rhinoceros").actions?.join(" ")).toContain("további 2d8 szúró sebzést");
+    expect(form("mm2025-saber-toothed-tiger").actions?.join(" ")).toContain("két Hasítás támadást");
+    expect(form("mm2025-seahorse").actions?.join(" ")).toContain("alkalmi támadást");
+    expect(form("mm2025-spider").traits?.join(" ")).toContain("Hálóvándor");
+  });
+
+  it("applies Druid level, Circle of the Moon, and CR limits to this batch", () => {
+    expect(validateWildShapeForm(form("mm2025-raven"), druidWildShapeLimits(2))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-reef-shark"), druidWildShapeLimits(2))).toContain("FP");
+    expect(validateWildShapeForm(form("mm2025-reef-shark"), druidWildShapeLimits(4))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-rhinoceros"), druidWildShapeLimits(6, true))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-rhinoceros"), druidWildShapeLimits(20))).toContain("FP");
+    expect(validateWildShapeForm(form("mm2025-saber-toothed-tiger"), druidWildShapeLimits(6, true))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-saber-toothed-tiger"), druidWildShapeLimits(6))).toContain("FP");
+    expect(validateWildShapeForm(form("mm2025-seahorse"), druidWildShapeLimits(2))).toBeNull();
   });
 });
