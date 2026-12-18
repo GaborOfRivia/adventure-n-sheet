@@ -667,4 +667,41 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     attacks: [{ id: "octopus-tentacles", name: "Csápok", attackBonus: 4, reach: "5 láb", damage: "1", damageType: "zúzó" }],
     abilityScores: { str: 4, dex: 15, con: 11 }, skillBonuses: { perception: 2, stealth: 6 },
   },
+
+  {
+    id: "mm2025-venomous-snake", name: "Mérges kígyó (Venomous Snake)", creatureType: "Beast", size: "tiny", challengeRating: "1/8",
+    armorClass: 12, hitPoints: 5, speeds: { walk: 30, swim: 30 },
+    senses: ["Vaklátás 10 láb"], traits: [], actions: [],
+    attacks: [{ id: "venomous-snake-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d4+2", damageType: "szúró", effect: "A célpont további 1d6 méregsebzést szenved." }],
+    abilityScores: { str: 2, dex: 15, con: 11 },
+  },
+  {
+    id: "mm2025-vulture", name: "Keselyű (Vulture)", creatureType: "Beast", size: "medium", challengeRating: "0",
+    armorClass: 10, hitPoints: 5, speeds: { walk: 10, fly: 50 },
+    senses: [], traits: ["Falkataktika: előnnyel támad, ha egy nem cselekvőképtelen szövetségese a célpont 5 lábán belül van."], actions: [],
+    attacks: [{ id: "vulture-beak", name: "Csőr", attackBonus: 2, reach: "5 láb", damage: "1d4", damageType: "szúró" }],
+    abilityScores: { str: 7, dex: 10, con: 13 }, skillBonuses: { perception: 3 },
+  },
+  {
+    id: "mm2025-warhorse", name: "Harci ló (Warhorse)", creatureType: "Beast", size: "large", challengeRating: "1/2",
+    armorClass: 11, hitPoints: 19, speeds: { walk: 50 },
+    senses: [], traits: [], actions: [],
+    attacks: [{ id: "warhorse-hooves", name: "Paták", attackBonus: 6, reach: "5 láb", damage: "1d8+4", damageType: "zúzó", effect: "Nagy vagy kisebb célpont ellen további 2d4 zúzó sebzést okoz és elesést idéz elő, ha a ló közvetlenül a találat előtt legalább 20 lábat egyenes vonalban mozgott felé." }],
+    abilityScores: { str: 18, dex: 12, con: 13 },
+  },
+  {
+    id: "mm2025-weasel", name: "Menyét (Weasel)", creatureType: "Beast", size: "tiny", challengeRating: "0",
+    armorClass: 13, hitPoints: 1, speeds: { walk: 30, climb: 30 },
+    senses: ["Sötétlátás 60 láb"], traits: [], actions: [],
+    attacks: [{ id: "weasel-bite", name: "Harapás", attackBonus: 5, reach: "5 láb", damage: "1", damageType: "szúró" }],
+    abilityScores: { str: 3, dex: 15, con: 8 }, skillBonuses: { acrobatics: 5, perception: 3, stealth: 5 },
+  },
+  {
+    id: "mm2025-wolf", name: "Farkas (Wolf)", creatureType: "Beast", size: "medium", challengeRating: "1/4",
+    armorClass: 12, hitPoints: 11, speeds: { walk: 40 },
+    senses: ["Sötétlátás 60 láb"], traits: ["Falkataktika: előnnyel támad, ha egy nem cselekvőképtelen szövetségese a célpont 5 lábán belül van."], actions: [],
+    attacks: [{ id: "wolf-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d6+2", damageType: "szúró", effect: "Közepes vagy kisebb célpont elesik." }],
+    abilityScores: { str: 14, dex: 15, con: 12 }, skillBonuses: { perception: 5, stealth: 4 },
+  },
+
 ];
