@@ -4,8 +4,8 @@ import { druidWildShapeLimits, validateWildShapeForm } from "@/lib/wild-shape";
 
 describe("2025 Monster Manual Wild Shape catalogue", () => {
   it("contains unique Beast forms with usable core stat blocks", () => {
-    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(78);
-    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(78);
+    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(83);
+    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(83);
     for (const form of WILD_SHAPE_BEASTS_2025) {
       expect(form.creatureType).toBe("Beast");
       expect(form.armorClass).toBeGreaterThan(0);
@@ -235,5 +235,32 @@ describe("eleventh batch of 2025 Monster Manual Beast forms", () => {
     expect(validateWildShapeForm(form("mm2025-ape"), druidWildShapeLimits(4))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-triceratops"), druidWildShapeLimits(15, true))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-triceratops"), druidWildShapeLimits(15))).toContain("FP");
+  });
+});
+
+ 
+describe("twelfth batch of 2025 Monster Manual Beast forms", () => {
+  const form = (id: string) => WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === id)!;
+
+  it("preserves the stat blocks and attack data for the final common beasts", () => {
+    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(83);
+    expect(form("mm2025-venomous-snake")).toMatchObject({ challengeRating: "1/8", armorClass: 12, hitPoints: 5, speeds: { walk: 30, swim: 30 }, senses: ["Vaklátás 10 láb"] });
+    expect(form("mm2025-venomous-snake").attacks?.[0]).toMatchObject({ attackBonus: 4, damage: "1d4+2", effect: expect.stringContaining("1d6") });
+    expect(form("mm2025-vulture")).toMatchObject({ challengeRating: "0", armorClass: 10, hitPoints: 5, speeds: { fly: 50 } });
+    expect(form("mm2025-warhorse")).toMatchObject({ challengeRating: "1/2", armorClass: 11, hitPoints: 19, speeds: { walk: 50 } });
+    expect(form("mm2025-warhorse").attacks?.[0].effect).toContain("2d4");
+    expect(form("mm2025-weasel")).toMatchObject({ challengeRating: "0", armorClass: 13, hitPoints: 1, speeds: { climb: 30 } });
+    expect(form("mm2025-wolf")).toMatchObject({ challengeRating: "1/4", armorClass: 12, hitPoints: 11, speeds: { walk: 40 } });
+    expect(form("mm2025-wolf").attacks?.[0].effect).toContain("elesik");
+  });
+
+  it("applies CR and flight limits to the twelfth batch", () => {
+    expect(validateWildShapeForm(form("mm2025-venomous-snake"), druidWildShapeLimits(2))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-vulture"), druidWildShapeLimits(2))).toContain("druida 8. szintjétől");
+    expect(validateWildShapeForm(form("mm2025-warhorse"), druidWildShapeLimits(2))).toContain("FP");
+    expect(validateWildShapeForm(form("mm2025-warhorse"), druidWildShapeLimits(4))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-vulture"), druidWildShapeLimits(8))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-weasel"), druidWildShapeLimits(2))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-wolf"), druidWildShapeLimits(2))).toBeNull();
   });
 });
