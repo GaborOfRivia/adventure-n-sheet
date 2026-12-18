@@ -104,7 +104,7 @@ describe("fifth batch of 2025 Monster Manual Beast forms", () => {
   });
 
   it("applies Druid level, Circle of the Moon, CR, and flight limits to this batch", () => {
-    expect(validateWildShapeForm(form("mm2025-owl"), druidWildShapeLimits(2))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-owl"), druidWildShapeLimits(2))).toContain("druida 8. szintjétől");
     expect(validateWildShapeForm(form("mm2025-panther"), druidWildShapeLimits(2))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-pteranodon"), druidWildShapeLimits(2))).toContain("druida 8. szintjétől");
     expect(validateWildShapeForm(form("mm2025-pteranodon"), druidWildShapeLimits(8))).toBeNull();
