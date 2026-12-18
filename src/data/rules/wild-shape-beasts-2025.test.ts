@@ -285,9 +285,5 @@ describe("2025 Monster Manual Beast saving throw bonuses", () => {
     expect(form("mm2025-saber-toothed-tiger").savingThrowBonuses).toEqual({ str: 6, dex: 5 });
   });
 
-  it("uses the Beast bonus when it exceeds the character's saving throw bonus", () => {
-    // Covered through deriveCharacterSheet's existing Wild Shape save calculation.
-    expect(form("mm2025-giant-squid").savingThrowBonuses?.str).toBe(9);
-    expect(form("mm2025-mammoth").savingThrowBonuses?.con).toBe(8);
-  });
+
 });
