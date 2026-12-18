@@ -147,10 +147,8 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     id: "mm2025-elephant", name: "Elefánt (Elephant)", creatureType: "Beast", size: "huge", challengeRating: "4",
     armorClass: 12, hitPoints: 76, speeds: { walk: 40 },
     senses: [], traits: [],
-    actions: [
-      "Többtámadás: két Öklelés támadást hajt végre.",
-      "Letaposás (Bónuszakció): egy 5 lábon belüli, földön fekvő lény Ügyesség mentőt dob (SF 16); sikertelenség esetén 2d10+6 zúzó sebzést szenved, siker esetén feleannyit."
-    ],
+    actions: ["Többtámadás: két Öklelés támadást hajt végre."],
+    bonusActions: ["Letaposás: egy 5 lábon belüli, földön fekvő lény Ügyesség mentőt dob (SF 16); sikertelenség esetén 2d10+6 zúzó sebzést szenved, siker esetén feleannyit."],
     attacks: [{ id: "elephant-gore", name: "Öklelés", attackBonus: 8, reach: "5 láb", damage: "2d8+6", damageType: "szúró", effect: "Hatalmas vagy kisebb célpont elesik, ha az elefánt előtte legalább 20 lábat egyenes vonalban mozgott felé." }],
     abilityScores: { str: 22, dex: 9, con: 17 },
   },
@@ -254,9 +252,9 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     senses: ["Sötétlátás 120 láb"], traits: ["Víz alatti légzés: kizárólag víz alatt képes lélegezni."],
     actions: [
       "Többtámadás: egy Harapás és egy Csáp támadást hajt végre.",
-      "Csáp: Hatalmas vagy kisebb célpontot megragad (menekülési SF 16), majd legfeljebb 10 lábbal egyenes vonalban maga felé húzhatja.",
-      "Reakció – Tintafelhő (naponta 1): ha víz alatt sebzést szenved, 15 láb oldalhosszúságú, erősen homályosított kockát hoz létre maga körül, majd úszási sebességével mozoghat. A felhő 1 percig tart, vagy amíg erős áramlat el nem oszlatja."
+      "Csáp: Hatalmas vagy kisebb célpontot megragad (menekülési SF 16), majd legfeljebb 10 lábbal egyenes vonalban maga felé húzhatja."
     ],
+    reactions: ["Tintafelhő (naponta 1): ha víz alatt sebzést szenved, 15 láb oldalhosszúságú, erősen homályosított kockát hoz létre maga körül, majd úszási sebességével mozoghat. A felhő 1 percig tart, vagy amíg erős áramlat el nem oszlatja."],
     attacks: [
       { id: "giant-squid-bite", name: "Harapás", attackBonus: 9, reach: "5 láb", damage: "4d10+6", damageType: "szúró" },
       { id: "giant-squid-tentacle", name: "Csáp", attackBonus: 9, reach: "15 láb", damage: "3d8+6", damageType: "zúzó", effect: "Hatalmas vagy kisebb célpontot megragad (menekülési SF 16), és legfeljebb 10 lábbal maga felé húzhatja." }
@@ -322,6 +320,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     armorClass: 11, hitPoints: 5, speeds: { walk: 50 },
     senses: ["Sötétlátás 60 láb"], traits: ["Falkataktika: előnnyel támad, ha egy nem cselekvőképtelen szövetségese a célpont 5 lábán belül van."],
     actions: [],
+    bonusActions: ["Tomboló roham (naponta 1): miután sebzést okoz egy már Vérzett lénynek, a hiéna a sebessége feléig mozoghat, majd egy Harapás támadást hajt végre."],
     attacks: [{ id: "hyena-bite", name: "Harapás", attackBonus: 2, reach: "5 láb", damage: "1d6", damageType: "szúró" }],
     abilityScores: { str: 11, dex: 13, con: 12 }, skillBonuses: { perception: 3 },
   },
@@ -346,7 +345,8 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     id: "mm2025-panther", name: "Párduc (Panther)", creatureType: "Beast", size: "medium", challengeRating: "1/4",
     armorClass: 13, hitPoints: 13, speeds: { walk: 50, climb: 40 },
     senses: ["Sötétlátás 60 láb"], traits: [],
-    actions: ["Fürge menekülés (Bónuszakció): a párduc a Kiválás vagy az Elrejtőzés akciót hajtja végre."],
+    actions: [],
+    bonusActions: ["Fürge menekülés: a párduc a Kiválás vagy az Elrejtőzés akciót hajtja végre."],
     attacks: [{ id: "panther-rend", name: "Hasítás", attackBonus: 5, reach: "5 láb", damage: "1d6+3", damageType: "vágó" }],
     abilityScores: { str: 14, dex: 16, con: 10 }, skillBonuses: { perception: 4, stealth: 7 },
   },
@@ -425,7 +425,8 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     id: "mm2025-saber-toothed-tiger", name: "Kardfogú tigris (Saber-Toothed Tiger)", creatureType: "Beast", size: "large", challengeRating: "2",
     armorClass: 13, hitPoints: 52, speeds: { walk: 40 },
     senses: ["Sötétlátás 60 láb"], traits: ["Nagy ugrás: 10 láb nekifutással legfeljebb 25 láb hosszú ugrásra képes."],
-    actions: ["Többtámadás: két Hasítás támadást hajt végre.", "Fürge menekülés (Bónuszakció): a tigris a Kiválás vagy az Elrejtőzés akciót hajtja végre."],
+    actions: ["Többtámadás: két Hasítás támadást hajt végre."],
+    bonusActions: ["Fürge menekülés: a tigris a Kiválás vagy az Elrejtőzés akciót hajtja végre."],
     attacks: [{ id: "saber-toothed-tiger-rend", name: "Hasítás", attackBonus: 6, reach: "5 láb", damage: "2d6+4", damageType: "vágó" }],
     abilityScores: { str: 18, dex: 17, con: 15 }, savingThrowBonuses: { str: 6, dex: 5 }, skillBonuses: { perception: 5, stealth: 7 },
   },
@@ -458,7 +459,8 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     id: "mm2025-tiger", name: "Tigris (Tiger)", creatureType: "Beast", size: "large", challengeRating: "1",
     armorClass: 13, hitPoints: 30, speeds: { walk: 40 },
     senses: ["Sötétlátás 60 láb"], traits: [],
-    actions: ["Fürge menekülés (Bónuszakció): a tigris a Kiválás vagy az Elrejtőzés akciót hajtja végre."],
+    actions: [],
+    bonusActions: ["Fürge menekülés: a tigris a Kiválás vagy az Elrejtőzés akciót hajtja végre."],
     attacks: [{ id: "tiger-rend", name: "Hasítás", attackBonus: 5, reach: "5 láb", damage: "2d6+3", damageType: "vágó", effect: "Nagy vagy kisebb célpont elesik." }],
     abilityScores: { str: 17, dex: 16, con: 14 }, skillBonuses: { perception: 3, stealth: 7 },
   },
@@ -550,7 +552,8 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     id: "mm2025-giant-seahorse", name: "Óriás tengeri csikó (Giant Seahorse)", creatureType: "Beast", size: "large", challengeRating: "1/2",
     armorClass: 14, hitPoints: 16, speeds: { walk: 5, swim: 40 },
     senses: [], traits: ["Víz alatti légzés: kizárólag víz alatt képes lélegezni."],
-    actions: ["Öklelés: ha a tengeri csikó közvetlenül a találat előtt legalább 20 lábat egyenes vonalban mozgott a célpont felé, a támadás sebzése 2d8+2 zúzó." , "Buborékroham (bónuszakció): víz alatt a tengeri csikó az úszási sebessége feléig mozoghat anélkül, hogy alkalmi támadást váltana ki."],
+    actions: ["Öklelés: ha a tengeri csikó közvetlenül a találat előtt legalább 20 lábat egyenes vonalban mozgott a célpont felé, a támadás sebzése 2d8+2 zúzó."],
+    bonusActions: ["Buborékroham: víz alatt a tengeri csikó az úszási sebessége feléig mozoghat anélkül, hogy alkalmi támadást váltana ki."],
     attacks: [{ id: "giant-seahorse-ram", name: "Öklelés", attackBonus: 4, reach: "5 láb", damage: "2d6+2", damageType: "zúzó" }],
     abilityScores: { str: 15, dex: 12, con: 11 },
   },
@@ -633,10 +636,8 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     id: "mm2025-mammoth", name: "Mamut (Mammoth)", creatureType: "Beast", size: "huge", challengeRating: "6",
     armorClass: 13, hitPoints: 126, speeds: { walk: 50 },
     senses: [], traits: [],
-    actions: [
-      "Többtámadás: két Öklelés támadást hajt végre.",
-      "Tapodás (Bónuszakció): egy 5 lábon belüli, földön fekvő lény Ügyesség mentőt dob (SF 18); sikertelenség esetén 4d10+7 zúzó sebzést szenved, siker esetén feleannyit."
-    ],
+    actions: ["Többtámadás: két Öklelés támadást hajt végre."],
+    bonusActions: ["Tapodás: egy 5 lábon belüli, földön fekvő lény Ügyesség mentőt dob (SF 18); sikertelenség esetén 4d10+7 zúzó sebzést szenved, siker esetén feleannyit."],
     attacks: [{ id: "mammoth-gore", name: "Öklelés", attackBonus: 10, reach: "10 láb", damage: "2d10+7", damageType: "szúró", effect: "Hatalmas vagy kisebb célpont elesik, ha a mamut közvetlenül a találat előtt legalább 20 lábat egyenes vonalban mozgott felé." }],
     abilityScores: { str: 24, dex: 9, con: 21 }, savingThrowBonuses: { str: 10, con: 8 },
   },
@@ -663,7 +664,8 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
       "Összenyomódás: akár 1 hüvelyk széles résen is átfér anélkül, hogy többletmozgást használna.",
       "Víz alatti légzés: kizárólag víz alatt képes lélegezni."
     ],
-    actions: ["Reakció – Tintafelhő (naponta 1): ha egy lény víz alatt befejezi a körét a polip 5 lábán belül, a polip tintát bocsát ki, amely 5 láb oldalhosszúságú, erősen homályosított kockát tölt meg maga körül 1 percre, vagy amíg erős áramlat el nem oszlatja; ezután a polip úszási sebességével mozoghat."],
+    actions: [],
+    reactions: ["Tintafelhő (naponta 1): ha egy lény víz alatt befejezi a körét a polip 5 lábán belül, a polip tintát bocsát ki, amely 5 láb oldalhosszúságú, erősen homályosított kockát tölt meg maga körül 1 percre, vagy amíg erős áramlat el nem oszlatja; ezután a polip úszási sebességével mozoghat."],
     attacks: [{ id: "octopus-tentacles", name: "Csápok", attackBonus: 4, reach: "5 láb", damage: "1", damageType: "zúzó" }],
     abilityScores: { str: 4, dex: 15, con: 11 }, skillBonuses: { perception: 2, stealth: 6 },
   },
