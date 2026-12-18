@@ -150,6 +150,9 @@ export interface WildShapeForm {
   senses: string[];
   traits: string[];
   actions: string[];
+  /** Optional action-economy entries, kept separate for clear stat-block display. */
+  bonusActions?: string[];
+  reactions?: string[];
   attacks?: WildShapeAttack[];
   /** Beast Strength, Dexterity, and Constitution; the Druid retains Int/Wis/Cha. */
   abilityScores?: Partial<Record<"str" | "dex" | "con", number>>;
