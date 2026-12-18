@@ -4,8 +4,8 @@ import { druidWildShapeLimits, validateWildShapeForm } from "@/lib/wild-shape";
 
 describe("2025 Monster Manual Wild Shape catalogue", () => {
   it("contains unique Beast forms with usable core stat blocks", () => {
-    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(48);
-    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(48);
+    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(49);
+    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(49);
     for (const form of WILD_SHAPE_BEASTS_2025) {
       expect(form.creatureType).toBe("Beast");
       expect(form.armorClass).toBeGreaterThan(0);
@@ -142,5 +142,27 @@ describe("sixth batch of 2025 Monster Manual Beast forms", () => {
     expect(validateWildShapeForm(form("mm2025-saber-toothed-tiger"), druidWildShapeLimits(6, true))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-saber-toothed-tiger"), druidWildShapeLimits(6))).toContain("FP");
     expect(validateWildShapeForm(form("mm2025-seahorse"), druidWildShapeLimits(2))).toBeNull();
+  });
+});
+
+
+describe("seventh batch of 2025 Monster Manual Beast forms", () => {
+  const form = (id: string) => WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === id)!;
+
+  it("preserves the Tiger stat block from Appendix A, page 371", () => {
+    expect(form("mm2025-tiger")).toMatchObject({
+      challengeRating: "1", armorClass: 13, hitPoints: 30, speeds: { walk: 40 },
+      abilityScores: { str: 17, dex: 16, con: 14 },
+      skillBonuses: { perception: 3, stealth: 7 },
+    });
+    expect(form("mm2025-tiger").attacks?.[0]).toMatchObject({
+      attackBonus: 5, reach: "5 láb", damage: "2d6+3", damageType: "vágó",
+      effect: "Nagy vagy kisebb célpont elesik.",
+    });
+    expect(form("mm2025-tiger").actions?.join(" ")).toContain("Kiválás vagy az Elrejtőzés");
+  });
+
+  it("allows Tiger at Druid level 2 under the CR limit", () => {
+    expect(validateWildShapeForm(form("mm2025-tiger"), druidWildShapeLimits(2))).toBeNull();
   });
 });
