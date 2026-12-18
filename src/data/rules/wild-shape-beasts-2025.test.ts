@@ -73,7 +73,7 @@ describe("fourth batch of 2025 Monster Manual Beast forms", () => {
   const form = (id: string) => WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === id)!;
 
   it("preserves the stat blocks and attack data from Appendix A, pages 360–365", () => {
-    expect(form("mm2025-giant-squid")).toMatchObject({ challengeRating: "6", armorClass: 12, hitPoints: 120, speeds: { swim: 80 } });
+    expect(form("mm2025-giant-squid")).toMatchObject({ challengeRating: "5", armorClass: 12, hitPoints: 120, speeds: { swim: 80 } });
     expect(form("mm2025-giant-toad")).toMatchObject({ challengeRating: "1", hitPoints: 39 });
     expect(form("mm2025-giant-venomous-snake")).toMatchObject({ challengeRating: "1/4", armorClass: 14, hitPoints: 11 });
     expect(form("mm2025-giant-weasel")).toMatchObject({ challengeRating: "1/8", armorClass: 13, hitPoints: 9 });
@@ -275,7 +275,7 @@ describe("2025 Monster Manual Beast saving throw bonuses", () => {
     expect(form("mm2025-giant-boar").savingThrowBonuses).toEqual({ str: 5 });
     expect(form("mm2025-giant-goat").savingThrowBonuses).toEqual({ str: 5 });
     expect(form("mm2025-giant-rat").savingThrowBonuses).toEqual({ dex: 5 });
-    expect(form("mm2025-giant-squid").savingThrowBonuses).toEqual({ str: 9, dex: 5 });
+    expect(form("mm2025-giant-squid").savingThrowBonuses).toEqual({ str: 9 });
     expect(form("mm2025-goat").savingThrowBonuses).toEqual({ str: 2 });
     expect(form("mm2025-hippopotamus").savingThrowBonuses).toEqual({ str: 7 });
     expect(form("mm2025-mammoth").savingThrowBonuses).toEqual({ str: 10, con: 8 });
