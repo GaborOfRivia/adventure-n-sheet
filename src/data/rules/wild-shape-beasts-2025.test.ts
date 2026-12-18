@@ -162,7 +162,9 @@ describe("seventh batch of 2025 Monster Manual Beast forms", () => {
     expect(form("mm2025-tiger").actions?.join(" ")).toContain("Kiválás vagy az Elrejtőzés");
   });
 
-  it("allows Tiger at Druid level 2 under the CR limit", () => {
-    expect(validateWildShapeForm(form("mm2025-tiger"), druidWildShapeLimits(2))).toBeNull();
+  it("enforces the Tiger CR limit for base Druid and Circle of the Moon", () => {
+    expect(validateWildShapeForm(form("mm2025-tiger"), druidWildShapeLimits(2))).toContain("0.25 FP");
+    expect(validateWildShapeForm(form("mm2025-tiger"), druidWildShapeLimits(6, true))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-tiger"), druidWildShapeLimits(8))).toBeNull();
   });
 });
