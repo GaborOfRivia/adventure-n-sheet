@@ -4,8 +4,8 @@ import { druidWildShapeLimits, validateWildShapeForm } from "@/lib/wild-shape";
 
 describe("2025 Monster Manual Wild Shape catalogue", () => {
   it("contains unique Beast forms with usable core stat blocks", () => {
-    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(74);
-    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(74);
+    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(78);
+    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(78);
     for (const form of WILD_SHAPE_BEASTS_2025) {
       expect(form.creatureType).toBe("Beast");
       expect(form.armorClass).toBeGreaterThan(0);
@@ -204,5 +204,36 @@ describe("tenth batch of 2025 Monster Manual Beast forms", () => {
     expect(validateWildShapeForm(form("mm2025-mammoth"), druidWildShapeLimits(18, true))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-mastiff"), druidWildShapeLimits(2))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-octopus"), druidWildShapeLimits(2))).toBeNull();
+  });
+});
+
+
+describe("eleventh batch of 2025 Monster Manual Beast forms", () => {
+  const form = (id: string) => WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === id)!;
+
+  it("preserves the stat blocks and attack details from Appendix A", () => {
+    expect(form("mm2025-allosaurus")).toMatchObject({ challengeRating: "2", armorClass: 13, hitPoints: 51, speeds: { walk: 60 }, abilityScores: { str: 19, dex: 13, con: 17 } });
+    expect(form("mm2025-allosaurus").attacks).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: "allosaurus-bite", attackBonus: 6, damage: "2d10+4" }),
+      expect.objectContaining({ id: "allosaurus-claws", attackBonus: 6, damage: "1d8+4" }),
+    ]));
+    expect(form("mm2025-ankylosaurus")).toMatchObject({ challengeRating: "3", armorClass: 15, hitPoints: 68 });
+    expect(form("mm2025-ankylosaurus").attacks?.[0]).toMatchObject({ attackBonus: 6, reach: "10 láb", damage: "1d10+4" });
+    expect(form("mm2025-ape")).toMatchObject({ challengeRating: "1/2", armorClass: 12, hitPoints: 19, speeds: { walk: 30, climb: 30 } });
+    expect(form("mm2025-ape").attacks).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: "ape-fist", attackBonus: 5, damage: "1d4+3" }),
+      expect.objectContaining({ id: "ape-rock", attackBonus: 5, damage: "2d6+3" }),
+    ]));
+    expect(form("mm2025-triceratops")).toMatchObject({ challengeRating: "5", armorClass: 14, hitPoints: 114, speeds: { walk: 50 } });
+    expect(form("mm2025-triceratops").attacks?.[0]).toMatchObject({ attackBonus: 9, damage: "2d12+6" });
+  });
+
+  it("applies the CR limits to the new forms", () => {
+    expect(validateWildShapeForm(form("mm2025-allosaurus"), druidWildShapeLimits(2))).toContain("FP");
+    expect(validateWildShapeForm(form("mm2025-allosaurus"), druidWildShapeLimits(4, true))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-ankylosaurus"), druidWildShapeLimits(6, true))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-ape"), druidWildShapeLimits(2))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-triceratops"), druidWildShapeLimits(15, true))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-triceratops"), druidWildShapeLimits(15))).toContain("FP");
   });
 });
