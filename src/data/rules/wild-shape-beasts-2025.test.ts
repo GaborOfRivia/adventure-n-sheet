@@ -4,8 +4,8 @@ import { druidWildShapeLimits, validateWildShapeForm } from "@/lib/wild-shape";
 
 describe("2025 Monster Manual Wild Shape catalogue", () => {
   it("contains unique Beast forms with usable core stat blocks", () => {
-    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(78);
-    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(78);
+    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(83);
+    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(83);
     for (const form of WILD_SHAPE_BEASTS_2025) {
       expect(form.creatureType).toBe("Beast");
       expect(form.armorClass).toBeGreaterThan(0);
@@ -256,9 +256,10 @@ describe("twelfth batch of 2025 Monster Manual Beast forms", () => {
 
   it("applies CR and flight limits to the twelfth batch", () => {
     expect(validateWildShapeForm(form("mm2025-venomous-snake"), druidWildShapeLimits(2))).toBeNull();
-    expect(validateWildShapeForm(form("mm2025-vulture"), druidWildShapeLimits(2))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-vulture"), druidWildShapeLimits(2))).toContain("druida 8. szintjétől");
     expect(validateWildShapeForm(form("mm2025-warhorse"), druidWildShapeLimits(2))).toContain("FP");
     expect(validateWildShapeForm(form("mm2025-warhorse"), druidWildShapeLimits(4))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-vulture"), druidWildShapeLimits(8))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-weasel"), druidWildShapeLimits(2))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-wolf"), druidWildShapeLimits(2))).toBeNull();
   });
