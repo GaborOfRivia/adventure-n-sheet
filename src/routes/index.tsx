@@ -5453,7 +5453,7 @@ function Index() {
             </article>
           )}
 
-          {canUseSpellbook && (derived.spells.length > 0 || clericLevel > 0 || Boolean(character.concentrationSpell) || (character.activeSpellEffects?.length ?? 0) > 0) && (
+          {canUseSpellbook && (
             <article className="ddb-panel ddb-spells-panel">
               <div className="ddb-panel-heading">
                 <h3>VARÁZSLATOK</h3>
