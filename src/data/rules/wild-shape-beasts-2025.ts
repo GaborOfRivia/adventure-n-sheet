@@ -7,7 +7,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     id: "mm2025-allosaurus", name: "Allosaurus", creatureType: "Beast", size: "large", challengeRating: "2",
     armorClass: 13, hitPoints: 51, speeds: { walk: 60 },
     senses: [], traits: [],
-    actions: ["Karom: ha az allosaurus legalább 30 lábat egyenes vonalban mozgott a célpont felé közvetlenül a találat előtt, a legfeljebb Nagy célpont elesik, és az allosaurus egy Harapás támadást hajthat végre ellene."],
+    actions: [],
     attacks: [
       { id: "allosaurus-bite", name: "Harapás", attackBonus: 6, reach: "5 láb", damage: "2d10+4", damageType: "szúró" },
       { id: "allosaurus-claws", name: "Karom", attackBonus: 6, reach: "5 láb", damage: "1d8+4", damageType: "vágó", effect: "Ha a célpont legfeljebb Nagy méretű, és az allosaurus legalább 30 lábat egyenes vonalban mozgott felé közvetlenül a találat előtt, a célpont elesik; az allosaurus ezután egy Harapás támadást hajthat végre ellene." }
