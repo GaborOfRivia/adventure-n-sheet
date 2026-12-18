@@ -41,7 +41,7 @@ export function WildShapeBeastCatalog({ limits, knownFormCount, knownFormIds, on
             const reason = known ? " · már felvetted" : invalid ? ` · ${invalid}` : full ? " · betelt a formakeret" : "";
             return (
               <option key={beast.id} value={beast.id} disabled={disabled}>
-                {beast.name} · {SIZE_LABELS[beast.size] ?? beast.size} · FP {beast.challengeRating}{reason}
+                {beast.name} · {SIZE_LABELS[beast.size] ?? beast.size} · Kihívási érték {beast.challengeRating}{reason}
               </option>
             );
           })}
@@ -49,7 +49,7 @@ export function WildShapeBeastCatalog({ limits, knownFormCount, knownFormIds, on
         {selectedBeast && (
           <div className="ddb-wild-shape-preview">
             <strong>{selectedBeast.name}</strong>
-            <span>{SIZE_LABELS[selectedBeast.size] ?? selectedBeast.size} · FP {selectedBeast.challengeRating} · AC {selectedBeast.armorClass} · ÉP {selectedBeast.hitPoints}</span>
+            <span>{SIZE_LABELS[selectedBeast.size] ?? selectedBeast.size} · Kihívási érték {selectedBeast.challengeRating} · AC {selectedBeast.armorClass} · ÉP {selectedBeast.hitPoints}</span>
             {selectedError && <small>{selectedError}</small>}
             {alreadyKnown && <small>Ezt a formát már felvetted az ismert alakjaid közé.</small>}
             {full && !selectedError && !alreadyKnown && <small>Elérted az ismert formák maximális számát.</small>}
