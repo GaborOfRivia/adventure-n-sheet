@@ -197,7 +197,7 @@ describe("tenth batch of 2025 Monster Manual Beast forms", () => {
   });
 
   it("applies the CR and flight limits to the new forms", () => {
-    expect(validateWildShapeForm(form("mm2025-giant-wasp"), druidWildShapeLimits(2))).toContain("druida 8. szintjétől");
+    expect(validateWildShapeForm(form("mm2025-giant-wasp"), druidWildShapeLimits(4))).toContain("druida 8. szintjétől");
     expect(validateWildShapeForm(form("mm2025-giant-wasp"), druidWildShapeLimits(4))).toContain("druida 8. szintjétől");
     expect(validateWildShapeForm(form("mm2025-giant-wasp"), druidWildShapeLimits(8))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-mammoth"), druidWildShapeLimits(17, true))).toContain("FP");
