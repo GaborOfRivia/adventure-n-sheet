@@ -249,7 +249,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   },
 
   {
-    id: "mm2025-giant-squid", name: "Óriás tintahal (Giant Squid)", creatureType: "Beast", size: "huge", challengeRating: "6",
+    id: "mm2025-giant-squid", name: "Óriás tintahal (Giant Squid)", creatureType: "Beast", size: "huge", challengeRating: "5",
     armorClass: 12, hitPoints: 120, speeds: { walk: 5, swim: 80 },
     senses: ["Sötétlátás 120 láb"], traits: ["Víz alatti légzés: kizárólag víz alatt képes lélegezni."],
     actions: [
@@ -261,7 +261,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
       { id: "giant-squid-bite", name: "Harapás", attackBonus: 9, reach: "5 láb", damage: "4d10+6", damageType: "szúró" },
       { id: "giant-squid-tentacle", name: "Csáp", attackBonus: 9, reach: "15 láb", damage: "3d8+6", damageType: "zúzó", effect: "Hatalmas vagy kisebb célpontot megragad (menekülési SF 16), és legfeljebb 10 lábbal maga felé húzhatja." }
     ],
-    abilityScores: { str: 23, dex: 14, con: 12 }, savingThrowBonuses: { str: 9, dex: 5 }, skillBonuses: { perception: 6 },
+    abilityScores: { str: 23, dex: 14, con: 12 }, savingThrowBonuses: { str: 9 }, skillBonuses: { perception: 6 },
   },
   {
     id: "mm2025-giant-toad", name: "Óriás varangy (Giant Toad)", creatureType: "Beast", size: "large", challengeRating: "1",
@@ -606,7 +606,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   },
   {
     id: "mm2025-killer-whale", name: "Kardszárnyú delfin (Killer Whale)", creatureType: "Beast", size: "huge", challengeRating: "3",
-    armorClass: 12, hitPoints: 90, speeds: { walk: 5, swim: 60 },
+    armorClass: 12, hitPoints: 90, speeds: { walk: 5, swim: 50 },
     senses: ["Vaklátás 120 láb"], traits: ["Légzés-visszatartás: akár 30 percig vissza tudja tartani a lélegzetét."],
     actions: [],
     attacks: [{ id: "killer-whale-bite", name: "Harapás", attackBonus: 6, reach: "5 láb", damage: "5d6+4", damageType: "szúró" }],
