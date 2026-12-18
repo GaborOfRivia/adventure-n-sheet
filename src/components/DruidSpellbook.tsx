@@ -53,7 +53,7 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
   const displayedPrepared = editingPreparation ? draftPreparedIds : prepared;
 
   function displayName(spell: SpellRule) {
-    return spellDisplayName(spell);
+    return spell.englishName ? `${spellDisplayName(spell)} (${spell.englishName})` : spellDisplayName(spell);
   }
 
   function toggleDraftPreparation(spellId: string) {
