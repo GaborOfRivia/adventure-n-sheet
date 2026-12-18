@@ -416,4 +416,12 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     actions: [], attacks: [{ id: "spider-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1", damageType: "szúró", effect: "További 1d4 méregsebzés." }],
     abilityScores: { str: 2, dex: 14, con: 8 }, skillBonuses: { stealth: 4 },
   },
+  {
+    id: "mm2025-tiger", name: "Tigris (Tiger)", creatureType: "Beast", size: "large", challengeRating: "1",
+    armorClass: 13, hitPoints: 30, speeds: { walk: 40 },
+    senses: ["Sötétlátás 60 láb"], traits: [],
+    actions: ["Fürge menekülés (Bónuszakció): a tigris a Kiválás vagy az Elrejtőzés akciót hajtja végre."],
+    attacks: [{ id: "tiger-rend", name: "Hasítás", attackBonus: 5, reach: "5 láb", damage: "2d6+3", damageType: "vágó", effect: "Nagy vagy kisebb célpont elesik." }],
+    abilityScores: { str: 17, dex: 16, con: 14 }, skillBonuses: { perception: 3, stealth: 7 },
+  },
 ];
