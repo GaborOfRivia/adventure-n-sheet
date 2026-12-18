@@ -1,6 +1,6 @@
 import type { WildShapeForm } from "@/lib/character";
 
-// Transcribed from the user's 2025 Monster Manual, Appendix A: Animals, pp. 349–365.
+// Transcribed from the user's 2025 Monster Manual, Appendix A: Animals, pp. 349–369.
 // Rules text is summarized; numeric stat-block values and attack entries are retained.
 export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
