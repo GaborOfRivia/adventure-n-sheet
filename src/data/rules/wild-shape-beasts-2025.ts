@@ -20,7 +20,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     senses: [], traits: [],
     actions: ["Többtámadás: két Farokcsapás támadást hajt végre."],
     attacks: [{ id: "ankylosaurus-tail", name: "Farokcsapás", attackBonus: 6, reach: "10 láb", damage: "1d10+4", damageType: "zúzó", effect: "Hatalmas vagy kisebb célpont elesik." }],
-    abilityScores: { str: 19, dex: 11, con: 15 },
+    abilityScores: { str: 19, dex: 11, con: 15 }, savingThrowBonuses: { str: 6 },
   },
   {
     id: "mm2025-ape", name: "Emberszabású majom (Ape)", creatureType: "Beast", size: "medium", challengeRating: "1/2",
@@ -182,7 +182,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     senses: [], traits: ["Vérzett düh: Vérzett állapotban előnnyel támad közelharci támadódobásaihoz."],
     actions: ["Rohanás: ha legalább 20 lábat egyenes vonalban mozog a célpont felé, a találat további 2d6 szúró sebzést okoz, és a célpont elesik."],
     attacks: [{ id: "giant-boar-gore", name: "Öklelés", attackBonus: 5, reach: "5 láb", damage: "2d6+3", damageType: "szúró" }],
-    abilityScores: { str: 17, dex: 10, con: 15 },
+    abilityScores: { str: 17, dex: 10, con: 15 }, savingThrowBonuses: { str: 5 },
   },
   {
     id: "mm2025-giant-centipede", name: "Óriás százlábú (Giant Centipede)", creatureType: "Beast", size: "small", challengeRating: "1/4",
@@ -245,7 +245,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     senses: ["Sötétlátás 60 láb"], traits: [],
     actions: ["Rohanás: ha legalább 20 lábat egyenes vonalban mozog a célpont felé, a találat további 2d4 zúzó sebzést okoz, és a célpont elesik."],
     attacks: [{ id: "giant-goat-ram", name: "Öklelés", attackBonus: 5, reach: "5 láb", damage: "1d6+3", damageType: "zúzó" }],
-    abilityScores: { str: 17, dex: 13, con: 12 }, skillBonuses: { perception: 3 },
+    abilityScores: { str: 17, dex: 13, con: 12 }, savingThrowBonuses: { str: 5 }, skillBonuses: { perception: 3 },
   },
 
   {
@@ -261,7 +261,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
       { id: "giant-squid-bite", name: "Harapás", attackBonus: 9, reach: "5 láb", damage: "4d10+6", damageType: "szúró" },
       { id: "giant-squid-tentacle", name: "Csáp", attackBonus: 9, reach: "15 láb", damage: "3d8+6", damageType: "zúzó", effect: "Hatalmas vagy kisebb célpontot megragad (menekülési SF 16), és legfeljebb 10 lábbal maga felé húzhatja." }
     ],
-    abilityScores: { str: 23, dex: 14, con: 12 }, skillBonuses: { perception: 6 },
+    abilityScores: { str: 23, dex: 14, con: 12 }, savingThrowBonuses: { str: 9, dex: 5 }, skillBonuses: { perception: 6 },
   },
   {
     id: "mm2025-giant-toad", name: "Óriás varangy (Giant Toad)", creatureType: "Beast", size: "large", challengeRating: "1",
@@ -307,7 +307,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     senses: [], traits: ["Lélegzet-visszatartás: akár 10 percig vissza tudja tartani a lélegzetét."],
     actions: ["Többtámadás: két Harapás támadást hajt végre."],
     attacks: [{ id: "hippopotamus-bite", name: "Harapás", attackBonus: 7, reach: "5 láb", damage: "2d10+5", damageType: "szúró" }],
-    abilityScores: { str: 21, dex: 7, con: 15 }, skillBonuses: { perception: 3 },
+    abilityScores: { str: 21, dex: 7, con: 15 }, savingThrowBonuses: { str: 7 }, skillBonuses: { perception: 3 },
   },
   {
     id: "mm2025-hunter-shark", name: "Vadászcápa (Hunter Shark)", creatureType: "Beast", size: "large", challengeRating: "2",
@@ -371,7 +371,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     armorClass: 10, hitPoints: 11, speeds: { walk: 40 },
     senses: [], traits: [], actions: [],
     attacks: [{ id: "pony-hooves", name: "Paták", attackBonus: 4, reach: "5 láb", damage: "1d4+2", damageType: "zúzó" }],
-    abilityScores: { str: 15, dex: 10, con: 13 },
+    abilityScores: { str: 15, dex: 10, con: 13 }, savingThrowBonuses: { str: 4 },
   },
   {
     id: "mm2025-pteranodon", name: "Pteranodon (Pteranodon)", creatureType: "Beast", size: "medium", challengeRating: "1/4",
@@ -412,7 +412,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     senses: [], traits: [],
     actions: ["Rohanás: ha az orrszarvú legalább 20 lábat egyenes vonalban mozog közvetlenül a találat előtt, a célpont további 2d8 szúró sebzést szenved, és elesik."],
     attacks: [{ id: "rhinoceros-gore", name: "Öklelés", attackBonus: 7, reach: "5 láb", damage: "2d8+5", damageType: "szúró" }],
-    abilityScores: { str: 21, dex: 8, con: 15 },
+    abilityScores: { str: 21, dex: 8, con: 15 }, savingThrowBonuses: { str: 7 },
   },
   {
     id: "mm2025-riding-horse", name: "Hátasló (Riding Horse)", creatureType: "Beast", size: "large", challengeRating: "1/4",
@@ -427,7 +427,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     senses: ["Sötétlátás 60 láb"], traits: ["Nagy ugrás: 10 láb nekifutással legfeljebb 25 láb hosszú ugrásra képes."],
     actions: ["Többtámadás: két Hasítás támadást hajt végre.", "Fürge menekülés (Bónuszakció): a tigris a Kiválás vagy az Elrejtőzés akciót hajtja végre."],
     attacks: [{ id: "saber-toothed-tiger-rend", name: "Hasítás", attackBonus: 6, reach: "5 láb", damage: "2d6+4", damageType: "vágó" }],
-    abilityScores: { str: 18, dex: 17, con: 15 }, skillBonuses: { perception: 5, stealth: 7 },
+    abilityScores: { str: 18, dex: 17, con: 15 }, savingThrowBonuses: { str: 6, dex: 5 }, skillBonuses: { perception: 5, stealth: 7 },
   },
   {
     id: "mm2025-scorpion", name: "Skorpió (Scorpion)", creatureType: "Beast", size: "tiny", challengeRating: "0",
@@ -468,7 +468,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     armorClass: 10, hitPoints: 17, speeds: { walk: 50 }, senses: ["Sötétlátás 60 láb"],
     traits: [], actions: [],
     attacks: [{ id: "camel-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d4+2", damageType: "zúzó" }],
-    abilityScores: { str: 15, dex: 8, con: 17 },
+    abilityScores: { str: 15, dex: 8, con: 17 }, savingThrowBonuses: { con: 5 },
   },
   {
     id: "mm2025-constrictor-snake", name: "Fojtókígyó (Constrictor Snake)", creatureType: "Beast", size: "large", challengeRating: "1/4",
@@ -532,7 +532,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     armorClass: 13, hitPoints: 7, speeds: { walk: 30, climb: 30 }, senses: ["Sötétlátás 60 láb"],
     traits: ["Falkataktika: előnnyel támad, ha egy nem cselekvőképtelen szövetségese a célpont 5 lábán belül van."], actions: [],
     attacks: [{ id: "giant-rat-bite", name: "Harapás", attackBonus: 5, reach: "5 láb", damage: "1d4+3", damageType: "szúró" }],
-    abilityScores: { str: 7, dex: 16, con: 11 }, skillBonuses: { perception: 2 },
+    abilityScores: { str: 7, dex: 16, con: 11 }, savingThrowBonuses: { dex: 5 }, skillBonuses: { perception: 2 },
   },
 
   {
@@ -578,7 +578,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     senses: [], traits: [],
     actions: ["Öklelés: ha a kecske közvetlenül a találat előtt legalább 20 lábat egyenes vonalban mozgott a célpont felé, a támadás sebzése 1d4 zúzó."],
     attacks: [{ id: "goat-ram", name: "Öklelés", attackBonus: 2, reach: "5 láb", damage: "1", damageType: "zúzó" }],
-    abilityScores: { str: 11, dex: 10, con: 11 }, skillBonuses: { perception: 2 },
+    abilityScores: { str: 11, dex: 10, con: 11 }, savingThrowBonuses: { str: 2 }, skillBonuses: { perception: 2 },
   },
   {
     id: "mm2025-hawk", name: "Héja (Hawk)", creatureType: "Beast", size: "tiny", challengeRating: "0",
@@ -638,7 +638,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
       "Tapodás (Bónuszakció): egy 5 lábon belüli, földön fekvő lény Ügyesség mentőt dob (SF 18); sikertelenség esetén 4d10+7 zúzó sebzést szenved, siker esetén feleannyit."
     ],
     attacks: [{ id: "mammoth-gore", name: "Öklelés", attackBonus: 10, reach: "10 láb", damage: "2d10+7", damageType: "szúró", effect: "Hatalmas vagy kisebb célpont elesik, ha a mamut közvetlenül a találat előtt legalább 20 lábat egyenes vonalban mozgott felé." }],
-    abilityScores: { str: 24, dex: 9, con: 21 },
+    abilityScores: { str: 24, dex: 9, con: 21 }, savingThrowBonuses: { str: 10, con: 8 },
   },
   {
     id: "mm2025-mastiff", name: "Masztiff (Mastiff)", creatureType: "Beast", size: "medium", challengeRating: "1/8",
@@ -654,7 +654,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     senses: [], traits: ["Teherhordó: teherbírásának meghatározásakor egy méretkategóriával nagyobbnak számít."],
     actions: [],
     attacks: [{ id: "mule-hooves", name: "Paták", attackBonus: 4, reach: "5 láb", damage: "1d4+2", damageType: "zúzó" }],
-    abilityScores: { str: 14, dex: 10, con: 13 },
+    abilityScores: { str: 14, dex: 10, con: 13 }, savingThrowBonuses: { str: 4 },
   },
   {
     id: "mm2025-octopus", name: "Polip (Octopus)", creatureType: "Beast", size: "small", challengeRating: "0",
