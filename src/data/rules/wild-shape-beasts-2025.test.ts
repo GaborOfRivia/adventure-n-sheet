@@ -4,8 +4,8 @@ import { druidWildShapeLimits, validateWildShapeForm } from "@/lib/wild-shape";
 
 describe("2025 Monster Manual Wild Shape catalogue", () => {
   it("contains unique Beast forms with usable core stat blocks", () => {
-    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(32);
-    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(32);
+    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(40);
+    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(40);
     for (const form of WILD_SHAPE_BEASTS_2025) {
       expect(form.creatureType).toBe("Beast");
       expect(form.armorClass).toBeGreaterThan(0);
@@ -85,5 +85,31 @@ describe("fourth batch of 2025 Monster Manual Beast forms", () => {
     expect(validateWildShapeForm(form("mm2025-hunter-shark"), druidWildShapeLimits(6, true))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-hippopotamus"), druidWildShapeLimits(12, true))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-giant-squid"), druidWildShapeLimits(18, true))).toBeNull();
+  });
+});
+
+ 
+describe("fifth batch of 2025 Monster Manual Beast forms", () => {
+  const form = (id: string) => WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === id)!;
+
+  it("preserves the stat blocks and attack data from Appendix A, pages 366–367", () => {
+    expect(form("mm2025-owl")).toMatchObject({ challengeRating: "0", armorClass: 11, hitPoints: 1, speeds: { fly: 60 } });
+    expect(form("mm2025-piranha")).toMatchObject({ challengeRating: "0", armorClass: 13, hitPoints: 1, speeds: { swim: 40 } });
+    expect(form("mm2025-panther")).toMatchObject({ challengeRating: "1/4", armorClass: 13, hitPoints: 13, speeds: { climb: 40 } });
+    expect(form("mm2025-plesiosaurus")).toMatchObject({ challengeRating: "2", armorClass: 13, hitPoints: 68, speeds: { swim: 40 } });
+    expect(form("mm2025-polar-bear")).toMatchObject({ challengeRating: "2", armorClass: 12, hitPoints: 42, speeds: { swim: 40 } });
+    expect(form("mm2025-pony")).toMatchObject({ challengeRating: "1/8", armorClass: 10, hitPoints: 11 });
+    expect(form("mm2025-pteranodon")).toMatchObject({ challengeRating: "1/4", armorClass: 13, hitPoints: 13, speeds: { fly: 60 } });
+    expect(form("mm2025-rat")).toMatchObject({ challengeRating: "0", armorClass: 10, hitPoints: 1, speeds: { climb: 20 } });
+  });
+
+  it("applies Druid level, Circle of the Moon, CR, and flight limits to this batch", () => {
+    expect(validateWildShapeForm(form("mm2025-owl"), druidWildShapeLimits(2))).toContain("druida 8. szintjétől");
+    expect(validateWildShapeForm(form("mm2025-panther"), druidWildShapeLimits(2))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-pteranodon"), druidWildShapeLimits(2))).toContain("druida 8. szintjétől");
+    expect(validateWildShapeForm(form("mm2025-pteranodon"), druidWildShapeLimits(8))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-plesiosaurus"), druidWildShapeLimits(6, true))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-polar-bear"), druidWildShapeLimits(6, true))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-plesiosaurus"), druidWildShapeLimits(20))).toContain("FP");
   });
 });
