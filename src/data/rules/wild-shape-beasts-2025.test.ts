@@ -264,3 +264,26 @@ describe("twelfth batch of 2025 Monster Manual Beast forms", () => {
     expect(validateWildShapeForm(form("mm2025-wolf"), druidWildShapeLimits(2))).toBeNull();
   });
 });
+
+
+describe("2025 Monster Manual Beast saving throw bonuses", () => {
+  const form = (id: string) => WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === id)!;
+
+  it("preserves every Beast saving throw bonus above its ability modifier", () => {
+    expect(form("mm2025-ankylosaurus").savingThrowBonuses).toEqual({ str: 6 });
+    expect(form("mm2025-camel").savingThrowBonuses).toEqual({ con: 5 });
+    expect(form("mm2025-giant-boar").savingThrowBonuses).toEqual({ str: 5 });
+    expect(form("mm2025-giant-goat").savingThrowBonuses).toEqual({ str: 5 });
+    expect(form("mm2025-giant-rat").savingThrowBonuses).toEqual({ dex: 5 });
+    expect(form("mm2025-giant-squid").savingThrowBonuses).toEqual({ str: 9, dex: 5 });
+    expect(form("mm2025-goat").savingThrowBonuses).toEqual({ str: 2 });
+    expect(form("mm2025-hippopotamus").savingThrowBonuses).toEqual({ str: 7 });
+    expect(form("mm2025-mammoth").savingThrowBonuses).toEqual({ str: 10, con: 8 });
+    expect(form("mm2025-mule").savingThrowBonuses).toEqual({ str: 4 });
+    expect(form("mm2025-pony").savingThrowBonuses).toEqual({ str: 4 });
+    expect(form("mm2025-rhinoceros").savingThrowBonuses).toEqual({ str: 7 });
+    expect(form("mm2025-saber-toothed-tiger").savingThrowBonuses).toEqual({ str: 6, dex: 5 });
+  });
+
+
+});
