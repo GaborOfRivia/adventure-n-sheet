@@ -149,7 +149,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
     id: "mm2025-giant-centipede", name: "Óriás százlábú (Giant Centipede)", creatureType: "Beast", size: "small", challengeRating: "1/4",
     armorClass: 14, hitPoints: 9, speeds: { walk: 30, climb: 30 },
-    senses: ["Vaksötétlátás 30 láb"], traits: [],
+    senses: ["Vaklátás 30 láb"], traits: [],
     actions: ["Harapás találatakor a célpont a következő köre kezdetéig Mérgezett állapotba kerül."],
     attacks: [{ id: "giant-centipede-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d4+2", damageType: "szúró" }],
     abilityScores: { str: 5, dex: 14, con: 12 },
@@ -157,7 +157,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
     id: "mm2025-giant-constrictor-snake", name: "Óriás fojtókígyó (Giant Constrictor Snake)", creatureType: "Beast", size: "huge", challengeRating: "2",
     armorClass: 12, hitPoints: 60, speeds: { walk: 30 },
-    senses: ["Vaksötétlátás 10 láb"], traits: [],
+    senses: ["Vaklátás 10 láb"], traits: [],
     actions: [
       "Többtámadás: egy Harapás támadást hajt végre, majd Fojtást alkalmaz.",
       "Fojtás: Erő mentődobás (SF 14); egy legfeljebb Nagy méretű, 10 lábon belüli látható lényre. Sikertelenség esetén 2d8+4 zúzó sebzést szenved, és Megragadott állapotba kerül (menekülési SF 14)."
@@ -455,7 +455,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   },
   {
     id: "mm2025-giant-bat", name: "Óriásdenevér (Giant Bat)", creatureType: "Beast", size: "large", challengeRating: "1/4",
-    armorClass: 13, hitPoints: 22, speeds: { walk: 10, fly: 60 }, senses: ["Vaksötétlátás 120 láb"], traits: [], actions: [],
+    armorClass: 13, hitPoints: 22, speeds: { walk: 10, fly: 60 }, senses: ["Vaklátás 120 láb"], traits: [], actions: [],
     attacks: [{ id: "giant-bat-bite", name: "Harapás", attackBonus: 5, reach: "5 láb", damage: "1d6+3", damageType: "szúró" }],
     abilityScores: { str: 15, dex: 16, con: 11 },
   },
