@@ -984,7 +984,7 @@ body {
 .ddb-app[data-character-page] .ddb-main > * { min-width: 0; }
 .ddb-app[data-character-page="overview"] .ddb-main > :not(.ddb-section-heading):not(.ddb-roll-toolbar):not(.ddb-ability-grid):not(article:nth-of-type(1)):not(article:nth-of-type(3)) { display: none !important; }
 .ddb-app[data-character-page="combat"] .ddb-main > :not(article:nth-of-type(2)):not(article:nth-of-type(4)):not(article:nth-of-type(6)):not(article:nth-of-type(7)):not(article:nth-of-type(8)) { display: none !important; }
-.ddb-app[data-character-page="spells"] .ddb-main > :not(article:nth-of-type(5)) { display: none !important; }
+/* Spell page visibility is controlled by its stable panel class below, never by article order. */
 .ddb-app[data-character-page="other"] .ddb-main > :not(article:nth-of-type(9)) { display: none !important; }
 .ddb-app[data-character-page] .ddb-main > article { margin-top: 0; }
 .ddb-app[data-character-page="overview"] .ddb-main > .ddb-section-heading { margin-bottom: 0; }
