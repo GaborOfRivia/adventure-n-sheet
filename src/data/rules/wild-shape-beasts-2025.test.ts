@@ -4,8 +4,8 @@ import { druidWildShapeLimits, validateWildShapeForm } from "@/lib/wild-shape";
 
 describe("2025 Monster Manual Wild Shape catalogue", () => {
   it("contains unique Beast forms with usable core stat blocks", () => {
-    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(69);
-    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(69);
+    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(74);
+    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(74);
     for (const form of WILD_SHAPE_BEASTS_2025) {
       expect(form.creatureType).toBe("Beast");
       expect(form.armorClass).toBeGreaterThan(0);
@@ -179,5 +179,30 @@ describe("seventh batch of 2025 Monster Manual Beast forms", () => {
     expect(validateWildShapeForm(form("mm2025-tiger"), druidWildShapeLimits(2))).toContain("0.25 FP");
     expect(validateWildShapeForm(form("mm2025-tiger"), druidWildShapeLimits(6, true))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-tiger"), druidWildShapeLimits(8))).toBeNull();
+  });
+});
+
+ 
+describe("tenth batch of 2025 Monster Manual Beast forms", () => {
+  const form = (id: string) => WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === id)!;
+
+  it("preserves the stat blocks and attack data from Appendix A, pages 361 and 365", () => {
+    expect(form("mm2025-giant-wasp")).toMatchObject({ challengeRating: "1/2", armorClass: 13, hitPoints: 22, speeds: { walk: 10, fly: 50 } });
+    expect(form("mm2025-mammoth")).toMatchObject({ challengeRating: "6", armorClass: 13, hitPoints: 126, speeds: { walk: 50 } });
+    expect(form("mm2025-mastiff")).toMatchObject({ challengeRating: "1/8", armorClass: 12, hitPoints: 5 });
+    expect(form("mm2025-mule")).toMatchObject({ challengeRating: "1/8", armorClass: 10, hitPoints: 11 });
+    expect(form("mm2025-octopus")).toMatchObject({ challengeRating: "0", armorClass: 12, hitPoints: 3, speeds: { swim: 30 } });
+    expect(form("mm2025-mastiff").attacks?.[0].effect).toContain("elesik");
+    expect(form("mm2025-octopus").actions?.join(" ")).toContain("Tintafelhő");
+  });
+
+  it("applies the CR and flight limits to the new forms", () => {
+    expect(validateWildShapeForm(form("mm2025-giant-wasp"), druidWildShapeLimits(4))).toContain("druida 8. szintjétől");
+    expect(validateWildShapeForm(form("mm2025-giant-wasp"), druidWildShapeLimits(4))).toContain("druida 8. szintjétől");
+    expect(validateWildShapeForm(form("mm2025-giant-wasp"), druidWildShapeLimits(8))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-mammoth"), druidWildShapeLimits(17, true))).toContain("FP");
+    expect(validateWildShapeForm(form("mm2025-mammoth"), druidWildShapeLimits(18, true))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-mastiff"), druidWildShapeLimits(2))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-octopus"), druidWildShapeLimits(2))).toBeNull();
   });
 });
