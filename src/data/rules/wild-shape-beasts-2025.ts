@@ -427,14 +427,14 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
 
   {
     id: "mm2025-camel", name: "Teve (Camel)", creatureType: "Beast", size: "large", challengeRating: "1/8",
-    armorClass: 9, hitPoints: 15, speeds: { walk: 50 }, senses: [],
-    traits: ["Lélegzet-visszatartás: akár 1 órán át vissza tudja tartani a lélegzetét."], actions: [],
+    armorClass: 10, hitPoints: 17, speeds: { walk: 50 }, senses: ["Sötétlátás 60 láb"],
+    traits: [], actions: [],
     attacks: [{ id: "camel-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d4+2", damageType: "zúzó" }],
     abilityScores: { str: 15, dex: 8, con: 17 },
   },
   {
     id: "mm2025-constrictor-snake", name: "Fojtókígyó (Constrictor Snake)", creatureType: "Beast", size: "large", challengeRating: "1/4",
-    armorClass: 13, hitPoints: 13, speeds: { walk: 30 }, senses: ["Vaksötétlátás 10 láb"], traits: [],
+    armorClass: 13, hitPoints: 13, speeds: { walk: 30, swim: 30 }, senses: ["Vaksötétlátás 10 láb"], traits: [],
     actions: ["Fojtás: Erő mentődobás (SF 12), egy Közepes vagy kisebb, 5 lábon belüli látható lény ellen; sikertelenség esetén 3d4 zúzó sebzést szenved, és Megragadott állapotba kerül (menekülési SF 12)."],
     attacks: [{ id: "constrictor-snake-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d8+2", damageType: "szúró" }],
     abilityScores: { str: 15, dex: 14, con: 12 }, skillBonuses: { perception: 2, stealth: 4 },
@@ -448,7 +448,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   },
   {
     id: "mm2025-crab", name: "Rák (Crab)", creatureType: "Beast", size: "tiny", challengeRating: "0",
-    armorClass: 11, hitPoints: 3, speeds: { walk: 20 }, senses: ["Vaksötétlátás 30 láb"],
+    armorClass: 11, hitPoints: 3, speeds: { walk: 20, swim: 20 }, senses: ["Vaksötétlátás 30 láb"],
     traits: ["Kétéltű: levegőben és vízben is lélegzik."], actions: [],
     attacks: [{ id: "crab-claw", name: "Olló", attackBonus: 2, reach: "5 láb", damage: "1", damageType: "zúzó" }],
     abilityScores: { str: 6, dex: 11, con: 12 }, skillBonuses: { stealth: 2 },
