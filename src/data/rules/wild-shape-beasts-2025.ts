@@ -4,6 +4,44 @@ import type { WildShapeForm } from "@/lib/character";
 // Rules text is summarized; numeric stat-block values and attack entries are retained.
 export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
+    id: "mm2025-allosaurus", name: "Allosaurus", creatureType: "Beast", size: "large", challengeRating: "2",
+    armorClass: 13, hitPoints: 51, speeds: { walk: 60 },
+    senses: [], traits: [],
+    actions: ["Karom: ha az allosaurus legalább 30 lábat egyenes vonalban mozgott a célpont felé közvetlenül a találat előtt, a legfeljebb Nagy célpont elesik, és az allosaurus egy Harapás támadást hajthat végre ellene."],
+    attacks: [
+      { id: "allosaurus-bite", name: "Harapás", attackBonus: 6, reach: "5 láb", damage: "2d10+4", damageType: "szúró" },
+      { id: "allosaurus-claws", name: "Karom", attackBonus: 6, reach: "5 láb", damage: "1d8+4", damageType: "vágó", effect: "Ha a célpont legfeljebb Nagy méretű, és az allosaurus legalább 30 lábat egyenes vonalban mozgott felé közvetlenül a találat előtt, a célpont elesik; az allosaurus ezután egy Harapás támadást hajthat végre ellene." }
+    ],
+    abilityScores: { str: 19, dex: 13, con: 17 }, skillBonuses: { perception: 5 },
+  },
+  {
+    id: "mm2025-ankylosaurus", name: "Ankylosaurus", creatureType: "Beast", size: "huge", challengeRating: "3",
+    armorClass: 15, hitPoints: 68, speeds: { walk: 30 },
+    senses: [], traits: [],
+    actions: ["Többtámadás: két Farokcsapás támadást hajt végre."],
+    attacks: [{ id: "ankylosaurus-tail", name: "Farokcsapás", attackBonus: 6, reach: "10 láb", damage: "1d10+4", damageType: "zúzó", effect: "Hatalmas vagy kisebb célpont elesik." }],
+    abilityScores: { str: 19, dex: 11, con: 15 },
+  },
+  {
+    id: "mm2025-ape", name: "Emberszabású majom (Ape)", creatureType: "Beast", size: "medium", challengeRating: "1/2",
+    armorClass: 12, hitPoints: 19, speeds: { walk: 30, climb: 30 },
+    senses: [], traits: [],
+    actions: ["Többtámadás: két Ököl támadást hajt végre.", "Szikla (Újratöltés 6): távolsági támadás 25/50 láb hatótávval."],
+    attacks: [
+      { id: "ape-fist", name: "Ököl", attackBonus: 5, reach: "5 láb", damage: "1d4+3", damageType: "zúzó" },
+      { id: "ape-rock", name: "Szikla", attackBonus: 5, reach: "25/50 láb", damage: "2d6+3", damageType: "zúzó", effect: "Újratöltés 6." }
+    ],
+    abilityScores: { str: 16, dex: 14, con: 14 }, skillBonuses: { athletics: 5, perception: 3 },
+  },
+  {
+    id: "mm2025-triceratops", name: "Triceratops", creatureType: "Beast", size: "huge", challengeRating: "5",
+    armorClass: 14, hitPoints: 114, speeds: { walk: 50 },
+    senses: [], traits: [],
+    actions: ["Többtámadás: két Öklelés támadást hajt végre."],
+    attacks: [{ id: "triceratops-gore", name: "Öklelés", attackBonus: 9, reach: "5 láb", damage: "2d12+6", damageType: "szúró", effect: "Hatalmas vagy kisebb célpont ellen további 2d8 szúró sebzést okoz és elesést idéz elő, ha a triceratops közvetlenül a találat előtt legalább 20 lábat egyenes vonalban mozgott felé." }],
+    abilityScores: { str: 22, dex: 9, con: 17 },
+  },
+  {
     id: "mm2025-archelon", name: "Archelon", creatureType: "Beast", size: "huge", challengeRating: "4",
     armorClass: 17, hitPoints: 90, speeds: { walk: 20, swim: 60 },
     senses: [], traits: ["Kétéltű: levegőben és vízben is lélegzik."],
