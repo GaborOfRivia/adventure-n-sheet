@@ -4,8 +4,8 @@ import { druidWildShapeLimits, validateWildShapeForm } from "@/lib/wild-shape";
 
 describe("2025 Monster Manual Wild Shape catalogue", () => {
   it("contains unique Beast forms with usable core stat blocks", () => {
-    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(59);
-    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(59);
+    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(69);
+    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(69);
     for (const form of WILD_SHAPE_BEASTS_2025) {
       expect(form.creatureType).toBe("Beast");
       expect(form.armorClass).toBeGreaterThan(0);
@@ -28,6 +28,19 @@ describe("2025 Monster Manual Wild Shape catalogue", () => {
 });
 
 describe("additional 2025 Monster Manual Beast forms", () => {
+  it("preserves the stat blocks for batch nine", () => {
+    expect(form("mm2025-giant-scorpion")).toMatchObject({ challengeRating: "3", armorClass: 15, hitPoints: 52 });
+    expect(form("mm2025-giant-seahorse")).toMatchObject({ challengeRating: "1/2", armorClass: 14, hitPoints: 16, speeds: { swim: 40 } });
+    expect(form("mm2025-giant-shark")).toMatchObject({ challengeRating: "5", armorClass: 13, hitPoints: 92 });
+    expect(form("mm2025-giant-spider")).toMatchObject({ challengeRating: "1", armorClass: 14, hitPoints: 26 });
+    expect(form("mm2025-goat")).toMatchObject({ challengeRating: "0", armorClass: 10, hitPoints: 4 });
+    expect(form("mm2025-hawk")).toMatchObject({ challengeRating: "0", armorClass: 13, hitPoints: 1 });
+    expect(form("mm2025-jackal")).toMatchObject({ challengeRating: "0", armorClass: 12, hitPoints: 3 });
+    expect(form("mm2025-lion")).toMatchObject({ challengeRating: "1", armorClass: 12, hitPoints: 22 });
+    expect(form("mm2025-killer-whale")).toMatchObject({ challengeRating: "3", armorClass: 12, hitPoints: 90 });
+    expect(form("mm2025-lizard")).toMatchObject({ challengeRating: "0", armorClass: 10, hitPoints: 2 });
+  });
+
   const form = (id: string) => WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === id)!;
 
   it("preserves the stat blocks and attack data for the third batch", () => {
