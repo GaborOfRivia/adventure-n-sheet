@@ -232,7 +232,7 @@ describe("eleventh batch of 2025 Monster Manual Beast forms", () => {
     expect(validateWildShapeForm(form("mm2025-allosaurus"), druidWildShapeLimits(2))).toContain("FP");
     expect(validateWildShapeForm(form("mm2025-allosaurus"), druidWildShapeLimits(6, true))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-ankylosaurus"), druidWildShapeLimits(9, true))).toBeNull();
-    expect(validateWildShapeForm(form("mm2025-ape"), druidWildShapeLimits(2))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-ape"), druidWildShapeLimits(4))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-triceratops"), druidWildShapeLimits(15, true))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-triceratops"), druidWildShapeLimits(15))).toContain("FP");
   });
