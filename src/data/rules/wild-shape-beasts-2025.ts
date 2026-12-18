@@ -525,9 +525,9 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     armorClass: 11, hitPoints: 45, speeds: { walk: 10, swim: 60 }, senses: ["Sötétlátás 60 láb"],
     traits: ["Víz alatti légzés: kizárólag víz alatt képes lélegezni; a szárazföldön 1 órán át vissza tudja tartani a lélegzetét."],
     actions: ["A Csáp találatakor egy Közepes vagy kisebb célpontot mind a nyolc csápjával megragad (menekülési SF 13), és amíg megragadott, Megkötözött."],
+    reactions: ["Tintafelhő (naponta 1): ha víz alatt sebzést szenved, 10 láb oldalhosszúságú, erősen homályosított kockát hoz létre maga körül, majd úszási sebességével mozoghat; a felhő 1 percig tart, vagy erős áramlat oszlatja el."],
     attacks: [{ id: "giant-octopus-tentacles", name: "Csápok", attackBonus: 5, reach: "10 láb", damage: "2d6+3", damageType: "zúzó" }],
     abilityScores: { str: 17, dex: 13, con: 13 }, skillBonuses: { perception: 4, stealth: 5 },
-    notes: "Reakció – Tintafelhő (naponta 1): ha víz alatt sebzést szenved, 10 láb oldalhosszúságú, erősen homályosított kockát hoz létre maga körül, majd úszási sebességével mozoghat; a felhő 1 percig tart, vagy erős áramlat oszlatja el.",
   },
   {
     id: "mm2025-giant-rat", name: "Óriáspatkány (Giant Rat)", creatureType: "Beast", size: "small", challengeRating: "1/8",
