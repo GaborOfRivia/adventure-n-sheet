@@ -66,7 +66,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
     id: "mm2025-bat", name: "Denevér (Bat)", creatureType: "Beast", size: "tiny", challengeRating: "0",
     armorClass: 12, hitPoints: 1, speeds: { walk: 5, fly: 30 },
-    senses: ["Vaksötétlátás 60 láb"], traits: [],
+    senses: ["Vaklátás 60 láb"], traits: [],
     actions: [], attacks: [{ id: "bat-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1", damageType: "szúró" }],
     abilityScores: { str: 2, dex: 15, con: 8 },
   },
@@ -206,7 +206,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
     id: "mm2025-giant-crab", name: "Óriásrák (Giant Crab)", creatureType: "Beast", size: "medium", challengeRating: "1/8",
     armorClass: 15, hitPoints: 13, speeds: { walk: 30, swim: 30 },
-    senses: ["Vaksötétlátás 30 láb"], traits: ["Kétéltű: levegőben és vízben is lélegzik."],
+    senses: ["Vaklátás 30 láb"], traits: ["Kétéltű: levegőben és vízben is lélegzik."],
     actions: ["Az Olló támadással egy legfeljebb Közepes méretű célpontot megragad (menekülési SF 11)."],
     attacks: [{ id: "giant-crab-claw", name: "Olló", attackBonus: 3, reach: "5 láb", damage: "1d6+1", damageType: "zúzó" }],
     abilityScores: { str: 13, dex: 13, con: 11 }, skillBonuses: { stealth: 3 },
@@ -280,7 +280,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
     id: "mm2025-giant-venomous-snake", name: "Óriás mérges kígyó (Giant Venomous Snake)", creatureType: "Beast", size: "medium", challengeRating: "1/4",
     armorClass: 14, hitPoints: 11, speeds: { walk: 40, swim: 40 },
-    senses: ["Vaksötétlátás 10 láb"], traits: [],
+    senses: ["Vaklátás 10 láb"], traits: [],
     actions: [],
     attacks: [{ id: "giant-venomous-snake-bite", name: "Harapás", attackBonus: 6, reach: "10 láb", damage: "1d4+4", damageType: "szúró", effect: "További 1d8 méregsebzés." }],
     abilityScores: { str: 10, dex: 18, con: 13 }, skillBonuses: { perception: 2 },
@@ -296,7 +296,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
     id: "mm2025-giant-wolf-spider", name: "Óriás farkaspók (Giant Wolf Spider)", creatureType: "Beast", size: "medium", challengeRating: "1/4",
     armorClass: 13, hitPoints: 11, speeds: { walk: 40, climb: 40 },
-    senses: ["Vaksötétlátás 10 láb", "Sötétlátás 60 láb"], traits: ["Pókjárás: nehéz felületeken, akár mennyezeten is képes mászni képességpróba nélkül."],
+    senses: ["Vaklátás 10 láb", "Sötétlátás 60 láb"], traits: ["Pókjárás: nehéz felületeken, akár mennyezeten is képes mászni képességpróba nélkül."],
     actions: [],
     attacks: [{ id: "giant-wolf-spider-bite", name: "Harapás", attackBonus: 5, reach: "5 láb", damage: "1d4+3", damageType: "szúró", effect: "További 2d4 méregsebzés." }],
     abilityScores: { str: 12, dex: 16, con: 13 }, skillBonuses: { perception: 3, stealth: 7 },
@@ -312,7 +312,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
     id: "mm2025-hunter-shark", name: "Vadászcápa (Hunter Shark)", creatureType: "Beast", size: "large", challengeRating: "2",
     armorClass: 12, hitPoints: 45, speeds: { walk: 5, swim: 40 },
-    senses: ["Vaksötétlátás 60 láb"], traits: ["Víz alatti légzés: kizárólag víz alatt képes lélegezni."],
+    senses: ["Vaklátás 60 láb"], traits: ["Víz alatti légzés: kizárólag víz alatt képes lélegezni."],
     actions: [],
     attacks: [{ id: "hunter-shark-bite", name: "Harapás", attackBonus: 6, reach: "5 láb", damage: "3d6+4", damageType: "szúró", effect: "Előnnyel támad olyan célpont ellen, amelynek nincs meg az összes életereje." }],
     abilityScores: { str: 18, dex: 14, con: 15 }, skillBonuses: { perception: 2 },
@@ -399,7 +399,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
     id: "mm2025-reef-shark", name: "Zátonycápa (Reef Shark)", creatureType: "Beast", size: "medium", challengeRating: "1/2",
     armorClass: 12, hitPoints: 22, speeds: { walk: 5, swim: 30 },
-    senses: ["Vaksötétlátás 30 láb"], traits: [
+    senses: ["Vaklátás 30 láb"], traits: [
       "Falkataktika: előnnyel támad, ha egy nem cselekvőképtelen szövetségese a célpont 5 lábán belül van.",
       "Víz alatti légzés: kizárólag víz alatt képes lélegezni."
     ],
@@ -432,7 +432,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
     id: "mm2025-scorpion", name: "Skorpió (Scorpion)", creatureType: "Beast", size: "tiny", challengeRating: "0",
     armorClass: 11, hitPoints: 1, speeds: { walk: 10 },
-    senses: ["Vaksötétlátás 10 láb"], traits: [],
+    senses: ["Vaklátás 10 láb"], traits: [],
     actions: [], attacks: [{ id: "scorpion-sting", name: "Fullánk", attackBonus: 2, reach: "5 láb", damage: "1", damageType: "szúró", effect: "További 1d6 méregsebzés." }],
     abilityScores: { str: 2, dex: 11, con: 8 },
   },
