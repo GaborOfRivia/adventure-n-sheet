@@ -193,7 +193,7 @@ describe("tenth batch of 2025 Monster Manual Beast forms", () => {
     expect(form("mm2025-mule")).toMatchObject({ challengeRating: "1/8", armorClass: 10, hitPoints: 11 });
     expect(form("mm2025-octopus")).toMatchObject({ challengeRating: "0", armorClass: 12, hitPoints: 3, speeds: { swim: 30 } });
     expect(form("mm2025-mastiff").attacks?.[0].effect).toContain("elesik");
-    expect(form("mm2025-octopus").reactions?.join(" ")).toContain("Tintafelhő");
+    expect(form("mm2025-octopus").actions?.join(" ")).toContain("Tintafelhő");
   });
 
   it("applies the CR and flight limits to the new forms", () => {
