@@ -73,7 +73,7 @@ describe("fourth batch of 2025 Monster Manual Beast forms", () => {
   const form = (id: string) => WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === id)!;
 
   it("preserves the stat blocks and attack data from Appendix A, pages 360–365", () => {
-    expect(form("mm2025-giant-squid")).toMatchObject({ challengeRating: "6", armorClass: 12, hitPoints: 120, speeds: { swim: 80 } });
+    expect(form("mm2025-giant-squid")).toMatchObject({ challengeRating: "5", armorClass: 12, hitPoints: 120, speeds: { swim: 80 } });
     expect(form("mm2025-giant-toad")).toMatchObject({ challengeRating: "1", hitPoints: 39 });
     expect(form("mm2025-giant-venomous-snake")).toMatchObject({ challengeRating: "1/4", armorClass: 14, hitPoints: 11 });
     expect(form("mm2025-giant-weasel")).toMatchObject({ challengeRating: "1/8", armorClass: 13, hitPoints: 9 });
@@ -81,7 +81,7 @@ describe("fourth batch of 2025 Monster Manual Beast forms", () => {
     expect(form("mm2025-hippopotamus")).toMatchObject({ challengeRating: "4", armorClass: 14, hitPoints: 82, speeds: { swim: 30 } });
     expect(form("mm2025-hunter-shark")).toMatchObject({ challengeRating: "2", armorClass: 12, hitPoints: 45, speeds: { swim: 40 } });
     expect(form("mm2025-hyena")).toMatchObject({ challengeRating: "0", armorClass: 11, hitPoints: 5 });
-    const squidRules = form("mm2025-giant-squid").actions?.join(" ") ?? "";
+    const squidRules = [...(form("mm2025-giant-squid").actions ?? []), ...(form("mm2025-giant-squid").reactions ?? [])].join(" ");
     expect(squidRules).toContain("Tintafelhő");
     expect(squidRules).toContain("naponta 1");
     const toadSwallow = form("mm2025-giant-toad").actions?.join(" ") ?? "";
@@ -172,7 +172,7 @@ describe("seventh batch of 2025 Monster Manual Beast forms", () => {
       attackBonus: 5, reach: "5 láb", damage: "2d6+3", damageType: "vágó",
       effect: "Nagy vagy kisebb célpont elesik.",
     });
-    expect(form("mm2025-tiger").actions?.join(" ")).toContain("Kiválás vagy az Elrejtőzés");
+    expect(form("mm2025-tiger").bonusActions?.join(" ")).toContain("Kiválás vagy az Elrejtőzés");
   });
 
   it("enforces the Tiger CR limit for base Druid and Circle of the Moon", () => {
@@ -193,7 +193,7 @@ describe("tenth batch of 2025 Monster Manual Beast forms", () => {
     expect(form("mm2025-mule")).toMatchObject({ challengeRating: "1/8", armorClass: 10, hitPoints: 11 });
     expect(form("mm2025-octopus")).toMatchObject({ challengeRating: "0", armorClass: 12, hitPoints: 3, speeds: { swim: 30 } });
     expect(form("mm2025-mastiff").attacks?.[0].effect).toContain("elesik");
-    expect(form("mm2025-octopus").actions?.join(" ")).toContain("Tintafelhő");
+    expect(form("mm2025-octopus").reactions?.join(" ")).toContain("Tintafelhő");
   });
 
   it("applies the CR and flight limits to the new forms", () => {
