@@ -1321,3 +1321,27 @@ body {
     flex: 1 1 100%;
   }
 }
+
+
+/* Keep the dedicated spell page focused and prevent the character banner from
+   forcing a wide layout on narrow mobile screens. */
+.ddb-app[data-character-page="spells"] .ddb-character-banner,
+.ddb-app[data-character-page="spells"] .ddb-footer {
+  display: none !important;
+}
+.ddb-app[data-character-page="spells"] .ddb-layout {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 14px clamp(12px, 3vw, 32px) 32px;
+}
+.ddb-app[data-character-page="spells"] .ddb-main,
+.ddb-app[data-character-page="spells"] .ddb-spells-panel {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+.ddb-app[data-character-page="spells"] {
+  overflow-x: hidden;
+}
