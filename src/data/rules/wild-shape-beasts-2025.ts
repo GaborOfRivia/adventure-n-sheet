@@ -1,6 +1,6 @@
 import type { WildShapeForm } from "@/lib/character";
 
-// Transcribed from the user's 2025 Monster Manual, Appendix A: Animals, pp. 349–365.
+// Transcribed from the user's 2025 Monster Manual, Appendix A: Animals, pp. 349–369.
 // Rules text is summarized; numeric stat-block values and attack entries are retained.
 export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
@@ -350,5 +350,70 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     actions: [],
     attacks: [{ id: "rat-bite", name: "Harapás", attackBonus: 2, reach: "5 láb", damage: "1", damageType: "szúró" }],
     abilityScores: { str: 2, dex: 11, con: 9 }, skillBonuses: { perception: 2 },
+  },
+  {
+    id: "mm2025-raven", name: "Holló (Raven)", creatureType: "Beast", size: "tiny", challengeRating: "0",
+    armorClass: 12, hitPoints: 2, speeds: { walk: 10, fly: 50 },
+    senses: [], traits: ["Hangutánzás: egyszerű, hallott hangokat utánoz; a hallgató sikeres SF 10 Bölcsesség (Megérzés) próbával ismerheti fel az utánzást."],
+    actions: [], attacks: [{ id: "raven-beak", name: "Csőr", attackBonus: 4, reach: "5 láb", damage: "1", damageType: "szúró" }],
+    abilityScores: { str: 2, dex: 14, con: 10 }, skillBonuses: { perception: 3 },
+  },
+  {
+    id: "mm2025-reef-shark", name: "Zátonycápa (Reef Shark)", creatureType: "Beast", size: "medium", challengeRating: "1/2",
+    armorClass: 12, hitPoints: 22, speeds: { walk: 5, swim: 30 },
+    senses: ["Vaksötétlátás 30 láb"], traits: [
+      "Falkataktika: előnnyel támad, ha egy nem cselekvőképtelen szövetségese a célpont 5 lábán belül van.",
+      "Víz alatti légzés: kizárólag víz alatt képes lélegezni."
+    ],
+    actions: [], attacks: [{ id: "reef-shark-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "2d4+2", damageType: "szúró" }],
+    abilityScores: { str: 14, dex: 15, con: 13 }, skillBonuses: { perception: 2 },
+  },
+  {
+    id: "mm2025-rhinoceros", name: "Orrszarvú (Rhinoceros)", creatureType: "Beast", size: "large", challengeRating: "2",
+    armorClass: 13, hitPoints: 45, speeds: { walk: 40 },
+    senses: [], traits: [],
+    actions: ["Rohanás: ha az orrszarvú legalább 20 lábat egyenes vonalban mozog közvetlenül a találat előtt, a célpont további 2d8 szúró sebzést szenved, és elesik."],
+    attacks: [{ id: "rhinoceros-gore", name: "Öklelés", attackBonus: 7, reach: "5 láb", damage: "2d8+5", damageType: "szúró" }],
+    abilityScores: { str: 21, dex: 8, con: 15 },
+  },
+  {
+    id: "mm2025-riding-horse", name: "Hátasló (Riding Horse)", creatureType: "Beast", size: "large", challengeRating: "1/4",
+    armorClass: 11, hitPoints: 13, speeds: { walk: 60 },
+    senses: [], traits: [], actions: [],
+    attacks: [{ id: "riding-horse-hooves", name: "Paták", attackBonus: 5, reach: "5 láb", damage: "1d8+3", damageType: "zúzó" }],
+    abilityScores: { str: 16, dex: 13, con: 12 },
+  },
+  {
+    id: "mm2025-saber-toothed-tiger", name: "Kardfogú tigris (Saber-Toothed Tiger)", creatureType: "Beast", size: "large", challengeRating: "2",
+    armorClass: 13, hitPoints: 52, speeds: { walk: 40 },
+    senses: ["Sötétlátás 60 láb"], traits: ["Nagy ugrás: 10 láb nekifutással legfeljebb 25 láb hosszú ugrásra képes."],
+    actions: ["Többtámadás: két Hasítás támadást hajt végre.", "Fürge menekülés (Bónuszakció): a tigris a Kiválás vagy az Elrejtőzés akciót hajtja végre."],
+    attacks: [{ id: "saber-toothed-tiger-rend", name: "Hasítás", attackBonus: 6, reach: "5 láb", damage: "2d6+4", damageType: "vágó" }],
+    abilityScores: { str: 18, dex: 17, con: 15 }, skillBonuses: { perception: 5, stealth: 7 },
+  },
+  {
+    id: "mm2025-scorpion", name: "Skorpió (Scorpion)", creatureType: "Beast", size: "tiny", challengeRating: "0",
+    armorClass: 11, hitPoints: 1, speeds: { walk: 10 },
+    senses: ["Vaksötétlátás 10 láb"], traits: [],
+    actions: [], attacks: [{ id: "scorpion-sting", name: "Fullánk", attackBonus: 2, reach: "5 láb", damage: "1", damageType: "szúró", effect: "További 1d6 méregsebzés." }],
+    abilityScores: { str: 2, dex: 11, con: 8 },
+  },
+  {
+    id: "mm2025-seahorse", name: "Tengeri csikó (Seahorse)", creatureType: "Beast", size: "tiny", challengeRating: "0",
+    armorClass: 12, hitPoints: 1, speeds: { walk: 5, swim: 20 },
+    senses: [], traits: ["Víz alatti légzés: kizárólag víz alatt képes lélegezni."],
+    actions: ["Buborékroham: víz alatt a tengeri csikó az úszási sebességével mozoghat anélkül, hogy alkalmi támadást váltana ki."],
+    attacks: [],
+    abilityScores: { str: 1, dex: 12, con: 8 }, skillBonuses: { perception: 2, stealth: 5 },
+  },
+  {
+    id: "mm2025-spider", name: "Pók (Spider)", creatureType: "Beast", size: "tiny", challengeRating: "0",
+    armorClass: 12, hitPoints: 1, speeds: { walk: 20, climb: 20 },
+    senses: ["Sötétlátás 30 láb"], traits: [
+      "Pókjárás: nehéz felületeken, akár mennyezeten is képes mászni képességpróba nélkül.",
+      "Hálóvándor: figyelmen kívül hagyja a hálók okozta mozgási korlátozásokat, és érzékeli a vele azonos hálóval érintkező lények helyét."
+    ],
+    actions: [], attacks: [{ id: "spider-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1", damageType: "szúró", effect: "További 1d4 méregsebzés." }],
+    abilityScores: { str: 2, dex: 14, con: 8 }, skillBonuses: { stealth: 4 },
   },
 ];
