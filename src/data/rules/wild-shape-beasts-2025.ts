@@ -247,7 +247,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   },
 
   {
-    id: "mm2025-giant-squid", name: "Óriás tintahal (Giant Squid)", creatureType: "Beast", size: "huge", challengeRating: "6",
+    id: "mm2025-giant-squid", name: "Óriás tintahal (Giant Squid)", creatureType: "Beast", size: "huge", challengeRating: "5",
     armorClass: 12, hitPoints: 120, speeds: { walk: 5, swim: 80 },
     senses: ["Sötétlátás 120 láb"], traits: ["Víz alatti légzés: kizárólag víz alatt képes lélegezni."],
     actions: [
