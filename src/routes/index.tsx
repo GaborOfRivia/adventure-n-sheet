@@ -337,6 +337,7 @@ function Index() {
   const [clericSpellSearch, setClericSpellSearch] = useState("");
   const [clericSpellLevelFilter, setClericSpellLevelFilter] = useState("all");
   const [expandedClericSpellId, setExpandedClericSpellId] = useState<string | null>(null);
+  const [selectedClericSpellId, setSelectedClericSpellId] = useState("");
   const [spellCastNotice, setSpellCastNotice] = useState<string | null>(null);
   const [countercharmTriggerConfirmed, setCountercharmTriggerConfirmed] = useState(false);
   const [beguilingMagicPendingSpell, setBeguilingMagicPendingSpell] = useState<string | null>(null);
@@ -6456,8 +6457,21 @@ function Index() {
                       <p className="ddb-muted">Ehhez a doménhez még nincs feloldott varázslat az adatbázisban.</p>
                     )}
                   </section>
-                  <div className="ddb-spellbook-list">
-                    {filteredClericSpells.map((spell) => {
+                  <section className="ddb-prepared-spells ddb-compact-spell-picker" aria-label="Választható papi varázslatok">
+                    <h4>Választható varázslatok</h4>
+                    <label className="ddb-field">Varázslat kiválasztása
+                      <select value={selectedClericSpellId} onChange={(event) => setSelectedClericSpellId(event.target.value)}>
+                        <option value="">Válassz varázslatot…</option>
+                        {filteredClericSpells.map((spell) => (
+                          <option key={spell.id} value={spell.id}>
+                            {spellDisplayName(spell)} · {spell.level === 0 ? "Varázstrükk" : spell.level + ". szint"}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {(() => {
+                      const spell = filteredClericSpells.find((entry) => entry.id === selectedClericSpellId);
+                      if (!spell) return <p className="ddb-muted">Válassz egy varázslatot a teljes leírás megtekintéséhez.</p>;
                       const extraCantrip = spell.level === 0 && character.divineOrder === "thaumaturge" && character.divineOrderCantripId === spell.id;
                       const automatic = clericAutomaticSpellIds.includes(spell.id) || extraCantrip;
                       const canCast = canCastClericSpell(character, spell, clericAutomaticSpellIds);
@@ -6469,126 +6483,73 @@ function Index() {
                         ? selectedCantripIds.length >= clericCantripMax
                         : preparedSpellIds.length >= clericPreparedMax;
                       const slotOptions = availableSpellSlots(spell);
-                    const slot = availableSpellSlot(spell, selectedSpellSlotLevels[spell.id]);
-                      const expanded = expandedClericSpellId === spell.id;
+                      const slot = availableSpellSlot(spell, selectedSpellSlotLevels[spell.id]);
                       const components = [
                         spell.components.verbal ? "V" : "",
                         spell.components.somatic ? "S" : "",
                         spell.components.material ? "M" : "",
                       ].filter(Boolean).join(", ");
                       return (
-                        <article className="ddb-spellbook-entry" key={spell.id}>
-                          <div className="ddb-spellbook-entry-heading">
-                            <div>
-                              <strong>{spellDisplayName(spell)}</strong>
-                              <small>
-                                {spell.level === 0 ? "Varázstrükk" : `${spell.level}. szint`} · {spell.school ?? "Iskola nincs megadva"} · {spell.castingTime} · {spell.range}
-                              </small>
+                        <div className="ddb-compact-spell-preview">
+                          <strong>{spellDisplayName(spell)}</strong>
+                          <small>{spell.level === 0 ? "Varázstrükk" : spell.level + ". szint"} · {spell.school ?? "Iskola nincs megadva"}</small>
+                          <div className="ddb-spellbook-details ddb-prepared-spell-details">
+                            <p>{spell.description || "Ehhez a varázslathoz még nincs leírás."}</p>
+                            <div className="ddb-spellbook-metadata">
+                              <span>Varázslási idő: {spell.castingTime}</span>
+                              <span>Hatótáv: {spell.range}</span>
+                              <span>Időtartam: {spell.duration ?? "—"}</span>
+                              <span>Összetevők: {components || "—"}{spell.components.material && spell.components.materialDescription ? " · " + spell.components.materialDescription : ""}</span>
+                              <span>{spell.concentration ? "Összpontosítást igényel" : "Nem igényel összpontosítást"}</span>
+                              {spell.ritual && <span>Rituálé: +10 perc, varázshely nélkül</span>}
                             </div>
-                            <span className={automatic ? "ddb-spell-status automatic" : canCast ? "ddb-spell-status prepared" : "ddb-spell-status"}>
-                              {extraCantrip ? "Isteni Rend bónusz" : clericDomainIds.includes(spell.id) ? "Mindig előkészített doménvarázslat" : clericAutomaticSpellIds.includes(spell.id) ? "Automatikusan biztosított" : canCast ? (spell.level === 0 ? "Kiválasztva" : "Előkészítve") : "Nincs előkészítve"}
-                            </span>
                           </div>
+                          <button
+                            type="button"
+                            className="ddb-spellbook-select-button"
+                            disabled={automatic || (!manuallySelected && (!levelAllowed || limitReached))}
+                            onClick={() => setCharacter((current) => toggleClericSpell(current, spell, clericSpellList, clericAutomaticSpellIds))}
+                          >
+                            {automatic ? "Automatikusan előkészítve" : manuallySelected ? "Eltávolítás" : spell.level === 0 ? "Kiválasztás" : "Előkészítés"}
+                          </button>
+                          {slotOptions.filter((option) => option.level > spell.level).length > 0 && (
+                            <label className="ddb-spell-slot-picker">
+                              Varázshely szintje
+                              <select
+                                value={String(slot?.level ?? "")}
+                                disabled={!rollReady || !canCast}
+                                onChange={(event) => setSelectedSpellSlotLevels((current) => ({ ...current, [spell.id]: Number(event.target.value) }))}
+                              >
+                                {slotOptions.map((option) => (
+                                  <option key={option.id} value={option.level}>
+                                    {option.level}. szint · {option.current}/{option.max} elérhető
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          )}
+                          {spellTargetCountForSlot(spell, slot?.level ?? spell.level) !== undefined && (
+                            <small className="ddb-muted">Célpontok: legfeljebb {spellTargetCountForSlot(spell, slot?.level ?? spell.level)}</small>
+                          )}
                           <div className="ddb-spellbook-entry-actions">
-                            <button type="button" className="ddb-spellbook-detail-button" aria-expanded={expanded} onClick={() => setExpandedClericSpellId(expanded ? null : spell.id)}>
-                              {expanded ? "Részletek elrejtése" : "Részletek"}
-                            </button>
-                            <button
-                              type="button"
-                              className="ddb-spellbook-select-button"
-                              disabled={automatic || (!manuallySelected && (!levelAllowed || limitReached))}
-                              onClick={() => setCharacter((current) => toggleClericSpell(current, spell, clericSpellList, clericAutomaticSpellIds))}
-                            >
-                              {automatic ? "Automatikus" : manuallySelected ? "Eltávolítás" : spell.level === 0 ? "Kiválasztás" : "Előkészítés"}
-                            </button>
-{slotOptions.filter((option) => option.level > spell.level).length > 0 && (
-
-                              <label className="ddb-spell-slot-picker">
-
-                                Varázshely szintje
-
-                                <select
-
-                                  value={String(slot?.level ?? "")}
-
-                                  disabled={!rollReady || !canCast}
-
-                                  onChange={(event) => setSelectedSpellSlotLevels((current) => ({ ...current, [spell.id]: Number(event.target.value) }))}
-
-                                >
-
-                                  {slotOptions.map((option) => (
-
-                                    <option key={option.id} value={option.level}>
-
-                                      {option.level}. szint · {option.current}/{option.max} elérhető
-
-                                    </option>
-
-                                  ))}
-
-                                </select>
-
-                              </label>
-
-                            )}
-
-                            {spell.id === "toll-the-dead" && (
-                              <label className="ddb-inline-edit">
-                                <input
-                                  type="checkbox"
-                                  checked={tollTheDeadTargetMissingHp}
-                                  onChange={(event) => setTollTheDeadTargetMissingHp(event.target.checked)}
-                                />
-                                A célpontnak hiányzik legalább 1 ÉP-je (1d12)
-                              </label>
-                            )}
-                            {spellTargetCountForSlot(spell, slot?.level ?? spell.level) !== undefined && (
-                              <small className="ddb-muted" aria-live="polite">
-                                Célpontok: legfeljebb {spellTargetCountForSlot(spell, slot?.level ?? spell.level)}
-                              </small>
-                            )}
-                            <button
-
-                              type="button"
-
-                              className="ddb-spellbook-cast-button"
-
+                            <button type="button" className="ddb-spellbook-cast-button"
                               disabled={!rollReady || !canCast || (spell.level > 0 && slot === undefined)}
-
-                              onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}
-
-                            >
-
-                              Elmondás{slot ? ` · ${slot.level}. szint` : ""}
-
+                              onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}>
+                              Elmondás{slot ? " · " + slot.level + ". szint" : ""}
                             </button>
                             {spell.ritual && spell.level > 0 && (
-                              <button
-                                type="button"
-                                className="ddb-spellbook-ritual-button"
+                              <button type="button" className="ddb-spellbook-ritual-button"
                                 disabled={!rollReady || !canCast}
-                                onClick={() => void castSpell(spell, false, true)}
-                              >
+                                onClick={() => void castSpell(spell, false, true)}>
                                 Rituáléként (+10 perc)
                               </button>
                             )}
                           </div>
-                          {expanded && (
-                            <div className="ddb-spellbook-details">
-                              <p>{spell.description || "Ehhez a varázslathoz még nincs leírás."}</p>
-                              <div className="ddb-spellbook-metadata">
-                                <span>Időtartam: {spell.duration ?? "—"}</span>                                <span>Összetevők: {components || "—"}{spell.components.material && spell.components.materialDescription ? ` · ${spell.components.materialDescription}` : ""}</span>
-                                <span>{spell.concentration ? "Összpontosítást igényel" : "Nem igényel összpontosítást"}</span>
-                                {spell.ritual && <span>Rituálé: +10 perc, varázshely nélkül</span>}
-                              </div>
-                            </div>
-                          )}
-                        </article>
+                        </div>
                       );
-                    })}
+                    })()}
                     {filteredClericSpells.length === 0 && <p className="ddb-empty-spellbook">Nincs a keresésnek megfelelő varázslat.</p>}
-                  </div>
+                  </section>
                 </section>
               )}
               {derived.spells.filter((spell) => clericLevel === 0 || !isClericSpell(spell)).length > 0 && (
