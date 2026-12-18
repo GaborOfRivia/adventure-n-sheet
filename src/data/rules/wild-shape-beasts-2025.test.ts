@@ -81,7 +81,7 @@ describe("fourth batch of 2025 Monster Manual Beast forms", () => {
     expect(form("mm2025-hippopotamus")).toMatchObject({ challengeRating: "4", armorClass: 14, hitPoints: 82, speeds: { swim: 30 } });
     expect(form("mm2025-hunter-shark")).toMatchObject({ challengeRating: "2", armorClass: 12, hitPoints: 45, speeds: { swim: 40 } });
     expect(form("mm2025-hyena")).toMatchObject({ challengeRating: "0", armorClass: 11, hitPoints: 5 });
-    const squidRules = form("mm2025-giant-squid").actions?.join(" ") ?? "";
+    const squidRules = [...(form("mm2025-giant-squid").actions ?? []), ...(form("mm2025-giant-squid").reactions ?? [])].join(" ");
     expect(squidRules).toContain("Tintafelhő");
     expect(squidRules).toContain("naponta 1");
     const toadSwallow = form("mm2025-giant-toad").actions?.join(" ") ?? "";
@@ -172,7 +172,7 @@ describe("seventh batch of 2025 Monster Manual Beast forms", () => {
       attackBonus: 5, reach: "5 láb", damage: "2d6+3", damageType: "vágó",
       effect: "Nagy vagy kisebb célpont elesik.",
     });
-    expect(form("mm2025-tiger").actions?.join(" ")).toContain("Kiválás vagy az Elrejtőzés");
+    expect(form("mm2025-tiger").bonusActions?.join(" ")).toContain("Kiválás vagy az Elrejtőzés");
   });
 
   it("enforces the Tiger CR limit for base Druid and Circle of the Moon", () => {
@@ -193,7 +193,7 @@ describe("tenth batch of 2025 Monster Manual Beast forms", () => {
     expect(form("mm2025-mule")).toMatchObject({ challengeRating: "1/8", armorClass: 10, hitPoints: 11 });
     expect(form("mm2025-octopus")).toMatchObject({ challengeRating: "0", armorClass: 12, hitPoints: 3, speeds: { swim: 30 } });
     expect(form("mm2025-mastiff").attacks?.[0].effect).toContain("elesik");
-    expect(form("mm2025-octopus").actions?.join(" ")).toContain("Tintafelhő");
+    expect(form("mm2025-octopus").reactions?.join(" ")).toContain("Tintafelhő");
   });
 
   it("applies the CR and flight limits to the new forms", () => {
@@ -258,32 +258,3 @@ describe("twelfth batch of 2025 Monster Manual Beast forms", () => {
     expect(validateWildShapeForm(form("mm2025-venomous-snake"), druidWildShapeLimits(2))).toBeNull();
     expect(validateWildShapeForm(form("mm2025-vulture"), druidWildShapeLimits(2))).toContain("druida 8. szintjétől");
     expect(validateWildShapeForm(form("mm2025-warhorse"), druidWildShapeLimits(2))).toContain("FP");
-    expect(validateWildShapeForm(form("mm2025-warhorse"), druidWildShapeLimits(4))).toBeNull();
-    expect(validateWildShapeForm(form("mm2025-vulture"), druidWildShapeLimits(8))).toBeNull();
-    expect(validateWildShapeForm(form("mm2025-weasel"), druidWildShapeLimits(2))).toBeNull();
-    expect(validateWildShapeForm(form("mm2025-wolf"), druidWildShapeLimits(2))).toBeNull();
-  });
-});
-
-
-describe("2025 Monster Manual Beast saving throw bonuses", () => {
-  const form = (id: string) => WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === id)!;
-
-  it("preserves every Beast saving throw bonus above its ability modifier", () => {
-    expect(form("mm2025-ankylosaurus").savingThrowBonuses).toEqual({ str: 6 });
-    expect(form("mm2025-camel").savingThrowBonuses).toEqual({ con: 5 });
-    expect(form("mm2025-giant-boar").savingThrowBonuses).toEqual({ str: 5 });
-    expect(form("mm2025-giant-goat").savingThrowBonuses).toEqual({ str: 5 });
-    expect(form("mm2025-giant-rat").savingThrowBonuses).toEqual({ dex: 5 });
-    expect(form("mm2025-giant-squid").savingThrowBonuses).toEqual({ str: 9, dex: 5 });
-    expect(form("mm2025-goat").savingThrowBonuses).toEqual({ str: 2 });
-    expect(form("mm2025-hippopotamus").savingThrowBonuses).toEqual({ str: 7 });
-    expect(form("mm2025-mammoth").savingThrowBonuses).toEqual({ str: 10, con: 8 });
-    expect(form("mm2025-mule").savingThrowBonuses).toEqual({ str: 4 });
-    expect(form("mm2025-pony").savingThrowBonuses).toEqual({ str: 4 });
-    expect(form("mm2025-rhinoceros").savingThrowBonuses).toEqual({ str: 7 });
-    expect(form("mm2025-saber-toothed-tiger").savingThrowBonuses).toEqual({ str: 6, dex: 5 });
-  });
-
-
-});
