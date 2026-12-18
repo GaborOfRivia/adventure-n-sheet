@@ -582,4 +582,52 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     attacks: [{ id: "lizard-bite", name: "Harapás", attackBonus: 2, reach: "5 láb", damage: "1", damageType: "szúró" }],
     abilityScores: { str: 2, dex: 11, con: 10 },
   },
+
+  {
+    id: "mm2025-giant-wasp", name: "Óriásdarázs (Giant Wasp)", creatureType: "Beast", size: "medium", challengeRating: "1/2",
+    armorClass: 13, hitPoints: 22, speeds: { walk: 10, fly: 50 },
+    senses: [], traits: ["Átrepülés: a darázs nem vált ki alkalmi támadást, amikor kirepül egy ellenség elérési távolságából."],
+    actions: [],
+    attacks: [{ id: "giant-wasp-sting", name: "Fullánk", attackBonus: 4, reach: "5 láb", damage: "1d6+2+2d4", damageType: "szúró és méreg" }],
+    abilityScores: { str: 10, dex: 14, con: 10 },
+  },
+  {
+    id: "mm2025-mammoth", name: "Mamut (Mammoth)", creatureType: "Beast", size: "huge", challengeRating: "6",
+    armorClass: 13, hitPoints: 126, speeds: { walk: 50 },
+    senses: [], traits: [],
+    actions: [
+      "Többtámadás: két Öklelés támadást hajt végre.",
+      "Tapodás (Bónuszakció): egy 5 lábon belüli, földön fekvő lény Ügyesség mentőt dob (SF 18); sikertelenség esetén 4d10+7 zúzó sebzést szenved, siker esetén feleannyit."
+    ],
+    attacks: [{ id: "mammoth-gore", name: "Öklelés", attackBonus: 10, reach: "10 láb", damage: "2d10+7", damageType: "szúró", effect: "Hatalmas vagy kisebb célpont elesik, ha a mamut közvetlenül a találat előtt legalább 20 lábat egyenes vonalban mozgott felé." }],
+    abilityScores: { str: 24, dex: 9, con: 21 },
+  },
+  {
+    id: "mm2025-mastiff", name: "Masztiff (Mastiff)", creatureType: "Beast", size: "medium", challengeRating: "1/8",
+    armorClass: 12, hitPoints: 5, speeds: { walk: 40 },
+    senses: ["Sötétlátás 60 láb"], traits: [],
+    actions: [],
+    attacks: [{ id: "mastiff-bite", name: "Harapás", attackBonus: 3, reach: "5 láb", damage: "1d6+1", damageType: "szúró", effect: "Közepes vagy kisebb célpont elesik." }],
+    abilityScores: { str: 13, dex: 14, con: 12 }, skillBonuses: { perception: 5 },
+  },
+  {
+    id: "mm2025-mule", name: "Öszvér (Mule)", creatureType: "Beast", size: "medium", challengeRating: "1/8",
+    armorClass: 10, hitPoints: 11, speeds: { walk: 40 },
+    senses: [], traits: ["Teherhordó: teherbírásának meghatározásakor egy méretkategóriával nagyobbnak számít."],
+    actions: [],
+    attacks: [{ id: "mule-hooves", name: "Paták", attackBonus: 4, reach: "5 láb", damage: "1d4+2", damageType: "zúzó" }],
+    abilityScores: { str: 14, dex: 10, con: 13 },
+  },
+  {
+    id: "mm2025-octopus", name: "Polip (Octopus)", creatureType: "Beast", size: "small", challengeRating: "0",
+    armorClass: 12, hitPoints: 3, speeds: { walk: 5, swim: 30 },
+    senses: ["Sötétlátás 30 láb"], traits: [
+      "Összenyomódás: akár 1 hüvelyk széles résen is átfér anélkül, hogy többletmozgást használna.",
+      "Víz alatti légzés: kizárólag víz alatt képes lélegezni."
+    ],
+    actions: [],
+    attacks: [{ id: "octopus-tentacles", name: "Csápok", attackBonus: 4, reach: "5 láb", damage: "1", damageType: "zúzó" }],
+    abilityScores: { str: 4, dex: 15, con: 11 }, skillBonuses: { perception: 2, stealth: 6 },
+    reactions: ["Tintafelhő (naponta 1): ha egy lény víz alatt befejezi a körét a polip 5 lábán belül, a polip tintát bocsát ki, amely 5 láb oldalhosszúságú, erősen homályosított kockát tölt meg maga körül 1 percre, vagy amíg erős áramlat el nem oszlatja; ezután a polip úszási sebességével mozoghat."]
+  },
 ];
