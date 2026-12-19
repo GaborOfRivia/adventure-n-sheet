@@ -2186,6 +2186,14 @@ describe("Druida · aktív Vad alak harci értékei", () => {
     expect(character.abilities).toEqual({ str: 15, dex: 14, con: 14, int: 12, wis: 10, cha: 8 });
   });
 
+  it("adds Circle of the Land's selected Nature's Ward resistance at level 10", () => {
+    const character = characterWithClass("druid", 10);
+    character.subclasses = { druid: "circle-of-the-land" };
+    character.druidLandType = "polar";
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.damageResistances).toContain("cold");
+  });
+
   it("adds the Wisdom modifier to Constitution saves while a level 6+ Moon Druid is Wild Shaped", () => {
     const character = characterWithClass("druid", 6);
     character.subclasses = { druid: "circle-of-the-moon" };
