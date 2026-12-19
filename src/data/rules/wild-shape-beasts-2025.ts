@@ -518,7 +518,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     armorClass: 12, hitPoints: 19, speeds: { walk: 40, climb: 40 }, senses: ["Sötétlátás 60 láb"],
     traits: ["Pókjárás: nehéz felületeken, akár mennyezeten is képes mászni képességpróba nélkül."], actions: [],
     attacks: [{ id: "giant-lizard-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d8+2", damageType: "szúró" }],
-    abilityScores: { str: 15, dex: 12, con: 13 },
+    abilityScores: { str: 15, dex: 12, con: 13 }, savingThrowBonuses: { dex: 3 },
   },
   {
     id: "mm2025-giant-octopus", name: "Óriáspolip (Giant Octopus)", creatureType: "Beast", size: "large", challengeRating: "1",
