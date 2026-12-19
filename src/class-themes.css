@@ -1,0 +1,1138 @@
+/* ==========================================================================
+   Per-class character sheet themes (all 12 D&D 5e classes)
+   Applied via data-class-theme="<classId>" on <main className="ddb-app">.
+   ========================================================================== */
+
+.ddb-app[data-class-theme] {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background: var(--ct-bg-gradient);
+  color: var(--ct-text);
+  transition: background-color 280ms ease, color 220ms ease;
+
+  /* Default token values (overridden per class below) */
+  --ct-bg: #17191f;
+  --ct-bg-gradient: radial-gradient(ellipse at 50% 0%, #262e3a 0%, #171a21 55%, #111318 100%);
+  --ct-topbar: #101319e8;
+  --ct-banner: linear-gradient(112deg, #212a36f2, #181d26f5 58%, #202732f2);
+  --ct-panel: linear-gradient(148deg, #242d38ee, #1c222bef);
+  --ct-card: linear-gradient(162deg, #2a3441, #1d242e 80%);
+  --ct-surface: #161d25;
+  --ct-surface-2: #1d2631;
+  --ct-border: #435262;
+  --ct-border-strong: #677e94;
+  --ct-accent: #7db8f5;
+  --ct-accent-2: #e6c778;
+  --ct-accent-soft: #7db8f522;
+  --ct-accent-text: #dceeff;
+  --ct-text: #edf1f5;
+  --ct-muted: #a6b4c2;
+  --ct-btn-bg: linear-gradient(180deg, #2c6d96, #1f5375);
+  --ct-btn-border: #55a4d1;
+  --ct-btn-text: #f3f9fd;
+  --ct-roll-bg: #1a3344;
+  --ct-roll-border: #467b9b;
+  --ct-roll-text: #bfe4fa;
+  --ct-hp: #4db87e;
+  --ct-radius: 7px;
+  --ct-card-radius: 7px;
+  --ct-heading-font: "Cinzel", Georgia, serif;
+  --ct-glow: 0 0 28px #7db8f524;
+  --ct-orb-a: #5395d8;
+  --ct-orb-b: #d6b265;
+  --ct-orb-c: #365f8d;
+}
+
+/* 1. BARBARIAN — Volcanic obsidian, blood-crimson & ember-amber */
+.ddb-app[data-class-theme="barbarian"] {
+  --ct-bg: #160f0e;
+  --ct-bg-gradient: radial-gradient(ellipse at 50% -10%, #441c14 0%, #201210 42%, #130d0c 100%);
+  --ct-topbar: #140d0cf0;
+  --ct-banner: linear-gradient(112deg, #3a1a14f2, #1e1210f7 56%, #2f1912f2);
+  --ct-panel: linear-gradient(148deg, #2d1815ee, #1d1211f2);
+  --ct-card: linear-gradient(162deg, #381d18, #211311 82%);
+  --ct-surface: #1b1110;
+  --ct-surface-2: #281715;
+  --ct-border: #69342a;
+  --ct-border-strong: #c2573b;
+  --ct-accent: #f06543;
+  --ct-accent-2: #f7b552;
+  --ct-accent-soft: #f0654326;
+  --ct-accent-text: #ffd6c7;
+  --ct-text: #f5ebe6;
+  --ct-muted: #c2a59b;
+  --ct-btn-bg: linear-gradient(180deg, #b83b24, #842516);
+  --ct-btn-border: #ef704b;
+  --ct-btn-text: #fff3ed;
+  --ct-roll-bg: #3b1c16;
+  --ct-roll-border: #a84932;
+  --ct-roll-text: #ffcfb8;
+  --ct-hp: #e05a3e;
+  --ct-radius: 3px;
+  --ct-card-radius: 2px;
+  --ct-glow: 0 0 34px #f05a3430;
+  --ct-orb-a: #e84e2d;
+  --ct-orb-b: #f4a43b;
+  --ct-orb-c: #7d1d12;
+}
+
+/* 2. BARD — Velvet plum, royal burgundy & champagne brass */
+.ddb-app[data-class-theme="bard"] {
+  --ct-bg: #18101c;
+  --ct-bg-gradient: radial-gradient(ellipse at 18% 0%, #441f3e 0%, #201325 46%, #130d17 100%);
+  --ct-topbar: #140d19ee;
+  --ct-banner: linear-gradient(112deg, #3c1c36f2, #211428f5 55%, #341d2df2);
+  --ct-panel: linear-gradient(148deg, #2d1b30ee, #1d1422f2);
+  --ct-card: linear-gradient(162deg, #38213a, #211525 80%);
+  --ct-surface: #1b1220;
+  --ct-surface-2: #281a2c;
+  --ct-border: #683f62;
+  --ct-border-strong: #c8915c;
+  --ct-accent: #e89bbd;
+  --ct-accent-2: #f0c975;
+  --ct-accent-soft: #e89bbd22;
+  --ct-accent-text: #ffe4f0;
+  --ct-text: #f5eef4;
+  --ct-muted: #c2aac0;
+  --ct-btn-bg: linear-gradient(180deg, #8e3a6b, #612449);
+  --ct-btn-border: #e5a3be;
+  --ct-btn-text: #fff3f8;
+  --ct-roll-bg: #361d34;
+  --ct-roll-border: #9f5a87;
+  --ct-roll-text: #ffd9e8;
+  --ct-hp: #d96ea2;
+  --ct-radius: 10px;
+  --ct-card-radius: 9px;
+  --ct-glow: 0 0 32px #e692b82a;
+  --ct-orb-a: #d45d98;
+  --ct-orb-b: #f0c368;
+  --ct-orb-c: #5d2c6d;
+}
+
+/* 3. CLERIC — Cathedral sapphire, radiant gold & warm ivory */
+.ddb-app[data-class-theme="cleric"] {
+  --ct-bg: #131622;
+  --ct-bg-gradient: radial-gradient(ellipse at 50% -6%, #2c3554 0%, #191d2e 45%, #11131e 100%);
+  --ct-topbar: #0f121df0;
+  --ct-banner: linear-gradient(112deg, #272e48f2, #1b2033f6 55%, #2b2938f2);
+  --ct-panel: linear-gradient(148deg, #22273bee, #191d2df2);
+  --ct-card: linear-gradient(162deg, #292f46, #1b2030 80%);
+  --ct-surface: #151926;
+  --ct-surface-2: #1f2438;
+  --ct-border: #5a5e7a;
+  --ct-border-strong: #c9a75c;
+  --ct-accent: #ecc971;
+  --ct-accent-2: #9ac6f5;
+  --ct-accent-soft: #ecc97122;
+  --ct-accent-text: #fff0c7;
+  --ct-text: #f3f0e8;
+  --ct-muted: #b8b8ca;
+  --ct-btn-bg: linear-gradient(180deg, #a88334, #7c5f21);
+  --ct-btn-border: #edd081;
+  --ct-btn-text: #fff9e8;
+  --ct-roll-bg: #2a2834;
+  --ct-roll-border: #a68d52;
+  --ct-roll-text: #f6e0a5;
+  --ct-hp: #69c79b;
+  --ct-radius: 7px;
+  --ct-card-radius: 7px;
+  --ct-glow: 0 0 36px #ecc9712a;
+  --ct-orb-a: #e8c264;
+  --ct-orb-b: #6fa3e6;
+  --ct-orb-c: #3e4770;
+}
+
+/* 4. DRUID — Ancient emerald grove, moss sage & living bark gold */
+.ddb-app[data-class-theme="druid"] {
+  --ct-bg: #101712;
+  --ct-bg-gradient: radial-gradient(ellipse at 30% 0%, #233a27 0%, #162118 46%, #0e1410 100%);
+  --ct-topbar: #0e1510ee;
+  --ct-banner: linear-gradient(112deg, #1f3524f2, #162218f6 55%, #232a1ef2);
+  --ct-panel: linear-gradient(148deg, #1d2d21ee, #152018f2);
+  --ct-card: linear-gradient(162deg, #243628, #17231a 80%);
+  --ct-surface: #131c15;
+  --ct-surface-2: #1c2a1f;
+  --ct-border: #426449;
+  --ct-border-strong: #72b380;
+  --ct-accent: #7fd191;
+  --ct-accent-2: #dbb668;
+  --ct-accent-soft: #7fd19122;
+  --ct-accent-text: #d9f7df;
+  --ct-text: #ecf2ea;
+  --ct-muted: #a6baa7;
+  --ct-btn-bg: linear-gradient(180deg, #327347, #225031);
+  --ct-btn-border: #76c588;
+  --ct-btn-text: #effff2;
+  --ct-roll-bg: #1c3323;
+  --ct-roll-border: #559465;
+  --ct-roll-text: #c9f2d2;
+  --ct-hp: #5ec97e;
+  --ct-radius: 10px;
+  --ct-card-radius: 9px;
+  --ct-glow: 0 0 30px #6ec48224;
+  --ct-orb-a: #53b86d;
+  --ct-orb-b: #d0aa58;
+  --ct-orb-c: #2b5438;
+}
+
+/* 5. FIGHTER — Forged gunmetal steel, slate & crimson banner */
+.ddb-app[data-class-theme="fighter"] {
+  --ct-bg: #15181d;
+  --ct-bg-gradient: radial-gradient(ellipse at 50% 0%, #2c333d 0%, #191d23 48%, #12151a 100%);
+  --ct-topbar: #111419f0;
+  --ct-banner: linear-gradient(112deg, #2b313af2, #1b2027f6 58%, #2e2020f2);
+  --ct-panel: linear-gradient(148deg, #252b34ee, #1b2027f2);
+  --ct-card: linear-gradient(162deg, #2d3540, #1d222a 80%);
+  --ct-surface: #161a20;
+  --ct-surface-2: #212730;
+  --ct-border: #4e5968;
+  --ct-border-strong: #92a6ba;
+  --ct-accent: #b7c9db;
+  --ct-accent-2: #db6e5a;
+  --ct-accent-soft: #b7c9db20;
+  --ct-accent-text: #edf3f9;
+  --ct-text: #edf0f3;
+  --ct-muted: #a6b0bc;
+  --ct-btn-bg: linear-gradient(180deg, #91392d, #68271f);
+  --ct-btn-border: #d97665;
+  --ct-btn-text: #fff3f0;
+  --ct-roll-bg: #262e39;
+  --ct-roll-border: #687b90;
+  --ct-roll-text: #dbe6f2;
+  --ct-hp: #58b482;
+  --ct-radius: 4px;
+  --ct-card-radius: 4px;
+  --ct-glow: 0 0 24px #a6bad020;
+  --ct-orb-a: #7e97b0;
+  --ct-orb-b: #c75746;
+  --ct-orb-c: #3e4b5a;
+}
+
+/* 6. MONK — Zen indigo ink, misty jade & vermilion seal */
+.ddb-app[data-class-theme="monk"] {
+  --ct-bg: #11161b;
+  --ct-bg-gradient: radial-gradient(ellipse at 50% 8%, #1e3235 0%, #141d22 48%, #0e1318 100%);
+  --ct-topbar: #0e1419f0;
+  --ct-banner: linear-gradient(112deg, #1b2f33f2, #151e24f6 58%, #281f22f2);
+  --ct-panel: linear-gradient(148deg, #1c292fee, #151e24f2);
+  --ct-card: linear-gradient(162deg, #223238, #162026 82%);
+  --ct-surface: #121a1f;
+  --ct-surface-2: #1b262c;
+  --ct-border: #3d5b61;
+  --ct-border-strong: #6cc5b2;
+  --ct-accent: #78d4c0;
+  --ct-accent-2: #e67c60;
+  --ct-accent-soft: #78d4c020;
+  --ct-accent-text: #dcf9f2;
+  --ct-text: #eef3f2;
+  --ct-muted: #9eb6b4;
+  --ct-btn-bg: linear-gradient(180deg, #b84b37, #8a3526);
+  --ct-btn-border: #e68268;
+  --ct-btn-text: #fff5f2;
+  --ct-roll-bg: #1a3034;
+  --ct-roll-border: #4f948a;
+  --ct-roll-text: #c6f3ea;
+  --ct-hp: #5bc7a5;
+  --ct-radius: 12px;
+  --ct-card-radius: 10px;
+  --ct-glow: 0 0 32px #6cc5b224;
+  --ct-orb-a: #5dc2ad;
+  --ct-orb-b: #d96f54;
+  --ct-orb-c: #2b4f54;
+}
+
+/* 7. PALADIN — Noble royal navy, radiant champion gold & sky azure */
+.ddb-app[data-class-theme="paladin"] {
+  --ct-bg: #111623;
+  --ct-bg-gradient: radial-gradient(ellipse at 50% -10%, #24365b 0%, #151e31 46%, #0e1320 100%);
+  --ct-topbar: #0d121ef2;
+  --ct-banner: linear-gradient(112deg, #1f3052f2, #151e31f6 55%, #2b2938f2);
+  --ct-panel: linear-gradient(148deg, #1e2840ee, #161d2ff2);
+  --ct-card: linear-gradient(162deg, #253352, #172034 80%);
+  --ct-surface: #121a2a;
+  --ct-surface-2: #1c273e;
+  --ct-border: #4f5f82;
+  --ct-border-strong: #dbb65c;
+  --ct-accent: #f2cc6c;
+  --ct-accent-2: #76b8f5;
+  --ct-accent-soft: #f2cc6c22;
+  --ct-accent-text: #fff2c9;
+  --ct-text: #f3f1eb;
+  --ct-muted: #adb8cb;
+  --ct-btn-bg: linear-gradient(180deg, #b88c2f, #86631c);
+  --ct-btn-border: #f2d27c;
+  --ct-btn-text: #fff9e8;
+  --ct-roll-bg: #1c2e48;
+  --ct-roll-border: #6891be;
+  --ct-roll-text: #d7ecff;
+  --ct-hp: #63c79e;
+  --ct-radius: 6px;
+  --ct-card-radius: 5px;
+  --ct-glow: 0 0 36px #f0c9692a;
+  --ct-orb-a: #e8c05b;
+  --ct-orb-b: #5da6f0;
+  --ct-orb-c: #2b4578;
+}
+
+/* 8. RANGER — Dusk pinewood, hunting teal & weathered brass */
+.ddb-app[data-class-theme="ranger"] {
+  --ct-bg: #121817;
+  --ct-bg-gradient: radial-gradient(ellipse at 20% 0%, #243b36 0%, #16201f 48%, #0f1514 100%);
+  --ct-topbar: #0e1413f0;
+  --ct-banner: linear-gradient(112deg, #1f3330f2, #16201ff6 55%, #2a261df2);
+  --ct-panel: linear-gradient(148deg, #1e2c2aee, #151f1ef2);
+  --ct-card: linear-gradient(162deg, #243532, #172221 80%);
+  --ct-surface: #131b1a;
+  --ct-surface-2: #1c2726;
+  --ct-border: #435e59;
+  --ct-border-strong: #c49f5e;
+  --ct-accent: #6ec4b0;
+  --ct-accent-2: #d8af68;
+  --ct-accent-soft: #6ec4b020;
+  --ct-accent-text: #d7f5ed;
+  --ct-text: #edf1ec;
+  --ct-muted: #a6b7b2;
+  --ct-btn-bg: linear-gradient(180deg, #2d7367, #1f524a);
+  --ct-btn-border: #70c3b0;
+  --ct-btn-text: #ecfffb;
+  --ct-roll-bg: #1a302d;
+  --ct-roll-border: #4f8c81;
+  --ct-roll-text: #c6f0e6;
+  --ct-hp: #5ebd8b;
+  --ct-radius: 5px;
+  --ct-card-radius: 5px;
+  --ct-glow: 0 0 28px #6ec4b022;
+  --ct-orb-a: #4da695;
+  --ct-orb-b: #c79a52;
+  --ct-orb-c: #284942;
+}
+
+/* 9. ROGUE — Shadow guild obsidian, cold silver & venom emerald */
+.ddb-app[data-class-theme="rogue"] {
+  --ct-bg: #0f1213;
+  --ct-bg-gradient: radial-gradient(ellipse at 82% 0%, #1a2d28 0%, #131618 44%, #0b0d0f 100%);
+  --ct-topbar: #0b0d0ff2;
+  --ct-banner: linear-gradient(112deg, #1b2223f5, #121518f7 60%, #152420f5);
+  --ct-panel: linear-gradient(148deg, #1b2022f0, #131719f4);
+  --ct-card: linear-gradient(162deg, #22282a, #15191c 82%);
+  --ct-surface: #111516;
+  --ct-surface-2: #191f21;
+  --ct-border: #384644;
+  --ct-border-strong: #5cc490;
+  --ct-accent: #63d99d;
+  --ct-accent-2: #b9c4ce;
+  --ct-accent-soft: #63d99d1e;
+  --ct-accent-text: #d7fbe7;
+  --ct-text: #e8eef0;
+  --ct-muted: #9aa7ab;
+  --ct-btn-bg: linear-gradient(180deg, #286e4d, #1b4d36);
+  --ct-btn-border: #61d49a;
+  --ct-btn-text: #edfff5;
+  --ct-roll-bg: #172a23;
+  --ct-roll-border: #478a6a;
+  --ct-roll-text: #c2f5da;
+  --ct-hp: #50cc8b;
+  --ct-radius: 2px;
+  --ct-card-radius: 2px;
+  --ct-glow: 0 0 28px #58cc9020;
+  --ct-orb-a: #3eb57a;
+  --ct-orb-b: #8fa1ad;
+  --ct-orb-c: #1d3630;
+}
+
+/* 10. SORCERER — Chaos violet-indigo, magenta arcane & electric cyan */
+.ddb-app[data-class-theme="sorcerer"] {
+  --ct-bg: #141020;
+  --ct-bg-gradient: radial-gradient(ellipse at 50% 0%, #381e54 0%, #1c142c 45%, #100c1a 100%);
+  --ct-topbar: #100b1af0;
+  --ct-banner: linear-gradient(112deg, #321b4bf2, #1b142cf6 54%, #1e2842f2);
+  --ct-panel: linear-gradient(148deg, #261a3aee, #191326f2);
+  --ct-card: linear-gradient(162deg, #302048, #1d152d 80%);
+  --ct-surface: #161022;
+  --ct-surface-2: #221836;
+  --ct-border: #5a3f7d;
+  --ct-border-strong: #c874eb;
+  --ct-accent: #d883f5;
+  --ct-accent-2: #66d9f7;
+  --ct-accent-soft: #d883f524;
+  --ct-accent-text: #f5deff;
+  --ct-text: #f3eef8;
+  --ct-muted: #b7a9cb;
+  --ct-btn-bg: linear-gradient(180deg, #8b36b8, #602284);
+  --ct-btn-border: #d98af5;
+  --ct-btn-text: #fcf3ff;
+  --ct-roll-bg: #2f1d45;
+  --ct-roll-border: #9a5ec4;
+  --ct-roll-text: #e9ccff;
+  --ct-hp: #6cd1a8;
+  --ct-radius: 8px;
+  --ct-card-radius: 7px;
+  --ct-glow: 0 0 36px #d06ef02e;
+  --ct-orb-a: #c35de8;
+  --ct-orb-b: #49c8f0;
+  --ct-orb-c: #582780;
+}
+
+/* 11. WARLOCK — Abyssal void, eldritch jade & occult amethyst */
+.ddb-app[data-class-theme="warlock"] {
+  --ct-bg: #0f1317;
+  --ct-bg-gradient: radial-gradient(ellipse at 25% 10%, #193734 0%, #181426 52%, #0c0e13 100%);
+  --ct-topbar: #0c0f14f2;
+  --ct-banner: linear-gradient(112deg, #172f2ff2, #171426f6 56%, #241932f2);
+  --ct-panel: linear-gradient(148deg, #1a242bee, #151422f4);
+  --ct-card: linear-gradient(162deg, #1e2d33, #171525 82%);
+  --ct-surface: #10161b;
+  --ct-surface-2: #182129;
+  --ct-border: #3d5c5c;
+  --ct-border-strong: #58d9b3;
+  --ct-accent: #60e3bc;
+  --ct-accent-2: #b084f0;
+  --ct-accent-soft: #60e3bc20;
+  --ct-accent-text: #d6fff2;
+  --ct-text: #ebf3f1;
+  --ct-muted: #9eb3b3;
+  --ct-btn-bg: linear-gradient(180deg, #5d3699, #3f226d);
+  --ct-btn-border: #68e0bc;
+  --ct-btn-text: #f0fff9;
+  --ct-roll-bg: #182e2f;
+  --ct-roll-border: #4ea18f;
+  --ct-roll-text: #c2f9e8;
+  --ct-hp: #4bd9aa;
+  --ct-radius: 6px;
+  --ct-card-radius: 5px;
+  --ct-glow: 0 0 38px #54d9b226;
+  --ct-orb-a: #42cc9f;
+  --ct-orb-b: #8d5cd6;
+  --ct-orb-c: #1c4743;
+}
+
+/* 12. WIZARD — Astral grimoire navy, sapphire arcane & starlight gold */
+.ddb-app[data-class-theme="wizard"] {
+  --ct-bg: #0f1320;
+  --ct-bg-gradient: radial-gradient(ellipse at 50% 0%, #222e54 0%, #14192b 48%, #0c101b 100%);
+  --ct-topbar: #0c101bf2;
+  --ct-banner: linear-gradient(112deg, #1f2848f2, #14192bf6 56%, #24213bf2);
+  --ct-panel: linear-gradient(148deg, #1d243cee, #14192af2);
+  --ct-card: linear-gradient(162deg, #242c49, #161c30 82%);
+  --ct-surface: #111626;
+  --ct-surface-2: #1b2239;
+  --ct-border: #49567d;
+  --ct-border-strong: #c9ab67;
+  --ct-accent: #7cb9f8;
+  --ct-accent-2: #ecd07c;
+  --ct-accent-soft: #7cb9f822;
+  --ct-accent-text: #dceeff;
+  --ct-text: #f0eee7;
+  --ct-muted: #aab3cb;
+  --ct-btn-bg: linear-gradient(180deg, #2f5fa3, #204274);
+  --ct-btn-border: #82bcf5;
+  --ct-btn-text: #f2f8ff;
+  --ct-roll-bg: #1a2947;
+  --ct-roll-border: #5584bf;
+  --ct-roll-text: #cce4ff;
+  --ct-hp: #5bc297;
+  --ct-radius: 6px;
+  --ct-card-radius: 6px;
+  --ct-glow: 0 0 36px #7cb9f828;
+  --ct-orb-a: #5ea0f0;
+  --ct-orb-b: #e6c66d;
+  --ct-orb-c: #313d6e;
+}
+
+/* ==========================================================================
+   Ambient background layer (subtle, non-intrusive, reduced-motion aware)
+   ========================================================================== */
+.class-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.class-ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(85px);
+  opacity: 0.16;
+  will-change: transform, opacity;
+}
+
+.class-ambient .orb-a {
+  width: 460px;
+  height: 460px;
+  top: -160px;
+  left: calc(50% - 230px);
+  background: var(--ct-orb-a);
+  animation: ct-float-a 14s ease-in-out infinite alternate;
+}
+
+.class-ambient .orb-b {
+  width: 360px;
+  height: 360px;
+  right: -120px;
+  bottom: -140px;
+  background: var(--ct-orb-b);
+  opacity: 0.12;
+  animation: ct-float-b 18s ease-in-out infinite alternate;
+}
+
+.class-ambient .orb-c {
+  width: 280px;
+  height: 280px;
+  left: -100px;
+  top: 42%;
+  background: var(--ct-orb-c);
+  opacity: 0.14;
+  animation: ct-float-a 20s ease-in-out infinite alternate-reverse;
+}
+
+.class-ambient-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+}
+
+/* Per-class subtle geometric textures */
+.class-ambient-embers .class-ambient-pattern {
+  background-image:
+    radial-gradient(2px 2px at 14% 78%, var(--ct-accent) 0%, transparent 100%),
+    radial-gradient(2px 2px at 32% 62%, var(--ct-accent-2) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 56% 84%, var(--ct-accent) 0%, transparent 100%),
+    radial-gradient(2px 2px at 78% 72%, var(--ct-accent-2) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 88% 45%, var(--ct-accent) 0%, transparent 100%);
+  animation: ct-ember-drift 9s ease-in-out infinite alternate;
+}
+
+.class-ambient-astral .class-ambient-pattern,
+.class-ambient-chaos .class-ambient-pattern {
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, var(--ct-accent-2) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 26% 74%, var(--ct-accent) 0%, transparent 100%),
+    radial-gradient(2px 2px at 48% 12%, #fff 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 66% 64%, var(--ct-accent-2) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 82% 24%, var(--ct-accent) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 91% 81%, #fff 0%, transparent 100%);
+  animation: ct-twinkle 6s ease-in-out infinite alternate;
+}
+
+.class-ambient-steel .class-ambient-pattern,
+.class-ambient-blade .class-ambient-pattern {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 28px,
+    rgba(255, 255, 255, 0.018) 28px 29px
+  );
+}
+
+.class-ambient-mist .class-ambient-pattern,
+.class-ambient-spores .class-ambient-pattern {
+  background-image:
+    radial-gradient(2px 2px at 18% 36%, var(--ct-accent) 0%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 44% 78%, var(--ct-accent-2) 0%, transparent 100%),
+    radial-gradient(2px 2px at 74% 30%, var(--ct-accent) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 86% 68%, var(--ct-accent-2) 0%, transparent 100%);
+  animation: ct-spore-drift 12s ease-in-out infinite alternate;
+}
+
+.class-ambient-eldritch .class-ambient-pattern,
+.class-ambient-radiance .class-ambient-pattern,
+.class-ambient-halo .class-ambient-pattern {
+  background-image: conic-gradient(
+    from 0deg at 50% 0%,
+    transparent 0deg,
+    color-mix(in srgb, var(--ct-accent) 7%, transparent) 12deg,
+    transparent 26deg,
+    transparent 160deg,
+    color-mix(in srgb, var(--ct-accent-2) 5%, transparent) 180deg,
+    transparent 200deg
+  );
+  animation: ct-pulse 10s ease-in-out infinite alternate;
+}
+
+.class-ambient-spotlight .class-ambient-pattern {
+  background-image: radial-gradient(ellipse 65% 42% at 50% -5%, color-mix(in srgb, var(--ct-accent-2) 14%, transparent), transparent 70%);
+}
+
+.class-ambient-ki .class-ambient-pattern {
+  background-image: radial-gradient(circle at 50% 45%, transparent 0 180px, color-mix(in srgb, var(--ct-accent) 8%, transparent) 181px 183px, transparent 184px 260px, color-mix(in srgb, var(--ct-accent-2) 6%, transparent) 261px 263px, transparent 264px);
+  animation: ct-breathe 9s ease-in-out infinite;
+}
+
+.class-ambient-rune-rail {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  font-family: var(--ct-heading-font);
+  font-size: 11px;
+  letter-spacing: 0.65em;
+  color: var(--ct-accent);
+  opacity: 0.14;
+  user-select: none;
+}
+
+.class-ambient-rune-rail.left {
+  left: 6px;
+}
+
+.class-ambient-rune-rail.right {
+  right: 6px;
+  transform: translateY(-50%) rotate(180deg);
+}
+
+@media (max-width: 1180px) {
+  .class-ambient-rune-rail {
+    display: none;
+  }
+}
+
+@keyframes ct-float-a {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(18px, 14px) scale(1.06); }
+}
+@keyframes ct-float-b {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(-20px, -16px) scale(1.08); }
+}
+@keyframes ct-ember-drift {
+  from { transform: translateY(8px); opacity: 0.18; }
+  to { transform: translateY(-10px); opacity: 0.34; }
+}
+@keyframes ct-spore-drift {
+  from { transform: translate(-6px, 6px); opacity: 0.16; }
+  to { transform: translate(8px, -8px); opacity: 0.3; }
+}
+@keyframes ct-twinkle {
+  from { opacity: 0.18; }
+  to { opacity: 0.42; }
+}
+@keyframes ct-pulse {
+  from { opacity: 0.14; }
+  to { opacity: 0.3; }
+}
+@keyframes ct-breathe {
+  0%, 100% { transform: scale(0.98); opacity: 0.16; }
+  50% { transform: scale(1.04); opacity: 0.28; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .class-ambient-orb,
+  .class-ambient-pattern {
+    animation: none !important;
+  }
+}
+
+/* Keep sheet content layered above ambient layer */
+.ddb-app[data-class-theme] > header,
+.ddb-app[data-class-theme] > section,
+.ddb-app[data-class-theme] > div:not(.class-ambient),
+.ddb-app[data-class-theme] > footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   Map class theme tokens onto all sheet elements
+   ========================================================================== */
+.ddb-app[data-class-theme] .ddb-topbar {
+  background: var(--ct-topbar);
+  border-bottom-color: color-mix(in srgb, var(--ct-border-strong) 45%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.ddb-app[data-class-theme] .ddb-brand b {
+  color: var(--ct-accent);
+}
+
+.ddb-app[data-class-theme] .ddb-brand-mark {
+  background: var(--ct-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--ct-accent) 45%, transparent);
+  color: var(--ct-accent);
+  border-radius: var(--ct-radius);
+  box-shadow: var(--ct-glow);
+}
+
+.ddb-app[data-class-theme] .ddb-nav button.active,
+.ddb-app[data-class-theme] .ddb-nav .active {
+  color: var(--ct-accent-text);
+  border-bottom-color: var(--ct-accent);
+}
+
+.ddb-app[data-class-theme] .ddb-nav button:focus-visible {
+  outline-color: var(--ct-accent);
+}
+
+.ddb-app[data-class-theme] .ddb-connection {
+  color: var(--ct-muted);
+}
+
+.ddb-app[data-class-theme] .ddb-connection i {
+  background: var(--ct-accent-2);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--ct-accent-2) 60%, transparent);
+}
+
+/* Character banner with ornaments */
+.ddb-app[data-class-theme] .ddb-character-banner {
+  position: relative;
+  overflow: hidden;
+  background: var(--ct-banner);
+  border-bottom: 1px solid color-mix(in srgb, var(--ct-border-strong) 62%, transparent);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ct-accent) 18%, transparent), 0 10px 34px #00000038;
+}
+
+.ddb-app[data-class-theme] .ddb-character-banner > *:not(.class-banner-ornaments) {
+  position: relative;
+  z-index: 1;
+}
+
+.class-banner-ornaments {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  color: var(--ct-accent);
+}
+
+.class-corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  opacity: 0.45;
+}
+.class-corner.tl { top: 8px; left: 8px; }
+.class-corner.tr { top: 8px; right: 8px; transform: scaleX(-1); }
+.class-corner.bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+.class-corner.br { bottom: 8px; right: 8px; transform: scale(-1); }
+
+.class-banner-strip {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  letter-spacing: 0.65em;
+  color: var(--ct-accent-2);
+  opacity: 0.3;
+  white-space: nowrap;
+}
+
+/* Avatar with custom class crest SVG */
+.ddb-app[data-class-theme] .ddb-avatar {
+  position: relative;
+  border-color: color-mix(in srgb, var(--ct-accent) 68%, transparent);
+  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--ct-accent) 28%, var(--ct-surface-2)), var(--ct-surface));
+  color: var(--ct-accent-text);
+  font-family: var(--ct-heading-font);
+  box-shadow: var(--ct-glow), inset 0 0 18px color-mix(in srgb, var(--ct-accent) 16%, transparent);
+}
+
+.class-crest-frame {
+  position: absolute;
+  inset: -11px;
+  width: calc(100% + 22px);
+  height: calc(100% + 22px);
+  color: var(--ct-accent);
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ct-accent) 32%, transparent));
+}
+
+.ddb-app[data-class-theme] .ddb-avatar-glyph {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ct-surface);
+  border: 1px solid var(--ct-border-strong);
+  color: var(--ct-accent-2);
+  box-shadow: 0 2px 8px #0008;
+}
+
+.ddb-app[data-class-theme] .ddb-character-title h1 {
+  font-family: var(--ct-heading-font);
+  letter-spacing: 0.01em;
+  color: var(--ct-text);
+  text-shadow: 0 2px 16px color-mix(in srgb, var(--ct-accent) 20%, transparent);
+}
+
+.ddb-app[data-class-theme] .ddb-eyebrow {
+  color: var(--ct-accent);
+}
+
+.ddb-app[data-class-theme] .ddb-class-tagline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, var(--ct-accent) 35%, transparent);
+  border-radius: 999px;
+  background: var(--ct-accent-soft);
+  color: var(--ct-accent-text);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}
+
+.ddb-app[data-class-theme] .ddb-character-meta small {
+  color: var(--ct-muted);
+}
+
+.ddb-app[data-class-theme] .ddb-character-meta strong {
+  color: var(--ct-text);
+}
+
+/* Primary button */
+.ddb-app[data-class-theme] .ddb-primary-button {
+  background: var(--ct-btn-bg);
+  border-color: var(--ct-btn-border);
+  color: var(--ct-btn-text);
+  border-radius: var(--ct-radius);
+  box-shadow: 0 3px 12px #0004, inset 0 1px #ffffff24;
+}
+
+.ddb-app[data-class-theme] .ddb-primary-button:hover {
+  filter: brightness(1.14);
+}
+
+/* Sidebar */
+.ddb-app[data-class-theme] .ddb-sidebar-heading {
+  color: var(--ct-muted);
+}
+
+.ddb-app[data-class-theme] .ddb-sidebar a {
+  color: var(--ct-muted);
+}
+
+.ddb-app[data-class-theme] .ddb-sidebar a:hover {
+  color: var(--ct-text);
+}
+
+.ddb-app[data-class-theme] .ddb-sidebar a.selected {
+  border-left-color: var(--ct-accent);
+  background: var(--ct-accent-soft);
+  color: var(--ct-accent-text);
+}
+
+.ddb-app[data-class-theme] .ddb-sidebar-note {
+  background: var(--ct-panel);
+  border-color: var(--ct-border);
+  border-radius: var(--ct-radius);
+  box-shadow: 0 4px 16px #0002;
+}
+
+.ddb-app[data-class-theme] .ddb-sidebar-note span {
+  color: var(--ct-accent-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ddb-app[data-class-theme] .ddb-sidebar-note strong {
+  color: var(--ct-text);
+  font-family: var(--ct-heading-font);
+  font-size: 11px;
+}
+
+.ddb-app[data-class-theme] .ddb-sidebar-note p {
+  color: var(--ct-muted);
+}
+
+.ddb-app[data-class-theme] .ddb-export-actions button,
+.ddb-app[data-class-theme] .ddb-secondary-button {
+  background: var(--ct-surface-2);
+  border-color: var(--ct-border);
+  color: var(--ct-text);
+  border-radius: var(--ct-radius);
+}
+
+.ddb-app[data-class-theme] .ddb-export-actions small {
+  color: var(--ct-accent);
+}
+
+/* Section headings & toolbar */
+.ddb-app[data-class-theme] .ddb-section-heading {
+  border-bottom-color: color-mix(in srgb, var(--ct-border-strong) 55%, transparent);
+}
+
+.ddb-app[data-class-theme] .ddb-section-heading h2 {
+  font-family: var(--ct-heading-font);
+  color: var(--ct-text);
+}
+
+.ddb-app[data-class-theme] .ddb-section-hint {
+  background: var(--ct-surface);
+  border-color: var(--ct-border);
+  border-radius: var(--ct-radius);
+  color: var(--ct-accent-2);
+}
+
+.ddb-app[data-class-theme] .ddb-roll-toolbar {
+  background: var(--ct-surface);
+  border-color: var(--ct-border);
+  border-radius: var(--ct-radius);
+  color: var(--ct-muted);
+}
+
+.ddb-app[data-class-theme] .ddb-roll-toolbar > div {
+  background: var(--ct-bg);
+  border-color: var(--ct-border);
+  border-radius: var(--ct-radius);
+}
+
+.ddb-app[data-class-theme] .ddb-roll-toolbar button.active {
+  background: var(--ct-roll-bg);
+  color: var(--ct-accent-text);
+  box-shadow: inset 0 0 0 1px var(--ct-accent);
+}
+
+.ddb-app[data-class-theme] .ddb-roll-toolbar small {
+  color: var(--ct-accent);
+}
+
+/* Ability cards */
+.ddb-app[data-class-theme] .ddb-ability-card {
+  background: var(--ct-card);
+  border-color: var(--ct-border);
+  border-top: 2px solid color-mix(in srgb, var(--ct-accent) 55%, var(--ct-border));
+  border-radius: var(--ct-card-radius);
+  box-shadow: 0 6px 18px #0003, inset 0 1px #ffffff0a;
+}
+
+.ddb-app[data-class-theme] .ddb-ability-card > span {
+  color: var(--ct-muted);
+}
+
+.ddb-app[data-class-theme] .ddb-ability-card > strong {
+  color: var(--ct-text);
+  font-family: var(--ct-heading-font);
+}
+
+.ddb-app[data-class-theme] .ddb-ability-card > small {
+  background: var(--ct-surface);
+  border-color: var(--ct-border-strong);
+  color: var(--ct-accent);
+  border-radius: var(--ct-radius);
+}
+
+/* Panels */
+.ddb-app[data-class-theme] .ddb-panel {
+  background: var(--ct-panel);
+  border-color: var(--ct-border);
+  border-radius: var(--ct-radius);
+  box-shadow: 0 6px 22px #0003, inset 0 1px #ffffff08;
+}
+
+.ddb-app[data-class-theme] .ddb-panel-heading {
+  border-bottom-color: color-mix(in srgb, var(--ct-border) 80%, transparent);
+}
+
+.ddb-app[data-class-theme] .ddb-panel-heading h3 {
+  color: var(--ct-text);
+  font-family: var(--ct-heading-font);
+}
+
+.ddb-app[data-class-theme] .ddb-panel-heading > span {
+  background: var(--ct-accent-soft);
+  border-color: color-mix(in srgb, var(--ct-accent) 45%, transparent);
+  color: var(--ct-accent-2);
+  border-radius: var(--ct-radius);
+}
+
+.ddb-app[data-class-theme] .ddb-combat-stats > div,
+.ddb-app[data-class-theme] .ddb-resource-grid section,
+.ddb-app[data-class-theme] .ddb-attack-row,
+.ddb-app[data-class-theme] .ddb-roll-log li,
+.ddb-app[data-class-theme] .ddb-notes,
+.ddb-app[data-class-theme] .ddb-prepared-spells {
+  background: var(--ct-surface);
+  border-color: var(--ct-border);
+  border-radius: var(--ct-radius);
+}
+
+.ddb-app[data-class-theme] .ddb-combat-stats strong,
+.ddb-app[data-class-theme] .ddb-proficiency strong {
+  color: var(--ct-accent-text);
+}
+
+.ddb-app[data-class-theme] .ddb-proficiency strong {
+  color: var(--ct-accent);
+  font-family: var(--ct-heading-font);
+}
+
+.ddb-app[data-class-theme] .ddb-hp {
+  border-top-color: var(--ct-border);
+}
+
+.ddb-app[data-class-theme] .ddb-hp-track i {
+  background: linear-gradient(90deg, var(--ct-hp), color-mix(in srgb, var(--ct-accent) 60%, var(--ct-hp)));
+}
+
+/* Defenses & skills */
+.ddb-app[data-class-theme] .ddb-resistances {
+  background: var(--ct-surface);
+  border-color: var(--ct-border);
+  border-radius: var(--ct-radius);
+}
+
+.ddb-app[data-class-theme] .ddb-defense-entry {
+  background: var(--ct-surface-2);
+  border-color: var(--ct-border);
+  border-radius: var(--ct-radius);
+}
+
+.ddb-app[data-class-theme] .ddb-defense-heading {
+  border-top-color: var(--ct-border);
+  color: var(--ct-accent-2);
+}
+
+.ddb-app[data-class-theme] .ddb-skill-row {
+  border-bottom-color: color-mix(in srgb, var(--ct-border) 65%, transparent);
+  color: var(--ct-text);
+}
+
+.ddb-app[data-class-theme] .ddb-proficiency-toggle {
+  background: var(--ct-surface);
+  border-color: var(--ct-border-strong);
+  color: var(--ct-muted);
+}
+
+.ddb-app[data-class-theme] .ddb-proficiency-toggle.is-proficient {
+  background: var(--ct-accent-soft);
+  border-color: var(--ct-accent);
+  color: var(--ct-accent-text);
+}
+
+/* Roll buttons */
+.ddb-app[data-class-theme] .ddb-roll-button,
+.ddb-app[data-class-theme] .ddb-row-roll,
+.ddb-app[data-class-theme] .ddb-attack-row button {
+  background: var(--ct-roll-bg);
+  border-color: var(--ct-roll-border);
+  color: var(--ct-roll-text);
+  border-radius: var(--ct-radius);
+}
+
+/* Content rows & spellbook */
+.ddb-app[data-class-theme] .ddb-content-row,
+.ddb-app[data-class-theme] .ddb-spellbook-entry,
+.ddb-app[data-class-theme] .ddb-prepared-spell {
+  background: linear-gradient(112deg, var(--ct-surface-2), var(--ct-surface));
+  border-color: var(--ct-border);
+  border-left: 3px solid var(--ct-accent);
+  border-radius: var(--ct-radius);
+}
+
+.ddb-app[data-class-theme] .ddb-content-row > button,
+.ddb-app[data-class-theme] .ddb-spellbook-entry-actions .ddb-spellbook-cast-button {
+  background: var(--ct-btn-bg);
+  border-color: var(--ct-btn-border);
+  color: var(--ct-btn-text);
+}
+
+.ddb-app[data-class-theme] .ddb-rest-actions button,
+.ddb-app[data-class-theme] .ddb-condition-list button {
+  background: var(--ct-surface-2);
+  border-color: var(--ct-border);
+  color: var(--ct-text);
+  border-radius: var(--ct-radius);
+}
+
+.ddb-app[data-class-theme] .ddb-condition-list button.active {
+  background: var(--ct-accent-soft);
+  border-color: var(--ct-accent);
+  color: var(--ct-accent-text);
+}
+
+.ddb-app[data-class-theme] .ddb-roll-log li > b {
+  color: var(--ct-accent);
+}
+
+/* Editor & modals inherit the active class theme */
+.ddb-app[data-class-theme] .ddb-editor {
+  background: var(--ct-surface);
+  border-color: var(--ct-border-strong);
+  border-radius: var(--ct-radius);
+  box-shadow: 0 20px 70px #000a, var(--ct-glow);
+}
+
+.ddb-app[data-class-theme] .ddb-editor-header,
+.ddb-app[data-class-theme] .ddb-editor-footer {
+  border-color: var(--ct-border);
+}
+
+.ddb-app[data-class-theme] .ddb-editor-header h2 {
+  font-family: var(--ct-heading-font);
+  color: var(--ct-text);
+}
+
+.ddb-app[data-class-theme] .ddb-field input:focus,
+.ddb-app[data-class-theme] .ddb-field select:focus,
+.ddb-app[data-class-theme] .ddb-field textarea:focus {
+  outline-color: var(--ct-accent);
+}
+
+.ddb-app[data-class-theme] .ddb-inline-editor {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ct-accent) 12%, var(--ct-surface-2)), var(--ct-surface));
+  border-color: var(--ct-border-strong);
+  border-radius: var(--ct-radius);
+}
+
+.ddb-app[data-class-theme] .ddb-inline-editor > strong,
+.ddb-app[data-class-theme] .ddb-prepared-spells h4,
+.ddb-app[data-class-theme] .ddb-resource-grid h4 {
+  color: var(--ct-accent-2);
+}
+
+.ddb-app[data-class-theme] .ddb-footer {
+  border-top-color: color-mix(in srgb, var(--ct-border) 70%, transparent);
+  color: var(--ct-muted);
+}
+
+.ddb-app[data-class-theme] button:not(:disabled):focus-visible {
+  outline-color: var(--ct-accent);
+  box-shadow: 0 0 0 4px var(--ct-accent-soft);
+}
+
+/* Barbarian jagged clip accents */
+.ddb-app[data-class-theme="barbarian"] .ddb-avatar {
+  border-radius: 10px;
+}
+
+/* Rogue razor-cut corner notches */
+.ddb-app[data-class-theme="rogue"] .ddb-ability-card,
+.ddb-app[data-class-theme="rogue"] .ddb-panel {
+  clip-path: polygon(0 8px, 8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+}
+
+/* Bard & Cleric soft luminous divider inside banner */
+.ddb-app[data-class-theme="bard"] .ddb-character-banner,
+.ddb-app[data-class-theme="cleric"] .ddb-character-banner,
+.ddb-app[data-class-theme="paladin"] .ddb-character-banner {
+  border-bottom-width: 2px;
+}
+
+/* Druid organic dashed inner rule */
+.ddb-app[data-class-theme="druid"] .ddb-panel {
+  border-style: solid;
+  box-shadow: 0 6px 22px #0004, inset 0 0 0 1px #7fd19112;
+}
+
+@media (max-width: 600px) {
+  .class-corner {
+    width: 20px;
+    height: 20px;
+  }
+  .class-banner-strip {
+    display: none;
+  }
+  .ddb-app[data-class-theme] .ddb-avatar-glyph {
+    width: 20px;
+    height: 20px;
+  }
+}

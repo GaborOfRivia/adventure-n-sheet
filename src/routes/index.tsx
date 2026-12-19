@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Heart, Skull } from "lucide-react";
+import { getClassTheme } from "@/lib/class-themes";
+import {
+  ClassAmbientLayer,
+  ClassBannerOrnaments,
+  ClassCrestFrame,
+  ClassIcon,
+} from "@/components/ClassThemeDecor";
 import {
   abilityMod,
   attackBonus,
@@ -1860,11 +1867,20 @@ function Index() {
     }
   }
 
+  const activeClassTheme = getClassTheme(editing && draft ? draft.classId : character.classId);
+
   return (
-    <main className="ddb-app" data-spell-tab={spellTab && !editing ? "true" : "false"}>
+    <main
+      className="ddb-app"
+      data-spell-tab={spellTab && !editing ? "true" : "false"}
+      data-class-theme={activeClassTheme.id}
+    >
+      <ClassAmbientLayer theme={activeClassTheme} />
       <header className="ddb-topbar">
         <div className="ddb-brand">
-          <span className="ddb-brand-mark">✦</span>
+          <span className="ddb-brand-mark">
+            <ClassIcon icon={activeClassTheme.icon} size={16} />
+          </span>
           <span>
             OWLBEAR <b>KARAKTERLAP</b>
           </span>
@@ -1893,8 +1909,13 @@ function Index() {
       {!editing && (
         <>
 <section className="ddb-character-banner">
+        <ClassBannerOrnaments theme={activeClassTheme} />
         <div className="ddb-avatar">
+          <ClassCrestFrame theme={activeClassTheme} />
           {character.name.trim().charAt(0).toLocaleUpperCase("hu") || "?"}
+          <span className="ddb-avatar-glyph" aria-hidden="true">
+            <ClassIcon icon={activeClassTheme.icon} size={12} />
+          </span>
         </div>
         <div className="ddb-character-title">
           <span className="ddb-eyebrow">KARAKTER ÁTTEKINTÉS</span>
@@ -1905,6 +1926,10 @@ function Index() {
               : ""}
             {background.feat}
           </p>
+          <span className="ddb-class-tagline">
+            <ClassIcon icon={activeClassTheme.icon} size={11} />
+            {activeClassTheme.tagline}
+          </span>
         </div>
         <div className="ddb-character-meta">
           <div>
@@ -2151,9 +2176,12 @@ function Index() {
           <a href="#kepzettsegek">Képzettségek</a>
           <a href="#jegyzetek">Jegyzetek</a>
           <div className="ddb-sidebar-note">
-            <span>✦</span>
-            <strong>Úton a kaland felé</strong>
-            <p>A karakter adatai automatikusan mentődnek ezen az eszközön.</p>
+            <span>
+              <ClassIcon icon={activeClassTheme.icon} size={14} />
+              {activeClassTheme.glyph}
+            </span>
+            <strong>{activeClassTheme.sidebarTitle}</strong>
+            <p>{activeClassTheme.sidebarNote}</p>
           </div>
           <div className="ddb-export-actions">
             <button type="button" onClick={exportCharacter}>
@@ -2258,7 +2286,7 @@ function Index() {
             <article className="ddb-panel">
               <div className="ddb-panel-heading">
                 <h3>HARC ÉS VÉDELEM</h3>
-                <span>⚔</span>
+                <span>{activeClassTheme.combatGlyph}</span>
               </div>
               <div className="ddb-combat-stats">
                 <div>
@@ -2454,7 +2482,7 @@ function Index() {
             <article className="ddb-panel">
               <div className="ddb-panel-heading">
                 <h3>JÁRTASSÁGI BÓNUSZ</h3>
-                <span>⬡</span>
+                <span>{activeClassTheme.profGlyph}</span>
               </div>
               <div className="ddb-proficiency">
                 <strong>{signed(derived.proficiencyBonus)}</strong>
