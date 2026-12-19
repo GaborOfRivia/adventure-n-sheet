@@ -195,3 +195,17 @@ export function druidNatureWardResistance(
 export function druidNatureWardPoisonedImmunity(druidLevel: number, subclassId: string | undefined): boolean {
   return druidLevel >= 10 && subclassId === "circle-of-the-land";
 }
+
+
+export function druidNaturalRecoveryBudget(druidLevel: number): number {
+  return Math.ceil(druidLevel / 2);
+}
+
+export function canRecoverDruidNaturalRecoverySlot(
+  druidLevel: number, recoveryAvailable: boolean, levelsAlreadyRecovered: number,
+  slotLevel: number, slotCurrent: number, slotMaximum: number, casterType: "spell" | "pact",
+): boolean {
+  return druidLevel >= 6 && recoveryAvailable && casterType === "spell" &&
+    slotLevel >= 1 && slotLevel <= 5 && slotCurrent < slotMaximum &&
+    levelsAlreadyRecovered + slotLevel <= druidNaturalRecoveryBudget(druidLevel);
+}
