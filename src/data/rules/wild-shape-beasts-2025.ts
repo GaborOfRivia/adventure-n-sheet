@@ -249,8 +249,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     armorClass: 12, hitPoints: 120, speeds: { walk: 5, swim: 80 },
     senses: ["Sötétlátás 120 láb"], traits: ["Víz alatti légzés: kizárólag víz alatt képes lélegezni."],
     actions: [
-      "Többtámadás: egy Harapás és egy Csáp támadást hajt végre.",
-      "Csáp: Hatalmas vagy kisebb célpontot megragad (menekülési SF 16), majd legfeljebb 10 lábbal egyenes vonalban maga felé húzhatja."
+      "Többtámadás: egy Harapás és egy Csáp támadást hajt végre."
     ],
     reactions: ["Tintafelhő (naponta 1): ha víz alatt sebzést szenved, 15 láb oldalhosszúságú, erősen homályosított kockát hoz létre maga körül, majd úszási sebességével mozoghat. A felhő 1 percig tart, vagy amíg erős áramlat el nem oszlatja."],
     attacks: [
@@ -557,8 +556,8 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     id: "mm2025-giant-shark", name: "Óriáscápa (Giant Shark)", creatureType: "Beast", size: "huge", challengeRating: "5",
     armorClass: 13, hitPoints: 92, speeds: { walk: 5, swim: 60 },
     senses: ["Vaklátás 60 láb"], traits: ["Víz alatti légzés: kizárólag víz alatt képes lélegezni."],
-    actions: ["Többtámadás: két Harapás támadást hajt végre.", "A Harapás előnnyel történik, ha a célpontnak nincs meg az összes életereje."],
-    attacks: [{ id: "giant-shark-bite", name: "Harapás", attackBonus: 9, reach: "5 láb", damage: "3d10+6", damageType: "szúró" }],
+    actions: ["Többtámadás: két Harapás támadást hajt végre."],
+    attacks: [{ id: "giant-shark-bite", name: "Harapás", attackBonus: 9, reach: "5 láb", damage: "3d10+6", damageType: "szúró", effect: "Előnnyel támad, ha a célpontnak nincs meg az összes életereje." }],
     abilityScores: { str: 23, dex: 11, con: 21 }, skillBonuses: { perception: 3 },
   },
   {
