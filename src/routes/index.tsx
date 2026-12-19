@@ -2264,11 +2264,10 @@ function Index() {
     setPendingRolls((count) => count + 1);
     setRollError("");
     try {
-      const mode = kind === "damage"
-        ? "normal"
-        : kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true
-          ? "advantage"
-          : modeOverride ?? resolveRollMode(derived.rollAdjustments, target, rollMode);
+      const rollAdjustments = kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true
+        ? [...derived.rollAdjustments, { type: "advantage" as const, on: "attack", source: "Holdfénylépés" }]
+        : derived.rollAdjustments;
+      const mode = kind === "damage" ? "normal" : resolveRollMode(rollAdjustments, target, modeOverride ?? rollMode);
       const rolledResult = await roll(formula, label, { kind, mode, critical });
       if (kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true) {
         setCharacter((current) => ({ ...current, druidMoonlightStepAdvantageUntilTurnEnd: false }));
