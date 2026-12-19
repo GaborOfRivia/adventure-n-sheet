@@ -413,6 +413,15 @@ describe("Giant Toad action classification", () => {
   });
 });
 
+describe("Hyena stat block", () => {
+  it("does not give the ordinary Hyena the Giant Hyena Rampage bonus action", () => {
+    const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-hyena")!;
+    expect(form.bonusActions).toBeUndefined();
+    expect(form.actions).toEqual([]);
+    expect(form.traits?.join(" ")).toContain("Falkataktika");
+  });
+});
+
 describe("Giant Frog, Giant Goat, and Giant Hyena action riders", () => {
   it("stores Giant Frog grapple on its Bite attack and keeps Swallow as an action", () => {
     const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-frog")!;
