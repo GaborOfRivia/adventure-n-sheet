@@ -393,6 +393,17 @@ describe("Beast attack riders", () => {
 });
 
 
+describe("Giant Toad action classification", () => {
+  it("keeps the Bite grapple effect on the Bite attack and Swallow as the only separate action", () => {
+    const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-toad")!;
+    expect(form.actions).toHaveLength(1);
+    expect(form.actions?.[0]).toContain("Lenyelés");
+    expect(form.actions?.join(" ")).not.toContain("Harapás:");
+    expect(form.attacks?.[0].effect).toContain("2d4 méregsebzés");
+    expect(form.attacks?.[0].effect).toContain("megragad");
+  });
+});
+
 describe("Giant Frog, Giant Goat, and Giant Hyena action riders", () => {
   it("stores Giant Frog grapple on its Bite attack and keeps Swallow as an action", () => {
     const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-frog")!;
