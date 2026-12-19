@@ -171,3 +171,27 @@ export function canRestoreMoonlightStepUse(
 export function canUseLunarForm(activeWildShape: boolean, usedThisTurn: boolean): boolean {
   return activeWildShape && !usedThisTurn;
 }
+
+
+export function druidLandsAidDamageDice(druidLevel: number): "2d6" | "3d6" | "4d6" {
+  return druidLevel >= 14 ? "4d6" : druidLevel >= 10 ? "3d6" : "2d6";
+}
+
+export function druidNatureWardResistance(
+  druidLevel: number,
+  subclassId: string | undefined,
+  landType: string | undefined,
+): string | undefined {
+  if (druidLevel < 10 || subclassId !== "circle-of-the-land") return undefined;
+  const resistanceByLand: Record<string, string> = {
+    arid: "fire",
+    polar: "cold",
+    temperate: "lightning",
+    tropical: "poison",
+  };
+  return landType ? resistanceByLand[landType] : undefined;
+}
+
+export function druidNatureWardPoisonedImmunity(druidLevel: number, subclassId: string | undefined): boolean {
+  return druidLevel >= 10 && subclassId === "circle-of-the-land";
+}
