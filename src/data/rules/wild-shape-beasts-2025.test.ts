@@ -328,3 +328,15 @@ describe("Black Bear action classification", () => {
     expect(blackBear.actions?.join(" ")).toContain("Többtámadás: két Hasítás támadást hajt végre.");
   });
 });
+
+
+describe("Crocodile Bite effect", () => {
+  it("stores the grapple and Restrained rider on the Bite attack", () => {
+    const crocodile = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-crocodile")!;
+    expect(crocodile.actions).toEqual([]);
+    expect(crocodile.attacks?.[0]).toMatchObject({
+      damage: "1d8+2",
+      effect: "Közepes vagy kisebb célpontot megragad (menekülési SF 12); amíg megragadott, Megkötözött.",
+    });
+  });
+});
