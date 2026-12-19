@@ -231,18 +231,17 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
       "Helyből ugrás: nekifutás nélkül legfeljebb 20 láb hosszú és 10 láb magas ugrásra képes."
     ],
     actions: [
-      "Harapás: Közepes vagy kisebb célpontot megragad (menekülési SF 11).",
       "Lenyelés: egy általa megragadott Kicsi vagy kisebb célpontot lenyel. A célpont nem marad Megragadott, de Vak és Megkötözött állapotba kerül, kívülről Teljes fedezék védi. A béka lenyelés közben nem használhatja a Harapás támadást. A béka következő körének végén a célpont 2d4 savsebzést szenved; ha túléli, a béka kiköpi, és elesetten távozik. Ha a béka meghal, a célpont kiszabadul, és 5 láb mozgással kimászhat a tetemből, elesetten távozva."
     ],
-    attacks: [{ id: "giant-frog-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d6+2", damageType: "szúró" }],
+    attacks: [{ id: "giant-frog-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d6+2", damageType: "szúró", effect: "Közepes vagy kisebb célpontot megragad (menekülési SF 11)." }],
     abilityScores: { str: 12, dex: 13, con: 11 }, skillBonuses: { perception: 2, stealth: 4 },
   },
   {
     id: "mm2025-giant-goat", name: "Óriáskecske (Giant Goat)", creatureType: "Beast", size: "large", challengeRating: "1/2",
     armorClass: 11, hitPoints: 19, speeds: { walk: 40, climb: 30 },
     senses: ["Sötétlátás 60 láb"], traits: [],
-    actions: ["Rohanás: ha legalább 20 lábat egyenes vonalban mozog a célpont felé, a találat további 2d4 zúzó sebzést okoz, és a célpont elesik."],
-    attacks: [{ id: "giant-goat-ram", name: "Öklelés", attackBonus: 5, reach: "5 láb", damage: "1d6+3", damageType: "zúzó" }],
+    actions: [],
+    attacks: [{ id: "giant-goat-ram", name: "Öklelés", attackBonus: 5, reach: "5 láb", damage: "1d6+3", damageType: "zúzó", effect: "Ha a kecske közvetlenül a találat előtt legalább 20 lábat egyenes vonalban a célpont felé mozgott, a Nagy vagy kisebb célpont további 2d4 zúzó sebzést szenved, és Elesett állapotba kerül." }],
     abilityScores: { str: 17, dex: 13, con: 12 }, savingThrowBonuses: { str: 5 }, skillBonuses: { perception: 3 },
   },
 
@@ -510,8 +509,8 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     id: "mm2025-giant-hyena", name: "Óriáshiéna (Giant Hyena)", creatureType: "Beast", size: "large", challengeRating: "1",
     armorClass: 12, hitPoints: 45, speeds: { walk: 50 }, senses: ["Sötétlátás 60 láb"], traits: [], actions: [],
     attacks: [{ id: "giant-hyena-bite", name: "Harapás", attackBonus: 5, reach: "5 láb", damage: "2d6+3", damageType: "szúró" }],
+    bonusActions: ["Miután sebzést okoz egy már Vérzett lénynek, naponta egyszer bónuszakcióként a sebessége felével mozoghat, majd Harapás támadást hajthat végre."],
     abilityScores: { str: 16, dex: 14, con: 14 }, skillBonuses: { perception: 3 },
-    notes: "Vérzett célpont megsebzése után naponta egyszer bónuszakcióként a sebessége felével mozoghat, majd Harapás támadást hajthat végre.",
   },
   {
     id: "mm2025-giant-lizard", name: "Óriásgyík (Giant Lizard)", creatureType: "Beast", size: "large", challengeRating: "1/4",
