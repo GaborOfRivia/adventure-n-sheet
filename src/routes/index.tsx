@@ -40,7 +40,7 @@ import {
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
-import { advanceWildShapeDuration, canSummonWildCompanion, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidWildShapeLimits, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, canSummonWildCompanion, canUseDruidPrimalStrike, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidPrimalStrikeDamageDice, druidWildShapeLimits, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -956,6 +956,7 @@ function Index() {
         druidWildCompanionActive: false,
         druidWildResurgenceUsedThisTurn: false,
         druidWildResurgenceUsedSinceLongRest: false,
+        druidPrimalStrikeUsedThisTurn: false,
         ...(current.subclasses?.druid === "circle-of-the-land" ? { druidLandChoiceAvailable: true } : {}),
       } : {}),
       // A rest lasts longer than Rage's 10-minute maximum duration.
@@ -1924,6 +1925,15 @@ function Index() {
       if (formula && isClericCantrip(spell) && character.blessedStrikes === "potent-spellcasting") {
         formula = potentSpellcastingDamageFormula(formula, derived.abilities.wis.modifier);
       }
+      if (
+        formula &&
+        druidLevel >= 7 &&
+        character.druidElementalFuryChoice === "potent-spellcasting" &&
+        spell.level === 0 &&
+        isDruidSpell(spell)
+      ) {
+        formula = potentSpellcastingDamageFormula(formula, derived.abilities.wis.modifier);
+      }
       const saveLabel =
         spell.saveOrAttack?.type === "save"
           ? ` · Mentő DC ${8 + derived.proficiencyBonus + abilityModifier}${
@@ -2004,6 +2014,14 @@ function Index() {
     const clericLevel = character.classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;
     if (isHealing && isLifeDomain) formula = lifeDomainHealingFormula(formula, slotLevel);
     if (isHealing && isLifeDomain && clericLevel >= 17) formula = maximizeHealingFormula(formula);
+    if (
+      druidLevel >= 7 &&
+      character.druidElementalFuryChoice === "potent-spellcasting" &&
+      spell.level === 0 &&
+      isDruidSpell(spell)
+    ) {
+      formula = potentSpellcastingDamageFormula(formula, derived.abilities.wis.modifier);
+    }
     const result = await performRoll(
       formula,
       `${spellDisplayName(spell)} · ${option.label} (${option.damageType ?? "hatás"})`,
@@ -3875,6 +3893,73 @@ function Index() {
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "elemental-fury" && (
+                          <div className="ddb-feature-controls">
+                            <label className="ddb-inline-edit">
+                              Elemi düh · választott lehetőség
+                              <select
+                                aria-label="Elemi düh választott lehetősége"
+                                value={character.druidElementalFuryChoice ?? ""}
+                                disabled={Boolean(character.druidElementalFuryChoice)}
+                                onChange={(event) => {
+                                  const value = event.target.value as "potent-spellcasting" | "primal-strike" | "";
+                                  if (!value) return;
+                                  setCharacter((current) => current.druidElementalFuryChoice
+                                    ? current
+                                    : { ...current, druidElementalFuryChoice: value });
+                                }}
+                              >
+                                <option value="">Válassz lehetőséget…</option>
+                                <option value="potent-spellcasting">Erőteljes varázslás</option>
+                                <option value="primal-strike">Ősi csapás</option>
+                              </select>
+                            </label>
+                            {character.druidElementalFuryChoice === "potent-spellcasting" && (
+                              <small>A druida varázstrükkjeid sebzéséhez hozzáadódik a Bölcsesség-módosítód. A 15. szinttől a legalább 10 láb hatótávú druida varázstrükkök hatótávja további 300 lábbal nő.</small>
+                            )}
+                            {character.druidElementalFuryChoice === "primal-strike" && (
+                              <>
+                                <label className="ddb-inline-edit">
+                                  Ősi csapás sebzéstípusa
+                                  <select
+                                    aria-label="Ősi csapás sebzéstípusa"
+                                    value={character.druidPrimalStrikeDamageType ?? "cold"}
+                                    onChange={(event) => setCharacter((current) => ({ ...current, druidPrimalStrikeDamageType: event.target.value as "cold" | "fire" | "lightning" | "thunder" }))}
+                                  >
+                                    <option value="cold">Hideg</option>
+                                    <option value="fire">Tűz</option>
+                                    <option value="lightning">Villám</option>
+                                    <option value="thunder">Mennydörgés</option>
+                                  </select>
+                                </label>
+                                <small>Fegyveres vagy Alakváltás közbeni bestiatámadás találata után körönként egyszer dobd a további sebzést. A 15. szinttől ez 2d8.</small>
+                                <button
+                                  type="button"
+                                  className="ddb-secondary-button"
+                                  disabled={!rollReady || !canUseDruidPrimalStrike(character.druidElementalFuryChoice, character.druidPrimalStrikeUsedThisTurn === true)}
+                                  onClick={async () => {
+                                    const dice = druidPrimalStrikeDamageDice(druidLevel);
+                                    const damageType = character.druidPrimalStrikeDamageType ?? "cold";
+                                    const result = await performRoll(dice, `Ősi csapás · ${damageType} sebzés`, "damage");
+                                    if (!result) return;
+                                    setCharacter((current) => ({ ...current, druidPrimalStrikeUsedThisTurn: true }));
+                                    setSpellCastNotice(`Ősi csapás: ${result.total} további ${damageType} sebzés.`);
+                                  }}
+                                >
+                                  Ősi csapás sebzésdobás · {druidPrimalStrikeDamageDice(druidLevel)}
+                                </button>
+                                {character.druidPrimalStrikeUsedThisTurn && <small>Ebben a körben már felhasználtad.</small>}
+                              </>
+                            )}
+                          </div>
+                        )}
+                        {entry.feature.id === "improved-elemental-fury" && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              A 15. szintű továbbfejlesztés automatikusan érvényesül: Ősi csapás esetén a további sebzés 2d8; Erőteljes varázslás esetén a legalább 10 láb hatótávú druida varázstrükkök hatótávja 300 lábbal nő.
+                            </small>
+                          </div>
+                        )}
                         {entry.feature.id === "wild-resurgence" && (
                           <div className="ddb-feature-controls">
                             <small>
@@ -6917,6 +7002,7 @@ function Index() {
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       druidWildResurgenceUsedThisTurn: false,
+                      druidPrimalStrikeUsedThisTurn: false,
                       barbarianFrenzyUsedThisTurn: false,
                       barbarianDivineFuryUsedThisTurn: false,
                       barbarianBrutalStrikeUsedThisTurn: false,

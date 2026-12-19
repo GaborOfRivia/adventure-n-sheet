@@ -6,6 +6,7 @@ import {
   canReplaceDruidCantrip,
   druidAutomaticSpellIds,
   druidCantripLimit,
+  druidCantripRangeWithPotentSpellcasting,
   druidClassLevel,
   druidPreparationLimit,
   isDruidSpell,
@@ -228,7 +229,7 @@ export function DruidSpellbook({ character, spells, onCharacterChange, onCast }:
                 <p>{spell.description || "Ehhez a varázslathoz még nincs teljes leírás a tartalomcsomagban."}</p>
                 <div className="ddb-spellbook-metadata">
                   <span>Varázslási idő: {spell.castingTime}</span>
-                  <span>Hatótáv: {spell.range}</span>
+                  <span>Hatótáv: {spell.level === 0 ? druidCantripRangeWithPotentSpellcasting(spell.range, level, character.druidElementalFuryChoice) : spell.range}</span>
                   <span>Időtartam: {spell.duration ?? "—"}</span>
                   <span>Összetevők: {[spell.components.verbal ? "V" : "", spell.components.somatic ? "S" : "", spell.components.material ? "M" : ""].filter(Boolean).join(", ") || "—"}{spell.components.material && spell.components.materialDescription ? " · " + spell.components.materialDescription : ""}</span>
                   <span>{spell.concentration ? "Összpontosítást igényel" : "Nem igényel összpontosítást"}</span>

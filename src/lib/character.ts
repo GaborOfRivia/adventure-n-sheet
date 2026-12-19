@@ -318,6 +318,12 @@ export interface Character {
   druidWildResurgenceUsedThisTurn?: boolean;
   /** Whether Wild Resurgence's Wild-Shape-to-1st-level-slot option was used since the last Long Rest. */
   druidWildResurgenceUsedSinceLongRest?: boolean;
+  /** Druid's level 7 Elemental Fury choice. */
+  druidElementalFuryChoice?: "potent-spellcasting" | "primal-strike";
+  /** Damage type chosen for Primal Strike when it is triggered. */
+  druidPrimalStrikeDamageType?: "cold" | "fire" | "lightning" | "thunder";
+  /** Whether Primal Strike has been used this turn. */
+  druidPrimalStrikeUsedThisTurn?: boolean;
   spellIds?: string[];
   /** Prepared leveled spells; spellIds still stores selected/known spells. */
   preparedSpellIds?: string[];
