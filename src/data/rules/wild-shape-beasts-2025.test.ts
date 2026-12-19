@@ -308,3 +308,12 @@ describe("2025 Monster Manual Beast saving throw bonuses", () => {
 
 
 });
+
+
+describe("Black Bear action classification", () => {
+  it("stores Multiattack under actions, not traits", () => {
+    const blackBear = WILD_SHAPE_BEASTS_2025.find((form) => form.id === "mm2025-black-bear")!;
+    expect(blackBear.traits).not.toContain(expect.stringContaining("Többtámadás"));
+    expect(blackBear.actions?.join(" ")).toContain("Többtámadás: két Hasítás támadást hajt végre.");
+  });
+});
