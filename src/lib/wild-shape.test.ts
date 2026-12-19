@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceDruidNatureSanctuaryDuration, advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, endsDruidNatureSanctuaryOnCondition, moonlightStepMaximumUses, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceDruidNatureSanctuaryDuration, advanceWildShapeDuration, endsDruidNatureSanctuaryOnDeath, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, endsDruidNatureSanctuaryOnCondition, moonlightStepMaximumUses, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 
 describe("Druid Wild Shape limits (2024 PHB)", () => {
   it("tracks known form counts, CR limits, and flight progression", () => {
@@ -240,5 +240,7 @@ describe("Circle of the Land Nature's Sanctuary", () => {
     expect(endsDruidNatureSanctuaryOnCondition("paralyzed")).toBe(true);
     expect(endsDruidNatureSanctuaryOnCondition("stunned")).toBe(true);
     expect(endsDruidNatureSanctuaryOnCondition("poisoned")).toBe(false);
+    expect(endsDruidNatureSanctuaryOnDeath(2)).toBe(false);
+    expect(endsDruidNatureSanctuaryOnDeath(3)).toBe(true);
   });
 });
