@@ -2800,7 +2800,13 @@
       "duration": "Azonnali",
       "concentration": false,
       "ritual": false,
-      "englishName": "Cure Wounds"
+      "englishName": "Cure Wounds",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "id": "mage-hand",
@@ -2836,7 +2842,13 @@
         "materialDescription": ""
       },
       "features": [],
-      "englishName": "Guidance"
+      "englishName": "Guidance",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "id": "light",
@@ -2874,7 +2886,13 @@
         "materialDescription": "két mágneskő"
       },
       "features": [],
-      "englishName": "Mending"
+      "englishName": "Mending",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "id": "resistance",
@@ -3123,7 +3141,13 @@
         "material": true,
         "materialDescription": "egy csepp víz teremtéshez vagy néhány homokszem elpusztításhoz"
       },
-      "englishName": "Create Or Destroy Water"
+      "englishName": "Create Or Destroy Water",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3165,7 +3189,13 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Detect Magic"
+      "englishName": "Detect Magic",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3186,7 +3216,13 @@
         "material": true,
         "materialDescription": "tiszafa levél"
       },
-      "englishName": "Detect Poison And Disease"
+      "englishName": "Detect Poison And Disease",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3243,7 +3279,13 @@
         "formulaPerLevel": "2d4",
         "startsAtLevel": 1
       },
-      "englishName": "Healing Word"
+      "englishName": "Healing Word",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3294,7 +3336,13 @@
         "material": true,
         "materialDescription": "szentelt víz vagy ezüst és vaspor"
       },
-      "englishName": "Protection From Evil And Good"
+      "englishName": "Protection From Evil And Good",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3315,7 +3363,13 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Purify Food And Drink"
+      "englishName": "Purify Food And Drink",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3913,7 +3967,13 @@
         "somatic": true,
         "materialDescription": ""
       },
-      "englishName": "Aura Of Vitality"
+      "englishName": "Aura Of Vitality",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4022,7 +4082,13 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Daylight"
+      "englishName": "Daylight",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4043,7 +4109,13 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Dispel Magic"
+      "englishName": "Dispel Magic",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4064,7 +4136,13 @@
         "material": true,
         "materialDescription": "egy csipet temetőföld"
       },
-      "englishName": "Feign Death"
+      "englishName": "Feign Death",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4154,7 +4232,13 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Meld Into Stone"
+      "englishName": "Meld Into Stone",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4175,7 +4259,13 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Protection From Energy"
+      "englishName": "Protection From Energy",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4217,7 +4307,13 @@
         "material": true,
         "materialDescription": "legalább 300 arany értékű gyémánt, amelyet a varázslat elfogyaszt"
       },
-      "englishName": "Revivify"
+      "englishName": "Revivify",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4344,7 +4440,13 @@
         "material": true,
         "materialDescription": "egy darab parafa"
       },
-      "englishName": "Water Walk"
+      "englishName": "Water Walk",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -6380,9 +6482,14 @@
         "materialDescription": ""
       },
       "classes": [
-        "barbarian"
+        "barbarian",
+        "druid"
       ],
-      "features": []
+      "features": [],
+      "classIds": [
+        "barbarian",
+        "druid"
+      ]
     },
     {
       "id": "beast-sense",
