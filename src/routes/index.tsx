@@ -810,18 +810,23 @@ function Index() {
   }
 
   function summonWildCompanion() {
-    if (character.druidWildCompanionActive) return;
-    if (character.turnActionUsage?.action === true) {
-      setSpellCastNotice("Ebben a körben már felhasználtad a cselekvésedet.");
-      return;
-    }
     const selectedSlot = derived.spellSlots.find((slot) => slot.id === druidWildCompanionPayment);
     const usingWildShape = druidWildCompanionPayment === "wild-shape";
     const paymentAvailable = usingWildShape
       ? Boolean(wildShapeResource && wildShapeResource.current > 0)
       : Boolean(selectedSlot && selectedSlot.level >= 1 && selectedSlot.current > 0);
-    if (!canSummonWildCompanion(false, false, paymentAvailable)) {
-      setSpellCastNotice("Nincs elérhető Alakváltás-használatod vagy legalább 1. szintű varázshelyed a Vad társ megidézéséhez.");
+    if (!canSummonWildCompanion(
+      character.druidWildCompanionActive === true,
+      character.turnActionUsage?.action === true,
+      paymentAvailable,
+    )) {
+      setSpellCastNotice(
+        character.druidWildCompanionActive
+          ? "A Vad társ ismerősöd már aktív."
+          : character.turnActionUsage?.action === true
+            ? "Ebben a körben már felhasználtad a cselekvésedet."
+            : "Nincs elérhető Alakváltás-használatod vagy legalább 1. szintű varázshelyed a Vad társ megidézéséhez.",
+      );
       return;
     }
     setCharacter((current) => {
