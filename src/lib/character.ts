@@ -326,6 +326,12 @@ export interface Character {
   druidPrimalStrikeUsedThisTurn?: boolean;
   /** Whether Archdruid's Nature Magician has been used since the last Long Rest. */
   druidArchdruidNatureMagicianUsedSinceLongRest?: boolean;
+  /** Remaining Moonlight Step uses; undefined means the Wisdom-based maximum. */
+  druidMoonlightStepUses?: number;
+  /** Advantage on the next attack roll granted by Moonlight Step. */
+  druidMoonlightStepAdvantageUntilTurnEnd?: boolean;
+  /** Whether Lunar Form's extra radiant damage has been used this turn. */
+  druidLunarFormUsedThisTurn?: boolean;
   spellIds?: string[];
   /** Prepared leveled spells; spellIds still stores selected/known spells. */
   preparedSpellIds?: string[];

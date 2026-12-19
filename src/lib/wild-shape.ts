@@ -149,3 +149,25 @@ export function canUseArchdruidNatureMagician(
 export function canArchdruidEvergreenWildShape(druidLevel: number, wildShapeUses: number): boolean {
   return druidLevel >= 20 && wildShapeUses <= 0;
 }
+
+
+export function moonlightStepMaximumUses(wisdomModifier: number): number {
+  return Math.max(1, Math.trunc(wisdomModifier));
+}
+
+export function canUseMoonlightStep(remainingUses: number, bonusActionAlreadyUsed: boolean): boolean {
+  return remainingUses > 0 && !bonusActionAlreadyUsed;
+}
+
+export function canRestoreMoonlightStepUse(
+  remainingUses: number,
+  maximumUses: number,
+  spellSlotLevel: number,
+  spellSlotUses: number,
+): boolean {
+  return remainingUses < maximumUses && spellSlotLevel >= 2 && spellSlotUses > 0;
+}
+
+export function canUseLunarForm(activeWildShape: boolean, usedThisTurn: boolean): boolean {
+  return activeWildShape && !usedThisTurn;
+}
