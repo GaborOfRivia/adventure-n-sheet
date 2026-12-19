@@ -85,3 +85,12 @@ export function parseWildShapeAttacks(input: string) {
     return { id: `beast-attack-${index + 1}`, name: name.slice(0, 100), attackBonus: parsedBonus, ...(reach ? { reach: reach.slice(0, 40) } : {}), ...(range ? { range: range.slice(0, 60) } : {}), damage: damage.slice(0, 80), damageType: (damageType ?? "").slice(0, 40), ...(effect ? { effect: effect.slice(0, 500) } : {}) };
   }).filter((attack): attack is NonNullable<typeof attack> => attack !== null).slice(0, 20);
 }
+
+
+export function canSummonWildCompanion(
+  familiarActive: boolean,
+  actionAlreadyUsed: boolean,
+  paymentAvailable: boolean,
+): boolean {
+  return !familiarActive && !actionAlreadyUsed && paymentAvailable;
+}
