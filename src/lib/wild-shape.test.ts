@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceWildShapeDuration, canSummonWildCompanion, canUseDruidPrimalStrike, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidPrimalStrikeDamageDice, druidWildShapeLimits, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidPrimalStrikeDamageDice, druidWildShapeLimits, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 
 describe("Druid Wild Shape limits (2024 PHB)", () => {
   it("tracks known form counts, CR limits, and flight progression", () => {
@@ -126,5 +126,24 @@ describe("Druid Elemental Fury", () => {
     expect(canUseDruidPrimalStrike("potent-spellcasting", false)).toBe(false);
     expect(canUseDruidPrimalStrike("primal-strike", true)).toBe(false);
     expect(canUseDruidPrimalStrike(undefined, false)).toBe(false);
+  });
+});
+
+
+describe("Druid Archdruid Nature Magician", () => {
+  it("converts one to four Wild Shape uses into an even-level spell slot", () => {
+    expect(archdruidNatureMagicianSlotLevel(1)).toBe(2);
+    expect(archdruidNatureMagicianSlotLevel(2)).toBe(4);
+    expect(archdruidNatureMagicianSlotLevel(3)).toBe(6);
+    expect(archdruidNatureMagicianSlotLevel(4)).toBe(8);
+    expect(archdruidNatureMagicianSlotLevel(0)).toBeNull();
+    expect(archdruidNatureMagicianSlotLevel(5)).toBeNull();
+  });
+
+  it("requires enough Wild Shape uses, an expended matching slot, and an unused Long Rest charge", () => {
+    expect(canUseArchdruidNatureMagician(2, 0, 1, false, 2)).toBe(true);
+    expect(canUseArchdruidNatureMagician(1, 0, 1, false, 2)).toBe(false);
+    expect(canUseArchdruidNatureMagician(2, 1, 1, false, 2)).toBe(false);
+    expect(canUseArchdruidNatureMagician(2, 0, 1, true, 2)).toBe(false);
   });
 });
