@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceWildShapeDuration, druidWildShapeLimits, parseChallengeRating, parseWildShapeAttacks, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, druidWildShapeLimits, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 
 describe("Druid Wild Shape limits (2024 PHB)", () => {
   it("tracks known form counts, CR limits, and flight progression", () => {
@@ -56,5 +56,28 @@ describe("structured Wild Shape attacks", () => {
   it("ignores incomplete or invalid attacks and caps the number of entries", () => {
     expect(parseWildShapeAttacks("Hiányos | +4\nRossz bónusz | +99 | 5 láb | | 1d6 | vágó")).toEqual([]);
     expect(parseWildShapeAttacks(Array.from({ length: 25 }, (_, i) => `Támadás ${i} | 3 | 5 láb | | 1d4 | zúzó`).join("\n"))).toHaveLength(20);
+  });
+});
+
+
+describe("Wild Shape known-form replacement", () => {
+  const known = [
+    { id: "known-wolf", name: "Farkas", creatureType: "Beast", size: "medium" as const, challengeRating: "1/4", armorClass: 13, hitPoints: 11, speeds: { walk: 40 }, senses: [], traits: [], actions: [], bonusActions: [], reactions: [], attacks: [] },
+    { id: "known-bear", name: "Medve", creatureType: "Beast", size: "large" as const, challengeRating: "1/2", armorClass: 12, hitPoints: 19, speeds: { walk: 40 }, senses: [], traits: [], actions: [], bonusActions: [], reactions: [], attacks: [] },
+  ];
+  const replacement = { ...known[0], id: "catalog-owl", name: "Bagoly" };
+
+  it("replaces exactly the selected form while preserving its saved identity", () => {
+    const result = replaceKnownWildShapeForm(known, "known-wolf", replacement, false);
+    expect(result?.forms.map((form) => [form.id, form.name])).toEqual([["known-wolf", "Bagoly"], ["known-bear", "Medve"]]);
+    expect(result?.changedSinceLongRest).toBe(true);
+  });
+
+  it("rejects a second replacement before the next Long Rest", () => {
+    expect(replaceKnownWildShapeForm(known, "known-wolf", replacement, true)).toBeNull();
+  });
+
+  it("rejects an unknown replacement target", () => {
+    expect(replaceKnownWildShapeForm(known, "missing", replacement, false)).toBeNull();
   });
 });
