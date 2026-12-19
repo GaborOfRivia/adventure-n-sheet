@@ -361,8 +361,8 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
     id: "mm2025-polar-bear", name: "Jegesmedve (Polar Bear)", creatureType: "Beast", size: "large", challengeRating: "2",
     armorClass: 12, hitPoints: 42, speeds: { walk: 40, swim: 40 },
-    senses: ["Sötétlátás 60 láb"], traits: ["Hidegsebzés-ellenállás", "Többtámadás: két Hasítás támadást hajt végre."],
-    actions: [],
+    senses: ["Sötétlátás 60 láb"], traits: ["Hidegsebzés-ellenállás"],
+    actions: ["Többtámadás: két Hasítás támadást hajt végre."],
     attacks: [{ id: "polar-bear-rend", name: "Hasítás", attackBonus: 7, reach: "5 láb", damage: "1d8+5", damageType: "vágó" }],
     abilityScores: { str: 20, dex: 14, con: 16 }, skillBonuses: { perception: 5, stealth: 4 },
   },
