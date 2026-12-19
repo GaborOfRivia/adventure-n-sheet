@@ -113,3 +113,15 @@ export function canWildResurgenceRestoreSpellSlot(
 ): boolean {
   return wildShapeUses > 0 && spellSlotUses < spellSlotMaximum && !usedSinceLongRest;
 }
+
+
+export function druidPrimalStrikeDamageDice(druidLevel: number): "1d8" | "2d8" {
+  return druidLevel >= 15 ? "2d8" : "1d8";
+}
+
+export function canUseDruidPrimalStrike(
+  choice: "potent-spellcasting" | "primal-strike" | undefined,
+  usedThisTurn: boolean,
+): boolean {
+  return choice === "primal-strike" && !usedThisTurn;
+}
