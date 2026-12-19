@@ -393,6 +393,15 @@ describe("Beast attack riders", () => {
 });
 
 
+describe("Hyena stat block", () => {
+  it("does not give the ordinary Hyena the Giant Hyena's Rampage bonus action", () => {
+    const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-hyena")!;
+    expect(form.bonusActions).toBeUndefined();
+    expect(form.actions).toEqual([]);
+    expect(form.traits?.join(" ")).toContain("Falkataktika");
+  });
+});
+
 describe("Giant Toad action classification", () => {
   it("keeps the Bite grapple effect on the Bite attack and Swallow as the only separate action", () => {
     const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-toad")!;
