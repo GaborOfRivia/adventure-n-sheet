@@ -92,13 +92,13 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     id: "mm2025-boar", name: "Vaddisznó (Boar)", creatureType: "Beast", size: "medium", challengeRating: "1/4",
     armorClass: 11, hitPoints: 13, speeds: { walk: 40 },
     senses: [], traits: ["Vérzett düh: Vérzett állapotban előnnyel támad."],
-    actions: ["Rohanás: ha legalább 20 lábat egyenes vonalban mozog a célpont felé, a találat további 1d6 szúró sebzést okoz, és a célpont elesik."],
-    attacks: [{ id: "boar-gore", name: "Öklelés", attackBonus: 3, reach: "5 láb", damage: "1d6+1", damageType: "szúró" }],
+    actions: [],
+    attacks: [{ id: "boar-gore", name: "Öklelés", attackBonus: 3, reach: "5 láb", damage: "1d6+1", damageType: "szúró", effect: "Ha a célpont legfeljebb Közepes méretű, és a vaddisznó legalább 20 lábat egyenes vonalban mozgott felé közvetlenül a találat előtt, a célpont további 1d6 szúró sebzést szenved, és elesik." }],
     abilityScores: { str: 13, dex: 11, con: 14 },
   },
   {
     id: "mm2025-brown-bear", name: "Barna medve (Brown Bear)", creatureType: "Beast", size: "large", challengeRating: "1",
-    armorClass: 11, hitPoints: 22, speeds: { walk: 40 },
+    armorClass: 11, hitPoints: 22, speeds: { walk: 40, climb: 30 },
     senses: ["Sötétlátás 60 láb"], traits: [],
     actions: ["Többtámadás: egy Harapás és egy Karom támadást hajt végre."],
     attacks: [
