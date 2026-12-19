@@ -324,6 +324,8 @@ export interface Character {
   druidPrimalStrikeDamageType?: "cold" | "fire" | "lightning" | "thunder";
   /** Whether Primal Strike has been used this turn. */
   druidPrimalStrikeUsedThisTurn?: boolean;
+  /** Whether Archdruid's Nature Magician has been used since the last Long Rest. */
+  druidArchdruidNatureMagicianUsedSinceLongRest?: boolean;
   spellIds?: string[];
   /** Prepared leveled spells; spellIds still stores selected/known spells. */
   preparedSpellIds?: string[];
