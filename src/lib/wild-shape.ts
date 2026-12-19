@@ -203,9 +203,9 @@ export function druidNaturalRecoveryBudget(druidLevel: number): number {
 
 export function canRecoverDruidNaturalRecoverySlot(
   druidLevel: number, recoveryAvailable: boolean, levelsAlreadyRecovered: number,
-  slotLevel: number, slotCurrent: number, slotMaximum: number, casterType: "spell" | "pact",
+  slotLevel: number, slotCurrent: number, slotMaximum: number,
 ): boolean {
-  return druidLevel >= 6 && recoveryAvailable && casterType === "spell" &&
+  return druidLevel >= 6 && recoveryAvailable &&
     slotLevel >= 1 && slotLevel <= 5 && slotCurrent < slotMaximum &&
     levelsAlreadyRecovered + slotLevel <= druidNaturalRecoveryBudget(druidLevel);
 }
