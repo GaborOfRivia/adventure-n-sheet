@@ -1571,11 +1571,14 @@ function Index() {
     if (!rollReady) return;
     setRollError("");
     if (character.activeWildShapeFormId) {
-      if (druidLevel < 18) {
-        setRollError("Állatformában nem varázsolhatsz. A Bestia varázslatok képesség a druida 18. szintjén oldja fel ezt a korlátozást.");
+      const canCastMoonCircleSpell =
+        character.subclasses?.druid === "circle-of-the-moon" &&
+        druidAutomaticSpellIds(druidLevel, "circle-of-the-moon").includes(spell.id);
+      if (druidLevel < 18 && !canCastMoonCircleSpell) {
+        setRollError("Állatformában nem varázsolhatsz. A Hold köre varázslatai kivételt képeznek; más varázslatokhoz a druida 18. szintjén megszerzett Bestia varázslatok képesség szükséges.");
         return;
       }
-      if (hasBeastSpellsMaterialRestriction(spell.components)) {
+      if (!canCastMoonCircleSpell && hasBeastSpellsMaterialRestriction(spell.components)) {
         setRollError("Állatformában a Bestia varázslatok képesség ellenére sem mondhatsz el olyan varázslatot, amelynek meghatározott értékű vagy elfogyasztott anyagi összetevője van.");
         return;
       }
