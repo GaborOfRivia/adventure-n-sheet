@@ -393,6 +393,15 @@ describe("Beast attack riders", () => {
 });
 
 
+describe("Goat Ram attack effect", () => {
+  it("stores the charge damage increase on the Ram attack", () => {
+    const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-goat")!;
+    expect(form.actions).toEqual([]);
+    expect(form.attacks?.[0].effect).toContain("legalább 20 lábat");
+    expect(form.attacks?.[0].effect).toContain("1d4 zúzó sebzést");
+  });
+});
+
 describe("Giant Toad action classification", () => {
   it("keeps the Bite grapple effect on the Bite attack and Swallow as the only separate action", () => {
     const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-toad")!;
