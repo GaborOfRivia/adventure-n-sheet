@@ -339,6 +339,8 @@ export interface Character {
   druidNatureSanctuaryActive?: boolean;
   druidNatureSanctuaryRemainingSeconds?: number;
   druidNatureSanctuaryLocation?: string;
+  druidWrathOfSeaActive?: boolean;
+  druidWrathOfSeaRemainingSeconds?: number;
   spellIds?: string[];
   /** Prepared leveled spells; spellIds still stores selected/known spells. */
   preparedSpellIds?: string[];
