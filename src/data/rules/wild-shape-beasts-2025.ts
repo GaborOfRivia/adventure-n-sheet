@@ -696,7 +696,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     armorClass: 13, hitPoints: 1, speeds: { walk: 30, climb: 30 },
     senses: ["Sötétlátás 60 láb"], traits: [], actions: [],
     attacks: [{ id: "weasel-bite", name: "Harapás", attackBonus: 5, reach: "5 láb", damage: "1", damageType: "szúró" }],
-    abilityScores: { str: 3, dex: 15, con: 8 }, skillBonuses: { acrobatics: 5, perception: 3, stealth: 5 },
+    abilityScores: { str: 3, dex: 16, con: 8 }, skillBonuses: { acrobatics: 5, perception: 3, stealth: 5 },
   },
   {
     id: "mm2025-wolf", name: "Farkas (Wolf)", creatureType: "Beast", size: "medium", challengeRating: "1/4",
