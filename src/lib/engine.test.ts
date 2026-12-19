@@ -2186,6 +2186,22 @@ describe("Druida · aktív Vad alak harci értékei", () => {
     expect(character.abilities).toEqual({ str: 15, dex: 14, con: 14, int: 12, wis: 10, cha: 8 });
   });
 
+  it("adds the Wisdom modifier to Constitution saves while a level 6+ Moon Druid is Wild Shaped", () => {
+    const character = characterWithClass("druid", 6);
+    character.subclasses = { druid: "circle-of-the-moon" };
+    character.abilities.wis = 16;
+    character.wildShapeForms = [{
+      id: "bear", name: "Medve", creatureType: "Beast", size: "large",
+      challengeRating: "1", armorClass: 12, hitPoints: 30,
+      speeds: { walk: 40 }, senses: [], traits: [], actions: [],
+    }];
+    character.activeWildShapeFormId = "bear";
+    const shaped = deriveSheet(character, SRD_CONTENT);
+    expect(shaped.savingThrows.con.bonus).toBe(5);
+    character.activeWildShapeFormId = undefined;
+    expect(deriveSheet(character, SRD_CONTENT).savingThrows.con.bonus).toBe(2);
+  });
+
   it("applies Circle of the Moon's level 3 AC floor when it exceeds the Beast's AC", () => {
     const character = characterWithClass("druid", 3);
     character.subclasses = { druid: "circle-of-the-moon" };
