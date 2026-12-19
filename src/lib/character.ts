@@ -314,6 +314,10 @@ export interface Character {
   druidWildShapeFormReplacementAvailable?: boolean;
   /** Whether the Druid's Wild Companion familiar is currently summoned. */
   druidWildCompanionActive?: boolean;
+  /** Whether Wild Resurgence's spell-slot-to-Wild-Shape option was used this turn. */
+  druidWildResurgenceUsedThisTurn?: boolean;
+  /** Whether Wild Resurgence's Wild-Shape-to-1st-level-slot option was used since the last Long Rest. */
+  druidWildResurgenceUsedSinceLongRest?: boolean;
   spellIds?: string[];
   /** Prepared leveled spells; spellIds still stores selected/known spells. */
   preparedSpellIds?: string[];
