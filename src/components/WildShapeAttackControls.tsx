@@ -5,6 +5,7 @@ import type { RollKind, RollResult } from "@/lib/roller";
 interface WildShapeAttackControlsProps {
   attacks: WildShapeAttack[];
   disabled?: boolean;
+  allowRadiantDamage?: boolean;
   onRoll: (
     formula: string,
     label: string,
@@ -17,10 +18,12 @@ interface WildShapeAttackControlsProps {
 export function WildShapeAttackControls({
   attacks,
   disabled = false,
+  allowRadiantDamage = false,
   onRoll,
 }: WildShapeAttackControlsProps) {
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
   const [pendingDamage, setPendingDamage] = useState<Record<string, boolean>>({});
+  const [pendingRadiantDamage, setPendingRadiantDamage] = useState<Record<string, boolean>>({});
 
   if (attacks.length === 0) return null;
 
@@ -38,9 +41,10 @@ export function WildShapeAttackControls({
   }
 
   async function rollDamage(attack: WildShapeAttack) {
+    const damageType = allowRadiantDamage && pendingRadiantDamage[attack.id] ? "sugárzó" : attack.damageType || "típus nincs megadva";
     const result = await onRoll(
       attack.damage,
-      `${attack.name} · Sebzés (${attack.damageType || "típus nincs megadva"})`,
+      `${attack.name} · Sebzés (${damageType})`,
       "damage",
       pendingCritical[attack.id] === true,
       "damage",
@@ -48,6 +52,7 @@ export function WildShapeAttackControls({
     if (result) {
       setPendingCritical((current) => ({ ...current, [attack.id]: false }));
       setPendingDamage((current) => ({ ...current, [attack.id]: false }));
+      setPendingRadiantDamage((current) => ({ ...current, [attack.id]: false }));
     }
   }
 
@@ -68,6 +73,16 @@ export function WildShapeAttackControls({
               {attack.effect ? ` · ${attack.effect}` : ""}
             </small>
             {pendingCritical[attack.id] && <small className="ddb-success">Kritikus találat – a sebzéskockák duplázódnak.</small>}
+            {allowRadiantDamage && pendingDamage[attack.id] && (
+              <label className="ddb-inline-edit">
+                <input
+                  type="checkbox"
+                  checked={pendingRadiantDamage[attack.id] === true}
+                  onChange={(event) => setPendingRadiantDamage((current) => ({ ...current, [attack.id]: event.target.checked }))}
+                />
+                Sugárzó sebzés (Hold köre)
+              </label>
+            )}
           </div>
           <div className="ddb-choice-row">
             <button type="button" className="ddb-secondary-button" disabled={disabled} onClick={() => void rollAttack(attack)}>
