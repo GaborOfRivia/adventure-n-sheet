@@ -40,7 +40,7 @@ import {
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
-import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidPrimalStrikeDamageDice, druidWildShapeLimits, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidPrimalStrikeDamageDice, druidWildShapeLimits, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -2252,7 +2252,7 @@ function Index() {
           });
         }
       }
-      if (kind === "initiative" && druidLevel >= 20 && wildShapeResource && wildShapeResource.current <= 0) {
+      if (kind === "initiative" && wildShapeResource && canArchdruidEvergreenWildShape(druidLevel, wildShapeResource.current)) {
         setCharacter((current) => {
           const featureUses = current.resources?.featureUses ?? {};
           const currentUses = featureUses[wildShapeResource.id] ?? wildShapeResource.max;
