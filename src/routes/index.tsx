@@ -40,7 +40,7 @@ import {
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
-import { advanceWildShapeDuration, canSummonWildCompanion, druidWildShapeLimits, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, canSummonWildCompanion, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidWildShapeLimits, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -258,6 +258,7 @@ function Index() {
   const [editing, setEditing] = useState(false);
   const [spellTab, setSpellTab] = useState(false);
   const [druidWildCompanionPayment, setDruidWildCompanionPayment] = useState("wild-shape");
+  const [druidWildResurgenceSlotId, setDruidWildResurgenceSlotId] = useState("");
   const [activePage, setActivePage] = useState<"overview" | "combat" | "spells" | "equipment" | "wild-shape" | "other">("overview");
   const [levelUpOpen, setLevelUpOpen] = useState(false);
   const [levelUpClassId, setLevelUpClassId] = useState(character.classId);
@@ -857,6 +858,65 @@ function Index() {
     setSpellCastNotice("Vad társ: megidéztél egy Tündér típusú ismerőst. Az ismerős a következő hosszú pihenőd végén eltűnik.");
   }
 
+  function restoreWildShapeWithSpellSlot() {
+    const selectedSlot = derived.spellSlots.find((slot) => slot.id === druidWildResurgenceSlotId)
+      ?? derived.spellSlots.find((slot) => slot.level >= 1 && slot.current > 0);
+    if (!wildShapeResource || !selectedSlot || !canWildResurgenceRestoreShape(
+      wildShapeResource.current,
+      selectedSlot.current,
+      character.druidWildResurgenceUsedThisTurn === true,
+    )) return;
+    setCharacter((current) => {
+      const featureUses = current.resources?.featureUses ?? {};
+      const spellSlots = current.resources?.spellSlots ?? {};
+      const currentUses = featureUses[wildShapeResource.id] ?? wildShapeResource.max;
+      const currentSlots = spellSlots[selectedSlot.id] ?? selectedSlot.max;
+      if (!canWildResurgenceRestoreShape(currentUses, currentSlots, current.druidWildResurgenceUsedThisTurn === true)) return current;
+      return {
+        ...current,
+        resources: {
+          ...current.resources,
+          featureUses: { ...featureUses, [wildShapeResource.id]: currentUses + 1 },
+          spellSlots: { ...spellSlots, [selectedSlot.id]: currentSlots - 1 },
+        },
+        druidWildResurgenceUsedThisTurn: true,
+      };
+    });
+    setSpellCastNotice("Vad megújulás: elköltöttél egy varázshelyet, és visszanyertél egy Alakváltás-használatot.");
+  }
+
+  function restoreFirstLevelSlotWithWildShape() {
+    const slot = derived.spellSlots.find((entry) => entry.level === 1);
+    if (!wildShapeResource || !slot || !canWildResurgenceRestoreSpellSlot(
+      wildShapeResource.current,
+      slot.current,
+      slot.max,
+      character.druidWildResurgenceUsedSinceLongRest === true,
+    )) return;
+    setCharacter((current) => {
+      const featureUses = current.resources?.featureUses ?? {};
+      const spellSlots = current.resources?.spellSlots ?? {};
+      const currentUses = featureUses[wildShapeResource.id] ?? wildShapeResource.max;
+      const currentSlots = spellSlots[slot.id] ?? slot.max;
+      if (!canWildResurgenceRestoreSpellSlot(
+        currentUses,
+        currentSlots,
+        slot.max,
+        current.druidWildResurgenceUsedSinceLongRest === true,
+      )) return current;
+      return {
+        ...current,
+        resources: {
+          ...current.resources,
+          featureUses: { ...featureUses, [wildShapeResource.id]: currentUses - 1 },
+          spellSlots: { ...spellSlots, [slot.id]: currentSlots + 1 },
+        },
+        druidWildResurgenceUsedSinceLongRest: true,
+      };
+    });
+    setSpellCastNotice("Vad megújulás: elköltöttél egy Alakváltás-használatot, és visszanyertél egy 1. szintű varázshelyet.");
+  }
+
   function advanceWildShapeTime(seconds: number) {
     if (!character.activeWildShapeFormId || typeof character.wildShapeRemainingSeconds !== "number") return;
     const next = advanceWildShapeDuration(character.wildShapeRemainingSeconds, seconds);
@@ -894,6 +954,8 @@ function Index() {
         druidWildShapeFormChangedSinceLongRest: false,
         druidWildShapeFormReplacementAvailable: true,
         druidWildCompanionActive: false,
+        druidWildResurgenceUsedThisTurn: false,
+        druidWildResurgenceUsedSinceLongRest: false,
         ...(current.subclasses?.druid === "circle-of-the-land" ? { druidLandChoiceAvailable: true } : {}),
       } : {}),
       // A rest lasts longer than Rage's 10-minute maximum duration.
@@ -3813,6 +3875,50 @@ function Index() {
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "wild-resurgence" && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Az első lehetőséget körönként egyszer használhatod, és csak akkor, ha nincs Alakváltás-használatod.
+                              A második lehetőség hosszú pihenőnként egyszer használható.
+                            </small>
+                            <label className="ddb-inline-edit">
+                              Elköltendő varázshely
+                              <select
+                                aria-label="Vad megújulás varázshelye"
+                                value={druidWildResurgenceSlotId}
+                                onChange={(event) => setDruidWildResurgenceSlotId(event.target.value)}
+                              >
+                                <option value="">Legkisebb elérhető varázshely</option>
+                                {derived.spellSlots.filter((slot) => slot.level >= 1).map((slot) => (
+                                  <option key={slot.id} value={slot.id} disabled={slot.current <= 0}>
+                                    {slot.level}. szintű varázshely ({slot.current}/{slot.max})
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={!wildShapeResource || !derived.spellSlots.some((slot) => slot.id === druidWildResurgenceSlotId && slot.current > 0) && !derived.spellSlots.some((slot) => slot.level >= 1 && slot.current > 0) || !canWildResurgenceRestoreShape(wildShapeResource?.current ?? 0, (derived.spellSlots.find((slot) => slot.id === druidWildResurgenceSlotId) ?? derived.spellSlots.find((slot) => slot.level >= 1 && slot.current > 0))?.current ?? 0, character.druidWildResurgenceUsedThisTurn === true)}
+                              onClick={restoreWildShapeWithSpellSlot}
+                            >
+                              Visszanyerés varázshelyből
+                            </button>
+                            {(() => {
+                              const firstLevelSlot = derived.spellSlots.find((slot) => slot.level === 1);
+                              return (
+                                <button
+                                  type="button"
+                                  className="ddb-secondary-button"
+                                  disabled={!wildShapeResource || !firstLevelSlot || !canWildResurgenceRestoreSpellSlot(wildShapeResource.current, firstLevelSlot.current, firstLevelSlot.max, character.druidWildResurgenceUsedSinceLongRest === true)}
+                                  onClick={restoreFirstLevelSlotWithWildShape}
+                                >
+                                  1. szintű varázshely visszanyerése · Alakváltás elköltése
+                                </button>
+                              );
+                            })()}
+                          </div>
+                        )}
                         {entry.feature.id === "wild-companion" && (
                           <div className="ddb-feature-controls">
                             {character.druidWildCompanionActive ? (
@@ -6810,6 +6916,7 @@ function Index() {
                         barbarianZealotFanaticalFocusUsedThisRage: false,
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
+                      druidWildResurgenceUsedThisTurn: false,
                       barbarianFrenzyUsedThisTurn: false,
                       barbarianDivineFuryUsedThisTurn: false,
                       barbarianBrutalStrikeUsedThisTurn: false,

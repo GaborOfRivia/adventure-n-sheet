@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceWildShapeDuration, canSummonWildCompanion, druidWildShapeLimits, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, canSummonWildCompanion, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidWildShapeLimits, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 
 describe("Druid Wild Shape limits (2024 PHB)", () => {
   it("tracks known form counts, CR limits, and flight progression", () => {
@@ -93,5 +93,22 @@ describe("Druid Wild Companion activation", () => {
     expect(canSummonWildCompanion(true, false, true)).toBe(false);
     expect(canSummonWildCompanion(false, true, true)).toBe(false);
     expect(canSummonWildCompanion(false, false, false)).toBe(false);
+  });
+});
+
+
+describe("Druid Wild Resurgence", () => {
+  it("restores Wild Shape only when no uses remain, a spell slot is available, and it has not been used this turn", () => {
+    expect(canWildResurgenceRestoreShape(0, 1, false)).toBe(true);
+    expect(canWildResurgenceRestoreShape(1, 1, false)).toBe(false);
+    expect(canWildResurgenceRestoreShape(0, 0, false)).toBe(false);
+    expect(canWildResurgenceRestoreShape(0, 1, true)).toBe(false);
+  });
+
+  it("restores a 1st-level spell slot only by spending Wild Shape and once per Long Rest", () => {
+    expect(canWildResurgenceRestoreSpellSlot(1, 0, 4, false)).toBe(true);
+    expect(canWildResurgenceRestoreSpellSlot(0, 0, 4, false)).toBe(false);
+    expect(canWildResurgenceRestoreSpellSlot(1, 4, 4, false)).toBe(false);
+    expect(canWildResurgenceRestoreSpellSlot(1, 0, 4, true)).toBe(false);
   });
 });
