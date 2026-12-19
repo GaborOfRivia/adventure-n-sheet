@@ -332,6 +332,10 @@ export interface Character {
   druidMoonlightStepAdvantageUntilTurnEnd?: boolean;
   /** Whether Lunar Form's extra radiant damage has been used this turn. */
   druidLunarFormUsedThisTurn?: boolean;
+  druidNaturalRecoveryAvailable?: boolean;
+  druidNaturalRecoveryUsedSinceLongRest?: boolean;
+  druidNaturalRecoveryLevelsRecovered?: number;
+  druidNaturalRecoveryFreeCastUsedSinceLongRest?: boolean;
   spellIds?: string[];
   /** Prepared leveled spells; spellIds still stores selected/known spells. */
   preparedSpellIds?: string[];
