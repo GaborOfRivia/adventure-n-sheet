@@ -97,9 +97,11 @@ describe("2024 PHB Druida – A Csillagok köre", () => {
     expect(map).toContain("Jelölőcsóva (Guiding Bolt)");
     expect(map).toContain("1 órás szertartással");
     const form = circle?.features.find(({ id }) => id === "starry-form")?.description ?? "";
-    for (const detail of ["10 percig", "Íjász", "Kehely", "Sárkány", "1d8", "30 lábon", "60 lábon", "Koncentráció"]) {
+    for (const detail of ["10 percig", "Íjász", "Kehely", "Sárkány", "1d8", "Koncentráció"]) {
       expect(form).toContain(detail);
     }
+    expect(form).toContain("egy 60 lábon belüli lény ellen");
+    expect(form).toContain("egy 50 lábon belüli lény 1d8 + Bölcsesség-módosító életerőt gyógyul");
   });
 
   it("preserves Cosmic Omen uses and the level 10 and 14 improvements", () => {
