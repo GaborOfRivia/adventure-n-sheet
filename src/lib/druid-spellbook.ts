@@ -279,3 +279,15 @@ export function toggleDruidSpell(
   if (preparedDruidSpells(character, spells, automaticIds).length >= druidPreparationLimit(level)) return character;
   return { ...character, [key]: [...selected, spell.id] };
 }
+
+
+export function druidCantripRangeWithPotentSpellcasting(
+  range: string,
+  druidLevel: number,
+  elementalFuryChoice: "potent-spellcasting" | "primal-strike" | undefined,
+): string {
+  if (druidLevel < 15 || elementalFuryChoice !== "potent-spellcasting") return range;
+  const match = range.trim().match(/^(\d+(?:\.\d+)?)\s*(láb|feet|ft\.?)$/i);
+  if (!match || Number(match[1]) < 10) return range;
+  return `${Number(match[1]) + 300} ${match[2]}`;
+}
