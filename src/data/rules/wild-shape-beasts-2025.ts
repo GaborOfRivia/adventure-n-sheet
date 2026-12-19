@@ -192,7 +192,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   },
   {
     id: "mm2025-giant-constrictor-snake", name: "Óriás fojtókígyó (Giant Constrictor Snake)", creatureType: "Beast", size: "huge", challengeRating: "2",
-    armorClass: 12, hitPoints: 60, speeds: { walk: 30 },
+    armorClass: 12, hitPoints: 60, speeds: { walk: 30, swim: 30 },
     senses: ["Vaklátás 10 láb"], traits: [],
     actions: [
       "Többtámadás: egy Harapás támadást hajt végre, majd Fojtást alkalmaz.",
