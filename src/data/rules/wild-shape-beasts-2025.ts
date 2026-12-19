@@ -576,8 +576,8 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     id: "mm2025-goat", name: "Kecske (Goat)", creatureType: "Beast", size: "medium", challengeRating: "0",
     armorClass: 10, hitPoints: 4, speeds: { walk: 40, climb: 30 },
     senses: [], traits: [],
-    actions: ["Öklelés: ha a kecske közvetlenül a találat előtt legalább 20 lábat egyenes vonalban mozgott a célpont felé, a támadás sebzése 1d4 zúzó."],
-    attacks: [{ id: "goat-ram", name: "Öklelés", attackBonus: 2, reach: "5 láb", damage: "1", damageType: "zúzó" }],
+    actions: [],
+    attacks: [{ id: "goat-ram", name: "Öklelés", attackBonus: 2, reach: "5 láb", damage: "1", damageType: "zúzó", effect: "Ha a kecske közvetlenül a találat előtt legalább 20 lábat egyenes vonalban mozgott a célpont felé, az Öklelés 1d4 zúzó sebzést okoz 1 helyett." }],
     abilityScores: { str: 11, dex: 10, con: 11 }, savingThrowBonuses: { str: 2 }, skillBonuses: { perception: 2 },
   },
   {
