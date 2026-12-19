@@ -209,3 +209,25 @@ export function canRecoverDruidNaturalRecoverySlot(
     slotLevel >= 1 && slotLevel <= 5 && slotCurrent < slotMaximum &&
     levelsAlreadyRecovered + slotLevel <= druidNaturalRecoveryBudget(druidLevel);
 }
+
+
+export function canManifestDruidNatureSanctuary(
+  druidLevel: number,
+  subclassId: string | undefined,
+  wildShapeUses: number,
+  actionAlreadyUsed: boolean,
+): boolean {
+  return druidLevel >= 14 && subclassId === "circle-of-the-land" && wildShapeUses > 0 && !actionAlreadyUsed;
+}
+
+export function canMoveDruidNatureSanctuary(active: boolean, bonusActionAlreadyUsed: boolean): boolean {
+  return active && !bonusActionAlreadyUsed;
+}
+
+export function advanceDruidNatureSanctuaryDuration(remainingSeconds: number, elapsedSeconds: number): number {
+  return Math.max(0, remainingSeconds - Math.max(0, elapsedSeconds));
+}
+
+export function endsDruidNatureSanctuaryOnCondition(condition: string): boolean {
+  return ["incapacitated", "paralyzed", "petrified", "stunned", "unconscious"].includes(condition);
+}
