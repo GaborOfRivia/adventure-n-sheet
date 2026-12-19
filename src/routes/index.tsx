@@ -2266,9 +2266,9 @@ function Index() {
     try {
       const mode = kind === "damage"
         ? "normal"
-        : modeOverride ?? (kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true
+        : kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true
           ? "advantage"
-          : resolveRollMode(derived.rollAdjustments, target, rollMode));
+          : modeOverride ?? resolveRollMode(derived.rollAdjustments, target, rollMode);
       const rolledResult = await roll(formula, label, { kind, mode, critical });
       if (kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true) {
         setCharacter((current) => ({ ...current, druidMoonlightStepAdvantageUntilTurnEnd: false }));
