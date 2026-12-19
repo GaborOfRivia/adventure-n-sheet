@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceWildShapeDuration, canSummonWildCompanion, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidWildShapeLimits, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, canSummonWildCompanion, canUseDruidPrimalStrike, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidPrimalStrikeDamageDice, druidWildShapeLimits, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 
 describe("Druid Wild Shape limits (2024 PHB)", () => {
   it("tracks known form counts, CR limits, and flight progression", () => {
@@ -110,5 +110,21 @@ describe("Druid Wild Resurgence", () => {
     expect(canWildResurgenceRestoreSpellSlot(0, 0, 4, false)).toBe(false);
     expect(canWildResurgenceRestoreSpellSlot(1, 4, 4, false)).toBe(false);
     expect(canWildResurgenceRestoreSpellSlot(1, 0, 4, true)).toBe(false);
+  });
+});
+
+
+describe("Druid Elemental Fury", () => {
+  it("uses 1d8 Primal Strike damage before level 15 and 2d8 from level 15", () => {
+    expect(druidPrimalStrikeDamageDice(7)).toBe("1d8");
+    expect(druidPrimalStrikeDamageDice(14)).toBe("1d8");
+    expect(druidPrimalStrikeDamageDice(15)).toBe("2d8");
+  });
+
+  it("allows Primal Strike only when that option was chosen and it has not been used this turn", () => {
+    expect(canUseDruidPrimalStrike("primal-strike", false)).toBe(true);
+    expect(canUseDruidPrimalStrike("potent-spellcasting", false)).toBe(false);
+    expect(canUseDruidPrimalStrike("primal-strike", true)).toBe(false);
+    expect(canUseDruidPrimalStrike(undefined, false)).toBe(false);
   });
 });
