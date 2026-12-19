@@ -28,6 +28,16 @@ describe("2025 Monster Manual Wild Shape catalogue", () => {
 });
 
 describe("additional 2025 Monster Manual Beast forms", () => {
+  it("preserves the boar charge effect and Brown Bear climbing speed", () => {
+    const boar = form("mm2025-boar");
+    expect(boar.actions).toEqual([]);
+    expect(boar.attacks?.[0]).toMatchObject({
+      damage: "1d6+1",
+      effect: "Ha a célpont legfeljebb Közepes méretű, és a vaddisznó legalább 20 lábat egyenes vonalban mozgott felé közvetlenül a találat előtt, a célpont további 1d6 szúró sebzést szenved, és elesik.",
+    });
+    expect(form("mm2025-brown-bear").speeds).toMatchObject({ walk: 40, climb: 30 });
+  });
+
   it("preserves the stat blocks for batch nine", () => {
     expect(form("mm2025-giant-scorpion")).toMatchObject({ challengeRating: "3", armorClass: 15, hitPoints: 52 });
     expect(form("mm2025-giant-seahorse")).toMatchObject({ challengeRating: "1/2", armorClass: 14, hitPoints: 16, speeds: { swim: 40 } });
