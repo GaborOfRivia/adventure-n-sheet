@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BardSpellbook } from "@/components/BardSpellbook";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
-import { hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
+import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
 import { WildShapeBeastCatalog } from "@/components/WildShapeBeastCatalog";
 import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
@@ -1571,9 +1571,12 @@ function Index() {
     if (!rollReady) return;
     setRollError("");
     if (character.activeWildShapeFormId) {
-      const canCastMoonCircleSpell =
-        character.subclasses?.druid === "circle-of-the-moon" &&
-        druidAutomaticSpellIds(druidLevel, "circle-of-the-moon").includes(spell.id);
+      const canCastMoonCircleSpell = canCastMoonCircleSpellWhileWildShaped(
+        druidLevel,
+        character.subclasses?.druid,
+        spell.id,
+        druidAutomaticSpellIds(druidLevel, "circle-of-the-moon"),
+      );
       if (druidLevel < 18 && !canCastMoonCircleSpell) {
         setRollError("Állatformában nem varázsolhatsz. A Hold köre varázslatai kivételt képeznek; más varázslatokhoz a druida 18. szintjén megszerzett Bestia varázslatok képesség szükséges.");
         return;
