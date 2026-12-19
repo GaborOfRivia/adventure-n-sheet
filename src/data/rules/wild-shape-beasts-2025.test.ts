@@ -275,6 +275,7 @@ describe("2025 Monster Manual Beast saving throw bonuses", () => {
     expect(form("mm2025-giant-boar").savingThrowBonuses).toEqual({ str: 5 });
     expect(form("mm2025-giant-goat").savingThrowBonuses).toEqual({ str: 5 });
     expect(form("mm2025-giant-rat").savingThrowBonuses).toEqual({ dex: 5 });
+    expect(form("mm2025-giant-lizard").savingThrowBonuses).toEqual({ dex: 3 });
     expect(form("mm2025-giant-squid").savingThrowBonuses).toEqual({ str: 9, dex: 5 });
     expect(form("mm2025-goat").savingThrowBonuses).toEqual({ str: 2 });
     expect(form("mm2025-hippopotamus").savingThrowBonuses).toEqual({ str: 7 });
