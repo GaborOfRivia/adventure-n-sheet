@@ -40,7 +40,7 @@ import {
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
-import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceDruidNatureSanctuaryDuration, advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, endsDruidNatureSanctuaryOnCondition, endsDruidNatureSanctuaryOnDeath, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -984,6 +984,42 @@ function Index() {
     setCharacter((current) => ({ ...current, druidNaturalRecoveryAvailable: false }));
   }
 
+  function manifestDruidNatureSanctuary() {
+    if (!wildShapeResource || !canManifestDruidNatureSanctuary(
+      druidLevel,
+      character.subclasses?.druid,
+      wildShapeResource.current,
+      character.turnActionUsage?.action === true,
+    )) return;
+    setCharacter((current) => {
+      const featureUses = current.resources?.featureUses ?? {};
+      const currentUses = featureUses[wildShapeResource.id] ?? wildShapeResource.max;
+      if (!canManifestDruidNatureSanctuary(
+        druidLevel,
+        current.subclasses?.druid,
+        currentUses,
+        current.turnActionUsage?.action === true,
+      )) return current;
+      return {
+        ...current,
+        resources: { ...current.resources, featureUses: { ...featureUses, [wildShapeResource.id]: currentUses - 1 } },
+        turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), action: true },
+        druidNatureSanctuaryActive: true,
+        druidNatureSanctuaryRemainingSeconds: 60,
+      };
+    });
+    setSpellCastNotice("A Természet szentélye megjelent: 15 láb oldalú kocka, legfeljebb 120 lábra. Te és szövetségeseid félfedezéket kaptok; szövetségeseid a Természet őrzése aktuális ellenállását is megkapják.");
+  }
+
+  function moveDruidNatureSanctuary() {
+    if (!canMoveDruidNatureSanctuary(character.druidNatureSanctuaryActive === true, character.turnActionUsage?.bonusAction === true)) return;
+    setCharacter((current) => ({
+      ...current,
+      turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+    }));
+    setSpellCastNotice("A Természet szentélyét bónuszakcióval legfeljebb 60 lábbal arrébb helyezheted, egy tőled legfeljebb 120 lábra lévő talajpontra. Frissítsd a középpont helyét.");
+  }
+
   async function useLandsAid() {
     if (!wildShapeResource || wildShapeResource.current <= 0 || character.turnActionUsage?.action === true || !rollReady) return;
     const dice = druidLandsAidDamageDice(druidLevel);
@@ -1047,14 +1083,28 @@ function Index() {
   }
 
   function advanceWildShapeTime(seconds: number) {
-    if (!character.activeWildShapeFormId || typeof character.wildShapeRemainingSeconds !== "number") return;
-    const next = advanceWildShapeDuration(character.wildShapeRemainingSeconds, seconds);
+    const hasWildShapeTimer = Boolean(character.activeWildShapeFormId) && typeof character.wildShapeRemainingSeconds === "number";
+    const hasSanctuaryTimer = character.druidNatureSanctuaryActive === true && typeof character.druidNatureSanctuaryRemainingSeconds === "number";
+    if (!hasWildShapeTimer && !hasSanctuaryTimer) return;
+    const nextWildShape = hasWildShapeTimer
+      ? advanceWildShapeDuration(character.wildShapeRemainingSeconds as number, seconds)
+      : undefined;
+    const nextSanctuary = hasSanctuaryTimer
+      ? advanceDruidNatureSanctuaryDuration(character.druidNatureSanctuaryRemainingSeconds as number, seconds)
+      : undefined;
     setCharacter((current) => ({
       ...current,
-      wildShapeRemainingSeconds: next,
-      ...(next === 0 ? { activeWildShapeFormId: undefined } : {}),
+      ...(nextWildShape !== undefined ? {
+        wildShapeRemainingSeconds: nextWildShape,
+        ...(nextWildShape === 0 ? { activeWildShapeFormId: undefined } : {}),
+      } : {}),
+      ...(nextSanctuary !== undefined ? {
+        druidNatureSanctuaryRemainingSeconds: nextSanctuary,
+        ...(nextSanctuary === 0 ? { druidNatureSanctuaryActive: false } : {}),
+      } : {}),
     }));
-    if (next === 0) setSpellCastNotice("Az Alakváltás időtartama lejárt; visszatértél a normál alakodba.");
+    if (nextWildShape === 0) setSpellCastNotice("Az Alakváltás időtartama lejárt; visszatértél a normál alakodba.");
+    if (nextSanctuary === 0) setSpellCastNotice("A Természet szentélyének időtartama lejárt.");
   }
 
   function endWildShape() {
@@ -1090,6 +1140,9 @@ function Index() {
         druidNaturalRecoveryUsedSinceLongRest: false,
         druidNaturalRecoveryLevelsRecovered: 0,
         druidNaturalRecoveryFreeCastUsedSinceLongRest: false,
+        druidNatureSanctuaryActive: false,
+        druidNatureSanctuaryRemainingSeconds: 0,
+        druidNatureSanctuaryLocation: undefined,
         activeWildShapeFormId: undefined,
         wildShapeRemainingSeconds: undefined,
         druidSpellPreparationAvailable: true,
@@ -1157,11 +1210,14 @@ function Index() {
         current.barbarianRageActive === true,
         condition,
       )) return current;
+      const nextConditions = current.conditions.includes(condition)
+        ? current.conditions.filter((item) => item !== condition)
+        : [...current.conditions, condition];
+      const sanctuaryEnds = nextConditions.some(endsDruidNatureSanctuaryOnCondition);
       return {
         ...current,
-        conditions: current.conditions.includes(condition)
-          ? current.conditions.filter((item) => item !== condition)
-          : [...current.conditions, condition],
+        conditions: nextConditions,
+        ...(sanctuaryEnds ? { druidNatureSanctuaryActive: false, druidNatureSanctuaryRemainingSeconds: 0 } : {}),
       };
     });
   }
@@ -1169,15 +1225,19 @@ function Index() {
   function updateDeathSave(type: "successes" | "failures", value: number) {
     setCharacter((current) => {
       const deathSaves = current.resources?.deathSaves ?? { successes: 0, failures: 0 };
+      const nextFailures = type === "failures" ? Math.min(3, Math.max(0, value)) : deathSaves.failures;
       return {
         ...current,
         resources: {
           ...current.resources,
           deathSaves: {
             ...deathSaves,
-            [type]: Math.min(3, Math.max(0, value)),
+            [type]: type === "failures" ? nextFailures : Math.min(3, Math.max(0, value)),
           },
         },
+        ...(endsDruidNatureSanctuaryOnDeath(nextFailures)
+          ? { druidNatureSanctuaryActive: false, druidNatureSanctuaryRemainingSeconds: 0 }
+          : {}),
       };
     });
   }
@@ -4137,6 +4197,43 @@ function Index() {
                             </button>
                           </div>
                         )}
+                        {entry.feature.id === "natures-sanctuary" && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Mágikus cselekvés · 1 Alakváltás-használat. Hozz létre egy 15 láb oldalú kockát a talajon, legfeljebb 120 lábra. Egy percig tart, vagy amíg cselekvőképtelenné válsz vagy meghalsz. Te és szövetségeseid félfedezéket kaptok; a szövetségeseid a Természet őrzése aktuális ellenállását is megkapják.
+                            </small>
+                            <label className="ddb-inline-edit">
+                              A szentély középpontjának helye
+                              <input value={character.druidNatureSanctuaryLocation ?? ""} onChange={(event) => setCharacter((current) => ({ ...current, druidNatureSanctuaryLocation: event.target.value }))} placeholder="Például: a híd mellett" />
+                            </label>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={!wildShapeResource || !canManifestDruidNatureSanctuary(druidLevel, character.subclasses?.druid, wildShapeResource.current, character.turnActionUsage?.action === true)}
+                              onClick={manifestDruidNatureSanctuary}
+                            >
+                              {character.druidNatureSanctuaryActive ? "Új szentély megidézése · 1 Alakváltás" : "Természet szentélyének megidézése · 1 Alakváltás"}
+                            </button>
+                            {character.druidNatureSanctuaryActive && (
+                              <>
+                                <small>Aktív · hátralévő idő: {Math.floor((character.druidNatureSanctuaryRemainingSeconds ?? 0) / 60)} perc {((character.druidNatureSanctuaryRemainingSeconds ?? 0) % 60)} másodperc.</small>
+                                <small>Újra megidézéssel a korábbi szentély megszűnik. A szentély bónuszakcióval legfeljebb 60 lábbal mozgatható.</small>
+                                <div className="ddb-wild-shape-time-controls">
+                                  <button type="button" className="ddb-secondary-button" onClick={() => advanceWildShapeTime(600)}>+10 perc eltelt</button>
+                                  <button type="button" className="ddb-secondary-button" onClick={() => advanceWildShapeTime(3600)}>+1 óra eltelt</button>
+                                </div>
+                                <button
+                                  type="button"
+                                  className="ddb-secondary-button"
+                                  disabled={!canMoveDruidNatureSanctuary(true, character.turnActionUsage?.bonusAction === true)}
+                                  onClick={moveDruidNatureSanctuary}
+                                >
+                                  Szentély áthelyezése · bónuszakció
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        )}
                         {entry.feature.id === "natures-ward" && (
                           <div className="ddb-feature-controls">
                             <small>
@@ -5502,7 +5599,7 @@ function Index() {
                             <small>Hátralévő hosszú pihenők: {character.divineInterventionCooldown}</small>
                           )}
                       </div>
-                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && entry.feature.id !== "wild-companion" && entry.feature.id !== "lands-aid" && (
+                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && entry.feature.id !== "wild-companion" && entry.feature.id !== "lands-aid" && entry.feature.id !== "moonlight-step" && entry.feature.id !== "natures-sanctuary" && (
                         <button
                           type="button"
                           disabled={

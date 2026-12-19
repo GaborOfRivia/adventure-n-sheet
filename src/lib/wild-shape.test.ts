@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, moonlightStepMaximumUses, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceDruidNatureSanctuaryDuration, advanceWildShapeDuration, endsDruidNatureSanctuaryOnDeath, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, endsDruidNatureSanctuaryOnCondition, moonlightStepMaximumUses, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 
 describe("Druid Wild Shape limits (2024 PHB)", () => {
   it("tracks known form counts, CR limits, and flight progression", () => {
@@ -214,5 +214,33 @@ describe("Druid Natural Recovery", () => {
     expect(canRecoverDruidNaturalRecoverySlot(6, true, 0, 6, 0, 1)).toBe(false);
     expect(canRecoverDruidNaturalRecoverySlot(6, true, 0, 1, 4, 4)).toBe(false);
     expect(canRecoverDruidNaturalRecoverySlot(5, true, 0, 1, 0, 4)).toBe(false);
+  });
+});
+
+
+describe("Circle of the Land Nature's Sanctuary", () => {
+  it("requires a level 14 Land Druid, a Wild Shape use, and an unused action to manifest", () => {
+    expect(canManifestDruidNatureSanctuary(14, "circle-of-the-land", 1, false)).toBe(true);
+    expect(canManifestDruidNatureSanctuary(13, "circle-of-the-land", 1, false)).toBe(false);
+    expect(canManifestDruidNatureSanctuary(14, "circle-of-the-moon", 1, false)).toBe(false);
+    expect(canManifestDruidNatureSanctuary(14, "circle-of-the-land", 0, false)).toBe(false);
+    expect(canManifestDruidNatureSanctuary(14, "circle-of-the-land", 1, true)).toBe(false);
+  });
+
+  it("moves only while active and with an unused Bonus Action", () => {
+    expect(canMoveDruidNatureSanctuary(true, false)).toBe(true);
+    expect(canMoveDruidNatureSanctuary(false, false)).toBe(false);
+    expect(canMoveDruidNatureSanctuary(true, true)).toBe(false);
+  });
+
+  it("expires after 60 seconds and ends when the Druid is incapacitated", () => {
+    expect(advanceDruidNatureSanctuaryDuration(60, 10)).toBe(50);
+    expect(advanceDruidNatureSanctuaryDuration(10, 60)).toBe(0);
+    expect(endsDruidNatureSanctuaryOnCondition("incapacitated")).toBe(true);
+    expect(endsDruidNatureSanctuaryOnCondition("paralyzed")).toBe(true);
+    expect(endsDruidNatureSanctuaryOnCondition("stunned")).toBe(true);
+    expect(endsDruidNatureSanctuaryOnCondition("poisoned")).toBe(false);
+    expect(endsDruidNatureSanctuaryOnDeath(2)).toBe(false);
+    expect(endsDruidNatureSanctuaryOnDeath(3)).toBe(true);
   });
 });

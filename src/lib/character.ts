@@ -336,6 +336,9 @@ export interface Character {
   druidNaturalRecoveryUsedSinceLongRest?: boolean;
   druidNaturalRecoveryLevelsRecovered?: number;
   druidNaturalRecoveryFreeCastUsedSinceLongRest?: boolean;
+  druidNatureSanctuaryActive?: boolean;
+  druidNatureSanctuaryRemainingSeconds?: number;
+  druidNatureSanctuaryLocation?: string;
   spellIds?: string[];
   /** Prepared leveled spells; spellIds still stores selected/known spells. */
   preparedSpellIds?: string[];
