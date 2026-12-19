@@ -186,7 +186,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     id: "mm2025-giant-centipede", name: "Óriás százlábú (Giant Centipede)", creatureType: "Beast", size: "small", challengeRating: "1/4",
     armorClass: 14, hitPoints: 9, speeds: { walk: 30, climb: 30 },
     senses: ["Vaklátás 30 láb"], traits: [],
-    actions: ["Harapás találatakor a célpont a következő köre kezdetéig Mérgezett állapotba kerül."],
+    actions: [],
     attacks: [{ id: "giant-centipede-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d4+2", damageType: "szúró", effect: "A célpont a következő köre kezdetéig Mérgezett állapotba kerül." }],
     abilityScores: { str: 5, dex: 14, con: 12 },
   },
