@@ -128,8 +128,8 @@ export function canUseDruidPrimalStrike(
 
 
 export function archdruidNatureMagicianSlotLevel(usesToConvert: number): number | null {
-  const uses = Math.floor(usesToConvert);
-  return uses >= 1 && uses <= 4 ? uses * 2 : null;
+  if (!Number.isInteger(usesToConvert) || usesToConvert < 1 || usesToConvert > 4) return null;
+  return usesToConvert * 2;
 }
 
 export function canUseArchdruidNatureMagician(
@@ -143,4 +143,9 @@ export function canUseArchdruidNatureMagician(
     wildShapeUses >= usesToConvert &&
     spellSlotUses < spellSlotMaximum &&
     !usedSinceLongRest;
+}
+
+
+export function canArchdruidEvergreenWildShape(druidLevel: number, wildShapeUses: number): boolean {
+  return druidLevel >= 20 && wildShapeUses <= 0;
 }
