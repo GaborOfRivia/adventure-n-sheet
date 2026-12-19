@@ -4,8 +4,8 @@ import { druidWildShapeLimits, validateWildShapeForm } from "@/lib/wild-shape";
 
 describe("2025 Monster Manual Wild Shape catalogue", () => {
   it("contains unique Beast forms with usable core stat blocks", () => {
-    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(83);
-    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(83);
+    expect(WILD_SHAPE_BEASTS_2025).toHaveLength(89);
+    expect(new Set(WILD_SHAPE_BEASTS_2025.map((form) => form.id)).size).toBe(89);
     for (const form of WILD_SHAPE_BEASTS_2025) {
       expect(form.creatureType).toBe("Beast");
       expect(form.armorClass).toBeGreaterThan(0);
@@ -308,3 +308,47 @@ describe("2025 Monster Manual Beast saving throw bonuses", () => {
 
 
 });
+
+describe("2025 Monster Manual swarm Beast forms", () => {
+  const form = (id: string) => WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === id)!;
+
+  it("includes the eligible swarm stat blocks from Appendix A, pages 370–371", () => {
+    expect(form("mm2025-swarm-of-bats")).toMatchObject({
+      challengeRating: "1/4", armorClass: 12, hitPoints: 11, speeds: { fly: 30 },
+      abilityScores: { str: 5, dex: 15, con: 10 },
+    });
+    expect(form("mm2025-swarm-of-insects")).toMatchObject({
+      challengeRating: "1/2", armorClass: 11, hitPoints: 19, speeds: { climb: 20 },
+      abilityScores: { str: 3, dex: 13, con: 14 },
+    });
+    expect(form("mm2025-swarm-of-piranhas")).toMatchObject({
+      challengeRating: "1", armorClass: 13, hitPoints: 28, speeds: { swim: 40 },
+      abilityScores: { str: 13, dex: 16, con: 9 },
+    });
+    expect(form("mm2025-swarm-of-rats")).toMatchObject({
+      challengeRating: "1/4", armorClass: 10, hitPoints: 14, speeds: { climb: 30 },
+      abilityScores: { str: 9, dex: 11, con: 9 },
+    });
+    expect(form("mm2025-swarm-of-ravens")).toMatchObject({
+      challengeRating: "1/4", armorClass: 12, hitPoints: 11, speeds: { fly: 50 },
+      skillBonuses: { perception: 5 },
+    });
+    expect(form("mm2025-swarm-of-venomous-snakes")).toMatchObject({
+      challengeRating: "2", armorClass: 14, hitPoints: 36, speeds: { swim: 30 },
+      abilityScores: { str: 8, dex: 18, con: 11 },
+    });
+    expect(form("mm2025-swarm-of-ravens").actions?.join(" ")).toContain("Kakofónia");
+    expect(form("mm2025-swarm-of-venomous-snakes").attacks?.[0].effect).toContain("3d6 méregsebzés");
+  });
+
+  it("applies normal CR and flight restrictions to swarm forms", () => {
+    expect(validateWildShapeForm(form("mm2025-swarm-of-bats"), druidWildShapeLimits(2))).toContain("druida 8. szintjétől");
+    expect(validateWildShapeForm(form("mm2025-swarm-of-rats"), druidWildShapeLimits(2))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-swarm-of-piranhas"), druidWildShapeLimits(2))).toContain("FP");
+    expect(validateWildShapeForm(form("mm2025-swarm-of-piranhas"), druidWildShapeLimits(8))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-swarm-of-venomous-snakes"), druidWildShapeLimits(8))).toContain("FP");
+    expect(validateWildShapeForm(form("mm2025-swarm-of-venomous-snakes"), druidWildShapeLimits(6, true))).toBeNull();
+    expect(validateWildShapeForm(form("mm2025-swarm-of-ravens"), druidWildShapeLimits(8))).toBeNull();
+  });
+});
+
