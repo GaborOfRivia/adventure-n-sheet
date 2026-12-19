@@ -609,7 +609,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   },
   {
     id: "mm2025-killer-whale", name: "Kardszárnyú delfin (Killer Whale)", creatureType: "Beast", size: "huge", challengeRating: "3",
-    armorClass: 12, hitPoints: 90, speeds: { walk: 5, swim: 50 },
+    armorClass: 12, hitPoints: 90, speeds: { walk: 5, swim: 60 },
     senses: ["Vaklátás 120 láb"], traits: ["Légzés-visszatartás: akár 30 percig vissza tudja tartani a lélegzetét."],
     actions: [],
     attacks: [{ id: "killer-whale-bite", name: "Harapás", attackBonus: 6, reach: "5 láb", damage: "5d6+4", damageType: "szúró" }],
