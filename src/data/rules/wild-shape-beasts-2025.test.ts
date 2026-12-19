@@ -139,6 +139,8 @@ describe("sixth batch of 2025 Monster Manual Beast forms", () => {
     expect(form("mm2025-reef-shark")).toMatchObject({ challengeRating: "1/2", armorClass: 12, hitPoints: 22, speeds: { swim: 30 } });
     expect(form("mm2025-rhinoceros")).toMatchObject({ challengeRating: "2", armorClass: 13, hitPoints: 45 });
     expect(form("mm2025-riding-horse")).toMatchObject({ challengeRating: "1/4", armorClass: 11, hitPoints: 13, speeds: { walk: 60 } });
+    expect(form("mm2025-warhorse")).toMatchObject({ challengeRating: "1/2", armorClass: 11, hitPoints: 19, speeds: { walk: 60 } });
+    expect(form("mm2025-warhorse").attacks?.[0]).toMatchObject({ damage: "2d4+4", effect: expect.stringContaining("további 2d4 zúzó sebzést") });
     expect(form("mm2025-saber-toothed-tiger")).toMatchObject({ challengeRating: "2", armorClass: 13, hitPoints: 52 });
     expect(form("mm2025-scorpion")).toMatchObject({ challengeRating: "0", armorClass: 11, hitPoints: 1 });
     expect(form("mm2025-seahorse")).toMatchObject({ challengeRating: "0", armorClass: 12, hitPoints: 1, speeds: { swim: 20 }, attacks: [] });
