@@ -310,6 +310,8 @@ export interface Character {
   wildShapeRemainingSeconds?: number;
   /** Whether one known Beast form has been replaced since the last Long Rest. */
   druidWildShapeFormChangedSinceLongRest?: boolean;
+  /** Whether the Druid can replace one known Beast form after the most recent Long Rest. */
+  druidWildShapeFormReplacementAvailable?: boolean;
   spellIds?: string[];
   /** Prepared leveled spells; spellIds still stores selected/known spells. */
   preparedSpellIds?: string[];
