@@ -104,9 +104,13 @@ describe("2024 PHB Druida – A Csillagok köre", () => {
 
   it("preserves Cosmic Omen uses and the level 10 and 14 improvements", () => {
     const omen = circle?.features.find(({ id }) => id === "cosmic-omen")?.description ?? "";
-    for (const detail of ["Jószerencse", "Baljós jel", "1d6", "30 lábon", "reakcióként", "Bölcsesség-módosítóddal"]) {
+    for (const detail of ["Jószerencse", "Baljós jel", "1d6", "reakcióként", "Bölcsesség-módosítóddal"]) {
       expect(omen).toContain(detail);
     }
+    expect(omen).toContain("Jószerencse: amikor egy általad látott, 30 lábon belüli lény");
+    expect(omen).toContain("Baljós jel: amikor egy általad látott, 50 lábon belüli lény");
+    const form = circle?.features.find(({ id }) => id === "starry-form")?.description ?? "";
+    expect(form).toContain("egy 50 lábon belüli lény 1d8 + Bölcsesség-módosító életerőt gyógyul");
     expect(circle?.features.find(({ id }) => id === "twinkling-constellations")?.description).toContain("20 láb repülési sebességet");
     expect(circle?.features.find(({ id }) => id === "full-of-stars")?.description).toContain("ellenállást szerzel az ütő, szúró és vágó sebzéssel szemben");
   });
