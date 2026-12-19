@@ -131,7 +131,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   },
   {
     id: "mm2025-draft-horse", name: "Igásló (Draft Horse)", creatureType: "Beast", size: "large", challengeRating: "1/4",
-    armorClass: 10, hitPoints: 15, speeds: { walk: 50 },
+    armorClass: 10, hitPoints: 15, speeds: { walk: 40 },
     senses: [], traits: [], actions: [],
     attacks: [{ id: "draft-horse-hooves", name: "Paták", attackBonus: 6, reach: "5 láb", damage: "1d4+4", damageType: "zúzó" }],
     abilityScores: { str: 18, dex: 10, con: 15 },
