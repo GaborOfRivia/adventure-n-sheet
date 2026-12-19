@@ -2215,3 +2215,15 @@ describe("Druida · aktív Vad alak harci értékei", () => {
     expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(16);
   });
 });
+
+
+describe("Moonlight Step attack advantage", () => {
+  it("adds advantage to the next attack roll and cancels existing disadvantage", () => {
+    const adjustments = [
+      { type: "disadvantage" as const, on: "attack", source: "Blinded" },
+      { type: "advantage" as const, on: "attack", source: "Holdfénylépés" },
+    ];
+    expect(resolveRollMode(adjustments, "attack.str", "normal")).toBe("normal");
+    expect(resolveRollMode([{ type: "advantage", on: "attack", source: "Holdfénylépés" }], "attack.str", "normal")).toBe("advantage");
+  });
+});
