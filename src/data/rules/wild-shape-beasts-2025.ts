@@ -211,7 +211,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   },
   {
     id: "mm2025-giant-crocodile", name: "Óriáskrokodil (Giant Crocodile)", creatureType: "Beast", size: "huge", challengeRating: "5",
-    armorClass: 14, hitPoints: 85, speeds: { walk: 30 },
+    armorClass: 14, hitPoints: 85, speeds: { walk: 30, swim: 50 },
     senses: [], traits: ["Visszatartott lélegzet: akár 1 órán át vissza tudja tartani a lélegzetét."],
     actions: [
       "Többtámadás: egy Harapás és egy Farokcsapás támadást hajt végre.",
