@@ -41,8 +41,8 @@ export function WildShapeBeastCatalog({ limits, knownFormCount, knownFormIds, kn
           {WILD_SHAPE_BEASTS_2025.map((beast) => {
             const invalid = validateWildShapeForm(beast, limits);
             const known = knownFormIds.some((id) => id.startsWith(`wild-shape-${beast.id}-`));
-            const disabled = Boolean(invalid) || full || known;
-            const reason = known ? " · már felvetted" : invalid ? ` · ${invalid}` : full ? " · betelt a formakeret" : "";
+            const disabled = Boolean(invalid) || (full && !replacing) || known;
+            const reason = known ? " · már felvetted" : invalid ? ` · ${invalid}` : full && !replacing ? " · betelt a formakeret" : "";
             return (
               <option key={beast.id} value={beast.id} disabled={disabled}>
                 {beast.name} · {SIZE_LABELS[beast.size] ?? beast.size} · Kihívási érték {beast.challengeRating}{reason}
@@ -64,7 +64,7 @@ export function WildShapeBeastCatalog({ limits, knownFormCount, knownFormIds, kn
             <span>{SIZE_LABELS[selectedBeast.size] ?? selectedBeast.size} · Kihívási érték {selectedBeast.challengeRating} · AC {selectedBeast.armorClass} · ÉP {selectedBeast.hitPoints}</span>
             {selectedError && <small>{selectedError}</small>}
             {alreadyKnown && <small>Ezt a formát már felvetted az ismert alakjaid közé.</small>}
-            {full && !selectedError && !alreadyKnown && <small>Elérted az ismert formák maximális számát.</small>}
+            {full && !replacing && !selectedError && !alreadyKnown && <small>Elérted az ismert formák maximális számát.</small>}
           </div>
         )}
         <button
