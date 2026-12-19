@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidPrimalStrikeDamageDice, druidWildShapeLimits, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidPrimalStrikeDamageDice, druidWildShapeLimits, moonlightStepMaximumUses, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 
 describe("Druid Wild Shape limits (2024 PHB)", () => {
   it("tracks known form counts, CR limits, and flight progression", () => {
@@ -155,5 +155,26 @@ describe("Archdruid Evergreen Wild Shape", () => {
     expect(canArchdruidEvergreenWildShape(20, 0)).toBe(true);
     expect(canArchdruidEvergreenWildShape(19, 0)).toBe(false);
     expect(canArchdruidEvergreenWildShape(20, 1)).toBe(false);
+  });
+});
+
+
+describe("Circle of the Moon features", () => {
+  it("uses at least one Moonlight Step charge and allows restoring a charge with a level 2+ spell slot", () => {
+    expect(moonlightStepMaximumUses(3)).toBe(3);
+    expect(moonlightStepMaximumUses(0)).toBe(1);
+    expect(canUseMoonlightStep(1, false)).toBe(true);
+    expect(canUseMoonlightStep(0, false)).toBe(false);
+    expect(canUseMoonlightStep(1, true)).toBe(false);
+    expect(canRestoreMoonlightStepUse(1, 3, 2, 1)).toBe(true);
+    expect(canRestoreMoonlightStepUse(3, 3, 2, 1)).toBe(false);
+    expect(canRestoreMoonlightStepUse(1, 3, 1, 1)).toBe(false);
+    expect(canRestoreMoonlightStepUse(1, 3, 2, 0)).toBe(false);
+  });
+
+  it("allows Lunar Form's extra damage only while Wild Shaped and once per turn", () => {
+    expect(canUseLunarForm(true, false)).toBe(true);
+    expect(canUseLunarForm(false, false)).toBe(false);
+    expect(canUseLunarForm(true, true)).toBe(false);
   });
 });
