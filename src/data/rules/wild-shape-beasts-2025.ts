@@ -178,8 +178,8 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     id: "mm2025-giant-boar", name: "Óriás vaddisznó (Giant Boar)", creatureType: "Beast", size: "large", challengeRating: "2",
     armorClass: 13, hitPoints: 42, speeds: { walk: 40 },
     senses: [], traits: ["Vérzett düh: Vérzett állapotban előnnyel támad közelharci támadódobásaihoz."],
-    actions: ["Rohanás: ha legalább 20 lábat egyenes vonalban mozog a célpont felé, a találat további 2d6 szúró sebzést okoz, és a célpont elesik."],
-    attacks: [{ id: "giant-boar-gore", name: "Öklelés", attackBonus: 5, reach: "5 láb", damage: "2d6+3", damageType: "szúró" }],
+    actions: [],
+    attacks: [{ id: "giant-boar-gore", name: "Öklelés", attackBonus: 5, reach: "5 láb", damage: "2d6+3", damageType: "szúró", effect: "Ha a célpont Nagy vagy kisebb, és a vaddisznó közvetlenül a találat előtt legalább 20 lábat egyenes vonalban mozgott felé, további 2d6 szúró sebzést szenved, és Elesett állapotba kerül." }],
     abilityScores: { str: 17, dex: 10, con: 15 }, savingThrowBonuses: { str: 5 },
   },
   {
@@ -187,7 +187,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     armorClass: 14, hitPoints: 9, speeds: { walk: 30, climb: 30 },
     senses: ["Vaklátás 30 láb"], traits: [],
     actions: ["Harapás találatakor a célpont a következő köre kezdetéig Mérgezett állapotba kerül."],
-    attacks: [{ id: "giant-centipede-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d4+2", damageType: "szúró" }],
+    attacks: [{ id: "giant-centipede-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d4+2", damageType: "szúró", effect: "A célpont a következő köre kezdetéig Mérgezett állapotba kerül." }],
     abilityScores: { str: 5, dex: 14, con: 12 },
   },
   {
@@ -214,11 +214,10 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     armorClass: 14, hitPoints: 85, speeds: { walk: 30, swim: 50 },
     senses: [], traits: ["Visszatartott lélegzet: akár 1 órán át vissza tudja tartani a lélegzetét."],
     actions: [
-      "Többtámadás: egy Harapás és egy Farokcsapás támadást hajt végre.",
-      "A Harapás által megragadott célpont Megkötözött állapotba kerül, és a krokodil nem célozhatja Farokcsapással."
+      "Többtámadás: egy Harapás és egy Farokcsapás támadást hajt végre."
     ],
     attacks: [
-      { id: "giant-crocodile-bite", name: "Harapás", attackBonus: 8, reach: "5 láb", damage: "3d10+5", damageType: "szúró", effect: "Nagy vagy kisebb célpontot megragad (menekülési SF 15); amíg megragadott, Megkötözött." },
+      { id: "giant-crocodile-bite", name: "Harapás", attackBonus: 8, reach: "5 láb", damage: "3d10+5", damageType: "szúró", effect: "Nagy vagy kisebb célpontot megragad (menekülési SF 15); amíg megragadott, Megkötözött, és nem célozható a krokodil Farokcsapásával." },
       { id: "giant-crocodile-tail", name: "Farokcsapás", attackBonus: 8, reach: "10 láb", damage: "3d8+5", damageType: "zúzó", effect: "Nagy vagy kisebb célpont elesik." }
     ],
     abilityScores: { str: 21, dex: 9, con: 17 }, skillBonuses: { stealth: 5 },
