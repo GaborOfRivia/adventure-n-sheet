@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceWildShapeDuration, druidWildShapeLimits, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, canSummonWildCompanion, druidWildShapeLimits, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 
 describe("Druid Wild Shape limits (2024 PHB)", () => {
   it("tracks known form counts, CR limits, and flight progression", () => {
@@ -79,5 +79,15 @@ describe("Wild Shape known-form replacement", () => {
 
   it("rejects an unknown replacement target", () => {
     expect(replaceKnownWildShapeForm(known, "missing", replacement, false)).toBeNull();
+  });
+});
+
+
+describe("Druid Wild Companion activation", () => {
+  it("requires an inactive familiar, an unused action, and a valid payment", () => {
+    expect(canSummonWildCompanion(false, false, true)).toBe(true);
+    expect(canSummonWildCompanion(true, false, true)).toBe(false);
+    expect(canSummonWildCompanion(false, true, true)).toBe(false);
+    expect(canSummonWildCompanion(false, false, false)).toBe(false);
   });
 });

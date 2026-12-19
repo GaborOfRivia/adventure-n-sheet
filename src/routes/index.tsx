@@ -40,7 +40,7 @@ import {
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
-import { advanceWildShapeDuration, druidWildShapeLimits, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, canSummonWildCompanion, druidWildShapeLimits, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -257,6 +257,7 @@ function Index() {
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState(false);
   const [spellTab, setSpellTab] = useState(false);
+  const [druidWildCompanionPayment, setDruidWildCompanionPayment] = useState("wild-shape");
   const [activePage, setActivePage] = useState<"overview" | "combat" | "spells" | "equipment" | "wild-shape" | "other">("overview");
   const [levelUpOpen, setLevelUpOpen] = useState(false);
   const [levelUpClassId, setLevelUpClassId] = useState(character.classId);
@@ -808,6 +809,54 @@ function Index() {
     setSpellCastNotice(`Alakváltás: ${form.name}. Elköltöttél 1 használatot, és ${temporaryHitPoints} ideiglenes ÉP-t kaptál. Az alak legfeljebb ${Math.max(1, Math.floor(druidLevel / 2))} óráig tarthat.`);
   }
 
+  function summonWildCompanion() {
+    const selectedSlot = derived.spellSlots.find((slot) => slot.id === druidWildCompanionPayment);
+    const usingWildShape = druidWildCompanionPayment === "wild-shape";
+    const paymentAvailable = usingWildShape
+      ? Boolean(wildShapeResource && wildShapeResource.current > 0)
+      : Boolean(selectedSlot && selectedSlot.level >= 1 && selectedSlot.current > 0);
+    if (!canSummonWildCompanion(
+      character.druidWildCompanionActive === true,
+      character.turnActionUsage?.action === true,
+      paymentAvailable,
+    )) {
+      setSpellCastNotice(
+        character.druidWildCompanionActive
+          ? "A Vad társ ismerősöd már aktív."
+          : character.turnActionUsage?.action === true
+            ? "Ebben a körben már felhasználtad a cselekvésedet."
+            : "Nincs elérhető Alakváltás-használatod vagy legalább 1. szintű varázshelyed a Vad társ megidézéséhez.",
+      );
+      return;
+    }
+    setCharacter((current) => {
+      if (current.druidWildCompanionActive || current.turnActionUsage?.action === true) return current;
+      const turnActionUsage = { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), action: true };
+      if (usingWildShape && wildShapeResource) {
+        const featureUses = current.resources?.featureUses ?? {};
+        const currentUses = featureUses[wildShapeResource.id] ?? wildShapeResource.max;
+        if (currentUses <= 0) return current;
+        return {
+          ...current,
+          druidWildCompanionActive: true,
+          resources: { ...current.resources, featureUses: { ...featureUses, [wildShapeResource.id]: currentUses - 1 } },
+          turnActionUsage,
+        };
+      }
+      if (!selectedSlot) return current;
+      const spellSlots = current.resources?.spellSlots ?? {};
+      const currentSlots = spellSlots[selectedSlot.id] ?? selectedSlot.max;
+      if (currentSlots <= 0) return current;
+      return {
+        ...current,
+        druidWildCompanionActive: true,
+        resources: { ...current.resources, spellSlots: { ...spellSlots, [selectedSlot.id]: currentSlots - 1 } },
+        turnActionUsage,
+      };
+    });
+    setSpellCastNotice("Vad társ: megidéztél egy Tündér típusú ismerőst. Az ismerős a következő hosszú pihenőd végén eltűnik.");
+  }
+
   function advanceWildShapeTime(seconds: number) {
     if (!character.activeWildShapeFormId || typeof character.wildShapeRemainingSeconds !== "number") return;
     const next = advanceWildShapeDuration(character.wildShapeRemainingSeconds, seconds);
@@ -843,6 +892,7 @@ function Index() {
         wildShapeRemainingSeconds: undefined,
         druidSpellPreparationAvailable: true,
         druidWildShapeFormChangedSinceLongRest: false,
+        druidWildCompanionActive: false,
         ...(current.subclasses?.druid === "circle-of-the-land" ? { druidLandChoiceAvailable: true } : {}),
       } : {}),
       // A rest lasts longer than Rage's 10-minute maximum duration.
@@ -3762,6 +3812,47 @@ function Index() {
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "wild-companion" && (
+                          <div className="ddb-feature-controls">
+                            {character.druidWildCompanionActive ? (
+                              <small>Az ismerős jelenleg aktív, Tündér típusú. A következő hosszú pihenőd végén eltűnik.</small>
+                            ) : (
+                              <>
+                                <label className="ddb-inline-edit">
+                                  A megidézés ára
+                                  <select
+                                    aria-label="Vad társ megidézésének ára"
+                                    value={druidWildCompanionPayment}
+                                    onChange={(event) => setDruidWildCompanionPayment(event.target.value)}
+                                  >
+                                    <option value="wild-shape" disabled={!wildShapeResource || wildShapeResource.current <= 0}>
+                                      Alakváltás-használat{wildShapeResource ? ` (${wildShapeResource.current}/${wildShapeResource.max})` : ""}
+                                    </option>
+                                    {derived.spellSlots.filter((slot) => slot.level >= 1).map((slot) => (
+                                      <option key={slot.id} value={slot.id} disabled={slot.current <= 0}>
+                                        {slot.level}. szintű varázshely ({slot.current}/{slot.max})
+                                      </option>
+                                    ))}
+                                  </select>
+                                </label>
+                                <button
+                                  type="button"
+                                  className="ddb-secondary-button"
+                                  disabled={
+                                    character.druidWildCompanionActive === true ||
+                                    character.turnActionUsage?.action === true ||
+                                    (druidWildCompanionPayment === "wild-shape"
+                                      ? !wildShapeResource || wildShapeResource.current <= 0
+                                      : !derived.spellSlots.some((slot) => slot.id === druidWildCompanionPayment && slot.level >= 1 && slot.current > 0))
+                                  }
+                                  onClick={summonWildCompanion}
+                                >
+                                  Vad társ megidézése · mágikus cselekvés
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        )}
                         {entry.feature.id === "combat-inspiration" && (
                           <div className="ddb-feature-controls">
                             {(() => {
@@ -4863,7 +4954,7 @@ function Index() {
                             <small>Hátralévő hosszú pihenők: {character.divineInterventionCooldown}</small>
                           )}
                       </div>
-                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && (
+                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && entry.feature.id !== "wild-companion" && (
                         <button
                           type="button"
                           disabled={
