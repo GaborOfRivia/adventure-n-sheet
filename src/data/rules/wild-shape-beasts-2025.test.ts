@@ -470,3 +470,22 @@ describe("Giant Boar, Giant Centipede, and Giant Crocodile attack effects", () =
     expect(form.attacks?.find((attack) => attack.id === "giant-crocodile-bite")?.effect).toContain("nem célozható");
   });
 });
+
+
+describe("Giant Shark and Giant Squid attack riders", () => {
+  it("stores the Giant Shark's wounded-target advantage on Bite", () => {
+    const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-shark")!;
+    expect(form.actions).toHaveLength(1);
+    expect(form.actions?.[0]).toContain("Többtámadás");
+    expect(form.attacks?.[0].effect).toContain("nincs meg az összes életereje");
+  });
+
+  it("keeps the Giant Squid's tentacle rider on the Tentacle attack only", () => {
+    const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-squid")!;
+    expect(form.actions).toHaveLength(1);
+    expect(form.actions?.[0]).toContain("Többtámadás");
+    expect(form.actions?.join(" ")).not.toContain("Csáp:");
+    expect(form.attacks?.find((attack) => attack.id === "giant-squid-tentacle")?.effect).toContain("megragad");
+    expect(form.attacks?.find((attack) => attack.id === "giant-squid-tentacle")?.effect).toContain("maga felé húzhatja");
+  });
+});
