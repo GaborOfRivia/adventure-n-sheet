@@ -2800,7 +2800,15 @@
       "duration": "Azonnali",
       "concentration": false,
       "ritual": false,
-      "englishName": "Cure Wounds"
+      "englishName": "Cure Wounds",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "id": "mage-hand",
@@ -2836,7 +2844,15 @@
         "materialDescription": ""
       },
       "features": [],
-      "englishName": "Guidance"
+      "englishName": "Guidance",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "id": "light",
@@ -2874,7 +2890,15 @@
         "materialDescription": "két mágneskő"
       },
       "features": [],
-      "englishName": "Mending"
+      "englishName": "Mending",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "id": "resistance",
@@ -3123,7 +3147,15 @@
         "material": true,
         "materialDescription": "egy csepp víz teremtéshez vagy néhány homokszem elpusztításhoz"
       },
-      "englishName": "Create Or Destroy Water"
+      "englishName": "Create Or Destroy Water",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3165,7 +3197,15 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Detect Magic"
+      "englishName": "Detect Magic",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3186,7 +3226,15 @@
         "material": true,
         "materialDescription": "tiszafa levél"
       },
-      "englishName": "Detect Poison And Disease"
+      "englishName": "Detect Poison And Disease",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3243,7 +3291,15 @@
         "formulaPerLevel": "2d4",
         "startsAtLevel": 1
       },
-      "englishName": "Healing Word"
+      "englishName": "Healing Word",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3294,7 +3350,15 @@
         "material": true,
         "materialDescription": "szentelt víz vagy ezüst és vaspor"
       },
-      "englishName": "Protection From Evil And Good"
+      "englishName": "Protection From Evil And Good",
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "cleric",
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3315,7 +3379,15 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Purify Food And Drink"
+      "englishName": "Purify Food And Drink",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3913,7 +3985,15 @@
         "somatic": true,
         "materialDescription": ""
       },
-      "englishName": "Aura Of Vitality"
+      "englishName": "Aura Of Vitality",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4022,7 +4102,15 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Daylight"
+      "englishName": "Daylight",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4043,7 +4131,15 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Dispel Magic"
+      "englishName": "Dispel Magic",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4064,7 +4160,15 @@
         "material": true,
         "materialDescription": "egy csipet temetőföld"
       },
-      "englishName": "Feign Death"
+      "englishName": "Feign Death",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4154,7 +4258,15 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Meld Into Stone"
+      "englishName": "Meld Into Stone",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4175,7 +4287,15 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Protection From Energy"
+      "englishName": "Protection From Energy",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4217,7 +4337,15 @@
         "material": true,
         "materialDescription": "legalább 300 arany értékű gyémánt, amelyet a varázslat elfogyaszt"
       },
-      "englishName": "Revivify"
+      "englishName": "Revivify",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4344,7 +4472,15 @@
         "material": true,
         "materialDescription": "egy darab parafa"
       },
-      "englishName": "Water Walk"
+      "englishName": "Water Walk",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4432,7 +4568,15 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Control Water"
+      "englishName": "Control Water",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4474,7 +4618,15 @@
         "material": true,
         "materialDescription": "tömjén és egy áldozati felajánlás, összesen legalább 25 arany értékben"
       },
-      "englishName": "Divination"
+      "englishName": "Divination",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4495,7 +4647,15 @@
         "material": true,
         "materialDescription": "egy bőrszíj, amelyet a célpont köré kötnek"
       },
-      "englishName": "Freedom Of Movement"
+      "englishName": "Freedom Of Movement",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4537,7 +4697,15 @@
         "material": true,
         "materialDescription": "egy kis szőrcsomó egy vadászkutyától"
       },
-      "englishName": "Locate Creature"
+      "englishName": "Locate Creature",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4558,7 +4726,15 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Stone Shape"
+      "englishName": "Stone Shape",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4625,7 +4801,15 @@
         "type": "save",
         "ability": "con"
       },
-      "englishName": "Contagion"
+      "englishName": "Contagion",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4698,7 +4882,15 @@
         "material": true,
         "materialDescription": "egy kis selyemfonal"
       },
-      "englishName": "Geas"
+      "englishName": "Geas",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4719,7 +4911,15 @@
         "material": true,
         "materialDescription": "legalább 100 arany értékű gyémántpor, amelyet a varázslat elfogyaszt"
       },
-      "englishName": "Greater Restoration"
+      "englishName": "Greater Restoration",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4783,7 +4983,15 @@
       "upcast": {
         "formulaPerLevel": "1d10",
         "startsAtLevel": 5
-      }
+      },
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4831,7 +5039,15 @@
         "formulaPerLevel": "1d8",
         "startsAtLevel": 5
       },
-      "englishName": "Mass Cure Wounds"
+      "englishName": "Mass Cure Wounds",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4856,7 +5072,15 @@
         "type": "save",
         "ability": "cha"
       },
-      "englishName": "Planar Binding"
+      "englishName": "Planar Binding",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4898,7 +5122,15 @@
         "material": true,
         "materialDescription": "legalább 1000 arany értékű fókusz, például kristálygömb vagy ezüsttükör"
       },
-      "englishName": "Scrying"
+      "englishName": "Scrying",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -6380,9 +6612,14 @@
         "materialDescription": ""
       },
       "classes": [
-        "barbarian"
+        "barbarian",
+        "druid"
       ],
-      "features": []
+      "features": [],
+      "classIds": [
+        "barbarian",
+        "druid"
+      ]
     },
     {
       "id": "beast-sense",
@@ -6433,9 +6670,14 @@
         "materialDescription": ""
       },
       "classes": [
-        "barbarian"
+        "barbarian",
+        "druid"
       ],
-      "features": []
+      "features": [],
+      "classIds": [
+        "barbarian",
+        "druid"
+      ]
     }
   ]
 }
