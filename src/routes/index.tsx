@@ -40,7 +40,7 @@ import {
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
-import { advanceDruidNatureSanctuaryDuration, advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, endsDruidNatureSanctuaryOnCondition, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceDruidNatureSanctuaryDuration, advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, endsDruidNatureSanctuaryOnCondition, endsDruidNatureSanctuaryOnDeath, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -1225,15 +1225,19 @@ function Index() {
   function updateDeathSave(type: "successes" | "failures", value: number) {
     setCharacter((current) => {
       const deathSaves = current.resources?.deathSaves ?? { successes: 0, failures: 0 };
+      const nextFailures = type === "failures" ? Math.min(3, Math.max(0, value)) : deathSaves.failures;
       return {
         ...current,
         resources: {
           ...current.resources,
           deathSaves: {
             ...deathSaves,
-            [type]: Math.min(3, Math.max(0, value)),
+            [type]: type === "failures" ? nextFailures : Math.min(3, Math.max(0, value)),
           },
         },
+        ...(endsDruidNatureSanctuaryOnDeath(nextFailures)
+          ? { druidNatureSanctuaryActive: false, druidNatureSanctuaryRemainingSeconds: 0 }
+          : {}),
       };
     });
   }
