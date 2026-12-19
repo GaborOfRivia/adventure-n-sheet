@@ -73,8 +73,8 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
     id: "mm2025-black-bear", name: "Fekete medve (Black Bear)", creatureType: "Beast", size: "medium", challengeRating: "1/2",
     armorClass: 11, hitPoints: 19, speeds: { walk: 30, climb: 30, swim: 30 },
-    senses: ["Sötétlátás 60 láb"], traits: ["Többtámadás: két Hasítás támadást hajt végre."],
-    actions: ["A Hasítás támadás sebzése vágó."],
+    senses: ["Sötétlátás 60 láb"], traits: [],
+    actions: ["Többtámadás: két Hasítás támadást hajt végre."],
     attacks: [{ id: "black-bear-rend", name: "Hasítás", attackBonus: 4, reach: "5 láb", damage: "1d6+2", damageType: "vágó" }],
     abilityScores: { str: 15, dex: 12, con: 14 }, skillBonuses: { perception: 5 },
   },
