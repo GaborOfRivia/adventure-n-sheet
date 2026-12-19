@@ -317,7 +317,6 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     armorClass: 11, hitPoints: 5, speeds: { walk: 50 },
     senses: ["Sötétlátás 60 láb"], traits: ["Falkataktika: előnnyel támad, ha egy nem cselekvőképtelen szövetségese a célpont 5 lábán belül van."],
     actions: [],
-    bonusActions: ["Tomboló roham (naponta 1): miután sebzést okoz egy már Vérzett lénynek, a hiéna a sebessége feléig mozoghat, majd egy Harapás támadást hajt végre."],
     attacks: [{ id: "hyena-bite", name: "Harapás", attackBonus: 2, reach: "5 láb", damage: "1d6", damageType: "szúró" }],
     abilityScores: { str: 11, dex: 13, con: 12 }, skillBonuses: { perception: 3 },
   },
