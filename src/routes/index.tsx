@@ -40,7 +40,7 @@ import {
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
-import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidPrimalStrikeDamageDice, druidWildShapeLimits, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidPrimalStrikeDamageDice, druidWildShapeLimits, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -260,6 +260,7 @@ function Index() {
   const [druidWildCompanionPayment, setDruidWildCompanionPayment] = useState("wild-shape");
   const [druidWildResurgenceSlotId, setDruidWildResurgenceSlotId] = useState("");
   const [archdruidUsesToConvert, setArchdruidUsesToConvert] = useState("1");
+  const [moonlightStepSlotId, setMoonlightStepSlotId] = useState("");
   const [activePage, setActivePage] = useState<"overview" | "combat" | "spells" | "equipment" | "wild-shape" | "other">("overview");
   const [levelUpOpen, setLevelUpOpen] = useState(false);
   const [levelUpClassId, setLevelUpClassId] = useState(character.classId);
@@ -595,6 +596,8 @@ function Index() {
   const isCircleOfTheMoon = character.subclasses?.druid === "circle-of-the-moon";
   const wildShapeLimits = druidWildShapeLimits(druidLevel, isCircleOfTheMoon);
   const wildShapeResource = derived.resources.find((resource) => resource.id === "druid.wild-shape");
+  const moonlightStepMaximum = moonlightStepMaximumUses(derived.abilities.wis.modifier);
+  const moonlightStepRemaining = Math.min(moonlightStepMaximum, character.druidMoonlightStepUses ?? moonlightStepMaximum);
   const deathSaves = character.resources?.deathSaves ?? { successes: 0, failures: 0 };
 
   function completeLevelUp() {
@@ -954,6 +957,49 @@ function Index() {
     setSpellCastNotice(`Fődruida · Természetmágus: ${usesToConvert} Alakváltás-használatot átváltottál egy ${slotLevel}. szintű varázshelyre. Hosszú pihenőig nem használhatod újra.`);
   }
 
+  function useMoonlightStep() {
+    if (!canUseMoonlightStep(moonlightStepRemaining, character.turnActionUsage?.bonusAction === true)) return;
+    setCharacter((current) => {
+      const currentMaximum = moonlightStepMaximumUses(Math.floor((current.abilities.wis - 10) / 2));
+      const currentUses = Math.min(currentMaximum, current.druidMoonlightStepUses ?? currentMaximum);
+      if (!canUseMoonlightStep(currentUses, current.turnActionUsage?.bonusAction === true)) return current;
+      return {
+        ...current,
+        druidMoonlightStepUses: currentUses - 1,
+        druidMoonlightStepAdvantageUntilTurnEnd: true,
+        turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+      };
+    });
+    setSpellCastNotice("Holdfénylépés: teleportálj legfeljebb 30 lábra egy általad látott üres helyre. A következő támadódobásod előnnyel történik.");
+  }
+
+  function restoreMoonlightStepUse() {
+    const slot = derived.spellSlots.find((entry) => entry.id === moonlightStepSlotId)
+      ?? derived.spellSlots.find((entry) => entry.level >= 2 && entry.current > 0);
+    if (!slot || !canRestoreMoonlightStepUse(moonlightStepRemaining, moonlightStepMaximum, slot.level, slot.current)) return;
+    setCharacter((current) => {
+      const currentMaximum = moonlightStepMaximumUses(Math.floor((current.abilities.wis - 10) / 2));
+      const currentUses = Math.min(currentMaximum, current.druidMoonlightStepUses ?? currentMaximum);
+      const spellSlots = current.resources?.spellSlots ?? {};
+      const currentSlots = spellSlots[slot.id] ?? slot.max;
+      if (!canRestoreMoonlightStepUse(currentUses, currentMaximum, slot.level, currentSlots)) return current;
+      return {
+        ...current,
+        druidMoonlightStepUses: currentUses + 1,
+        resources: { ...current.resources, spellSlots: { ...spellSlots, [slot.id]: currentSlots - 1 } },
+      };
+    });
+    setSpellCastNotice(`Holdfénylépés: elköltöttél egy ${slot.level}. szintű varázshelyet, és visszanyertél egy használatot.`);
+  }
+
+  async function rollLunarFormDamage() {
+    if (!canUseLunarForm(Boolean(activeWildShapeForm), character.druidLunarFormUsedThisTurn === true) || !rollReady) return;
+    const result = await performRoll("2d10", "Holdforma · Sugárzó sebzés", "damage");
+    if (!result) return;
+    setCharacter((current) => ({ ...current, druidLunarFormUsedThisTurn: true }));
+    setSpellCastNotice(`Holdforma: ${result.total} további sugárzó sebzés.`);
+  }
+
   function advanceWildShapeTime(seconds: number) {
     if (!character.activeWildShapeFormId || typeof character.wildShapeRemainingSeconds !== "number") return;
     const next = advanceWildShapeDuration(character.wildShapeRemainingSeconds, seconds);
@@ -995,6 +1041,9 @@ function Index() {
         druidWildResurgenceUsedSinceLongRest: false,
         druidPrimalStrikeUsedThisTurn: false,
         druidArchdruidNatureMagicianUsedSinceLongRest: false,
+        druidMoonlightStepUses: undefined,
+        druidMoonlightStepAdvantageUntilTurnEnd: false,
+        druidLunarFormUsedThisTurn: false,
         ...(current.subclasses?.druid === "circle-of-the-land" ? { druidLandChoiceAvailable: true } : {}),
       } : {}),
       // A rest lasts longer than Rage's 10-minute maximum duration.
@@ -2215,8 +2264,15 @@ function Index() {
     setPendingRolls((count) => count + 1);
     setRollError("");
     try {
-      const mode = kind === "damage" ? "normal" : modeOverride ?? resolveRollMode(derived.rollAdjustments, target, rollMode);
+      const mode = kind === "damage"
+        ? "normal"
+        : modeOverride ?? (kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true
+          ? "advantage"
+          : resolveRollMode(derived.rollAdjustments, target, rollMode));
       const rolledResult = await roll(formula, label, { kind, mode, critical });
+      if (kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true) {
+        setCharacter((current) => ({ ...current, druidMoonlightStepAdvantageUntilTurnEnd: false }));
+      }
       if (kind === "attack" && countsAsOwnTurnAttack) {
         setCharacter((current) => ({
           ...current,
@@ -3193,7 +3249,7 @@ function Index() {
                 <span>Sebességek: {Object.entries(activeWildShapeForm.speeds).map(([kind, value]) => `${kind} ${value} láb`).join(" · ") || "Nincs megadva"}</span>
                 {activeWildShapeForm.senses.length > 0 && <span>Érzékek: {activeWildShapeForm.senses.join(", ")}</span>}
                 {activeWildShapeForm.traits.length > 0 && <span>Jellemvonások: {activeWildShapeForm.traits.join(", ")}</span>}
-                {activeWildShapeForm.actions.length > 0 && <span>Akciók: {activeWildShapeForm.actions.join(", ")}</span>}{activeWildShapeForm.attacks && <WildShapeAttackControls attacks={activeWildShapeForm.attacks} disabled={!rollReady} onRoll={(formula, label, kind, critical, target) => performRoll(formula, label, kind, critical, target)} />}
+                {activeWildShapeForm.actions.length > 0 && <span>Akciók: {activeWildShapeForm.actions.join(", ")}</span>}{activeWildShapeForm.attacks && <WildShapeAttackControls attacks={activeWildShapeForm.attacks} disabled={!rollReady} allowRadiantDamage={isCircleOfTheMoon && druidLevel >= 6} onRoll={(formula, label, kind, critical, target) => performRoll(formula, label, kind, critical, target)} />}
               </div>}
               <div className="ddb-combat-stats">
                 <div>
@@ -3946,6 +4002,61 @@ function Index() {
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "improved-circle-forms" && (
+                          <div className="ddb-feature-controls">
+                            <small>Alakváltás közben a támadásaid sebzése lehet a bestia normál sebzéstípusa vagy sugárzó (minden találatnál külön választható). A Bölcsesség-módosítód hozzáadódik az Alakváltás közbeni Alkotmány mentődobásaidhoz.</small>
+                          </div>
+                        )}
+                        {entry.feature.id === "moonlight-step" && (
+                          <div className="ddb-feature-controls">
+                            <small>Használatok: {moonlightStepRemaining}/{moonlightStepMaximum}. A teleport bónuszakció, és előnyt ad a köröd következő támadódobására. A 14. szinttől egy 10 lábon belüli, önkéntes társadat is magaddal viheted.</small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={!canUseMoonlightStep(moonlightStepRemaining, character.turnActionUsage?.bonusAction === true)}
+                              onClick={useMoonlightStep}
+                            >
+                              Holdfénylépés · teleportálás (30 láb)
+                            </button>
+                            <label className="ddb-inline-edit">
+                              Visszanyeréshez elköltendő varázshely (2. szint vagy magasabb)
+                              <select
+                                aria-label="Holdfénylépés visszanyerésének varázshelye"
+                                value={moonlightStepSlotId}
+                                onChange={(event) => setMoonlightStepSlotId(event.target.value)}
+                              >
+                                <option value="">Legkisebb elérhető varázshely</option>
+                                {derived.spellSlots.filter((slot) => slot.level >= 2).map((slot) => (
+                                  <option key={slot.id} value={slot.id} disabled={slot.current <= 0}>
+                                    {slot.level}. szintű varázshely ({slot.current}/{slot.max})
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={!derived.spellSlots.some((slot) => slot.id === moonlightStepSlotId && slot.level >= 2 && slot.current > 0) && !derived.spellSlots.some((slot) => slot.level >= 2 && slot.current > 0) || !canRestoreMoonlightStepUse(moonlightStepRemaining, moonlightStepMaximum, (derived.spellSlots.find((slot) => slot.id === moonlightStepSlotId) ?? derived.spellSlots.find((slot) => slot.level >= 2 && slot.current > 0))?.level ?? 0, (derived.spellSlots.find((slot) => slot.id === moonlightStepSlotId) ?? derived.spellSlots.find((slot) => slot.level >= 2 && slot.current > 0))?.current ?? 0)}
+                              onClick={restoreMoonlightStepUse}
+                            >
+                              Holdfénylépés-használat visszanyerése
+                            </button>
+                          </div>
+                        )}
+                        {entry.feature.id === "lunar-form" && (
+                          <div className="ddb-feature-controls">
+                            <small>Holdfénylépéskor egy 10 lábon belüli önkéntes társadat is teleportálhatod egy általad látott üres helyre, a célponttól 10 lábon belül. Alakváltás közbeni bestiatámadás találata után körönként egyszer további 2d10 sugárzó sebzést okozhatsz.</small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={!canUseLunarForm(Boolean(activeWildShapeForm), character.druidLunarFormUsedThisTurn === true) || !rollReady}
+                              onClick={() => void rollLunarFormDamage()}
+                            >
+                              Holdforma · 2d10 sugárzó sebzés
+                            </button>
+                            {character.druidLunarFormUsedThisTurn && <small>Ebben a körben már felhasználtad.</small>}
+                          </div>
+                        )}
                         {entry.feature.id === "archdruid" && (
                           <div className="ddb-feature-controls">
                             <small>
@@ -7103,6 +7214,8 @@ function Index() {
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       druidWildResurgenceUsedThisTurn: false,
                       druidPrimalStrikeUsedThisTurn: false,
+                      druidMoonlightStepAdvantageUntilTurnEnd: false,
+                      druidLunarFormUsedThisTurn: false,
                       barbarianFrenzyUsedThisTurn: false,
                       barbarianDivineFuryUsedThisTurn: false,
                       barbarianBrutalStrikeUsedThisTurn: false,
