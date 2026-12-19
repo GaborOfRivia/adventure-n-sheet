@@ -1,3 +1,4 @@
+import { druidCantripRangeWithPotentSpellcasting } from "@/lib/druid-spellbook";
 import { describe, expect, it } from "vitest";
 import type { Character } from "./character";
 import type { SpellRule } from "@/types/rules";
@@ -233,3 +234,18 @@ describe("Druid spellbook rules", () => {
     expect(preparedDruidSpells(character(3), [guidance, guidingBolt], stars)).toEqual([]);
   });
 
+
+
+describe("Potent Spellcasting cantrip range", () => {
+  it("adds 300 feet from Druid level 15 to cantrips with a range of at least 10 feet", () => {
+    expect(druidCantripRangeWithPotentSpellcasting("30 láb", 15, "potent-spellcasting")).toBe("330 láb");
+    expect(druidCantripRangeWithPotentSpellcasting("10 feet", 20, "potent-spellcasting")).toBe("310 feet");
+  });
+
+  it("does not change Touch, Self, short ranges, or other Elemental Fury choices", () => {
+    expect(druidCantripRangeWithPotentSpellcasting("Érintés", 20, "potent-spellcasting")).toBe("Érintés");
+    expect(druidCantripRangeWithPotentSpellcasting("9 láb", 20, "potent-spellcasting")).toBe("9 láb");
+    expect(druidCantripRangeWithPotentSpellcasting("30 láb", 14, "potent-spellcasting")).toBe("30 láb");
+    expect(druidCantripRangeWithPotentSpellcasting("30 láb", 20, "primal-strike")).toBe("30 láb");
+  });
+});
