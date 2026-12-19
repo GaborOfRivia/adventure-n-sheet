@@ -705,5 +705,60 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     attacks: [{ id: "wolf-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d6+2", damageType: "szúró", effect: "Közepes vagy kisebb célpont elesik." }],
     abilityScores: { str: 14, dex: 15, con: 12 }, skillBonuses: { perception: 5, stealth: 4 },
   },
+,
 
+  {
+    id: "mm2025-swarm-of-bats", name: "Denevérraj (Swarm of Bats)", creatureType: "Beast", size: "large", challengeRating: "1/4",
+    armorClass: 12, hitPoints: 11, speeds: { walk: 5, fly: 30 },
+    senses: ["Vaklátás 60 láb"], traits: ["Raj: a raj elfoglalhatja más lények terét, és áthaladhat olyan nyílásokon, amelyeken egy Apró denevér átfér. Nem gyógyulhat és nem szerezhet ideiglenes életerőt."],
+    actions: [],
+    attacks: [{ id: "swarm-of-bats-bites", name: "Harapások", attackBonus: 4, reach: "5 láb", damage: "2d4", damageType: "szúró", effect: "Vérzett raj esetén 1d4 szúró sebzés." }],
+    abilityScores: { str: 5, dex: 15, con: 10 }, notes: "Ellenállás: zúzó, szúró és vágó sebzés. Immunitás: Bűvölt, Megrémült, Megragadott, Bénult, Megkövült, Elesett, Megkötözött és Kábult állapot.",
+  },
+  {
+    id: "mm2025-swarm-of-insects", name: "Rovarraj (Swarm of Insects)", creatureType: "Beast", size: "medium", challengeRating: "1/2",
+    armorClass: 11, hitPoints: 19, speeds: { walk: 20, climb: 20 },
+    senses: ["Sötétlátás 60 láb"], traits: [
+      "Pókjárás: ha a raj rendelkezik mászási sebességgel, képességpróba nélkül mászhat nehéz felületeken, akár mennyezeten is.",
+      "Raj: a raj elfoglalhatja más lények terét, és áthaladhat olyan nyílásokon, amelyeken egy Apró rovar átfér. Nem gyógyulhat és nem szerezhet ideiglenes életerőt."
+    ],
+    actions: [],
+    attacks: [{ id: "swarm-of-insects-bites", name: "Harapások", attackBonus: 3, reach: "5 láb", damage: "2d4+1", damageType: "méreg", effect: "Vérzett raj esetén 1d4+1 méregsebzés. A statblokk a 20 láb mászási sebesség helyett 20 láb repülési sebességet is enged a KM választása szerint." }],
+    abilityScores: { str: 3, dex: 13, con: 14 }, notes: "Ellenállás: zúzó, szúró és vágó sebzés. Immunitás: Bűvölt, Megrémült, Megragadott, Bénult, Megkövült, Elesett, Megkötözött és Kábult állapot. A KM a mászási sebesség helyett 20 láb repülési sebességet választhat; repülő változat csak 8. druida szinttől választható.",
+  },
+  {
+    id: "mm2025-swarm-of-piranhas", name: "Piranharaj (Swarm of Piranhas)", creatureType: "Beast", size: "medium", challengeRating: "1",
+    armorClass: 13, hitPoints: 28, speeds: { walk: 5, swim: 40 },
+    senses: ["Sötétlátás 60 láb"], traits: [
+      "Raj: a raj elfoglalhatja más lények terét, és áthaladhat olyan nyílásokon, amelyeken egy Apró pirája átfér. Nem gyógyulhat és nem szerezhet ideiglenes életerőt.",
+      "Víz alatti légzés: kizárólag víz alatt képes lélegezni."
+    ],
+    actions: [],
+    attacks: [{ id: "swarm-of-piranhas-bites", name: "Harapások", attackBonus: 5, reach: "5 láb", damage: "2d4+3", damageType: "szúró", effect: "Előnnyel támad, ha a célpontnak nincs meg az összes életereje. Vérzett raj esetén 1d4+3 szúró sebzés." }],
+    abilityScores: { str: 13, dex: 16, con: 9 }, notes: "Ellenállás: zúzó, szúró és vágó sebzés. Immunitás: Bűvölt, Megrémült, Megragadott, Bénult, Megkövült, Elesett, Megkötözött és Kábult állapot.",
+  },
+  {
+    id: "mm2025-swarm-of-rats", name: "Patkányraj (Swarm of Rats)", creatureType: "Beast", size: "medium", challengeRating: "1/4",
+    armorClass: 10, hitPoints: 14, speeds: { walk: 30, climb: 30 },
+    senses: ["Sötétlátás 30 láb"], traits: ["Raj: a raj elfoglalhatja más lények terét, és áthaladhat olyan nyílásokon, amelyeken egy Apró patkány átfér. Nem gyógyulhat és nem szerezhet ideiglenes életerőt."],
+    actions: [],
+    attacks: [{ id: "swarm-of-rats-bites", name: "Harapások", attackBonus: 2, reach: "5 láb", damage: "2d4", damageType: "szúró", effect: "Vérzett raj esetén 1d4 szúró sebzés." }],
+    abilityScores: { str: 9, dex: 11, con: 9 }, notes: "Ellenállás: zúzó, szúró és vágó sebzés. Immunitás: Bűvölt, Megrémült, Megragadott, Bénult, Megkövült, Elesett, Megkötözött és Kábult állapot.",
+  },
+  {
+    id: "mm2025-swarm-of-ravens", name: "Hollóraj (Swarm of Ravens)", creatureType: "Beast", size: "medium", challengeRating: "1/4",
+    armorClass: 12, hitPoints: 11, speeds: { walk: 10, fly: 50 },
+    senses: [], traits: ["Raj: a raj elfoglalhatja más lények terét, és áthaladhat olyan nyílásokon, amelyeken egy Apró holló átfér. Nem gyógyulhat és nem szerezhet ideiglenes életerőt."],
+    actions: ["Kakofónia (Újratöltés 6): Bölcsesség mentődobás SF 10, egy lény a raj területén. Sikertelenség esetén a célpont a raj következő körének kezdetéig Süket állapotba kerül; amíg Süket, hátránya van a képességpróbákra és a támadódobásokra."],
+    attacks: [{ id: "swarm-of-ravens-beaks", name: "Csőrök", attackBonus: 4, reach: "5 láb", damage: "1d6+2", damageType: "szúró", effect: "Vérzett raj esetén 1d4 szúró sebzés." }],
+    abilityScores: { str: 6, dex: 14, con: 12 }, skillBonuses: { perception: 5 }, notes: "Ellenállás: zúzó, szúró és vágó sebzés. Immunitás: Bűvölt, Megrémült, Megragadott, Bénult, Megkövült, Elesett, Megkötözött és Kábult állapot.",
+  },
+  {
+    id: "mm2025-swarm-of-venomous-snakes", name: "Mérgeskígyó-raj (Swarm of Venomous Snakes)", creatureType: "Beast", size: "medium", challengeRating: "2",
+    armorClass: 14, hitPoints: 36, speeds: { walk: 30, swim: 30 },
+    senses: ["Vaklátás 10 láb"], traits: ["Raj: a raj elfoglalhatja más lények terét, és áthaladhat olyan nyílásokon, amelyeken egy Apró kígyó átfér. Nem gyógyulhat és nem szerezhet ideiglenes életerőt."],
+    actions: [],
+    attacks: [{ id: "swarm-of-venomous-snakes-bites", name: "Harapások", attackBonus: 6, reach: "5 láb", damage: "1d8+4", damageType: "szúró", effect: "További 3d6 méregsebzés. Vérzett raj esetén a szúró sebzés 1d4+4." }],
+    abilityScores: { str: 8, dex: 18, con: 11 }, notes: "Ellenállás: zúzó, szúró és vágó sebzés. Immunitás: Bűvölt, Megrémült, Megragadott, Bénult, Megkövült, Elesett, Megkötözött és Kábult állapot.",
+  },
 ];
