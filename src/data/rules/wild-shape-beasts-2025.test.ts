@@ -356,3 +356,11 @@ describe("Crocodile movement", () => {
     expect(crocodile.speeds).toMatchObject({ walk: 20, swim: 30 });
   });
 });
+
+
+describe("Draft Horse movement", () => {
+  it("uses the 40-foot walking speed from the Monster Manual", () => {
+    const draftHorse = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-draft-horse")!;
+    expect(draftHorse.speeds).toMatchObject({ walk: 40 });
+  });
+});
