@@ -2,6 +2,7 @@ import { ABILITY_IDS, SKILLS, type AbilityId } from "./rules";
 import type { Attack, Character, ClassLevel, ConditionId, EquipmentEntry, ProfLevel, WildShapeForm } from "./character";
 import type { ClassRule, ContentPack, FeatureEffect, RuleFeature, SpellRule } from "@/types/rules";
 import { clericDomainSpellIds } from "./cleric-spellbook";
+import { druidNatureWardResistance } from "./wild-shape";
 
 export interface FormulaContext {
   abilities: Record<AbilityId, number>;
