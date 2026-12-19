@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { BardSpellbook } from "@/components/BardSpellbook";
+import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
+import { WildShapeBeastCatalog } from "@/components/WildShapeBeastCatalog";
+import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
 import { Heart, Skull } from "lucide-react";
 import { getClassTheme } from "@/lib/class-themes";
@@ -21,14 +25,23 @@ import {
   normalizeCharacter,
   signed,
   DAMAGE_TYPES,
+  WEAPON_MASTERIES,
+  WEAPON_PROPERTIES,
+  BARBARIAN_WEAPON_MASTERY_WEAPONS,
+  barbarianWeaponMasteryCount,
+  batteringRootsMasteryOptions,
   type ActiveDefense,
   type Character,
+  type EquipmentEntry,
+  type WildShapeForm,
   type ConditionId,
   type DefenseKind,
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
+import { advanceWildShapeDuration, druidWildShapeLimits, parseWildShapeAttacks, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
+import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
 import { appendRoomLog, getOBR, getPlayerName, loadPlayerCharacter, openDiceModal, ROLL_CHANNEL, savePlayerCharacter, type OBR } from "@/lib/obr";
 import {
@@ -45,11 +58,22 @@ import {
 } from "@/lib/rules";
 import {
   applyRest,
+  automaticallyFailsSavingThrow,
+  hasIncapacitatingCondition,
+  isMindlessRageImmuneCondition,
+  shouldEndBarbarianRage,
+  canChooseRecklessAttack,
+  advanceBarbarianRageTurn,
+  indomitableMightTotal,
+  indomitableMightTarget,
   blessedHealerBonus,
   divineSparkDiceAtLevel,
   radianceOfTheDawnDamageFormula,
   improvedWardingFlareTempHpFormula,
   divineStrikeDamageFormula,
+  barbarianFrenzyDamageFormula,
+  barbarianDivineFuryDamageFormula,
+  isWeaponOrUnarmedStrike,
   lifeDomainHealingFormula,
   maximizeHealingFormula,
   preserveLifeHealingPool,
@@ -68,6 +92,16 @@ import {
   spellRollOptionFormulaAtLevel,
   spellTargetCountAtLevel,
   spellSaveDC,
+  canUseCountercharm,
+  bardicInspirationDieAtLevel,
+  canUsePeerlessSkill,
+  valorExtraAttackCount,
+  canUseValorBattleMagic,
+  peerlessSkillTotal,
+  danceUnarmedDamageFormula,
+  canTriggerBeguilingMagic,
+  canTriggerUnbreakableMajesty,
+  superiorInspirationUsesAfterInitiative,
   searUndeadDamageFormula,
   type DerivedFeature,
   type DerivedSpellSlot,
@@ -88,6 +122,8 @@ import {
   selectedClericCantrips,
   toggleClericSpell,
 } from "@/lib/cleric-spellbook";
+import { bardClassLevel, canChooseBardSpell, isBardSpell, preparedBardSpells, selectedBardCantrips, loreMagicalDiscoverySpellIds } from "@/lib/bard-spellbook";
+import { canCastDruidSpell, druidAutomaticSpellIds, druidClassLevel, isDruidSpell } from "@/lib/druid-spellbook";
 import {
   validateContentPack,
   type ContentPack,
@@ -121,6 +157,14 @@ const DAMAGE_TYPE_LABELS: Record<DamageType, string> = {
   necrotic: "Nekrotikus", poison: "Méreg", psychic: "Pszichikus",
   radiant: "Sugárzó", thunder: "Mennydörgés",
 };
+const WILD_SHAPE_SIZE_LABELS: Record<WildShapeForm["size"], string> = {
+  tiny: "Apró", small: "Kicsi", medium: "Közepes", large: "Nagy", huge: "Hatalmas",
+};
+const WILD_SHAPE_SPEED_LABELS: Record<string, string> = {
+  walk: "Járás", climb: "Mászás", swim: "Úszás", fly: "Repülés", burrow: "Ásás",
+};
+const formatWildShapeCr = (value: number) => value === 0.125 ? "1/8" : value === 0.25 ? "1/4" : value === 0.5 ? "1/2" : String(value);
+
 const DEFENSE_KIND_LABELS: Record<DefenseKind, string> = {
   resistance: "Ellenállás", immunity: "Immunitás", vulnerability: "Sebezhetőség",
 };
@@ -205,10 +249,14 @@ function Index() {
   const [character, setCharacter] = useState(defaultCharacter);
   const [newDefenseKind, setNewDefenseKind] = useState<DefenseKind>("resistance");
   const [newDefenseDamageType, setNewDefenseDamageType] = useState<DamageType>("fire");
+  const [hpAdjustmentOpen, setHpAdjustmentOpen] = useState(false);
+  const [hpAdjustmentType, setHpAdjustmentType] = useState<"damage" | "healing">("damage");
+  const [hpAdjustmentAmount, setHpAdjustmentAmount] = useState("1");
   const [obr, setObr] = useState<OBR | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState(false);
   const [spellTab, setSpellTab] = useState(false);
+  const [activePage, setActivePage] = useState<"overview" | "combat" | "spells" | "equipment" | "wild-shape" | "other">("overview");
   const [levelUpOpen, setLevelUpOpen] = useState(false);
   const [levelUpClassId, setLevelUpClassId] = useState(character.classId);
   const [levelUpHpMethod, setLevelUpHpMethod] = useState<"fixed" | "roll">("fixed");
@@ -280,14 +328,32 @@ function Index() {
   const [searUndeadEnabled, setSearUndeadEnabled] = useState(true);
   const [lastResourceUse, setLastResourceUse] = useState<{ id: string; name: string; max: number } | null>(null);
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
+  const [peerlessTargetDraft, setPeerlessTargetDraft] = useState<{ result: RollResult; targetNumber: string } | null>(null);
+  const [peerlessSkillMessage, setPeerlessSkillMessage] = useState<string | null>(null);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
+  const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow" }>>({});
+  const [attackActionTypes, setAttackActionTypes] = useState<Record<string, "action" | "bonusAction" | "reaction">>({});
+  const [reactionAttacksOnOwnTurn, setReactionAttacksOnOwnTurn] = useState<Record<string, boolean>>({});
+  const [brutalStrikeAttackId, setBrutalStrikeAttackId] = useState<string | null>(null);
+  const [brutalStrikeEffect, setBrutalStrikeEffect] = useState<"forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow">("forceful-blow");
+  const [brutalStrikeSecondEffect, setBrutalStrikeSecondEffect] = useState<"forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow">("hamstring-blow");
+  const [brutalStrikeMessage, setBrutalStrikeMessage] = useState<string | null>(null);
   const [divineStrikeUsed, setDivineStrikeUsed] = useState(false);
   const [pendingBlessedTempHp, setPendingBlessedTempHp] = useState<number | null>(null);
   const [pendingBlessedHealer, setPendingBlessedHealer] = useState<{ spellName: string; bonus: number } | null>(null);
   const [clericSpellSearch, setClericSpellSearch] = useState("");
   const [clericSpellLevelFilter, setClericSpellLevelFilter] = useState("all");
   const [expandedClericSpellId, setExpandedClericSpellId] = useState<string | null>(null);
+  const [selectedClericSpellId, setSelectedClericSpellId] = useState("");
   const [spellCastNotice, setSpellCastNotice] = useState<string | null>(null);
+  const [countercharmTriggerConfirmed, setCountercharmTriggerConfirmed] = useState(false);
+  const [beguilingMagicPendingSpell, setBeguilingMagicPendingSpell] = useState<string | null>(null);
+  const [beguilingMagicTarget, setBeguilingMagicTarget] = useState("");
+  const [beguilingMagicCondition, setBeguilingMagicCondition] = useState<"charmed" | "frightened">("charmed");
+  const [mantleOfInspirationTargets, setMantleOfInspirationTargets] = useState("");
+  const [danceInspiringMovementEnemyConfirmed, setDanceInspiringMovementEnemyConfirmed] = useState(false);
+  const [danceInspiringMovementAlly, setDanceInspiringMovementAlly] = useState("");
+
   const [tollTheDeadTargetMissingHp, setTollTheDeadTargetMissingHp] = useState(false);
   const [selectedSpellSlotLevels, setSelectedSpellSlotLevels] = useState<Record<string, number>>({});
   const reservedResources = useRef(new Set<string>());
@@ -384,6 +450,10 @@ function Index() {
   }, [obr]);
 
   const characterClass = classes.find((item) => item.id === character.classId) ?? classes[0]!;
+  const barbarianClassLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+  const brutalStrikeUsedThisTurn = character.barbarianBrutalStrikeUsedThisTurn === true;
+  const hasWildHeartRitualSpells = character.subclasses?.barbarian === "path-of-the-wild-heart" && barbarianClassLevel >= 3;
+  const canUseSpellbook = characterClass.casterType !== "none" || hasWildHeartRitualSpells;
   const classSubclasses = subclasses.filter((item) => item.classId === character.classId);
   const characterSubclass = classSubclasses.find(
     (item) => item.id === character.subclasses?.[character.classId],
@@ -392,7 +462,52 @@ function Index() {
   const background =
     backgrounds.find((item) => item.id === character.backgroundId) ?? backgrounds[0]!;
   const derived = deriveSheet(character, loadedContent);
+  useEffect(() => {
+    if (character.barbarianZealotRageOfTheGodsActive && character.hp.current <= 0) {
+      setCharacter((current) => ({
+        ...current,
+        barbarianZealotRageOfTheGodsActive: false,
+        barbarianZealotRageOfTheGodsRoundsElapsed: 0,
+        // Rage of the Gods ends at 0 HP, but Relentless Rage may keep the underlying Rage active.
+        barbarianWorldTreeFreeTeleportAvailable: false,
+        barbarianWorldTreeTeleportUsedThisTurn: false,
+      }));
+    }
+  }, [character.hp.current, character.barbarianZealotRageOfTheGodsActive]);
+  useEffect(() => {
+    const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+    const rageEndingCondition = shouldEndBarbarianRage(barbarianLevel, character.conditions);
+    if (
+      character.barbarianRageActive &&
+      (character.wearingHeavyArmor === true || rageEndingCondition)
+    ) {
+      setCharacter((current) => ({
+        ...current,
+        barbarianRageActive: false,
+        barbarianRageExtensionDue: false,
+        barbarianRageExtendedThisTurn: false,
+        barbarianWorldTreeFreeTeleportAvailable: false,
+        barbarianWorldTreeTeleportUsedThisTurn: false,
+        barbarianWorldTreeTravel150UsedThisRage: false,
+        barbarianWildHeartWolfTargetNearby: false,
+        barbarianWildHeartEagleBonusActionUsedThisTurn: false,
+        barbarianWildHeartLionAuraApplied: false,
+        barbarianWildHeartRamTargetEligible: false,
+        barbarianWildHeartRamProneApplied: false,
+        barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
+        barbarianWorldTreeVitalitySurgeAvailable: false,
+        barbarianInstinctivePounceAvailable: false,
+        barbarianZealotFanaticalFocusUsedThisRage: false,
+      }));
+    }
+  }, [character.barbarianRageActive, character.wearingHeavyArmor, character.conditions, character.classLevels]);
   const clericLevel = getClericClassLevel(character);
+  const bardLevel = bardClassLevel(character);
+  const bardLoreDiscoveryIds = loreMagicalDiscoverySpellIds(character, contentSpells);
+  const bardSpellList = contentSpells.filter((spell) => canChooseBardSpell(spell, bardLevel, character.subclasses?.bard, bardLoreDiscoveryIds)).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, "hu"));
+  useEffect(() => {
+    if (!canUseSpellbook && spellTab) setSpellTab(false);
+  }, [canUseSpellbook, spellTab]);
   const clericSpellList = contentSpells.filter(isClericSpell).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, "hu"));
   const clericDomainIds = clericDomainSpellIds(character);
   const clericAutomaticSpellIds = [...new Set([
@@ -471,6 +586,11 @@ function Index() {
           ),
         );
   const armorClass = derived.armorClass;
+  const activeWildShapeForm = derived.activeWildShapeForm;
+  const druidLevel = character.classLevels.find((entry) => entry.classId === "druid")?.level ?? 0;
+  const isCircleOfTheMoon = character.subclasses?.druid === "circle-of-the-moon";
+  const wildShapeLimits = druidWildShapeLimits(druidLevel, isCircleOfTheMoon);
+  const wildShapeResource = derived.resources.find((resource) => resource.id === "druid.wild-shape");
   const deathSaves = character.resources?.deathSaves ?? { successes: 0, failures: 0 };
 
   function completeLevelUp() {
@@ -652,18 +772,135 @@ function Index() {
     return next;
   }
 
+  function activateWildShape(formId: string) {
+    const form = (character.wildShapeForms ?? []).find((entry) => entry.id === formId);
+    if (!form) return;
+    const invalid = validateWildShapeForm(form, wildShapeLimits);
+    if (invalid) {
+      setSpellCastNotice(invalid);
+      return;
+    }
+    if (character.turnActionUsage?.bonusAction === true) {
+      setSpellCastNotice("Már felhasználtad a bónuszakciódat ebben a körben.");
+      return;
+    }
+    if (!wildShapeResource || wildShapeResource.current <= 0) {
+      setSpellCastNotice("Nincs több Alakváltás-használatod. Rövid vagy hosszú pihenővel szerezhetsz vissza használatokat.");
+      return;
+    }
+    const temporaryHitPoints = isCircleOfTheMoon ? druidLevel * 3 : druidLevel;
+    setCharacter((current) => {
+      const currentUses = current.resources?.featureUses?.["druid.wild-shape"] ?? wildShapeResource.current;
+      if (currentUses <= 0 || current.turnActionUsage?.bonusAction === true) return current;
+      return {
+        ...current,
+        activeWildShapeFormId: formId,
+        wildShapeRemainingSeconds: wildShapeDurationSeconds(druidLevel),
+        hp: { ...current.hp, temp: Math.max(current.hp.temp, temporaryHitPoints) },
+        resources: {
+          ...current.resources,
+          featureUses: { ...(current.resources?.featureUses ?? {}), "druid.wild-shape": currentUses - 1 },
+        },
+        turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+      };
+    });
+    setSpellCastNotice(`Alakváltás: ${form.name}. Elköltöttél 1 használatot, és ${temporaryHitPoints} ideiglenes ÉP-t kaptál. Az alak legfeljebb ${Math.max(1, Math.floor(druidLevel / 2))} óráig tarthat.`);
+  }
+
+  function advanceWildShapeTime(seconds: number) {
+    if (!character.activeWildShapeFormId || typeof character.wildShapeRemainingSeconds !== "number") return;
+    const next = advanceWildShapeDuration(character.wildShapeRemainingSeconds, seconds);
+    setCharacter((current) => ({
+      ...current,
+      wildShapeRemainingSeconds: next,
+      ...(next === 0 ? { activeWildShapeFormId: undefined } : {}),
+    }));
+    if (next === 0) setSpellCastNotice("Az Alakváltás időtartama lejárt; visszatértél a normál alakodba.");
+  }
+
+  function endWildShape() {
+    if (!character.activeWildShapeFormId) return;
+    if (character.turnActionUsage?.bonusAction === true) {
+      setSpellCastNotice("Már felhasználtad a bónuszakciódat ebben a körben.");
+      return;
+    }
+    setCharacter((current) => ({
+      ...current,
+      activeWildShapeFormId: undefined,
+      wildShapeRemainingSeconds: undefined,
+      turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+    }));
+    setSpellCastNotice("Visszatértél a normál alakodba. Az ideiglenes ÉP megmarad, amíg el nem fogy vagy új ideiglenes ÉP-t nem kapsz.");
+  }
+
   function takeRest(rest: "short" | "long") {
     setLastResourceUse(null);
-    setCharacter((current) => applyRest(current, deriveSheet(current, loadedContent), rest));
+    setCharacter((current) => ({
+      ...applyRest(current, deriveSheet(current, loadedContent), rest),
+      ...(rest === "long" ? {
+        activeWildShapeFormId: undefined,
+        wildShapeRemainingSeconds: undefined,
+        druidSpellPreparationAvailable: true,
+        druidWildShapeFormChangedSinceLongRest: false,
+        ...(current.subclasses?.druid === "circle-of-the-land" ? { druidLandChoiceAvailable: true } : {}),
+      } : {}),
+      // A rest lasts longer than Rage's 10-minute maximum duration.
+      barbarianRageActive: false,
+      barbarianRageExtensionDue: false,
+      barbarianRageExtendedThisTurn: false,
+      barbarianWorldTreeFreeTeleportAvailable: false,
+      barbarianWorldTreeTeleportUsedThisTurn: false,
+      barbarianWorldTreeTravel150UsedThisRage: false,
+      barbarianRecklessAttackActive: false,
+      barbarianFirstAttackRollMadeThisTurn: false,
+      turnActionUsage: { action: false, bonusAction: false, reaction: false },
+      // A rest ends combat-time Rage effects and clears per-turn/reaction trackers.
+      barbarianFrenzyUsedThisTurn: false,
+      barbarianDivineFuryUsedThisTurn: false,
+      barbarianBrutalStrikeUsedThisTurn: false,
+      barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
+      barbarianWorldTreeBranchesReactionUsed: false,
+      barbarianZealotRescueReactionUsedThisRound: false,
+      barbarianBerserkerRetaliationUsedThisRound: false,
+      barbarianWildHeartWolfTargetNearby: false,
+      barbarianWildHeartEagleBonusActionUsedThisTurn: false,
+      barbarianWildHeartLionAuraApplied: false,
+      barbarianWildHeartRamTargetEligible: false,
+      barbarianWildHeartRamProneApplied: false,
+      barbarianInstinctivePounceAvailable: false,
+      barbarianWorldTreeVitalitySurgeAvailable: false,
+      barbarianZealotRageOfTheGodsActive: false,
+      barbarianZealotRageOfTheGodsRoundsElapsed: 0,
+      barbarianRelentlessRageDc: 10,
+      ...(rest === "long" ? {
+        barbarianWildHeartAspectLockedUntilLongRest: false,
+        barbarianZealotHealingDiceSpent: 0,
+        barbarianPersistentRageUsedSinceLongRest: false,
+        barbarianPersistentRageRestorationAvailable: false,
+        barbarianWeaponMasteryChangedSinceLongRest: false,
+        barbarianZealotZealousPresenceUsedSinceLongRest: false,
+        barbarianZealotRageOfTheGodsActive: false,
+        barbarianZealotRageOfTheGodsUsedSinceLongRest: false,
+      } : {}),
+    }));
   }
 
   function toggleCondition(condition: ConditionId) {
-    setCharacter((current) => ({
-      ...current,
-      conditions: current.conditions.includes(condition)
-        ? current.conditions.filter((item) => item !== condition)
-        : [...current.conditions, condition],
-    }));
+    setCharacter((current) => {
+      const barbarianLevel = current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+      if (isMindlessRageImmuneCondition(
+        barbarianLevel,
+        current.subclasses?.barbarian === "path-of-the-berserker",
+        current.barbarianRageActive === true,
+        condition,
+      )) return current;
+      return {
+        ...current,
+        conditions: current.conditions.includes(condition)
+          ? current.conditions.filter((item) => item !== condition)
+          : [...current.conditions, condition],
+      };
+    });
   }
 
   function updateDeathSave(type: "successes" | "failures", value: number) {
@@ -729,6 +966,23 @@ function Index() {
     setLastResourceUse(null);
   }
 
+  function restoreMantleOfMajestyWithSlot(slot: DerivedSpellSlot) {
+    const resource = derived.resources.find((item) => item.id === "bard.mantle-of-majesty");
+    const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+    if (!resource || bardLevel < 6 || slot.level < 5 || slot.current <= 0 || resource.current >= resource.max) return;
+    setCharacter((current) => {
+      const featureUses = current.resources?.featureUses ?? {};
+      const spellSlots = current.resources?.spellSlots ?? {};
+      const currentUses = featureUses[resource.id] ?? resource.max;
+      const currentSlot = spellSlots[slot.id] ?? slot.max;
+      if (currentUses >= resource.max || currentSlot <= 0) return current;
+      return { ...current, resources: { ...current.resources,
+        featureUses: { ...featureUses, [resource.id]: currentUses + 1 },
+        spellSlots: { ...spellSlots, [slot.id]: currentSlot - 1 },
+      } };
+    });
+  }
+
   function spendSpellSlot(slot: DerivedSpellSlot) {
     setCharacter((current) => {
       const spellSlots = current.resources?.spellSlots ?? {};
@@ -739,6 +993,27 @@ function Index() {
         resources: {
           ...current.resources,
           spellSlots: { ...spellSlots, [slot.id]: currentValue - 1 },
+        },
+      };
+    });
+  }
+
+  function restoreBardicInspirationWithSlot(slot: DerivedSpellSlot) {
+    const inspiration = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
+    const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+    if (!inspiration || bardLevel < 5 || inspiration.current >= inspiration.max || slot.current <= 0) return;
+    setCharacter((current) => {
+      const featureUses = current.resources?.featureUses ?? {};
+      const spellSlots = current.resources?.spellSlots ?? {};
+      const currentInspiration = featureUses[inspiration.id] ?? inspiration.max;
+      const currentSlot = spellSlots[slot.id] ?? slot.max;
+      if (currentInspiration >= inspiration.max || currentSlot <= 0) return current;
+      return {
+        ...current,
+        resources: {
+          ...current.resources,
+          featureUses: { ...featureUses, [inspiration.id]: currentInspiration + 1 },
+          spellSlots: { ...spellSlots, [slot.id]: currentSlot - 1 },
         },
       };
     });
@@ -821,8 +1096,7 @@ function Index() {
     setPreserveLifeTargets((current) =>
       current.map((target) => {
         if (target.id === id) return { ...target, ...patch };
-        return patch.isSelf ? { ...target, isSelf: false } : target;
-      }),
+        return patch.isSelf ? { ...target, isSelf: false } : target;      }),
     );
   }
 
@@ -1178,6 +1452,44 @@ function Index() {
     }
   }
 
+  function activateUnbreakableMajesty() {
+    const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+    if (character.unbreakableMajestyActive) {
+      setCharacter((current) => ({ ...current, unbreakableMajestyActive: false, unbreakableMajestyTriggeredThisTurn: false }));
+      setSpellCastNotice("A Törhetetlen fenség hatását befejezted.");
+      return;
+    }
+    const entry = derived.features.find((feature) => feature.ownerType === "subclass" && feature.ownerId === "college-of-glamour" && feature.feature.id === "unbreakable-majesty");
+    const resource = entry ? featureResource(entry) : undefined;
+    if (bardLevel < 14 || !resource || resource.current <= 0 || character.turnActionUsage?.bonusAction === true || hasIncapacitatingCondition(character.conditions) || !reserveResource(resource.id)) return;
+    try {
+      spendFeatureResource(resource);
+      setCharacter((current) => ({
+        ...current,
+        unbreakableMajestyActive: true,
+        unbreakableMajestyTriggeredThisTurn: false,
+        turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+      }));
+      setSpellCastNotice("A Törhetetlen fenség aktív 1 percig, vagy amíg Cselekvőképtelenné nem válsz. Körönként az első támadódobásos találatodnál a támadónak Karizma mentőt kell tennie a varázslatmentő DC-d ellen; sikertelenség esetén a támadás elhibáz. A körönkénti kiváltást az alábbi vezérlővel jelöld.");
+    } finally {
+      releaseResource(resource.id);
+    }
+  }
+
+  function markUnbreakableMajestyTrigger() {
+    const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+    if (!canTriggerUnbreakableMajesty(bardLevel, character.subclasses?.bard, character.unbreakableMajestyActive === true, character.unbreakableMajestyTriggeredThisTurn === true, hasIncapacitatingCondition(character.conditions))) return;
+    const dc = spellSaveDC(derived.proficiencyBonus, derived.abilities.cha.modifier);
+    setCharacter((current) => ({ ...current, unbreakableMajestyTriggeredThisTurn: true }));
+    setSpellCastNotice(`Törhetetlen fenség: a támadónak Karizma mentőt kell tennie DC ${dc} ellen. Sikertelen mentés esetén az első találat elhibáz. A kör további részében a képesség már nem vált ki újra.`);
+  }
+
+  function resetUnbreakableMajestyTurn() {
+    if (!character.unbreakableMajestyActive) return;
+    setCharacter((current) => ({ ...current, unbreakableMajestyTriggeredThisTurn: false }));
+    setSpellCastNotice("A Törhetetlen fenség körönkénti kiváltása újra elérhető.");
+  }
+
   function applyWardingFlareTempHpToSelf() {
     if (!pendingWardingFlareTempHp?.isSelf) return;
     setCharacter((current) => ({
@@ -1254,15 +1566,45 @@ function Index() {
     }
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false) {
     if (!rollReady) return;
     setRollError("");
+    if (character.barbarianRageActive) {
+      setRollError("Dühöngés közben nem varázsolhatsz, és nem tarthatsz fenn összpontosítást.");
+      return;
+    }
+    const isWildHeartRitualSpell = ["speak-with-animals", "beast-sense", "commune-with-nature"].includes(spell.id);
+    if (isWildHeartRitualSpell && (!hasWildHeartRitualSpells || !asRitual || (spell.id === "commune-with-nature" && barbarianClassLevel < 10))) {
+      setRollError("A Vad szív útjának ezek a varázslatai kizárólag rituáléként mondhatók el.");
+      return;
+    }
     if (asRitual && (viaDivineIntervention || !spell.ritual || spell.level === 0)) {
       setRollError("Ezt a varázslatot nem lehet rituáléként elmondani.");
       return;
     }
-    if (!viaDivineIntervention && clericLevel > 0 && isClericSpell(spell) && !canCastClericSpell(character, spell, clericAutomaticSpellIds)) {
+    if (!viaDivineIntervention && bardLevel > 0 && canChooseBardSpell(spell, bardLevel, character.subclasses?.bard, bardLoreDiscoveryIds)) {
+      const selectedForBard = spell.level === 0
+        ? selectedBardCantrips(character, bardSpellList).includes(spell.id) || preparedBardSpells(character, bardSpellList).includes(spell.id)
+        : preparedBardSpells(character, bardSpellList).includes(spell.id);
+      if (!selectedForBard) {
+        setRollError("Ezt a bárdvarázslatot előbb ki kell választanod vagy elő kell készítened.");
+        return;
+      }
+    }
+    const preparedAsBardSpell = bardLevel > 0 && canChooseBardSpell(spell, bardLevel, character.subclasses?.bard, bardLoreDiscoveryIds) && preparedBardSpells(character, bardSpellList).includes(spell.id);
+    if (!viaDivineIntervention && clericLevel > 0 && isClericSpell(spell) && !preparedAsBardSpell && !canCastClericSpell(character, spell, clericAutomaticSpellIds)) {
       setRollError("Ezt a papi varázslatot előbb ki kell választanod vagy elő kell készítened.");
+      return;
+    }
+    const preparedAsClericSpell = clericLevel > 0 && isClericSpell(spell) && canCastClericSpell(character, spell, clericAutomaticSpellIds);
+    const preparedAsDruidSpell = druidLevel > 0 && canCastDruidSpell(character, spell, druidAutomaticSpellIds(druidLevel, character.subclasses?.druid, character.druidLandType));
+    const starMapEntry = character.subclasses?.druid === "circle-of-the-stars"
+      ? derived.features.find((feature) => feature.ownerType === "subclass" && feature.ownerId === "circle-of-the-stars" && feature.feature.id === "star-map")
+      : undefined;
+    const starMapResource = starMapEntry ? featureResource(starMapEntry) : undefined;
+    const useFreeGuidingBolt = spell.id === "guiding-bolt" && !!starMapResource && starMapResource.current > 0;
+    if (!viaDivineIntervention && druidLevel > 0 && isDruidSpell(spell) && !preparedAsDruidSpell && !preparedAsBardSpell && !preparedAsClericSpell) {
+      setRollError("Ezt a druida varázslatot előbb ki kell választanod vagy elő kell készítened.");
       return;
     }
     const interventionEntry = viaDivineIntervention
@@ -1278,25 +1620,63 @@ function Index() {
       return;
     }
     const tollTheDeadTargetWasMissingHp = spell.id === "toll-the-dead" && tollTheDeadTargetMissingHp;
-    const slot = viaDivineIntervention || asRitual ? undefined : availableSpellSlot(spell, preferredSlotLevel);
-    if (!viaDivineIntervention && !asRitual && spell.level > 0 && !slot) {
+    const mantleActive = character.concentrationSpell?.spellId === "mantle-of-majesty";
+    const mantleResource = derived.resources.find((item) => item.id === "bard.mantle-of-majesty");
+    if (viaMantleOfMajesty && (spell.id !== "command" || bardLevel < 6 || character.subclasses?.bard !== "college-of-glamour")) {
+      setRollError("A Fenség köpenyével csak a Káprázat kollégiumának 6. szintű vagy magasabb bárdja mondhatja el így a Parancsot.");
+      return;
+    }
+    if (viaMantleOfMajesty && character.turnActionUsage?.bonusAction === true) {
+      setRollError("Ebben a körben már felhasználtad a bónuszakciódat.");
+      return;
+    }
+    if (viaMantleOfMajesty && !mantleActive && (!mantleResource || mantleResource.current <= 0)) {
+      setRollError("A Fenség köpenye használata már elfogyott. Hosszú pihenővel vagy legalább 5. szintű varázshely elköltésével töltheted vissza.");
+      return;
+    }
+    const slot = viaDivineIntervention || asRitual || viaMantleOfMajesty || useFreeGuidingBolt ? undefined : availableSpellSlot(spell, preferredSlotLevel);
+    if (!viaDivineIntervention && !asRitual && !viaMantleOfMajesty && !useFreeGuidingBolt && spell.level > 0 && !slot) {
       setRollError("Nincs elérhető varázslathely ehhez a varázslathoz.");
       return;
     }
     if (slot && !reserveResource(slot.id)) return;
+    if (useFreeGuidingBolt && starMapResource && !reserveResource(starMapResource.id)) {
+      if (slot) releaseResource(slot.id);
+      return;
+    }
     if (viaDivineIntervention && interventionResource && !reserveResource(interventionResource.id)) return;
     const targetCount = spellTargetCountForSlot(spell, slot?.level ?? spell.level);
     setSpellCastNotice(
-      asRitual
-        ? `${spellDisplayName(spell)}: rituáléként elmondva, varázshely felhasználása nélkül.`
+      viaMantleOfMajesty
+        ? mantleActive
+          ? "Parancs (Command): bónuszakcióként, varázshely nélkül elmondva a Fenség köpenyével. Ha a célpont Bűvölt állapotban van általad, automatikusan elbukja a mentődobást."
+          : "Fenség köpenye aktiválva: Parancs (Command) bónuszakcióként, varázshely nélkül. 1 percig összpontosítást tartasz fenn, és ezalatt további Parancsokat mondhatsz el bónuszakcióként, varázshely nélkül. Az általad Bűvölt célpont automatikusan elbukja a mentődobást."
+        : asRitual
+        ? `${spellDisplayName(spell)}: rituáléként elmondva, varázshely felhasználása nélkül (+10 perc elmondási idő).`
         : viaDivineIntervention
           ? `${spellDisplayName(spell)}: elmondva az Isteni közbeavatkozással.`
           : slot
             ? `${spellDisplayName(spell)}: elmondva, ${slot.level}. szintű varázshely felhasználásával${targetCount === undefined ? "" : ` · legfeljebb ${targetCount} célpont`}.`
             : `${spellDisplayName(spell)}: varázstrükk elmondva.`,
     );
-    if (slot) spendSpellSlot(slot);
+    if (useFreeGuidingBolt && starMapResource) spendFeatureResource(starMapResource);
+    if (slot) {
+      spendSpellSlot(slot);
+      if (canTriggerBeguilingMagic(bardLevel, character.subclasses?.bard, spell.level, spell.school, true)) {
+        setBeguilingMagicPendingSpell(spellDisplayName(spell));
+        setBeguilingMagicTarget("");
+        setBeguilingMagicCondition("charmed");
+      }
+    }
     if (viaDivineIntervention && interventionResource) spendFeatureResource(interventionResource);
+    if (viaMantleOfMajesty) {
+      if (!mantleActive && mantleResource) spendFeatureResource(mantleResource);
+      setCharacter((current) => ({
+        ...current,
+        ...(!mantleActive ? { concentrationSpell: { spellId: "mantle-of-majesty", name: "Fenség köpenye", duration: "1 perc", remainingSeconds: 60 } } : {}),
+        turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+      }));
+    }
     const timedDurationSeconds = spell.concentration ? undefined : spellDurationSeconds(spell.duration);
     if (spell.concentration || timedDurationSeconds) {
       setCharacter((current) => {
@@ -1324,20 +1704,23 @@ function Index() {
                 : {}),
             }
           : current.concentrationSpell;
-        const nextEffects = timedDurationSeconds
+        const tracksGlyph = spell.id === "glyph-of-warding";
+        const nextEffects = timedDurationSeconds || tracksGlyph
           ? addActiveSpellEffect(current.activeSpellEffects ?? [], {
               spellId: spell.id,
               name: spellDisplayName(spell),
               ...(spell.duration ? { duration: spell.duration } : {}),
-              remainingSeconds: timedDurationSeconds,
+              remainingSeconds: timedDurationSeconds ?? 315360000,
+              ...(tracksGlyph ? { permanent: true, slotLevel: slot?.level ?? spell.level, glyphMode: "explosive" as const, glyphTrigger: "", glyphTriggered: false } : {}),
               ...(spell.id === "aid" ? { slotLevel: slot?.level ?? spell.level, hpBonus: aidHitPointBonus(slot?.level ?? spell.level) } : {}),
               ...(spell.id === "fire-shield" ? { targetIsSelf: true } : {}),
               ...(spell.id === "forbiddance" ? { damageType: "radiant" as DamageType, creatureTypes: [] as Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead"> } : {}),
               ...(spell.id === "guardian-of-faith" ? { damageDealt: 0 } : {}),
               ...(spell.id === "geas" ? { dailyDamageUsed: false } : {}),
+              ...(spell.id === "bestow-curse" ? { curseOption: "ability" as const, curseAbility: "wis" as const } : {}),
             })
           : current.activeSpellEffects;
-        const refreshedEffect = timedDurationSeconds
+        const refreshedEffect = timedDurationSeconds || tracksGlyph
           ? nextEffects?.find((effect) => effect.spellId === spell.id)
           : undefined;
         let activeDefenses = current.activeDefenses ?? [];
@@ -1378,7 +1761,8 @@ function Index() {
             .find((item) => item.id === entry.classId),
         )
         .find((rule) => rule?.spellcasting?.casterType !== "none");
-      const ability = casterClass?.spellcasting?.ability;
+      const isWildHeartRitualSpell = ["speak-with-animals", "beast-sense", "commune-with-nature"].includes(spell.id) && hasWildHeartRitualSpells;
+      const ability = isWildHeartRitualSpell ? "wis" : casterClass?.spellcasting?.ability;
       const abilityModifier =
         ability && ABILITY_IDS.includes(ability as AbilityId)
           ? derived.abilities[ability as AbilityId].modifier
@@ -1470,6 +1854,7 @@ function Index() {
       }
     } finally {
       if (slot) releaseResource(slot.id);
+      if (useFreeGuidingBolt && starMapResource) releaseResource(starMapResource.id);
       if (viaDivineIntervention && interventionResource) releaseResource(interventionResource.id);
     }
   }
@@ -1506,6 +1891,30 @@ function Index() {
     if (!rollReady) return;
     const effect = (character.activeSpellEffects ?? []).find((item) => item.spellId === spellId);
     if (!effect) return;
+    if (spellId === "glyph-of-warding") {
+      if (effect.glyphTriggered) {
+        setRollError("Ez a rúna már aktiválódott.");
+        return;
+      }
+      if (effect.glyphMode === "explosive") {
+        const dice = 5 + Math.max(0, (effect.slotLevel ?? 3) - 3);
+        await performRoll(`${dice}d8`, `Őrző rúna · Robbanó rúna · ${dice}d8 ${effect.damageType ?? "acid"} sebzés · ÜGY mentő, siker esetén fele`, "damage");
+      } else {
+        const stored = derived.spells.find((spell) => spell.id === effect.glyphSpellId);
+        if (!stored) {
+          setRollError("Válaszd ki a rúnába tárolt, előkészített varázslatot.");
+          return;
+        }
+        setSpellCastNotice(`Őrző rúna aktiválva: ${spellDisplayName(stored)}. A tárolt varázslatot a célpont vagy a terület szabályai szerint kell feloldani.`);
+      }
+      setCharacter((current) => ({
+        ...current,
+        activeSpellEffects: (current.activeSpellEffects ?? []).map((item) =>
+          item.spellId === spellId ? { ...item, glyphTriggered: true } : item,
+        ),
+      }));
+      return;
+    }
     if (spellId === "guardian-of-faith") {
       await performRoll(
         "20",
@@ -1535,6 +1944,14 @@ function Index() {
       await performRoll("2d8", `Tűzpajzs · 2d8 ${damageType} sebzés`, "damage");
       return;
     }
+    if (spellId === "bestow-curse") {
+      if (effect.curseOption !== "extraDamage") {
+        setRollError("Az Átok sújtása extra sebzéséhez előbb válaszd ki a negyedik átokhatást.");
+        return;
+      }
+      await performRoll("1d8", "Átok sújtása · 1d8 nekrotikus sebzés", "damage");
+      return;
+    }
     if (spellId === "geas") {
       if (effect.dailyDamageUsed) {
         setRollError("A Kényszerítő parancs napi sebzése már aktiválódott.");
@@ -1552,19 +1969,130 @@ function Index() {
     }
   }
 
+  async function usePeerlessSkill() {
+    const draft = peerlessTargetDraft;
+    if (!draft) return;
+    const bardLevel = bardClassLevel(character);
+    const resource = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
+    const targetNumber = Number(draft.targetNumber);
+    if (!Number.isInteger(targetNumber) || targetNumber < 1) {
+      setPeerlessSkillMessage("Adj meg érvényes, pozitív célszámot (DC vagy AC).");
+      return;
+    }
+    if (!resource || resource.current <= 0 ||
+      !canUsePeerlessSkill(bardLevel, character.subclasses?.bard, draft.result.kind, draft.result.total, targetNumber, true)) {
+      setPeerlessSkillMessage("Ehhez a dobáshoz a Páratlan képesség nem használható, vagy nincs elérhető Bárdi inspirációd.");
+      return;
+    }
+    if (!reserveResource(resource.id)) {
+      setPeerlessSkillMessage("A Bárdi inspiráció éppen használatban van.");
+      return;
+    }
+    try {
+      setPeerlessSkillMessage("Bárdi inspiráció dobása…");
+      const inspirationRoll = await performRoll(
+        bardicInspirationDieAtLevel(bardLevel),
+        "Páratlan képesség · Bárdi inspiráció",
+        "check",
+      );
+      if (!inspirationRoll) {
+        setPeerlessSkillMessage("A dobás nem sikerült; a Bárdi inspiráció megmaradt.");
+        return;
+      }
+      const total = peerlessSkillTotal(draft.result.total, inspirationRoll.total);
+      if (total >= targetNumber) {
+        spendFeatureResource(resource);
+        setPeerlessSkillMessage(`Sikerült! ${draft.result.total} + ${inspirationRoll.total} = ${total} (célszám: ${targetNumber}). A Bárdi inspiráció felhasználva.`);
+      } else {
+        setPeerlessSkillMessage(`Továbbra is sikertelen: ${draft.result.total} + ${inspirationRoll.total} = ${total} (célszám: ${targetNumber}). A Bárdi inspiráció nem fogyott el.`);
+      }
+    } finally {
+      releaseResource(resource.id);
+    }
+  }
+
   async function performRoll(
     formula: string,
     label: string,
     kind: RollKind,
     critical = false,
     target: string = kind,
+    modeOverride?: "normal",
+    isReactionAttack = false,
+    countsAsOwnTurnAttack = !isReactionAttack,
   ): Promise<RollResult | null> {
     if (!rollReady) return null;
+    if (kind === "save" && automaticallyFailsSavingThrow(character.conditions ?? [], target)) {
+      setRollError(`${label}: a jelenlegi állapotod miatt ezt a mentődobást automatikusan elbukod.`);
+      return null;
+    }
     setPendingRolls((count) => count + 1);
     setRollError("");
     try {
-      const mode = kind === "damage" ? "normal" : resolveRollMode(derived.rollAdjustments, target, rollMode);
-      const rawResult = await roll(formula, label, { kind, mode, critical });
+      const mode = kind === "damage" ? "normal" : modeOverride ?? resolveRollMode(derived.rollAdjustments, target, rollMode);
+      const rolledResult = await roll(formula, label, { kind, mode, critical });
+      if (kind === "attack" && countsAsOwnTurnAttack) {
+        setCharacter((current) => ({
+          ...current,
+          barbarianFirstAttackRollMadeThisTurn: true,
+          ...(current.barbarianRageActive === true &&
+            (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) < 15 &&
+            current.barbarianRageExtensionDue === true
+            ? { barbarianRageExtendedThisTurn: true }
+            : {}),
+        }));
+      }
+      const bardLevelForSuperiorInspiration = bardClassLevel(character);
+      const bardInspirationResource = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
+      if (kind === "initiative" && bardInspirationResource) {
+        const restoredUses = superiorInspirationUsesAfterInitiative(
+          bardInspirationResource.current,
+          bardLevelForSuperiorInspiration,
+        );
+        if (restoredUses > bardInspirationResource.current) {
+          setCharacter((current) => {
+            const featureUses = current.resources?.featureUses ?? {};
+            const currentUses = featureUses[bardInspirationResource.id] ?? bardInspirationResource.current;
+            const nextUses = superiorInspirationUsesAfterInitiative(currentUses, bardLevelForSuperiorInspiration);
+            return nextUses > currentUses
+              ? {
+                  ...current,
+                  resources: {
+                    ...current.resources,
+                    featureUses: { ...featureUses, [bardInspirationResource.id]: nextUses },
+                  },
+                }
+              : current;
+          });
+        }
+      }
+      const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+      const rageResourceForPersistentRage = derived.resources.find((item) => item.id === "barbarian.rage");
+      if (
+        kind === "initiative" &&
+        barbarianLevel >= 15 &&
+        character.barbarianPersistentRageUsedSinceLongRest !== true &&
+        rageResourceForPersistentRage &&
+        rageResourceForPersistentRage.current < rageResourceForPersistentRage.max
+      ) {
+        setCharacter((current) => current.barbarianPersistentRageUsedSinceLongRest === true
+          ? current
+          : { ...current, barbarianPersistentRageRestorationAvailable: true });
+      }
+      const primalKnowledgeActive = character.barbarianRageActive === true && barbarianLevel >= 3;
+      const indomitableTarget = indomitableMightTarget(target, primalKnowledgeActive);
+      const adjustedTotal = kind === "check" || kind === "skill" || kind === "save"
+        ? indomitableMightTotal(rolledResult.total, derived.abilities.str.score, barbarianLevel, indomitableTarget)
+        : rolledResult.total;
+      const indomitableMightApplies = adjustedTotal !== rolledResult.total;
+      const rawResult: RollResult = indomitableMightApplies
+        ? {
+            ...rolledResult,
+            total: adjustedTotal,
+            label: `${rolledResult.label} · Legyőzhetetlen erő (${adjustedTotal})`,
+            formula: `${rolledResult.formula} → ${adjustedTotal} (Legyőzhetetlen erő)`,
+          }
+        : rolledResult;
       let result: RollResult = rawResult;
       if (obr) {
         const [who, rollerId, color] = await Promise.all([getPlayerName(obr), obr.player.getConnectionId(), obr.player.getColor()]);
@@ -1614,30 +2142,134 @@ function Index() {
   }
 
   async function performAttackRoll(attack: Character["attacks"][number]) {
+    const attackActionType = attackActionTypes[attack.id] ?? "action";
+    const isReactionAttack = attackActionType === "reaction";
+    const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+    const isOnOwnTurn = !isReactionAttack || reactionAttacksOnOwnTurn[attack.id] === true;
+    const usesBrutalStrike = brutalStrikeAttackId === attack.id && isOnOwnTurn;
+    const target = `attack.${attack.ability}`;
+    if (usesBrutalStrike) {
+      if (brutalStrikeUsedThisTurn) {
+        setRollError("Ebben a körben már kiválasztottad a Brutális csapást.");
+        return;
+      }
+      if (barbarianLevel < 9 || attack.ability !== "str" || !character.barbarianRecklessAttackActive) {
+        setRollError("A Brutális csapáshoz 9. szintű barbár, aktív Vakmerő támadás és Erő-alapú támadás szükséges.");
+        return;
+      }
+      if (resolveRollMode(derived.rollAdjustments, target, rollMode) !== "advantage") {
+        setRollError("A Brutális csapás csak akkor használható, ha ezen a támadáson ténylegesen előnyöd van, amelyről lemondhatsz.");
+        return;
+      }
+    }
     const result = await performRoll(
       `1d20${signed(attackBonus(character, attack))}`,
-      `${attack.name} támadása`,
+      `${attack.name} támadása${usesBrutalStrike ? " · Brutális csapás (előny nélkül)" : ""}`,
       "attack",
+      false,
+      target,
+      usesBrutalStrike ? "normal" : undefined,
+      isReactionAttack,
+      isOnOwnTurn,
     );
-    setPendingCritical((previous) => ({ ...previous, [attack.id]: result?.natural === 20 }));
+    if (result) {
+      setPendingCritical((previous) => ({ ...previous, [attack.id]: result.natural === 20 }));
+      setPendingAttackContexts((previous) => ({
+        ...previous,
+        [attack.id]: {
+          actionType: attackActionType,
+          isOnOwnTurn,
+          usesBrutalStrike,
+          brutalStrikeEffect,
+          brutalStrikeSecondEffect,
+        },
+      }));
+      if (isReactionAttack && brutalStrikeAttackId === attack.id) setBrutalStrikeAttackId(null);
+      setCharacter((current) => ({
+        ...current,
+        turnActionUsage: {
+          action: (current.turnActionUsage?.action ?? false) || attackActionType === "action",
+          bonusAction: (current.turnActionUsage?.bonusAction ?? false) || attackActionType === "bonusAction",
+          reaction: (current.turnActionUsage?.reaction ?? false) || attackActionType === "reaction",
+        },
+      }));
+    }
   }
 
   async function performDamageRoll(attack: Character["attacks"][number]) {
+    const attackContext = pendingAttackContexts[attack.id];
+    if (!attackContext) {
+      setRollError("Előbb dobd el a támadást, utána következhet a sebzés.");
+      return;
+    }
+    const isReactionAttack = attackContext.actionType === "reaction";
+    const isOnOwnTurn = attackContext.isOnOwnTurn;
     const critical = pendingCritical[attack.id] ?? false;
     const clericLevel = character.classLevels.find((item) => item.classId === "cleric")?.level ?? 0;
-    const usesDivineStrike = clericLevel >= 7 && character.blessedStrikes === "divine-strike" && !divineStrikeUsed;
-    const formula = usesDivineStrike
-      ? divineStrikeDamageFormula(damageFormula(character, attack), character.divineStrikeDamageType ?? "radiant", clericLevel)
-      : damageFormula(character, attack);
-    const result = await performRoll(
-      formula,
-      `${attack.name} sebzése${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}`,
-      "damage",
-      critical,
-    );
-    if (usesDivineStrike && result) setDivineStrikeUsed(true);
-    if (critical) {
-      setPendingCritical((previous) => ({ ...previous, [attack.id]: false }));
+    const usesDivineStrike = !isReactionAttack && clericLevel >= 7 && character.blessedStrikes === "divine-strike" && !divineStrikeUsed;
+    const rageLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+    const barbarianPath = character.subclasses?.barbarian;
+    const rageBonus = character.barbarianRageActive && attack.ability === "str"
+      ? rageLevel >= 16 ? 4 : rageLevel >= 9 ? 3 : 2
+      : 0;
+    const usesFrenzy = isOnOwnTurn && barbarianPath === "path-of-the-berserker" && rageLevel >= 3 && character.barbarianRageActive && character.barbarianRecklessAttackActive && attack.ability === "str" && !character.barbarianFrenzyUsedThisTurn;
+    const usesDivineFury = isOnOwnTurn && barbarianPath === "path-of-the-zealot" && rageLevel >= 3 && character.barbarianRageActive && isWeaponOrUnarmedStrike(attack) && !character.barbarianDivineFuryUsedThisTurn;
+    const usesBrutalStrike = isOnOwnTurn && attackContext.usesBrutalStrike && rageLevel >= 9 && attack.ability === "str" && character.barbarianRecklessAttackActive;
+    const reservationKeys: string[] = [];
+    if (usesFrenzy) reservationKeys.push("barbarian.berserker.frenzy-damage");
+    if (usesDivineFury) reservationKeys.push("barbarian.zealot.divine-fury-damage");
+    if (usesBrutalStrike) reservationKeys.push("barbarian.brutal-strike-damage");
+    const acquiredReservations: string[] = [];
+    for (const key of reservationKeys) {
+      if (!reserveResource(key)) {
+        acquiredReservations.forEach(releaseResource);
+        return;
+      }
+      acquiredReservations.push(key);
+    }
+
+    try {
+      const damageParts = [damageFormula(character, attack)];
+      if (usesBrutalStrike) damageParts.push(rageLevel >= 17 ? "2d10" : "1d10");
+      if (rageBonus) damageParts.push(String(rageBonus));
+      if (usesFrenzy && rageBonus > 0) damageParts.push(barbarianFrenzyDamageFormula(rageBonus));
+      if (usesDivineFury) damageParts.push(barbarianDivineFuryDamageFormula(rageLevel));
+      const rageDamage = damageParts.join("+");
+      const formula = usesDivineStrike
+        ? divineStrikeDamageFormula(rageDamage, character.divineStrikeDamageType ?? "radiant", clericLevel)
+        : rageDamage;
+      const result = await performRoll(
+        formula,
+        `${attack.name} sebzése${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
+        "damage",
+        critical,
+      );
+      if (usesDivineStrike && result) setDivineStrikeUsed(true);
+      if (result && usesFrenzy) setCharacter((current) => ({ ...current, barbarianFrenzyUsedThisTurn: true }));
+      if (result && usesDivineFury) setCharacter((current) => ({ ...current, barbarianDivineFuryUsedThisTurn: true }));
+      if (result && usesBrutalStrike) {
+        setCharacter((current) => ({ ...current, barbarianBrutalStrikeUsedThisTurn: true }));
+        const effectDescriptions = {
+          "forceful-blow": "Erőteljes ütés: a célpont 15 lábbal hátralökődik; ezután legfeljebb fél sebességgel egyenesen felé mozoghatsz alkalmi támadás kiváltása nélkül.",
+          "hamstring-blow": "Térdgyengítő ütés: a célpont sebessége 15 lábbal csökken a következő köröd kezdetéig. Egy célponton egyszerre csak egy Térdgyengítő ütés hat; mindig a legutóbbi érvényesül.",
+          "staggering-blow": "Megtántorító csapás: a célpont hátrányt kap a következő mentődobására, és nem hajthat végre alkalmi támadást a következő köröd kezdetéig.",
+          "sundering-blow": "Páncéltörő csapás: a következő köröd kezdete előtt egy másik lény következő támadódobása +5 bónuszt kap a célpont ellen. Egy támadódobás legfeljebb egy Páncéltörő csapás bónuszt kaphat.",
+        } as const;
+        setBrutalStrikeMessage([effectDescriptions[attackContext.brutalStrikeEffect], ...(rageLevel >= 17 ? [effectDescriptions[attackContext.brutalStrikeSecondEffect]] : [])].join(" "));
+        setBrutalStrikeAttackId(null);
+      }
+      if (result) {
+        if (critical) setPendingCritical((previous) => ({ ...previous, [attack.id]: false }));
+        setPendingAttackContexts((previous) => {
+          const next = { ...previous };
+          delete next[attack.id];
+          return next;
+        });
+        setAttackActionTypes((previous) => ({ ...previous, [attack.id]: "action" }));
+        setReactionAttacksOnOwnTurn((previous) => ({ ...previous, [attack.id]: false }));
+      }
+    } finally {
+      acquiredReservations.forEach(releaseResource);
     }
   }
 
@@ -1873,6 +2505,7 @@ function Index() {
     <main
       className="ddb-app"
       data-spell-tab={spellTab && !editing ? "true" : "false"}
+      data-character-page={activePage}
       data-class-theme={activeClassTheme.id}
     >
       <ClassAmbientLayer theme={activeClassTheme} />
@@ -1885,20 +2518,14 @@ function Index() {
             OWLBEAR <b>KARAKTERLAP</b>
           </span>
         </div>
-        <nav className="ddb-nav" aria-label="Fő nézetek">
-          <button type="button" className={!editing && !spellTab ? "active" : ""} aria-current={!editing && !spellTab ? "page" : undefined} onClick={() => { setSpellTab(false); setEditing(false); }}>
-            KARAKTERLAP
-          </button>
-          <button type="button" className={!editing && spellTab ? "active" : ""} aria-current={!editing && spellTab ? "page" : undefined} onClick={() => { setSpellTab(true); setEditing(false); }}>
-            VARÁZSLATOK
-          </button>
-          <button type="button" className={editing ? "active" : ""} aria-current={editing ? "page" : undefined} onClick={() => {
-            setSpellTab(false);
-            if (!draft) openEditor();
-            else setEditing(true);
-          }}>
-            KARAKTERALKOTÓ
-          </button>
+        <nav className="ddb-nav ddb-page-nav" aria-label="Karakterlap oldalai">
+          <button type="button" className={!editing && activePage === "overview" ? "active" : ""} aria-current={!editing && activePage === "overview" ? "page" : undefined} onClick={() => { setActivePage("overview"); setSpellTab(false); setEditing(false); }}>ÁTTEKINTÉS</button>
+          <button type="button" className={!editing && activePage === "combat" ? "active" : ""} aria-current={!editing && activePage === "combat" ? "page" : undefined} onClick={() => { setActivePage("combat"); setSpellTab(false); setEditing(false); }}>KÉPESSÉGEK ÉS HARC</button>
+          {canUseSpellbook && <button type="button" className={!editing && activePage === "spells" ? "active" : ""} aria-current={!editing && activePage === "spells" ? "page" : undefined} onClick={() => { setActivePage("spells"); setSpellTab(false); setEditing(false); }}>VARÁZSLATOK</button>}
+          <button type="button" className={!editing && activePage === "equipment" ? "active" : ""} aria-current={!editing && activePage === "equipment" ? "page" : undefined} onClick={() => { setActivePage("equipment"); setSpellTab(false); setEditing(false); }}>FELSZERELÉS</button>
+          {character.classLevels.some((entry) => entry.classId === "druid") && <button type="button" className={!editing && activePage === "wild-shape" ? "active" : ""} aria-current={!editing && activePage === "wild-shape" ? "page" : undefined} onClick={() => { setActivePage("wild-shape"); setSpellTab(false); setEditing(false); }}>VAD ALAK</button>}
+          <button type="button" className={!editing && activePage === "other" ? "active" : ""} aria-current={!editing && activePage === "other" ? "page" : undefined} onClick={() => { setActivePage("other"); setSpellTab(false); setEditing(false); }}>EGYÉB</button>
+          <button type="button" className={editing ? "active" : ""} aria-current={editing ? "page" : undefined} onClick={() => { setSpellTab(false); if (!draft) openEditor(); else setEditing(true); }}>KARAKTERALKOTÓ</button>
         </nav>
         <div className="ddb-connection">
           <i />
@@ -2149,6 +2776,11 @@ function Index() {
             )}
             {character.advancementMode === "xp" ? (
               <>
+                {character.resources.deathSaves?.instantDeath && (
+                  <p className="ddb-danger-note" role="alert">
+                    Azonnali halál: a sebzés elérte a maximális ÉP-vel megegyező túlsebzést.
+                  </p>
+                )}
                 <div className="ddb-hp-track">
                   <i style={{ width: `${xpProgress}%` }} />
                 </div>
@@ -2282,16 +2914,127 @@ function Index() {
             ))}
           </div>
 
+          <article className="ddb-panel ddb-skills-panel" id="kepzettsegek">
+            <div className="ddb-panel-heading">
+              <div>
+                <span className="ddb-eyebrow">PRÓBÁK</span>
+                <h3>Képzettségek</h3>
+              </div>
+              <span>◈</span>
+            </div>
+            <div className="ddb-skills-grid">
+              {SKILLS.map((skill) => {
+                const usesPrimalKnowledge =
+                  character.barbarianRageActive === true &&
+                  (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 3 &&
+                  ["acrobatics", "intimidation", "perception", "stealth", "survival"].includes(skill.id);
+                return (
+                <div className="ddb-skill-row" key={skill.id}>
+                  <button
+                    type="button"
+                    className={`ddb-proficiency-toggle ${character.skills[skill.id] ? "is-proficient" : ""}`}
+                    aria-label={`${skill.name} jártasságának váltása`}
+                    aria-pressed={(character.skills[skill.id] ?? 0) > 0}
+                    onClick={() =>
+                      setCharacter({
+                        ...character,
+                        skills: {
+                          ...character.skills,
+                          [skill.id]: (((character.skills[skill.id] ?? 0) + 1) % 3) as ProfLevel,
+                        },
+                      })
+                    }
+                  >
+                    {(character.skills[skill.id] ?? 0) === 2
+                      ? "E"
+                      : (character.skills[skill.id] ?? 0) === 1
+                        ? "J"
+                        : "·"}
+                  </button>
+                  <span>
+                    {skill.name}{" "}
+                    <small>
+                      ({ABILITIES.find((ability) => ability.id === (usesPrimalKnowledge ? "str" : skill.ability))?.short})
+                    </small>
+                  </span>
+                  <button
+                    className="ddb-row-roll"
+                    type="button"
+                    disabled={!rollReady}
+                    aria-label={`${skill.name}: ${signed(derived.skills[skill.id]?.bonus ?? 0)}`}
+                    onClick={() =>
+                      void performRoll(
+                        `1d20${signed(derived.skills[skill.id]?.bonus ?? 0)}`,
+                        skill.name,
+                        "skill",
+                        false,
+                        `skill.${skill.id}`,
+                      )
+                    }
+                  >
+                    {signed(derived.skills[skill.id]?.bonus ?? 0)}
+                  </button>
+                </div>
+                );
+              })}
+            </div>
+          </article>
+
           <div className="ddb-combat-grid">
             <article className="ddb-panel">
               <div className="ddb-panel-heading">
                 <h3>HARC ÉS VÉDELEM</h3>
                 <span>{activeClassTheme.combatGlyph}</span>
               </div>
+              {activeWildShapeForm && <div className="ddb-active-wild-shape">
+                <strong>Aktív Vad alak: {activeWildShapeForm.name}</strong>
+                <span>AC {armorClass} · Ideiglenes ÉP {character.hp.temp}</span>
+                <span>Sebességek: {Object.entries(activeWildShapeForm.speeds).map(([kind, value]) => `${kind} ${value} láb`).join(" · ") || "Nincs megadva"}</span>
+                {activeWildShapeForm.senses.length > 0 && <span>Érzékek: {activeWildShapeForm.senses.join(", ")}</span>}
+                {activeWildShapeForm.traits.length > 0 && <span>Jellemvonások: {activeWildShapeForm.traits.join(", ")}</span>}
+                {activeWildShapeForm.actions.length > 0 && <span>Akciók: {activeWildShapeForm.actions.join(", ")}</span>}{activeWildShapeForm.attacks && <WildShapeAttackControls attacks={activeWildShapeForm.attacks} disabled={!rollReady} onRoll={(formula, label, kind, critical, target) => performRoll(formula, label, kind, critical, target)} />}
+              </div>}
               <div className="ddb-combat-stats">
                 <div>
                   <small>PÁNCÉLOSZTÁLY</small>
                   <strong>{armorClass}</strong>
+                  <div className="ddb-armor-options">
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={character.wearingArmor === true}
+                        onChange={(event) =>
+                          setCharacter({ ...character, wearingArmor: event.target.checked, wearingHeavyArmor: event.target.checked ? character.wearingHeavyArmor : false })
+                        }
+                      />
+                      Páncélt visel
+                    </label>
+                    {character.wearingArmor === true && (
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={character.wearingHeavyArmor === true}
+                          onChange={(event) => setCharacter((current) => ({ ...current, wearingHeavyArmor: event.target.checked }))}
+                        />
+                        Nehéz páncélt visel
+                      </label>
+                    )}
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={character.usingShield === true}
+                        onChange={(event) =>
+                          setCharacter({ ...character, usingShield: event.target.checked })
+                        }
+                      />
+                      Pajzsot használ (+2 AC)
+                    </label>
+                  </div>
+                  {character.wearingArmor === true && (
+                    <small className="ddb-armor-hint">
+                      Páncél viselésekor add meg annak AC-értékét az egyéni értéknél.
+                    </small>
+                  )}
                   <label className="ddb-inline-edit">
                     Egyéni érték{" "}
                     <input
@@ -2301,7 +3044,14 @@ function Index() {
                       max="40"
                       step="1"
                       value={character.acOverride ?? ""}
-                      placeholder={String(10 + abilityMod(scores.dex))}
+                      placeholder={String(
+                        10 +
+                          abilityMod(scores.dex) +
+                          (character.classLevels.some((entry) => entry.classId === "barbarian") &&
+                          character.wearingArmor !== true
+                            ? abilityMod(scores.con)
+                            : 0),
+                      )}
                       onChange={(event) =>
                         setCharacter({
                           ...character,
@@ -2337,6 +3087,9 @@ function Index() {
                 <div>
                   <small>SEBESSÉG</small>
                   <strong>{derived.speed} láb</strong>
+                  {character.classLevels.some((item) => item.classId === "barbarian" && item.level >= 5) && (
+                    <small>{derived.speed > 0 && !character.wearingHeavyArmor ? "Gyors mozgás beszámítva" : "Nehéz páncél miatt nincs gyors mozgás"}</small>
+                  )}
                 </div>
               </div>
               <div className="ddb-resistances ddb-active-defenses">
@@ -2459,6 +3212,86 @@ function Index() {
                     }}
                   />
                 </label>
+                <div className="ddb-feature-controls">
+                  <button
+                    type="button"
+                    className="ddb-secondary-button"
+                    onClick={() => setHpAdjustmentOpen((open) => !open)}
+                  >
+                    {hpAdjustmentOpen ? "Sebzés / gyógyítás bezárása" : "Sebzés / gyógyítás"}
+                  </button>
+                  {hpAdjustmentOpen && (
+                    <div className="ddb-defense-add">
+                      <select
+                        aria-label="Életerő módosításának típusa"
+                        value={hpAdjustmentType}
+                        onChange={(event) => setHpAdjustmentType(event.target.value as "damage" | "healing")}
+                      >
+                        <option value="damage">Sebzés</option>
+                        <option value="healing">Gyógyítás</option>
+                      </select>
+                      <input
+                        aria-label="Sebzés vagy gyógyítás értéke"
+                        type="number"
+                        min="1"                        step="1"
+                        inputMode="numeric"
+                        value={hpAdjustmentAmount}
+                        onChange={(event) => setHpAdjustmentAmount(event.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="ddb-primary-button"
+                        disabled={!Number.isInteger(Number(hpAdjustmentAmount)) || Number(hpAdjustmentAmount) <= 0}
+                        onClick={() => {
+                          const amount = Math.floor(Number(hpAdjustmentAmount));
+                          if (!Number.isFinite(amount) || amount <= 0) return;
+                          setCharacter((current) => {
+                            if (hpAdjustmentType === "healing") {
+                              const healed = Math.min(maxHp, current.hp.current + amount);
+                              return {
+                                ...current,
+                                hp: { ...current.hp, current: healed },
+                                resources: {
+                                  ...current.resources,
+                                  ...(healed > 0 ? { deathSaves: { successes: 0, failures: 0 } } : {}),
+                                },
+                              };
+                            }
+                            const absorbedByTempHp = Math.min(current.hp.temp, amount);
+                            const remainingDamage = amount - absorbedByTempHp;
+                            const instantDeath =
+                              current.hp.current > 0 &&
+                              remainingDamage >= current.hp.current + maxHp;
+                            return {
+                              ...current,
+                              hp: {
+                                ...current.hp,
+                                temp: current.hp.temp - absorbedByTempHp,
+                                current: Math.max(0, current.hp.current - remainingDamage),
+                              },
+                              resources: {
+                                ...current.resources,
+                                deathSaves: {
+                                  ...(current.resources.deathSaves ?? { successes: 0, failures: 0 }),
+                                  ...(instantDeath ? { instantDeath: true, failures: 3 } : {}),
+                                },
+                              },
+                            };
+                          });
+                          setSpellCastNotice(
+                            hpAdjustmentType === "healing"
+                              ? `Gyógyítás: +${amount} ÉP (a maximális ÉP fölé nem emelkedhet).`
+                              : `Sebzés: ${amount}. Az ideiglenes ÉP nyeli el először a sebzést.`,
+                          );
+                          setHpAdjustmentAmount("1");
+                        }}
+                      >
+                        Alkalmazás
+                      </button>
+                    </div>
+                  )}
+                  <small>A sebzés először az ideiglenes ÉP-t csökkenti. A gyógyítás nem lépheti túl a maximális ÉP-t.</small>
+                </div>
                 <label className="ddb-inline-edit">
                   Ideiglenes életerő
                   <input
@@ -2535,6 +3368,38 @@ function Index() {
             <div className="ddb-panel-heading">
               <h3>ERŐFORRÁSOK ÉS ÁLLAPOTOK</h3>
               <span>✦</span>
+            </div>
+            <div className="ddb-feature-controls" aria-label="Körön belüli akciók">
+              <strong>Körön belüli akciók</strong>
+              <div className="ddb-choice-row">
+                {([
+                  ["action", "Akció"],
+                  ["bonusAction", "Bónusz akció"],
+                  ["reaction", "Reakció"],
+                ] as const).map(([key, label]) => {
+                  const used = character.turnActionUsage?.[key] ?? false;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className={used ? "ddb-secondary-button" : "ddb-primary-button"}
+                      aria-pressed={used}
+                      onClick={() => setCharacter((current) => ({
+                        ...current,
+                        turnActionUsage: {
+                          action: current.turnActionUsage?.action ?? false,
+                          bonusAction: current.turnActionUsage?.bonusAction ?? false,
+                          reaction: current.turnActionUsage?.reaction ?? false,
+                          [key]: !used,
+                        },
+                      }))}
+                    >
+                      {label} · {used ? "Felhasználva" : "Elérhető"}
+                    </button>
+                  );
+                })}
+              </div>
+              <small>A támadás indításakor a kiválasztott akciótípus automatikusan felhasználtnak jelöli; a jelölők kézzel is módosíthatók.</small>
             </div>
             <div className="ddb-rest-actions">
               <button type="button" onClick={() => takeRest("short")}>
@@ -2645,6 +3510,7 @@ function Index() {
                   type="button"
                   aria-pressed={character.conditions.includes(condition)}
                   className={character.conditions.includes(condition) ? "active" : ""}
+                  disabled={character.barbarianRageActive === true && character.subclasses?.barbarian === "path-of-the-berserker" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 6 && (condition === "charmed" || condition === "frightened") && !character.conditions.includes(condition)}
                   onClick={() => toggleCondition(condition)}
                 >
                   {CONDITION_LABELS[condition]}
@@ -2773,8 +3639,91 @@ function Index() {
                   )}
                 </section>
               )}
-              <div className="ddb-content-list">
-                {derived.features.map((entry) => {
+              {(character.classLevels.find((item) => item.classId === "bard")?.level ?? 0) >= 2 && (
+                <section className="ddb-feature-group">
+                  <h4>Szakértelem (Expertise)</h4>
+                  <p className="ddb-muted">
+                    Válassz két, már meglévő jártasságodat. A 9. Bárd-szinttől további kettőt választhatsz.
+                  </p>
+                  {Array.from({
+                    length: (character.classLevels.find((item) => item.classId === "bard")?.level ?? 0) >= 9 ? 4 : 2,
+                  }, (_, index) => {
+                    const selected = character.bardExpertiseSkills ?? [];
+                    const selectedId = selected[index] ?? "";
+                    return (
+                      <label className="ddb-inline-edit" key={`bard-expertise-${index}`}>
+                        {index + 1}. szakértelem
+                        <select
+                          aria-label={`Szakértelem ${index + 1}. választás`}
+                          value={selectedId}
+                          onChange={(event) => setCharacter((current) => {
+                            const choices = [...(current.bardExpertiseSkills ?? [])];
+                            choices[index] = event.target.value;
+                            return { ...current, bardExpertiseSkills: choices };
+                          })}
+                        >
+                          <option value="">Válassz jártasságot…</option>
+                          {SKILLS.filter((skill) =>
+                            (derived.skills[skill.id]?.proficiency ?? 0) >= 1 &&
+                            (!selected.includes(skill.id) || selectedId === skill.id)
+                          ).map((skill) => (
+                            <option key={skill.id} value={skill.id}>{skill.name}</option>
+                          ))}
+                        </select>
+                      </label>
+                    );
+                  })}
+                </section>
+              )}
+              {(character.classLevels.find((item) => item.classId === "bard")?.level ?? 0) >= 3 && character.subclasses?.bard === "college-of-lore" && (
+                <section className="ddb-feature-group">
+                  <h4>Bónusz jártasságok (Bonus Proficiencies)</h4>
+                  <p className="ddb-muted">Válassz három olyan képzettséget, amelyben még nem vagy jártas.</p>
+                  {Array.from({ length: 3 }, (_, index) => {
+                    const selected = character.bardLoreBonusSkills ?? [];
+                    const selectedId = selected[index] ?? "";
+                    return (
+                      <label className="ddb-inline-edit" key={`bard-lore-proficiency-${index}`}>
+                        {index + 1}. képzettség
+                        <select
+                          aria-label={`Bónusz jártasság ${index + 1}. választás`}
+                          value={selectedId}
+                          onChange={(event) => setCharacter((current) => {
+                            const choices = [...(current.bardLoreBonusSkills ?? [])];
+                            choices[index] = event.target.value;
+                            return { ...current, bardLoreBonusSkills: choices };
+                          })}
+                        >
+                          <option value="">Válassz képzettséget…</option>
+                          {SKILLS.filter((skill) =>
+                            (derived.skills[skill.id]?.proficiency ?? 0) === 0 &&
+                            (!selected.includes(skill.id) || selectedId === skill.id)
+                          ).map((skill) => (
+                            <option key={skill.id} value={skill.id}>{skill.name}</option>
+                          ))}
+                        </select>
+                      </label>
+                    );
+                  })}
+                </section>
+              )}
+              <div className="ddb-feature-groups">
+                {([
+                  ["species", "Faji képességek"],
+                  ["class", "Kasztképességek"],
+                  ["subclass", "Alkaszt képességek"],
+                  ["background", "Háttérből származó képességek"],
+                  ["feat", "Választott adottságok"],
+                  ["item", "Tárgyakból eredő képességek"],
+                  ["spell", "Varázslatokhoz kapcsolódó képességek"],
+                ] as const).map(([ownerType, groupLabel]) => {
+                  const groupFeatures = derived.features.filter((entry) => entry.ownerType === ownerType);
+                  if (groupFeatures.length === 0) return null;
+                  return (
+                    <section className="ddb-feature-group" key={ownerType}>
+                      <h4>{groupLabel}</h4>
+                      <div className="ddb-content-list">
+                {groupFeatures.map((entry) => {
                   const resource = featureResource(entry);
                   const channelDivinityResource = derived.resources.find((item) => item.id === "cleric.channel-divinity");
                   const rollCount = entry.feature.effects.filter(
@@ -2792,23 +3741,1131 @@ function Index() {
                           {activationLabels[entry.feature.activation]}
                           {resource ? ` · ${resource.current}/${resource.max}` : ""}
                           {entry.scalingValue ? ` · Kockaméret: ${entry.scalingValue}` : ""}
+                          {entry.feature.id === "rage" && character.barbarianRageActive ? ` · AKTÍV${character.subclasses?.barbarian === "path-of-the-wild-heart" ? ` · ${({ bear: "Medve", eagle: "Sas", wolf: "Farkas" } as const)[character.barbarianWildHeartRageChoice ?? "bear"]}${(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && character.barbarianWildHeartPowerChoice ? ` · ${{ falcon: "Sólyom", lion: "Oroszlán", ram: "Kos" }[character.barbarianWildHeartPowerChoice]}` : ""}` : ""}` : ""}
+                          {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "combat-inspiration" && (
+                          <div className="ddb-feature-controls">
+                            {(() => {
+                              const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+                              const die = bardicInspirationDieAtLevel(bardLevel);
+                              return (
+                                <>
+                                  <p>A dobást az a szövetséges végzi, aki rendelkezik a tőled kapott Bárdi inspirációval. Ez a használat nem költ el újabb inspirációt a bárd saját készletéből.</p>
+                                  <button
+                                    type="button"
+                                    className="ddb-secondary-button"
+                                    disabled={!rollReady}
+                                    onClick={async () => {
+                                      const result = await performRoll(die, "Harci inspiráció · AC-bónusz", "check");
+                                      if (!result) return;
+                                      setSpellCastNotice(`Harci inspiráció · Védekezés: a következő, téged eltaláló támadás ellen +${result.total} AC-t kapsz. A kockát a reakcióddal használtad fel.`);
+                                    }}
+                                  >
+                                    Harci inspiráció · védekezés ({die})
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="ddb-secondary-button"
+                                    disabled={!rollReady}
+                                    onClick={async () => {
+                                      const result = await performRoll(die, "Harci inspiráció · sebzésbónusz", "damage");
+                                      if (!result) return;
+                                      setSpellCastNotice(`Harci inspiráció · Támadás: +${result.total} sebzést adsz a mostani sikeres támadásodhoz.`);
+                                    }}
+                                  >
+                                    Harci inspiráció · támadás ({die})
+                                  </button>
+                                </>
+                              );
+                            })()}
+                          </div>
+                        )}
+                        {entry.feature.id === "battle-magic" && (
+                          <div className="ddb-feature-controls">
+                            {(() => {
+                              const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+                              const available = canUseValorBattleMagic(bardLevel, character.subclasses?.bard, "1 akció");
+                              return (
+                                <p>
+                                  {available
+                                    ? "Ha egy akció varázslási idejű varázslatot vetsz be, a körödben bónuszakcióként egy fegyveres támadást is végrehajthatsz. A bónuszakciót külön vezesd, és válaszd ki a fegyvered támadását a támadások között."
+                                    : "Ez a képesség a Hősiesség kollégiuma bárdjának 14. szintjétől használható."}
+                                </p>
+                              );
+                            })()}
+                          </div>
+                        )}
+                        {entry.feature.id === "extra-attack" && (
+                          <div className="ddb-feature-controls">
+                            {(() => {
+                              const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+                              const attackCount = valorExtraAttackCount(bardLevel, character.subclasses?.bard);
+                              return (
+                                <p>
+                                  A Támadás akcióddal {attackCount} támadást hajthatsz végre. Használd a fegyvered támadásgombját kétszer; az egyik támadás helyett egy, 1 akció varázslási idejű bárd cantripet is elvarázsolhatsz.
+                                </p>
+                              );
+                            })()}
+                          </div>
+                        )}
+                        {entry.feature.id === "martial-training" && (
+                          <div className="ddb-feature-controls">
+                            <p>A karakter hadi fegyverekkel, közepes páncéllal és pajzzsal is jártas. A felszerelésnél a páncél- és pajzshasználatot ennek megfelelően állítsd be. Bárdvarázslathoz egyszerű vagy hadi fegyver is lehet varázslási fókusz.</p>
+                          </div>
+                        )}
+                        {entry.feature.id === "dazzling-footwork" && (
+                          <div className="ddb-feature-controls">
+                            {(() => {
+                              const inspiration = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
+                              const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+                              const unarmored = character.wearingArmor !== true && character.usingShield !== true;
+                              const damageFormula = danceUnarmedDamageFormula(bardLevel, derived.abilities.dex.modifier);
+                              const attackBonus = derived.abilities.dex.modifier + derived.proficiencyBonus;
+                              return (
+                                <>
+                                  <p>Védtelen táncos: {unarmored ? "a páncél nélküli és pajzs nélküli feltétel teljesül." : "vedd le a páncélt és a pajzsot a képesség használatához."} A táncot is magában foglaló Karizma (Előadás) próbák előnnyel történnek.</p>
+                                  <p>Pusztakezes támadás: Ügyesség alapú támadódobás (+{attackBonus}); sebzés: {damageFormula} zúzó sebzés. A sebzésdobás nem fogyasztja el az inspirációs kockát.</p>
+                                  <button
+                                    type="button"
+                                    className="ddb-secondary-button"
+                                    disabled={!unarmored || !inspiration || inspiration.current <= 0 || !rollReady}
+                                    onClick={async () => {
+                                      if (!unarmored || !inspiration || inspiration.current <= 0) return;
+                                      const result = await performRoll(`1d20+${attackBonus}`, "Káprázatos lábmunka · pusztakezes támadás", "attack");
+                                      if (!result) return;
+                                      spendFeatureResource(inspiration);
+                                      setSpellCastNotice("Elköltöttél egy Bárdi inspirációt, és végrehajtottad a pusztakezes támadást. Az Agile Strikes részeként ez ugyanannak az akciónak, bónuszakciónak vagy reakciónak a része; nem igényel külön műveletet.");
+                                    }}
+                                  >
+                                    Bárdi inspiráció elköltése · pusztakezes támadás
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="ddb-secondary-button"
+                                    disabled={!unarmored || !rollReady}
+                                    onClick={() => void performRoll(damageFormula, "Káprázatos lábmunka · pusztakezes sebzés", "damage")}
+                                  >
+                                    Pusztakezes sebzés dobása
+                                  </button>
+                                </>
+                              );
+                            })()}
+                          </div>
+                        )}
+                        {entry.feature.id === "inspiring-movement" && (
+                          <div className="ddb-feature-controls">
+                            {(() => {
+                              const inspiration = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
+                              const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+                              return (
+                                <>
+                                  <label className="ddb-inline-edit">
+                                    Szövetséges neve (50 lábon belül)
+                                    <input value={danceInspiringMovementAlly} onChange={(event) => setDanceInspiringMovementAlly(event.target.value)} placeholder="Szövetséges neve" />
+                                  </label>
+                                  <label className="ddb-inline-edit">
+                                    <input type="checkbox" checked={danceInspiringMovementEnemyConfirmed} onChange={(event) => setDanceInspiringMovementEnemyConfirmed(event.target.checked)} />
+                                    Megerősítem: egy általam látott ellenség 5 lábon belül fejezte be a körét.
+                                  </label>
+                                  <small>Te és a kiválasztott szövetséges legfeljebb a saját sebességetek felével mozoghattok. A mozgás nem vált ki lehetőség támadást; mindketten a reakciótokat használjátok.</small>
+                                  <button
+                                    type="button"
+                                    className="ddb-secondary-button"
+                                    disabled={bardLevel < 6 || !inspiration || inspiration.current <= 0 || !danceInspiringMovementEnemyConfirmed || !danceInspiringMovementAlly.trim()}
+                                    onClick={() => {
+                                      if (!inspiration || inspiration.current <= 0 || !danceInspiringMovementEnemyConfirmed || !danceInspiringMovementAlly.trim()) return;
+                                      spendFeatureResource(inspiration);
+                                      setSpellCastNotice(`Inspiráló mozgás: te és ${danceInspiringMovementAlly.trim()} legfeljebb a sebességetek felével mozoghattok, lehetőség támadás kiváltása nélkül. Mindketten felhasználtátok a reakciótokat.`);
+                                      setDanceInspiringMovementEnemyConfirmed(false);
+                                      setDanceInspiringMovementAlly("");
+                                    }}
+                                  >
+                                    Inspiráló mozgás használata · reakció
+                                  </button>
+                                </>
+                              );
+                            })()}
+                          </div>
+                        )}
+                        {entry.feature.id === "tandem-footwork" && (
+                          <div className="ddb-feature-controls">
+                            {(() => {
+                              const inspiration = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
+                              const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+                              const incapacitated = hasIncapacitatingCondition(character.conditions);
+                              const die = bardicInspirationDieAtLevel(bardLevel);
+                              return (
+                                <>
+                                  <p>A kezdeményezésdobás után használható. A 30 lábon belüli, téged látó vagy halló szövetségesek ugyanazt a bónuszt kapják a kezdeményezésükhöz.</p>
+                                  <button
+                                    type="button"
+                                    className="ddb-secondary-button"
+                                    disabled={bardLevel < 6 || incapacitated || !inspiration || inspiration.current <= 0 || rollLog[0]?.kind !== "initiative" || !rollReady}
+                                    onClick={async () => {
+                                      if (!inspiration || inspiration.current <= 0 || incapacitated) return;
+                                      const result = await performRoll(die, "Összehangolt lábmunka · kezdeményezési bónusz", "check", false, "initiative");
+                                      if (!result) return;
+                                      spendFeatureResource(inspiration);
+                                      setSpellCastNotice(`Összehangolt lábmunka: te és a 30 lábon belüli, téged látó vagy halló szövetségeseid +${result.total} bónuszt kaptok a kezdeményezéshez.`);
+                                    }}
+                                  >
+                                    Összehangolt lábmunka · {die} dobása
+                                  </button>
+                                </>
+                              );
+                            })()}
+                          </div>
+                        )}
+                        {entry.feature.id === "leading-evasion" && (
+                          <div className="ddb-feature-controls">
+                            <p>A 14. szintű képesség saját Kitérésed mellett az 5 lábon belüli szövetségesekre is kiterjeszthető, ha ugyanazt az Ügyesség mentődobást végzik. Cselekvőképtelenül nem működik.</p>
+                          </div>
+                        )}
+                        {entry.feature.id === "mantle-of-inspiration" && (
+                          <div className="ddb-feature-controls">
+                            {(() => {
+                              const inspiration = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
+                              const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
+                              const maxTargets = Math.max(1, derived.abilities.cha.modifier);
+                              const targets = mantleOfInspirationTargets.split(/[\n,;]+/).map((name) => name.trim()).filter(Boolean);
+                              return (
+                                <>
+                                  <p>Válaszd ki a közeledben lévő, legfeljebb {maxTargets} másik lényt (60 lábon belül). Mindegyikük ideiglenes életerőpontot kap, és felhasználhatja a reakcióját mozgásra.</p>
+                                  <label className="ddb-inline-edit">Célpontok neve (vesszővel vagy új sorral elválasztva)
+                                    <textarea value={mantleOfInspirationTargets} onChange={(event) => setMantleOfInspirationTargets(event.target.value)} placeholder="Első szövetséges, második szövetséges" rows={2} />
+                                  </label>
+                                  <small>{targets.length}/{maxTargets} célpont · Bárdi inspiráció kockája: {bardicInspirationDieAtLevel(bardLevel)}</small>
+                                  <button
+                                    type="button"
+                                    className="ddb-secondary-button"
+                                    disabled={!inspiration || inspiration.current <= 0 || targets.length < 1 || targets.length > maxTargets || !rollReady}
+                                    onClick={async () => {
+                                      if (!inspiration || inspiration.current <= 0 || targets.length < 1 || targets.length > maxTargets) return;
+                                      const result = await performRoll(
+                                        bardicInspirationDieAtLevel(bardLevel),
+                                        "Az inspiráció köpenye · Bárdi inspiráció",
+                                        "check",
+                                        false,
+                                        "ability-check",
+                                      );
+                                      if (!result) return;
+                                      spendFeatureResource(inspiration);
+                                      const temporaryHp = result.total * 2;
+                                      setSpellCastNotice(`Az inspiráció köpenye: ${targets.join(", ")} mindegyike ${temporaryHp} ideiglenes életerőpontot kap. Mindegyik célpont a reakciójával a sebességéig mozoghat anélkül, hogy lehetőség támadást váltana ki.`);
+                                      setMantleOfInspirationTargets("");
+                                    }}
+                                  >
+                                    Az inspiráció köpenyének használata · bónuszakció
+                                  </button>
+                                </>
+                              );
+                            })()}
+                          </div>
+                        )}
+                        {entry.feature.id === "beguiling-magic" && (
+                          <div className="ddb-feature-controls">
+                            {beguilingMagicPendingSpell ? (
+                              <>
+                                <p role="status">A(z) {beguilingMagicPendingSpell} varázslatot varázshely felhasználásával mondtad el. Ha szeretnéd használni a Bűvölő mágiát, válassz egy általad látott, 60 lábon belüli lényt.</p>
+                                <label className="ddb-inline-edit">Célpont neve
+                                  <input value={beguilingMagicTarget} onChange={(event) => setBeguilingMagicTarget(event.target.value)} placeholder="A célpont neve" />
+                                </label>
+                                <label className="ddb-inline-edit">Állapot
+                                  <select value={beguilingMagicCondition} onChange={(event) => setBeguilingMagicCondition(event.target.value as "charmed" | "frightened")}>
+                                    <option value="charmed">Bűvölt</option>
+                                    <option value="frightened">Rémült</option>
+                                  </select>
+                                </label>
+                                <button
+                                  type="button"
+                                  className="ddb-secondary-button"
+                                  disabled={!resource || resource.current <= 0 || !beguilingMagicTarget.trim()}
+                                  onClick={() => {
+                                    if (!resource || resource.current <= 0 || !beguilingMagicTarget.trim()) return;
+                                    spendFeatureResource(resource);
+                                    setSpellCastNotice(`Bűvölő mágia: ${beguilingMagicTarget.trim()} Bölcsesség mentődobást tesz a varázslatmentő DC-d ellen. Sikertelenség esetén 1 percre ${beguilingMagicCondition === "charmed" ? "Bűvölt" : "Rémült"} állapotba kerül; minden saját köre végén új mentőt dobhat, siker esetén a hatás véget ér. A mesélő dobja a mentőt.`);
+                                    setBeguilingMagicPendingSpell(null);
+                                    setBeguilingMagicTarget("");
+                                  }}
+                                >
+                                  Bűvölő mágia használata · töltet elköltése
+                                </button>
+                              </>
+                            ) : (
+                              <small>A képesség akkor választható, ha varázshely felhasználásával Bűbáj vagy Illúzió iskolájú varázslatot mondtál el. A következő ilyen varázslat után itt jelenik meg a célpont kiválasztása.</small>
+                            )}
+                            {resource && resource.current < resource.max && (
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                disabled={(derived.resources.find((item) => item.id === "bard.bardic-inspiration")?.current ?? 0) <= 0}
+                                onClick={() => {
+                                  const inspiration = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
+                                  if (!inspiration || inspiration.current <= 0 || resource.current >= resource.max) return;
+                                  setCharacter((current) => {
+                                    const featureUses = current.resources?.featureUses ?? {};
+                                    const currentInspiration = featureUses[inspiration.id] ?? inspiration.max;
+                                    const currentBeguilingUses = featureUses[resource.id] ?? resource.max;
+                                    if (currentInspiration <= 0 || currentBeguilingUses >= resource.max) return current;
+                                    return {
+                                      ...current,
+                                      resources: {
+                                        ...current.resources,
+                                        featureUses: {
+                                          ...featureUses,
+                                          [inspiration.id]: currentInspiration - 1,
+                                          [resource.id]: currentBeguilingUses + 1,
+                                        },
+                                      },
+                                    };
+                                  });
+                                  setSpellCastNotice("Egy Bárdi inspirációt elköltöttél; a Bűvölő mágia használata visszatöltődött. Ez nem igényelt akciót.");
+                                }}
+                              >
+                                Bárdi inspiráció elköltése · Bűvölő mágia visszatöltése
+                              </button>
+                            )}
+                          </div>
+                        )}
+                        {entry.feature.id === "countercharm" && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Csak akkor használd, ha te vagy egy 30 lábon belüli lény már elbukott egy mentődobást olyan hatás ellen, amely Bűvölt vagy Rémült állapotot okozna.
+                              A reakció elköltése után az új mentődobás előnnyel történik. Saját mentődobásnál állítsd előnyre a dobás módját, majd dobd újra a megfelelő mentődobást; szövetséges esetén a társad karakterlapján kell újradobni. A korábbi dobás eredményét ne írd át.
+                            </small>
+                            <label className="ddb-inline-checkbox">
+                              <input
+                                type="checkbox"
+                                checked={countercharmTriggerConfirmed}
+                                onChange={(event) => setCountercharmTriggerConfirmed(event.target.checked)}
+                                disabled={character.turnActionUsage?.reaction === true}
+                              />
+                              Megerősítem: én vagy egy 30 lábon belüli szövetségesem elbukott egy mentődobást Bűvölt vagy Rémült állapotot okozó hatás ellen.
+                            </label>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={!canUseCountercharm(
+                                character.classLevels.find((item) => item.classId === "bard")?.level ?? 0,
+                                character.turnActionUsage?.reaction !== true,
+                                countercharmTriggerConfirmed,
+                              )}
+                              onClick={() => {
+                                if (!canUseCountercharm(
+                                  character.classLevels.find((item) => item.classId === "bard")?.level ?? 0,
+                                  character.turnActionUsage?.reaction !== true,
+                                  countercharmTriggerConfirmed,
+                                )) return;
+                                setCharacter((current) => ({
+                                  ...current,
+                                  turnActionUsage: {
+                                    ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }),
+                                    reaction: true,
+                                  },
+                                }));
+                                setCountercharmTriggerConfirmed(false);
+                                setRollMode("advantage");
+                                setSpellCastNotice("Bűbájtörés: a reakciót elköltötted. Dobd újra a megfelelő mentődobást előnnyel; szövetséges esetén a saját karakterlapján.");
+                              }}
+                            >
+                              {character.turnActionUsage?.reaction === true
+                                ? "Bűbájtörés · a reakció már felhasználva"
+                                : "Bűbájtörés · reakció elköltése és előny bekapcsolása"}
+                            </button>
+                          </div>
+                        )}
+                        {entry.feature.id === "berserker-mindless-rage" && character.barbarianRageActive && (
+                          <div className="ddb-feature-controls"><strong>Immunitás aktív</strong><small>Dühöngés közben nem lehetsz Bűvölt vagy Rémült. A Dühöngés aktiválásakor ezek az állapotok megszűnnek.</small></div>
+                        )}
+                        {entry.feature.id === "berserker-retaliation" && (
+                          <div className="ddb-feature-controls">
+                            <small>Ha egy 5 lábon belüli lény megsebez, reakcióként egy közelharci támadást hajthatsz végre ellene. A támadást a Támadások résznél dobd.</small>
+                            <button type="button" className="ddb-secondary-button" disabled={character.barbarianBerserkerRetaliationUsedThisRound === true || character.turnActionUsage?.reaction === true} onClick={() => { if (character.turnActionUsage?.reaction === true || character.barbarianBerserkerRetaliationUsedThisRound === true) return; setCharacter((current) => ({ ...current, barbarianBerserkerRetaliationUsedThisRound: true, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), reaction: true } })); }}>
+                              {character.barbarianBerserkerRetaliationUsedThisRound ? "Reakció felhasználva ebben a körben" : "Megtorlás reakció felhasználása"}
+                            </button>
+                            <small>Ez a jelölő a reakció elköltését követi; ha más reakciót használsz, itt is jelöld elhasználtnak.</small>
+                          </div>
+                        )}
+                        {entry.feature.id === "world-tree-vitality-of-the-tree" && character.barbarianRageActive && (
+                          <div className="ddb-feature-controls">
+                            {character.barbarianWorldTreeVitalitySurgeAvailable === true && (
+                              <>
+                                <small>
+                                  A Dühöngés aktiválásakor ideiglenes HP-t kapsz a Barbár-szinteddel megegyező mennyiségben.
+                                  Ha már van ideiglenes HP-d, választhatsz, hogy megtartod a régit, vagy felveszed ezt az új értéket.
+                                </small>
+                                <button
+                                  type="button"
+                                  className="ddb-secondary-button"
+                                  onClick={() => setCharacter((current) => ({
+                                    ...current,
+                                    hp: {
+                                      ...current.hp,
+                                      temp: current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0,
+                                    },
+                                    barbarianWorldTreeVitalitySurgeAvailable: false,
+                                  }))}
+                                >
+                                  Új ideiglenes HP felvétele
+                                </button>
+                              </>
+                            )}
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={!rollReady || character.barbarianWorldTreeLifeGivingForceUsedThisTurn === true}
+                              onClick={async () => {
+                                const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+                                const rageDamageBonus = barbarianLevel >= 16 ? 4 : barbarianLevel >= 9 ? 3 : 2;
+                                const result = await performRoll(
+                                  `${rageDamageBonus}d6`,
+                                  "A fa életereje · Életadó erő",
+                                  "check",
+                                );
+                                if (result) {
+                                  setCharacter((current) => ({
+                                    ...current,
+                                    barbarianWorldTreeLifeGivingForceUsedThisTurn: true,
+                                  }));
+                                }
+                              }}
+                            >
+                              {character.barbarianWorldTreeLifeGivingForceUsedThisTurn
+                                ? "Életadó erő · felhasználva ebben a körben"
+                                : "Ideiglenes HP adása"}
+                            </button>
+                            <small>
+                              A köröd kezdetén válassz egy másik, legfeljebb 10 lábon belüli lényt. A dobás eredményét add át neki; a másik játékos vezeti az ideiglenes HP-ját. Ezek a Dühöngésed végén eltűnnek.
+                            </small>
+                          </div>
+                        )}
+                        {entry.feature.id === "world-tree-branches-of-the-tree" && character.barbarianRageActive && (
+                          <div className="ddb-feature-controls">
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={character.barbarianWorldTreeBranchesReactionUsed === true || character.turnActionUsage?.reaction === true}
+                              onClick={() => {
+                                if (character.turnActionUsage?.reaction === true || character.barbarianWorldTreeBranchesReactionUsed === true) return;
+                                setCharacter((current) => ({
+                                ...current,
+                                barbarianWorldTreeBranchesReactionUsed: true,
+                                turnActionUsage: {
+                                  ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }),
+                                  reaction: true,
+                                },
+                              }));
+                              }}
+                            >
+                              {character.barbarianWorldTreeBranchesReactionUsed
+                                ? "A fa ágai · reakció felhasználva"
+                                : "A fa ágai · reakció használata"}
+                            </button>
+                            <small>
+                              Akkor használhatod, amikor egy általad látott lény megkezdi a körét 30 lábon belül.
+                              Erő mentő DC: {8 + derived.abilities.str.modifier + derived.proficiencyBonus}.
+                              Sikertelen mentőnél a lényt egy általad látható, hozzád legfeljebb 5 lábra lévő üres helyre
+                              teleportálhatod (vagy a legközelebbi látható üres helyre); ezután a sebességét 0-ra
+                              csökkentheted a kör végéig. A célpont mentődobását és helyzetét a mesélő kezeli.
+                            </small>
+                          </div>
+                        )}
+                        {entry.feature.id === "zealot-warrior-of-the-gods" && (
+                          <div className="ddb-feature-controls">
+                            {(() => {
+                              const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+                              const maximumDice = barbarianLevel >= 17 ? 7 : barbarianLevel >= 12 ? 6 : barbarianLevel >= 6 ? 5 : 4;
+                              const spentDice = Math.min(maximumDice, character.barbarianZealotHealingDiceSpent ?? 0);
+                              const remainingDice = maximumDice - spentDice;
+                              return (
+                                <>
+                                  <small>
+                                    Gyógyító kockák: {remainingDice}/{maximumDice} d12 maradt.
+                                    Bónuszakcióként tetszőleges számú kockát elkölthetsz; hosszú pihenő végén mind visszatöltődik.
+                                  </small>
+                                  <div className="ddb-feature-actions">
+                                    {Array.from({ length: remainingDice }, (_, index) => index + 1).map((count) => (
+                                      <button
+                                        key={count}
+                                        type="button"
+                                        className="ddb-secondary-button"
+                                        disabled={!rollReady || character.turnActionUsage?.bonusAction === true}
+                                        onClick={async () => {
+                                          const reservationKey = "barbarian.zealot.warrior-of-the-gods";
+                                          if (character.turnActionUsage?.bonusAction === true || reservedResources.current.has(reservationKey)) return;
+                                          reservedResources.current.add(reservationKey);
+                                          try {
+                                            const result = await performRoll(
+                                              `${count}d12`,
+                                              `Az istenek harcosa · ${count}d12 gyógyítás`,
+                                              "check",
+                                            );
+                                            if (result) {
+                                              setCharacter((current) => ({
+                                                ...current,
+                                                barbarianZealotHealingDiceSpent: Math.min(
+                                                  maximumDice,
+                                                  (current.barbarianZealotHealingDiceSpent ?? 0) + count,
+                                                ),
+                                                turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                                                hp: {
+                                                  ...current.hp,
+                                                  current: Math.min(current.hp.max, current.hp.current + result.total),
+                                                },
+                                              }));
+                                            }
+                                          } finally {
+                                            reservedResources.current.delete(reservationKey);
+                                          }
+                                        }}
+                                      >
+                                        {count} d12 elköltése
+                                      </button>
+                                    ))}
+                                  </div>
+                                  {remainingDice === 0 && <small>Az összes gyógyító kocka elhasználva. Hosszú pihenővel tölthető vissza.</small>}
+                                </>
+                              );
+                            })()}
+                          </div>
+                        )}
+                        {entry.feature.id === "world-tree-travel-along-the-tree" && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Dühöngés aktiválásakor ingyenesen teleportálhatsz legfeljebb 60 lábra.
+                              Dühöngés közben ugyanez bónuszakcióként használható. Körönként egyszer
+                              teleportálhatsz ezzel a képességgel.
+                            </small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={!character.barbarianRageActive || character.barbarianWorldTreeTeleportUsedThisTurn === true || (character.turnActionUsage?.bonusAction === true && character.barbarianWorldTreeFreeTeleportAvailable !== true)}
+                              onClick={() => setCharacter((current) => {
+                                const freeUse = current.barbarianWorldTreeFreeTeleportAvailable === true;
+                                return {
+                                  ...current,
+                                  barbarianWorldTreeFreeTeleportAvailable: false,
+                                  barbarianWorldTreeTeleportUsedThisTurn: true,
+                                  turnActionUsage: freeUse
+                                    ? current.turnActionUsage
+                                    : { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                                };
+                              })}
+                            >
+                              60 lábas teleportálás · {character.barbarianWorldTreeTeleportUsedThisTurn ? "felhasználva ebben a körben" : character.barbarianWorldTreeFreeTeleportAvailable ? "ingyenes Dühöngés-aktiválás" : "bónuszakció"}
+                            </button>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={!character.barbarianRageActive || character.barbarianWorldTreeTravel150UsedThisRage === true || character.barbarianWorldTreeTeleportUsedThisTurn === true || (character.turnActionUsage?.bonusAction === true && character.barbarianWorldTreeFreeTeleportAvailable !== true)}
+                              onClick={() => setCharacter((current) => {
+                                const freeUse = current.barbarianWorldTreeFreeTeleportAvailable === true;
+                                return {
+                                  ...current,
+                                  barbarianWorldTreeTravel150UsedThisRage: true,
+                                  barbarianWorldTreeFreeTeleportAvailable: false,
+                                  barbarianWorldTreeTeleportUsedThisTurn: true,
+                                  turnActionUsage: freeUse
+                                    ? current.turnActionUsage
+                                    : { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                                };
+                              })}
+                            >
+                              {character.barbarianWorldTreeTravel150UsedThisRage
+                                ? "150 lábas csoportos teleport · felhasználva ebben a Dühöngésben"
+                                : "150 lábas csoportos teleport · bónuszakció / ingyenes aktiválás"}
+                            </button>
+                            <small>
+                              Dühöngésenként egyszer 150 lábra növelheted a teleport távolságát.
+                              Magaddal vihetsz legfeljebb 6 önkéntes lényt, akik a teleportáláskor
+                              10 lábon belül vannak tőled; mindegyikük a célhelyedtől legfeljebb
+                              10 lábra lévő, általad választott üres helyre érkezik.
+                              A két gomb ugyanazt a körönkénti teleporthasználatot követi; a helyeket és a résztvevőket kézzel kezeld.
+                            </small>
+                          </div>
+                        )}
+                        {entry.feature.id === "zealot-divine-fury" && (
+                          <label className="ddb-inline-edit">
+                            Isteni düh sebzéstípusa
+                            <select value={character.barbarianDivineFuryDamageType ?? "radiant"} onChange={(event) => setCharacter((current) => ({ ...current, barbarianDivineFuryDamageType: event.target.value === "necrotic" ? "necrotic" : "radiant" }))}>
+                              <option value="radiant">Sugárzó</option>
+                              <option value="necrotic">Nekrotikus</option>
+                            </select>
+                          </label>
+                        )}
+                        {entry.feature.id === "wild-heart-animal-speaker" && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Mindkét varázslat 1 akcióval végezhető el, varázshely felhasználása nélkül, kizárólag rituáléként.
+                              Varázslási képesség: Bölcsesség ({signed(derived.abilities.wis.modifier)}), mentő DC: {8 + derived.abilities.wis.modifier + derived.proficiencyBonus}.
+                            </small>
+                            <div className="ddb-feature-actions">
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                onClick={() => { const spell = derived.spells.find((item) => item.id === "speak-with-animals"); if (spell) void castSpell(spell, false, true); }}
+                              >
+                                Állatokkal beszélgetés · rituálé
+                              </button>
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                onClick={() => { const spell = derived.spells.find((item) => item.id === "beast-sense"); if (spell) void castSpell(spell, false, true); }}
+                              >
+                                Bestiaérzék · rituálé
+                              </button>
+                            </div>
+                            <small>A rituálé 10 perccel hosszabbítja meg az elmondást. A hatás időtartamát és az összpontosítást kézzel kövesd.</small>
+                          </div>
+                        )}
+                        {entry.feature.id === "wild-heart-nature-speaker" && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              A Társalgás a természettel (Commune with Nature) varázslatot kizárólag rituáléként,
+                              varázshely felhasználása nélkül végezheted el. Varázslási képességed a Bölcsesség
+                              ({signed(derived.abilities.wis.modifier)}).
+                            </small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              onClick={() => { const spell = derived.spells.find((item) => item.id === "commune-with-nature"); if (spell) void castSpell(spell, false, true); }}
+                            >
+                              Társalgás a természettel · rituálé
+                            </button>
+                            <small>A varázslat elmondási ideje 1 perc; rituáléként további 10 perc. A feltárt információkat a KM kezeli.</small>
+                          </div>
+                        )}
+                        {entry.feature.id === "wild-heart-aspect-of-the-wilds" && (
+                          <div className="ddb-feature-controls">
+                            <label className="ddb-inline-edit">
+                              A vadon aspektusa · hosszú pihenőnként változtatható
+                              <select
+                                aria-label="A vadon aspektusa"
+                                value={character.barbarianWildHeartAspectChoice ?? ""}
+                                disabled={character.barbarianWildHeartAspectLockedUntilLongRest === true}
+                                onChange={(event) => setCharacter((current) => ({
+                                  ...current,
+                                  barbarianWildHeartAspectChoice:
+                                    event.target.value === "owl" || event.target.value === "panther" || event.target.value === "salmon"
+                                      ? event.target.value
+                                      : undefined,
+                                  barbarianWildHeartAspectLockedUntilLongRest: true,
+                                }))}
+                              >
+                                <option value="">Válassz aspektust…</option>
+                                <option value="owl">Bagoly · 60 láb sötétlátás</option>
+                                <option value="panther">Párduc · mászási sebesség</option>
+                                <option value="salmon">Lazac · úszási sebesség</option>
+                              </select>
+                            </label>
+                            {character.barbarianWildHeartAspectChoice === "owl" && (
+                              <small>60 láb sötétlátás. Ha már rendelkezel sötétlátással, annak hatótávolsága további 60 lábbal nő. A meglévő sötétlátásod értékét ellenőrizd a fajodnál.</small>
+                            )}
+                            {character.barbarianWildHeartAspectChoice === "panther" && (
+                              <small>Mászási sebességed megegyezik az aktuális járási sebességeddel: {character.speed} láb.</small>
+                            )}
+                            {character.barbarianWildHeartAspectChoice === "salmon" && (
+                              <small>Úszási sebességed megegyezik az aktuális járási sebességeddel: {character.speed} láb.</small>
+                            )}
+                            <small>{character.barbarianWildHeartAspectLockedUntilLongRest ? "Az aspektus rögzítve van; hosszú pihenő után választhatsz másikat." : "Válassz egy aspektust; a következő hosszú pihenőig nem módosíthatod."}</small>
+                          </div>
+                        )}
+                        {entry.feature.id === "wild-heart-rage-of-the-wilds" && (
+                          <label className="ddb-inline-edit">
+                            Választott állati erő a Dühöngéshez
+                            <select
+                              aria-label="A vadon dühe választás"
+                              value={character.barbarianWildHeartRageChoice ?? ""}
+                              disabled={character.barbarianRageActive}
+                              onChange={(event) => setCharacter((current) => ({
+                                ...current,
+                                barbarianWildHeartRageChoice: event.target.value === "bear" || event.target.value === "eagle" || event.target.value === "wolf" ? event.target.value : undefined,
+                                barbarianWildHeartWolfTargetNearby: false,
+                                barbarianWildHeartEagleBonusActionUsedThisTurn: false,
+                              }))}
+                            >
+                              <option value="">Válassz állati erőt…</option>
+                              <option value="bear">Medve · ellenállás minden sebzés ellen, kivéve az erő, nekrotikus, pszichikus és sugárzó sebzést</option>
+                              <option value="eagle">Sas · Roham és Kihátrálás bónuszakcióként</option>
+                              <option value="wolf">Farkas · szövetségesek támadásai előnnyel</option>
+                            </select>
+                          </label>
+                        )}
+                        {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianWildHeartRageChoice === "wolf" && (
+                          <div className="ddb-feature-controls">
+                            <strong>Farkas aurája · érintett szövetségesek</strong>
+                            <p>Írd fel azoknak a szövetségeseknek a nevét, akik a Dühöngésed alatt 5 lábon belüli ellenfél ellen támadva előnyt kapnak.</p>
+                            <textarea
+                              rows={3}
+                              value={(character.barbarianWildHeartWolfAllies ?? []).join("\n")}
+                              onChange={(event) => setCharacter((current) => ({
+                                ...current,
+                                barbarianWildHeartWolfAllies: event.target.value
+                                  .split("\n")
+                                  .map((name) => name.trim())
+                                  .filter(Boolean),
+                              }))}
+                              placeholder="Egy szövetséges neve soronként"
+                              aria-label="A Farkas aurája által érintett szövetségesek"
+                            />
+                            <small>{character.barbarianRageActive ? "A Farkas aurája aktív." : "A lista megmarad, de a Farkas aurája jelenleg inaktív."} A tényleges távolságot és az előnyt a játékosok/mesélő követik.</small>
+                          </div>
+                        )}
+                        {entry.feature.id === "wild-heart-rage-of-the-wilds" && character.barbarianWildHeartRageChoice === "eagle" && (
+                          <div className="ddb-feature-controls">
+                            <small>A Dühöngés aktiválásakor a Roham és a Kihátrálás ugyanannak a bónuszakciónak a része. A Dühöngés további körei alatt mindkét műveletet együtt használhatod egy bónuszakcióval.</small>
+                            {character.barbarianRageActive && (
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                disabled={character.barbarianWildHeartEagleBonusActionUsedThisTurn === true || character.turnActionUsage?.bonusAction === true}
+                                onClick={() => setCharacter((current) => ({
+                                  ...current,
+                                  barbarianWildHeartEagleBonusActionUsedThisTurn: true,
+                                  turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                                }))}
+                              >
+                                {character.barbarianWildHeartEagleBonusActionUsedThisTurn
+                                  ? "Roham + Kihátrálás · felhasználva ebben a körben"
+                                  : "Roham + Kihátrálás · bónuszakció használata"}
+                              </button>
+                            )}
+                            <small>A gomb a bónuszakciót követi; a mozgást és a token elhelyezését az Owlbear térképen továbbra is te intézed.</small>
+                          </div>
+                        )}
+                        {entry.feature.id === "wild-heart-power-of-the-wilds" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && (
+                          <div className="ddb-feature-controls">
+                            <label className="ddb-inline-edit">
+                              A vadon ereje · választás a Dühöngéshez
+                              <select
+                                aria-label="A vadon ereje választás"
+                                value={character.barbarianWildHeartPowerChoice ?? ""}
+                                disabled={character.barbarianRageActive}
+                                onChange={(event) => setCharacter((current) => ({
+                                  ...current,
+                                  barbarianWildHeartPowerChoice: event.target.value === "falcon" || event.target.value === "lion" || event.target.value === "ram" ? event.target.value : undefined,
+                                  barbarianWildHeartLionAuraApplied: false,
+                                  barbarianWildHeartRamTargetEligible: false,
+                                  barbarianWildHeartRamProneApplied: false,
+                                }))}
+                              >
+                                <option value="">Válassz erőt…</option>
+                                <option value="falcon">Sólyom · repülési sebesség</option>
+                                <option value="lion">Oroszlán · védelmező aura</option>
+                                <option value="ram">Kos · földre döntés</option>
+                              </select>
+                            </label>
+                            {character.barbarianWildHeartPowerChoice === "falcon" && (
+                              <small>
+                                {character.barbarianRageActive
+                                  ? character.wearingArmor === true
+                                    ? "A repülési sebesség jelenleg nem használható, mert páncélt viselsz. Bármilyen páncél kizárja, nem csak a nehéz."
+                                    : `Aktív Dühöngés közben repülési sebességed: ${derived.speed} láb (megegyezik a járási sebességeddel).`
+                                  : "Aktív Dühöngés közben, bármilyen páncél viselése nélkül, a repülési sebességed megegyezik a járási sebességeddel."}
+                              </small>
+                            )}
+                            {character.barbarianWildHeartPowerChoice === "lion" && (
+                              <>
+                                <small>
+                                  Dühöngés közben az 5 lábon belüli ellenségeid hátránnyal támadnak minden olyan célpontra, aki nem te vagy, és nem egy másik Barbár, akinél az Oroszlán lehetőség aktív.
+                                </small>
+                                {character.barbarianRageActive && (
+                                  <label className="ddb-inline-edit">
+                                    <input
+                                      type="checkbox"
+                                      checked={character.barbarianWildHeartLionAuraApplied === true}
+                                      onChange={(event) => setCharacter((current) => ({ ...current, barbarianWildHeartLionAuraApplied: event.target.checked }))}
+                                    />
+                                    Az Oroszlán aurájának hátrányát érvényesítettem
+                                  </label>
+                                )}
+                              </>
+                            )}
+                            {character.barbarianWildHeartPowerChoice === "ram" && (
+                              <>
+                                <small>
+                                  Dühöngés közben, közelharci támadással eltalált Nagy vagy kisebb lényt földre dönthetsz. Ehhez nincs mentődobás.
+                                </small>
+                                {character.barbarianRageActive && (
+                                  <>
+                                    <label className="ddb-inline-edit">
+                                      <input
+                                        type="checkbox"
+                                        checked={character.barbarianWildHeartRamTargetEligible === true}
+                                        onChange={(event) => setCharacter((current) => ({
+                                          ...current,
+                                          barbarianWildHeartRamTargetEligible: event.target.checked,
+                                          barbarianWildHeartRamProneApplied: false,
+                                        }))}
+                                      />
+                                      A célpont Nagy vagy kisebb, és közelharci támadással eltaláltam
+                                    </label>
+                                    <label className="ddb-inline-edit">
+                                      <input
+                                        type="checkbox"
+                                        checked={character.barbarianWildHeartRamProneApplied === true}
+                                        disabled={!character.barbarianWildHeartRamTargetEligible}
+                                        onChange={(event) => setCharacter((current) => ({ ...current, barbarianWildHeartRamProneApplied: event.target.checked }))}
+                                      />
+                                      A célpont Földre került állapotba került
+                                    </label>
+                                  </>
+                                )}
+                              </>
+                            )}
+                            <small>A célpontok állapotát és a térképen történő mozgatást továbbra is a játékos vagy a KM kezeli.</small>
+                          </div>
+                        )}
+                        {entry.feature.id === "persistent-rage" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 15 && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Kezdeményezésdobáskor visszaállíthatod az összes elköltött Dühöngés-használatodat.
+                              Ez a lehetőség hosszú pihenőnként egyszer használható. A Dühöngés legfeljebb 10 percig tart,
+                              körönkénti meghosszabbítás nélkül; eszméletlenség vagy nehéz páncél felvétele azonnal véget vet neki.
+                            </small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={character.barbarianPersistentRageUsedSinceLongRest === true || character.barbarianPersistentRageRestorationAvailable !== true || (derived.resources.find((item) => item.id === "barbarian.rage")?.current ?? 0) >= (derived.resources.find((item) => item.id === "barbarian.rage")?.max ?? 0)}
+                              onClick={() => {
+                                const rageResource = derived.resources.find((item) => item.id === "barbarian.rage");
+                                if (!rageResource || character.barbarianPersistentRageRestorationAvailable !== true || character.barbarianPersistentRageUsedSinceLongRest === true) return;
+                                setCharacter((current) => ({
+                                  ...current,
+                                  barbarianPersistentRageUsedSinceLongRest: true,
+                                  barbarianPersistentRageRestorationAvailable: false,
+                                  resources: {
+                                    ...current.resources,
+                                    featureUses: {
+                                      ...(current.resources?.featureUses ?? {}),
+                                      [rageResource.id]: rageResource.max,
+                                    },
+                                  },
+                                }));
+                                setSpellCastNotice("A Tartós düh visszaállította az összes Dühöngés-használatodat. Hosszú pihenőig nem használhatod újra.");
+                              }}
+                            >
+                              {character.barbarianPersistentRageUsedSinceLongRest
+                                ? "Tartós düh · felhasználva hosszú pihenőig"
+                                : character.barbarianPersistentRageRestorationAvailable
+                                  ? "Dühöngés-használatok visszaállítása"
+                                  : "Kezdeményezésdobás után használható"}
+                            </button>
+                          </div>
+                        )}
+                        {entry.feature.id === "zealot-rage-of-the-gods" &&
+                          character.subclasses?.barbarian === "path-of-the-zealot" &&
+                          (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Dühöngésed aktiválásakor öltheted magadra az isteni harcos alakját. Az alak 1 percig tart, vagy amíg 0 életerőre nem csökkensz; a Dühöngésed korábbi vége önmagában nem szünteti meg.
+                              Repülési sebességed megegyezik a sebességeddel, és lebeghetsz; ellenállsz a nekrotikus, pszichikus és sugárzó sebzésnek.
+                            </small>
+                            {!character.barbarianRageActive && !character.barbarianZealotRageOfTheGodsUsedSinceLongRest && (
+                              <label className="ddb-inline-edit">
+                                <input
+                                  type="checkbox"
+                                  checked={character.barbarianZealotRageOfTheGodsOnNextRage === true}
+                                  onChange={(event) => setCharacter((current) => ({
+                                    ...current,
+                                    barbarianZealotRageOfTheGodsOnNextRage: event.target.checked,
+                                  }))}
+                                />
+                                Isteni harcos alak felvétele a következő Dühöngés aktiválásakor
+                              </label>
+                            )}
+                            {character.barbarianZealotRageOfTheGodsActive && (
+                              <strong>Isteni harcos alak aktív · még {Math.max(0, 10 - (character.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0))} saját kör</strong>
+                            )}
+                            <div className="ddb-feature-button-row">
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                disabled={!character.barbarianZealotRageOfTheGodsActive}
+                                onClick={() => {
+                                  setCharacter((current) => ({ ...current, barbarianZealotRageOfTheGodsActive: false, barbarianZealotRageOfTheGodsRoundsElapsed: 0 }));
+                                  setSpellCastNotice("Az isteni harcos alak véget ért.");
+                                }}
+                              >
+                                Isteni alak befejezése
+                              </button>
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                disabled={!character.barbarianZealotRageOfTheGodsActive || character.barbarianZealotRescueReactionUsedThisRound === true || character.turnActionUsage?.reaction === true || !derived.resources.some((item) => item.id === "barbarian.rage" && item.current > 0)}
+                                onClick={() => {
+                                  const rageResource = derived.resources.find((item) => item.id === "barbarian.rage");
+                                  if (!character.barbarianZealotRageOfTheGodsActive || character.barbarianZealotRescueReactionUsedThisRound || character.turnActionUsage?.reaction === true || !rageResource || rageResource.current <= 0) return;
+                                  setLastResourceUse({ id: rageResource.id, name: rageResource.name, max: rageResource.max });
+                                  setCharacter((current) => {
+                                    const featureUses = current.resources?.featureUses ?? {};
+                                    const currentUses = featureUses[rageResource.id] ?? rageResource.max;
+                                    if (
+                                      current.barbarianZealotRageOfTheGodsActive !== true ||
+                                      current.barbarianZealotRescueReactionUsedThisRound === true ||
+                                      current.turnActionUsage?.reaction === true ||
+                                      currentUses <= 0
+                                    ) return current;
+                                    return {
+                                      ...current,
+                                      resources: {
+                                        ...current.resources,
+                                        featureUses: { ...featureUses, [rageResource.id]: currentUses - 1 },
+                                      },
+                                      barbarianZealotRescueReactionUsedThisRound: true,
+                                      turnActionUsage: {
+                                        ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }),
+                                        reaction: true,
+                                      },
+                                    };
+                                  });
+                                  setSpellCastNotice("Az istenek dühe reakcióját használtad. Csak akkor alkalmazd, amikor egy 50 lábon belüli lény 0 ÉP-re csökkenne; állítsd az ÉP-jét a Barbár-szinteddel megegyező értékre.");
+                                }}
+                              >
+                                {character.barbarianZealotRescueReactionUsedThisRound ? "Reakció · már felhasználva ebben a körben" : "Reakció · lény megmentése"}
+                              </button>
+                            </div>
+                            <small>
+                              {character.barbarianZealotRageOfTheGodsActive
+                                ? "Isteni harcos alak aktív. A megmentés reakciót és egy Dühöngés-használatot fogyaszt; a célpont HP-ját kézzel állítsd a Barbár-szintedre."
+                                : character.barbarianZealotRageOfTheGodsUsedSinceLongRest                                  ? "Az isteni harcos alakot már használtad; hosszú pihenő után válik újra elérhetővé."
+                                  : "A képességet a Dühöngés aktiválásakor választhatod, és hosszú pihenőnként egyszer használhatod."}
+                            </small>
+                          </div>
+                        )}
+                        {entry.feature.id === "zealot-zealous-presence" &&
+                          character.subclasses?.barbarian === "path-of-the-zealot" &&
+                          (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 10 && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Bónuszakcióként legfeljebb 10 másik, általad választott, 60 lábon belüli lény előnyt kap a támadódobásaira és mentődobásaira a következő köröd kezdetéig.
+                              A célpontokat és a hatás időtartamát a játékban kövesd.
+                            </small>
+                            <div className="ddb-feature-button-row">
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                disabled={character.barbarianZealotZealousPresenceUsedSinceLongRest === true || character.turnActionUsage?.bonusAction === true}
+                                onClick={() => {
+                                  if (character.barbarianZealotZealousPresenceUsedSinceLongRest || character.turnActionUsage?.bonusAction === true) return;
+                                  setCharacter((current) => ({
+                                    ...current,
+                                    barbarianZealotZealousPresenceUsedSinceLongRest: true,
+                                    turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                                  }));
+                                  setSpellCastNotice("A Buzgó jelenlét használatban. Legfeljebb 10 másik, általad választott, 60 lábon belüli lény előnyt kap a támadódobásaira és mentődobásaira a következő köröd kezdetéig.");
+                                }}
+                              >
+                                Buzgó jelenlét használata
+                              </button>
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                disabled={!character.barbarianZealotZealousPresenceUsedSinceLongRest || !derived.resources.some((item) => item.id === "barbarian.rage" && item.current > 0)}
+                                onClick={() => {
+                                  const rageResource = derived.resources.find((item) => item.id === "barbarian.rage");
+                                  if (!rageResource || rageResource.current <= 0 || !character.barbarianZealotZealousPresenceUsedSinceLongRest) return;
+                                  setCharacter((current) => {
+                                    if (current.barbarianZealotZealousPresenceUsedSinceLongRest !== true) return current;
+                                    const featureUses = current.resources?.featureUses ?? {};
+                                    const currentUses = featureUses[rageResource.id] ?? rageResource.max;
+                                    if (currentUses <= 0) return current;
+                                    return {
+                                      ...current,
+                                      resources: {
+                                        ...current.resources,
+                                        featureUses: { ...featureUses, [rageResource.id]: currentUses - 1 },
+                                      },
+                                      barbarianZealotZealousPresenceUsedSinceLongRest: false,
+                                    };
+                                  });
+                                  setSpellCastNotice("Elköltöttél egy Dühöngés-használatot, így visszaállítottad a Buzgó jelenlétet. Ezt akció nélkül teheted meg.");
+                                }}
+                              >
+                                Dühöngés elköltése · visszaállítás
+                              </button>
+                            </div>
+                            <small>
+                              {character.barbarianZealotZealousPresenceUsedSinceLongRest
+                                ? "Felhasználva. Hosszú pihenővel vagy egy Dühöngés-használat elköltésével állítható vissza."
+                                : "Elérhető · hosszú pihenőig egyszer használható."}
+                            </small>
+                          </div>
+                        )}
+                        {entry.feature.id === "zealot-fanatical-focus" &&
+                          character.subclasses?.barbarian === "path-of-the-zealot" &&
+                          character.barbarianRageActive &&
+                          (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 6 && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Sikertelen mentődobás után válaszd ki a mentés típusát. Újradobod a mentőt, és hozzáadod a Dühsebzés bónuszodat.
+                              Az új eredményt kell használnod. Dühöngésenként egyszer használható.
+                            </small>
+                            <div className="ddb-feature-button-row">
+                              {([
+                                ["str", "Erő"], ["dex", "Ügyesség"], ["con", "Állóképesség"],
+                                ["int", "Intelligencia"], ["wis", "Bölcsesség"], ["cha", "Karizma"],
+                              ] as const).map(([ability, label]) => {
+                                const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+                                const rageDamageBonus = barbarianLevel >= 16 ? 4 : barbarianLevel >= 9 ? 3 : 2;
+                                return (
+                                  <button
+                                    key={ability}
+                                    type="button"
+                                    className="ddb-secondary-button"
+                                    disabled={!rollReady || character.barbarianZealotFanaticalFocusUsedThisRage === true}
+                                    onClick={async () => {
+                                      const reservationKey = "barbarian.zealot.fanatical-focus";
+                                      if (
+                                        !character.barbarianRageActive ||
+                                        character.barbarianZealotFanaticalFocusUsedThisRage ||
+                                        !reserveResource(reservationKey)
+                                      ) return;
+                                      try {
+                                        const result = await performRoll(
+                                          `1d20${signed(derived.savingThrows[ability].bonus + rageDamageBonus)}`,
+                                          `Fanatikus összpontosítás · ${label} mentődobás`,
+                                          "save",
+                                          false,
+                                          `save.${ability}`,
+                                        );
+                                        if (!result) return;
+                                        setCharacter((current) => {
+                                          if (!current.barbarianRageActive || current.barbarianZealotFanaticalFocusUsedThisRage) return current;
+                                          return { ...current, barbarianZealotFanaticalFocusUsedThisRage: true };
+                                        });
+                                        setSpellCastNotice("A Fanatikus összpontosítást felhasználtad erre a Dühöngésre. Az új mentődobás eredményét kell használnod.");
+                                      } finally {
+                                        releaseResource(reservationKey);
+                                      }
+                                    }}
+                                  >
+                                    {label} mentő
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {character.barbarianZealotFanaticalFocusUsedThisRage && <small>Felhasználva erre a Dühöngésre.</small>}
+                          </div>
+                        )}
+                        {entry.feature.id === "relentless-rage" && character.barbarianRageActive && character.hp.current <= 0 && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 11 && (
+                          <div className="ddb-feature-controls">
+                            <small>Könyörtelen düh mentődobás · jelenlegi DC: {character.barbarianRelentlessRageDc ?? 10}. Csak akkor használd, ha a 0 ÉP-re csökkenés nem ölt meg azonnal.</small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              onClick={async () => {
+                                const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+                                const dc = character.barbarianRelentlessRageDc ?? 10;
+                                const result = await performRoll(`1d20${signed(derived.savingThrows.con.bonus)}`, "Könyörtelen düh · Állóképesség mentődobás", "save", false, "save.con");
+                                if (!result) return;
+                                if (result.total >= dc) {
+                                  setCharacter((current) => ({ ...current, hp: { ...current.hp, current: barbarianLevel * 2 }, resources: { ...current.resources, deathSaves: { successes: 0, failures: 0 } }, barbarianRelentlessRageDc: dc + 5 }));
+                                  setSpellCastNotice(`Sikeres Könyörtelen düh! Életerőd ${barbarianLevel * 2} pontra emelkedik. A következő mentődobás DC-je ${dc + 5}.`);
+                                } else {
+                                  setCharacter((current) => ({ ...current, barbarianRelentlessRageDc: dc + 5 }));
+                                  setSpellCastNotice(`Sikertelen mentődobás. A következő Könyörtelen düh DC-je ${dc + 5}.`);
+                                }
+                              }}
+                            >
+                              Állóképesség mentődobás dobása
+                            </button>
+                            <small>Siker esetén a barbár szinted kétszeresére áll az ÉP-d. Sikertelenség esetén a következő DC +5. Rövid vagy hosszú pihenő visszaállítja DC 10-re.</small>
+                          </div>
+                        )}
+                        {entry.feature.id === "rage" && character.barbarianRageActive && barbarianClassLevel < 15 && character.barbarianRageExtensionDue === true && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              A Dühöngés a következő köröd végéig tart. Meghosszabbíthatod, ha támadódobást végzel egy ellenség ellen,
+                              mentődobásra kényszerítesz egy ellenséget, vagy bónuszakciót költesz erre.
+                              A támadódobás automatikusan jelöli a hosszabbítást; a Félelmetes jelenlét is számít.
+                              Más, mentődobásra kényszerítő képességnél használd az alábbi jelölőt.
+                            </small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={character.barbarianRageExtendedThisTurn === true}
+                              onClick={() => setCharacter((current) => {
+                                if (current.barbarianRageExtendedThisTurn === true) return current;
+                                return { ...current, barbarianRageExtendedThisTurn: true };
+                              })}
+                            >
+                              Ellenség mentődobásra kényszerítése · hosszabbítás jelölése
+                            </button>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={character.barbarianRageExtendedThisTurn === true || character.turnActionUsage?.bonusAction === true}
+                              onClick={() => setCharacter((current) => {
+                                if (current.barbarianRageExtendedThisTurn === true || current.turnActionUsage?.bonusAction === true) return current;
+                                return {
+                                  ...current,
+                                  barbarianRageExtendedThisTurn: true,
+                                  turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                                };
+                              })}
+                            >
+                              {character.barbarianRageExtendedThisTurn === true
+                                ? "Dühöngés meghosszabbítva erre a körre"
+                                : "Dühöngés meghosszabbítása · bónuszakció"}
+                            </button>
+                          </div>
+                        )}
+                        {entry.feature.id === "instinctive-pounce" && character.barbarianRageActive && character.barbarianInstinctivePounceAvailable === true && (
+                          <div className="ddb-feature-controls">
+                            <small>A Dühöngés aktiválásakor a bónuszakció részeként legfeljebb {derived.speed / 2} lábat mozoghatsz. Ez a mozgás a jelenlegi sebességed felével egyenlő.</small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              onClick={() => setCharacter((current) => ({ ...current, barbarianInstinctivePounceAvailable: false }))}
+                            >
+                              Ösztönös rávetődés · mozgás felhasználása
+                            </button>
+                            <small>A tényleges mozgást és a token elhelyezését az Owlbear térképen te intézed.</small>
+                          </div>
+                        )}
+                        {entry.feature.id === "primal-knowledge" && (
+                          <label className="ddb-inline-edit">
+                            Extra jártasság
+                            <select
+                              aria-label="Ősi tudás extra jártasság"
+                              value={character.barbarianPrimalKnowledgeSkill ?? ""}
+                              onChange={(event) => setCharacter((current) => ({ ...current, barbarianPrimalKnowledgeSkill: event.target.value || undefined }))}
+                            >
+                              <option value="">Válassz jártasságot…</option>
+                              {SKILLS.filter((skill) => ["animal-handling", "athletics", "intimidation", "nature", "perception", "survival"].includes(skill.id) && ((derived.skills[skill.id]?.proficiency ?? 0) === 0 || character.barbarianPrimalKnowledgeSkill === skill.id)).map((skill) => (
+                                <option key={skill.id} value={skill.id}>{skill.name}</option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
                         {entry.feature.id === "divine-intervention" &&
                           (character.divineInterventionCooldown ?? 0) > 0 && (
                             <small>Hátralévő hosszú pihenők: {character.divineInterventionCooldown}</small>
                           )}
                       </div>
-                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing") && (
+                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && (
                         <button
                           type="button"
                           disabled={
                             ((rollCount > 0 || entry.feature.id === "channel-divinity") && !rollReady) ||
+                            (entry.feature.id === "rage" && !character.barbarianRageActive && character.wearingHeavyArmor === true) ||
+                            (entry.feature.id === "rage" && !character.barbarianRageActive && character.turnActionUsage?.bonusAction === true) ||
+                            (entry.feature.id === "reckless-attack" && !canChooseRecklessAttack(character.barbarianFirstAttackRollMadeThisTurn === true)) ||
+                            (entry.feature.id === "berserker-intimidating-presence" && character.turnActionUsage?.bonusAction === true) ||
+                            (entry.feature.id === "unbreakable-majesty" && !character.unbreakableMajestyActive && (character.turnActionUsage?.bonusAction === true || hasIncapacitatingCondition(character.conditions) || !rollReady)) ||
+                            (entry.feature.id === "rage" && !character.barbarianRageActive && hasIncapacitatingCondition(character.conditions)) ||
+                            (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && !character.barbarianWildHeartRageChoice) ||
+                            (entry.feature.id === "rage" && !character.barbarianRageActive && character.subclasses?.barbarian === "path-of-the-wild-heart" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 14 && !character.barbarianWildHeartPowerChoice) ||
                             (resource !== undefined &&
                               ((resource.current <= 0 &&
                                 !(entry.feature.id === "divine-intervention" &&
                                   (character.divineInterventionCooldown ?? 0) > 0) &&
-                                !(entry.feature.id === "corona-of-light" && coronaOfLightActive)) ||
+                                !(entry.feature.id === "corona-of-light" && coronaOfLightActive) &&
+                                !(entry.feature.id === "rage" && character.barbarianRageActive) &&
+                                !(entry.feature.id === "unbreakable-majesty" && character.unbreakableMajestyActive)) ||
                                 reservedResources.current.has(resource.id))) ||
                             (entry.feature.id === "invoke-duplicity" && !character.invokeDuplicityActive &&
                               (!channelDivinityResource || channelDivinityResource.current <= 0 || reservedResources.current.has(channelDivinityResource.id))) ||
@@ -2822,7 +4879,65 @@ function Index() {
                               (resource === undefined || resource.current <= 0 || reservedResources.current.has(resource.id)))
                           }
                           onClick={() => {
-                            if (entry.feature.id === "invoke-duplicity") {
+                            if (entry.feature.id === "reckless-attack") {
+                              setCharacter((current) => {
+                                if (!canChooseRecklessAttack(current.barbarianFirstAttackRollMadeThisTurn === true)) return current;
+                                return { ...current, barbarianRecklessAttackActive: !current.barbarianRecklessAttackActive };
+                              });
+                            } else if (entry.feature.id === "rage") {
+                              if (!character.barbarianRageActive && hasIncapacitatingCondition(character.conditions)) return;
+                              if (character.barbarianRageActive) {
+                                setCharacter((current) => ({ ...current, barbarianRageActive: false, barbarianRageExtensionDue: false, barbarianRageExtendedThisTurn: false, barbarianWorldTreeFreeTeleportAvailable: false, barbarianWorldTreeTeleportUsedThisTurn: false, barbarianWorldTreeTravel150UsedThisRage: false, barbarianWildHeartWolfTargetNearby: false, barbarianWildHeartEagleBonusActionUsedThisTurn: false, barbarianWildHeartLionAuraApplied: false, barbarianWildHeartRamTargetEligible: false, barbarianWildHeartRamProneApplied: false, barbarianWorldTreeLifeGivingForceUsedThisTurn: false, barbarianInstinctivePounceAvailable: false, barbarianZealotFanaticalFocusUsedThisRage: false, barbarianWorldTreeVitalitySurgeAvailable: false }));
+                              } else if (resource && resource.current > 0) {
+                                setLastResourceUse({ id: resource.id, name: resource.name, max: resource.max });
+                                setCharacter((current) => {
+                                  const featureUses = current.resources?.featureUses ?? {};
+                                  const currentRageUses = featureUses[resource.id] ?? resource.max;
+                                  const currentBarbarianLevel = current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+                                  if (
+                                    current.barbarianRageActive === true ||
+                                    currentRageUses <= 0 ||
+                                    current.wearingHeavyArmor === true ||
+                                    hasIncapacitatingCondition(current.conditions) ||
+                                    current.turnActionUsage?.bonusAction === true
+                                  ) return current;
+                                  return {
+                                    ...current,
+                                    resources: {
+                                      ...current.resources,
+                                      featureUses: { ...featureUses, [resource.id]: currentRageUses - 1 },
+                                    },
+                                    barbarianRageActive: true,
+                                    barbarianRageExtensionDue: false,
+                                    barbarianRageExtendedThisTurn: false,
+                                    barbarianWorldTreeFreeTeleportAvailable: current.subclasses?.barbarian === "path-of-the-world-tree" && currentBarbarianLevel >= 14,
+                                    barbarianWorldTreeTeleportUsedThisTurn: false,
+                                    turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                                    barbarianWildHeartEagleBonusActionUsedThisTurn: current.subclasses?.barbarian === "path-of-the-wild-heart" && current.barbarianWildHeartRageChoice === "eagle",
+                                    // The divine warrior form outlasts Rage itself, so a later Rage must not end or restart its timer.
+                                    barbarianZealotRageOfTheGodsActive: current.barbarianZealotRageOfTheGodsActive === true || (current.subclasses?.barbarian === "path-of-the-zealot" && currentBarbarianLevel >= 14 && current.barbarianZealotRageOfTheGodsOnNextRage === true && current.barbarianZealotRageOfTheGodsUsedSinceLongRest !== true),
+                                    barbarianZealotRageOfTheGodsRoundsElapsed: current.barbarianZealotRageOfTheGodsActive === true ? (current.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0) : 0,
+                                    barbarianZealotRageOfTheGodsUsedSinceLongRest: current.subclasses?.barbarian === "path-of-the-zealot" && currentBarbarianLevel >= 14 && current.barbarianZealotRageOfTheGodsOnNextRage === true && current.barbarianZealotRageOfTheGodsUsedSinceLongRest !== true ? true : current.barbarianZealotRageOfTheGodsUsedSinceLongRest,
+                                    barbarianZealotRageOfTheGodsOnNextRage: false,
+                                    // Entering Rage immediately ends any active Concentration.
+                                    concentrationSpell: undefined,
+                                    conditions: current.subclasses?.barbarian === "path-of-the-berserker" && currentBarbarianLevel >= 6 ? current.conditions.filter((condition) => condition !== "charmed" && condition !== "frightened") : current.conditions,
+                                    barbarianZealotFanaticalFocusUsedThisRage: false,
+                                    barbarianInstinctivePounceAvailable: currentBarbarianLevel >= 7,
+                                    barbarianWildHeartWolfTargetNearby: false,
+                                    barbarianWildHeartLionAuraApplied: false,
+                                    barbarianWildHeartRamTargetEligible: false,
+                                    barbarianWildHeartRamProneApplied: false,
+                                    barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
+                                    barbarianWorldTreeTravel150UsedThisRage: false,
+                                    hp: current.hp,
+                                    barbarianWorldTreeVitalitySurgeAvailable:
+                                      current.subclasses?.barbarian === "path-of-the-world-tree" &&
+                                      currentBarbarianLevel >= 3,
+                                  };
+                                });
+                              }
+                            } else if (entry.feature.id === "invoke-duplicity") {
                               if (character.invokeDuplicityActive) {
                                 setCharacter((current) => ({ ...current, invokeDuplicityActive: false, invokeDuplicityLocation: "" }));
                                 setInvokeDuplicityMessage("Az illúzió megszűnt.");
@@ -2846,12 +4961,35 @@ function Index() {
                               activateCoronaOfLight();
                             } else if (entry.feature.id === "divine-intervention") {
                               setDivineInterventionOpen((open) => !open);
+                            } else if (entry.feature.id === "unbreakable-majesty") {
+                              activateUnbreakableMajesty();
+                            } else if (entry.feature.id === "berserker-intimidating-presence") {
+                              if (character.turnActionUsage?.bonusAction === true) return;
+                              setCharacter((current) => ({
+                                ...current,
+                                turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+                                ...(current.barbarianRageActive === true &&
+                                  (current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) < 15 &&
+                                  current.barbarianRageExtensionDue === true
+                                  ? { barbarianRageExtendedThisTurn: true }
+                                  : {}),
+                              }));
+                              void activateFeature(entry);
+                              setSpellCastNotice("Félelmetes jelenlét aktiválva: az általad választott lények 50 lábon belül Bölcsesség-mentőt dobnak DC " + (8 + derived.abilities.str.modifier + derived.proficiencyBonus) + " ellen. Sikertelenség esetén 1 percig Rémültek; a mentést minden érintett a saját köre végén megismétli. Hosszú pihenőig nem használhatod újra, kivéve ha egy Dühöngés-használatot költesz el a visszaállítására.");
                             } else {
                               void activateFeature(entry);
                             }
                           }}
                         >
-                          {entry.feature.id === "invoke-duplicity"
+                          {entry.feature.id === "reckless-attack"
+                            ? (character.barbarianRecklessAttackActive
+                              ? "Vakmerő támadás · aktív a kör végéig"
+                              : character.barbarianFirstAttackRollMadeThisTurn
+                                ? "Vakmerő támadás · már késő ebben a körben"
+                                : "Vakmerő támadás aktiválása")
+                            : entry.feature.id === "rage"
+                            ? (character.barbarianRageActive ? "Dühöngés befejezése" : "Dühöngés aktiválása")
+                            : entry.feature.id === "invoke-duplicity"
                             ? (character.invokeDuplicityActive ? "Illúzió megszüntetése" : "Illúzió létrehozása")
                             : entry.feature.id === "guided-strike"
                             ? "Elhibázott támadás módosítása"
@@ -2865,13 +5003,89 @@ function Index() {
                               ? "Varázslat kiválasztása"
                               : entry.feature.id === "corona-of-light"
                                 ? (coronaOfLightActive ? "Fénykorona megszüntetése" : "Fénykorona aktiválása")
-                                : entry.feature.id === "bardic-inspiration"
+                                : entry.feature.id === "unbreakable-majesty"
+                              ? (character.unbreakableMajestyActive ? "Törhetetlen fenség befejezése" : "Törhetetlen fenség aktiválása")
+                              : entry.feature.id === "bardic-inspiration"
                               ? "Felhasználás rögzítése"
                               : entry.feature.id === "warding-flare"
                                 ? "Reakció használata"
                                 : rollCount
                                 ? "Használat / dobás"
                                 : "Használat"}
+                        </button>
+                      )}
+                      {entry.feature.id === "unbreakable-majesty" && resource && (character.classLevels.find((item) => item.classId === "bard")?.level ?? 0) >= 14 && (
+                        <div className="ddb-feature-controls">
+                          <small>{character.unbreakableMajestyActive && !hasIncapacitatingCondition(character.conditions) ? "Aktív · 1 percig vagy Cselekvőképtelenségig. A körönkénti kiváltás " + (character.unbreakableMajestyTriggeredThisTurn ? "már felhasználva." : "még elérhető.") : "A képesség jelenleg nem aktív."}</small>
+                          {character.unbreakableMajestyActive && !hasIncapacitatingCondition(character.conditions) && (
+                            <>
+                              <button type="button" className="ddb-secondary-button" disabled={character.unbreakableMajestyTriggeredThisTurn === true} onClick={markUnbreakableMajestyTrigger}>Első találat jelölése · Karizma mentő</button>
+                              <button type="button" className="ddb-secondary-button" onClick={resetUnbreakableMajestyTurn}>Új kör kezdete · kiváltás visszaállítása</button>
+                            </>
+                          )}
+                          {hasIncapacitatingCondition(character.conditions) && <small>A Cselekvőképtelen állapot véget vet a képességnek; kapcsold ki a fenti gombbal.</small>}
+                          <small>A támadó Karizma mentőjének DC-je: {spellSaveDC(derived.proficiencyBonus, derived.abilities.cha.modifier)}. A támadó mentődobását a mesélő kezeli.</small>
+                        </div>
+                      )}
+                      {entry.feature.id === "mantle-of-majesty" && resource && (character.classLevels.find((item) => item.classId === "bard")?.level ?? 0) >= 6 && (
+                        <div className="ddb-feature-controls">
+                          {character.concentrationSpell?.spellId === "mantle-of-majesty" ? (
+                            <small>Fenség köpenye aktív · {character.concentrationSpell.remainingSeconds ?? 60} mp · összpontosítás. A Parancs varázslatot a bárdvarázskönyvben bónuszakcióként mondhatod el varázshely nélkül.</small>
+                          ) : (
+                            <button type="button" className="ddb-secondary-button" disabled={resource.current <= 0 || character.turnActionUsage?.bonusAction === true || !rollReady} onClick={() => { const command = bardSpellList.find((spell) => spell.id === "command"); if (command) void castSpell(command, false, false, undefined, true); }}>Fenség köpenye aktiválása · Parancs</button>
+                          )}
+                          {resource.current < resource.max && derived.spellSlots.filter((slot) => slot.level >= 5 && slot.current > 0).map((slot) => (
+                            <button key={slot.id} type="button" className="ddb-secondary-button" onClick={() => restoreMantleOfMajestyWithSlot(slot)}>
+                              {slot.level}. szintű varázshely elköltése · Fenség köpenye visszaállítása
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {entry.feature.id === "bardic-inspiration" &&
+                        (character.classLevels.find((item) => item.classId === "bard")?.level ?? 0) >= 5 &&
+                        resource && resource.current < resource.max && derived.spellSlots.some((slot) => slot.current > 0) && (
+                        <div className="ddb-feature-controls">
+                          <small>Az Inspiráció forrása képességgel egy varázslathely elköltésével, akció nélkül visszanyerhetsz egy Bárdi inspirációt.</small>
+                          {derived.spellSlots.filter((slot) => slot.current > 0).map((slot) => (
+                            <button
+                              key={slot.id}
+                              type="button"
+                              className="ddb-secondary-button"
+                              onClick={() => restoreBardicInspirationWithSlot(slot)}
+                            >
+                              {slot.casterType === "pact" ? "Paktumhely" : `${slot.level}. szintű varázslathely`} elköltése · 1 inspiráció vissza
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {entry.feature.id === "berserker-intimidating-presence" && resource && resource.current <= 0 && (
+                        <button
+                          type="button"
+                          className="ddb-secondary-button"
+                          disabled={!derived.resources.find((item) => item.id === "barbarian.rage") || (derived.resources.find((item) => item.id === "barbarian.rage")?.current ?? 0) <= 0}
+                          onClick={() => {
+                            const rageResource = derived.resources.find((item) => item.id === "barbarian.rage");
+                            if (!rageResource || rageResource.current <= 0) return;
+                            setCharacter((current) => {
+                              const featureUses = current.resources?.featureUses ?? {};
+                              const currentRageUses = featureUses[rageResource.id] ?? rageResource.max;
+                              if (currentRageUses <= 0) return current;
+                              return {
+                                ...current,
+                                resources: {
+                                  ...current.resources,
+                                  featureUses: {
+                                    ...featureUses,
+                                    [rageResource.id]: currentRageUses - 1,
+                                    [resource.id]: resource.max,
+                                  },
+                                },
+                              };
+                            });
+                            setSpellCastNotice("A Félelmetes jelenlét használata visszaállt egy Dühöngés-használat elköltésével. Ez nem igényelt akciót.");
+                          }}
+                        >
+                          Dühöngés-használat elköltése · Félelmetes jelenlét visszaállítása
                         </button>
                       )}
                       {entry.feature.id === "war-gods-blessing" && warGodsBlessingOpen && (
@@ -3260,11 +5474,15 @@ function Index() {
                     </div>
                   );
                 })}
+                      </div>
+                    </section>
+                  );
+                })}
               </div>
             </article>
           )}
 
-          {(derived.spells.length > 0 || clericLevel > 0 || Boolean(character.concentrationSpell) || (character.activeSpellEffects?.length ?? 0) > 0) && (
+          {canUseSpellbook && (
             <article className="ddb-panel ddb-spells-panel">
               <div className="ddb-panel-heading">
                 <h3>VARÁZSLATOK</h3>
@@ -3458,10 +5676,12 @@ function Index() {
                               {character.concentrationSpell.spellId === "spirit-guardians" && (
                                 <>
                                   <p className="ddb-muted">
-                                    Őrző szellemek (Spirit Guardians): 15 láb sugarú aura. A lény akkor tesz Bölcsesség-mentőt,
-                                    amikor először belép az aurába egy körben, vagy ott kezdi a körét. Sikertelen mentőnél
-                                    3d8 sugárzó (jó vagy semleges) vagy 5d8 nekrotikus (gonosz) sebzést szenved;
-                                    sikeresnél feleannyit. A sebzés minden 5. szint feletti varázshelyszinttel 1d8-cal nő.
+                                    Őrző szellemek (Spirit Guardians): 15 láb sugarú aura. Az általad kijelölt lények kivételével
+                                    minden lény sebessége a felére csökken. Egy lény Bölcsesség-mentőt dob,
+                                    amikor az aura belép a helyére, amikor belép az aurába, vagy ott fejezi be a körét.
+                                    Egy lény körönként csak egyszer dob mentőt. Sikertelenség esetén 3d8 sugárzó
+                                    (jó vagy semleges), illetve 5d8 nekrotikus (gonosz) sebzést szenved; siker esetén
+                                    feleannyit. A sebzés minden 5. szint feletti varázshelyszinttel 1d8-cal nő.
                                   </p>
                                   <div className="ddb-spellbook-entry-actions">
                                     {derived.spells.find((spell) => spell.id === "spirit-guardians")?.rollOptions?.map((option) => (
@@ -3473,8 +5693,7 @@ function Index() {
                                         onClick={() => void rollActiveSpellOption("spirit-guardians", option.id)}
                                       >
                                         {option.label} dobása
-                                      </button>
-                                    ))}
+                                      </button>                                    ))}
                                   </div>
                                 </>
                               )}
@@ -3519,14 +5738,28 @@ function Index() {
                                 </p>
                               )}
                               {character.concentrationSpell.spellId === "insect-plague" && (
-                                <p className="ddb-muted">
-                                  Rovarfelhő (Insect Plague): jegyezd fel a 20 láb sugarú rovarfelhő középpontját. A terület nehéz terep, és a benne lévő lények a varázslat leírása szerint szenvedik el a hatásokat.
-                                </p>
+                                <>
+                                  <p className="ddb-muted">
+                                    Rovarfelhő (Insect Plague): amikor a raj megjelenik, a területén lévő lények Állóképesség-mentőt dobnak. Egy lény akkor is mentőt dob, amikor egy körben először belép a területre, vagy ott fejezi be a körét; körönként csak egyszer. Sikertelen mentőnél 4d10 szúró sebzést szenved, sikeresnél feleannyit. A sebzés minden 5. szint feletti varázshelyszinttel 1d10-zel nő.
+                                  </p>
+                                  <div className="ddb-spellbook-entry-actions">
+                                    <button type="button" className="ddb-spellbook-cast-button" disabled={!rollReady} onClick={() => void rollActiveSpellOption("insect-plague", "area-damage")}>
+                                      Rovarfelhő sebzésének dobása
+                                    </button>
+                                  </div>
+                                </>
                               )}
                               {character.concentrationSpell.spellId === "blade-barrier" && (
-                                <p className="ddb-muted">
-                                  Pengefal (Blade Barrier): jegyezd fel a fal helyét és tájolását. A fal méretét, elhelyezését és az áthaladáskor kiváltott mentőket a mesélővel egyeztesd.
-                                </p>
+                                <>
+                                  <p className="ddb-muted">
+                                    Pengefal (Blade Barrier): a fal területén lévő lények Ügyesség-mentőt dobnak; sikertelen mentőnél 6d10 erő sebzést szenvednek, sikeresnél feleannyit. A mentőt akkor is dobni kell, ha egy lény belép a fal területére vagy ott fejezi be a körét; körönként csak egyszer.
+                                  </p>
+                                  <div className="ddb-spellbook-entry-actions">
+                                    <button type="button" className="ddb-spellbook-cast-button" disabled={!rollReady} onClick={() => void rollActiveSpellOption("blade-barrier", "area-damage")}>
+                                      Pengefal sebzésének dobása
+                                    </button>
+                                  </div>
+                                </>
                               )}
                               {character.concentrationSpell.spellId === "summon-celestial" && (
                                 <p className="ddb-muted">
@@ -3602,9 +5835,24 @@ function Index() {
                                 </p>
                               )}
                               {character.concentrationSpell.spellId === "sunbeam" && (
-                                <p className="ddb-muted">
-                                  Napsugár (Sunbeam): jegyezd fel a sugár irányát vagy az aktuális célterületet. A sugár 60 láb hosszú és 5 láb széles; a mentőket, sebzést és vakságot a játékos vagy a mesélő kezeli.
-                                </p>
+                                <>
+                                  <p className="ddb-muted">
+                                    Napsugár (Sunbeam): a 60 láb hosszú, 5 láb széles sugárban lévő lények Állóképesség-mentőt dobnak.
+                                    Sikertelenség esetén 6d8 sugárzó sebzést szenvednek, és megvakulnak a következő köröd kezdetéig;
+                                    siker esetén csak feleannyi sebzést szenvednek. A varázslat fennállása alatt a Mágikus akcióval
+                                    újabb sugarat hozhatsz létre.
+                                  </p>
+                                  <div className="ddb-spellbook-entry-actions">
+                                    <button
+                                      type="button"
+                                      className="ddb-spellbook-cast-button"
+                                      disabled={!rollReady}
+                                      onClick={() => void rollActiveSpellOption("sunbeam", "radiant-beam")}
+                                    >
+                                      Napsugár sebzésének dobása
+                                    </button>
+                                  </div>
+                                </>
                               )}
                               {character.concentrationSpell.spellId === "dispel-evil-and-good" && (
                                 <p className="ddb-muted">
@@ -3789,9 +6037,62 @@ function Index() {
                             <strong>{effect.name}</strong>
                             {effect.targetName ? ` · Célpont: ${effect.targetName}` : ""}
                             {effect.duration ? ` · ${effect.duration}` : ""}
-                            { ` · ${remainingSpellDurationLabel(effect.remainingSeconds)}` }
+                            {!effect.permanent && ` · ${remainingSpellDurationLabel(effect.remainingSeconds)}`}
                           </span>
 
+                          {effect.spellId === "glyph-of-warding" && (
+                            <div className="ddb-inline-editor">
+                              <p>A rúna addig marad aktív, amíg el nem oszlatják vagy ki nem váltódik. A kiváltó feltételt írd fel, és a játékasztalnál ellenőrizd, teljesült-e.</p>
+                              <label className="ddb-inline-edit">
+                                Rúna típusa
+                                <select value={effect.glyphMode ?? "explosive"} disabled={Boolean(effect.glyphTriggered)} onChange={(event) => setCharacter((current) => ({
+                                  ...current,
+                                  activeSpellEffects: (current.activeSpellEffects ?? []).map((item) => item.spellId === effect.spellId ? { ...item, glyphMode: event.target.value as "explosive" | "spell", glyphSpellId: undefined } : item),
+                                }))}>
+                                  <option value="explosive">Robbanó rúna</option>
+                                  <option value="spell">Varázslatrúna</option>
+                                </select>
+                              </label>
+                              <label className="ddb-inline-edit">
+                                Kiváltó feltétel
+                                <input value={effect.glyphTrigger ?? ""} disabled={Boolean(effect.glyphTriggered)} placeholder="Pl. amikor kinyitják a ládát" onChange={(event) => setCharacter((current) => ({
+                                  ...current,
+                                  activeSpellEffects: (current.activeSpellEffects ?? []).map((item) => item.spellId === effect.spellId ? { ...item, glyphTrigger: event.target.value } : item),
+                                }))} />
+                              </label>
+                              {effect.glyphMode === "explosive" ? (
+                                <>
+                                  <p>Sebzés: {5 + Math.max(0, (effect.slotLevel ?? 3) - 3)}d8. A területen lévők Ügyesség mentőt dobnak; siker esetén fele sebzés.</p>
+                                  <label className="ddb-inline-edit">
+                                    Sebzéstípus
+                                    <select value={effect.damageType ?? "acid"} disabled={Boolean(effect.glyphTriggered)} onChange={(event) => setCharacter((current) => ({
+                                      ...current,
+                                      activeSpellEffects: (current.activeSpellEffects ?? []).map((item) => item.spellId === effect.spellId ? { ...item, damageType: event.target.value as DamageType } : item),
+                                    }))}>
+                                      <option value="acid">Sav</option><option value="cold">Hideg</option><option value="fire">Tűz</option><option value="lightning">Villám</option><option value="thunder">Mennydörgés</option>
+                                    </select>
+                                  </label>
+                                </>
+                              ) : (
+                                <label className="ddb-inline-edit">
+                                  Tárolt, előkészített varázslat (legfeljebb {effect.slotLevel ?? 3}. szint)
+                                  <select value={effect.glyphSpellId ?? ""} disabled={Boolean(effect.glyphTriggered)} onChange={(event) => setCharacter((current) => ({
+                                    ...current,
+                                    activeSpellEffects: (current.activeSpellEffects ?? []).map((item) => item.spellId === effect.spellId ? { ...item, glyphSpellId: event.target.value || undefined } : item),
+                                  }))}>
+                                    <option value="">Válassz varázslatot</option>
+                                    {derived.spells.filter((spell) => (character.preparedSpellIds ?? []).includes(spell.id) && spell.level > 0 && spell.level <= (effect.slotLevel ?? 3)).map((spell) => (
+                                      <option key={spell.id} value={spell.id}>{spellDisplayName(spell)} · {spell.level}. szint</option>
+                                    ))}
+                                  </select>
+                                </label>
+                              )}
+                              <button type="button" disabled={!rollReady || Boolean(effect.glyphTriggered) || (effect.glyphMode === "spell" && !effect.glyphSpellId)} onClick={() => void rollTriggeredSpellDamage(effect.spellId)}>
+                                {effect.glyphMode === "spell" ? "Varázsrúna aktiválása" : "Robbanó rúna sebzésdobása"}
+                              </button>
+                              {effect.glyphTriggered && <p>A rúna aktiválódott; a varázslat véget ért.</p>}
+                            </div>
+                          )}
                           {effect.spellId === "guardian-of-faith" && (
                             <div className="ddb-inline-editor">
                               <p>Az ellenség akkor váltja ki a hatást, ha a fordulójában először a szellem 10 lábán belüli helyre lép, vagy ott kezdi a fordulóját. Ügyesség mentő: sikertelenség esetén 20 sugárzó sebzés, siker esetén fél sebzés. A szellem összesen 60 sebzés után eltűnik.</p>
@@ -3814,6 +6115,31 @@ function Index() {
                                   }}
                                 />
                               </label>
+                            </div>
+                          )}
+                          {effect.spellId === "bestow-curse" && (
+                            <div className="ddb-inline-editor">
+                              <p>Válaszd ki, melyik átokhatást alkalmaztad a célpontra. A negyedik lehetőség esetén minden alkalommal, amikor támadódobással vagy varázslattal sebzést okozol neki, további 1d8 nekrotikus sebzést szenved.</p>
+                              <label className="ddb-inline-edit">
+                                Átokhatás
+                                <select
+                                  value={effect.curseOption ?? "ability"}
+                                  onChange={(event) => setCharacter((current) => ({
+                                    ...current,
+                                    activeSpellEffects: (current.activeSpellEffects ?? []).map((item) => item.spellId === effect.spellId ? { ...item, curseOption: event.target.value as "ability" | "attacks" | "dodge" | "extraDamage" } : item),
+                                  }))}
+                                >
+                                  <option value="ability">Hátrány egy választott képesség próbáira és mentődobásaira</option>
+                                  <option value="attacks">Hátrány a célpont támadásaira ellened</option>
+                                  <option value="dodge">Bölcsesség mentő vagy Kitérés akció a kör elején</option>
+                                  <option value="extraDamage">További 1d8 nekrotikus sebzés támadódobás vagy varázslat okozta sebzéskor</option>
+                                </select>
+                              </label>
+                              {effect.curseOption === "extraDamage" && (
+                                <button type="button" disabled={!rollReady} onClick={() => void rollTriggeredSpellDamage(effect.spellId)}>
+                                  1d8 nekrotikus sebzés dobása (amikor sebzést okozol)
+                                </button>
+                              )}
                             </div>
                           )}
                           {effect.spellId === "geas" && (
@@ -4030,6 +6356,22 @@ function Index() {
                   </div>
                 </div>
               )}
+              {bardLevel > 0 && (
+                <BardSpellbook
+                  character={character}
+                  spells={contentSpells}
+                  onCharacterChange={setCharacter}
+                  onCast={(spell, viaMantle) => void castSpell(spell, false, false, undefined, viaMantle)}
+                />
+              )}
+              {druidClassLevel(character) > 0 && (
+                <DruidSpellbook
+                  character={character}
+                  spells={contentSpells}
+                  onCharacterChange={setCharacter}
+                  onCast={(spell) => void castSpell(spell)}
+                />
+              )}
               {clericLevel > 0 && (
                 <section className="ddb-cleric-spellbook" aria-label="Papi varázskönyv">
                   <div className="ddb-spellbook-toolbar">
@@ -4144,8 +6486,21 @@ function Index() {
                       <p className="ddb-muted">Ehhez a doménhez még nincs feloldott varázslat az adatbázisban.</p>
                     )}
                   </section>
-                  <div className="ddb-spellbook-list">
-                    {filteredClericSpells.map((spell) => {
+                  <section className="ddb-prepared-spells ddb-compact-spell-picker" aria-label="Választható papi varázslatok">
+                    <h4>Választható varázslatok</h4>
+                    <label className="ddb-field">Varázslat kiválasztása
+                      <select value={selectedClericSpellId} onChange={(event) => setSelectedClericSpellId(event.target.value)}>
+                        <option value="">Válassz varázslatot…</option>
+                        {filteredClericSpells.map((spell) => (
+                          <option key={spell.id} value={spell.id}>
+                            {spellDisplayName(spell)} · {spell.level === 0 ? "Varázstrükk" : spell.level + ". szint"}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {(() => {
+                      const spell = filteredClericSpells.find((entry) => entry.id === selectedClericSpellId);
+                      if (!spell) return <p className="ddb-muted">Válassz egy varázslatot a teljes leírás megtekintéséhez.</p>;
                       const extraCantrip = spell.level === 0 && character.divineOrder === "thaumaturge" && character.divineOrderCantripId === spell.id;
                       const automatic = clericAutomaticSpellIds.includes(spell.id) || extraCantrip;
                       const canCast = canCastClericSpell(character, spell, clericAutomaticSpellIds);
@@ -4157,127 +6512,73 @@ function Index() {
                         ? selectedCantripIds.length >= clericCantripMax
                         : preparedSpellIds.length >= clericPreparedMax;
                       const slotOptions = availableSpellSlots(spell);
-                    const slot = availableSpellSlot(spell, selectedSpellSlotLevels[spell.id]);
-                      const expanded = expandedClericSpellId === spell.id;
+                      const slot = availableSpellSlot(spell, selectedSpellSlotLevels[spell.id]);
                       const components = [
                         spell.components.verbal ? "V" : "",
                         spell.components.somatic ? "S" : "",
                         spell.components.material ? "M" : "",
                       ].filter(Boolean).join(", ");
                       return (
-                        <article className="ddb-spellbook-entry" key={spell.id}>
-                          <div className="ddb-spellbook-entry-heading">
-                            <div>
-                              <strong>{spellDisplayName(spell)}</strong>
-                              <small>
-                                {spell.level === 0 ? "Varázstrükk" : `${spell.level}. szint`} · {spell.school ?? "Iskola nincs megadva"} · {spell.castingTime} · {spell.range}
-                              </small>
+                        <div className="ddb-compact-spell-preview">
+                          <strong>{spellDisplayName(spell)}</strong>
+                          <small>{spell.level === 0 ? "Varázstrükk" : spell.level + ". szint"} · {spell.school ?? "Iskola nincs megadva"}</small>
+                          <div className="ddb-spellbook-details ddb-prepared-spell-details">
+                            <p>{spell.description || "Ehhez a varázslathoz még nincs leírás."}</p>
+                            <div className="ddb-spellbook-metadata">
+                              <span>Varázslási idő: {spell.castingTime}</span>
+                              <span>Hatótáv: {spell.range}</span>
+                              <span>Időtartam: {spell.duration ?? "—"}</span>
+                              <span>Összetevők: {components || "—"}{spell.components.material && spell.components.materialDescription ? " · " + spell.components.materialDescription : ""}</span>
+                              <span>{spell.concentration ? "Összpontosítást igényel" : "Nem igényel összpontosítást"}</span>
+                              {spell.ritual && <span>Rituálé: +10 perc, varázshely nélkül</span>}
                             </div>
-                            <span className={automatic ? "ddb-spell-status automatic" : canCast ? "ddb-spell-status prepared" : "ddb-spell-status"}>
-                              {extraCantrip ? "Isteni Rend bónusz" : clericDomainIds.includes(spell.id) ? "Mindig előkészített doménvarázslat" : clericAutomaticSpellIds.includes(spell.id) ? "Automatikusan biztosított" : canCast ? (spell.level === 0 ? "Kiválasztva" : "Előkészítve") : "Nincs előkészítve"}
-                            </span>
                           </div>
+                          <button
+                            type="button"
+                            className="ddb-spellbook-select-button"
+                            disabled={automatic || (!manuallySelected && (!levelAllowed || limitReached))}
+                            onClick={() => setCharacter((current) => toggleClericSpell(current, spell, clericSpellList, clericAutomaticSpellIds))}
+                          >
+                            {automatic ? "Automatikusan előkészítve" : manuallySelected ? "Eltávolítás" : spell.level === 0 ? "Kiválasztás" : "Előkészítés"}
+                          </button>
+                          {slotOptions.filter((option) => option.level > spell.level).length > 0 && (
+                            <label className="ddb-spell-slot-picker">
+                              Varázshely szintje
+                              <select
+                                value={String(slot?.level ?? "")}
+                                disabled={!rollReady || !canCast}
+                                onChange={(event) => setSelectedSpellSlotLevels((current) => ({ ...current, [spell.id]: Number(event.target.value) }))}
+                              >
+                                {slotOptions.map((option) => (
+                                  <option key={option.id} value={option.level}>
+                                    {option.level}. szint · {option.current}/{option.max} elérhető
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          )}
+                          {spellTargetCountForSlot(spell, slot?.level ?? spell.level) !== undefined && (
+                            <small className="ddb-muted">Célpontok: legfeljebb {spellTargetCountForSlot(spell, slot?.level ?? spell.level)}</small>
+                          )}
                           <div className="ddb-spellbook-entry-actions">
-                            <button type="button" className="ddb-spellbook-detail-button" aria-expanded={expanded} onClick={() => setExpandedClericSpellId(expanded ? null : spell.id)}>
-                              {expanded ? "Részletek elrejtése" : "Részletek"}
-                            </button>
-                            <button
-                              type="button"
-                              className="ddb-spellbook-select-button"
-                              disabled={automatic || (!manuallySelected && (!levelAllowed || limitReached))}
-                              onClick={() => setCharacter((current) => toggleClericSpell(current, spell, clericSpellList, clericAutomaticSpellIds))}
-                            >
-                              {automatic ? "Automatikus" : manuallySelected ? "Eltávolítás" : spell.level === 0 ? "Kiválasztás" : "Előkészítés"}
-                            </button>
-{slotOptions.filter((option) => option.level > spell.level).length > 0 && (
-
-                              <label className="ddb-spell-slot-picker">
-
-                                Varázshely szintje
-
-                                <select
-
-                                  value={String(slot?.level ?? "")}
-
-                                  disabled={!rollReady || !canCast}
-
-                                  onChange={(event) => setSelectedSpellSlotLevels((current) => ({ ...current, [spell.id]: Number(event.target.value) }))}
-
-                                >
-
-                                  {slotOptions.map((option) => (
-
-                                    <option key={option.id} value={option.level}>
-
-                                      {option.level}. szint · {option.current}/{option.max} elérhető
-
-                                    </option>
-
-                                  ))}
-
-                                </select>
-
-                              </label>
-
-                            )}
-
-                            {spell.id === "toll-the-dead" && (
-                              <label className="ddb-inline-edit">
-                                <input
-                                  type="checkbox"
-                                  checked={tollTheDeadTargetMissingHp}
-                                  onChange={(event) => setTollTheDeadTargetMissingHp(event.target.checked)}
-                                />
-                                A célpontnak hiányzik legalább 1 ÉP-je (1d12)
-                              </label>
-                            )}
-                            {spellTargetCountForSlot(spell, slot?.level ?? spell.level) !== undefined && (
-                              <small className="ddb-muted" aria-live="polite">
-                                Célpontok: legfeljebb {spellTargetCountForSlot(spell, slot?.level ?? spell.level)}
-                              </small>
-                            )}
-                            <button
-
-                              type="button"
-
-                              className="ddb-spellbook-cast-button"
-
+                            <button type="button" className="ddb-spellbook-cast-button"
                               disabled={!rollReady || !canCast || (spell.level > 0 && slot === undefined)}
-
-                              onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}
-
-                            >
-
-                              Elmondás{slot ? ` · ${slot.level}. szint` : ""}
-
+                              onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}>
+                              Elmondás{slot ? " · " + slot.level + ". szint" : ""}
                             </button>
                             {spell.ritual && spell.level > 0 && (
-                              <button
-                                type="button"
-                                className="ddb-spellbook-ritual-button"
+                              <button type="button" className="ddb-spellbook-ritual-button"
                                 disabled={!rollReady || !canCast}
-                                onClick={() => void castSpell(spell, false, true)}
-                              >
+                                onClick={() => void castSpell(spell, false, true)}>
                                 Rituáléként (+10 perc)
                               </button>
                             )}
                           </div>
-                          {expanded && (
-                            <div className="ddb-spellbook-details">
-                              <p>{spell.description || "Ehhez a varázslathoz még nincs leírás."}</p>
-                              <div className="ddb-spellbook-metadata">
-                                <span>Időtartam: {spell.duration ?? "—"}</span>
-                                <span>Összetevők: {components || "—"}{spell.components.material && spell.components.materialDescription ? ` · ${spell.components.materialDescription}` : ""}</span>
-                                <span>{spell.concentration ? "Összpontosítást igényel" : "Nem igényel összpontosítást"}</span>
-                                {spell.ritual && <span>Rituálé: +10 perc, varázshely nélkül</span>}
-                              </div>
-                            </div>
-                          )}
-                        </article>
+                        </div>
                       );
-                    })}
+                    })()}
                     {filteredClericSpells.length === 0 && <p className="ddb-empty-spellbook">Nincs a keresésnek megfelelő varázslat.</p>}
-                  </div>
+                  </section>
                 </section>
               )}
               {derived.spells.filter((spell) => clericLevel === 0 || !isClericSpell(spell)).length > 0 && (
@@ -4339,19 +6640,23 @@ function Index() {
                               Célpontok: legfeljebb {spellTargetCountForSlot(spell, slot?.level ?? spell.level)}
                             </small>
                           )}
-                          <button
-
-                            type="button"
-
-                            disabled={!rollReady || (spell.level > 0 && slot === undefined)}
-
-                            onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}
-
-                          >
-
-                            Elmondás{slot ? ` · ${slot.level}. szint` : ""}
-
-                          </button>
+                          { ["speak-with-animals", "beast-sense", "commune-with-nature"].includes(spell.id) ? (
+                            <button
+                              type="button"
+                              disabled={!rollReady || !hasWildHeartRitualSpells || (spell.id === "commune-with-nature" && barbarianClassLevel < 10)}
+                              onClick={() => void castSpell(spell, false, true)}
+                            >
+                              Rituálé elvégzése · varázshely nélkül · +10 perc
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={!rollReady || (spell.level > 0 && slot === undefined)}
+                              onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}
+                            >
+                              Elmondás{slot ? ` · ${slot.level}. szint` : ""}
+                            </button>
+                          )}
 
                         </div>
                       </div>
@@ -4362,73 +6667,113 @@ function Index() {
             </article>
           )}
 
-          <article className="ddb-panel ddb-skills-panel" id="kepzettsegek">
-            <div className="ddb-panel-heading">
-              <div>
-                <span className="ddb-eyebrow">PRÓBÁK</span>
-                <h3>Képzettségek</h3>
-              </div>
-              <span>◈</span>
-            </div>
-            <div className="ddb-skills-grid">
-              {SKILLS.map((skill) => (
-                <div className="ddb-skill-row" key={skill.id}>
-                  <button
-                    type="button"
-                    className={`ddb-proficiency-toggle ${character.skills[skill.id] ? "is-proficient" : ""}`}
-                    aria-label={`${skill.name} jártasságának váltása`}
-                    aria-pressed={(character.skills[skill.id] ?? 0) > 0}
-                    onClick={() =>
-                      setCharacter({
-                        ...character,
-                        skills: {
-                          ...character.skills,
-                          [skill.id]: (((character.skills[skill.id] ?? 0) + 1) % 3) as ProfLevel,
-                        },
-                      })
-                    }
-                  >
-                    {(character.skills[skill.id] ?? 0) === 2
-                      ? "E"
-                      : (character.skills[skill.id] ?? 0) === 1
-                        ? "J"
-                        : "·"}
-                  </button>
-                  <span>
-                    {skill.name}{" "}
-                    <small>
-                      ({ABILITIES.find((ability) => ability.id === skill.ability)?.short})
-                    </small>
-                  </span>
-                  <button
-                    className="ddb-row-roll"
-                    type="button"
-                    disabled={!rollReady}
-                    aria-label={`${skill.name}: ${signed(derived.skills[skill.id]?.bonus ?? 0)}`}
-                    onClick={() =>
-                      void performRoll(
-                        `1d20${signed(derived.skills[skill.id]?.bonus ?? 0)}`,
-                        skill.name,
-                        "skill",
-                        false,
-                        `skill.${skill.id}`,
-                      )
-                    }
-                  >
-                    {signed(derived.skills[skill.id]?.bonus ?? 0)}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </article>
           <article className="ddb-panel ddb-attacks-panel">
             <div className="ddb-panel-heading">
               <div>
                 <span className="ddb-eyebrow">DOBÁSOK</span>
                 <h3>Támadások</h3>
               </div>
-              <span>⚔</span>
+              <button type="button" className="ddb-secondary-button" onClick={() => {
+                  setCharacter((current) => {
+                    const barbarianLevel = current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+                    const rageTurn = advanceBarbarianRageTurn(
+                      barbarianLevel,
+                      current.barbarianRageActive === true,
+                      current.barbarianRageExtensionDue === true,
+                      current.barbarianRageExtendedThisTurn === true,
+                    );
+                    const rageEnded = current.barbarianRageActive === true && !rageTurn.active;
+                    const rageOfTheGodsRoundsElapsed = current.barbarianZealotRageOfTheGodsActive === true
+                      ? Math.min(10, (current.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0) + 1)
+                      : (current.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0);
+                    const rageOfTheGodsExpired = current.barbarianZealotRageOfTheGodsActive === true && rageOfTheGodsRoundsElapsed >= 10;
+                    return {
+                      ...current,
+                      barbarianZealotRageOfTheGodsRoundsElapsed: rageOfTheGodsRoundsElapsed,
+                      ...(rageOfTheGodsExpired ? { barbarianZealotRageOfTheGodsActive: false } : {}),
+                      barbarianRageActive: rageTurn.active,
+                      barbarianRageExtensionDue: rageTurn.extensionDue,
+                      barbarianRageExtendedThisTurn: rageTurn.extendedThisTurn,
+                      ...(rageEnded ? {
+                        barbarianWorldTreeTravel150UsedThisRage: false,
+                        barbarianWildHeartLionAuraApplied: false,
+                        barbarianWorldTreeVitalitySurgeAvailable: false,
+                        barbarianZealotFanaticalFocusUsedThisRage: false,
+                      } : {}),
+                      turnActionUsage: { action: false, bonusAction: false, reaction: false },
+                      barbarianFrenzyUsedThisTurn: false,
+                      barbarianDivineFuryUsedThisTurn: false,
+                      barbarianBrutalStrikeUsedThisTurn: false,
+                      barbarianWorldTreeLifeGivingForceUsedThisTurn: false,
+                      barbarianWorldTreeBranchesReactionUsed: false,
+                      barbarianZealotRescueReactionUsedThisRound: false,
+                      barbarianRecklessAttackActive: false,
+                      barbarianFirstAttackRollMadeThisTurn: false,
+                      barbarianWildHeartWolfTargetNearby: false,
+                      barbarianWildHeartEagleBonusActionUsedThisTurn: false,
+                      barbarianWorldTreeFreeTeleportAvailable: false,
+                      barbarianWorldTreeTeleportUsedThisTurn: false,
+                      barbarianWildHeartRamTargetEligible: false,
+                      barbarianWildHeartRamProneApplied: false,
+                      barbarianInstinctivePounceAvailable: false,
+                    };
+                  });
+                  setBrutalStrikeAttackId(null);
+                  setCharacter((current) => ({ ...current, barbarianBerserkerRetaliationUsedThisRound: false }));
+                  setBrutalStrikeMessage(null);
+                  setPendingCritical({});
+                  setPendingAttackContexts({});
+                  setDivineStrikeUsed(false);
+                  setAttackActionTypes({});
+                  setReactionAttacksOnOwnTurn({});
+                }}>Új kör · körönkénti képességek visszaállítása</button>
             </div>
+            {(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 5 && (
+              <section className="ddb-feature-controls" role="status">
+                <strong>Extra Attack · 2 támadás az Attack akcióval</strong>
+                <small>Az 5. barbárszinttől, amikor a Támadás akciót választod, kétszer támadhatsz. A két támadást külön-külön indítsd a támadáslistából; ez nem jelent két külön akciót, és nem ad további bónuszakciót vagy reakciót.</small>
+              </section>
+            )}
+            {(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) > 0 && (() => {
+              const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+              const choiceCount = barbarianWeaponMasteryCount(barbarianLevel);
+              const choices = character.barbarianWeaponMasteryChoices ?? [];
+              return (
+                <section className="ddb-feature-controls">
+                  <strong>Fegyverjártasság (Weapon Mastery) · {choices.filter(Boolean).length}/{choiceCount}</strong>
+                  <small>Bármely egyszerű vagy hadi közelharci fegyvertípus közül választhatsz. A 4., 8., 12., 16. és 19. barbárszinten új választási hely nyílik meg.</small>
+                  {Array.from({ length: choiceCount }, (_, index) => (
+                    <label className="ddb-inline-edit" key={index}>
+                      {index < 2 ? "Alapválasztás " + (index + 1) : "További választás " + (index - 1)}
+                      <select
+                        value={choices[index] ?? ""}
+                        disabled={Boolean(choices[index]) && character.barbarianWeaponMasteryChangedSinceLongRest === true}
+                        onChange={(event) => {
+                          const nextChoice = event.target.value;
+                          setCharacter((current) => {
+                            const currentChoices = current.barbarianWeaponMasteryChoices ?? [];
+                            if (nextChoice && currentChoices.some((choice, choiceIndex) => choice === nextChoice && choiceIndex !== index)) return current;
+                            const nextChoices = [...currentChoices];
+                            nextChoices[index] = nextChoice;
+                            return {
+                              ...current,
+                              barbarianWeaponMasteryChoices: nextChoices,
+                              ...(currentChoices[index] ? { barbarianWeaponMasteryChangedSinceLongRest: true } : {}),
+                            };
+                          });
+                        }}
+                      >
+                        <option value="" disabled={Boolean(choices[index])}>Válassz fegyvertípust</option>
+                        {BARBARIAN_WEAPON_MASTERY_WEAPONS.map((weapon) => (
+                          <option key={weapon.id} value={weapon.id} disabled={choices.some((choice, choiceIndex) => choice === weapon.id && choiceIndex !== index)}>{weapon.label}</option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                  <small>{character.barbarianWeaponMasteryChangedSinceLongRest ? "A hosszú pihenő utáni fegyvercsere már felhasználva." : "Hosszú pihenőnként egy már kiválasztott fegyvertípust lecserélhetsz."}</small>
+                </section>
+              );
+            })()}
             {character.attacks.length === 0 ? (
               <p className="ddb-muted">Ehhez a karakterhez még nincs támadás felvéve.</p>
             ) : (
@@ -4439,9 +6784,300 @@ function Index() {
                       <strong>{attack.name}</strong>
                       <small>
                         Támadás {signed(attackBonus(character, attack))} ·{" "}
-                        {damageFormula(character, attack)} {attack.damageType}
+                        {damageFormula(character, attack)}{character.barbarianRageActive && attack.ability === "str" ? ` +${(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 16 ? 4 : (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 9 ? 3 : 2} Dühöngés` : ""} {attack.damageType}
                       </small>
+                      {(attack.weaponProperties?.length || attack.mastery) ? (
+                        <small>
+                          {attack.weaponProperties?.map((property) => ({
+                            heavy: "Nehéz", versatile: "Sokoldalú", reach: "Elérő", finesse: "Finom", light: "Könnyű",
+                            thrown: "Dobható", "two-handed": "Kétkezes", "two-handed-unless-mounted": "Kétkezes (hátason kívül)", loading: "Újratöltés", ammunition: "Lőszer",
+                          }[property])).join(" · ")}{attack.weaponId === "lance" && attack.usingMount ? " · Hátason" : ""}
+                          {attack.mastery ? <span className="ddb-weapon-mastery-highlight">MESTERI TULAJDONSÁG · {attack.mastery.toUpperCase()}</span> : ""}
+                        </small>
+                      ) : null}
+                      {(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 9 && attack.ability === "str" && (
+                        <div className="ddb-feature-controls">
+                          <label className="ddb-inline-edit">
+                            <input
+                              type="checkbox"
+                              checked={brutalStrikeAttackId === attack.id}
+                              disabled={!character.barbarianRecklessAttackActive || brutalStrikeUsedThisTurn}
+                              onChange={(event) => { setBrutalStrikeAttackId(event.target.checked ? attack.id : null); setBrutalStrikeMessage(null); }}
+                            />
+                            Brutális csapás ezen a támadáson (lemondás az előnyről)
+                          </label>
+                          {brutalStrikeAttackId === attack.id && (() => {
+                            const level = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
+                            const effects = [
+                              { value: "forceful-blow", label: "Erőteljes ütés (Forceful Blow)" },
+                              { value: "hamstring-blow", label: "Térdgyengítő ütés (Hamstring Blow)" },
+                              ...(level >= 13 ? [
+                                { value: "staggering-blow", label: "Megtántorító csapás (Staggering Blow)" },
+                                { value: "sundering-blow", label: "Páncéltörő csapás (Sundering Blow)" },
+                              ] : []),
+                            ] as const;
+                            return <>
+                              <label className="ddb-inline-edit">
+                                Brutális csapás hatása
+                                <select value={brutalStrikeEffect} onChange={(event) => {
+                                  const next = event.target.value as typeof brutalStrikeEffect;
+                                  setBrutalStrikeEffect(next);
+                                  if (next === brutalStrikeSecondEffect) setBrutalStrikeSecondEffect(next === "forceful-blow" ? "hamstring-blow" : "forceful-blow");
+                                }}>
+                                  {effects.map((effect) => <option key={effect.value} value={effect.value}>{effect.label}</option>)}
+                                </select>
+                              </label>
+                              {level >= 17 && (
+                                <label className="ddb-inline-edit">
+                                  Második, eltérő hatás
+                                  <select value={brutalStrikeSecondEffect} onChange={(event) => setBrutalStrikeSecondEffect(event.target.value as typeof brutalStrikeSecondEffect)}>
+                                    {effects.filter((effect) => effect.value !== brutalStrikeEffect).map((effect) => <option key={effect.value} value={effect.value}>{effect.label}</option>)}
+                                  </select>
+                                </label>
+                              )}
+                            </>;
+                          })()}
+                          {brutalStrikeMessage && <small role="status">{brutalStrikeMessage}</small>}
+                          <small>{brutalStrikeUsedThisTurn ? "Ebben a körben már kiválasztottad a Brutális csapást." : "Aktív Vakmerő támadás szükséges."} A sebzésgombot csak találat után használd; a kiválasztott hatást a célponton kézzel kell követni.</small>
+                        </div>
+                      )}
+                      <details className="ddb-weapon-details">
+                        <summary>Fegyvertulajdonságok és mesteri tulajdonság</summary>
+                        <div className="ddb-inline-editor">
+                          <label className="ddb-inline-edit">
+                            2024-es fegyverkatalógus
+                            <select
+                              value={attack.weaponId ?? ""}
+                              onChange={(event) => {
+                                const weapon = WEAPON_CATALOG.find((item) => item.id === event.target.value);
+                                setCharacter((current) => ({
+                                  ...current,
+                                  attacks: current.attacks.map((item) => item.id === attack.id
+                                    ? weapon ? {
+                                        ...item,
+                                        weaponId: weapon.id,
+                                        name: `${weapon.name} (${weapon.englishName})`,
+                                        ability: weapon.attackType === "ranged" ? "dex" : "str",
+                                        attackType: weapon.attackType,
+                                        damage: weapon.damage,
+                                        damageType: weapon.damageType,
+                                        weaponProperties: [...weapon.properties],
+                                        weaponType: weapon.id,
+                                        mastery: weapon.mastery,
+                                        versatileDamage: weapon.versatileDamage,
+                                        usingTwoHands: false,
+                                        usingMount: false,
+                                        weaponNormalRange: weapon.normalRange,
+                                        weaponLongRange: weapon.longRange,
+                                        ammunitionType: weapon.ammunitionType,
+                                      } : {
+                                        ...item,
+                                        weaponId: undefined,
+                                        weaponNormalRange: undefined,
+                                        weaponLongRange: undefined,
+                                        ammunitionType: undefined,
+                                      }
+                                    : item),
+                                }));
+                              }}
+                            >
+                              <option value="">Egyedi / nincs kiválasztva</option>
+                              <optgroup label="Egyszerű közelharci fegyverek">
+                                {WEAPON_CATALOG.filter((weapon) => weapon.category === "simple" && weapon.attackType === "melee").map((weapon) => <option key={weapon.id} value={weapon.id}>{weapon.name} ({weapon.englishName})</option>)}
+                              </optgroup>
+                              <optgroup label="Egyszerű távolsági fegyverek">
+                                {WEAPON_CATALOG.filter((weapon) => weapon.category === "simple" && weapon.attackType === "ranged").map((weapon) => <option key={weapon.id} value={weapon.id}>{weapon.name} ({weapon.englishName})</option>)}
+                              </optgroup>
+                              <optgroup label="Hadi közelharci fegyverek">
+                                {WEAPON_CATALOG.filter((weapon) => weapon.category === "martial" && weapon.attackType === "melee").map((weapon) => <option key={weapon.id} value={weapon.id}>{weapon.name} ({weapon.englishName})</option>)}
+                              </optgroup>
+                              <optgroup label="Hadi távolsági fegyverek">
+                                {WEAPON_CATALOG.filter((weapon) => weapon.category === "martial" && weapon.attackType === "ranged").map((weapon) => <option key={weapon.id} value={weapon.id}>{weapon.name} ({weapon.englishName})</option>)}
+                              </optgroup>
+                            </select>
+                          </label>
+                          {attack.weaponId && (() => {
+                            const weapon = WEAPON_CATALOG.find((item) => item.id === attack.weaponId);
+                            return weapon ? <small>{weapon.category === "simple" ? "Egyszerű" : "Hadi"} fegyver · {weapon.weight} · {weapon.cost}{weapon.normalRange ? ` · Hatótáv: ${weapon.weaponNormalRange}/${weapon.weaponLongRange} láb` : ""}{weapon.ammunitionType ? ` · Lőszer: ${weapon.ammunitionType}` : ""}</small> : null;
+                          })()}
+                          <label className="ddb-inline-edit">
+                            Támadás típusa
+                            <select
+                              value={attack.attackType ?? ""}
+                              onChange={(event) => setCharacter((current) => ({
+                                ...current,
+                                attacks: current.attacks.map((item) => item.id === attack.id
+                                  ? { ...item, attackType: event.target.value === "melee" || event.target.value === "ranged" ? event.target.value : undefined }
+                                  : item),
+                              }))}
+                            >
+                              <option value="">Nincs megadva</option>
+                              <option value="melee">Közelharci</option>
+                              <option value="ranged">Távolsági</option>
+                            </select>
+                          </label>
+                          {(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) > 0 && <>
+                            <label className="ddb-inline-edit">
+                              Fegyvertípus a Barbár Fegyverjártassághoz
+                              <select
+                                value={attack.weaponType ?? ""}
+                                onChange={(event) => setCharacter((current) => ({
+                                  ...current,
+                                  attacks: current.attacks.map((item) => item.id === attack.id ? { ...item, weaponType: event.target.value || undefined } : item),
+                                }))}
+                              >
+                                <option value="">Nincs megadva</option>
+                                {BARBARIAN_WEAPON_MASTERY_WEAPONS.map((weapon) => <option key={weapon.id} value={weapon.id}>{weapon.label}</option>)}
+                              </select>
+                            </label>
+                            {attack.weaponType && (character.barbarianWeaponMasteryChoices ?? []).includes(attack.weaponType)
+                              ? <small>Ez a fegyvertípus szerepel a Barbár választásai között.</small>
+                              : attack.weaponType ? <small>Ehhez a fegyvertípushoz a Barbár nem választott Fegyverjártasságot.</small> : null}
+                          </>}
+                          {attack.weaponId === "lance" && (
+                            <div className="ddb-feature-controls">
+                              <label className="ddb-inline-edit">
+                                <input
+                                  type="checkbox"
+                                  checked={attack.usingMount === true}
+                                  onChange={(event) => setCharacter((current) => ({
+                                    ...current,
+                                    attacks: current.attacks.map((item) => item.id === attack.id
+                                      ? { ...item, usingMount: event.target.checked }
+                                      : item),
+                                  }))}
+                                />
+                                Hátason ülök (a lovagi lándzsa nem igényel két kezet)
+                              </label>
+                            </div>
+                          )}
+                          {attack.weaponProperties?.includes("versatile") && (
+                            <div className="ddb-feature-controls">
+                              <label className="ddb-inline-edit">
+                                <input
+                                  type="checkbox"
+                                  checked={attack.usingTwoHands === true}
+                                  onChange={(event) => setCharacter((current) => ({
+                                    ...current,
+                                    attacks: current.attacks.map((item) => item.id === attack.id
+                                      ? { ...item, usingTwoHands: event.target.checked }
+                                      : item),
+                                  }))}
+                                />
+                                Két kézzel használom a Sokoldalú fegyvert
+                              </label>
+                              <label className="ddb-inline-edit">
+                                Kétkezes sebzés (Versatile)
+                                <input
+                                  value={attack.versatileDamage ?? ""}
+                                  placeholder="pl. 1d10"
+                                  onChange={(event) => setCharacter((current) => ({
+                                    ...current,
+                                    attacks: current.attacks.map((item) => item.id === attack.id
+                                      ? { ...item, versatileDamage: event.target.value || undefined }
+                                      : item),
+                                  }))}
+                                />
+                              </label>
+                              <small>{attack.usingTwoHands ? "A sebzésdobás a kétkezes sebzésképletet használja." : "A sebzésdobás az alap, egykezes sebzésképletet használja."}</small>
+                            </div>
+                          )}
+                          <strong>Fegyvertulajdonságok</strong>
+                          <div className="ddb-feature-controls">
+                            {WEAPON_PROPERTIES.map((property) => (
+                              <label className="ddb-inline-edit" key={property}>
+                                <input
+                                  type="checkbox"
+                                  checked={attack.weaponProperties?.includes(property) ?? false}
+                                  onChange={(event) => setCharacter((current) => ({
+                                    ...current,
+                                    attacks: current.attacks.map((item) => item.id === attack.id
+                                      ? { ...item, weaponProperties: event.target.checked
+                                          ? [...new Set([...(item.weaponProperties ?? []), property])]
+                                          : (item.weaponProperties ?? []).filter((value) => value !== property) }
+                                      : item),
+                                  }))}
+                                />
+                                {{
+                                  heavy: "Nehéz (Heavy)", versatile: "Sokoldalú (Versatile)", reach: "Elérő (Reach)",
+                                  finesse: "Finom (Finesse)", light: "Könnyű (Light)", thrown: "Dobható (Thrown)",
+                                  "two-handed": "Kétkezes (Two-Handed)", "two-handed-unless-mounted": "Kétkezes, ha nem vagy hátason (Two-Handed unless mounted)", loading: "Újratöltés (Loading)",
+                                  ammunition: "Lőszer (Ammunition)",
+                                }[property]}
+                              </label>
+                            ))}
+                          </div>
+                          <label className="ddb-inline-edit">
+                            Mesteri tulajdonság
+                            <select
+                              value={attack.mastery ?? ""}
+                              onChange={(event) => setCharacter((current) => ({
+                                ...current,
+                                attacks: current.attacks.map((item) => item.id === attack.id
+                                  ? { ...item, mastery: event.target.value ? event.target.value as typeof WEAPON_MASTERIES[number] : undefined }
+                                  : item),
+                              }))}
+                            >
+                              <option value="">Nincs megadva</option>
+                              {WEAPON_MASTERIES.map((mastery) => <option key={mastery} value={mastery}>{mastery.toUpperCase()}</option>)}
+                            </select>
+                          </label>
+                          <small>A fegyver adatainak megadása később a képességek és a tárgyrendszer automatikus kezelését is támogatja.</small>
+                        </div>
+                      </details>
+                      {character.subclasses?.barbarian === "path-of-the-world-tree" &&
+                        (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 10 &&
+                        attack.attackType === "melee" &&
+                        (attack.weaponProperties?.includes("heavy") || attack.weaponProperties?.includes("versatile")) && (
+                          <div className="ddb-feature-controls">
+                            <small><strong>Sújtó gyökerek (Battering Roots):</strong> a körödben +10 láb elérés ezzel a fegyverrel.</small>
+                            <label className="ddb-inline-edit">
+                              Találatkor választható extra mesteri tulajdonság
+                              <select
+                                value={batteringRootsMasteryOptions(attack.mastery).includes(attack.batteringRootsMastery ?? "push") ? attack.batteringRootsMastery ?? "" : ""}
+                                onChange={(event) => setCharacter((current) => ({
+                                  ...current,
+                                  attacks: current.attacks.map((item) => item.id === attack.id
+                                    ? { ...item, batteringRootsMastery: event.target.value === "push" || event.target.value === "topple" ? event.target.value : undefined }
+                                    : item),
+                                }))}
+                              >
+                                <option value="">Nincs kiválasztva</option>
+                                {batteringRootsMasteryOptions(attack.mastery).map((mastery) => (
+                                  <option key={mastery} value={mastery}>
+                                    {mastery === "push" ? "Lökés (Push)" : "Földre döntés (Topple)"}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <small>Találat esetén, a saját körödben a fegyver normál mesteri tulajdonsága mellett aktiválhatod. A találatot és az ellenfélre gyakorolt hatást kézzel kezeld.</small>
+                          </div>
+                        )}
                     </div>
+                    <label className="ddb-inline-edit">
+                      Akció típusa
+                      <select
+                        value={attackActionTypes[attack.id] ?? "action"}
+                        onChange={(event) => setAttackActionTypes((current) => ({
+                          ...current,
+                          [attack.id]: event.target.value === "bonusAction" || event.target.value === "reaction" ? event.target.value : "action",
+                        }))}
+                      >
+                        <option value="action">Akció</option>
+                        <option value="bonusAction">Bónusz akció</option>
+                        <option value="reaction">Reakció</option>
+                      </select>
+                    </label>
+                    {attackActionTypes[attack.id] === "reaction" && (
+                      <label className="ddb-inline-edit">
+                        <input
+                          type="checkbox"
+                          checked={reactionAttacksOnOwnTurn[attack.id] === true}
+                          onChange={(event) => setReactionAttacksOnOwnTurn((current) => ({ ...current, [attack.id]: event.target.checked }))}
+                        />
+                        Ez a reakció a saját körömben történik
+                      </label>
+                    )}
                     <button
                       type="button"
                       disabled={!rollReady}
@@ -4451,7 +7087,7 @@ function Index() {
                     </button>
                     <button
                       type="button"
-                      disabled={!rollReady}
+                      disabled={!rollReady || !pendingAttackContexts[attack.id]}
                       onClick={() => void performDamageRoll(attack)}
                     >
                       Sebzés{pendingCritical[attack.id] ? " · kritikus" : ""}
@@ -4475,10 +7111,30 @@ function Index() {
               <ol>
                 {rollLog.map((entry, index) => (
                   <li key={`${entry.time}-${index}`}>
-                    <span>
+                    <div className="ddb-roll-entry">
                       <strong>{entry.playerName ? `${entry.playerName} · ${entry.label.replace(`${entry.playerName} · `, "")}` : entry.label}</strong>
                       <small>{entry.formula}</small>
-                    </span>
+                      {bardClassLevel(character) >= 14 && character.subclasses?.bard === "college-of-lore" &&
+                        ["check", "skill", "initiative", "attack"].includes(entry.kind) &&
+                        !(entry.kind === "attack" && entry.natural === 20) && (
+                        <button type="button" className="ddb-spellbook-detail-button"
+                          onClick={() => { setPeerlessSkillMessage(null); setPeerlessTargetDraft({ result: entry, targetNumber: "" }); }}>
+                          Páratlan képesség használata
+                        </button>
+                      )}
+                      {peerlessTargetDraft?.result === entry && (
+                        <form className="ddb-inline-edit" onSubmit={(event) => { event.preventDefault(); void usePeerlessSkill(); }}>
+                          <label>
+                            Célszám (DC / AC)
+                            <input type="number" min="1" step="1" value={peerlessTargetDraft.targetNumber}
+                              onChange={(event) => setPeerlessTargetDraft({ result: entry, targetNumber: event.target.value })} />
+                          </label>
+                          <button type="submit" disabled={!rollReady || isRolling}>Bárdi inspiráció dobása</button>
+                          <button type="button" onClick={() => { setPeerlessTargetDraft(null); setPeerlessSkillMessage(null); }}>Mégse</button>
+                          {peerlessSkillMessage && <small role="status">{peerlessSkillMessage}</small>}
+                        </form>
+                      )}
+                    </div>
                     <b>{entry.total}</b>
                   </li>
                 ))}
@@ -4493,6 +7149,121 @@ function Index() {
               <p>{character.notes}</p>
             </article>
           )}
+          <article className="ddb-panel ddb-equipment-panel">
+            <div className="ddb-panel-heading"><div><span className="ddb-eyebrow">KARAKTERFELSZERELÉS</span><h3>Felszerelés</h3></div><strong>{(character.equipment ?? []).reduce((sum, item) => sum + item.quantity * item.weight, 0).toLocaleString("hu-HU")} font összsúly</strong></div>
+            <form className="ddb-equipment-form" onSubmit={(event) => {
+              event.preventDefault();
+              const data = new FormData(event.currentTarget);
+              const name = String(data.get("name") ?? "").trim();
+              if (!name) return;
+              const slot = String(data.get("slot") ?? "other") as EquipmentEntry["slot"];
+              const armorClassValue = String(data.get("armorClass") ?? "");
+              const dexterityCapValue = String(data.get("dexterityCap") ?? "");
+              const shieldBonusValue = String(data.get("shieldBonus") ?? "");
+              const armorTypeValue = String(data.get("armorType") ?? "");
+              const entry: EquipmentEntry = {
+                id: `equipment-${Date.now()}`, name,
+                quantity: Math.max(1, Math.floor(Number(data.get("quantity")) || 1)),
+                weight: Math.max(0, Number(data.get("weight")) || 0),
+                equipped: data.get("equipped") === "on", slot,
+                ...(armorClassValue !== "" && Number.isFinite(Number(armorClassValue)) ? { armorClass: Math.max(1, Number(armorClassValue)) } : {}),
+                ...(slot === "armor" && ["light", "medium", "heavy"].includes(armorTypeValue) ? { armorType: armorTypeValue as NonNullable<EquipmentEntry["armorType"]> } : {}),
+                ...(dexterityCapValue !== "" && Number.isFinite(Number(dexterityCapValue)) ? { dexterityCap: Math.max(0, Number(dexterityCapValue)) } : {}),
+                ...(shieldBonusValue !== "" && Number.isFinite(Number(shieldBonusValue)) ? { shieldBonus: Math.max(0, Number(shieldBonusValue)) } : {}),
+              };
+              setCharacter((current) => ({ ...current, equipment: [...(current.equipment ?? []), entry] }));
+              event.currentTarget.reset();
+            }}>
+              <label>Tárgy neve<input name="name" required maxLength={120} placeholder="Pl. Hátizsák" /></label>
+              <label>Darab<input name="quantity" type="number" min="1" max="999" defaultValue="1" /></label>
+              <label>Súly (font)<input name="weight" type="number" min="0" step="0.1" defaultValue="0" /></label>
+              <label>Helye<select name="slot"><option value="other">Egyéb</option><option value="armor">Páncél</option><option value="shield">Pajzs</option><option value="head">Fej</option><option value="cloak">Köpeny</option><option value="hands">Kéz</option><option value="feet">Láb</option><option value="ring">Gyűrű</option><option value="neck">Nyak</option><option value="belt">Öv</option></select></label>
+              <label>Páncél AC<input name="armorClass" type="number" min="1" max="30" placeholder="Pl. 14" /></label>
+              <label>Páncéltípus<select name="armorType" defaultValue=""><option value="">Nem páncél</option><option value="light">Könnyű</option><option value="medium">Közepes</option><option value="heavy">Nehéz</option></select></label>
+              <label>Ügyességkorlát<input name="dexterityCap" type="number" min="0" max="10" placeholder="Közepesnél általában 2" /></label>
+              <label>Pajzs AC-bónusz<input name="shieldBonus" type="number" min="0" max="10" placeholder="Alapérték: 2" /></label>
+              <label className="ddb-equipment-check"><input name="equipped" type="checkbox" /> Felszerelve</label>
+              <button type="submit" className="ddb-secondary-button">Tárgy hozzáadása</button>
+            </form>
+            {(character.equipment ?? []).length === 0 ? <p className="ddb-empty-state">Még nincs felvett felszerelés.</p> : <div className="ddb-equipment-list">{(character.equipment ?? []).map((item) => <div className="ddb-equipment-row" key={item.id}><div><strong>{item.name}</strong><small>{item.quantity} db · {item.weight} font/db · {item.slot === "armor" ? `Páncél${item.armorClass ? ` · AC ${item.armorClass}` : ""}${item.armorType ? ` · ${item.armorType}` : ""}` : item.slot === "shield" ? `Pajzs${item.shieldBonus ? ` · +${item.shieldBonus} AC` : ""}` : "Egyéb"}</small></div><label><input type="checkbox" checked={item.equipped} onChange={(event) => setCharacter((current) => ({ ...current, equipment: (current.equipment ?? []).map((entry) => entry.id === item.id ? { ...entry, equipped: event.target.checked } : entry) }))} /> Felszerelve</label><button type="button" aria-label={`${item.name} eltávolítása`} onClick={() => setCharacter((current) => ({ ...current, equipment: (current.equipment ?? []).filter((entry) => entry.id !== item.id) }))}>Eltávolítás</button></div>)}</div>}
+          </article>
+          <article className="ddb-panel ddb-wild-shape-panel">
+            <div className="ddb-panel-heading"><div><span className="ddb-eyebrow">DRUIDA · ALAK VÁLTÁSA</span><h3>Vad alakok</h3></div><strong>{(character.wildShapeForms ?? []).length}/{wildShapeLimits.knownForms} ismert forma</strong></div>
+            <div className="ddb-wild-shape-rules"><span><strong>Alakváltás</strong>{wildShapeResource?.current ?? 0}/{wildShapeResource?.max ?? 0} használat</span><span><strong>Max. kihívási érték</strong>{formatWildShapeCr(wildShapeLimits.maximumChallengeRating)}</span><span><strong>Repülés</strong>{wildShapeLimits.canFly ? "Engedélyezett" : "8. druida szinttől"}</span><span><strong>Időtartam</strong>Legfeljebb {Math.max(1, Math.floor(druidLevel / 2))} óra</span><span><strong>Átváltozáskor kapott ideiglenes ÉP</strong>{isCircleOfTheMoon ? druidLevel * 3 : druidLevel}</span></div>
+            {activeWildShapeForm && <div className="ddb-active-wild-shape"><strong>Aktív alak: {activeWildShapeForm.name}</strong><span>Hátralévő idő: {typeof character.wildShapeRemainingSeconds === "number" ? `${Math.floor(character.wildShapeRemainingSeconds / 3600)} óra ${Math.floor((character.wildShapeRemainingSeconds % 3600) / 60)} perc` : "régi mentésből betöltött forma – az idő nincs követve"}. Az időt a játékban eltelt idő szerint vezesd.</span><div className="ddb-wild-shape-time-controls"><button type="button" className="ddb-secondary-button" disabled={typeof character.wildShapeRemainingSeconds !== "number"} onClick={() => advanceWildShapeTime(600)}>+10 perc eltelt</button><button type="button" className="ddb-secondary-button" disabled={typeof character.wildShapeRemainingSeconds !== "number"} onClick={() => advanceWildShapeTime(3600)}>+1 óra eltelt</button></div><span>A forma statisztikái aktívak; az ideiglenes ÉP-t a karakterlap ÉP-mezője követi.</span><button type="button" className="ddb-secondary-button" disabled={character.turnActionUsage?.bonusAction === true} onClick={endWildShape}>Visszatérés normál alakba · bónuszakció</button></div>}
+            <WildShapeBeastCatalog
+              limits={wildShapeLimits}
+              knownFormCount={(character.wildShapeForms ?? []).length}
+              knownFormIds={(character.wildShapeForms ?? []).map((form) => form.id)}
+              onChoose={(form) => {
+                if ((character.wildShapeForms ?? []).length >= wildShapeLimits.knownForms) {
+                  setSpellCastNotice("Elérted az ismert állatformák számodra engedélyezett maximumát.");
+                  return;
+                }
+                const invalid = validateWildShapeForm(form, wildShapeLimits);
+                if (invalid) {
+                  setSpellCastNotice(invalid);
+                  return;
+                }
+                setCharacter((current) => ({ ...current, wildShapeForms: [...(current.wildShapeForms ?? []), form] }));
+                setSpellCastNotice(`${form.name}: az állatformát hozzáadtad az ismert formáidhoz.`);
+              }}
+            />
+            <form className="ddb-wild-shape-form" onSubmit={(event) => {
+              event.preventDefault();
+              const data = new FormData(event.currentTarget);
+              const name = String(data.get("name") ?? "").trim();
+              if (!name) return;
+              const split = (key: string) => String(data.get(key) ?? "").split(",").map((part) => part.trim()).filter(Boolean);
+              const speeds: WildShapeForm["speeds"] = {};
+              (["walk", "climb", "swim", "fly", "burrow"] as const).forEach((key) => { const value = Number(data.get(key)); if (Number.isFinite(value) && value > 0) speeds[key] = value; });
+              const abilityScores = Object.fromEntries((["str", "dex", "con"] as const).flatMap((ability) => {
+                const value = Number(data.get(`ability-${ability}`));
+                return Number.isFinite(value) && value >= 1 ? [[ability, Math.min(30, Math.floor(value))]] : [];
+              })) as WildShapeForm["abilityScores"];
+              const parseBonuses = (value: string, allowedKeys?: string[]) => Object.fromEntries(value.split(",").flatMap((part) => {
+                const match = part.trim().match(/^([a-z][a-z-]{0,40})\s*:\s*([+-]?\d+)$/i);
+                if (!match || (allowedKeys && !allowedKeys.includes(match[1]!))) return [];
+                return [[match[1]!.toLowerCase(), Math.min(30, Math.max(-20, Number(match[2])))]];
+              }));
+              const skillBonuses = parseBonuses(String(data.get("skillBonuses") ?? ""));
+              const savingThrowBonuses = parseBonuses(String(data.get("savingThrowBonuses") ?? ""), ["str", "dex", "con", "int", "wis", "cha"]) as WildShapeForm["savingThrowBonuses"];
+              const form: WildShapeForm = { id: `wild-shape-${Date.now()}`, name, creatureType: "Beast", size: String(data.get("size") ?? "medium") as WildShapeForm["size"], challengeRating: String(data.get("cr") ?? "0"), armorClass: Math.max(1, Number(data.get("ac")) || 10), hitPoints: Math.max(1, Number(data.get("hp")) || 1), speeds, senses: split("senses"), traits: split("traits"), actions: split("actions"), bonusActions: split("bonusActions"), reactions: split("reactions"), attacks: parseWildShapeAttacks(String(data.get("attacks") ?? "")), ...(Object.keys(abilityScores ?? {}).length ? { abilityScores } : {}), ...(Object.keys(skillBonuses).length ? { skillBonuses } : {}), ...(Object.keys(savingThrowBonuses ?? {}).length ? { savingThrowBonuses } : {}) };
+              const invalid = validateWildShapeForm(form, wildShapeLimits);
+              if (invalid) { setSpellCastNotice(invalid); return; }
+              const replaceFormId = String(data.get("replaceFormId") ?? "");
+              const existingForms = character.wildShapeForms ?? [];
+              if (replaceFormId) {
+                if (character.druidWildShapeFormChangedSinceLongRest) { setSpellCastNotice("Hosszú pihenőnként csak egy ismert formát cserélhetsz le."); return; }
+                if (!existingForms.some((entry) => entry.id === replaceFormId)) return;
+                form.id = replaceFormId;
+                setCharacter((current) => ({ ...current, wildShapeForms: (current.wildShapeForms ?? []).map((entry) => entry.id === replaceFormId ? form : entry), druidWildShapeFormChangedSinceLongRest: true }));
+                setSpellCastNotice("Az ismert állatformát lecserélted. Újabb cserére a következő hosszú pihenő után lesz lehetőséged.");
+              } else {
+                if (existingForms.length >= wildShapeLimits.knownForms) { setSpellCastNotice("Elérted az ismert állatformák számodra engedélyezett maximumát. Hosszú pihenő után egy meglévő formát lecserélhetsz."); return; }
+                setCharacter((current) => ({ ...current, wildShapeForms: [...(current.wildShapeForms ?? []), form] }));
+                setSpellCastNotice("Az új állatformát elmentetted.");
+              }
+              event.currentTarget.reset();
+            }}>
+              <label>Forma neve<input name="name" required maxLength={120} placeholder="Pl. Farkas" /></label>
+              {(character.wildShapeForms ?? []).length > 0 && <label>Ismert forma cseréje (hosszú pihenőnként 1)<select name="replaceFormId" defaultValue="" disabled={character.druidWildShapeFormChangedSinceLongRest}><option value="">Új forma hozzáadása</option>{(character.wildShapeForms ?? []).map((form) => <option key={form.id} value={form.id}>{form.name}</option>)}</select></label>}
+              <label>Méret<select name="size" defaultValue="medium"><option value="tiny">Apró</option><option value="small">Kicsi</option><option value="medium">Közepes</option><option value="large">Nagy</option><option value="huge">Hatalmas</option></select></label>
+              <label>Kihívási érték<input name="cr" defaultValue="1/4" /></label>
+              <label>Védettség (AC)<input name="ac" type="number" min="1" max="40" defaultValue="13" /></label>
+              <label>Állatforma ÉP (csak adatlaphoz)<input name="hp" type="number" min="1" defaultValue="11" /></label>
+              <div className="ddb-wild-shape-ability-fields"><strong>Állati képességértékek (Erő, Ügyesség, Állóképesség)</strong><label>Erő<input name="ability-str" type="number" min="1" max="30" placeholder="Pl. 14" /></label><label>Ügyesség<input name="ability-dex" type="number" min="1" max="30" placeholder="Pl. 14" /></label><label>Állóképesség<input name="ability-con" type="number" min="1" max="30" placeholder="Pl. 12" /></label></div>
+              <label>Képzettségbónuszok (pl. perception:+5, stealth:+4)<input name="skillBonuses" placeholder="perception:+5, stealth:+4" /></label>
+              <label>Mentődobás-bónuszok (pl. dex:+3, con:+4)<input name="savingThrowBonuses" placeholder="dex:+3, con:+4" /></label>
+              <label>Gyalogsebesség<input name="walk" type="number" min="0" placeholder="40" /></label>
+              <label>Mászás<input name="climb" type="number" min="0" /></label><label>Úszás<input name="swim" type="number" min="0" /></label><label>Repülés<input name="fly" type="number" min="0" /></label><label>Ásás<input name="burrow" type="number" min="0" /></label>
+              <label>Érzékek (vesszővel elválasztva)<input name="senses" placeholder="Sötétlátás 60 láb" /></label>
+              <label>Jellemvonások<input name="traits" placeholder="Éles szaglás" /></label>
+              <label>Akciók<input name="actions" placeholder="Többtámadás" /></label><label>Bónuszakciók<input name="bonusActions" placeholder="Pl. gyors mozgás" /></label><label>Reakciók<input name="reactions" placeholder="Pl. hárítás" /></label><label>Részletes támadások (soronként egy, | jellel elválasztva)<textarea name="attacks" rows={3} placeholder={"Harapás | 5 | 5 láb | | 1d8+3 | szúró | Különleges hatás"} /></label>
+              <button type="submit" className="ddb-secondary-button">Forma mentése</button>
+            </form>
+            {(character.wildShapeForms ?? []).length === 0 ? <p className="ddb-empty-state">Még nincs mentett állatforma. Add hozzá a PHB 2024 vagy más engedélyezett szabályforrás alapján.</p> : <div className="ddb-wild-shape-list">{(character.wildShapeForms ?? []).map((form) => <div className={character.activeWildShapeFormId === form.id ? "ddb-wild-shape-card active" : "ddb-wild-shape-card"} key={form.id}><div><strong>{form.name}</strong><small>{WILD_SHAPE_SIZE_LABELS[form.size] ?? form.size} · Kihívási érték {form.challengeRating} · AC {form.armorClass} · Állatforma adat-ÉP {form.hitPoints}</small>{form.abilityScores && <small>Erő {form.abilityScores.str ?? "—"} · Ügyesség {form.abilityScores.dex ?? "—"} · Állóképesség {form.abilityScores.con ?? "—"}</small>}<small>Sebességek: {Object.entries(form.speeds).map(([kind, value]) => `${WILD_SHAPE_SPEED_LABELS[kind] ?? kind}: ${value} láb`).join(" · ") || "Nincs megadva"}</small>{form.senses.length > 0 && <small>Érzékek: {form.senses.join(", ")}</small>}{form.traits.length > 0 && <small>Jellemvonások: {form.traits.join(", ")}</small>}{form.actions.length > 0 && <small>Akciók: {form.actions.join(", ")}</small>}{(form.bonusActions?.length ?? 0) > 0 && <small>Bónuszakciók: {form.bonusActions!.join(", ")}</small>}{(form.reactions?.length ?? 0) > 0 && <small>Reakciók: {form.reactions!.join(", ")}</small>}{form.attacks?.map((attack) => <small key={attack.id}><strong>{attack.name}</strong> · támadás +{attack.attackBonus} · {attack.reach ? `elérés ${attack.reach}` : ""}{attack.range ? ` · hatótáv ${attack.range}` : ""} · {attack.damage} {attack.damageType}{attack.effect ? ` · ${attack.effect}` : ""}</small>)}</div><div><button type="button" disabled={character.turnActionUsage?.bonusAction === true || (character.activeWildShapeFormId !== form.id && (wildShapeResource?.current ?? 0) <= 0)} onClick={() => character.activeWildShapeFormId === form.id ? endWildShape() : activateWildShape(form.id)}>{character.activeWildShapeFormId === form.id ? "Aktív forma" : "Alakváltás · bónuszakció"}</button><button type="button" onClick={() => setCharacter((current) => ({ ...current, wildShapeForms: (current.wildShapeForms ?? []).filter((entry) => entry.id !== form.id), activeWildShapeFormId: current.activeWildShapeFormId === form.id ? undefined : current.activeWildShapeFormId }))}>Törlés</button></div></div>)}</div>}
+          </article>
         </section>
       </div>
       <footer className="ddb-footer">
@@ -4828,8 +7599,7 @@ function Index() {
                     </select>
                   </label>
                   <div className="ddb-origin-info">
-                    <strong>Származási adottság</strong>
-                    <span>{backgrounds.find((item) => item.id === draft.backgroundId)?.feat}</span>
+                    <strong>Származási adottság</strong>                    <span>{backgrounds.find((item) => item.id === draft.backgroundId)?.feat}</span>
                   </div>
                   <fieldset className="ddb-choice-group">
                     <legend>Képességnövelés (csak a háttér képességeiből)</legend>

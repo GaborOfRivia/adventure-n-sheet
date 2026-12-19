@@ -1,0 +1,2412 @@
+{
+  "schemaVersion": 1,
+  "id": "druid-phb-2024",
+  "name": "Druida varázslatok",
+  "source": "PHB2024",
+  "classes": [],
+  "subclasses": [],
+  "species": [],
+  "backgrounds": [],
+  "feats": [],
+  "items": [],
+  "spells": [
+    {
+      "id": "druidcraft",
+      "name": "Druida bűbáj",
+      "englishName": "Druidcraft",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Transzmutáció",
+      "description": "A természet szellemeihez suttogva egy apró, ártalmatlan hatást hozol létre a hatótávon belül: előrejelzed a következő 24 óra helyi időjárását; virágot, magtokot vagy levélrügyet fakasztasz; apró, ártalmatlan érzéki jelenséget keltesz; vagy meggyújtasz, illetve eloltasz egy gyertyát, fáklyát vagy tábortüzet.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "elementalism",
+      "name": "Elemi formálás",
+      "englishName": "Elementalism",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Transzmutáció",
+      "description": "Az elemeket irányítod, és egy apró hatást hozol létre: enyhe szelet keltesz; port vagy homokot terítesz szét, illetve szót írsz vele; ártalmatlan parazsat és füstöt idézel; vízpermetet vagy egy csésze tiszta vizet teremtesz; vagy a földet, homokot, tüzet, füstöt, ködöt vagy vizet egyszerű alakzattá formálod.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "entangle",
+      "name": "Indafonat",
+      "englishName": "Entangle",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Idézés",
+      "description": "A földből kapaszkodó növények törnek elő egy 20 láb oldalhosszúságú négyzetben. A terület nehéz tereppé válik. A varázslat létrejöttekor a területen lévő, általad kiválasztottakon kívüli minden lénynek Erő mentődobást kell tennie; sikertelenség esetén a varázslat végéig Megkötözött állapotba kerül. A megkötözött lény akcióként Erő (Atlétika) próbát tehet a varázslat mentődobásának nehézségi foka ellen, hogy kiszabaduljon.",
+      "castingTime": "1 akció",
+      "range": "90 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "str"
+      },
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "classIds": [
+        "druid",
+        "ranger"
+      ],
+      "features": []
+    },
+    {
+      "id": "fog-cloud",
+      "name": "Ködfelhő",
+      "englishName": "Fog Cloud",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Idézés",
+      "description": "Egy 20 láb sugarú ködgömböt hozol létre a hatótávon belül kijelölt pont körül. A terület erősen homályosított. A köd a varázslat végéig vagy addig marad meg, amíg erős szél szét nem oszlatja.",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "goodberry",
+      "name": "Finombogyó",
+      "englishName": "Goodberry",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Idézés",
+      "description": "Tíz, a varázslat időtartamáig mágikus erővel átitatott bogyó jelenik meg a kezedben. Egy bogyót bónuszakcióként lehet elfogyasztani; elfogyasztója 1 életerőpontot nyer vissza, és a bogyó egy napra elegendő táplálékot biztosít. A fel nem használt bogyók a varázslat végén eltűnnek.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "24 óra",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy fagyöngyág"
+      },
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "classIds": [
+        "druid",
+        "ranger"
+      ],
+      "features": []
+    },
+    {
+      "id": "ice-knife",
+      "name": "Jégtőr",
+      "englishName": "Ice Knife",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Idézés",
+      "description": "Jégszilánkot hozol létre, és egy általad látott lény felé hajítod. Végezz távolsági varázsl attackot a célpont ellen; találat esetén 1d10 szúró sebzést okoz. Találattól függetlenül a szilánk felrobban: a célpontnak és a tőle 5 lábon belül lévő minden lénynek Ügyesség mentődobást kell tennie, sikertelenség esetén 2d6 hideg sebzést szenved.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": false,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy csepp víz vagy egy darab jég"
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "1d10",
+      "damageType": "szúró",
+      "features": [],
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ]
+    },
+    {
+      "id": "jump",
+      "name": "Ugrás",
+      "englishName": "Jump",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Transzmutáció",
+      "description": "Megérintesz egy készséges lényt. A varázslat végéig a lény minden körében egyszer legfeljebb 30 lábat ugorhat 10 láb mozgás felhasználásával.",
+      "castingTime": "1 bónuszakció",
+      "range": "Érintés",
+      "duration": "1 perc",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy szöcske hátsó lába"
+      },
+      "classes": [
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "poison-spray",
+      "name": "Méregpermet",
+      "englishName": "Poison Spray",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Nekromancia",
+      "description": "Mérgező ködöt permetezel egy hatótávon belüli lényre. Végezz távolsági varázslattámadást; találat esetén a célpont 1d12 méregsebzést szenved. A sebzés a karakter szintjével növekszik.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "1d12",
+      "damageType": "méreg",
+      "classes": [
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "produce-flame",
+      "name": "Láng teremtése",
+      "englishName": "Produce Flame",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Idézés",
+      "description": "Pislákoló láng jelenik meg a kezedben, amely nem ad hőt és nem gyújt meg tárgyakat. 20 láb sugarú fényes és további 20 lábnyi halvány fényt ad. Amíg a varázslat tart, akcióként a lángot egy 60 lábon belüli lényre vagy tárgyra hajthatod; távolsági varázslattámadás találatakor 1d8 tűzsebzést okoz.",
+      "castingTime": "1 bónuszakció",
+      "range": "Önmagad",
+      "duration": "10 perc",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "1d8",
+      "damageType": "tűz",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "shillelagh",
+      "name": "Suhogó bot",
+      "englishName": "Shillelagh",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Transzmutáció",
+      "description": "A kezedben tartott bunkót vagy harci botot a természet erejével itatod át. A varázslat végéig a fegyver közelharci támadásainak támadó- és sebzésdobásához az Erő helyett a varázslási képességedet használhatod, a fegyver sebzéskockája pedig d8 lesz. A sebzés lehet erősebzés vagy a fegyver szokásos sebzéstípusa. A varázslat korábban véget ér, ha újra elvarázsolod vagy elengeded a fegyvert.",
+      "castingTime": "1 bónuszakció",
+      "range": "Önmagad",
+      "duration": "1 perc",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "fagyöngy"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "thorn-whip",
+      "name": "Tövisostor",
+      "englishName": "Thorn Whip",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Transzmutáció",
+      "description": "Tövisekkel borított, indaszerű ostort hozol létre, amely egy általad választott lényre csap. Végezz közelharci varázslattámadást; találat esetén a célpont 1d6 szúró sebzést szenved. Ha Nagy vagy kisebb, legfeljebb 10 lábbal közelebb húzhatod magadhoz. A sebzés a karakter szintjével növekszik.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy tüskés növény szára"
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "1d6",
+      "damageType": "szúró",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "thunderwave",
+      "name": "Mennydörgő hullám",
+      "englishName": "Thunderwave",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Evokáció",
+      "description": "Mennydörgő energiát bocsátasz ki magadból egy 15 láb oldalhosszúságú kockában. A területen lévő minden lénynek Állóképesség mentődobást kell tennie; sikertelenség esetén 2d8 mennydörgés sebzést szenved és 10 lábbal hátralökődik, siker esetén feleannyi sebzést szenved, de nem lökődik hátra. A kockában lévő rögzítetlen tárgyak is 10 lábbal eltávolodnak tőled, és a hangrobbanás 300 láb távolságig hallható.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (15 láb kocka)",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "damageFormula": "2d8",
+      "damageType": "mennydörgés",
+      "upcast": {
+        "formulaPerLevel": "1d8",
+        "startsAtLevel": 1
+      },
+      "classes": [
+        "bard",
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "barkskin",
+      "name": "Kéregbőr",
+      "englishName": "Barkskin",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Transzmutáció",
+      "description": "Megérintesz egy készséges lényt. A bőre fakéregszerűvé válik, és a varázslat végéig a Védettsége (AC) 17 lesz, ha az alapértéke ennél alacsonyabb.",
+      "castingTime": "1 bónuszakció",
+      "range": "Érintés",
+      "duration": "1 óra",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy marék fakéreg"
+      },
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "classIds": [
+        "druid",
+        "ranger"
+      ],
+      "features": []
+    },
+    {
+      "id": "darkvision",
+      "name": "Sötétlátás",
+      "englishName": "Darkvision",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Transzmutáció",
+      "description": "Megérintesz egy készséges lényt. A varázslat végéig 150 láb hatótávolságú sötétlátást kap.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "8 óra",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy szárított sárgarépa"
+      },
+      "classes": [
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "flame-blade",
+      "name": "Lángpenge",
+      "englishName": "Flame Blade",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Evokáció",
+      "description": "Tüzes pengét idézel a szabad kezedbe, amely a varázslat végéig megmarad. A penge elengedéskor eltűnik, de bónuszakcióként újra megidézheted. Akcióként közelharci varázslattámadást végezhetsz vele; találat esetén 5d6 + a varázslási képesség módosítójának megfelelő tűzsebzést okoz. A penge 10 láb sugarú fényes és további 10 lábnyi halvány fényt ad. Magasabb szintű varázslathely esetén a sebzés minden további szint után 1d6-tal nő.",
+      "castingTime": "1 bónuszakció",
+      "range": "Önmagad",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy szömörcelevél"
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "5d6",
+      "damageType": "tűz",
+      "upcast": {
+        "formulaPerLevel": "1d6",
+        "startsAtLevel": 2
+      },
+      "classes": [
+        "druid",
+        "sorcerer"
+      ],
+      "classIds": [
+        "druid",
+        "sorcerer"
+      ],
+      "features": []
+    },
+    {
+      "id": "flaming-sphere",
+      "name": "Lánggömb",
+      "englishName": "Flaming Sphere",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Idézés",
+      "description": "Egy 5 láb átmérőjű tűzgömböt hozol létre a földön egy üres helyen. A körük végén a gömbtől 5 lábon belül álló lények Ügyesség mentőt tesznek; sikertelenség esetén 2d6 tűzsebzést szenvednek, siker esetén feleannyit. Bónuszakcióként legfeljebb 30 lábbal mozgathatod a gömböt. A gömb akadályokon is átgördülhet, és meggyújtja az érintett gyúlékony tárgyakat. 20 láb sugarú fényes és további 20 lábnyi halvány fényt ad. Magasabb szintű varázslathely esetén a sebzés minden további szint után 1d6-tal nő.",
+      "castingTime": "1 akció",
+      "range": "50 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy viaszgolyó"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "2d6",
+      "damageType": "tűz",
+      "upcast": {
+        "formulaPerLevel": "1d6",
+        "startsAtLevel": 2
+      },
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "gust-of-wind",
+      "name": "Széllökés",
+      "englishName": "Gust of Wind",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Evokáció",
+      "description": "Erős szelet bocsátasz ki magadból egy 60 láb hosszú és 10 láb széles vonalban. A vonalban lévő lények Erő mentőt tesznek; sikertelenség esetén 15 lábbal hátralökődnek. A vonalban a feléd mozgás minden lábáért 2 láb mozgást kell felhasználni. A szél szétoszlatja a gázt és a párát, valamint eloltja a védtelen lángokat. Bónuszakcióként megváltoztathatod a szél irányát.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (60 láb hosszú, 10 láb széles vonal)",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy hüvelyes növény magja"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "str"
+      },
+      "classes": [
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "moonbeam",
+      "name": "Holdfénysugár",
+      "englishName": "Moonbeam",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Evokáció",
+      "description": "Halvány, ezüstös fénysugár ragyog le egy 5 láb sugarú és 40 láb magas hengerben. A hengerben lévő lények Állóképesség mentőt tesznek; sikertelenség esetén 2d10 sugárzó sebzést szenvednek, siker esetén feleannyit. Az alakváltott lények sikertelen mentő esetén visszaváltoznak valódi alakjukba, és a henger elhagyásáig nem alakváltózhatnak. A varázslat későbbi köreidben akcióként legfeljebb 60 lábbal mozgathatod a hengert. Magasabb szintű varázslathely esetén a sebzés minden további szint után 1d10-zel nő.",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy holdmaglevél"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "damageFormula": "2d10",
+      "damageType": "sugárzó",
+      "upcast": {
+        "formulaPerLevel": "1d10",
+        "startsAtLevel": 2
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "spike-growth",
+      "name": "Tövismező",
+      "englishName": "Spike Growth",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Transzmutáció",
+      "description": "A kijelölt pont körüli 20 láb sugarú területen a föld kemény tüskékkel és tövisekkel borítottá válik, és nehéz tereppé alakul. A területen belül mozgó lények minden megtett 5 láb után 2d4 szúró sebzést szenvednek. A növényzet természetesnek látszik, ezért a területet nem látó lényeknek kereséssel és sikeres Bölcsesség (Észlelés vagy Túlélés) próbával kell felismerniük a veszélyt.",
+      "castingTime": "1 akció",
+      "range": "150 láb",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "hét tövis"
+      },
+      "damageFormula": "2d4",
+      "damageType": "szúró",
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "classIds": [
+        "druid",
+        "ranger"
+      ],
+      "features": []
+    },
+    {
+      "id": "summon-beast",
+      "name": "Bestia megidézése",
+      "englishName": "Summon Beast",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Idézés",
+      "description": "Egy bestiaszellemet idézel meg egy látható, üres helyre. A megidézéskor a levegő, a szárazföld vagy a víz környezetét választod, amely meghatározza a szellem alakját és néhány tulajdonságát. A szellem a te és szövetségeseid szövetségese, veled azonos kezdeményezésen cselekszik, és szóbeli parancsaidat követi. A Bestiális Szellem statisztikái: Kis méretű Bestia; AC 11 + a varázslathely szintje; HP 20 (levegő) vagy 30 (szárazföld/víz) + 5 minden 2. szint feletti varázslathelyszint után; sebesség 30 láb, szárazföldi alaknál mászás 30 láb, légi alaknál repülés 60 láb, vízi alaknál úszás 30 láb. 60 láb sötétlátás, érti az általad ismert nyelveket. A levegő alak nem vált ki alkalmi támadást repüléskor; a szárazföldi és vízi alak előnyt kap a támadásra, ha egy szövetségese a célpont 5 lábán belül van. A szellem több Rend támadást hajt végre, a varázslathely szintjének felével lefelé kerekítve; egy Rend támadás 1d8 + 4 + a varázslathely szintje szúró sebzést okoz. A szellem 0 HP-nál vagy a varázslat végén eltűnik.",
+      "castingTime": "1 akció",
+      "range": "90 láb",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy toll, egy szőrcsomó és egy halfarok egy legalább 200 arany értékű aranyozott makkban"
+      },
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "classIds": [
+        "druid",
+        "ranger"
+      ],
+      "features": []
+    },
+    {
+      "id": "call-lightning",
+      "name": "Villámhívás",
+      "englishName": "Call Lightning",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Idézés",
+      "description": "Viharos felhőt idézel egy általad látott pont fölé. A felhő 10 láb magas, 60 láb sugarú henger. A varázslat létrejöttekor válassz egy pontot a felhő alatt: villám csap oda, és a pont 5 láb sugarú körében minden lény Ügyesség mentőt tesz; sikertelenség esetén 3d10 villámsebzést szenved, siker esetén feleannyit. A varázslat tartama alatt akcióként újabb villámot hívhatsz ugyanoda vagy másik pontra. Kültéri viharban a varázslat a meglévő vihart irányítja, és a sebzés 1d10-zel nő. Magasabb szintű varázslathely esetén a sebzés minden 3. szint feletti szint után 1d10-zel nő.",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "3d10",
+      "damageType": "villám",
+      "upcast": {
+        "formulaPerLevel": "1d10",
+        "startsAtLevel": 3
+      }
+    },
+    {
+      "id": "conjure-animals",
+      "name": "Állatok megidézése",
+      "englishName": "Conjure Animals",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Idézés",
+      "description": "Természeti szellemeket idézel meg, amelyek egy nagy méretű, spektrális, testetlen állatfalkaként jelennek meg egy általad látott üres helyen. Te választod meg az állatok formáját. Amíg a falka 5 lábon belül van tőled, előnyt kapsz az Erő mentődobásokra; amikor a körödben mozogsz, a falkát is legfeljebb 50 lábbal mozgathatod egy általad látott üres helyre. Amikor a falka 10 lábon belülre kerül egy általad látott lénytől, vagy egy lény belép a falka 10 lábas körzetébe, illetve ott fejezi be a körét, Ügyesség mentőt kényszeríthetsz rá. Sikertelenség esetén 3d10 vágó sebzést szenved. Egy lény körönként csak egyszer szenvedheti el ezt a hatást. Magasabb szintű varázslathely esetén a sebzés minden 3. szint feletti szint után 1d10-zel nő.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "3d10",
+      "damageType": "vágó",
+      "upcast": {
+        "formulaPerLevel": "1d10",
+        "startsAtLevel": 3
+      }
+    },
+    {
+      "id": "elemental-weapon",
+      "name": "Elemi fegyver",
+      "englishName": "Elemental Weapon",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Transzmutáció",
+      "description": "Megérintesz egy nem mágikus fegyvert. A varázslat végéig mágikussá válik, és választásod szerint sav-, hideg-, tűz-, villám- vagy mennydörgéssebzést okoz. A fegyverrel végzett támadódobások +1 bónuszt kapnak, és találatkor további 1d4 választott elemi sebzést okoz. Magasabb szintű varázslathely esetén a fegyver támadás- és sebzésbónusza 5. szinten +2-re, 7. szinten +3-ra nő.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "sleet-storm",
+      "name": "Jégesővihar",
+      "englishName": "Sleet Storm",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Idézés",
+      "description": "Ónos eső hullik egy 40 láb magas, 20 láb sugarú hengerben, amelyet a hatótávon belüli pontra középpontozol. A terület erősen homályosított, a fedetlen lángok kialszanak, a talaj nehéz tereppé válik. Amikor egy lény először lép be a hengerbe egy körben, vagy ott kezdi a körét, Ügyesség mentőt tesz; sikertelenség esetén Elterült állapotba kerül, és elveszíti az összpontosítását.",
+      "castingTime": "1 akció",
+      "range": "150 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy apró esernyő"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      }
+    },
+    {
+      "id": "summon-fey",
+      "name": "Tündérlény megidézése",
+      "englishName": "Summon Fey",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Idézés",
+      "description": "Egy tündérszellemet idézel meg egy általad látott, üres helyre. A szellem a te és szövetségeseid szövetségese, veled azonos kezdeményezésen cselekszik, és szóbeli parancsaidat követi. A tündérszellem statisztikái és támadásai a felhasznált varázslathely szintjével skálázódnak; a szellem különleges tündérlépéssel rövid távolságra teleportálhat. A szellem 0 életerőnél vagy a varázslat végén eltűnik.",
+      "castingTime": "1 akció",
+      "range": "90 láb",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy arannyal futtatott virág, legalább 300 arany értékben"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "water-breathing",
+      "name": "Víz alatti légzés",
+      "englishName": "Water Breathing",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Transzmutáció",
+      "description": "Legfeljebb tíz készséges lény számára lehetővé teszed, hogy a varázslat időtartama alatt víz alatt lélegezzenek. Az érintett lények továbbra is képesek a levegőt is belélegezni.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "24 óra",
+      "ritual": true,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy rövid nád"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "wind-wall",
+      "name": "Szélfal",
+      "englishName": "Wind Wall",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Evokáció",
+      "description": "Erős szélből álló falat hozol létre a hatótávon belül. A fal legfeljebb 50 láb hosszú, 15 láb magas és 1 láb vastag. A távolsági fegyvertámadások, amelyek áthaladnak rajta, automatikusan célt tévesztenek; a falon áthaladó lényeknek Erő mentőt kell tenniük, sikertelenség esetén 3d8 ütő sebzést szenvednek és 15 lábbal eltávolodnak tőle. A fal szétszórja a ködöt, a gázt és a kisebb repülő tárgyakat.",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy apró legyező és egy toll"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "str"
+      },
+      "damageFormula": "3d8",
+      "damageType": "ütő"
+    },
+    {
+      "id": "blight",
+      "name": "Sorvasztás",
+      "englishName": "Blight",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Nekromancia",
+      "description": "Egy általad látott lénynek Állóképesség mentődobást kell tennie; sikertelenség esetén 8d8 nekrotikus sebzést szenved, siker esetén feleannyit. A növénylények automatikusan elbukják a mentőt. Nem mágikus növényt is megcélozhatsz: az mentődobás nélkül elhervad és elpusztul.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "damageFormula": "8d8",
+      "damageType": "nekrotikus",
+      "upcast": {
+        "formulaPerLevel": "1d8",
+        "startsAtLevel": 4
+      }
+    },
+    {
+      "id": "conjure-minor-elementals",
+      "name": "Kisebb elementálok megidézése",
+      "englishName": "Conjure Minor Elementals",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Idézés",
+      "description": "Elemi szellemek keringenek körülötted 15 láb sugarú kisugárzásban. Amíg a varázslat tart, minden támadásod további 2d8 sav-, hideg-, tűz- vagy villámsebzést okoz, ha a kisugárzásban lévő lényt találsz el. A kisugárzás talaja ellenségeid számára nehéz terep.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (15 láb sugarú kisugárzás)",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "wizard"
+      ],
+      "features": [],
+      "upcast": {
+        "formulaPerLevel": "2d8",
+        "startsAtLevel": 4
+      }
+    },
+    {
+      "id": "conjure-woodland-beings",
+      "name": "Erdei lények megidézése",
+      "englishName": "Conjure Woodland Beings",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Idézés",
+      "description": "Természeti szellemek keringenek körülötted 10 láb sugarú kisugárzásban. Amikor a kisugárzás belép egy általad látott lény helyére, vagy egy általad látott lény belép oda, illetve ott fejezi be a körét, Bölcsesség mentődobást kell tennie. Sikertelenség esetén 5d8 erősebzést szenved, siker esetén feleannyit. Egy lény körönként csak egyszer dob mentőt. A varázslat tartama alatt bónuszakcióként használhatod a Kitérés akciót.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (10 láb sugarú kisugárzás)",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "classIds": [
+        "druid",
+        "ranger"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "damageFormula": "5d8",
+      "damageType": "erő",
+      "upcast": {
+        "formulaPerLevel": "1d8",
+        "startsAtLevel": 5
+      }
+    },
+    {
+      "id": "dominate-beast",
+      "name": "Bestia uralása",
+      "englishName": "Dominate Beast",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Bűbáj",
+      "description": "Egy általad látott Bestiának Bölcsesség mentődobást kell tennie; sikertelenség esetén Elbűvölt állapotba kerül. Ha te vagy szövetségeseid harcoltok vele, előnnyel dob. A célpont sebződéskor újabb mentőt tehet. Telepatikus kapcsolat révén akció nélkül parancsokat adhatsz neki, amelyeket legjobb tudása szerint végrehajt. Magasabb szintű varázslathely növeli az összpontosítás maximális időtartamát.",
+      "castingTime": "1 akció",
+      "range": "50 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid",
+        "ranger",
+        "sorcerer"
+      ],
+      "classIds": [
+        "druid",
+        "ranger",
+        "sorcerer"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      }
+    },
+    {
+      "id": "giant-insect",
+      "name": "Óriás rovar",
+      "englishName": "Giant Insect",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Idézés",
+      "description": "Megidézel egy óriás százlábút, pókot vagy darazsat egy általad látott, szabad helyre. A lény a Giant Insect statisztikáit használja; a választott forma meghatározza egyes tulajdonságait. Szövetségesedként harcol, követi szóbeli parancsaidat, és eltűnik, ha életereje 0-ra csökken vagy a varázslat véget ér. Magasabb szintű varázslathely esetén a statisztikablokk a varázslathely szintjét használja.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "grasping-vine",
+      "name": "Megragadó inda",
+      "englishName": "Grasping Vine",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Idézés",
+      "description": "Egy indát idézel meg, amely egy általad látott, szabad helyen lévő felületből nő ki. Közelharci varázslattámadást végzel egy az indától legfeljebb 30 lábra lévő lény ellen; találat esetén 4d8 zúzó sebzést okoz, és legfeljebb 50 lábbal az inda felé húzza a célpontot. Ha a célpont Hatalmas vagy kisebb, Megfogott állapotba kerül. Későbbi köreidben bónuszakcióként újra támadhatsz egy 50 lábon belüli célpont ellen.",
+      "castingTime": "1 bónuszakció",
+      "range": "60 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "classIds": [
+        "druid",
+        "ranger"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "4d8",
+      "damageType": "zúzó"
+    },
+    {
+      "id": "ice-storm",
+      "name": "Jégvihar",
+      "englishName": "Ice Storm",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Evokáció",
+      "description": "Jégeső zúdul egy 20 láb sugarú, 40 láb magas hengerre. A területen lévő lények Ügyesség mentődobást tesznek; sikertelenség esetén 2d10 zúzó és 4d6 hideg sebzést szenvednek, siker esetén feleannyit. A jégdarabok a talajt a következő köröd végéig nehéz tereppé változtatják.",
+      "castingTime": "1 akció",
+      "range": "300 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy kesztyű"
+      },
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "2d10 + 4d6",
+      "damageType": "zúzó és hideg",
+      "upcast": {
+        "formulaPerLevel": "1d10",
+        "startsAtLevel": 4
+      }
+    },
+    {
+      "id": "stoneskin",
+      "name": "Kőbőr",
+      "englishName": "Stoneskin",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Transzmutáció",
+      "description": "Megérintesz egy készséges lényt. A varázslat végéig ellenállással rendelkezik a zúzó, szúró és vágó sebzéssel szemben.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "legalább 100 arany értékű gyémántpor, amelyet a varázslat elfogyaszt"
+      },
+      "classes": [
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "summon-elemental",
+      "name": "Elementál megidézése",
+      "englishName": "Summon Elemental",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Idézés",
+      "description": "Megidézel egy elemi szellemet, amely egy általad látott, szabad helyen jelenik meg, és az Elemental Spirit statisztikáit használja. Válaszd ki az elemét: levegő, föld, tűz vagy víz; ez határozza meg a sebzéstípusát és egyes tulajdonságait. A lény szövetségesedként harcol, követi szóbeli parancsaidat, és eltűnik, ha életereje 0-ra csökken vagy a varázslat véget ér.",
+      "castingTime": "1 akció",
+      "range": "90 láb",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "levegő, egy kavics, hamu és víz egy legalább 400 arany értékű, arannyal díszített üvegcsében"
+      },
+      "classes": [
+        "druid",
+        "ranger",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "ranger",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "antilife-shell",
+      "name": "Életellenes burok",
+      "englishName": "Antilife Shell",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Abjuráció",
+      "description": "10 láb sugarú aurát hozol létre magad körül. Az aura megakadályozza, hogy az Élőholtakon és Szerkezeteken kívüli lények áthaladjanak rajta vagy elérjenek téged rajta keresztül. Az érintett lények a védőhatáson keresztül is varázsolhatnak, illetve távolsági vagy Elérési tulajdonságú fegyverrel támadhatnak. Ha úgy mozogsz, hogy egy érintett lényt az aurán való áthaladásra kényszerítesz, a varázslat véget ér.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "awaken",
+      "name": "Felébresztés",
+      "englishName": "Awaken",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Transzmutáció",
+      "description": "A varázslás 8 órája alatt mágikus ösvényeket rajzolsz egy értékes drágakőbe, majd megérintesz egy célpontot. A célpont legfeljebb 5-ös Intelligenciájú Bestia vagy Növény lény, illetve nem lénynek számító természetes növény lehet. A célpont Intelligenciája 10-re nő, és képessé válik egy általad ismert nyelven beszélni. A természetes növény Növény lénnyé válik, mozgatni tudja részeit, és az emberéhez hasonló érzékeket kap. A célpont 30 napig Bűvölt állapotú, vagy addig, amíg te vagy szövetségeseid sebzést nem okoztok neki; ezután maga választja meg a hozzáállását.",
+      "castingTime": "8 óra",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "legalább 10 arany értékű achát, amelyet a varázslat elfogyaszt"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "cone-of-cold",
+      "name": "Fagykúp",
+      "englishName": "Cone of Cold",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Evokáció",
+      "description": "Jeges levegő robban ki belőled egy 60 láb hosszú kúpban. A területen lévő minden lény Állóképesség mentőt dob; sikertelenség esetén 8d8 hidegsebzést szenved, siker esetén a sebzés felét. A varázslat által megölt lény megfagyott szoborrá válik, amíg ki nem olvad. Magasabb szintű varázslathely esetén a sebzés minden 5. szint feletti helyszint után 1d8-cal nő.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (60 láb hosszú kúp)",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy kis kristály vagy üvegkúp"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": [],
+      "damageFormula": "8d8",
+      "damageType": "hideg",
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "upcast": {
+        "formulaPerLevel": "1d8",
+        "startsAtLevel": 5
+      }
+    },
+    {
+      "id": "conjure-elemental",
+      "name": "Elementál megidézése",
+      "englishName": "Conjure Elemental",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Megidézés",
+      "description": "Egy nagy, megfoghatatlan elementálszellemet idézel meg az Elementálsíkokról egy szabad helyre a hatótávon belül. Válaszd ki az elemét: levegő (villám), föld (mennydörgés), tűz (tűz) vagy víz (hideg). Ha a szellem még nem tart fogva lényt, és egy általad látott lény belép a helyére vagy a szellem 5 lábán belül kezdi a körét, a célpont Ügyesség mentőt dob. Sikertelenség esetén 8d8, az elemnek megfelelő sebzést szenved és Megkötözött állapotba kerül a varázslat végéig. A célpont minden köre elején megismétli a mentőt; sikertelenség esetén további 4d8 sebzést szenved, siker esetén kiszabadul. Magasabb szintű varázslathely esetén a sebzés minden 5. szint feletti helyszint után 2d8-cal nő.",
+      "castingTime": "1 akció",
+      "range": "50 láb",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": [],
+      "damageFormula": "8d8",
+      "damageType": "elemtől függő",
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "upcast": {
+        "formulaPerLevel": "2d8",
+        "startsAtLevel": 5
+      }
+    },
+    {
+      "id": "reincarnate",
+      "name": "Újjászületés",
+      "englishName": "Reincarnate",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Nekromancia",
+      "description": "Megérintesz egy halott Humanoidot vagy annak egy darabját. Ha legfeljebb 10 napja halt meg, a varázslat új testet alkot számára, és a lelket ebbe hívja. Dobj d10-zel a test fajának meghatározásához, vagy a KM választhat más játszható fajt. Az újjászületett lény emlékszik korábbi életére és megtartja képességeit, de elveszíti korábbi faji tulajdonságait, és megkapja az új faj tulajdonságait.",
+      "castingTime": "1 óra",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "legalább 10 arany értékű ritka olajok, amelyeket a varázslat elfogyaszt"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "tree-stride",
+      "name": "Fák közötti lépés",
+      "englishName": "Tree Stride",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Megidézés",
+      "description": "Képessé válsz belépni egy fába, majd annak belsejéből egy másik, azonos fajtájú, legfeljebb 500 lábon belüli fába átlépni. Mindkét fának élőnek és legalább akkorának kell lennie, mint te. A fába lépés 5 láb mozgásba kerül; azonnal érzékeled az összes megfelelő fa helyét a közelben. Körönként egyszer használhatod ezt az utazást, és minden körödet egy fán kívül kell befejezned.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "wall-of-stone",
+      "name": "Kőfal",
+      "englishName": "Wall of Stone",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Evokáció",
+      "description": "Nem mágikus, tömör kőfalat hozol létre a hatótávon belül. A fal 6 hüvelyk vastag, tíz, egyenként 10×10 lábas panelből áll, vagy 10×20 lábas, 5 hüvelyk vastag panelekből. A paneleknek össze kell érniük. A fal tetszőleges alakú lehet, de szilárdan meglévő kőhöz kell kapcsolódnia; hídként vagy rámpaként is kialakítható. A fal megsérthető és áttörhető. Ha a teljes időtartamon át fenntartod az összpontosítást, a fal állandóvá válik; máskülönben a varázslat végén eltűnik.",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy gránitkocka"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "conjure-fey",
+      "name": "Tündérszellem megidézése",
+      "englishName": "Conjure Fey",
+      "source": "PHB2024",
+      "level": 6,
+      "school": "Idézés",
+      "description": "Egy közepes méretű tündérszellemet idézel meg a Tündérvilágból egy általad látott, hatótávon belüli üres helyre. A szellem a varázslat végéig marad, és általad választott tündérlényként jelenik meg. Amikor megjelenik, közelharci varázslattámadást végezhetsz egy tőle 5 lábon belüli lény ellen; találat esetén 3d12 + a varázslási képesség módosítójának megfelelő pszichikus sebzést okoz, és a célpont a következő köröd kezdetéig Megrémült állapotba kerül. A félelem forrása te és a szellem vagytok. Későbbi köreidben bónuszakcióként a szellemet az előző helyétől legfeljebb 30 lábra lévő, általad látott üres helyre teleportálhatod, majd ismét végrehajthatod a támadást egy tőle 5 lábon belüli lény ellen. Magasabb szintű varázslathely esetén a sebzés minden 6. szint feletti szint után 2d12-vel nő.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "3d12",
+      "damageType": "pszichikus",
+      "upcast": {
+        "formulaPerLevel": "2d12",
+        "startsAtLevel": 6
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "flesh-to-stone",
+      "name": "Kővé változtatás",
+      "englishName": "Flesh to Stone",
+      "source": "PHB2024",
+      "level": 6,
+      "school": "Transzmutáció",
+      "description": "Megpróbálsz kővé változtatni egy általad látott, hatótávon belüli lényt. A célpont Állóképesség mentődobást tesz. Sikertelenség esetén a varázslat végéig Megkötözött állapotba kerül; siker esetén a Sebessége a következő köröd kezdetéig 0 lesz. A szerkezetek automatikusan sikerrel járnak. A megkötözött célpont minden köre végén újabb Állóképesség mentődobást tesz. Ha háromszor sikerrel jár, a varázslat véget ér; ha háromszor elbukja, kővé válik és Megkövült állapotba kerül a varázslat végéig. A sikereknek és kudarcoknak nem kell egymást követniük. Ha a teljes lehetséges időtartam alatt fenntartod az összpontosítást, a célpont megkövült marad mindaddig, amíg Nagyobb helyreállítás vagy hasonló mágia meg nem szünteti az állapotot.",
+      "castingTime": "1 akció",
+      "range": "50 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy kakatrice tolla"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "move-earth",
+      "name": "Föld formálása",
+      "englishName": "Move Earth",
+      "source": "PHB2024",
+      "level": 6,
+      "school": "Transzmutáció",
+      "description": "Válassz ki a hatótávon belül egy legfeljebb 40 láb oldalhosszúságú tereprészt. Az időtartam alatt tetszésed szerint átalakíthatod a benne lévő földet, homokot vagy agyagot: megemelheted vagy lesüllyesztheted a területet, árkot áshatsz vagy tölthetsz fel, falat emelhetsz vagy lapíthatsz el, illetve oszlopot formálhatsz. A változtatás mértéke nem haladhatja meg a terület legnagyobb méretének felét. A módosítások 10 perc alatt mennek végbe, ezért a talaj mozgása általában nem ejti csapdába és nem sebzi meg a lényeket. Minden 10 perc összpontosítás után új tereprészt választhatsz a hatótávon belül. Természetes kőzetet és kőépítményeket nem alakíthatsz át; a kövek és építmények elmozdulnak, hogy alkalmazkodjanak az új terephez, de az instabillá váló szerkezetek összeomolhatnak. A varázslat közvetlenül nem változtatja meg a növények növekedését, de az elmozdított föld magával viszi a növényeket.",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Összpontosítás, legfeljebb 2 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy miniatűr ásó"
+      },
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "transport-via-plants",
+      "name": "Utazás növényeken át",
+      "englishName": "Transport via Plants",
+      "source": "PHB2024",
+      "level": 6,
+      "school": "Idézés",
+      "description": "Mágikus kapcsolatot hozol létre a hatótávon belüli, legalább Nagy méretű, élettelen növény és egy másik, ugyanazon a létsíkon lévő növény között, bármilyen távolságra. A célként szolgáló növényt korábban legalább egyszer látnod vagy megérintened kellett. A varázslat időtartama alatt bármely lény beléphet a kiinduló növénybe, és 5 láb mozgás felhasználásával kiléphet a célként kijelölt növényből.",
+      "castingTime": "1 akció",
+      "range": "10 láb",
+      "duration": "1 perc",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "wall-of-thorns",
+      "name": "Tövisfal",
+      "englishName": "Wall of Thorns",
+      "source": "PHB2024",
+      "level": 6,
+      "school": "Idézés",
+      "description": "Összegabalyodott, éles tövisekkel borított bozótból álló falat hozol létre egy szilárd felületen a hatótávon belül. A fal lehet legfeljebb 60 láb hosszú, 10 láb magas és 5 láb vastag, vagy 20 láb átmérőjű, legfeljebb 20 láb magas és 5 láb vastag kör. A fal elzárja a látóteret. Megjelenésekor a területén lévő minden lény Ügyesség mentődobást tesz; sikertelenség esetén 7d8 szúró sebzést szenved, siker esetén feleannyit. A falon át lehet haladni, de minden megtett 1 lábért 4 láb mozgást kell felhasználni. Ezenfelül egy lény körönként egyszer, amikor először belép a fal egy mezőjébe vagy ott fejezi be a körét, újabb Ügyesség mentődobást tesz; sikertelenség esetén 7d8 vágó sebzést szenved, siker esetén feleannyit. Mindkét sebzéstípus 1d8-cal nő minden 6. szint feletti varázslathelyszint után.",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy marék tövis"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "7d8",
+      "damageType": "szúró",
+      "upcast": {
+        "formulaPerLevel": "1d8",
+        "startsAtLevel": 6
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": [],
+      "rollOptions": [
+        {
+          "id": "wall-appearance",
+          "label": "A fal megjelenése",
+          "formula": "7d8",
+          "damageType": "szúró"
+        },
+        {
+          "id": "wall-crossing",
+          "label": "Áthaladás a falon",
+          "formula": "7d8",
+          "damageType": "vágó"
+        }
+      ]
+    },
+    {
+      "id": "wind-walk",
+      "name": "Széljárás",
+      "englishName": "Wind Walk",
+      "source": "PHB2024",
+      "level": 6,
+      "school": "Transzmutáció",
+      "description": "Te és legfeljebb tíz, általad választott készséges lény a hatótávon belül a varázslat időtartamára gáznemű alakot öltötök, felhőfoszlányként jelenve meg. Ebben az alakban a célpont Repülési sebessége 300 láb, lebegni is képes, immunis a Földre döntött állapotra, és ellenáll a zúzó, szúró és vágó sebzésnek. Csak Roham akciót vagy olyan Mágikus akciót hajthat végre, amellyel megkezdi a visszaváltozást. A visszaváltozás 1 percig tart, ezalatt a lény Kábult állapotban van. A varázslat végéig a célpont Mágikus akcióval ismét felhőalakká válhat; az átalakulás ekkor is 1 percet vesz igénybe. Ha a hatás végekor a célpont felhőalakban repül, 1 percen át körönként 60 lábat ereszkedik, amíg biztonságosan le nem száll. Ha ezalatt nem tud leszállni, a hátralévő távolságot zuhanva teszi meg.",
+      "castingTime": "1 perc",
+      "range": "30 láb",
+      "duration": "8 óra",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy gyertya"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "mirage-arcane",
+      "name": "Délibáb",
+      "englishName": "Mirage Arcane",
+      "source": "PHB2024",
+      "level": 7,
+      "school": "Illúzió",
+      "description": "Legfeljebb 1 mérföld oldalhosszúságú terület terepét úgy változtatod meg, hogy másféle tájnak tűnjön, és annak hangját, szagát, tapintását is utánozza. Épületek megjelenését is megváltoztathatod, vagy újakat hozhatsz létre, lényeket azonban nem rejthetsz el és nem teremthetsz. Az illúzió a mozgást is akadályozhatja vagy megkönnyítheti; az eltávolított illuzórikus tereptárgyak eltűnnek.",
+      "castingTime": "10 perc",
+      "range": "Látótávolság",
+      "duration": "10 nap",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "reverse-gravity",
+      "name": "Fordított gravitáció",
+      "englishName": "Reverse Gravity",
+      "source": "PHB2024",
+      "level": 7,
+      "school": "Transzmutáció",
+      "description": "Egy 50 láb sugarú, 100 láb magas hengerben megfordítod a gravitációt. A talajhoz nem rögzített lények és tárgyak felfelé zuhannak a henger tetejéig. Egy lény Ügyesség mentődobással megkapaszkodhat egy elérhető, rögzített tárgyban. A henger tetején lévő lények ott lebegnek; ha a varázslat véget ér, visszazuhannak.",
+      "castingTime": "1 akció",
+      "range": "100 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy mágneskő és vasreszelék"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "animal-shapes",
+      "name": "Állatalakok",
+      "englishName": "Animal Shapes",
+      "source": "PHB2024",
+      "level": 8,
+      "school": "Transzmutáció",
+      "description": "Válassz tetszőleges számú, általad látott, készséges lényt a hatótávon belül. Mindegyik célpont egy általad választott, Nagy vagy kisebb, legfeljebb 4-es Kihívási Értékű Bestia alakját ölti. Célpontonként eltérő alakot is választhatsz. Későbbi köreidben Mágia akcióval újra átalakíthatod a célpontokat. A célpont játékstatisztikái a választott Bestia értékeire cserélődnek, de megtartja lénytípusát, életerőpontjait, Életerőkockáit, beállítottságát, kommunikációs képességét, valamint Intelligencia, Bölcsesség és Karizma értékét. A célpont nem varázsolhat, felszerelése beleolvad az új alakba. A célpont a Bestia életerőpontjaival megegyező ideiglenes életerőpontot kap. Az átalakulás 24 óráig tart, vagy amíg a célpontnak elfogy az ideiglenes életerőpontja, illetve bónuszakcióval vissza nem tér eredeti alakjába.",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "24 óra",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "antipathy-sympathy",
+      "name": "Ellenszenv/Szimpátia",
+      "englishName": "Antipathy/Sympathy",
+      "source": "PHB2024",
+      "level": 8,
+      "school": "Bűbáj",
+      "description": "A varázslat elmondásakor válaszd ki, hogy ellenszenvet vagy szimpátiát keltesz, majd jelölj ki egy Nagy vagy kisebb lényt vagy tárgyat, valamint egy lényfajtát. A választott fajtához tartozó lényeknek Bölcsesség mentődobást kell tenniük, amikor 120 lábon belül kerülnek a célponttól. Sikertelenség esetén ellenszenvnél Megrémült, szimpátiánál Elbűvölt állapotba kerülnek, és mozgásukat a célponttól való eltávolodásra, illetve közeledésre kell fordítaniuk. A szimpátiával elbűvölt lény 5 lábon belül nem távolodhat el önként; ha a célpont megsebzi, újabb mentődobással megszüntetheti a hatást. Ha az érintett lény a köre végén 120 lábnál távolabb van a célponttól, újabb Bölcsesség mentőt tehet. Siker esetén a hatás megszűnik, és 1 percig immunis erre a varázslatra. A hatás 10 napig tart.",
+      "castingTime": "1 óra",
+      "range": "60 láb",
+      "duration": "10 nap",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "ecet és méz keveréke"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "classes": [
+        "bard",
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "druid",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "befuddlement",
+      "name": "Elmekábítás",
+      "englishName": "Befuddlement",
+      "source": "PHB2024",
+      "level": 8,
+      "school": "Bűbáj",
+      "description": "Mentális energiával sújtasz egy általad látott lényt a hatótávon belül. A célpont Intelligencia mentődobást tesz. Sikertelenség esetén 10d12 pszichikus sebzést szenved, és nem tud varázslatot elmondani vagy Mágia akciót végrehajtani. A célpont minden 30 nap elteltével megismételheti a mentődobást; siker esetén a hatás véget ér. A hatás a Nagyobb helyreállítás, a Gyógyítás vagy a Kívánság varázslattal is megszüntethető. Sikeres mentődobás esetén a célpont csak a sebzés felét szenvedi el.",
+      "castingTime": "1 akció",
+      "range": "150 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy kulcskarika kulcsok nélkül"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "int"
+      },
+      "damageFormula": "10d12",
+      "damageType": "pszichikus",
+      "classes": [
+        "bard",
+        "druid",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "druid",
+        "warlock",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "incendiary-cloud",
+      "name": "Gyújtófelhő",
+      "englishName": "Incendiary Cloud",
+      "source": "PHB2024",
+      "level": 8,
+      "school": "Idézés",
+      "description": "Parázsból és füstből kavargó, 20 láb sugarú gömböt hozol létre a hatótávon belül. A felhő területe erősen homályosított, és a varázslat végéig megmarad, hacsak erős szél el nem oszlatja. Megjelenésekor minden benne lévő lény Ügyesség mentődobást tesz; sikertelenség esetén 10d8 tűzsebzést szenved, siker esetén feleannyit. A mentőt akkor is meg kell ismételni, amikor a gömb egy lény terébe mozog, amikor a lény belép a gömbbe, vagy ott fejezi be a körét, de egy lény körönként csak egyszer dob ellene. A felhő minden köröd elején 10 lábat mozog az általad választott, tőled elfelé mutató irányba.",
+      "castingTime": "1 akció",
+      "range": "150 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "10d8",
+      "damageType": "tűz",
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "tsunami",
+      "name": "Cunami",
+      "englishName": "Tsunami",
+      "source": "PHB2024",
+      "level": 8,
+      "school": "Idézés",
+      "description": "Hatalmas vízfal tör elő egy általad választott, 1 mérföldön belüli ponton. A fal legfeljebb 500 láb hosszú, 500 láb magas és 50 láb vastag lehet. Megjelenésekor a területén lévő minden lény Erő mentődobást tesz; sikertelenség esetén 6d10 zúzó sebzést szenved, siker esetén feleannyit. Minden későbbi köröd elején a fal és a benne lévő lények 50 lábbal távolodnak tőled. A falban lévő vagy az útjába kerülő Nagy vagy kisebb lény Erő mentőt tesz; sikertelenség esetén 5d10 zúzó sebzést szenved, körönként legfeljebb egyszer. A fal magassága minden kör végén 50 lábbal, későbbi sebzése pedig 1d10-zel csökken. A falban rekedt lény úszással mozoghat, de a mozgáshoz Erő (Atlétika) próbát kell tennie a varázslat mentődobásának nehézségi foka ellen; sikertelenség esetén nem tud mozogni. A falból kilépő lény a földre zuhan.",
+      "castingTime": "1 perc",
+      "range": "1 mérföld",
+      "duration": "Összpontosítás, legfeljebb 6 kör",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "str"
+      },
+      "damageFormula": "6d10",
+      "damageType": "zúzó",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "foresight",
+      "name": "Előrelátás",
+      "englishName": "Foresight",
+      "source": "PHB2024",
+      "level": 9,
+      "school": "Jóslás",
+      "description": "Megérintesz egy készséges lényt, és korlátozott képességet adsz neki a közvetlen jövő érzékelésére. A varázslat időtartama alatt a célpont előnnyel hajt végre minden D20-próbát, más lények pedig hátránnyal támadnak ellene. A varázslat idő előtt véget ér, ha újra elmondod.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "8 óra",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy kolibri tolla"
+      },
+      "classes": [
+        "bard",
+        "druid",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "druid",
+        "warlock",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "shapechange",
+      "name": "Alakváltás",
+      "englishName": "Shapechange",
+      "source": "PHB2024",
+      "level": 9,
+      "school": "Transzmutáció",
+      "description": "A varázslat időtartamára másik lénnyé változol, vagy egy Mágia akcióval új, jogosult alakot ölthetsz. Csak olyan lény alakját választhatod, amelynek Kihívási Értéke nem haladja meg a szintedet vagy a saját Kihívási Értékedet; korábban látnod kellett az adott lénytípust, és Konstrukció vagy Élőholt nem lehet. Alakváltáskor az új forma életerőpontjaival megegyező ideiglenes életerőpontot kapsz; a varázslat véget ér, ha ezek elfogynak. Játékstatisztikáidat az új forma statisztikái váltják fel, de megtartod a lénytípusodat, igazodásodat, személyiségedet, Intelligencia-, Bölcsesség- és Karizma-értékedet, tényleges életerőpontjaidat, Életerőkockáidat, jártasságaidat, kommunikációs képességedet és a Varázslás tulajdonságodat. Felszerelésedet a földre ejtheted, vagy az új alakodhoz igazíthatod.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "legalább 1500 arany értékű jáde fejdísz"
+      },
+      "classes": [
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "druid",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "storm-of-vengeance",
+      "name": "Bosszú vihara",
+      "englishName": "Storm of Vengeance",
+      "source": "PHB2024",
+      "level": 9,
+      "school": "Idézés",
+      "description": "Egy kavargó viharfelhőt hozol létre a hatótávon belül, amely 300 láb sugarú területet fed le. A megjelenésekor a felhő alatti lények Állóképesség mentőt tesznek; sikertelenség esetén 2d6 mennydörgéssebzést szenvednek, és a varázslat végéig Megsüketült állapotba kerülnek. A későbbi köreid elején a vihar más-más hatást fejt ki: a második körben savas eső 4d6 savsebzést okoz minden alatta lévő lénynek és tárgynak; a harmadikban hat villámcsapás hat különböző célpontot érhet, egyenként 10d6 villámsebzést okozva sikertelen Ügyesség mentő esetén, sikeresnél ennek felét; a negyedikben jégeső 2d6 zúzósebzést okoz; az ötödik körtől a varázslat végéig erős széllökések és fagyos eső 1d6 hidegsebzést okoznak körönként. Ez utóbbi időszakban a terület nehéz terep és erősen homályosított, a távolsági fegyveres támadások lehetetlenné válnak, és erős szél fúj.",
+      "castingTime": "1 akció",
+      "range": "1 mérföld",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "ray-of-frost",
+      "name": "Fagyos sugár",
+      "englishName": "Ray of Frost",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Evokáció",
+      "description": "Távolsági varázslattámadást végzel egy 60 lábon belüli lény ellen. Találat esetén a célpont 1d8 hidegsebzést szenved, és a sebessége 10 lábbal csökken a következő köröd kezdetéig.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [],
+      "classIds": [],
+      "features": [],
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "1d8",
+      "damageType": "hideg"
+    },
+    {
+      "id": "shatter",
+      "name": "Zúzás",
+      "englishName": "Shatter",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Evokáció",
+      "description": "Egy általad választott pontból éles hangrobbanás tör elő. A pont körüli 10 láb sugarú gömbben minden lény Állóképesség-mentődobást tesz; sikertelenség esetén 3d8 mennydörgéssebzést szenved, siker esetén feleannyit. A területen lévő, nem viselt és nem hordozott nem mágikus tárgyak is elszenvedik a sebzést.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy csipet csillámpor"
+      },
+      "classes": [],
+      "classIds": [],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "damageFormula": "3d8",
+      "damageType": "mennydörgés",
+      "upcast": {
+        "formulaPerLevel": "1d8",
+        "startsAtLevel": 2
+      }
+    },
+    {
+      "id": "lightning-bolt",
+      "name": "Villámcsapás",
+      "englishName": "Lightning Bolt",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Evokáció",
+      "description": "Villám csap ki belőled egy 100 láb hosszú és 5 láb széles vonalban. A vonalban lévő minden lény Ügyesség-mentődobást tesz; sikertelenség esetén 8d6 villámsebzést szenved, siker esetén feleannyit. A vonalban lévő, viselt vagy hordozott tárgyakon kívüli gyúlékony tárgyak lángra lobbanhatnak.",
+      "castingTime": "1 akció",
+      "range": "Önmagad (100 láb hosszú, 5 láb széles vonal)",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy darab szőrme és egy borostyán-, kristály- vagy üvegrúd"
+      },
+      "classes": [],
+      "classIds": [],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "8d6",
+      "damageType": "villám",
+      "upcast": {
+        "formulaPerLevel": "1d6",
+        "startsAtLevel": 3
+      }
+    },
+    {
+      "id": "blur",
+      "name": "Elmosódás",
+      "englishName": "Blur",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Illúzió",
+      "description": "A tested elmosódik, és nehezebben követhetővé válik. A varázslat végéig a támadódobások hátránnyal történnek ellened, kivéve ha a támadó átlát az illúzión.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "misty-step",
+      "name": "Ködlépés",
+      "englishName": "Misty Step",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Idézés",
+      "description": "Ezüstös köd vesz körül egy pillanatra, és legfeljebb 30 lábnyira teleportálsz egy általad látott, szabad helyre.",
+      "castingTime": "Bónuszakció",
+      "range": "Önmagad",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "shocking-grasp",
+      "name": "Sokkoló érintés",
+      "englishName": "Shocking Grasp",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Evokáció",
+      "description": "Villám csap át rólad egy megérinteni próbált lényre. Közelharci varázslattámadást végzel; találat esetén a célpont 1d8 villámsebzést szenved, és a következő köre kezdetéig nem hajthat végre alkalmi támadást.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "1d8",
+      "damageType": "villám",
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "sleep",
+      "name": "Altatás",
+      "englishName": "Sleep",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Bűbáj",
+      "description": "Egy általad választott pont körüli 5 láb sugarú gömbben minden általad választott lénynek Bölcsesség mentődobást kell tennie. Sikertelenség esetén a lény a következő köre végéig Cselekvésképtelen lesz, majd megismétli a mentődobást. Újabb kudarc esetén a varázslat végéig Eszméletlen lesz. A varázslat véget ér a célponton, ha sebzést szenved, vagy egy 5 lábon belüli lény akcióval felébreszti. Az alvásra képtelen vagy Kimerültségre immunis lények automatikusan sikerrel járnak.",
+      "castingTime": "1 akció",
+      "range": "50 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy csipet homok vagy rózsaszirom"
+      },
+      "classes": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      }
+    },
+    {
+      "id": "acid-splash",
+      "name": "Savfröccsenés",
+      "englishName": "Acid Splash",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Evokáció",
+      "description": "Savbuborékot hozol létre a hatótávon belüli ponton, amely 5 láb sugarú gömbben robban szét. A gömbben lévő minden lénynek Ügyesség mentődobást kell tennie; sikertelenség esetén 1d6 savsebzést szenved.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "1d6",
+      "damageType": "sav",
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "ray-of-sickness",
+      "name": "Betegségsugár",
+      "englishName": "Ray of Sickness",
+      "source": "PHB2024",
+      "level": 1,
+      "school": "Nekromancia",
+      "description": "Mérgező energiájú sugarat lősz egy lényre. Távolsági varázslattámadást végzel; találat esetén a célpont 2d8 méregsebzést szenved, és Mérgezett állapotba kerül a következő köröd végéig.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "2d8",
+      "damageType": "méreg",
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "web",
+      "name": "Pókháló",
+      "englishName": "Web",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Idézés",
+      "description": "Ragadós pókhálót hozol létre a hatótávon belüli ponton, amely egy 20 láb oldalhosszúságú kockát tölt ki. A háló nehéz terep és enyhén homályosított terület. A lényeknek, amikor először lépnek be a hálóba egy körben vagy ott kezdik a körüket, Ügyesség mentődobást kell tenniük; sikertelenség esetén Megkötözött állapotba kerülnek. Akcióként Erő (Atlétika) próbával szabadulhatnak. A hálónak két szilárd pont között kell rögzülnie, különben összeomlik; tűz hatására éghető.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy kevés pókháló"
+      },
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "wizard"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      }
+    },
+    {
+      "id": "stinking-cloud",
+      "name": "Bűzfelhő",
+      "englishName": "Stinking Cloud",
+      "source": "PHB2024",
+      "level": 3,
+      "school": "Idézés",
+      "description": "Sárga, émelyítő gáz 20 láb sugarú gömböt tölt meg, amely erősen homályosított. A gömb a varázslat végéig vagy erős szél szétoszlatásáig marad meg. Minden lény, amely a ködben kezdi a körét, Állóképesség mentődobást tesz; kudarc esetén a kör végéig Mérgezett lesz, és nem hajthat végre akciót vagy bónuszakciót.",
+      "castingTime": "1 akció",
+      "range": "90 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy rohadt tojás"
+      },
+      "classes": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      }
+    },
+    {
+      "id": "polymorph",
+      "name": "Átváltoztatás",
+      "englishName": "Polymorph",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Transzmutáció",
+      "description": "Egy általad látott lény alakját Bestiává változtatod. A nem készséges célpont Bölcsesség mentődobást tehet. A választott Bestia kihívásértéke nem haladhatja meg a célpont szintjét vagy kihívásértékét. A célpont játékstatisztikáit a Bestia statisztikái váltják fel, megtartva többek között az ÉP-jét és személyiségét; a Bestia ÉP-jével megegyező ideiglenes ÉP-t kap. Ha elfogynak ezek az ideiglenes ÉP-k, a varázslat véget ér.",
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy hernyógubó"
+      },
+      "classes": [
+        "bard",
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "druid",
+        "wizard"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      }
+    },
+    {
+      "id": "starry-wisp",
+      "name": "Csillagszikra",
+      "englishName": "Starry Wisp",
+      "source": "PHB2024",
+      "level": 0,
+      "school": "Evokáció",
+      "description": "Fényszikrát lősz egy általad látott lényre vagy tárgyra. Távolsági varázslattámadást végzel; találat esetén 1d8 sugárzó sebzést okozol. A célpont a következő köröd végéig 10 láb sugarú félhomályt bocsát ki, és nem részesülhet a Láthatatlan állapot előnyeiből.",
+      "castingTime": "1 akció",
+      "range": "50 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "1d8",
+      "damageType": "sugárzó",
+      "classes": [
+        "bard",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "fount-of-moonlight",
+      "name": "Holdfényforrás",
+      "englishName": "Fount of Moonlight",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Evokáció",
+      "description": "Hűvös fény övezi a testedet: 20 láb sugarú fényes, majd további 20 láb sugarú félhomályt ad. Ellenállásod lesz a sugárzó sebzéssel szemben, közelharci támadásaid pedig találatkor további 2d6 sugárzó sebzést okoznak. Ha egy általad látott lény megsebez, reakcióként Állóképesség mentődobásra kényszerítheted; kudarc esetén a következő köröd végéig Vak lesz.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "druid"
+      ],
+      "features": []
+    }
+  ]
+}

@@ -1,11 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { defaultCharacter } from "./character";
 import {
+  isEligibleLoreMagicalDiscovery,
+  loreMagicalDiscoverySpellIds,
+  preparedBardSpells,
+} from "./bard-spellbook";
+import {
   applyRest,
+  automaticallyFailsSavingThrow,
+  hasIncapacitatingCondition,
+  isMindlessRageImmuneCondition,
+  shouldEndBarbarianRage,
+  canChooseRecklessAttack,
+  advanceBarbarianRageTurn,
+  indomitableMightTotal,
+  indomitableMightTarget,
   divineSparkDiceAtLevel,
   radianceOfTheDawnDamageFormula,
   improvedWardingFlareTempHpFormula,
   divineStrikeDamageFormula,
+  barbarianFrenzyDamageFormula,
+  barbarianDivineFuryDamageFormula,
+  isWeaponOrUnarmedStrike,
   lifeDomainHealingFormula,
   maximizeHealingFormula,
   blessedHealerBonus,
@@ -15,6 +31,29 @@ import {
   improvedPotentSpellcastingTempHp,
   isClericCantrip,
   spellSaveDC,
+  canUseCountercharm,
+  bardicInspirationDieAtLevel,
+  canUseCuttingWords,
+  cuttingWordsTotal,
+  canUseCombatInspiration,
+  combatInspirationBonus,
+  valorExtraAttackCount,
+  canReplaceValorAttackWithCantrip,
+  canUseValorBattleMagic,
+  canUsePeerlessSkill,
+  peerlessSkillTotal,
+  bardDanceUnarmoredArmorClass,
+  equipmentArmorState,
+  hasDanceVirtuosoAdvantage,
+  canUseDanceAgileStrikes,
+  danceUnarmedDamageFormula,
+  canUseInspiringMovement,
+  canUseTandemFootwork,
+  leadingEvasionAppliesToAlly,
+  canTriggerBeguilingMagic,
+  canTriggerUnbreakableMajesty,
+  jackOfAllTradesBonus,
+  superiorInspirationUsesAfterInitiative,
   searUndeadDamageFormula,
   deriveSheet,
   evaluateFormula,
@@ -26,6 +65,8 @@ import {
 } from "./engine";
 import { ABILITY_IDS, SRD_CONTENT, type AbilityId } from "./rules";
 import { contentPackSchema, type ContentPack, type SpellRule } from "@/types/rules";
+
+import { bardCantripLimit, bardPreparationLimit, canChooseBardSpell, isBardSpell, toggleBardSpell } from "./bard-spellbook";
 import { clericDomainSpellIds, clericPreparationLimit, isClericSpell, preparedClericSpells, toggleClericSpell } from "./cleric-spellbook";
 
 const srd = contentPackSchema.parse({
@@ -112,6 +153,398 @@ function characterWithClass(classId: string, level: number) {
   }
   return character;
 }
+
+describe("Druid · Vad alak statisztikái", () => {
+  it("uses the Beast's Strength, Dexterity and Constitution but retains Int, Wis and Cha", () => {
+    const character = characterWithClass("fighter", 5);
+    character.backgroundId = "soldier";
+    character.abilities = { str: 10, dex: 12, con: 18, int: 11, wis: 14, cha: 9 };
+    character.wildShapeForms = [{
+      id: "wolf",
+      name: "Farkas",
+      creatureType: "Beast",
+      size: "medium",
+      challengeRating: "1/4",
+      armorClass: 13,
+      hitPoints: 11,
+      speeds: { walk: 40 },
+      senses: [],
+      traits: [],
+      actions: [],
+      abilityScores: { str: 16, dex: 15, con: 14 },
+    }];
+    character.activeWildShapeFormId = "wolf";
+
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.abilities.str.score).toBe(16);
+    expect(sheet.abilities.dex.score).toBe(15);
+    expect(sheet.abilities.con.score).toBe(14);
+    expect(sheet.abilities.int.score).toBe(11);
+    expect(sheet.abilities.wis.score).toBe(14);
+    expect(sheet.abilities.cha.score).toBe(9);
+    expect(sheet.speed).toBe(40);
+  });
+
+  it("uses the higher of the character's and Beast's skill/save bonuses without changing the character's HP maximum", () => {
+    const character = characterWithClass("fighter", 5);
+    character.backgroundId = "soldier";
+    character.abilities = { str: 10, dex: 12, con: 18, int: 11, wis: 14, cha: 9 };
+    character.wildShapeForms = [{
+      id: "wolf",
+      name: "Farkas",
+      creatureType: "Beast",
+      size: "medium",
+      challengeRating: "1/4",
+      armorClass: 13,
+      hitPoints: 11,
+      speeds: { walk: 40 },
+      senses: [],
+      traits: [],
+      actions: [],
+      abilityScores: { str: 16, dex: 15, con: 14 },
+      skillBonuses: { perception: 5 },
+      savingThrowBonuses: { dex: 4 },
+    }];
+    character.activeWildShapeFormId = "wolf";
+
+    const shapedSheet = deriveSheet(character, SRD_CONTENT);
+    const normalSheet = deriveSheet({ ...character, activeWildShapeFormId: undefined }, SRD_CONTENT);
+    expect(shapedSheet.skills.perception?.bonus).toBe(5);
+    expect(shapedSheet.savingThrows.dex.bonus).toBe(4);
+    expect(shapedSheet.hitPoints.max).toBe(normalSheet.hitPoints.max);
+  });
+});
+
+describe("Barbarian · Vakmerő támadás", () => {
+  it("can only be chosen before the first attack roll of the turn", () => {
+    expect(canChooseRecklessAttack(false)).toBe(true);
+    expect(canChooseRecklessAttack(true)).toBe(false);
+  });
+});
+
+describe("Barbarian · Dühöngés időtartama", () => {
+  it("allows the initial turn after Rage activation before requiring an extension", () => {
+    expect(advanceBarbarianRageTurn(14, true, false, false)).toEqual({
+      active: true, extensionDue: true, extendedThisTurn: false,
+    });
+  });
+
+  it("ends Rage at the end of the following turn if it was not extended", () => {
+    expect(advanceBarbarianRageTurn(14, true, true, false)).toEqual({
+      active: false, extensionDue: false, extendedThisTurn: false,
+    });
+  });
+
+  it("keeps Rage active for another round when an extension was made", () => {
+    expect(advanceBarbarianRageTurn(14, true, true, true)).toEqual({
+      active: true, extensionDue: true, extendedThisTurn: false,
+    });
+  });
+
+  it("does not require extensions from level 15 onward", () => {
+    expect(advanceBarbarianRageTurn(15, true, true, false)).toEqual({
+      active: true, extensionDue: false, extendedThisTurn: false,
+    });
+  });
+
+  it("clears duration trackers when Rage is inactive", () => {
+    expect(advanceBarbarianRageTurn(14, false, true, true)).toEqual({
+      active: false, extensionDue: false, extendedThisTurn: false,
+    });
+  });
+});
+
+describe("Barbarian · Dühöngés megszakadása", () => {
+  it("blocks Charmed and Frightened while a level 6+ Berserker is raging", () => {
+    expect(isMindlessRageImmuneCondition(6, true, true, "charmed")).toBe(true);
+    expect(isMindlessRageImmuneCondition(6, true, true, "frightened")).toBe(true);
+    expect(isMindlessRageImmuneCondition(5, true, true, "charmed")).toBe(false);
+    expect(isMindlessRageImmuneCondition(6, false, true, "charmed")).toBe(false);
+    expect(isMindlessRageImmuneCondition(6, true, false, "frightened")).toBe(false);
+    expect(isMindlessRageImmuneCondition(6, true, true, "poisoned")).toBe(false);
+  });
+
+  it.each(["incapacitated", "paralyzed", "petrified", "stunned", "unconscious"] as const)(
+    "ends Rage before level 15 when the character is %s",
+    (condition) => {
+      expect(shouldEndBarbarianRage(14, [condition])).toBe(true);
+    },
+  );
+
+  it.each(["incapacitated", "paralyzed", "petrified", "stunned"] as const)(
+    "does not end Persistent Rage at level 15 when the character is %s",
+    (condition) => {
+      expect(shouldEndBarbarianRage(15, [condition])).toBe(false);
+    },
+  );
+
+  it("ends Persistent Rage at level 15 when the character is unconscious", () => {
+    expect(shouldEndBarbarianRage(15, ["unconscious"])).toBe(true);
+  });
+
+  it("prevents Rage activation whenever an incapacitating condition is present", () => {
+    expect(hasIncapacitatingCondition(["stunned"])).toBe(true);
+    expect(hasIncapacitatingCondition(["petrified"])).toBe(true);
+    expect(hasIncapacitatingCondition(["prone"])).toBe(false);
+  });
+
+  it.each(["paralyzed", "petrified", "unconscious"] as const)(
+    "automatically fails Strength and Dexterity saves while %s",
+    (condition) => {
+      expect(automaticallyFailsSavingThrow([condition], "save.str")).toBe(true);
+      expect(automaticallyFailsSavingThrow([condition], "save.dex")).toBe(true);
+      expect(automaticallyFailsSavingThrow([condition], "save.con")).toBe(false);
+    },
+  );
+
+  it("does not automatically fail saves for conditions without that rule", () => {
+    expect(automaticallyFailsSavingThrow(["incapacitated"], "save.str")).toBe(false);
+    expect(automaticallyFailsSavingThrow(["stunned"], "save.dex")).toBe(false);
+    expect(automaticallyFailsSavingThrow(["petrified"], "check.str")).toBe(false);
+  });
+});
+
+describe("Barbarian · Veszélyérzék", () => {
+  it("grants Dexterity saving throw advantage from Barbarian level 2", () => {
+    const below = deriveSheet(characterWithClass("barbarian", 1), SRD_CONTENT);
+    const atLevel = deriveSheet(characterWithClass("barbarian", 2), SRD_CONTENT);
+    expect(resolveRollMode(below.rollAdjustments, "save.dex", "normal")).toBe("normal");
+    expect(resolveRollMode(atLevel.rollAdjustments, "save.dex", "normal")).toBe("advantage");
+  });
+
+  it.each(["incapacitated", "paralyzed", "stunned", "unconscious"] as const)(
+    "does not grant advantage while the character is %s",
+    (condition) => {
+      const character = characterWithClass("barbarian", 2);
+      character.conditions = [condition];
+      const sheet = deriveSheet(character, SRD_CONTENT);
+      expect(resolveRollMode(sheet.rollAdjustments, "save.dex", "normal")).toBe("normal");
+    },
+  );
+
+  it("does not grant advantage while the character is petrified", () => {
+    const character = characterWithClass("barbarian", 2);
+    character.conditions = ["petrified"];
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(resolveRollMode(sheet.rollAdjustments, "save.dex", "normal")).toBe("normal");
+  });
+
+  it("does not grant the feature to a non-Barbarian", () => {
+    const character = characterWithClass("fighter", 5);
+    expect(resolveRollMode(deriveSheet(character, SRD_CONTENT).rollAdjustments, "save.dex", "normal")).toBe("normal");
+  });
+});
+
+describe("Barbár · Ősi tudás", () => {
+  it("grants the selected extra skill proficiency from Barbarian level 3", () => {
+    const below = characterWithClass("barbarian", 2);
+    below.barbarianPrimalKnowledgeSkill = "nature";
+    expect(deriveSheet(below, SRD_CONTENT).skills.nature?.proficiency ?? 0).toBe(0);
+
+    const atLevel = characterWithClass("barbarian", 3);
+    atLevel.barbarianPrimalKnowledgeSkill = "nature";
+    expect(deriveSheet(atLevel, SRD_CONTENT).skills.nature?.proficiency).toBe(1);
+  });
+
+  it("does not grant an extra proficiency for a skill outside the Barbarian list", () => {
+    const character = characterWithClass("barbarian", 3);
+    character.barbarianPrimalKnowledgeSkill = "arcana";
+    expect(deriveSheet(character, SRD_CONTENT).skills.arcana?.proficiency ?? 0).toBe(0);
+  });
+
+  it("grants Strength-check advantage to all Primal Knowledge skills while raging", () => {
+    const character = characterWithClass("barbarian", 3);
+    character.barbarianRageActive = true;
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    for (const skillId of ["acrobatics", "intimidation", "perception", "stealth", "survival"]) {
+      expect(resolveRollMode(sheet.rollAdjustments, `skill.${skillId}`, "normal")).toBe("advantage");
+    }
+  });
+
+  it("uses Strength for Primal Knowledge skill bonuses only while Rage is active", () => {
+    const character = characterWithClass("barbarian", 3);
+    character.abilities.str = 16;
+    character.abilities.dex = 14;
+
+    character.barbarianRageActive = true;
+    const ragingSheet = deriveSheet(character, SRD_CONTENT);
+    expect(ragingSheet.skills.acrobatics?.bonus).toBe(
+      ragingSheet.abilities.str.modifier +
+        (ragingSheet.skills.acrobatics?.proficiency ?? 0) * ragingSheet.proficiencyBonus,
+    );
+
+    character.barbarianRageActive = false;
+    const normalSheet = deriveSheet(character, SRD_CONTENT);
+    expect(normalSheet.skills.acrobatics?.bonus).toBe(
+      normalSheet.abilities.dex.modifier +
+        (normalSheet.skills.acrobatics?.proficiency ?? 0) * normalSheet.proficiencyBonus,
+    );
+  });
+
+  it("does not grant Primal Knowledge skill advantage when Rage is inactive", () => {
+    const character = characterWithClass("barbarian", 3);
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    for (const skillId of ["acrobatics", "intimidation", "perception", "stealth", "survival"]) {
+      expect(resolveRollMode(sheet.rollAdjustments, `skill.${skillId}`, "normal")).toBe("normal");
+    }
+  });
+});
+
+describe("Barbár · Gyors mozgás", () => {
+  it("adds 10 feet from Barbarian level 5 unless wearing Heavy Armor", () => {
+    const below = deriveSheet(characterWithClass("barbarian", 4), SRD_CONTENT);
+    const atLevel = deriveSheet(characterWithClass("barbarian", 5), SRD_CONTENT);
+    const heavyArmorCharacter = characterWithClass("barbarian", 5);
+    heavyArmorCharacter.wearingHeavyArmor = true;
+    const heavyArmor = deriveSheet(heavyArmorCharacter, SRD_CONTENT);
+
+    expect(below.speed).toBe(30);
+    expect(atLevel.speed).toBe(40);
+    expect(heavyArmor.speed).toBe(30);
+  });
+
+  it("does not grant the speed bonus to a non-Barbarian", () => {
+    expect(deriveSheet(characterWithClass("fighter", 5), SRD_CONTENT).speed).toBe(30);
+  });
+});
+
+describe("Barbár · Extra támadás", () => {
+  it("unlocks at Barbarian level 5, not from total character level", () => {
+    const below = deriveSheet(characterWithClass("barbarian", 4), SRD_CONTENT);
+    const atLevel = deriveSheet(characterWithClass("barbarian", 5), SRD_CONTENT);
+    const multiclass = characterWithClass("barbarian", 2);
+    multiclass.level = 5;
+    multiclass.classLevels = [
+      { classId: "barbarian", level: 2 },
+      { classId: "wizard", level: 3 },
+    ];
+    const multiclassSheet = deriveSheet(multiclass, SRD_CONTENT);
+
+    expect(below.features.some(({ feature }) => feature.id === "extra-attack")).toBe(false);
+    expect(atLevel.features.some(({ feature }) => feature.id === "extra-attack")).toBe(true);
+    expect(multiclassSheet.features.some(({ feature }) => feature.id === "extra-attack")).toBe(false);
+  });
+});
+
+describe("Barbár · Vad ösztön", () => {
+  it("grants initiative advantage from Barbarian level 7", () => {
+    const below = deriveSheet(characterWithClass("barbarian", 6), SRD_CONTENT);
+    const atLevel = deriveSheet(characterWithClass("barbarian", 7), SRD_CONTENT);
+    const nonBarbarian = deriveSheet(characterWithClass("fighter", 7), SRD_CONTENT);
+
+    expect(resolveRollMode(below.rollAdjustments, "initiative", "normal")).toBe("normal");
+    expect(resolveRollMode(atLevel.rollAdjustments, "initiative", "normal")).toBe("advantage");
+    expect(resolveRollMode(nonBarbarian.rollAdjustments, "initiative", "normal")).toBe("normal");
+  });
+});
+
+describe("Vad szív útja · A vadon dühe", () => {
+  it("grants Bear resistance to all damage except Force, Necrotic, Psychic, and Radiant while raging", () => {
+    const character = characterWithClass("barbarian", 3);
+    character.subclasses = { barbarian: "path-of-the-wild-heart" };
+    character.barbarianRageActive = true;
+    character.barbarianWildHeartRageChoice = "bear";
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.damageResistances).toEqual(expect.arrayContaining([
+      "bludgeoning", "piercing", "slashing", "acid", "cold", "fire", "lightning", "poison", "thunder",
+    ]));
+    expect(sheet.damageResistances).not.toEqual(expect.arrayContaining(["force", "necrotic", "psychic", "radiant"]));
+  });
+
+  it("does not grant Wolf aura advantage to the Barbarian's own attacks", () => {
+    const character = characterWithClass("barbarian", 3);
+    character.subclasses = { barbarian: "path-of-the-wild-heart" };
+    character.barbarianRageActive = true;
+    character.barbarianWildHeartRageChoice = "wolf";
+    character.barbarianWildHeartWolfTargetNearby = true;
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(resolveRollMode(sheet.rollAdjustments, "attack.str", "normal")).toBe("normal");
+    expect(resolveRollMode(sheet.rollAdjustments, "attack.dex", "normal")).toBe("normal");
+  });
+
+  it("does not grant the Wild Heart options while Rage is inactive or to another path", () => {
+    const character = characterWithClass("barbarian", 3);
+    character.subclasses = { barbarian: "path-of-the-wild-heart" };
+    character.barbarianWildHeartRageChoice = "bear";
+    expect(deriveSheet(character, SRD_CONTENT).damageResistances).not.toContain("fire");
+    character.barbarianRageActive = true;
+    character.subclasses = { barbarian: "path-of-the-berserker" };
+    expect(deriveSheet(character, SRD_CONTENT).damageResistances).not.toContain("fire");
+  });
+});
+
+describe("Barbarian Rage scaling", () => {
+  it("uses the 2024 PHB Rage uses progression at every breakpoint", () => {
+    const expected = [
+      [1, 2], [2, 2], [3, 3], [5, 3], [6, 4],
+      [11, 4], [12, 5], [16, 5], [17, 6], [20, 6],
+    ] as const;
+
+    for (const [level, uses] of expected) {
+      const character = defaultCharacter();
+      character.classId = "barbarian";
+      character.level = level;
+      character.classLevels = [{ classId: "barbarian", level }];
+      const derived = deriveSheet(character, SRD_CONTENT);
+      expect(derived.resources.find((resource) => resource.id === "barbarian.rage")?.max).toBe(uses);
+    }
+  });
+
+  it("restores one Rage use on a short rest and all uses on a long rest", () => {
+    const character = defaultCharacter();
+    character.classId = "barbarian";
+    character.level = 6;
+    character.classLevels = [{ classId: "barbarian", level: 6 }];
+    const derived = deriveSheet(character, SRD_CONTENT);
+    character.resources!.featureUses = { "barbarian.rage": 1 };
+    const depleted = deriveSheet(character, SRD_CONTENT);
+
+    expect(depleted.resources.find((resource) => resource.id === "barbarian.rage")).toMatchObject({
+      max: 4, current: 1, recharge: "short",
+    });
+    expect(applyRest(character, depleted, "short").resources?.featureUses?.["barbarian.rage"]).toBe(2);
+    expect(applyRest(character, depleted, "long").resources?.featureUses?.["barbarian.rage"]).toBe(4);
+  });
+
+  it("scales Rage damage at Barbarian levels 1, 9, and 16", () => {
+    for (const [level, value] of [[1, "+2 sebzés"], [8, "+2 sebzés"], [9, "+3 sebzés"], [15, "+3 sebzés"], [16, "+4 sebzés"], [20, "+4 sebzés"]] as const) {
+      const character = defaultCharacter();
+      character.classId = "barbarian";
+      character.level = level;
+      character.classLevels = [{ classId: "barbarian", level }];
+      const rage = deriveSheet(character, SRD_CONTENT).features.find(
+        (feature) => feature.ownerId === "barbarian" && feature.feature.id === "rage",
+      );
+      expect(rage?.scalingValue).toBe(value);
+    }
+  });
+});
+
+  it("uses Barbarian class level, not total character level, for Rage uses", () => {
+    const character = defaultCharacter();
+    character.classId = "barbarian";
+    character.level = 5;
+    character.classLevels = [
+      { classId: "barbarian", level: 2 },
+      { classId: "cleric", level: 3 },
+    ];
+    const derived = deriveSheet(character, SRD_CONTENT);
+    expect(derived.resources.find((resource) => resource.id === "barbarian.rage")?.max).toBe(2);
+  });
+
+  it("uses Barbarian class level, not total character level, for Rage damage scaling", () => {
+    const character = defaultCharacter();
+    character.classId = "barbarian";
+    character.level = 10;
+    character.classLevels = [
+      { classId: "barbarian", level: 8 },
+      { classId: "cleric", level: 2 },
+    ];
+    const rage = deriveSheet(character, SRD_CONTENT).features.find(
+      (feature) => feature.ownerId === "barbarian" && feature.feature.id === "rage",
+    );
+    expect(rage?.scalingValue).toBe("+2 sebzés");
+  });
 
 describe("Cleric Channel Divinity", () => {
   it("maximizes all healing dice while preserving flat modifiers", () => {
@@ -542,6 +975,25 @@ describe("data-driven rules engine", () => {
     );
   });
 
+  it("Font of Inspiration restores uses on a Short Rest from Bard level 5", () => {
+    const character = defaultCharacter();
+    character.classId = "bard";
+    character.level = 4;
+    character.classLevels = [{ classId: "bard", level: 4 }];
+    character.resources!.featureUses = { "bard.bardic-inspiration": 0 };
+
+    const level4 = deriveSheet(character, SRD_CONTENT);
+    expect(level4.resources.find((resource) => resource.id === "bard.bardic-inspiration")?.recharge).toBe("long");
+    expect(applyRest(character, level4, "short").resources?.featureUses?.["bard.bardic-inspiration"]).toBe(0);
+    expect(applyRest(character, level4, "long").resources?.featureUses?.["bard.bardic-inspiration"]).toBe(1);
+
+    character.level = 5;
+    character.classLevels = [{ classId: "bard", level: 5 }];
+    const level5 = deriveSheet(character, SRD_CONTENT);
+    expect(level5.resources.find((resource) => resource.id === "bard.bardic-inspiration")?.recharge).toBe("short");
+    expect(applyRest(character, level5, "short").resources?.featureUses?.["bard.bardic-inspiration"]).toBe(1);
+  });
+
   it("scales Bardic Inspiration die at Bard class levels 1, 5, 10, and 15", () => {
     for (const [level, die] of [[1, "d6"], [4, "d6"], [5, "d8"], [9, "d8"], [10, "d10"], [14, "d10"], [15, "d12"], [20, "d12"]] as const) {
       const character = defaultCharacter();
@@ -938,6 +1390,44 @@ describe("Spell target-count upcasting", () => {
   });
 });
 
+describe("Barbarian · Páncélozatlan védelem", () => {
+  it("adds Dexterity and Constitution modifiers while a Barbarian wears no armor", () => {
+    const character = characterWithClass("barbarian", 1);
+    character.abilities.dex = 16;
+    character.abilities.con = 16;
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(16);
+  });
+
+  it("adds +2 AC when the unarmored Barbarian uses a shield", () => {
+    const character = characterWithClass("barbarian", 1);
+    character.abilities.dex = 16;
+    character.abilities.con = 16;
+    character.usingShield = true;
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(18);
+  });
+
+  it("does not use Unarmored Defense while the Barbarian wears armor", () => {
+    const character = characterWithClass("barbarian", 1);
+    character.abilities.dex = 16;
+    character.abilities.con = 16;
+    character.wearingArmor = true;
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(13);
+  });
+
+  it("adds a shield bonus to a manually entered armor AC", () => {
+    const character = characterWithClass("barbarian", 1);
+    character.acOverride = 16;
+    character.usingShield = true;
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(18);
+  });
+
+  it("adds a shield bonus for non-Barbarians without applying Unarmored Defense", () => {
+    const character = characterWithClass("fighter", 1);
+    character.usingShield = true;
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(14);
+  });
+});
+
 describe("Barkskin · Armor Class", () => {
   it("sets AC to at least 17 while self-targeted concentration is active", () => {
     const character = defaultCharacter();
@@ -960,5 +1450,752 @@ describe("Barkskin · Armor Class", () => {
     expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(14);
     character.concentrationSpell = undefined;
     expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(14);
+  });
+});
+
+
+describe("Barbarian · Vakmerő támadás", () => {
+  it("grants Strength-based attack advantage while active from level 2", () => {
+    const below = characterWithClass("barbarian", 1);
+    below.barbarianRecklessAttackActive = true;
+    const atLevel = characterWithClass("barbarian", 2);
+    atLevel.barbarianRecklessAttackActive = true;
+    const inactive = characterWithClass("barbarian", 2);
+
+    expect(resolveRollMode(deriveSheet(below, SRD_CONTENT).rollAdjustments, "attack.str", "normal")).toBe("normal");
+    expect(resolveRollMode(deriveSheet(atLevel, SRD_CONTENT).rollAdjustments, "attack.str", "normal")).toBe("advantage");
+    expect(resolveRollMode(deriveSheet(atLevel, SRD_CONTENT).rollAdjustments, "attack.dex", "normal")).toBe("normal");
+    expect(resolveRollMode(deriveSheet(inactive, SRD_CONTENT).rollAdjustments, "attack.str", "normal")).toBe("normal");
+  });
+
+  it("does not cancel disadvantage when Reckless Attack grants advantage", () => {
+    const character = characterWithClass("barbarian", 2);
+    character.barbarianRecklessAttackActive = true;
+    character.conditions = ["poisoned"];
+    expect(resolveRollMode(deriveSheet(character, SRD_CONTENT).rollAdjustments, "attack.str", "normal")).toBe("normal");
+    expect(resolveRollMode(deriveSheet(character, SRD_CONTENT).rollAdjustments, "attack.dex", "normal")).toBe("disadvantage");
+  });
+});
+
+
+
+describe("Barbarian · Ősi tudás", () => {
+  it("grants one selected additional proficiency from the Barbarian skill list at level 3", () => {
+    const character = characterWithClass("barbarian", 3);
+    character.barbarianPrimalKnowledgeSkill = "nature";
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.skills.nature?.proficiency).toBeGreaterThanOrEqual(1);
+  });
+
+  it("uses Strength for the five listed skill checks only while Rage is active", () => {
+    const character = characterWithClass("barbarian", 3);
+    character.abilities.str = 18;
+    character.abilities.dex = 10;
+    character.abilities.cha = 10;
+    character.abilities.wis = 10;
+    character.barbarianRageActive = true;
+    const active = deriveSheet(character, SRD_CONTENT);
+    expect(active.skills.acrobatics?.bonus).toBe(active.abilities.str.modifier + (active.skills.acrobatics?.proficiency ?? 0) * active.proficiencyBonus);
+    expect(active.skills.intimidation?.bonus).toBe(active.abilities.str.modifier + (active.skills.intimidation?.proficiency ?? 0) * active.proficiencyBonus);
+    for (const skill of ["acrobatics", "intimidation", "perception", "stealth", "survival"]) {
+      expect(resolveRollMode(active.rollAdjustments, `skill.${skill}`, "normal")).toBe("advantage");
+    }
+    character.barbarianRageActive = false;
+    const inactive = deriveSheet(character, SRD_CONTENT);
+    expect(inactive.skills.acrobatics?.bonus).toBe(inactive.abilities.dex.modifier + (inactive.skills.acrobatics?.proficiency ?? 0) * inactive.proficiencyBonus);
+    expect(resolveRollMode(inactive.rollAdjustments, "skill.acrobatics", "normal")).toBe("normal");
+  });
+
+  it("does not grant the extra proficiency below level 3 or from an invalid skill", () => {
+    const below = characterWithClass("barbarian", 2);
+    below.barbarianPrimalKnowledgeSkill = "nature";
+    expect(deriveSheet(below, SRD_CONTENT).skills.nature?.proficiency).toBe(0);
+    const invalid = characterWithClass("barbarian", 3);
+    invalid.barbarianPrimalKnowledgeSkill = "arcana";
+    expect(deriveSheet(invalid, SRD_CONTENT).skills.arcana?.proficiency).toBe(0);
+  });
+});
+
+
+describe("Barbarian · Vad ösztön", () => {
+  it("grants initiative advantage from Barbarian level 7", () => {
+    const below = deriveSheet(characterWithClass("barbarian", 6), SRD_CONTENT);
+    const atLevel = deriveSheet(characterWithClass("barbarian", 7), SRD_CONTENT);
+    expect(resolveRollMode(below.rollAdjustments, "initiative", "normal")).toBe("normal");
+    expect(resolveRollMode(atLevel.rollAdjustments, "initiative", "normal")).toBe("advantage");
+  });
+});
+
+describe("Barbarian Rage · aktív hatások", () => {
+  it("adds physical damage resistance and Strength save advantage while active", () => {
+    const character = characterWithClass("barbarian", 2);
+    character.barbarianRageActive = true;
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.damageResistances).toEqual(expect.arrayContaining(["bludgeoning", "piercing", "slashing"]));
+    expect(resolveRollMode(sheet.rollAdjustments, "save.str", "normal")).toBe("advantage");
+    expect(resolveRollMode(sheet.rollAdjustments, "ability-check.str", "normal")).toBe("advantage");
+    expect(resolveRollMode(sheet.rollAdjustments, "skill.athletics", "normal")).toBe("advantage");
+    expect(resolveRollMode(sheet.rollAdjustments, "ability-check.dex", "normal")).toBe("normal");
+    expect(resolveRollMode(sheet.rollAdjustments, "skill.stealth", "normal")).toBe("normal");
+  });
+
+  it("does not grant Rage benefits while inactive", () => {
+    const character = characterWithClass("barbarian", 5);
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.damageResistances).not.toEqual(expect.arrayContaining(["bludgeoning", "piercing", "slashing"]));
+    expect(resolveRollMode(sheet.rollAdjustments, "save.str", "normal")).toBe("normal");
+    expect(resolveRollMode(sheet.rollAdjustments, "ability-check.str", "normal")).toBe("normal");
+    expect(resolveRollMode(sheet.rollAdjustments, "skill.athletics", "normal")).toBe("normal");
+  });
+
+  it("limits Zealot Divine Fury to weapon and Unarmed Strike attacks", () => {
+    expect(isWeaponOrUnarmedStrike({ weaponId: "longsword", attackType: "melee" })).toBe(true);
+    expect(isWeaponOrUnarmedStrike({ weaponId: "longbow", attackType: "ranged" })).toBe(true);
+    expect(isWeaponOrUnarmedStrike({ attackType: "melee" })).toBe(true);
+    expect(isWeaponOrUnarmedStrike({ attackType: "ranged" })).toBe(false);
+    expect(isWeaponOrUnarmedStrike({})).toBe(false);
+  });
+
+  it("calculates Barbarian Berserker Frenzy and Zealot Divine Fury damage formulas", () => {
+    expect(barbarianFrenzyDamageFormula(2)).toBe("2d6");
+    expect(barbarianFrenzyDamageFormula(3)).toBe("3d6");
+    expect(barbarianFrenzyDamageFormula(4)).toBe("4d6");
+    expect(barbarianFrenzyDamageFormula(0)).toBe("0d6");
+    expect(barbarianDivineFuryDamageFormula(3)).toBe("1d6+1");
+    expect(barbarianDivineFuryDamageFormula(9)).toBe("1d6+4");
+    expect(barbarianDivineFuryDamageFormula(20)).toBe("1d6+10");
+  });
+
+});
+
+describe("Barbarian · Legyőzhetetlen erő", () => {
+  it("recognizes all Strength-based skill checks, including active Primal Knowledge skills", () => {
+    expect(indomitableMightTarget("skill.athletics", false)).toBe("ability-check.str");
+    for (const skillId of ["acrobatics", "intimidation", "perception", "stealth", "survival"]) {
+      expect(indomitableMightTarget(`skill.${skillId}`, true)).toBe("ability-check.str");
+      expect(indomitableMightTarget(`skill.${skillId}`, false)).toBe(`skill.${skillId}`);
+    }
+    expect(indomitableMightTarget("skill.acrobatics", false)).toBe("skill.acrobatics");
+    expect(indomitableMightTarget("save.str", true)).toBe("save.str");
+  });
+
+  it.each(["ability-check.str", "save.str"])(
+    "uses the Strength score instead of a lower total for %s from level 18",
+    (target) => {
+      expect(indomitableMightTotal(12, 18, 18, target)).toBe(18);
+      expect(indomitableMightTotal(18, 18, 18, target)).toBe(18);
+      expect(indomitableMightTotal(21, 18, 18, target)).toBe(21);
+    },
+  );
+
+  it("does not apply below Barbarian level 18 or to other abilities", () => {
+    expect(indomitableMightTotal(12, 18, 17, "save.str")).toBe(12);
+    expect(indomitableMightTotal(12, 18, 18, "save.dex")).toBe(12);
+    expect(indomitableMightTotal(12, 18, 18, "ability-check.dex")).toBe(12);
+  });
+});
+
+
+describe("Barbarian · Vad szív rituális varázslatai", () => {
+  it("grants Speak with Animals and Beast Sense from level 3, then Commune with Nature from level 10", () => {
+    const character = defaultCharacter();
+    character.classId = "barbarian";
+    character.level = 3;
+    character.classLevels = [{ classId: "barbarian", level: 3 }];
+    character.subclasses = { barbarian: "path-of-the-wild-heart" };
+    const level3 = deriveSheet(character, SRD_CONTENT);
+    expect(level3.spells.map((spell) => spell.id)).toEqual(expect.arrayContaining(["speak-with-animals", "beast-sense"]));
+    expect(level3.spells.find((spell) => spell.id === "speak-with-animals")?.ritual).toBe(true);
+    expect(level3.spells.find((spell) => spell.id === "beast-sense")?.ritual).toBe(true);
+    expect(level3.spells.some((spell) => spell.id === "commune-with-nature")).toBe(false);
+
+    character.level = 10;
+    character.classLevels = [{ classId: "barbarian", level: 10 }];
+    const level10 = deriveSheet(character, SRD_CONTENT);
+    expect(level10.spells.map((spell) => spell.id)).toEqual(expect.arrayContaining(["speak-with-animals", "beast-sense", "commune-with-nature"]));
+  });
+
+  it("does not grant the Wild Heart rituals to another Barbarian subclass", () => {
+    const character = defaultCharacter();
+    character.classId = "barbarian";
+    character.level = 10;
+    character.classLevels = [{ classId: "barbarian", level: 10 }];
+    character.subclasses = { barbarian: "path-of-the-berserker" };
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.spells.map((spell) => spell.id)).not.toEqual(expect.arrayContaining(["speak-with-animals", "beast-sense", "commune-with-nature"]));
+  });
+});
+
+
+describe("Bard · Szakértelem", () => {
+  it("grants Expertise to two proficient skills from Bard level 2", () => {
+    const character = characterWithClass("bard", 2);
+    character.skills.acrobatics = 1;
+    character.skills.perception = 1;
+    character.bardExpertiseSkills = ["acrobatics", "perception"];
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.skills.acrobatics?.proficiency).toBe(2);
+    expect(sheet.skills.perception?.proficiency).toBe(2);
+  });
+
+  it("allows four Expertise skills from Bard level 9", () => {
+    const character = characterWithClass("bard", 9);
+    for (const id of ["acrobatics", "perception", "stealth", "survival"]) character.skills[id] = 1;
+    character.bardExpertiseSkills = ["acrobatics", "perception", "stealth", "survival"];
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    for (const id of character.bardExpertiseSkills) expect(sheet.skills[id]?.proficiency).toBe(2);
+  });
+
+  it("ignores unproficient and unknown skill selections", () => {
+    const character = characterWithClass("bard", 9);
+    character.skills.acrobatics = 1;
+    character.bardExpertiseSkills = ["acrobatics", "arcana", "perception"];
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.skills.acrobatics?.proficiency).toBe(2);
+    expect(sheet.skills.perception?.proficiency).toBe(0);
+  });
+
+  it("counts duplicate selections only once", () => {
+    const character = characterWithClass("bard", 9);
+    character.skills.acrobatics = 1;
+    character.skills.perception = 1;
+    character.bardExpertiseSkills = ["acrobatics", "acrobatics", "perception"];
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.skills.acrobatics?.proficiency).toBe(2);
+    expect(sheet.skills.perception?.proficiency).toBe(2);
+  });
+
+  it("does not grant Expertise before Bard level 2", () => {
+    const character = characterWithClass("bard", 1);
+    character.skills.acrobatics = 1;
+    character.bardExpertiseSkills = ["acrobatics"];
+    expect(deriveSheet(character, SRD_CONTENT).skills.acrobatics?.proficiency).toBe(1);
+  });
+
+  it("uses Bard class level rather than total character level", () => {
+    const character = characterWithClass("fighter", 9);
+    character.classId = "bard";
+    character.classLevels = [{ classId: "bard", level: 1 }, { classId: "fighter", level: 8 }];
+    character.skills.acrobatics = 1;
+    character.bardExpertiseSkills = ["acrobatics"];
+    expect(deriveSheet(character, SRD_CONTENT).skills.acrobatics?.proficiency).toBe(1);
+  });
+
+  it("does not apply Jack of All Trades to an Expertise skill", () => {
+    const character = characterWithClass("bard", 2);
+    character.skills.acrobatics = 1;
+    character.bardExpertiseSkills = ["acrobatics"];
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.skills.acrobatics?.bonus).toBe(sheet.abilities.dex.modifier + 2 * sheet.proficiencyBonus);
+  });
+});
+
+describe("Bard · Mindenes mestere", () => {
+  it("adds half proficiency bonus to unproficient skill checks from Bard level 2", () => {
+    expect(jackOfAllTradesBonus(1, 3, 0)).toBe(0);
+    expect(jackOfAllTradesBonus(2, 2, 0)).toBe(1);
+    expect(jackOfAllTradesBonus(2, 3, 0)).toBe(1);
+    expect(jackOfAllTradesBonus(2, 4, 0)).toBe(2);
+  });
+
+  it("does not add the bonus to proficient or Expertise skills", () => {
+    expect(jackOfAllTradesBonus(2, 3, 1)).toBe(0);
+    expect(jackOfAllTradesBonus(9, 4, 2)).toBe(0);
+  });
+
+  it("uses Bard class level rather than total character level", () => {
+    const character = characterWithClass("bard", 2);
+    character.abilities.dex = 14;
+    character.skills.acrobatics = 0;
+    character.classSkills = [];
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.skills.acrobatics?.bonus).toBe(sheet.abilities.dex.modifier + 1);
+
+    const multiclass = characterWithClass("fighter", 4);
+    multiclass.classLevels = [{ classId: "bard", level: 1 }, { classId: "fighter", level: 3 }];
+    multiclass.classId = "bard";
+    multiclass.abilities.dex = 14;
+    multiclass.skills.acrobatics = 0;
+    multiclass.classSkills = [];
+    const multiclassSheet = deriveSheet(multiclass, SRD_CONTENT);
+    expect(multiclassSheet.skills.acrobatics?.bonus).toBe(multiclassSheet.abilities.dex.modifier);
+  });
+
+  it("does not stack Jack of All Trades on a proficient skill", () => {
+    const character = characterWithClass("bard", 2);
+    character.skills.acrobatics = 1;
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.skills.acrobatics?.bonus).toBe(
+      sheet.abilities.dex.modifier + sheet.proficiencyBonus,
+    );
+  });
+});
+
+
+describe("Bard · Bűbájtörés (Countercharm)", () => {
+  it("is available from Bard level 7 after a failed save against a Charmed or Frightened effect", () => {
+    expect(canUseCountercharm(7, true, true)).toBe(true);
+    expect(canUseCountercharm(20, true, true)).toBe(true);
+  });
+
+  it("is unavailable before Bard level 7", () => {
+    expect(canUseCountercharm(6, true, true)).toBe(false);
+  });
+
+  it("requires an unused reaction", () => {
+    expect(canUseCountercharm(7, false, true)).toBe(false);
+  });
+
+  it("cannot be used for a successful save or an unrelated effect", () => {
+    expect(canUseCountercharm(7, true, false)).toBe(false);
+  });
+});
+
+describe("2024 Bard spell preparation and Magical Secrets", () => {
+  const spell = (id: string, level: number, classes: string[]) => ({
+    id, level, classes, name: id, source: "PHB2024", castingTime: "1 action", range: "60 feet",
+    components: { verbal: true, somatic: false, material: false, materialDescription: "" },
+    description: "", features: [],
+  }) as unknown as SpellRule;
+
+  it("uses the Bard Features table for prepared spell and cantrip limits", () => {
+    expect(bardPreparationLimit(1)).toBe(4);
+    expect(bardPreparationLimit(5)).toBe(9);
+    expect(bardPreparationLimit(10)).toBe(15);
+    expect(bardPreparationLimit(20)).toBe(22);
+    expect(bardCantripLimit(3)).toBe(2);
+    expect(bardCantripLimit(4)).toBe(3);
+    expect(bardCantripLimit(10)).toBe(4);
+  });
+
+  it("keeps Magical Secrets unavailable before Bard 10", () => {
+    expect(canChooseBardSpell(spell("cleric-only-spell", 1, ["cleric"]), 9)).toBe(false);
+    expect(canChooseBardSpell(spell("healing-word", 1, ["cleric"]), 10)).toBe(true);
+    expect(canChooseBardSpell(spell("fireball", 3, ["wizard"]), 10)).toBe(true);
+    expect(canChooseBardSpell(spell("cure-wounds", 1, ["druid"]), 10)).toBe(true);
+    expect(canChooseBardSpell(spell("bard-spell", 1, ["bard"]), 1)).toBe(true);
+    expect(canChooseBardSpell(spell("paladin-only", 1, ["paladin"]), 20)).toBe(false);
+  });
+
+  it("recognizes Bard spells in the 2024 PHB list even when the bundled entry lacks class metadata", () => {
+    const cureWounds = SRD_CONTENT.spells.find((entry) => entry.id === "cure-wounds")!;
+    const speakWithAnimals = SRD_CONTENT.spells.find((entry) => entry.id === "speak-with-animals")!;
+    expect(isBardSpell(cureWounds)).toBe(true);
+    expect(isBardSpell(speakWithAnimals)).toBe(true);
+    expect(isBardSpell(SRD_CONTENT.spells.find((entry) => entry.id === "shield-of-faith")!)).toBe(false);
+  });
+
+  it("recognizes class metadata regardless of classes field spelling", () => {
+    expect(isBardSpell(spell("mockery", 0, ["bard"]))).toBe(true);
+    expect(isBardSpell({ ...spell("mockery", 0, []), classIds: ["bard"], classes: undefined })).toBe(true);
+  });
+
+  it("does not automatically prepare spells and enforces the level-based limit", () => {
+    const bard = { ...defaultCharacter(), classId: "bard", classLevels: [{ classId: "bard", level: 1 }] };
+    const known = spell("charm-person", 1, ["bard"]);
+    const extra = spell("guiding-bolt", 1, ["cleric"]);
+    const spells = [known, extra];
+    expect(preparedBardSpells(bard, spells)).toEqual([]);
+    const selected = toggleBardSpell(bard, known, spells);
+    expect(selected.preparedSpellIds).toEqual(["charm-person"]);
+    expect(toggleBardSpell(selected, extra, spells)).toEqual(selected);
+  });
+
+  it("allows a Bard 10 character to select a cross-list spell as a Bard spell", () => {
+    const bard = { ...defaultCharacter(), classId: "bard", classLevels: [{ classId: "bard", level: 10 }] };
+    const secret = spell("healing-word", 1, ["cleric"]);
+    const selected = toggleBardSpell(bard, secret, [secret]);
+    expect(selected.preparedSpellIds).toEqual(["healing-word"]);
+    expect(preparedBardSpells(selected, [secret])).toEqual(["healing-word"]);
+  });
+});
+
+
+describe("Bard · Felsőbbrendű inspiráció (Superior Inspiration)", () => {
+  it("restores expended Bardic Inspiration uses to two on an initiative roll from Bard level 18", () => {
+    expect(superiorInspirationUsesAfterInitiative(0, 18)).toBe(2);
+    expect(superiorInspirationUsesAfterInitiative(1, 18)).toBe(2);
+  });
+
+  it("does not reduce a pool that already has at least two uses", () => {
+    expect(superiorInspirationUsesAfterInitiative(2, 18)).toBe(2);
+    expect(superiorInspirationUsesAfterInitiative(4, 18)).toBe(4);
+  });
+
+  it("does not restore uses before Bard level 18", () => {
+    expect(superiorInspirationUsesAfterInitiative(0, 17)).toBe(0);
+    expect(superiorInspirationUsesAfterInitiative(1, 5)).toBe(1);
+  });
+
+  it("uses the Bard class level, not total character level", () => {
+    expect(superiorInspirationUsesAfterInitiative(0, 1)).toBe(0);
+  });
+});
+
+
+describe("Bard · Bűvölő mágia", () => {
+  it("triggers after a Glamour Bard 3+ spends a slot on an Enchantment spell", () => {
+    expect(canTriggerBeguilingMagic(3, "college-of-glamour", 1, "Bűbáj", true)).toBe(true);
+  });
+
+  it("triggers after a Glamour Bard spends a slot on an Illusion spell", () => {
+    expect(canTriggerBeguilingMagic(6, "college-of-glamour", 3, "Illúzió", true)).toBe(true);
+  });
+
+  it("does not trigger for cantrips, rituals without slots, or spells cast without a slot", () => {
+    expect(canTriggerBeguilingMagic(3, "college-of-glamour", 0, "Illúzió", false)).toBe(false);
+    expect(canTriggerBeguilingMagic(3, "college-of-glamour", 1, "Bűbáj", false)).toBe(false);
+  });
+
+  it("does not trigger for another Bard college or below Bard level 3", () => {
+    expect(canTriggerBeguilingMagic(3, "college-of-lore", 1, "Bűbáj", true)).toBe(false);
+    expect(canTriggerBeguilingMagic(2, "college-of-glamour", 1, "Bűbáj", true)).toBe(false);
+  });
+
+  it("does not trigger for spells from other schools", () => {
+    expect(canTriggerBeguilingMagic(3, "college-of-glamour", 1, "Nekromancia", true)).toBe(false);
+  });
+});
+
+
+describe("Bardic Inspiration die progression", () => {
+  it.each([
+    [1, "1d6"],
+    [4, "1d6"],
+    [5, "1d8"],
+    [9, "1d8"],
+    [10, "1d10"],
+    [14, "1d10"],
+    [15, "1d12"],
+    [20, "1d12"],
+  ] as const)("uses %s Bard levels for %s", (level, expected) => {
+    expect(bardicInspirationDieAtLevel(level)).toBe(expected);
+  });
+});
+
+
+describe("Unbreakable Majesty", () => {
+  it("ends its one-minute active state when the character takes a rest", () => {
+    const character = defaultCharacter();
+    character.unbreakableMajestyActive = true;
+    character.unbreakableMajestyTriggeredThisTurn = true;
+    const rested = applyRest(character, deriveSheet(character, SRD_CONTENT), "short");
+    expect(rested.unbreakableMajestyActive).toBe(false);
+    expect(rested.unbreakableMajestyTriggeredThisTurn).toBe(false);
+  });
+
+
+  it("only triggers for an active level-14-or-higher College of Glamour Bard", () => {
+    expect(canTriggerUnbreakableMajesty(14, "college-of-glamour", true, false, false)).toBe(true);
+    expect(canTriggerUnbreakableMajesty(13, "college-of-glamour", true, false, false)).toBe(false);
+    expect(canTriggerUnbreakableMajesty(14, "college-of-lore", true, false, false)).toBe(false);
+    expect(canTriggerUnbreakableMajesty(14, "college-of-glamour", false, false, false)).toBe(false);
+  });
+
+  it("triggers only once per turn and cannot protect an incapacitated Bard", () => {
+    expect(canTriggerUnbreakableMajesty(14, "college-of-glamour", true, true, false)).toBe(false);
+    expect(canTriggerUnbreakableMajesty(14, "college-of-glamour", true, false, true)).toBe(false);
+  });
+});
+
+
+describe("College of Dance", () => {
+  it("uses Dexterity plus Charisma for Unarmored Defense only without armor or a shield", () => {
+    expect(bardDanceUnarmoredArmorClass(3, "college-of-dance", 3, 4, false, false)).toBe(17);
+    expect(bardDanceUnarmoredArmorClass(2, "college-of-dance", 3, 4, false, false)).toBeUndefined();
+    expect(bardDanceUnarmoredArmorClass(3, "college-of-lore", 3, 4, false, false)).toBeUndefined();
+    expect(bardDanceUnarmoredArmorClass(3, "college-of-dance", 3, 4, true, false)).toBeUndefined();
+    expect(bardDanceUnarmoredArmorClass(3, "college-of-dance", 3, 4, false, true)).toBeUndefined();
+  });
+
+  it("requires the level-6 trigger, reaction, and Bardic Inspiration for Inspiring Movement", () => {
+    expect(canUseInspiringMovement(6, "college-of-dance", true, true, true)).toBe(true);
+    expect(canUseInspiringMovement(5, "college-of-dance", true, true, true)).toBe(false);
+    expect(canUseInspiringMovement(6, "college-of-lore", true, true, true)).toBe(false);
+    expect(canUseInspiringMovement(6, "college-of-dance", false, true, true)).toBe(false);
+    expect(canUseInspiringMovement(6, "college-of-dance", true, false, true)).toBe(false);
+    expect(canUseInspiringMovement(6, "college-of-dance", true, true, false)).toBe(false);
+  });
+
+  it("allows Tandem Footwork on initiative only when conscious and inspiration is available", () => {
+    expect(canUseTandemFootwork(6, "college-of-dance", false, true)).toBe(true);
+    expect(canUseTandemFootwork(5, "college-of-dance", false, true)).toBe(false);
+    expect(canUseTandemFootwork(6, "college-of-valor", false, true)).toBe(false);
+    expect(canUseTandemFootwork(6, "college-of-dance", true, true)).toBe(false);
+    expect(canUseTandemFootwork(6, "college-of-dance", false, false)).toBe(false);
+  });
+
+  it("shares Leading Evasion only with an ally making the same Dexterity save within 5 feet", () => {
+    expect(leadingEvasionAppliesToAlly(14, "college-of-dance", false, true, true)).toBe(true);
+    expect(leadingEvasionAppliesToAlly(13, "college-of-dance", false, true, true)).toBe(false);
+    expect(leadingEvasionAppliesToAlly(14, "college-of-lore", false, true, true)).toBe(false);
+    expect(leadingEvasionAppliesToAlly(14, "college-of-dance", true, true, true)).toBe(false);
+    expect(leadingEvasionAppliesToAlly(14, "college-of-dance", false, false, true)).toBe(false);
+    expect(leadingEvasionAppliesToAlly(14, "college-of-dance", false, true, false)).toBe(false);
+  });
+});
+
+describe("College of Dance Dazzling Footwork", () => {
+  it("grants Dance Virtuoso advantage only on dancing-related Charisma Performance checks without armor or shield", () => {
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", false, false, "cha", "performance", true)).toBe(true);
+    expect(hasDanceVirtuosoAdvantage(2, "college-of-dance", false, false, "cha", "performance", true)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-lore", false, false, "cha", "performance", true)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", true, false, "cha", "performance", true)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", false, true, "cha", "performance", true)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", false, false, "cha", "performance", false)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", false, false, "dex", "performance", true)).toBe(false);
+    expect(hasDanceVirtuosoAdvantage(3, "college-of-dance", false, false, "cha", "acrobatics", true)).toBe(false);
+  });
+
+  it("allows Agile Strikes only when Bardic Inspiration is expended as part of an action, without armor or shield", () => {
+    expect(canUseDanceAgileStrikes(3, "college-of-dance", false, false, true)).toBe(true);
+    expect(canUseDanceAgileStrikes(2, "college-of-dance", false, false, true)).toBe(false);
+    expect(canUseDanceAgileStrikes(3, "college-of-glamour", false, false, true)).toBe(false);
+    expect(canUseDanceAgileStrikes(3, "college-of-dance", true, false, true)).toBe(false);
+    expect(canUseDanceAgileStrikes(3, "college-of-dance", false, true, true)).toBe(false);
+    expect(canUseDanceAgileStrikes(3, "college-of-dance", false, false, false)).toBe(false);
+  });
+
+  it("uses the Bardic Inspiration die plus Dexterity modifier for Dance unarmed strike damage", () => {
+    expect(danceUnarmedDamageFormula(3, 3)).toBe("1d6+3");
+    expect(danceUnarmedDamageFormula(5, 2)).toBe("1d8+2");
+    expect(danceUnarmedDamageFormula(10, 4)).toBe("1d10+4");
+    expect(danceUnarmedDamageFormula(15, -1)).toBe("1d12-1");
+  });
+});
+
+
+describe("College of Lore", () => {
+  it("grants up to three selected skill proficiencies only to a level-3 Lore Bard", () => {
+    const character = defaultCharacter();
+    character.classId = "bard";
+    character.classLevels = [{ classId: "bard", level: 3 }];
+    character.level = 3;
+    character.subclasses = { bard: "college-of-lore" };
+    character.bardLoreBonusSkills = ["arcana", "history", "nature", "stealth"];
+    const derived = deriveSheet(character, SRD_CONTENT);
+    expect(derived.skills.arcana?.proficiency).toBe(1);
+    expect(derived.skills.history?.proficiency).toBe(1);
+    expect(derived.skills.nature?.proficiency).toBe(1);
+    expect(derived.skills.stealth?.proficiency).toBe(0);
+  });
+
+  it("does not grant Lore proficiencies to another Bard subclass", () => {
+    const character = defaultCharacter();
+    character.classId = "bard";
+    character.classLevels = [{ classId: "bard", level: 3 }];
+    character.level = 3;
+    character.subclasses = { bard: "college-of-glamour" };
+    character.bardLoreBonusSkills = ["arcana", "history", "nature"];
+    expect(deriveSheet(character, SRD_CONTENT).skills.arcana?.proficiency).toBe(0);
+  });
+
+  it("does not grant Lore proficiencies below Bard level 3", () => {
+    const character = defaultCharacter();
+    character.classId = "bard";
+    character.classLevels = [{ classId: "bard", level: 2 }];
+    character.level = 2;
+    character.bardLoreBonusSkills = ["arcana", "history", "nature"];
+    expect(deriveSheet(character, SRD_CONTENT).skills.arcana?.proficiency).toBe(0);
+  });
+
+  it("allows Cutting Words only for the correct trigger and available reaction/inspiration", () => {
+    expect(canUseCuttingWords(3, "college-of-lore", true, true, true, true, "attack")).toBe(true);
+    expect(canUseCuttingWords(2, "college-of-lore", true, true, true, true, "attack")).toBe(false);
+    expect(canUseCuttingWords(3, "college-of-glamour", true, true, true, true, "attack")).toBe(false);
+    expect(canUseCuttingWords(3, "college-of-lore", false, true, true, true, "attack")).toBe(false);
+    expect(canUseCuttingWords(3, "college-of-lore", true, false, true, true, "damage")).toBe(false);
+    expect(canUseCuttingWords(3, "college-of-lore", true, true, false, true, "ability-check")).toBe(false);
+    expect(canUseCuttingWords(3, "college-of-lore", true, true, true, false, "damage")).toBe(false);
+    expect(canUseCuttingWords(3, "college-of-lore", true, true, true, true, "saving-throw")).toBe(false);
+  });
+
+  it("allows Peerless Skill only for failed Lore Bard ability checks and attack rolls at level 14", () => {
+    expect(canUsePeerlessSkill(14, "college-of-lore", "check", 12, 15, true)).toBe(true);
+    expect(canUsePeerlessSkill(14, "college-of-lore", "skill", 12, 15, true)).toBe(true);
+    expect(canUsePeerlessSkill(14, "college-of-lore", "initiative", 12, 15, true)).toBe(true);
+    expect(canUsePeerlessSkill(14, "college-of-lore", "attack", 12, 15, true)).toBe(true);
+    expect(canUsePeerlessSkill(13, "college-of-lore", "check", 12, 15, true)).toBe(false);
+    expect(canUsePeerlessSkill(14, "college-of-glamour", "check", 12, 15, true)).toBe(false);
+    expect(canUsePeerlessSkill(14, "college-of-lore", "save", 12, 15, true)).toBe(false);
+    expect(canUsePeerlessSkill(14, "college-of-lore", "damage", 12, 15, true)).toBe(false);
+    expect(canUsePeerlessSkill(14, "college-of-lore", "check", 15, 15, true)).toBe(false);
+    expect(canUsePeerlessSkill(14, "college-of-lore", "check", 12, 15, false)).toBe(false);
+  });
+
+  it("adds the Bardic Inspiration die to the original d20 total without going below it", () => {
+    expect(peerlessSkillTotal(12, 5)).toBe(17);
+    expect(peerlessSkillTotal(12, 0)).toBe(12);
+    expect(peerlessSkillTotal(12, -3)).toBe(12);
+  });
+
+  it("subtracts the Bardic Inspiration die from the triggering roll", () => {
+    expect(cuttingWordsTotal(22, 6)).toBe(16);
+    expect(cuttingWordsTotal(4, 8)).toBe(-4);
+    expect(cuttingWordsTotal(12, -2)).toBe(12);
+  });
+});
+
+describe("College of Lore Magical Discoveries", () => {
+  const spell = (overrides: Partial<SpellRule> = {}): SpellRule => ({
+    id: "discovery-test",
+    name: "Felfedezés",
+    source: "PHB2024",
+    features: [],
+    level: 2,
+    castingTime: "Akció",
+    range: "60 láb",
+    components: { verbal: true, somatic: true, material: false, materialDescription: "" },
+    classes: ["wizard"],
+    description: "",
+    ritual: false,
+    concentration: false,
+    ...overrides,
+  });
+
+  it("allows Cleric, Druid, or Wizard spells within the Bard's available spell-slot level", () => {
+    expect(isEligibleLoreMagicalDiscovery(spell({ classes: ["cleric"] }), 6)).toBe(true);
+    expect(isEligibleLoreMagicalDiscovery(spell({ classes: ["druid"], level: 0 }), 6)).toBe(true);
+    expect(isEligibleLoreMagicalDiscovery(spell({ classes: ["wizard"], level: 4 }), 6)).toBe(false);
+    expect(isEligibleLoreMagicalDiscovery(spell({ classes: ["bard"] }), 6)).toBe(false);
+    expect(isEligibleLoreMagicalDiscovery(spell(), 5)).toBe(false);
+  });
+
+  it("rejects costly or consumed material components", () => {
+    expect(isEligibleLoreMagicalDiscovery(spell({ components: { verbal: true, somatic: false, material: true, materialDescription: "25+ arany értékű gyémántpor" } }), 6)).toBe(false);
+    expect(isEligibleLoreMagicalDiscovery(spell({ components: { verbal: true, somatic: false, material: true, materialDescription: "a varázslat felemészti" } }), 6)).toBe(false);
+    expect(isEligibleLoreMagicalDiscovery(spell({ components: { verbal: true, somatic: false, material: true, materialDescription: "egy csipet homok" } }), 6)).toBe(true);
+  });
+
+  it("keeps selected discoveries always prepared without using the Bard preparation limit", () => {
+    const chosen = spell({ id: "chosen-discovery", level: 2 });
+    const character = defaultCharacter();
+    character.classId = "bard";
+    character.level = 6;
+    character.classLevels = [{ classId: "bard", level: 6 }];
+    character.subclasses = { bard: "college-of-lore" };
+    character.bardLoreMagicalDiscoverySpellIds = ["chosen-discovery"];
+    expect(loreMagicalDiscoverySpellIds(character, [chosen])).toEqual(["chosen-discovery"]);
+    expect(preparedBardSpells(character, [chosen])).toContain("chosen-discovery");
+    expect(character.preparedSpellIds ?? []).not.toContain("chosen-discovery");
+  });
+
+  it("ignores invalid selections and only keeps two eligible spells", () => {
+    const one = spell({ id: "one" });
+    const two = spell({ id: "two", classes: ["druid"] });
+    const invalid = spell({ id: "invalid", classes: ["bard"] });
+    const character = defaultCharacter();
+    character.classId = "bard";
+    character.level = 6;
+    character.classLevels = [{ classId: "bard", level: 6 }];
+    character.subclasses = { bard: "college-of-lore" };
+    character.bardLoreMagicalDiscoverySpellIds = ["one", "two", "invalid"];
+    expect(loreMagicalDiscoverySpellIds(character, [one, two, invalid])).toEqual(["one", "two"]);
+  });
+});
+
+describe("College of Valor Battle Magic", () => {
+  it("allows a weapon attack as a Bonus Action after an action-time spell from Bard level 14", () => {
+    expect(canUseValorBattleMagic(14, "college-of-valor", "1 akció")).toBe(true);
+    expect(canUseValorBattleMagic(13, "college-of-valor", "1 akció")).toBe(false);
+    expect(canUseValorBattleMagic(14, "college-of-lore", "1 akció")).toBe(false);
+    expect(canUseValorBattleMagic(14, "college-of-valor", "1 bónuszakció")).toBe(false);
+  });
+});
+
+describe("College of Valor Extra Attack", () => {
+  it("grants two attacks from Bard level 6 only to the College of Valor", () => {
+    expect(valorExtraAttackCount(5, "college-of-valor")).toBe(1);
+    expect(valorExtraAttackCount(6, "college-of-valor")).toBe(2);
+    expect(valorExtraAttackCount(20, "college-of-lore")).toBe(1);
+  });
+
+  it("allows replacing one attack only with an action-time Bard cantrip", () => {
+    expect(canReplaceValorAttackWithCantrip(6, "college-of-valor", true, "1 akció")).toBe(true);
+    expect(canReplaceValorAttackWithCantrip(6, "college-of-valor", false, "1 akció")).toBe(false);
+    expect(canReplaceValorAttackWithCantrip(6, "college-of-valor", true, "1 bónuszakció")).toBe(false);
+    expect(canReplaceValorAttackWithCantrip(5, "college-of-valor", true, "1 akció")).toBe(false);
+    expect(canReplaceValorAttackWithCantrip(6, "college-of-lore", true, "1 akció")).toBe(false);
+  });
+});
+
+describe("College of Valor Combat Inspiration", () => {
+  it("allows the die holder to use it defensively or offensively", () => {
+    expect(canUseCombatInspiration(3, "college-of-valor", true, "defense")).toBe(true);
+    expect(canUseCombatInspiration(3, "college-of-valor", true, "offense")).toBe(true);
+  });
+
+  it("rejects the wrong subclass, insufficient level, or a die not granted by this Bard", () => {
+    expect(canUseCombatInspiration(2, "college-of-valor", true, "defense")).toBe(false);
+    expect(canUseCombatInspiration(3, "college-of-lore", true, "offense")).toBe(false);
+    expect(canUseCombatInspiration(3, "college-of-valor", false, "defense")).toBe(false);
+  });
+
+  it("uses the Bardic Inspiration roll as a nonnegative bonus", () => {
+    expect(combatInspirationBonus(5)).toBe(5);
+    expect(combatInspirationBonus(-1)).toBe(0);
+  });
+});
+
+
+describe("Felszerelés · automatikus páncélosztály", () => {
+  it("uses the full Dexterity modifier for light armor and caps medium armor at +2", () => {
+    const light = equipmentArmorState([{
+      id: "leather", name: "Bőrvért", quantity: 1, weight: 10, equipped: true,
+      slot: "armor", armorClass: 11, armorType: "light",
+    }], 4);
+    const medium = equipmentArmorState([{
+      id: "scale", name: " pikkelyvért", quantity: 1, weight: 45, equipped: true,
+      slot: "armor", armorClass: 14, armorType: "medium",
+    }], 4);
+    expect(light.armorClass).toBe(15);
+    expect(medium.armorClass).toBe(16);
+  });
+
+  it("does not add Dexterity to heavy armor and adds an equipped shield once", () => {
+    const character = defaultCharacter();
+    character.equipment = [
+      { id: "plate", name: "Vértezet", quantity: 1, weight: 65, equipped: true, slot: "armor", armorClass: 18, armorType: "heavy" },
+      { id: "shield", name: "Pajzs", quantity: 1, weight: 6, equipped: true, slot: "shield", shieldBonus: 2 },
+    ];
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.armorClass).toBe(20);
+  });
+
+  it("keeps the legacy armor and shield toggles working for older characters", () => {
+    const character = defaultCharacter();
+    character.usingShield = true;
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(14);
+  });
+});
+
+describe("Druida · aktív Vad alak harci értékei", () => {
+  it("uses the Beast AC and walking speed without changing the character's own data", () => {
+    const character = characterWithClass("druid", 3);
+    const form = {
+      id: "wolf", name: "Farkas", creatureType: "Beast" as const, size: "medium" as const,
+      challengeRating: "1/4", armorClass: 13, hitPoints: 11,
+      speeds: { walk: 40, climb: 20 }, senses: ["Éles szaglás"], traits: ["Falka taktika"], actions: ["Harapás"],
+    };
+    character.wildShapeForms = [form];
+    character.activeWildShapeFormId = "wolf";
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.armorClass).toBe(13);
+    expect(sheet.speed).toBe(40);
+    expect(sheet.activeWildShapeForm?.name).toBe("Farkas");
+    expect(character.abilities).toEqual({ str: 15, dex: 14, con: 14, int: 12, wis: 10, cha: 8 });
+  });
+
+  it("applies Circle of the Moon's level 3 AC floor when it exceeds the Beast's AC", () => {
+    const character = characterWithClass("druid", 3);
+    character.subclasses = { druid: "circle-of-the-moon" };
+    character.abilities.wis = 16;
+    character.wildShapeForms = [{
+      id: "bear", name: "Medve", creatureType: "Beast", size: "large",
+      challengeRating: "1", armorClass: 12, hitPoints: 30,
+      speeds: { walk: 40 }, senses: [], traits: [], actions: [],
+    }];
+    character.activeWildShapeFormId = "bear";
+    expect(deriveSheet(character, SRD_CONTENT).armorClass).toBe(16);
   });
 });

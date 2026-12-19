@@ -33,11 +33,54 @@
           "id": "rage",
           "name": "Dühöngés",
           "level": 1,
-          "description": "Bónuszakcióként dühöngésbe léphetsz, ha nem viselsz nehéz páncélt. Dühöngés közben ellenállásod van az ütő, szúró és vágó sebzéssel szemben, Erő-próbáidon és Erő-mentődobásaidon előnyt kapsz, valamint Erő-alapú fegyveres és pusztakezes támadásaid sebzése a barbárszintednek megfelelő bónusszal nő. Nem tarthatsz fenn koncentrációt és nem varázsolhatsz. A dühöngésedet körönként meghosszabbíthatod támadással, mentődobás kikényszerítésével vagy bónuszakcióval; legfeljebb 10 percig tarthat.",
+          "description": "Bónuszakcióként dühöngésbe léphetsz, ha nem viselsz nehéz páncélt. A dühöngésed a következő köröd végéig tart, és idő előtt véget ér, ha nehéz páncélt veszel fel vagy Cselekvőképtelen állapotba kerülsz. A következő köreidben egy ellenség elleni támadódobással, egy ellenség mentődobásra kényszerítésével vagy bónuszakcióval hosszabbíthatod meg; legfeljebb 10 percig tarthat. Dühöngés közben ellenállásod van az ütő, szúró és vágó sebzéssel szemben, Erő-próbáidon és Erő-mentődobásaidon előnyt kapsz, és Erő-alapú fegyveres vagy pusztakezes támadásaid sebzése +2-vel nő (9. szinttől +3, 16. szinttől +4). Nem tarthatsz fenn koncentrációt és nem varázsolhatsz. Rövid pihenő végén egy elköltött használatot, hosszú pihenő végén az összes elköltött használatot visszanyered.",
           "activation": "bonus",
+          "scaling": {
+            "classId": "barbarian",
+            "values": [
+              {
+                "level": 1,
+                "value": "+2 sebzés"
+              },
+              {
+                "level": 9,
+                "value": "+3 sebzés"
+              },
+              {
+                "level": 16,
+                "value": "+4 sebzés"
+              }
+            ]
+          },
           "uses": {
             "max": "2",
-            "recharge": "long"
+            "recharge": "short",
+            "shortRestRecovery": 1,
+            "scaling": {
+              "classId": "barbarian",
+              "values": [
+                {
+                  "level": 1,
+                  "value": "2"
+                },
+                {
+                  "level": 3,
+                  "value": "3"
+                },
+                {
+                  "level": 6,
+                  "value": "4"
+                },
+                {
+                  "level": 12,
+                  "value": "5"
+                },
+                {
+                  "level": 17,
+                  "value": "6"
+                }
+              ]
+            }
           },
           "effects": [
             {
@@ -45,7 +88,7 @@
               "id": "rage",
               "name": "Dühöngés",
               "max": "2",
-              "recharge": "long"
+              "recharge": "short"
             }
           ]
         },
@@ -77,7 +120,7 @@
           "id": "reckless-attack",
           "name": "Vakmerő támadás",
           "level": 2,
-          "description": "Az első támadódobásod előtt dönthetsz a vakmerő támadásról: Erő-alapú támadódobásaid előnyt kapnak a következő köröd kezdetéig, de az ellened irányuló támadások is előnnyel történnek.",
+          "description": "Amikor a körödben először támadódobást végzel, dönthetsz úgy, hogy vakmerően támadsz. Ekkor a következő köröd kezdetéig előnyt kapsz az Erő-alapú támadódobásaidra, de az ellened irányuló támadódobások is előnnyel történnek.",
           "activation": "passive",
           "effects": []
         },
@@ -85,7 +128,7 @@
           "id": "primal-knowledge",
           "name": "Ősi tudás",
           "level": 3,
-          "description": "Válassz egy további jártasságot a barbár kaszt képességlistájáról. Dühöngés közben bizonyos Ügyesség-, Karizma- és Bölcsesség-alapú próbákat Erővel is végrehajthatsz.",
+          "description": "Válassz egy további jártasságot a barbár kaszt jártasságlistájáról. Dühöngés közben az Akrobatika, a Megfélemlítés, az Észlelés, a Lopakodás és a Túlélés próbáit Erő-próbaként is végrehajthatod.",
           "activation": "passive",
           "effects": []
         },
@@ -133,7 +176,7 @@
           "id": "relentless-rage",
           "name": "Könyörtelen düh",
           "level": 11,
-          "description": "Ha aktív dühöngés közben 0 életerőre csökkennél, de nem halsz meg azonnal, DC 10 Állóképesség mentődobással 0 helyett a barbár szinted kétszeresére állíthatod az életerődet. Minden további használat növeli a DC-t; rövid vagy hosszú pihenő visszaállítja.",
+          "description": "Ha aktív dühöngés közben 0 életerőre csökkennél, de nem halsz meg azonnal, DC 10-es Állóképesség mentődobást tehetsz. Siker esetén az életerőd a barbár szinted kétszeresére változik. Minden további használat után a DC 5-tel nő. Rövid vagy hosszú pihenő végén a DC 10-re áll vissza.",
           "activation": "passive",
           "effects": []
         },
@@ -149,7 +192,7 @@
           "id": "persistent-rage",
           "name": "Tartós düh",
           "level": 15,
-          "description": "Kezdeményezésdobáskor visszanyerheted az összes elköltött dühhasználatodat, hosszú pihenőnként egyszer. A dühöd legfeljebb 10 percig tart, és csak eszméletlenség vagy nehéz páncél viselése szakítja meg idő előtt.",
+          "description": "Kezdeményezésdobáskor visszanyerheted az összes elköltött Dühöngés-használatodat. Ezt hosszú pihenőnként egyszer teheted meg. A Dühöngésed 10 percig tart, körönkénti meghosszabbítás nélkül. Idő előtt véget ér, ha eszméletlenné válsz vagy nehéz páncélt veszel fel.",
           "activation": "passive",
           "effects": []
         },
@@ -165,7 +208,7 @@
           "id": "indomitable-might",
           "name": "Legyőzhetetlen erő",
           "level": 18,
-          "description": "Ha egy Erő-próbád vagy Erő-mentődobásod eredménye kisebb az Erő értékednél, az eredmény helyett használhatod az Erő értékedet.",
+          "description": "Ha egy Erő-próbád vagy Erő-mentődobásod teljes eredménye kisebb az Erő értékednél, az eredmény helyett használhatod az Erő értékedet.",
           "activation": "passive",
           "effects": []
         },
@@ -258,7 +301,7 @@
         },
         {
           "id": "jack-of-all-trades",
-          "name": "Mindenes",
+          "name": "Sokoldalú",
           "level": 2,
           "description": "A jártassági bónuszod felét (lefelé kerekítve) hozzáadhatod minden olyan képességpróbához, amelyhez nem rendelkezel jártassággal, és más szabály nem adja hozzá a jártassági bónuszodat.",
           "activation": "passive",
@@ -274,10 +317,10 @@
         },
         {
           "id": "countercharm",
-          "name": "Ellenvarázs",
+          "name": "Bűbájtörés",
           "level": 7,
-          "description": "Reakcióként újradobathatod egy általad vagy 30 lábon belül lévő lény által elrontott mentődobást, ha az hatás Bűvölt vagy Rémült állapotot okozna. Az új dobás előnnyel történik.",
-          "activation": "passive",
+          "description": "Ha te vagy egy 30 lábon belüli lény elbukik egy mentődobást egy olyan hatás ellen, amely Bűvölt vagy Rémült állapotot okozna, reakcióként újradobathatod a mentődobást előnnyel.",
+          "activation": "reaction",
           "effects": []
         },
         {
@@ -471,14 +514,99 @@
           "id": "druidic",
           "name": "Druida nyelv",
           "level": 1,
-          "description": "",
+          "description": "Ismered a druidák titkos nyelvét, a Druidát. Ezzel rejtett üzeneteket hagyhatsz. Aki ismeri ezt a nyelvet, automatikusan felismeri az ilyen üzenetet; mások sikeres, 15-ös nehézségű Intelligencia (Nyomozás) próbával észreveszik, de mágia nélkül nem tudják megfejteni. Mindig előkészítve tartod az Állatokkal beszélgetés varázslatot (Speak with Animals).",
           "activation": "passive",
-          "effects": [
-            {
-              "type": "grantProficiency",
-              "target": "tool.herbalism"
+          "effects": []
+        },
+        {
+          "id": "druid-spellcasting",
+          "name": "Varázslás",
+          "level": 1,
+          "description": "Bölcsesség a varázslási képességed. 1. szinten két általad választott druida varázstrükköt ismersz. A druida szinttáblázata határozza meg az ismert varázstrükkök, az előkészíthető 1. vagy magasabb szintű varázslatok és a varázshelyek számát. Hosszú pihenő végén visszanyered az összes elköltött varázshelyedet. Hosszú pihenő végén az előkészített varázslataidat teljesen lecserélheted; csak olyan szintű varázslatot választhatsz, amelyhez van varázshelyed. Minden druida szintlépéskor egy ismert varázstrükködet is lecserélheted egy másik druida varázstrükkre. A 4. és 10. szinten további varázstrükköt tanulsz. Druida fókuszt használhatsz varázslási fókuszként.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "primal-order",
+          "name": "Ősi rend",
+          "level": 1,
+          "description": "Válaszd ki, melyik ősi rendhez tartozol. Mágus: egy további druida varázstrükköt tanulsz, és a Bölcsesség módosítódat (legalább +1) hozzáadod az Intelligencia (Mágia vagy Természet) próbáidhoz. Őrző: jártasságot szerzel a hadi fegyverekkel, valamint a közepes páncélok viselésében.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "wild-shape",
+          "name": "Alakváltás",
+          "level": 2,
+          "description": "Bónuszakcióként Vadállat alakot ölthetsz egy általad ismert formában. Az alak legfeljebb a druida szinted felének megfelelő óráig tart, illetve korábban véget ér, ha újra alakot váltasz, Cselekvőképtelen állapotba kerülsz vagy meghalsz. Bónuszakcióként visszatérhetsz a normál alakodba. Két használatod van; rövid pihenő végén egyet, hosszú pihenő végén mindet visszanyered. A druida szinttáblázat bizonyos szinteken növeli a használatok és az ismert formák számát, valamint az alakok megengedett kihívásértékét. 8. szinttől repülő sebességű forma is választható. Alakváltáskor a druida szinteddel megegyező ideiglenes életerőpontot kapsz. Megtartod a személyiségedet, emlékeidet, beszédképességedet, a kasztképességeidet, a nyelveidet és a jártasságaidat; az alak statisztikái váltják fel a saját statisztikáidat a szabályban felsorolt kivételekkel. Vadállat alakban nem varázsolhatsz, de a koncentrációd nem szakad meg.",
+          "activation": "bonus",
+          "uses": {
+            "max": "2",
+            "recharge": "short",
+            "shortRestRecovery": 1,
+            "scaling": {
+              "classId": "druid",
+              "values": [
+                {
+                  "level": 6,
+                  "value": "3"
+                },
+                {
+                  "level": 17,
+                  "value": "4"
+                }
+              ]
             }
-          ]
+          },
+          "effects": []
+        },
+        {
+          "id": "wild-companion",
+          "name": "Vad társ",
+          "level": 2,
+          "description": "Mágikus cselekvésként elkölthetsz egy varázshelyet vagy az Alakváltás egy használatát, hogy anyagi összetevők nélkül elvarázsold az Ismerős megidézése (Find Familiar) varázslatot. Az így megidézett ismerős Tündér típusú, és a következő hosszú pihenőd végén eltűnik.",
+          "activation": "action",
+          "effects": []
+        },
+        {
+          "id": "wild-resurgence",
+          "name": "Vad megújulás",
+          "level": 5,
+          "description": "A természet erejével visszanyered az Alakváltás használatait. Ha nincs felhasználható Alakváltás-használatod, a körödben egyszer varázshely elköltésével visszaszerezhetsz egyet (nem igényel cselekvést). Emellett egy Alakváltás-használat elköltésével (nem igényel cselekvést) 1. szintű varázshelyet nyerhetsz vissza. Ezt a második lehetőséget hosszú pihenőnként csak egyszer használhatod.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "elemental-fury",
+          "name": "Elemi düh",
+          "level": 7,
+          "description": "Válassz az alábbi lehetőségek közül. Erőteljes varázslás: add hozzá a Bölcsesség-módosítódat a druida varázstrükkjeiddel okozott sebzéshez. Ősi csapás: körönként egyszer, amikor fegyverrel vagy Alakváltás közben vadállati támadással támadó dobással eltalálsz egy lényt, további 1d8 hideg, tűz, villám vagy mennydörgés sebzést okozhatsz (a sebzéstípust találatkor választod ki).",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "improved-elemental-fury",
+          "name": "Továbbfejlesztett elemi düh",
+          "level": 15,
+          "description": "Az Elemi düh választott lehetősége tovább erősödik. Erőteljes varázslás: ha legalább 10 láb hatótávú druida varázstrükköt varázsolsz, a varázslat hatótávja 300 lábbal nő. Ősi csapás: a további sebzés 2d8-ra nő.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "beast-spells",
+          "name": "Vadállati varázslatok",
+          "level": 18,
+          "description": "Alakváltás közben is varázsolhatsz vadállati alakban, kivéve azokat a varázslatokat, amelyeknek meghatározott értékű anyagi összetevőjük van, vagy amelyek anyagi összetevőjét a varázslat felemészti.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "archdruid",
+          "name": "Fődruida",
+          "level": 20,
+          "description": "A természet életereje folyamatosan átjár. Örökzöld Alakváltás: amikor Kezdeményezést dobsz, és nincs felhasználható Alakváltás-használatod, visszanyersz egyet. Természetmágus: hosszú pihenőnként egyszer több fel nem használt Alakváltás-használatot egyetlen varázshelyre válthatsz; minden elköltött használat 2 varázshelyszintet ad. Hosszú élet: a tested csak egy évet öregszik minden eltelt tíz év után.",
+          "activation": "passive",
+          "effects": []
         }
       ]
     },
@@ -856,7 +984,7 @@
   "subclasses": [
     {
       "id": "path-of-the-berserker",
-      "name": "A Berserker útja",
+      "name": "Berserker útja",
       "source": "2024 PHB",
       "classId": "barbarian",
       "features": [
@@ -864,7 +992,7 @@
           "id": "berserker-frenzy",
           "name": "Őrjöngés",
           "level": 3,
-          "description": "Dühöngés közben a vakmerő támadásod első, Erő-alapú találata extra sebzést okoz: a dühsebzés bónuszával megegyező számú d6-tal dobj.",
+          "description": "Dühöngés közben, ha a Vakmerő támadásodat használod, a körödben az első eltalált célpont extra sebzést szenved. Az extra sebzés a Dühsebzés bónuszoddal megegyező számú d6; a sebzés típusa megegyezik a fegyvered vagy pusztakezes támadásod sebzéstípusával.",
           "activation": "passive",
           "effects": []
         },
@@ -888,15 +1016,19 @@
           "id": "berserker-intimidating-presence",
           "name": "Félelmetes jelenlét",
           "level": 14,
-          "description": "Bónuszakcióként 30 láb sugarú kisugárzásban választott lényeket próbára tehetsz Bölcsesség mentődobással. Sikertelenség esetén 1 percig megrémülnek; a mentést a köreik végén megismételhetik.",
+          "description": "Bónuszakcióként 50 láb sugarú kisugárzást hozol létre. Az általad választott lények Bölcsesség-mentőt dobnak (DC = 8 + Erő módosító + jártassági bónusz). Sikertelen mentés esetén 1 percig Rémültek; minden érintett lény a saját köre végén megismétli a mentőt, siker esetén megszüntetve a hatást. Hosszú pihenő után töltődik vissza; egy Dühöngés-használat elköltésével akció nélkül is visszaállíthatod.",
           "activation": "bonus",
+          "uses": {
+            "max": "1",
+            "recharge": "long"
+          },
           "effects": []
         }
       ]
     },
     {
       "id": "path-of-the-wild-heart",
-      "name": "A Vad Szív útja",
+      "name": "Vad szív útja",
       "source": "2024 PHB",
       "classId": "barbarian",
       "features": [
@@ -904,15 +1036,24 @@
           "id": "wild-heart-animal-speaker",
           "name": "Állatok szószólója",
           "level": 3,
-          "description": "A Bestiaérzék és az Állatokkal beszélgetés varázslatokat rituáléként el tudod végezni; a varázslási képességed a Bölcsesség.",
+          "description": "Megtanulod az Állatokkal beszélgetés (Speak with Animals) és a Bestiaérzék (Beast Sense) varázslatokat. Ezeket kizárólag rituáléként mondhatod el; a varázslási képességed a Bölcsesség.",
           "activation": "passive",
-          "effects": []
+          "effects": [
+            {
+              "type": "grantSpell",
+              "spellId": "speak-with-animals"
+            },
+            {
+              "type": "grantSpell",
+              "spellId": "beast-sense"
+            }
+          ]
         },
         {
           "id": "wild-heart-rage-of-the-wilds",
           "name": "A vadon dühe",
           "level": 3,
-          "description": "Dühöngésed aktiválásakor válassz: Medve – széles körű sebzésellenállás; Sas – gyors helyváltoztatás és kitérés; Farkas – segíted szövetségeseid közeli támadásait.",
+          "description": "Amikor aktiválod a Dühöngésedet, válassz egy hatást: Medve – Dühöngés közben ellenállásod van minden sebzéstípussal szemben, kivéve az erő, nekrotikus, pszichikus és sugárzó sebzést. Sas – a Dühöngés aktiválásakor a bónuszakciód részeként Rohanhatsz és Kivonulhatsz; a Dühöngés alatt később bónuszakcióként mindkét műveletet együtt végrehajthatod. Farkas – Dühöngés közben a szövetségeseid előnyt kapnak a támadódobásaikra minden olyan lény ellen, amely 5 lábon belül van tőled.",
           "activation": "passive",
           "effects": []
         },
@@ -920,7 +1061,7 @@
           "id": "wild-heart-aspect-of-the-wilds",
           "name": "A vadon aspektusa",
           "level": 6,
-          "description": "Válassz egy állati aspektust: Bagoly – sötétlátás; Párduc – mászási sebesség; Lazac – úszási sebesség. Hosszú pihenő végén megváltoztathatod a választásod.",
+          "description": "Válassz egy állati aspektust: Bagoly – 60 láb sötétlátás; ha már van sötétlátásod, annak hatótávolsága 60 lábbal nő. Párduc – a járási sebességeddel megegyező mászási sebesség. Lazac – a járási sebességeddel megegyező úszási sebesség. Hosszú pihenő végén megváltoztathatod a választásod.",
           "activation": "passive",
           "effects": []
         },
@@ -928,15 +1069,20 @@
           "id": "wild-heart-nature-speaker",
           "name": "A természet szószólója",
           "level": 10,
-          "description": "A Természettel való egyesülés varázslatot rituáléként el tudod végezni; a varázslási képességed a Bölcsesség.",
+          "description": "A Társalgás a természettel (Commune with Nature) varázslatot kizárólag rituáléként, varázshely felhasználása nélkül el tudod végezni. A varázslási képességed a Bölcsesség.",
           "activation": "passive",
-          "effects": []
+          "effects": [
+            {
+              "type": "grantSpell",
+              "spellId": "commune-with-nature"
+            }
+          ]
         },
         {
           "id": "wild-heart-power-of-the-wilds",
           "name": "A vadon ereje",
           "level": 14,
-          "description": "Dühöngésed aktiválásakor válassz: Sólyom – repülési sebesség páncél nélkül; Oroszlán – ellenségeid nehezebben támadnak másokat; Kos – közelharci találattal földre dönthetsz nagy vagy kisebb lényeket.",
+          "description": "Amikor aktiválod a Dühöngésedet, válassz egy lehetőséget. Sólyom: Dühöngés közben a járási sebességeddel megegyező repülési sebességed van, ha nem viselsz semmilyen páncélt. Oroszlán: Dühöngés közben az 5 lábon belüli ellenségeid hátránnyal támadnak minden olyan célpontra, aki nem te vagy, és nem egy másik Barbár, akinél ez a lehetőség aktív. Kos: Dühöngés közben, amikor közelharci támadással eltalálsz egy Nagy vagy kisebb lényt, Földre került állapotba hozhatod.",
           "activation": "passive",
           "effects": []
         }
@@ -944,7 +1090,7 @@
     },
     {
       "id": "path-of-the-world-tree",
-      "name": "A Világfa útja",
+      "name": "Világfa útja",
       "source": "2024 PHB",
       "classId": "barbarian",
       "features": [
@@ -952,7 +1098,7 @@
           "id": "world-tree-vitality-of-the-tree",
           "name": "A fa életereje",
           "level": 3,
-          "description": "Dühöngésed aktiválásakor ideiglenes életerőt kapsz a barbár szinteddel megegyező mennyiségben. Köreid kezdetén egy 10 lábon belüli másik lénynek is adhatsz ideiglenes életerőt.",
+          "description": "Amikor aktiválod a Dühöngésedet, ideiglenes életerőt kapsz, amelynek mennyisége megegyezik a barbárszinteddel. Dühöngés közben minden köröd kezdetén választhatsz egy másik, legfeljebb 10 lábon belüli lényt: az ideiglenes életerő mennyisége a Dühsebzés bónuszoddal megegyező számú d6 dobás eredménye. Ez az ideiglenes életerő a Dühöngésed végén megszűnik.",
           "activation": "passive",
           "effects": []
         },
@@ -984,7 +1130,7 @@
     },
     {
       "id": "path-of-the-zealot",
-      "name": "A Fanatikus útja",
+      "name": "Fanatikus útja",
       "source": "2024 PHB",
       "classId": "barbarian",
       "features": [
@@ -992,7 +1138,7 @@
           "id": "zealot-divine-fury",
           "name": "Isteni düh",
           "level": 3,
-          "description": "Dühöngés közben körönként az első fegyveres vagy pusztakezes találatod extra nekrotikus vagy sugárzó sebzést okoz: 1d6 + a barbár szinted fele, lefelé kerekítve.",
+          "description": "Dühöngés közben minden körödben az első fegyveres vagy pusztakezes találatod extra sebzést okoz: 1d6 + a barbárszinted fele, lefelé kerekítve. A sebzés típusa nekrotikus vagy sugárzó; minden alkalommal te választasz.",
           "activation": "passive",
           "effects": []
         },
@@ -1000,7 +1146,7 @@
           "id": "zealot-warrior-of-the-gods",
           "name": "Az istenek harcosa",
           "level": 3,
-          "description": "Négy d12-es gyógyító készleted van, amelyből bónuszakcióként dobhatsz és visszanyerheted az eredménynek megfelelő életerőt. Hosszú pihenővel töltődik vissza; a készlet mérete későbbi barbárszinteken nő.",
+          "description": "Négy d12-es gyógyító kockából álló készleted van. Bónuszakcióként elkölthetsz belőle tetszőleges számú kockát, és visszanyered az összes dobás összegének megfelelő életerőt. Hosszú pihenő végén az összes elköltött kockád visszatöltődik. A készleted legfeljebb egy további d12-vel nő a 6., 12. és 17. barbárszinten.",
           "activation": "bonus",
           "effects": []
         },
@@ -1008,7 +1154,7 @@
           "id": "zealot-fanatical-focus",
           "name": "Fanatikus összpontosítás",
           "level": 6,
-          "description": "Aktív dühöngésenként egyszer újradobhatsz egy sikertelen mentődobást, és hozzáadod a dühsebzés bónuszát. Az új eredményt kell használnod.",
+          "description": "Aktív Dühöngésenként egyszer újradobhatsz egy sikertelen mentődobást, és hozzáadod a Dühsebzés bónuszodat. Az új eredményt kell használnod.",
           "activation": "passive",
           "effects": []
         },
@@ -1016,7 +1162,7 @@
           "id": "zealot-zealous-presence",
           "name": "Buzgó jelenlét",
           "level": 10,
-          "description": "Bónuszakcióként legfeljebb tíz választott, 60 lábon belüli lény előnyt kap támadódobásaira és mentődobásaira a következő köröd kezdetéig.",
+          "description": "Bónuszakcióként legfeljebb tíz választott, 60 lábon belüli lény előnyt kap támadódobásaira és mentődobásaira a következő köröd kezdetéig. Hosszú pihenővel áll vissza, de egy Dühöngés-használat elköltésével akció nélkül is visszaállíthatod.",
           "activation": "bonus",
           "effects": []
         },
@@ -1024,7 +1170,7 @@
           "id": "zealot-rage-of-the-gods",
           "name": "Az istenek dühe",
           "level": 14,
-          "description": "Dühöngésed aktiválásakor 1 percre isteni harcos alakját öltheted: repülhetsz, ellenállsz a nekrotikus, pszichikus és sugárzó sebzésnek, és reakcióval megmenthetsz egy 50 lábon belüli lényt a 0 életerőtől.",
+          "description": "Dühöngésed aktiválásakor isteni harcos alakját öltheted 1 percre, vagy amíg 0 életerőre nem csökkensz. Repülési sebességed megegyezik a sebességeddel, és lebeghetsz; ellenállást szerzel a nekrotikus, pszichikus és sugárzó sebzéssel szemben. Amikor egy 50 lábon belüli lény 0 életerőre csökkenne, reakcióként elkölthetsz egy Dühöngés-használatot, hogy a lény életerejét a barbárszinteddel megegyező értékre állítsd. Hosszú pihenő után használhatod újra.",
           "activation": "reaction",
           "effects": []
         }
@@ -1040,7 +1186,7 @@
           "id": "dazzling-footwork",
           "name": "Káprázatos lábmunka",
           "level": 3,
-          "description": "Páncél és pajzs nélkül előnyöd van a táncot is magában foglaló Előadás-próbákon; AC-d 10 + Ügyesség- és Karizma-módosítód. Ha Bárdi inspirációt használsz egy akció, bónuszakció vagy reakció részeként, ugyanannak a műveletnek a részeként pusztakezes csapást is végrehajthatsz. Pusztakezes támadásaidhoz Erő helyett Ügyességet használhatsz, sebzésük pedig az inspirációs kockád + Ügyesség módosítód.",
+          "description": "Amíg nem viselsz páncélt és nem használsz pajzsot, előnyöd van a táncot is magában foglaló Karizma (Előadás) próbákon, és az AC-d 10 + Ügyesség- és Karizma-módosítód. Ha Bárdi inspirációt költesz el egy akció, bónuszakció vagy reakció részeként, ugyanennek a műveletnek a részeként egy pusztakezes csapást is végrehajthatsz. Pusztakezes támadásaid támadódobásához Erő helyett Ügyességet használhatsz; sebzéskor a szokásos sebzés helyett az inspirációs kockáddal dobhatsz, és hozzáadhatod az Ügyesség-módosítódat. Ez a sebzésdobás nem fogyasztja el az inspirációs kockát.",
           "activation": "passive",
           "effects": []
         },
@@ -1080,6 +1226,10 @@
           "id": "beguiling-magic",
           "name": "Bűvölő mágia",
           "level": 3,
+          "uses": {
+            "max": "1",
+            "recharge": "long"
+          },
           "description": "A Charm Person és Mirror Image varázslatok mindig elő vannak készítve számodra. Miután varázshely felhasználásával Elbűvölés vagy Illúzió varázslatot varázsolsz, egy általad látott, 60 lábon belüli lény Bölcsesség mentődobást tesz a varázslatmentő DC-d ellen. Kudarc esetén 1 percre Bűvölt vagy Rémült állapotba kerül (te választod); a mentést minden köre végén megismételheti. Használat után hosszú pihenővel vagy egy Bárdi inspiráció elköltésével töltődik vissza.",
           "activation": "passive",
           "effects": []
@@ -1088,7 +1238,7 @@
           "id": "mantle-of-inspiration",
           "name": "Az inspiráció köpenye",
           "level": 3,
-          "description": "Bónuszakcióként elkölthetsz egy Bárdi inspirációt, és dobsz az inspirációs kockáddal. Karizma-módosítódnak megfelelő számú (legalább egy) másik, 60 lábon belüli lényt választhatsz. Mindegyikük a dobás kétszeresének megfelelő ideiglenes életerőt kap, és reakcióként a sebességével mozoghat lehetőség támadás kiváltása nélkül.",
+          "description": "Bónuszakcióként elkölthetsz egy Bárdi inspirációt, és dobsz az inspirációs kockáddal. Válassz legfeljebb a Karizma-módosítóddal megegyező számú (legalább egy) másik, 60 lábon belüli lényt. Mindegyikük a dobás eredményének kétszeresével megegyező ideiglenes életerőpontot kap, majd a reakciójával a sebességéig mozoghat anélkül, hogy lehetőség támadást váltana ki.",
           "activation": "passive",
           "effects": []
         },
@@ -1096,16 +1246,24 @@
           "id": "mantle-of-majesty",
           "name": "Fenség köpenye",
           "level": 6,
-          "description": "A Command varázslat mindig elő van készítve. Bónuszakcióként egyszer varázshely nélkül elvarázsolhatod, és 1 percre természetfeletti megjelenést öltesz; ezalatt koncentráció fenntartása mellett bónuszakcióként is elvarázsolhatod a Commandot varázshely nélkül. Az általad Bűvölt lény automatikusan elbukja az ezzel a tulajdonsággal varázsolt Command elleni mentődobást. Hosszú pihenővel, vagy 5. szintű varázshely elköltésével töltődik vissza.",
+          "uses": {
+            "max": "1",
+            "recharge": "long"
+          },
+          "description": "A Command varázslat mindig elő van készítve. Bónuszakcióként egyszer varázshely nélkül elvarázsolhatod, és 1 percre természetfeletti megjelenést öltesz; ezalatt koncentráció fenntartása mellett bónuszakcióként is elvarázsolhatod a Commandot varázshely nélkül. Az általad Bűvölt lény automatikusan elbukja az ezzel a tulajdonsággal varázsolt Command elleni mentődobást. Hosszú pihenővel, vagy legalább 5. szintű varázshely elköltésével (akció nélkül) töltődik vissza.",
           "activation": "passive",
           "effects": []
         },
         {
           "id": "unbreakable-majesty",
-          "name": "Megtörhetetlen fenség",
+          "name": "Törhetetlen fenség",
           "level": 14,
-          "description": "Bónuszakcióként 1 percre vagy cselekvőképtelenné válásodig mágikus fenséget ölthetsz. Körönként első alkalommal, amikor egy lény támadódobással eltalál, Karizma mentődobást kell tennie a varázslatmentő DC-d ellen; kudarc esetén a támadás elhibáz. Rövid vagy hosszú pihenő után használhatod újra.",
-          "activation": "passive",
+          "uses": {
+            "max": "1",
+            "recharge": "short"
+          },
+          "description": "Bónuszakcióként 1 percre vagy cselekvőképtelenné válásodig mágikus fenséget ölthetsz. Az időtartam alatt, amikor egy lény egy körben először eltalál egy támadódobással, Karizma mentődobást tesz a varázslatmentő DC-d ellen. Sikertelen mentés esetén a támadás elhibáz. Rövid vagy hosszú pihenő után használhatod újra.",
+          "activation": "bonus",
           "effects": []
         }
       ]
@@ -1120,13 +1278,13 @@
           "id": "bonus-proficiencies",
           "name": "Bónusz jártasságok",
           "level": 3,
-          "description": "Három általad választott képességben jártasságot szerzel.",
+          "description": "Három általad választott képzettségben jártasságot szerzel.",
           "activation": "passive",
           "effects": []
         },
         {
           "id": "cutting-words",
-          "name": "Sebző szavak",
+          "name": "Metsző szavak",
           "level": 3,
           "description": "Amikor egy általad látott, 60 lábon belüli lény sebzést dob, vagy sikeres képességpróbát vagy támadódobást hajt végre, reakcióként elkölthetsz egy Bárdi inspirációt. Dobd el az inspirációs kockát, és vond le az eredményt a lény dobásából; ezzel csökkentheted a sebzést vagy a sikert kudarcba fordíthatod.",
           "activation": "passive",
@@ -1136,7 +1294,7 @@
           "id": "magical-discoveries",
           "name": "Mágikus felfedezések",
           "level": 6,
-          "description": "Tanulj meg két varázslatot a pap, druida vagy varázsló varázslatlistájáról. Mindkettő lehet cantrip vagy olyan szintű varázslat, amelyhez van varázshelyed. Mindig elő vannak készítve számodra; bárdszintlépéskor az egyiket lecserélheted egy megfelelő másik varázslatra.",
+          "description": "Válassz két varázslatot a pap, druida vagy varázsló varázslatlistájáról. Mindkettő lehet varázstrükk vagy olyan szintű varázslat, amelyhez a bárd kasztszinted alapján van varázshelyed. A választott varázslatnak nem lehet költséges vagy a varázslat által felemésztett anyagi összetevője. Mindig elő vannak készítve, bárdvarázslatnak számítanak, és nem számítanak bele az előkészíthető bárdvarázslatok számába. Amikor bárd szintet szerzel, az egyik választásodat lecserélheted egy másik, feltételeknek megfelelő varázslatra.",
           "activation": "passive",
           "effects": []
         },
@@ -1144,7 +1302,7 @@
           "id": "peerless-skill",
           "name": "Páratlan képesség",
           "level": 14,
-          "description": "Amikor elrontasz egy képességpróbát vagy támadódobást, elkölthetsz egy Bárdi inspirációt, dobhatsz az inspirációs kockáddal, és hozzáadhatod az eredményt a d20-hoz. Ha így is kudarcot vallasz, az inspirációs kocka nem fogy el.",
+          "description": "Amikor elbuksz egy képességpróbát vagy támadódobást, dobhatsz a Bárdi inspirációs kockáddal, és hozzáadhatod az eredményt a d20-hoz. Ha az új összeg eléri a célszámot, felhasználsz egy Bárdi inspirációt; ha továbbra is kudarcot vallasz, az inspiráció nem fogy el.",
           "activation": "passive",
           "effects": []
         }
@@ -1160,7 +1318,7 @@
           "id": "combat-inspiration",
           "name": "Harci inspiráció",
           "level": 3,
-          "description": "A tőled kapott Bárdi inspirációt birtokló lény a kockát arra is felhasználhatja, hogy reakcióként hozzáadja az eredményt az őt eltaláló támadás elleni AC-jához, vagy közvetlenül egy sikeres támadása után hozzáadja a dobást a támadás sebzéséhez.",
+          "description": "Egy olyan lény, aki rendelkezik a tőled kapott Bárdi inspirációval, a kockát az alábbiak egyikére használhatja: Védekezés: amikor egy támadás eltalálja, reakcióként dobja el a kockát, és az eredményt hozzáadja az AC-jához az adott támadás ellen, ami így akár mellé is mehet. Támadás: közvetlenül azután, hogy egy támadódobással eltalál egy célpontot, dobja el a kockát, és az eredményt adja hozzá a támadás sebzéséhez.",
           "activation": "passive",
           "effects": []
         },
@@ -1168,7 +1326,7 @@
           "id": "martial-training",
           "name": "Harci kiképzés",
           "level": 3,
-          "description": "Jártasságot szerzel a hadi fegyverekkel, valamint közepes páncélzat és pajzs használatában. A bárd varázslatlistájáról származó varázslataidhoz egyszerű vagy hadi fegyvert is használhatsz varázslási fókuszként.",
+          "description": "Jártasságot szerzel a hadi fegyverekkel, valamint a közepes páncélok és pajzsok használatában. A bárd varázslatlistájáról származó varázslataidhoz egyszerű vagy hadi fegyvert is használhatsz varázslási fókuszként.",
           "activation": "passive",
           "effects": []
         },
@@ -1411,28 +1569,197 @@
       "name": "A Föld köre",
       "source": "2024 PHB",
       "classId": "druid",
-      "features": []
+      "features": [
+        {
+          "id": "land-circle-spells",
+          "name": "Körvarázslatok",
+          "level": 3,
+          "description": "Minden hosszú pihenő végén válassz egy földtípust: száraz, sarki, mérsékelt vagy trópusi. Az adott földtípushoz tartozó táblázatban a druida szintedhez és az alacsonyabb szintekhez felsorolt varázslatok mindig elő vannak készítve. Száraz: 3. szint – Blur, Burning Hands, Fire Bolt; 5. – Fireball; 7. – Blight; 9. – Wall of Stone. Sarki: 3. szint – Fog Cloud, Hold Person, Ray of Frost; 5. – Sleet Storm; 7. – Ice Storm; 9. – Cone of Cold. Mérsékelt: 3. szint – Misty Step, Shocking Grasp, Sleep; 5. – Lightning Bolt; 7. – Freedom of Movement; 9. – Tree Stride. Trópusi: 3. szint – Acid Splash, Ray of Sickness, Web; 5. – Stinking Cloud; 7. – Polymorph; 9. – Insect Plague.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "lands-aid",
+          "name": "A föld segítsége",
+          "level": 3,
+          "description": "Mágikus cselekvésként elköltheted az Alakváltásod egy használatát, és kiválaszthatsz egy pontot 60 lábon belül. A pont körüli 10 láb sugarú gömbben életerőt adó virágok és életet elszívó tövisek jelennek meg. A gömbben általad választott minden lény Konstitúció-mentődobást tesz a varázslatmentő DC-d ellen. Sikertelenség esetén 2d6 nekrotikus sebzést szenved, siker esetén ennek felét. A területen lévő egy általad választott lény 2d6 életerőpontot visszanyer. A sebzés és a gyógyítás 10. druida szinten 3d6-ra, 14. szinten 4d6-ra nő.",
+          "activation": "action",
+          "effects": []
+        },
+        {
+          "id": "natural-recovery",
+          "name": "Természetes felépülés",
+          "level": 6,
+          "description": "Hosszú pihenőnként egyszer varázshely felhasználása nélkül elvarázsolhatsz egy, a Körvarázslatok képességedből előkészített, legalább 1. szintű varázslatot. Rövid pihenő végén visszanyerhetsz elköltött varázshelyeket: a visszanyert varázshelyek összesített szintje legfeljebb a druida szinted felének felfelé kerekített értéke lehet, és egyik varázshely sem lehet 6. vagy magasabb szintű. Ezt a varázshely-visszanyerést hosszú pihenőnként egyszer használhatod.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "natures-ward",
+          "name": "A természet oltalma",
+          "level": 10,
+          "description": "Immunis vagy a Mérgezett állapotra. Emellett ellenállást szerzel az aktuálisan választott földtípushoz tartozó sebzéstípussal szemben: száraz – tűz; sarki – hideg; mérsékelt – villám; trópusi – méreg.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "natures-sanctuary",
+          "name": "A természet menedéke",
+          "level": 14,
+          "description": "Mágikus cselekvésként elköltheted az Alakváltásod egy használatát, és egy 15 láb oldalhosszúságú kockában kísérteties fákat és indákat idézhetsz meg egy általad látott, 120 lábon belüli talajon lévő pont körül. A terület 1 percig marad meg, vagy amíg Cselekvőképtelen állapotba nem kerülsz vagy meg nem halsz. Te és szövetségeseid félfedezéket kaptok a területen belül; szövetségeseid emellett megkapják a Természet oltalma képességed aktuális ellenállását. Bónuszakcióként a kockát legfeljebb 60 lábbal arrébb helyezheted, egy olyan talajon lévő pontra, amely legfeljebb 120 lábra van tőled.",
+          "activation": "action",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "circle-of-the-moon",
       "name": "A Hold köre",
       "source": "2024 PHB",
       "classId": "druid",
-      "features": []
+      "features": [
+        {
+          "id": "circle-forms",
+          "name": "Körformák",
+          "level": 3,
+          "activation": "passive",
+          "effects": [],
+          "description": "Amikor Alakváltással állatalakot öltesz, a következő előnyöket kapod: az alak maximális kihívási értéke a druida szinted harmada, lefelé kerekítve; amíg az alakban vagy, a Védettséged 13 + a Bölcsesség módosítód, ha ez magasabb, mint a bestia Védettsége; ideiglenes életerőpontjaid száma a druida szinted háromszorosa."
+        },
+        {
+          "id": "circle-of-the-moon-spells",
+          "name": "A Hold körének varázslatai",
+          "level": 3,
+          "activation": "passive",
+          "effects": [],
+          "description": "A táblázatban megadott druida szintek elérésekor az adott varázslatok mindig elő vannak készítve. Ezeket a varázslatokat Alakváltás közben is el tudod varázsolni. 3. szint: Cure Wounds, Moonbeam, Starry Wisp; 5. szint: Conjure Animals; 7. szint: Fount of Moonlight; 9. szint: Mass Cure Wounds."
+        },
+        {
+          "id": "improved-circle-forms",
+          "name": "Továbbfejlesztett körformák",
+          "level": 6,
+          "activation": "passive",
+          "effects": [],
+          "description": "Amíg Alakváltás formájában vagy, a támadásaid minden találatakor választhatod, hogy az adott támadás normál sebzéstípusa helyett sugárzó sebzést okozzon. Emellett hozzáadhatod a Bölcsesség módosítódat a Konstitúció-mentődobásaidhoz."
+        },
+        {
+          "id": "moonlight-step",
+          "name": "Holdfénylépés",
+          "level": 10,
+          "activation": "bonus",
+          "effects": [],
+          "description": "Bónuszakcióként legfeljebb 30 lábra teleportálhatsz egy általad látott, szabad helyre, holdfényvillanás kíséretében. A köröd végéig előnyöd van a következő támadódobásodon. A képességet a Bölcsesség módosítóddal megegyező alkalommal használhatod (legalább egyszer), és minden elköltött használatát visszanyered hosszú pihenő végén. Egy használat visszanyeréséért 2. szintű vagy magasabb varázshelyet is elkölthetsz, külön cselekvés nélkül."
+        },
+        {
+          "id": "lunar-form",
+          "name": "Holdforma",
+          "level": 14,
+          "activation": "passive",
+          "effects": [],
+          "description": "A Hold ereje átjárja a formádat. Továbbfejlesztett holdfény: körönként egyszer további 2d10 sugárzó sebzést okozhatsz egy célpontnak, amelyet Alakváltás formájában végrehajtott támadással eltalálsz. Megosztott holdfény: amikor használod a Holdfénylépést, egy önkéntes lényt is teleportálhatsz, amely legfeljebb 10 lábra van tőled; a célpont a célhelyedtől legfeljebb 10 lábra lévő, általad látott szabad helyre kerül."
+        }
+      ]
     },
     {
       "id": "circle-of-the-sea",
       "name": "A Tenger köre",
       "source": "2024 PHB",
       "classId": "druid",
-      "features": []
+      "features": [
+        {
+          "id": "circle-of-the-sea-spells",
+          "name": "A Tenger körének varázslatai",
+          "level": 3,
+          "description": "A megadott druida-szintek elérésekor az adott varázslatok mindig elő vannak készítve. 3. szint: Fog Cloud, Gust of Wind, Ray of Frost, Shatter, Thunderwave; 5. szint: Lightning Bolt, Water Breathing; 7. szint: Control Water, Ice Storm; 9. szint: Conjure Elemental, Hold Monster.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "wrath-of-the-sea",
+          "name": "A tenger haragja",
+          "level": 3,
+          "description": "Bónuszakcióként elköltheted az Alakváltásod egy használatát, hogy 5 láb sugarú, tengeri permetből álló kisugárzást hozz létre magad körül 10 percre. A hatás korábban véget ér, ha külön cselekvés nélkül megszünteted, újra létrehozod, vagy Cselekvőképtelen állapotba kerülsz. A kisugárzás létrehozásakor, majd a következő köreidben bónuszakcióként választhatsz egy általad látott másik lényt a területen. A célpontnak Állóképesség-mentődobást kell tennie a varázslatmentő DC-d ellen. Sikertelenség esetén a Bölcsesség-módosítóddal megegyező számú d6 hidegsebzést szenved (legalább 1d6), és ha Nagy vagy kisebb, legfeljebb 15 lábbal eltávolodik tőled. Sikeres mentő esetén nem szenved sebzést és nem lökődik el.",
+          "activation": "bonus",
+          "effects": []
+        },
+        {
+          "id": "aquatic-affinity",
+          "name": "Vízi kötődés",
+          "level": 6,
+          "description": "A Tenger haragja kisugárzásod sugara 10 lábra nő. Emellett az úszási sebességed megegyezik a normál sebességeddel.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "stormborn",
+          "name": "Viharszülött",
+          "level": 10,
+          "description": "Amíg A tenger haragja aktív, repülési sebességet kapsz, amely megegyezik a normál sebességeddel, továbbá ellenállást szerzel a hideg-, villám- és mennydörgéssebzéssel szemben.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "oceanic-gift",
+          "name": "Óceáni adottság",
+          "level": 14,
+          "description": "A Tenger haragja képesség kisugárzását nemcsak magad körül hozhatod létre: egy általad választott, legfeljebb 60 lábra lévő, önkéntes lény körül is megjelenítheted. A lény megkapja a kisugárzás minden előnyét, és a te varázslatmentő DC-det, valamint Bölcsesség-módosítódat használja. Ha egyszerre magad és a másik lény körül is létre akarod hozni a kisugárzást, két Alakváltás-használatot kell elköltened egy helyett.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "circle-of-the-stars",
       "name": "A Csillagok köre",
       "source": "2024 PHB",
       "classId": "druid",
-      "features": []
+      "features": [
+        {
+          "id": "star-map",
+          "name": "Csillagtérkép",
+          "level": 3,
+          "activation": "passive",
+          "uses": {
+            "max": "@wis.mod",
+            "minimum": 1,
+            "recharge": "long"
+          },
+          "effects": [],
+          "description": "Létrehozol egy apró csillagtérképet, amely druida varázslataid varázsfókuszaként használható. Amíg a térképet a kezedben tartod, az Útmutatás (Guidance) és a Jelölőcsóva (Guiding Bolt) varázslat mindig elő van készítve. A Jelölőcsóvát varázshely felhasználása nélkül is elmondhatod a Bölcsesség-módosítóddal megegyező alkalommal (legalább egyszer); minden használatát hosszú pihenő végén visszanyered. Ha elveszíted a térképet, egy 1 órás szertartással újraalkothatod rövid vagy hosszú pihenő alatt; az új térkép megsemmisíti az előzőt. A térkép formáját választhatod vagy véletlenszerűen meghatározhatod: csillagképekkel díszített tekercs; apró lyukakkal átfúrt kőtábla; csillagjelekkel díszített owlbear-bőr; ébenfa borítású térképköteg; csillagmintás kristály; csillagképekkel vésett üveglemez."
+        },
+        {
+          "id": "starry-form",
+          "name": "Csillagforma",
+          "level": 3,
+          "activation": "bonus",
+          "effects": [],
+          "description": "Bónuszakcióként elköltheted az Alakváltásod egy használatát, hogy állatalak helyett csillagformát ölts. Megőrzöd a játékstatisztikáidat, tested fénylővé válik, és 10 percig 10 láb sugarú erős fényt, valamint további 10 láb sugarú félhomályt árasztasz. A forma idő előtt véget ér, ha külön akció nélkül megszünteted, Cselekvőképtelen állapotba kerülsz, vagy ismét használod ezt a képességet. A forma felvételekor válassz egy csillagképet: Íjász, Kehely vagy Sárkány. Íjász: a forma felvételekor, majd a további köreidben bónuszakcióként távolsági varázslattámadást végezhetsz egy 60 lábon belüli lény ellen; találatkor 1d8 + Bölcsesség-módosító sugárzó sebzést okozol. Kehely: amikor varázshely felhasználásával olyan varázslatot mondasz el, amely életerőt állít vissza, te vagy egy 30 lábon belüli lény 1d8 + Bölcsesség-módosító életerőt gyógyul. Sárkány: amikor Intelligencia- vagy Bölcsesség-próbát végzel, vagy Koncentráció fenntartásához Állóképesség-mentődobást teszel, a d20-on elért 9-es vagy kisebb eredményt 10-ként kezelheted."
+        },
+        {
+          "id": "cosmic-omen",
+          "name": "Kozmikus előjel",
+          "level": 6,
+          "activation": "reaction",
+          "effects": [],
+          "description": "Hosszú pihenő végén a Csillagtérképed segítségével előjeleket olvasol, és dobsz egy kockával. Páros eredmény esetén Jószerencse, páratlan eredmény esetén Baljós jel hatást kapsz a következő hosszú pihenőd végéig. Jószerencse: amikor egy általad látott, 30 lábon belüli lény d20-as próbát készül dobni, reakcióként dobhatsz 1d6-ot, és hozzáadhatod az eredményhez. Baljós jel: amikor egy általad látott, 30 lábon belüli lény d20-as próbát készül dobni, reakcióként dobhatsz 1d6-ot, és levonhatod az eredményből. A reakciót a Bölcsesség-módosítóddal megegyező alkalommal használhatod (legalább egyszer); minden használatát hosszú pihenő végén visszanyered."
+        },
+        {
+          "id": "twinkling-constellations",
+          "name": "Ragyogó csillagképek",
+          "level": 10,
+          "activation": "passive",
+          "effects": [],
+          "description": "A Csillagforma csillagképei erősebbé válnak: az Íjász és a Kehely 1d8-as kockája 2d8-ra nő. Amíg a Sárkány csillagkép aktív, 20 láb repülési sebességet kapsz, és lebeghetsz. Emellett minden köröd elején megváltoztathatod, melyik csillagkép ragyog rajtad."
+        },
+        {
+          "id": "full-of-stars",
+          "name": "Csillagokkal átitatva",
+          "level": 14,
+          "activation": "passive",
+          "effects": [],
+          "description": "Amíg Csillagformában vagy, tested részben testetlenné válik, és ellenállást szerzel az ütő, szúró és vágó sebzéssel szemben."
+        }
+      ]
     },
     {
       "id": "battle-master",
@@ -2567,7 +2894,15 @@
         "materialDescription": ""
       },
       "features": [],
-      "englishName": "Resistance"
+      "englishName": "Resistance",
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "cleric",
+        "druid"
+      ]
     },
     {
       "id": "sacred-flame",
@@ -2611,7 +2946,15 @@
         "materialDescription": ""
       },
       "features": [],
-      "englishName": "Spare The Dying"
+      "englishName": "Spare The Dying",
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "cleric",
+        "druid"
+      ]
     },
     {
       "id": "thaumaturgy",
@@ -2767,7 +3110,7 @@
       "ritual": false,
       "concentration": false,
       "id": "create-or-destroy-water",
-      "name": "Víz teremtése vagy elpusztítása",
+      "name": "Víz létrehozása vagy eltüntetése",
       "level": 1,
       "school": "Transzmutáció",
       "description": "Vizet teremtesz vagy semmisítesz meg a hatótávon belül. Teremtéskor legfeljebb 10 gallon tiszta vizet hozhatsz létre egy nyitott edényben, vagy esőt idézhetsz egy 50 láb oldalhosszúságú kockában, amely eloltja a szabad lángokat. Elpusztításkor legfeljebb 10 gallon vizet semmisíthetsz meg egy nyitott edényben, vagy ködöt oszlathatsz fel egy 5 láb oldalhosszúságú kockában. Minden, az 1. szint feletti varázslathelyszint után további 10 gallonnal növelheted a létrehozott vagy elpusztított víz mennyiségét, illetve 5 lábbal a kocka oldalhosszúságát.",
@@ -2851,7 +3194,7 @@
       "ritual": false,
       "concentration": false,
       "id": "guiding-bolt",
-      "name": "Vezető sugár",
+      "name": "Jelölőcsóva",
       "level": 1,
       "school": "Evokáció",
       "description": "Fénylő energiát lövellsz egy hatótávon belüli lényre. Végezz távolsági varázslattámadást. Találat esetén a célpont sugárzó sebzést szenved, és a következő köröd végéig a következő ellene végrehajtott támadódobás előnnyel történik.",
@@ -3039,7 +3382,17 @@
       "upcast": {
         "formulaPerLevel": "5",
         "startsAtLevel": 2
-      }
+      },
+      "classes": [
+        "cleric",
+        "druid",
+        "paladin"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "paladin"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3060,7 +3413,17 @@
         "material": true,
         "materialDescription": "különleges jelölőpálcák, csontok vagy hasonló eszközök"
       },
-      "englishName": "Augury"
+      "englishName": "Augury",
+      "classes": [
+        "cleric",
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "wizard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3121,7 +3484,7 @@
       "name": "Örökláng",
       "level": 2,
       "school": "Evokáció",
-      "description": "Egy tárgyból lángszerű fény árad, amely nem termel hőt és nem fogyaszt oxigént. A fény a közönséges fáklyához hasonlóan világít, és csak mágikus sötétség vagy a varázslat eloszlatása szünteti meg.",
+      "description": "Egy láng tör elő az általad megérintett tárgyból. 20 láb sugarú fényes és további 20 lábnyi halvány fényt ad. Közönséges lángnak tűnik, de nem termel hőt és nem fogyaszt üzemanyagot. Letakarható vagy elrejthető, de elfújni vagy vízzel eloltani nem lehet.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Amíg el nem oszlatják",
@@ -3129,9 +3492,19 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": "50 arany értékű rubinpor, amelyet a varázslat elfogyaszt"
+        "materialDescription": "legalább 50 réz értékű rubinpor, amelyet a varázslat elfogyaszt"
       },
-      "englishName": "Continual Flame"
+      "englishName": "Continual Flame",
+      "classes": [
+        "cleric",
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "wizard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3142,7 +3515,7 @@
       "name": "Képesség fokozása",
       "level": 2,
       "school": "Transzmutáció",
-      "description": "Megérintesz egy lényt, és az alábbi előnyök egyikét adod neki: Medve ereje (Erő-próbák előnye és nagyobb teherbírás), Bika kitartása (ideiglenes életerő), Macska kecsessége (Ügyesség-próbák előnye és esés elleni védelem), Sas ragyogása (Karizma-próbák előnye), Róka ravaszsága (Intelligencia-próbák előnye) vagy Bagoly bölcsessége (Bölcsesség-próbák előnye).",
+      "description": "Megérintesz egy lényt, és kiválasztasz egy képességet: Erő, Ügyesség, Intelligencia, Bölcsesség vagy Karizma. A varázslat időtartama alatt a célpont előnyt kap a kiválasztott képességhez tartozó képességpróbákra. Magasabb szintű varázslathely esetén minden további szint után egy további lényt célozhatsz meg.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Összpontosítás, legfeljebb 1 óra",
@@ -3156,7 +3529,23 @@
       "targetUpcast": {
         "additionalTargetsPerLevel": 1,
         "startsAtLevel": 2
-      }
+      },
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3167,7 +3556,7 @@
       "name": "Csapdák felkutatása",
       "level": 2,
       "school": "Jóslás",
-      "description": "Érzékeled a hatótávon belüli, látóteredben lévő olyan csapdákat, amelyek veszélyt jelentenek. A varázslat jelzi, hogy a területen csapda található, de nem fedi fel annak pontos helyét vagy működését.",
+      "description": "Érzékeled minden olyan csapda jelenlétét a hatótávon belül, amely a látóteredben van. Csapdának számít minden olyan eszköz vagy mágikus hatás, amelyet alkotója kifejezetten csapdának szánt, és amely hirtelen vagy váratlanul veszélyt vagy nem kívánt hatást okozna. A varázslat a csapda pontos helyét és működését nem fedi fel.",
       "castingTime": "1 akció",
       "range": "120 láb",
       "duration": "Azonnali",
@@ -3177,7 +3566,17 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Find Traps"
+      "englishName": "Find Traps",
+      "classes": [
+        "cleric",
+        "druid",
+        "ranger"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "ranger"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3223,7 +3622,23 @@
       "targetUpcast": {
         "additionalTargetsPerLevel": 1,
         "startsAtLevel": 2
-      }
+      },
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3234,7 +3649,7 @@
       "name": "Kisebb helyreállítás",
       "level": 2,
       "school": "Abjuráció",
-      "description": "Megérintesz egy lényt, és megszüntetsz rajta egy betegséget, illetve a Megvakult, Megsüketült vagy Mérgezett állapot egyikét.",
+      "description": "Megérintesz egy lényt, és megszünteted rajta az alábbi állapotok egyikét: Megvakult, Megsüketült, Bénult vagy Mérgezett.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Azonnali",
@@ -3244,7 +3659,21 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Lesser Restoration"
+      "englishName": "Lesser Restoration",
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3265,7 +3694,23 @@
         "material": true,
         "materialDescription": "egy elágazó gally"
       },
-      "englishName": "Locate Object"
+      "englishName": "Locate Object",
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger",
+        "wizard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3303,7 +3748,7 @@
       "name": "Védelem a méregtől",
       "level": 2,
       "school": "Abjuráció",
-      "description": "Megérintesz egy lényt, és semlegesíted a benne lévő mérget. A varázslat időtartama alatt a célpont előnyt kap a mérgezés elleni mentődobásokra, és ellenállást szerez a méregsebzéssel szemben.",
+      "description": "Megérintesz egy lényt, és megszünteted rajta a Mérgezett állapotot. A varázslat időtartama alatt a célpont előnyt kap a mérgezett állapot elkerülésére vagy megszüntetésére irányuló mentődobásokra, és ellenállást szerez a méregsebzéssel szemben.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "1 óra",
@@ -3313,7 +3758,19 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Protection From Poison"
+      "englishName": "Protection From Poison",
+      "classes": [
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3488,7 +3945,7 @@
       "name": "Átok sújtása",
       "level": 3,
       "school": "Nekromancia",
-      "description": "Megérintesz egy lényt, amely Bölcsesség mentőt dob. Sikertelenség esetén átkot választasz: hátrányt kap egy választott képességpróbára és mentődobásra, a támadásai hátránnyal történnek ellened, minden körében Bölcsesség mentőt kell dobnia, vagy a te támadásaid és varázslataid extra nekrotikus sebzést okoznak neki. 4. szintű varázslathely használatakor az összpontosítás legfeljebb 10 percig tarthat. 5. szintű vagy magasabb varázslathely esetén a varázslat nem igényel összpontosítást: 5–6. szintű hely esetén 8 órán át, 7–8. szintű hely esetén 24 órán át tart, 9. szintű hely esetén pedig eloszlatásig.",
+      "description": "Megérintesz egy lényt, amely Bölcsesség mentőt dob. Sikertelenség esetén átkot választasz: hátrányt kap egy választott képesség próbáira és mentődobásaira; hátrányt kapnak a támadásai ellened; harcban a körei kezdetén Bölcsesség mentőt kell dobnia, különben a Kitérés akciót kell választania; vagy amikor támadódobással vagy varázslattal sebzést okozol neki, további 1d8 nekrotikus sebzést szenved. 4. szintű varázslathely használatakor az összpontosítás legfeljebb 10 percig tarthat. 5. szintű vagy magasabb varázslathely esetén a varázslat nem igényel összpontosítást: 5–6. szintű hely esetén 8 órán át, 7–8. szintű hely esetén 24 órán át, 9. szintű hely esetén pedig eloszlatásig.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -3618,7 +4075,7 @@
       "name": "Őrző rúna",
       "level": 3,
       "school": "Abjuráció",
-      "description": "Rúnát írsz egy legfeljebb 10 láb átmérőjű felületre vagy egy lezárható tárgyba. Ha a tárgyat vagy a rúnát hordozó felületet 10 lábnál messzebb viszik a helyétől, a rúna megtörik, és a varázslat aktiválás nélkül véget ér. A rúna alig észrevehető; felismeréséhez a varázslatmentő DC-ddel szembeni sikeres Bölcsesség (Észlelés) próba szükséges. A varázslat megadásakor meghatározod a kiváltó feltételt, és választasz a két hatás közül. **Robbanó rúna:** aktiváláskor a rúna 20 láb sugarú gömbben robban. A területen lévő lények Ügyesség mentőt tesznek; sikertelenség esetén 5d8 sav-, hideg-, tűz-, villám- vagy hangsebzést (a választásod szerint) szenvednek, siker esetén ennek felét. **Varázslatrúna:** a rúna létrehozásakor egy előkészített, legfeljebb 5. szintű, egyetlen lényt vagy egy területet célzó varázslatot tárolhatsz benne úgy, hogy annak varázslási idejét is felhasználod. A tárolt varázslatnak nincs azonnali hatása; aktiváláskor a kiváltó lényt célozza, vagy az ő helyére központosul. Ha összpontosítást igényel, a teljes időtartamáig tart. A kiváltó feltételt úgy is pontosíthatod, hogy bizonyos lények ne aktiválják, például egy jelszó kimondása mentesíthet. A rúna aktiválódásakor a varázslat véget ér. **Magasabb szintű varázslathely:** minden 5. szint feletti hely esetén a robbanó rúna sebzése további 1d8-cal nő. Varázslatrúna esetén a felhasználható tárolt varázslat legmagasabb szintje megegyezhet az Őrző rúnához használt varázslathely szintjével.",
+      "description": "Rúnát írsz egy legfeljebb 10 láb átmérőjű felületre vagy egy lezárható tárgyba. Ha a tárgyat vagy a rúnát hordozó felületet 10 lábnál messzebb viszik attól a helytől, ahol a varázslatot elmondtad, a rúna megtörik, és a varázslat aktiválás nélkül véget ér. A rúna majdnem észrevehetetlen; felismeréséhez sikeres Bölcsesség (Észlelés) próba szükséges a varázslat mentő DC-ddel szemben. A varázslat elmondásakor meghatározod a kiváltó feltételt, majd választasz a két hatás közül. **Robbanó rúna:** aktiváláskor a rúna mágikus energiával tör ki egy, a rúnára központosuló 20 láb sugarú gömbben. A területen lévő minden lény Ügyesség mentőt dob. Sikertelen mentő esetén 5d8 sav-, hideg-, tűz-, villám- vagy mennydörgéssebzést szenved (a rúna létrehozásakor választott típusból), sikeres mentő esetén pedig ennek felét. **Varázslatrúna:** a rúna létrehozásakor egy előkészített, legfeljebb 3. szintű varázslatot tárolhatsz benne, ha az egyetlen lényt vagy egy területet céloz. A tárolt varázslatot a Jelvarázzsal együtt kell elmondanod; a varázslatnak nincs azonnali hatása, amíg a rúna aktiválódik. Ha a tárolt varázslatnak célpontja van, az aktiváló lényt célozza; ha területre hat, a terület az aktiváló lény helyére központosul. Ha a tárolt varázslat összpontosítást igényel, az összpontosítás a teljes időtartamáig fennmarad. A kiváltó feltételt úgy is meghatározhatod, hogy bizonyos lények ne aktiválják a rúnát. A rúna aktiválódásakor a varázslat véget ér. **Magasabb szintű varázslathely:** minden 3. szint feletti varázslathely-szint után a Robbanó rúna sebzése további 1d8-cal nő. Varázslatrúna esetén a tárolható varázslat legmagasabb szintje megegyezhet az Őrző rúnához használt varázslathely szintjével.",
       "castingTime": "1 óra",
       "range": "Érintés",
       "duration": "Amíg el nem oszlatják vagy aktiválódik",
@@ -4088,7 +4545,7 @@
       "ritual": false,
       "concentration": false,
       "id": "stone-shape",
-      "name": "Kő alakítása",
+      "name": "Kőformázás",
       "level": 4,
       "school": "Transzmutáció",
       "description": "Megérintesz egy közepes méretű vagy kisebb kőtárgyat vagy kőfelületet, és tetszőleges formát alakítasz belőle. Egyszerű tárgyat, ajtót vagy átjárót is létrehozhatsz, de finom mechanikai részleteket nem.",
@@ -4311,6 +4768,18 @@
         "type": "save",
         "ability": "con"
       },
+      "rollOptions": [
+        {
+          "id": "area-damage",
+          "label": "Rovarfelhő sebzése",
+          "formula": "4d10",
+          "damageType": "szúró",
+          "upcast": {
+            "formulaPerLevel": "1d10",
+            "startsAtLevel": 5
+          }
+        }
+      ],
       "upcast": {
         "formulaPerLevel": "1d10",
         "startsAtLevel": 5
@@ -4370,7 +4839,7 @@
       "ritual": false,
       "concentration": false,
       "id": "planar-binding",
-      "name": "Síkközi kötelék",
+      "name": "Síkhoz kötés",
       "level": 5,
       "school": "Abjuráció",
       "description": "Egy természetfeletti lényt mágikus kötelékbe zársz, ha az elbukja a Karizma mentődobását. A célpontnak követnie kell az általad meghatározott szolgálatot, amíg a varázslat tart, vagy amíg a kötelék meg nem szűnik.",
@@ -4416,7 +4885,7 @@
       "ritual": false,
       "concentration": true,
       "id": "scrying",
-      "name": "Távolbalátás",
+      "name": "Fürkészés",
       "level": 5,
       "school": "Jóslás",
       "description": "Láthatatlan érzékelőpontot hozol létre egy általad ismert vagy leírt lény közelében. A célpont Bölcsesség mentőt dob; sikertelenség esetén érzékelheted a környezetét, és a ponton keresztül láthatsz vagy hallhatsz.",
@@ -4481,7 +4950,15 @@
       "saveOrAttack": {
         "type": "save",
         "ability": "dex"
-      }
+      },
+      "rollOptions": [
+        {
+          "id": "area-damage",
+          "label": "Pengefal sebzése",
+          "formula": "6d10",
+          "damageType": "erő"
+        }
+      ]
     },
     {
       "source": "PHB2024",
@@ -4510,7 +4987,7 @@
       "ritual": false,
       "concentration": true,
       "id": "find-the-path",
-      "name": "Az út megtalálása",
+      "name": "Útkeresés",
       "level": 6,
       "school": "Jóslás",
       "description": "Megnevezel egy általad ismert, ugyanazon a létsíkon lévő célpontot. Amíg a varázslat tart, érzékeled a legrövidebb fizikai útvonalat, amely oda vezet, és tudod, merre kell haladnod.",
@@ -4523,7 +5000,17 @@
         "material": true,
         "materialDescription": "egy jóslóeszköz, például kristálygömb vagy csontkockák"
       },
-      "englishName": "Find The Path"
+      "englishName": "Find The Path",
+      "classes": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4582,7 +5069,7 @@
       "name": "Gyógyítás",
       "level": 6,
       "school": "Abjuráció",
-      "description": "Gyógyító energia árad egy általad látott lénybe, amely nagy mennyiségű életerőt nyer vissza. A varázslat megszüntet bizonyos betegségeket, vakságot és süketséget is, de nem hat élőhalottakra vagy szerkezetekre.",
+      "description": "Egy általad látott lénybe gyógyító energia áramlik, amely 70 ÉP-t nyer vissza. A varázslat a célponton megszünteti a Vak, Siket és Mérgezett állapotot is. Magasabb szintű varázslathely esetén a gyógyítás minden 6. szint feletti szint után további 10 ÉP-vel nő.",
       "castingTime": "1 akció",
       "range": "60 láb",
       "duration": "Azonnali",
@@ -4598,7 +5085,15 @@
       "upcast": {
         "formulaPerLevel": "10",
         "startsAtLevel": 6
-      }
+      },
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "cleric",
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4609,7 +5104,7 @@
       "name": "Hősök lakomája",
       "level": 6,
       "school": "Megidézés",
-      "description": "Egy üres, 10 láb oldalú kockában, egy melletted lévő felületen jelenik meg a lakoma. Legfeljebb tizenkét lény fogyaszthat belőle; az elfogyasztása 1 órát vesz igénybe, és a jótékony hatások csak ezután lépnek életbe. A résztvevők 24 órán át ellenállnak a méregsebzésnek, immunisak a Megrémült és Mérgezett állapotra, maximális ÉP-jük 2d10-zel nő, és ugyanennyi ÉP-t vissza is nyernek.",
+      "description": "Egy lakomát idézel meg, amely egy melletted lévő, üres, 10 láb oldalhosszúságú kockában lévő felületen jelenik meg. A lakoma elfogyasztása 1 órát vesz igénybe, és a jótékony hatások csak ennek letelte után lépnek életbe. Legfeljebb tizenkét lény vehet részt rajta. A résztvevők 24 órán át ellenállást kapnak a méregsebzéssel szemben, immunissá válnak a Megrémült és Mérgezett állapotra, maximális ÉP-jük 2d10-zel nő, és ugyanennyi ÉP-t vissza is nyernek.",
       "castingTime": "10 perc",
       "range": "Önmagad",
       "duration": "Azonnali (a lakoma hatása 24 óráig)",
@@ -4619,7 +5114,17 @@
         "material": true,
         "materialDescription": "legalább 1000 arany értékű, drágakövekkel díszített tál, amelyet a varázslat elfogyaszt"
       },
-      "englishName": "Heroes' Feast"
+      "englishName": "Heroes' Feast",
+      "classes": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4651,15 +5156,15 @@
       "name": "Napsugár",
       "level": 6,
       "school": "Evokáció",
-      "description": "Ragyogó fénysugarat bocsátasz ki magadból. A sugár útjában lévő lények Állóképesség mentőt dobnak; sikertelenség esetén sugárzó sebzést szenvednek és megvakulnak a következő köröd kezdetéig. A varázslat ideje alatt újra kibocsáthatod a sugarat.",
+      "description": "Egy 5 láb széles és 60 láb hosszú fénysugarat bocsátasz ki magadból. A vonalban lévő minden lény Állóképesség mentődobást tesz; sikertelenség esetén 6d8 sugárzó sebzést szenved, és a következő köröd kezdetéig Vak állapotba kerül. Siker esetén csak feleannyi sebzést szenved. A varázslat végéig Mágikus akcióként újabb fénysugarat hozhatsz létre. Az időtartam alatt ragyogó fénygömb lebeg feletted: 50 láb sugarú fényes és további 50 láb sugarú halvány fényt ad. Ez a fény napfénynek számít.",
       "castingTime": "1 akció",
       "range": "Önmagad (60 láb hosszú, 5 láb széles vonal)",
       "duration": "Összpontosítás, legfeljebb 1 perc",
       "components": {
         "verbal": true,
         "somatic": true,
-        "material": false,
-        "materialDescription": ""
+        "material": true,
+        "materialDescription": "egy nagyító"
       },
       "saveOrAttack": {
         "type": "save",
@@ -4667,7 +5172,27 @@
       },
       "damageFormula": "6d8",
       "damageType": "sugárzó",
-      "englishName": "Sunbeam"
+      "englishName": "Sunbeam",
+      "rollOptions": [
+        {
+          "id": "radiant-beam",
+          "label": "Napsugár sugárzása",
+          "formula": "6d8",
+          "damageType": "sugárzó"
+        }
+      ],
+      "classes": [
+        "cleric",
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "sorcerer",
+        "wizard"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4805,7 +5330,7 @@
       "name": "Tűzvihar",
       "level": 7,
       "school": "Evokáció",
-      "description": "Lángokból álló vihar söpör végig egy 10 láb magas, 10 láb sugarú hengeren. A területen lévő lények Ügyesség mentőt dobnak; sikertelenség esetén teljes, siker esetén fél tűzsebzést szenvednek.",
+      "description": "Legfeljebb tíz, egymással szomszédos 10 láb oldalhosszúságú kockából álló tűzvihart hozol létre a hatótávon belül, a kockákat tetszőlegesen elrendezve. A területen lévő minden lény Ügyesség mentődobást tesz; sikertelenség esetén 7d10 tűzsebzést szenved, siker esetén ennek felét. A viselt vagy hordott tárgyakon kívüli gyúlékony tárgyak lángra kapnak.",
       "castingTime": "1 akció",
       "range": "150 láb",
       "duration": "Azonnali",
@@ -4821,7 +5346,15 @@
       },
       "damageFormula": "7d10",
       "damageType": "tűz",
-      "englishName": "Fire Storm"
+      "englishName": "Fire Storm",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4829,10 +5362,10 @@
       "ritual": false,
       "concentration": false,
       "id": "plane-shift",
-      "name": "Síkok közötti utazás",
+      "name": "Síkváltás",
       "level": 7,
       "school": "Megidézés",
-      "description": "Te és legfeljebb nyolc készséges lény egy másik létsíkra utaztok, vagy megpróbálsz egy lényt száműzni. A nem készséges célpont Karizma mentőt dob; sikertelenség esetén a megnevezett síkra kerül.",
+      "description": "Te és legfeljebb nyolc, egymás kezét fogó, készséges lény egy másik létsíkra utaztok. Megnevezhetsz egy másik síkon található teleportációs körjelet is, amelyhez eljuttok. Nem készséges lényt közelharci varázslattámadással érinthetsz meg; találat esetén Karizma mentődobást tesz, és sikertelenség esetén a megnevezett síkra kerül.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Azonnali",
@@ -4842,7 +5375,19 @@
         "material": true,
         "materialDescription": "egy villás fémrúd, amely a cél síkhoz hangolt"
       },
-      "englishName": "Plane Shift"
+      "englishName": "Plane Shift",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "cha"
+      }
     },
     {
       "source": "PHB2024",
@@ -4874,7 +5419,7 @@
       "name": "Regeneráció",
       "level": 7,
       "school": "Transzmutáció",
-      "description": "Megérintesz egy lényt, amely nagy mennyiségű életerőt nyer vissza. A varázslat ideje alatt minden körében további életerőt regenerál, és a levágott testrészei idővel visszanőhetnek.",
+      "description": "A megérintett lény 4d8 + 15 életerőpontot nyer vissza. A varázslat 1 órás időtartama alatt minden köre elején további 1 életerőpontot nyer vissza, és az esetlegesen levágott testrészei 2 perc alatt visszanőnek.",
       "castingTime": "1 perc",
       "range": "Érintés",
       "duration": "1 óra",
@@ -4884,7 +5429,15 @@
         "material": true,
         "materialDescription": "egy imamalom"
       },
-      "englishName": "Regenerate"
+      "englishName": "Regenerate",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4916,7 +5469,7 @@
       "name": "Jelkép",
       "level": 7,
       "school": "Abjuráció",
-      "description": "Mágikus rúnát vésel egy felületre vagy tárgyba. Meghatározol egy kiváltó feltételt és egy mágikus hatást, például halált, viszályt, félelmet, reménytelenséget, őrületet, fájdalmat, alvást vagy kábulatot. A jelkép aktiválódik, amikor a feltétel teljesül.",
+      "description": "Mágikus jelképet vésel egy felületre vagy tárgyba, majd meghatározol egy kiváltó feltételt és egy hatást: halál, viszály, félelem, reménytelenség, őrület, fájdalom, alvás vagy kábulat. A jelkép a feltétel teljesülésekor aktiválódik; a hatás a választott jelképtípustól függ, és mentődobással hárítható.",
       "castingTime": "1 perc",
       "range": "Érintés",
       "duration": "Amíg el nem oszlatják vagy aktiválódik",
@@ -4926,7 +5479,15 @@
         "material": true,
         "materialDescription": "legalább 1000 arany értékű higany, foszfor és gyémántpor"
       },
-      "englishName": "Symbol"
+      "englishName": "Symbol",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4968,7 +5529,15 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Control Weather"
+      "englishName": "Control Weather",
+      "classes": [
+        "druid",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4979,7 +5548,7 @@
       "name": "Földrengés",
       "level": 8,
       "school": "Transzmutáció",
-      "description": "Erős földrengést idézel elő a talajon álló területen. A föld megrepedhet, építmények károsodhatnak, és a területen lévő lények elveszíthetik az egyensúlyukat vagy veszélybe kerülhetnek.",
+      "description": "Válassz egy általad látott pontot a talajon a hatótávon belül. A varázslat időtartama alatt a pont körüli 100 láb sugarú körben heves rengés rázza a földet, amely nehéz terep. A varázslat elmondásakor, majd minden köröd végén a területen a talajon álló lények Ügyesség-mentőt dobnak; sikertelenség esetén elesnek, és megszakad az összpontosításuk. A varázslat elmondásakor 1d6 hasadék nyílik a területen; ezek helyét te választod, de nem lehetnek építmények alatt. Minden hasadék 1d10 × 10 láb mély és 10 láb széles, és a terület egyik szélétől a másikig húzódik. A hasadék mezőjén álló lény Ügyesség-mentőt dob; sikertelenség esetén beleesik, siker esetén a hasadék szélével együtt mozdul. A rengés a talajjal érintkező építményeknek 50 zúzó sebzést okoz a varázslat elmondásakor és minden köröd végén. Ha egy építmény 0 életerőre csökken, összeomlik. Az összeomló építmény magasságának felén belül lévő lények Ügyesség-mentőt dobnak; sikertelenség esetén 12d6 zúzó sebzést szenvednek, elesnek és a törmelék alá temetődnek, ahonnan DC 20 Erő (Atlétika) próbával, akcióként szabadulhatnak ki. Sikeres mentő esetén csak feleannyi sebzést szenvednek.",
       "castingTime": "1 akció",
       "range": "500 láb",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -4989,7 +5558,21 @@
         "material": true,
         "materialDescription": "egy csipet föld"
       },
-      "englishName": "Earthquake"
+      "englishName": "Earthquake",
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "classes": [
+        "cleric",
+        "druid",
+        "sorcerer"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "sorcerer"
+      ]
     },
     {
       "source": "PHB2024",
@@ -5021,15 +5604,15 @@
       "name": "Napkitörés",
       "level": 8,
       "school": "Evokáció",
-      "description": "Vakító napfény robban ki egy választott pontból. A területen lévő lények Állóképesség mentőt dobnak; sikertelenség esetén sugárzó sebzést szenvednek és megvakulnak, siker esetén fél sebzést szenvednek.",
+      "description": "Válassz egy pontot 150 lábon belül. A pontból vakító napfény villan fel egy 60 láb sugarú gömbben. A gömbben lévő minden lény Állóképesség mentődobást végez. Sikertelen mentő esetén 12d6 sugárzó sebzést szenved, és 1 percig Vakult állapotba kerül; sikeres mentő esetén csak a sebzés felét szenvedi el. A varázslat által megvakított lény minden köre végén újabb Állóképesség mentődobást végez, és siker esetén megszűnik rajta a Vakult állapot. A varázslat a területén lévő, varázslat által létrehozott Sötétséget is eloszlatja.",
       "castingTime": "1 akció",
       "range": "150 láb (60 láb sugarú gömb)",
       "duration": "Azonnali",
       "components": {
         "verbal": true,
         "somatic": true,
-        "material": false,
-        "materialDescription": ""
+        "material": true,
+        "materialDescription": "egy darab napkő"
       },
       "saveOrAttack": {
         "type": "save",
@@ -5037,7 +5620,19 @@
       },
       "damageFormula": "12d6",
       "damageType": "sugárzó",
-      "englishName": "Sunburst"
+      "englishName": "Sunburst",
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard",
+        "cleric"
+      ],
+      "classIds": [
+        "druid",
+        "sorcerer",
+        "wizard",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -5144,7 +5739,15 @@
         "material": true,
         "materialDescription": "legalább 25 000 arany értékű gyémánt, amelyet a varázslat elfogyaszt"
       },
-      "englishName": "True Resurrection"
+      "englishName": "True Resurrection",
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "cleric",
+        "druid"
+      ]
     },
     {
       "id": "faerie-fire",
@@ -5756,6 +6359,83 @@
       "features": [],
       "damageFormula": "6d10",
       "damageType": "erő"
+    },
+    {
+      "id": "speak-with-animals",
+      "name": "Állatokkal beszélgetés",
+      "englishName": "Speak with Animals",
+      "source": "2024 PHB",
+      "level": 1,
+      "school": "Jóslás",
+      "description": "A varázslat időtartama alatt megérted a Bestiák beszédét, és szóban kommunikálhatsz velük. A velük való társalgás során az Befolyásolás akció képességpróbáit is alkalmazhatod. A legtöbb bestia főként a túlélésről és a társas kapcsolatokról tud beszélni, de közeli helyekről és szörnyekről is adhat információt, amelyeket az elmúlt nap során érzékelt.",
+      "castingTime": "1 akció vagy rituálé",
+      "range": "Önmagad",
+      "duration": "10 perc",
+      "concentration": false,
+      "ritual": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "barbarian"
+      ],
+      "features": []
+    },
+    {
+      "id": "beast-sense",
+      "name": "Bestiaérzék",
+      "englishName": "Beast Sense",
+      "source": "2024 PHB",
+      "level": 2,
+      "school": "Jóslás",
+      "description": "Megérintesz egy önkéntes Bestiát. A varázslat időtartama alatt a saját érzékeid mellett a Bestia érzékein keresztül is észlelhetsz, és használhatod az esetleges különleges érzékeit is.",
+      "castingTime": "1 akció vagy rituálé",
+      "range": "Érintés",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "concentration": true,
+      "ritual": true,
+      "components": {
+        "verbal": false,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "features": [],
+      "classIds": [
+        "druid",
+        "ranger"
+      ]
+    },
+    {
+      "id": "commune-with-nature",
+      "name": "Társalgás a természettel",
+      "englishName": "Commune with Nature",
+      "source": "2024 PHB",
+      "level": 5,
+      "school": "Jóslás",
+      "description": "A természet szellemeivel kapcsolatba lépve ismereteket szerzel a környező vidékről. A szabadban 5 mérföldes körzetet, természetes föld alatti környezetben 300 lábas körzetet vizsgálhatsz; mesterséges környezetben a varázslat nem működik. Válassz három információt: települések helyei; más síkokra vezető átjárók helyei; egy legalább 10-es Kihívási Értékű Égi, Elemi, Tündér, Ördögi vagy Élőholt lény helye (a KM választása); a leggyakoribb növény, ásvány vagy Bestia fajtája; illetve vízfelületek helyei.",
+      "castingTime": "1 perc vagy rituálé",
+      "range": "Önmagad",
+      "duration": "Azonnali",
+      "concentration": false,
+      "ritual": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "barbarian"
+      ],
+      "features": []
     }
   ]
 }

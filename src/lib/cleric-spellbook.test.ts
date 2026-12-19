@@ -380,8 +380,10 @@ describe("Cleric spellbook rules", () => {
   it("documents Glyph of Warding's higher-slot damage and stored-spell level", () => {
     const glyph = SRD_CONTENT.spells.find((spell) => spell.id === "glyph-of-warding")!;
 
-    expect(glyph.description).toContain("minden 5. szint feletti hely esetén");
+    expect(glyph.level).toBe(3);
+    expect(glyph.description).toContain("minden 3. szint feletti varázslathely-szint után");
     expect(glyph.description).toContain("további 1d8-cal nő");
+    expect(glyph.description).toContain("legfeljebb 3. szintű varázslatot tárolhatsz");
     expect(glyph.description).toContain("megegyezhet az Őrző rúnához használt varázslathely szintjével");
   });
 
@@ -455,6 +457,11 @@ describe("Cleric spellbook rules", () => {
     const spell = SRD_CONTENT.spells.find((entry) => entry.id === "insect-plague")!;
     expect(spell.saveOrAttack).toEqual({ type: "save", ability: "con" });
     expect(spell.damageFormula).toBe("4d10");
+    expect(spell.rollOptions?.[0]).toMatchObject({
+      id: "area-damage",
+      formula: "4d10",
+      upcast: { formulaPerLevel: "1d10", startsAtLevel: 5 },
+    });
     expect(spellDamageFormulaAtLevel(spell, 5)).toBe("4d10");
     expect(spellDamageFormulaAtLevel(spell, 6)).toBe("4d10+1d10");
   });
@@ -464,7 +471,35 @@ describe("Cleric spellbook rules", () => {
     expect(spell.saveOrAttack).toEqual({ type: "save", ability: "dex" });
     expect(spell.damageFormula).toBe("6d10");
     expect(spell.damageType).toBe("erő");
+    expect(spell.rollOptions?.[0]).toMatchObject({ id: "area-damage", formula: "6d10", damageType: "erő" });
     expect(spell.description).toContain("6d10 erő sebzést");
+  });
+
+  it("documents Earthquake's 2024 PHB tremors, fissures, and structural damage", () => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "earthquake")!;
+    expect(spell.level).toBe(8);
+    expect(spell.concentration).toBe(true);
+    expect(spell.saveOrAttack).toEqual({ type: "save", ability: "dex" });
+    expect(spell.description).toContain("100 láb sugarú körben");
+    expect(spell.description).toContain("minden köröd végén");
+    expect(spell.description).toContain("50 zúzó sebzést");
+    expect(spell.description).toContain("12d6 zúzó sebzést");
+    expect(spell.description).toContain("DC 20 Erő (Atlétika)");
+  });
+
+  it("supports repeating Sunbeam's radiant beam while concentration is active", () => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "sunbeam")!;
+    expect(spell.level).toBe(6);
+    expect(spell.concentration).toBe(true);
+    expect(spell.saveOrAttack).toEqual({ type: "save", ability: "con" });
+    expect(spell.damageFormula).toBe("6d8");
+    expect(spell.damageType).toBe("sugárzó");
+    expect(spell.rollOptions?.[0]).toMatchObject({
+      id: "radiant-beam",
+      formula: "6d8",
+      damageType: "sugárzó",
+    });
+    expect(spell.description).toContain("Mágikus akcióként újabb fénysugarat hozhatsz létre");
   });
 
   it("documents Insect Plague's 2024 PHB terrain, obscuration, damage, and upcast", () => {
@@ -476,6 +511,22 @@ describe("Cleric spellbook rules", () => {
     expect(insectPlague.description).toContain("4d10 szúró sebzést");
     expect(insectPlague.description).toContain("1d10-zel nő");
     expect(insectPlague.components.materialDescription).toBe("egy sáska");
+  });
+
+  it("documents Sunburst's complete 2024 PHB area, blindness, and material component", () => {
+    const sunburst = SRD_CONTENT.spells.find((entry) => entry.id === "sunburst")!;
+    expect(sunburst.level).toBe(8);
+    expect(sunburst.concentration).toBe(false);
+    expect(sunburst.saveOrAttack).toEqual({ type: "save", ability: "con" });
+    expect(sunburst.damageFormula).toBe("12d6");
+    expect(sunburst.damageType).toBe("sugárzó");
+    expect(sunburst.range).toContain("150 láb");
+    expect(sunburst.range).toContain("60 láb sugarú gömb");
+    expect(sunburst.components.material).toBe(true);
+    expect(sunburst.components.materialDescription).toBe("egy darab napkő");
+    expect(sunburst.description).toContain("1 percig Vakult állapotba");
+    expect(sunburst.description).toContain("minden köre végén újabb Állóképesség mentődobást");
+    expect(sunburst.description).toContain("Sötétséget is eloszlatja");
   });
 
 });

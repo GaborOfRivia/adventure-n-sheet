@@ -5,11 +5,14 @@ import type { ContentPack } from "@/types/rules";
 /** 0 = none, 1 = proficient, 2 = expertise */
 export type ProfLevel = 0 | 1 | 2;
 export const CONDITION_IDS = [
+  "charmed",
   "blinded",
   "frightened",
   "grappled",
   "invisible",
+  "incapacitated",
   "paralyzed",
+  "petrified",
   "poisoned",
   "prone",
   "restrained",
@@ -34,6 +37,35 @@ export interface ActiveDefense {
   remainingSeconds?: number;
 }
 
+export const WEAPON_PROPERTIES = ["ammunition", "finesse", "heavy", "light", "loading", "reach", "thrown", "two-handed", "two-handed-unless-mounted", "versatile"] as const;
+export type WeaponProperty = (typeof WEAPON_PROPERTIES)[number];
+export const WEAPON_MASTERIES = ["cleave", "graze", "nick", "push", "sap", "slow", "topple", "vex"] as const;
+export type WeaponMastery = (typeof WEAPON_MASTERIES)[number];
+
+export function batteringRootsMasteryOptions(currentMastery?: WeaponMastery): ("push" | "topple")[] {
+  return (["push", "topple"] as const).filter((mastery) => mastery !== currentMastery);
+}
+
+export const BARBARIAN_WEAPON_MASTERY_WEAPONS = [
+{ id: "club", label: "Bunkósbot (Club)" }, { id: "dagger", label: "Tőr (Dagger)" },
+{ id: "greatclub", label: "Nagy bunkósbot (Greatclub)" }, { id: "handaxe", label: "Kézi fejsze (Handaxe)" },
+{ id: "javelin", label: "Hajítódárda (Javelin)" }, { id: "light-hammer", label: "Könnyű pöröly (Light Hammer)" },
+{ id: "mace", label: "Buzogány (Mace)" }, { id: "quarterstaff", label: "Harci bot (Quarterstaff)" },
+{ id: "sickle", label: "Sarló (Sickle)" }, { id: "spear", label: "Lándzsa (Spear)" },
+{ id: "battleaxe", label: "Harci fejsze (Battleaxe)" }, { id: "flail", label: "Cséphadaró (Flail)" },
+{ id: "glaive", label: "Pallosbot (Glaive)" }, { id: "greataxe", label: "Nagy fejsze (Greataxe)" },
+{ id: "greatsword", label: "Nagy kard (Greatsword)" }, { id: "halberd", label: "Alabárd (Halberd)" },
+{ id: "lance", label: "Lovagi lándzsa (Lance)" }, { id: "longsword", label: "Hosszúkard (Longsword)" },
+{ id: "maul", label: "Nehéz pöröly (Maul)" }, { id: "morningstar", label: "Hajnalcsillag (Morningstar)" },
+{ id: "pike", label: "Pika (Pike)" }, { id: "rapier", label: "Rapír (Rapier)" },
+{ id: "scimitar", label: "Handzsár (Scimitar)" }, { id: "shortsword", label: "Rövidkard (Shortsword)" },
+{ id: "trident", label: "Szigony (Trident)" }, { id: "war-pick", label: "Harci csákány (War Pick)" },
+{ id: "warhammer", label: "Harci pöröly (Warhammer)" }, { id: "whip", label: "Ostor (Whip)" },
+] as const;
+export function barbarianWeaponMasteryCount(level: number): number {
+  return level >= 19 ? 7 : level >= 16 ? 6 : level >= 12 ? 5 : level >= 8 ? 4 : level >= 4 ? 3 : level >= 1 ? 2 : 0;
+}
+
 export interface Attack {
   id: string;
   name: string;
@@ -42,6 +74,28 @@ export interface Attack {
   bonus: number;
   damage: string;
   damageType: string;
+  /** Whether this attack uses a melee or ranged weapon; omitted for unclassified attacks. */
+  attackType?: "melee" | "ranged";
+  /** Weapon properties from the 2024 rules; omitted for attacks without a weapon. */
+  weaponProperties?: WeaponProperty[];
+  /** The weapon's normal mastery property, if it has one. */
+  weaponType?: string;
+  /** Selected weapon from the 2024 PHB weapon catalog. */
+  weaponId?: string;
+  /** Weapon range in feet, when the weapon has a Thrown or Ammunition range. */
+  weaponNormalRange?: number;
+  weaponLongRange?: number;
+  /** Ammunition type for ranged weapons. */
+  ammunitionType?: string;
+  /** Alternate damage dice when a Versatile weapon is used with two hands. */
+  versatileDamage?: string;
+  /** Whether a Versatile weapon is currently being used with two hands. */
+  usingTwoHands?: boolean;
+  /** Whether the character is mounted when using a Lance. */
+  usingMount?: boolean;
+  mastery?: WeaponMastery;
+  /** Additional mastery option selected for the World Tree's Battering Roots feature. */
+  batteringRootsMastery?: "push" | "topple";
 }
 
 export interface ClassLevel {
@@ -53,10 +107,64 @@ export interface CharacterResourceState {
   hitDice?: Record<string, number>;
   featureUses?: Record<string, number>;
   spellSlots?: Record<string, number>;
-  deathSaves?: { successes: number; failures: number };
+  deathSaves?: { successes: number; failures: number; instantDeath?: boolean };
+}
+
+export type EquipmentSlot = "armor" | "shield" | "head" | "cloak" | "hands" | "feet" | "ring" | "neck" | "belt" | "other";
+export interface EquipmentEntry {
+  id: string;
+  itemId?: string;
+  name: string;
+  quantity: number;
+  weight: number;
+  equipped: boolean;
+  slot: EquipmentSlot;
+  armorClass?: number;
+  armorType?: "light" | "medium" | "heavy";
+  dexterityCap?: number;
+  stealthDisadvantage?: boolean;
+  strengthRequirement?: number;
+  shieldBonus?: number;
+  description?: string;
+}
+export interface WildShapeAttack {
+  id: string;
+  name: string;
+  attackBonus: number;
+  reach?: string;
+  range?: string;
+  damage: string;
+  damageType: string;
+  effect?: string;
+}
+
+export interface WildShapeForm {
+  id: string;
+  name: string;
+  creatureType: string;
+  size: "tiny" | "small" | "medium" | "large" | "huge";
+  challengeRating: string;
+  armorClass: number;
+  hitPoints: number;
+  speeds: Partial<Record<"walk" | "climb" | "swim" | "fly" | "burrow", number>>;
+  senses: string[];
+  traits: string[];
+  actions: string[];
+  /** Optional action-economy entries, kept separate for clear stat-block display. */
+  bonusActions?: string[];
+  reactions?: string[];
+  attacks?: WildShapeAttack[];
+  /** Beast Strength, Dexterity, and Constitution; the Druid retains Int/Wis/Cha. */
+  abilityScores?: Partial<Record<"str" | "dex" | "con", number>>;
+  /** Final stat-block bonuses, used only when higher than the character's bonus. */
+  skillBonuses?: Record<string, number>;
+  savingThrowBonuses?: Partial<Record<AbilityId, number>>;
+  notes?: string;
 }
 
 export interface Character {
+  /** Per-round action economy markers; manually adjustable and reset at the start of a new turn. */
+  turnActionUsage?: { action: boolean; bonusAction: boolean; reaction: boolean };
   version: 1;
   name: string;
   alignment: string;
@@ -71,9 +179,113 @@ export interface Character {
   subclasses?: Record<string, string>;
   divineOrder?: "protector" | "thaumaturge";
   divineOrderCantripId?: string;
+  /** Chosen Druid Primal Order; Magician grants one additional Druid cantrip. */
+  druidPrimalOrder?: "magician" | "warden";
+  /** The Circle of the Land terrain selected after a Long Rest. */
+  druidLandType?: "arid" | "polar" | "temperate" | "tropical";
+  /** A Long Rest has completed; the Circle of the Land terrain may be changed. */
+  druidLandChoiceAvailable?: boolean;
+  /** A long rest has just completed; Druid prepared spells may now be changed. */
+  druidSpellPreparationAvailable?: boolean;
+  /** Druid level at which the last cantrip replacement was made. */
+  druidCantripReplacementLastChangedAtLevel?: number;
   blessedStrikes?: "divine-strike" | "potent-spellcasting";
   /** Active Trickery Domain Blessing of the Trickster on this character. */
   tricksterBlessingActive?: boolean;
+  /** Whether the Barbarian Rage is currently active. */
+  barbarianRageActive?: boolean;
+  /** Whether the current turn is the turn in which Rage must be extended to continue. */
+  barbarianRageExtensionDue?: boolean;
+  /** Whether Rage has been extended during the current turn. */
+  barbarianRageExtendedThisTurn?: boolean;
+  /** Whether the Berserker used its Retaliation reaction this round. */
+  barbarianBerserkerRetaliationUsedThisRound?: boolean;
+  /** Whether Persistent Rage restored Rage uses since the last Long Rest. */
+  barbarianPersistentRageUsedSinceLongRest?: boolean;
+  /** Whether an initiative roll has made Persistent Rage's restoration available. */
+  barbarianPersistentRageRestorationAvailable?: boolean;
+  barbarianWeaponMasteryChoices?: string[];
+  barbarianWeaponMasteryChangedSinceLongRest?: boolean;
+  /** Whether the character wears heavy armor; undefined preserves legacy armor behavior. */
+  wearingHeavyArmor?: boolean;
+  /** Whether Instinctive Pounce movement is still available for the current Rage. */
+  barbarianInstinctivePounceAvailable?: boolean;
+  /** Whether Reckless Attack is active until the start of the next turn. */
+  barbarianRecklessAttackActive?: boolean;
+  /** Whether the character has made their first attack roll on the current turn. */
+  barbarianFirstAttackRollMadeThisTurn?: boolean;
+  /** Once-per-turn damage features used by the selected Barbarian path. */
+  barbarianFrenzyUsedThisTurn?: boolean;
+  /** Whether Brutal Strike has been used during the current turn. */
+  barbarianBrutalStrikeUsedThisTurn?: boolean;
+  barbarianDivineFuryUsedThisTurn?: boolean;
+  barbarianDivineFuryDamageType?: "radiant" | "necrotic";
+  /** Extra skill proficiency selected from the Barbarian skill list through Primal Knowledge. */
+  barbarianPrimalKnowledgeSkill?: string;
+  /** College of Lore's three additional skill proficiencies. */
+  bardLoreBonusSkills?: string[];
+  /** Two always-prepared Cleric, Druid, or Wizard spells learned through College of Lore. */
+  bardLoreMagicalDiscoverySpellIds?: string[];
+  /** Bard level at which the last College of Lore Magical Discovery choice was made. */
+  bardLoreMagicalDiscoveryLastChangedAtLevel?: number;
+  /** Bard level at which a prepared spell was last replaced. */
+  bardSpellReplacementLastChangedAtLevel?: number;
+  /** Bard level at which a cantrip was last replaced. */
+  bardCantripReplacementLastChangedAtLevel?: number;
+  /** Bard Expertise skill selections (up to two at Bard 2, four at Bard 9). */
+  bardExpertiseSkills?: string[];
+  /** Whether College of Glamour Unbreakable Majesty is currently active. */
+  unbreakableMajestyActive?: boolean;
+  /** Whether Unbreakable Majesty has already triggered during the current creature turn. */
+  unbreakableMajestyTriggeredThisTurn?: boolean;
+  /** Selected Path of the Wild Heart option for the current/next Rage. */
+  barbarianWildHeartRageChoice?: "bear" | "eagle" | "wolf";
+  /** Chosen level-6 Path of the Wild Heart aspect. */
+  barbarianWildHeartAspectChoice?: "owl" | "panther" | "salmon";
+  /** Locks the selected Wild Heart aspect until the next Long Rest. */
+  barbarianWildHeartAspectLockedUntilLongRest?: boolean;
+  /** Chosen level-14 Power of the Wilds option for the current/next Rage. */
+  barbarianWildHeartPowerChoice?: "falcon" | "lion" | "ram";
+  /** Whether the Lion's 5-foot aura is currently being applied to an enemy attack. */
+  barbarianWildHeartLionAuraApplied?: boolean;
+  /** Whether the Ram's current target is Large or smaller. */
+  barbarianWildHeartRamTargetEligible?: boolean;
+  /** Whether the Ram's Prone effect has been applied to the current target. */
+  barbarianWildHeartRamProneApplied?: boolean;
+  /** Whether the current attack target is within 5 feet of this Barbarian for Wolf. */
+  barbarianWildHeartWolfTargetNearby?: boolean;
+  /** Names of allies currently tracked as benefiting from the Wild Heart Wolf aura. */
+  barbarianWildHeartWolfAllies?: string[];
+  /** Whether the Wild Heart Eagle has used its combined Dash and Disengage Bonus Action this turn. */
+  barbarianWildHeartEagleBonusActionUsedThisTurn?: boolean;
+  /** Whether the World Tree's Life-Giving Force has been used this turn. */
+  barbarianWorldTreeLifeGivingForceUsedThisTurn?: boolean;
+  /** Whether the World Tree's Vitality Surge temp HP choice is still available for the current Rage. */
+  barbarianWorldTreeVitalitySurgeAvailable?: boolean;
+  /** Whether the World Tree's Branches of the Tree reaction has been used since the last turn reset. */
+  barbarianWorldTreeBranchesReactionUsed?: boolean;
+  /** Whether the World Tree 150-foot group teleport has been used during the current Rage. */
+  barbarianWorldTreeTravel150UsedThisRage?: boolean;
+  /** Whether the World Tree teleport granted on Rage activation is still available this turn. */
+  barbarianWorldTreeFreeTeleportAvailable?: boolean;
+  /** Whether the World Tree teleport has been used this turn. */
+  barbarianWorldTreeTeleportUsedThisTurn?: boolean;
+  /** Spent d12s from the Zealot Warrior of the Gods healing pool since the last Long Rest. */
+  barbarianZealotHealingDiceSpent?: number;
+  /** Whether Fanatical Focus has been used during the current Rage. */
+  barbarianZealotFanaticalFocusUsedThisRage?: boolean;
+  /** Whether Zealous Presence has been used since the last Long Rest. */
+  barbarianZealotZealousPresenceUsedSinceLongRest?: boolean;
+  /** Whether the Zealot's divine warrior form is active; it lasts up to one minute independently of Rage. */
+  barbarianZealotRageOfTheGodsActive?: boolean;
+  /** Number of the Zealot's turn starts elapsed since Rage of the Gods was activated (10 rounds = 1 minute). */
+  barbarianZealotRageOfTheGodsRoundsElapsed?: number;
+  /** Whether to activate Rage of the Gods automatically with the next Rage activation. */
+  barbarianZealotRageOfTheGodsOnNextRage?: boolean;
+  /** Whether Rage of the Gods has been used since the last Long Rest. */
+  barbarianZealotRageOfTheGodsUsedSinceLongRest?: boolean;
+  /** Whether the Zealot has used the Rage of the Gods rescue reaction this round. */
+  barbarianZealotRescueReactionUsedThisRound?: boolean;
   invokeDuplicityActive?: boolean;
   invokeDuplicityLocation?: string;
   divineStrikeDamageType?: "radiant" | "necrotic";
@@ -83,11 +295,21 @@ export interface Character {
   /** The currently active concentration spell, if any. */
   concentrationSpell?: { spellId: string; name: string; duration?: string; remainingSeconds?: number; slotLevel?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
   /** Active non-concentration spells with a finite, trackable duration. */
-  activeSpellEffects?: Array<{ spellId: string; name: string; duration?: string; remainingSeconds: number; targetIsSelf?: boolean; damageType?: DamageType; slotLevel?: number; hpBonus?: number; creatureTypes?: Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead">; damageDealt?: number; dailyDamageUsed?: boolean }>;
+  activeSpellEffects?: Array<{ spellId: string; name: string; duration?: string; remainingSeconds: number; permanent?: boolean; targetIsSelf?: boolean; damageType?: DamageType; slotLevel?: number; hpBonus?: number; creatureTypes?: Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead">; damageDealt?: number; dailyDamageUsed?: boolean; glyphMode?: "explosive" | "spell"; glyphSpellId?: string; glyphTrigger?: string; glyphTriggered?: boolean }>;
   /** Manually selected or automatically granted defenses affecting this character. */
   activeDefenses?: ActiveDefense[];
   featIds?: string[];
   itemIds?: string[];
+  /** Full player-managed inventory; itemIds remains for legacy saves. */
+  equipment?: EquipmentEntry[];
+  /** Saved Beast forms for the Druid Wild Shape page. */
+  wildShapeForms?: WildShapeForm[];
+  /** ID of the currently active saved Wild Shape form. */
+  activeWildShapeFormId?: string;
+  /** Remaining Wild Shape duration in seconds; elapsed in-world time is advanced manually. */
+  wildShapeRemainingSeconds?: number;
+  /** Whether one known Beast form has been replaced since the last Long Rest. */
+  druidWildShapeFormChangedSinceLongRest?: boolean;
   spellIds?: string[];
   /** Prepared leveled spells; spellIds still stores selected/known spells. */
   preparedSpellIds?: string[];
@@ -103,6 +325,9 @@ export interface Character {
   saves: Record<AbilityId, ProfLevel>;
   skills: Record<string, ProfLevel>;
   acOverride: number | null;
+  /** Temporary equipment flags until equipped item data drives armor and shield AC. */
+  wearingArmor?: boolean;
+  usingShield?: boolean;
   hp: { current: number; max: number; temp: number };
   speed: number;
   initiativeBonus: number;
@@ -146,15 +371,21 @@ export function defaultCharacter(): Character {
     subclasses: {},
     featIds: [],
     itemIds: [],
+    equipment: [],
+    wildShapeForms: [],
+    activeWildShapeFormId: undefined,
+    wildShapeRemainingSeconds: undefined,
+    druidWildShapeFormChangedSinceLongRest: false,
     spellIds: [],
     preparedSpellIds: [],
     conditions: [],
     activeDefenses: [],
+    turnActionUsage: { action: false, bonusAction: false, reaction: false },
     resources: {
       hitDice: { [characterClass.id]: 1 },
       featureUses: {},
       spellSlots: {},
-      deathSaves: { successes: 0, failures: 0 },
+      deathSaves: { successes: 0, failures: 0, instantDeath: false },
     },
     speciesId: "human",
     backgroundId: background.id,
@@ -173,18 +404,46 @@ export function defaultCharacter(): Character {
       ]),
     ),
     acOverride: null,
+    wearingArmor: false,
+    wearingHeavyArmor: false,
+    usingShield: false,
+    barbarianRecklessAttackActive: false,
+    barbarianFirstAttackRollMadeThisTurn: false,
+    barbarianPersistentRageRestorationAvailable: false,
+    barbarianRageExtensionDue: false,
+    barbarianRageExtendedThisTurn: false,
+    barbarianFrenzyUsedThisTurn: false,
+    barbarianDivineFuryUsedThisTurn: false,
+    barbarianDivineFuryDamageType: "radiant",
+    barbarianPrimalKnowledgeSkill: undefined,
+    barbarianWildHeartRageChoice: undefined,
+    barbarianWildHeartAspectChoice: undefined,
+    barbarianWildHeartPowerChoice: undefined,
+    barbarianWildHeartLionAuraApplied: false,
+    barbarianWildHeartRamTargetEligible: false,
+    barbarianWildHeartRamProneApplied: false,
+    barbarianWildHeartWolfTargetNearby: false,
+    barbarianBerserkerRetaliationUsedThisRound: false,
     hp: { current: 0, max: 0, temp: 0 },
     speed: 30,
     initiativeBonus: 0,
     attacks: [
       {
         id: "a1",
-        name: "Hosszúkard",
+        name: "Hosszúkard (Longsword)",
         ability: "str",
         proficient: true,
         bonus: 0,
         damage: "1d8",
         damageType: "vágó",
+        attackType: "melee",
+        weaponId: "longsword",
+        weaponType: "longsword",
+        weaponProperties: ["versatile"],
+        versatileDamage: "1d10",
+        weaponNormalRange: undefined,
+        weaponLongRange: undefined,
+        mastery: "sap",
       },
     ],
   };
@@ -259,10 +518,13 @@ export function backgroundAbilityBonuses(c: Character): Record<AbilityId, number
 
 export function effectiveAbilities(c: Character): Record<AbilityId, number> {
   const bonuses = backgroundAbilityBonuses(c);
-  return Object.fromEntries(ABILITY_IDS.map((a) => [a, c.abilities[a] + bonuses[a]])) as Record<
-    AbilityId,
-    number
-  >;
+  const barbarianLevel = c.classLevels?.find((item) => item.classId === "barbarian")?.level
+    ?? (c.classId === "barbarian" ? c.level : 0);
+  return Object.fromEntries(ABILITY_IDS.map((a) => {
+    const score = c.abilities[a] + bonuses[a];
+    const primalChampionBonus = barbarianLevel >= 20 && (a === "str" || a === "con") ? 4 : 0;
+    return [a, Math.min(primalChampionBonus ? 25 : 20, score + primalChampionBonus)];
+  })) as Record<AbilityId, number>;
 }
 
 export function maximumHitPoints(c: Character): number {
@@ -312,7 +574,8 @@ export function attackBonus(c: Character, atk: Attack) {
 /** Damage formula with the ability modifier added (2024 rules). */
 export function damageFormula(c: Character, atk: Attack) {
   const mod = abilityMod(effectiveAbilities(c)[atk.ability]);
-  const base = atk.damage.trim() || "0";
+  const versatileInUse = atk.weaponProperties?.includes("versatile") && atk.usingTwoHands === true;
+  const base = (versatileInUse && atk.versatileDamage?.trim() ? atk.versatileDamage.trim() : atk.damage.trim()) || "0";
   return mod === 0 ? base : `${base}${mod > 0 ? "+" : ""}${mod}`;
 }
 export const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
@@ -402,6 +665,27 @@ export function normalizeCharacter(
         )
       : {};
   const clericLevel = classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;
+  const bardClassLevel = classLevels.find((entry) => entry.classId === "bard")?.level ?? 0;
+  const bardPreparedSpellIds = Array.isArray(r.preparedSpellIds) ? r.preparedSpellIds.filter((id): id is string => typeof id === "string") : [];
+  const bardCantripSpellIds = Array.isArray(r.spellIds) ? r.spellIds.filter((id): id is string => typeof id === "string") : [];
+  const bardSpellReplacementLastChangedAtLevel = bardClassLevel > 0
+    ? typeof r.bardSpellReplacementLastChangedAtLevel === "number" && Number.isInteger(r.bardSpellReplacementLastChangedAtLevel)
+      ? Math.min(bardClassLevel, Math.max(1, r.bardSpellReplacementLastChangedAtLevel))
+      : bardPreparedSpellIds.length > 0 ? bardClassLevel : undefined
+    : undefined;
+  const bardCantripReplacementLastChangedAtLevel = bardClassLevel > 0
+    ? typeof r.bardCantripReplacementLastChangedAtLevel === "number" && Number.isInteger(r.bardCantripReplacementLastChangedAtLevel)
+      ? Math.min(bardClassLevel, Math.max(1, r.bardCantripReplacementLastChangedAtLevel))
+      : bardCantripSpellIds.length > 0 ? bardClassLevel : undefined
+    : undefined;
+  const bardLoreMagicalDiscoverySpellIds = Array.isArray(r.bardLoreMagicalDiscoverySpellIds)
+    ? [...new Set(r.bardLoreMagicalDiscoverySpellIds.filter((id): id is string => typeof id === "string"))].slice(0, 2)
+    : [];
+  const bardLoreMagicalDiscoveryLastChangedAtLevel = bardClassLevel >= 6
+    ? typeof r.bardLoreMagicalDiscoveryLastChangedAtLevel === "number" && Number.isInteger(r.bardLoreMagicalDiscoveryLastChangedAtLevel)
+      ? Math.min(bardClassLevel, Math.max(6, r.bardLoreMagicalDiscoveryLastChangedAtLevel))
+      : bardLoreMagicalDiscoverySpellIds.length >= 2 ? bardClassLevel : undefined
+    : undefined;
   const divineOrder = clericLevel >= 1 && (r.divineOrder === "protector" || r.divineOrder === "thaumaturge") ? r.divineOrder : undefined;
   const availableCantripIds = contentPacks.flatMap((pack) => pack.spells).filter((spell) => spell.level === 0).map((spell) => spell.id);
   const divineOrderCantripId = divineOrder === "thaumaturge" && typeof r.divineOrderCantripId === "string" && availableCantripIds.includes(r.divineOrderCantripId) ? r.divineOrderCantripId : undefined;
@@ -488,6 +772,12 @@ export function normalizeCharacter(
     hitPointGains: normalizeHitPointGains(r.hitPointGains, classes),
     classLevels,
     subclasses,
+    druidLandType: r.druidLandType === "arid" || r.druidLandType === "polar" || r.druidLandType === "temperate" || r.druidLandType === "tropical" ? r.druidLandType : undefined,
+    druidLandChoiceAvailable: r.druidLandChoiceAvailable === true,
+    bardLoreMagicalDiscoverySpellIds,
+    bardLoreMagicalDiscoveryLastChangedAtLevel,
+    bardSpellReplacementLastChangedAtLevel,
+    bardCantripReplacementLastChangedAtLevel,
     divineOrder,
     divineOrderCantripId,
     blessedStrikes,
@@ -568,6 +858,11 @@ export function normalizeCharacter(
           }))
           .filter((defense, index, defenses) => defenses.findIndex((candidate) => candidate.id === defense.id) === index)
       : [],
+    turnActionUsage: {
+      action: r.turnActionUsage?.action === true,
+      bonusAction: r.turnActionUsage?.bonusAction === true,
+      reaction: r.turnActionUsage?.reaction === true,
+    },
     divineInterventionCooldown:
       typeof r.divineInterventionCooldown === "number" && Number.isFinite(r.divineInterventionCooldown)
         ? Math.max(0, Math.min(8, Math.floor(r.divineInterventionCooldown)))
@@ -582,6 +877,79 @@ export function normalizeCharacter(
     itemIds: Array.isArray(r.itemIds)
       ? r.itemIds.filter((id): id is string => typeof id === "string")
       : [],
+    equipment: Array.isArray(r.equipment)
+      ? r.equipment.filter((entry): entry is EquipmentEntry => Boolean(entry) && typeof entry === "object").slice(0, 200).flatMap((entry, index) => {
+          const candidate = entry as EquipmentEntry;
+          if (typeof candidate.name !== "string" || !candidate.name.trim()) return [];
+          const slots: EquipmentSlot[] = ["armor", "shield", "head", "cloak", "hands", "feet", "ring", "neck", "belt", "other"];
+          const armorTypes = ["light", "medium", "heavy"] as const;
+          return [{
+            id: typeof candidate.id === "string" && candidate.id.trim() ? candidate.id.trim().slice(0, 100) : `equipment-${index + 1}`,
+            ...(typeof candidate.itemId === "string" && candidate.itemId.trim() ? { itemId: candidate.itemId.trim().slice(0, 100) } : {}),
+            name: candidate.name.trim().slice(0, 120),
+            quantity: Number.isFinite(candidate.quantity) ? Math.min(999, Math.max(1, Math.floor(candidate.quantity))) : 1,
+            weight: Number.isFinite(candidate.weight) ? Math.min(10000, Math.max(0, candidate.weight)) : 0,
+            equipped: candidate.equipped === true,
+            slot: slots.includes(candidate.slot) ? candidate.slot : "other",
+            ...(Number.isFinite(candidate.armorClass) ? { armorClass: Math.min(30, Math.max(1, Math.floor(candidate.armorClass!))) } : {}),
+            ...(armorTypes.includes(candidate.armorType as typeof armorTypes[number]) ? { armorType: candidate.armorType } : {}),
+            ...(Number.isFinite(candidate.dexterityCap) ? { dexterityCap: Math.min(10, Math.max(0, Math.floor(candidate.dexterityCap!))) } : {}),
+            ...(candidate.stealthDisadvantage === true ? { stealthDisadvantage: true } : {}),
+            ...(Number.isFinite(candidate.strengthRequirement) ? { strengthRequirement: Math.min(30, Math.max(0, Math.floor(candidate.strengthRequirement!))) } : {}),
+            ...(Number.isFinite(candidate.shieldBonus) ? { shieldBonus: Math.min(10, Math.max(0, Math.floor(candidate.shieldBonus!))) } : {}),
+            ...(typeof candidate.description === "string" && candidate.description.trim() ? { description: candidate.description.trim().slice(0, 2000) } : {}),
+          }];
+        })
+      : [],
+    wildShapeForms: Array.isArray(r.wildShapeForms)
+      ? r.wildShapeForms.filter((form): form is WildShapeForm => Boolean(form) && typeof form === "object").slice(0, 100).flatMap((form, index) => {
+          const candidate = form as WildShapeForm;
+          const sizes = ["tiny", "small", "medium", "large", "huge"] as const;
+          if (typeof candidate.name !== "string" || !candidate.name.trim()) return [];
+          const speeds = candidate.speeds && typeof candidate.speeds === "object" ? candidate.speeds : {};
+          const speedKeys = ["walk", "climb", "swim", "fly", "burrow"] as const;
+          const normalizedSpeeds = Object.fromEntries(speedKeys.flatMap((key) => Number.isFinite(speeds[key]) && speeds[key]! >= 0 ? [[key, Math.min(500, Math.floor(speeds[key]!))]] : [])) as WildShapeForm["speeds"];
+          const cleanList = (value: unknown) => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string" && item.trim().length > 0).slice(0, 30).map((item) => item.trim().slice(0, 500)) : [];
+          return [{
+            id: typeof candidate.id === "string" && candidate.id.trim() ? candidate.id.trim().slice(0, 100) : `wild-shape-${index + 1}`,
+            name: candidate.name.trim().slice(0, 120),
+            creatureType: typeof candidate.creatureType === "string" && candidate.creatureType.trim() ? candidate.creatureType.trim().slice(0, 80) : "Beast",
+            size: sizes.includes(candidate.size) ? candidate.size : "medium",
+            challengeRating: typeof candidate.challengeRating === "string" ? candidate.challengeRating.trim().slice(0, 20) : "0",
+            armorClass: Number.isFinite(candidate.armorClass) ? Math.min(40, Math.max(1, Math.floor(candidate.armorClass))) : 10,
+            hitPoints: Number.isFinite(candidate.hitPoints) ? Math.min(10000, Math.max(1, Math.floor(candidate.hitPoints))) : 1,
+            speeds: normalizedSpeeds,
+            senses: cleanList(candidate.senses),
+            traits: cleanList(candidate.traits),
+            actions: cleanList(candidate.actions),
+            ...(Array.isArray(candidate.attacks) ? { attacks: candidate.attacks.slice(0, 20).flatMap((attack, attackIndex) => {
+              if (!attack || typeof attack !== "object" || typeof attack.name !== "string" || !attack.name.trim() || typeof attack.damage !== "string" || !attack.damage.trim()) return [];
+              return [{ id: typeof attack.id === "string" && attack.id.trim() ? attack.id.slice(0, 100) : `attack-${attackIndex + 1}`, name: attack.name.trim().slice(0, 100), attackBonus: Number.isFinite(attack.attackBonus) ? Math.min(30, Math.max(-20, Math.floor(attack.attackBonus))) : 0, ...(typeof attack.reach === "string" && attack.reach.trim() ? { reach: attack.reach.trim().slice(0, 40) } : {}), ...(typeof attack.range === "string" && attack.range.trim() ? { range: attack.range.trim().slice(0, 60) } : {}), damage: attack.damage.trim().slice(0, 80), damageType: typeof attack.damageType === "string" ? attack.damageType.trim().slice(0, 40) : "", ...(typeof attack.effect === "string" && attack.effect.trim() ? { effect: attack.effect.trim().slice(0, 500) } : {}) }];
+            }) } : {}),
+            ...(candidate.abilityScores && typeof candidate.abilityScores === "object" ? {
+              abilityScores: Object.fromEntries((["str", "dex", "con"] as const).flatMap((ability) => {
+                const score = candidate.abilityScores?.[ability];
+                return Number.isFinite(score) ? [[ability, Math.min(30, Math.max(1, Math.floor(score!)))]] : [];
+              })) as WildShapeForm["abilityScores"],
+            } : {}),
+            ...(candidate.skillBonuses && typeof candidate.skillBonuses === "object" ? {
+              skillBonuses: Object.fromEntries(Object.entries(candidate.skillBonuses).flatMap(([key, value]) =>
+                /^[a-z][a-z-]{0,40}$/.test(key) && Number.isFinite(value) ? [[key, Math.min(30, Math.max(-20, Math.floor(value)))]] : []
+              )),
+            } : {}),
+            ...(candidate.savingThrowBonuses && typeof candidate.savingThrowBonuses === "object" ? {
+              savingThrowBonuses: Object.fromEntries(ABILITY_IDS.flatMap((ability) => {
+                const bonus = candidate.savingThrowBonuses?.[ability];
+                return Number.isFinite(bonus) ? [[ability, Math.min(30, Math.max(-20, Math.floor(bonus!)))]] : [];
+              })) as WildShapeForm["savingThrowBonuses"],
+            } : {}),
+            ...(typeof candidate.notes === "string" && candidate.notes.trim() ? { notes: candidate.notes.trim().slice(0, 2000) } : {}),
+          }];
+        })
+      : [],
+    activeWildShapeFormId: typeof r.activeWildShapeFormId === "string" && Array.isArray(r.wildShapeForms) && r.wildShapeForms.some((form) => form && typeof form === "object" && (form as WildShapeForm).id === r.activeWildShapeFormId) ? r.activeWildShapeFormId : undefined,
+    wildShapeRemainingSeconds: Number.isFinite(r.wildShapeRemainingSeconds) && Number(r.wildShapeRemainingSeconds) >= 0 ? Math.min(72000, Math.floor(Number(r.wildShapeRemainingSeconds))) : undefined,
+    druidWildShapeFormChangedSinceLongRest: r.druidWildShapeFormChangedSinceLongRest === true,
     spellIds: Array.isArray(r.spellIds)
       ? r.spellIds.filter((id): id is string => typeof id === "string")
       : [],
@@ -607,6 +975,7 @@ export function normalizeCharacter(
           3,
           normalizeResourceMap({ value: r.resources?.deathSaves?.failures })["value"] ?? 0,
         ),
+        instantDeath: r.resources?.deathSaves?.instantDeath === true,
       },
     },
     speciesId,
@@ -626,6 +995,51 @@ export function normalizeCharacter(
         : typeof (r as { ac?: unknown }).ac === "number" && (r as { ac: number }).ac !== 10
           ? Math.min(40, Math.max(1, Math.floor((r as { ac: number }).ac)))
           : null,
+    wearingArmor: r.wearingArmor === true,
+    // Legacy wearingArmor records only whether any armor was worn; it cannot establish Heavy Armor.
+    wearingHeavyArmor: r.wearingHeavyArmor === true,
+    barbarianInstinctivePounceAvailable: r.barbarianInstinctivePounceAvailable === true,
+    usingShield: r.usingShield === true,
+    barbarianRecklessAttackActive: r.barbarianRecklessAttackActive === true,
+    barbarianFirstAttackRollMadeThisTurn: r.barbarianFirstAttackRollMadeThisTurn === true,
+    barbarianRageExtensionDue: r.barbarianRageExtensionDue === true,
+    barbarianRageExtendedThisTurn: r.barbarianRageExtendedThisTurn === true,
+    barbarianBerserkerRetaliationUsedThisRound: r.barbarianBerserkerRetaliationUsedThisRound === true,
+    barbarianFrenzyUsedThisTurn: r.barbarianFrenzyUsedThisTurn === true,
+    barbarianBrutalStrikeUsedThisTurn: r.barbarianBrutalStrikeUsedThisTurn === true,
+    barbarianDivineFuryUsedThisTurn: r.barbarianDivineFuryUsedThisTurn === true,
+    barbarianDivineFuryDamageType: r.barbarianDivineFuryDamageType === "necrotic" ? "necrotic" : "radiant",
+    barbarianPrimalKnowledgeSkill: typeof r.barbarianPrimalKnowledgeSkill === "string" ? r.barbarianPrimalKnowledgeSkill : undefined,
+    barbarianWildHeartRageChoice: ["bear", "eagle", "wolf"].includes(r.barbarianWildHeartRageChoice as string) ? r.barbarianWildHeartRageChoice as "bear" | "eagle" | "wolf" : undefined,
+    barbarianWildHeartAspectChoice: ["owl", "panther", "salmon"].includes(r.barbarianWildHeartAspectChoice as string) ? r.barbarianWildHeartAspectChoice as "owl" | "panther" | "salmon" : undefined,
+    barbarianWildHeartPowerChoice: ["falcon", "lion", "ram"].includes(r.barbarianWildHeartPowerChoice as string) ? r.barbarianWildHeartPowerChoice as "falcon" | "lion" | "ram" : undefined,
+    barbarianWildHeartLionAuraApplied: r.barbarianWildHeartLionAuraApplied === true,
+    barbarianWildHeartRamTargetEligible: r.barbarianWildHeartRamTargetEligible === true,
+    barbarianWildHeartRamProneApplied: r.barbarianWildHeartRamProneApplied === true,
+    barbarianWildHeartWolfTargetNearby: r.barbarianWildHeartWolfTargetNearby === true,
+    barbarianWildHeartEagleBonusActionUsedThisTurn: r.barbarianWildHeartEagleBonusActionUsedThisTurn === true,
+    barbarianWorldTreeLifeGivingForceUsedThisTurn: r.barbarianWorldTreeLifeGivingForceUsedThisTurn === true,
+    barbarianWorldTreeVitalitySurgeAvailable: r.barbarianWorldTreeVitalitySurgeAvailable === true,
+    barbarianWorldTreeBranchesReactionUsed: r.barbarianWorldTreeBranchesReactionUsed === true,
+    barbarianWorldTreeTravel150UsedThisRage: r.barbarianWorldTreeTravel150UsedThisRage === true,
+    barbarianWorldTreeFreeTeleportAvailable: r.barbarianWorldTreeFreeTeleportAvailable === true,
+    barbarianWorldTreeTeleportUsedThisTurn: r.barbarianWorldTreeTeleportUsedThisTurn === true,
+    barbarianZealotHealingDiceSpent: typeof r.barbarianZealotHealingDiceSpent === "number" && Number.isFinite(r.barbarianZealotHealingDiceSpent) ? Math.min(7, Math.max(0, Math.floor(r.barbarianZealotHealingDiceSpent))) : 0,
+    barbarianZealotFanaticalFocusUsedThisRage: r.barbarianZealotFanaticalFocusUsedThisRage === true,
+    barbarianZealotZealousPresenceUsedSinceLongRest: r.barbarianZealotZealousPresenceUsedSinceLongRest === true,
+    barbarianZealotRageOfTheGodsActive: r.barbarianZealotRageOfTheGodsActive === true,
+    barbarianZealotRageOfTheGodsRoundsElapsed: typeof r.barbarianZealotRageOfTheGodsRoundsElapsed === "number" && Number.isFinite(r.barbarianZealotRageOfTheGodsRoundsElapsed) ? Math.min(10, Math.max(0, Math.floor(r.barbarianZealotRageOfTheGodsRoundsElapsed))) : 0,
+    barbarianZealotRageOfTheGodsOnNextRage: r.barbarianZealotRageOfTheGodsOnNextRage === true,
+    barbarianZealotRageOfTheGodsUsedSinceLongRest: r.barbarianZealotRageOfTheGodsUsedSinceLongRest === true,
+    barbarianZealotRescueReactionUsedThisRound: r.barbarianZealotRescueReactionUsedThisRound === true,
+    barbarianRelentlessRageDc: typeof r.barbarianRelentlessRageDc === "number" && Number.isFinite(r.barbarianRelentlessRageDc) ? Math.max(10, Math.min(100, Math.floor(r.barbarianRelentlessRageDc))) : 10,
+    barbarianPersistentRageUsedSinceLongRest: r.barbarianPersistentRageUsedSinceLongRest === true,
+    barbarianPersistentRageRestorationAvailable: r.barbarianPersistentRageRestorationAvailable === true,
+    barbarianWeaponMasteryChoices: Array.isArray(r.barbarianWeaponMasteryChoices)
+      ? r.barbarianWeaponMasteryChoices.slice(0, barbarianWeaponMasteryCount(classLevels.find((entry) => entry.classId === "barbarian")?.level ?? 0)).map((choice, index, all) =>
+          typeof choice === "string" && BARBARIAN_WEAPON_MASTERY_WEAPONS.some((weapon) => weapon.id === choice) && all.indexOf(choice) === index ? choice : "")
+      : [],
+    barbarianWeaponMasteryChangedSinceLongRest: r.barbarianWeaponMasteryChangedSinceLongRest === true,
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
     hp: {
       ...d.hp,
@@ -633,6 +1047,31 @@ export function normalizeCharacter(
         typeof r.hp?.current === "number" ? Math.max(0, Math.floor(r.hp.current)) : d.hp.current,
       temp: typeof r.hp?.temp === "number" ? Math.max(0, Math.floor(r.hp.temp)) : d.hp.temp,
     },
-    attacks: Array.isArray(r.attacks) ? r.attacks : d.attacks,
+    attacks: Array.isArray(r.attacks)
+      ? r.attacks.filter((attack: unknown) => attack && typeof attack === "object").map((attack: any, index: number) => ({
+          ...attack,
+          id: typeof attack.id === "string" && attack.id.trim() ? attack.id : `attack-${index + 1}`,
+          name: typeof attack.name === "string" ? attack.name : "Támadás",
+          ability: ABILITY_IDS.includes(attack.ability) ? attack.ability : "str",
+          proficient: attack.proficient === true,
+          bonus: Number.isFinite(attack.bonus) ? attack.bonus : 0,
+          damage: typeof attack.damage === "string" ? attack.damage : "1",
+          versatileDamage: typeof attack.versatileDamage === "string" ? attack.versatileDamage : undefined,
+          usingTwoHands: attack.usingTwoHands === true,
+          usingMount: attack.usingMount === true,
+          damageType: typeof attack.damageType === "string" ? attack.damageType : "vágó",
+          weaponId: typeof attack.weaponId === "string" && attack.weaponId.trim() ? attack.weaponId : undefined,
+          weaponNormalRange: Number.isFinite(attack.weaponNormalRange) ? Math.max(0, Math.floor(attack.weaponNormalRange)) : undefined,
+          weaponLongRange: Number.isFinite(attack.weaponLongRange) ? Math.max(0, Math.floor(attack.weaponLongRange)) : undefined,
+          ammunitionType: typeof attack.ammunitionType === "string" ? attack.ammunitionType : undefined,
+          attackType: attack.attackType === "melee" || attack.attackType === "ranged" ? attack.attackType : undefined,
+          weaponType: typeof attack.weaponType === "string" && BARBARIAN_WEAPON_MASTERY_WEAPONS.some((weapon) => weapon.id === attack.weaponType) ? attack.weaponType : undefined,
+          batteringRootsMastery: attack.batteringRootsMastery === "push" || attack.batteringRootsMastery === "topple" ? attack.batteringRootsMastery : undefined,
+          weaponProperties: Array.isArray(attack.weaponProperties)
+            ? [...new Set(attack.weaponProperties.filter((property: unknown): property is WeaponProperty => WEAPON_PROPERTIES.includes(property as WeaponProperty)))]
+            : undefined,
+          mastery: WEAPON_MASTERIES.includes(attack.mastery as WeaponMastery) ? attack.mastery as WeaponMastery : undefined,
+        }))
+      : d.attacks,
   };
 }

@@ -1,0 +1,73 @@
+import type { WildShapeForm } from "@/lib/character";
+
+export interface WildShapeLimits {
+  knownForms: number;
+  maximumChallengeRating: number;
+  canFly: boolean;
+}
+
+export function druidWildShapeLimits(
+  druidLevel: number,
+  circleOfTheMoon = false,
+): WildShapeLimits {
+  const level = Math.max(0, Math.min(20, Math.floor(druidLevel)));
+  return {
+    knownForms: level >= 8 ? 8 : level >= 4 ? 6 : level >= 2 ? 4 : 0,
+    maximumChallengeRating: circleOfTheMoon
+      ? Math.floor(level / 3)
+      : level >= 8 ? 1 : level >= 4 ? 0.5 : level >= 2 ? 0.25 : 0,
+    canFly: level >= 8,
+  };
+}
+
+export function parseChallengeRating(value: string): number | null {
+  const normalized = value.trim();
+  if (/^\d+(?:\.\d+)?$/.test(normalized)) {
+    const parsed = Number(normalized);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  const fraction = normalized.match(/^(\d+)\s*\/\s*(\d+)$/);
+  if (!fraction) return null;
+  const numerator = Number(fraction[1]);
+  const denominator = Number(fraction[2]);
+  return denominator > 0 ? numerator / denominator : null;
+}
+
+export function validateWildShapeForm(
+  form: Pick<WildShapeForm, "creatureType" | "challengeRating" | "speeds">,
+  limits: WildShapeLimits,
+): string | null {
+  if (form.creatureType.trim().toLowerCase() !== "beast") {
+    return "Alakváltáshoz csak Bestia típusú forma választható.";
+  }
+  const challengeRating = parseChallengeRating(form.challengeRating);
+  if (challengeRating === null) return "A kihívási érték formátuma érvénytelen.";
+  if (challengeRating > limits.maximumChallengeRating) {
+    return `A jelenlegi szinten legfeljebb ${limits.maximumChallengeRating} FP értékű forma választható.`;
+  }
+  if (!limits.canFly && (form.speeds.fly ?? 0) > 0) {
+    return "Repülési sebességű forma csak a druida 8. szintjétől választható.";
+  }
+  return null;
+}
+
+/** Wild Shape lasts half the Druid level in hours, rounded down, with a one-hour minimum. */
+export function wildShapeDurationSeconds(druidLevel: number): number {
+  return Math.max(1, Math.floor(Math.max(1, Math.min(20, druidLevel)) / 2)) * 3600;
+}
+
+/** Advance elapsed in-world time without allowing the remaining duration to go negative. */
+export function advanceWildShapeDuration(remainingSeconds: number, elapsedSeconds: number): number {
+  return Math.max(0, Math.floor(remainingSeconds) - Math.max(0, Math.floor(elapsedSeconds)));
+}
+
+/** Parse one Beast attack per line: name | attack bonus | reach | range | damage | damage type | extra effect. */
+export function parseWildShapeAttacks(input: string) {
+  return input.split("\n").map((line, index) => {
+    const [name, bonus, reach, range, damage, damageType, effect] = line.split("|").map((part) => part.trim());
+    if (!name || !damage) return null;
+    const parsedBonus = Number(bonus);
+    if (!Number.isInteger(parsedBonus) || parsedBonus < -20 || parsedBonus > 30) return null;
+    return { id: `beast-attack-${index + 1}`, name: name.slice(0, 100), attackBonus: parsedBonus, ...(reach ? { reach: reach.slice(0, 40) } : {}), ...(range ? { range: range.slice(0, 60) } : {}), damage: damage.slice(0, 80), damageType: (damageType ?? "").slice(0, 40), ...(effect ? { effect: effect.slice(0, 500) } : {}) };
+  }).filter((attack): attack is NonNullable<typeof attack> => attack !== null).slice(0, 20);
+}

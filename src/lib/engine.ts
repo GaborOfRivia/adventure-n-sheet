@@ -1,5 +1,5 @@
 import { ABILITY_IDS, SKILLS, type AbilityId } from "./rules";
-import type { Character, ClassLevel, ConditionId, ProfLevel } from "./character";
+import type { Attack, Character, ClassLevel, ConditionId, EquipmentEntry, ProfLevel, WildShapeForm } from "./character";
 import type { ClassRule, ContentPack, FeatureEffect, RuleFeature, SpellRule } from "@/types/rules";
 import { clericDomainSpellIds } from "./cleric-spellbook";
 
@@ -28,8 +28,287 @@ export function formulaContextFor(
   };
 }
 
+export function canUseCountercharm(
+  bardLevel: number,
+  reactionAvailable: boolean,
+  failedSaveAgainstCharmOrFear: boolean,
+): boolean {
+  return bardLevel >= 7 && reactionAvailable && failedSaveAgainstCharmOrFear;
+}
+
+/** College of Dance AC applies only without armor or a shield. */
+export interface EquipmentArmorState {
+  armorClass?: number;
+  wearingArmor: boolean;
+  wearingHeavyArmor: boolean;
+  usingShield: boolean;
+  shieldBonus: number;
+}
+
+/** Derive armor and shield values only from equipped items with explicit armor data. */
+export function equipmentArmorState(
+  equipment: readonly EquipmentEntry[] | undefined,
+  dexterityModifier: number,
+): EquipmentArmorState {
+  const equipped = (equipment ?? []).filter((item) => item.equipped);
+  const armor = equipped.find((item) => item.slot === "armor");
+  const shield = equipped.find((item) => item.slot === "shield");
+  let armorClass: number | undefined;
+  if (armor && Number.isFinite(armor.armorClass)) {
+    const base = Number(armor.armorClass);
+    const dexterityBonus = armor.armorType === "heavy"
+      ? 0
+      : armor.armorType === "medium"
+        ? Math.min(dexterityModifier, armor.dexterityCap ?? 2)
+        : dexterityModifier;
+    armorClass = base + dexterityBonus;
+  }
+  return {
+    armorClass,
+    wearingArmor: Boolean(armor),
+    wearingHeavyArmor: armor?.armorType === "heavy",
+    usingShield: Boolean(shield),
+    shieldBonus: shield ? Math.max(0, shield.shieldBonus ?? 2) : 0,
+  };
+}
+
+export function bardDanceUnarmoredArmorClass(
+  bardLevel: number,
+  subclassId: string | undefined,
+  dexterityModifier: number,
+  charismaModifier: number,
+  wearingArmor: boolean,
+  usingShield: boolean,
+): number | undefined {
+  if (bardLevel < 3 || subclassId !== "college-of-dance" || wearingArmor || usingShield) return undefined;
+  return 10 + dexterityModifier + charismaModifier;
+}
+
+/** Dance Virtuoso grants advantage only on dancing-related Charisma (Performance) checks. */
+export function hasDanceVirtuosoAdvantage(
+  bardLevel: number,
+  subclassId: string | undefined,
+  wearingArmor: boolean,
+  usingShield: boolean,
+  checkAbility: string,
+  skillId: string,
+  involvesDancing: boolean,
+): boolean {
+  return bardLevel >= 3 && subclassId === "college-of-dance" &&
+    !wearingArmor && !usingShield &&
+    checkAbility === "cha" && skillId === "performance" && involvesDancing;
+}
+
+/** All Dazzling Footwork benefits require no armor and no shield. */
+export function canUseDanceAgileStrikes(
+  bardLevel: number,
+  subclassId: string | undefined,
+  wearingArmor: boolean,
+  usingShield: boolean,
+  expendedBardicInspirationAsPartOfAction: boolean,
+): boolean {
+  return bardLevel >= 3 && subclassId === "college-of-dance" &&
+    !wearingArmor && !usingShield && expendedBardicInspirationAsPartOfAction;
+}
+
+/** Dance Bard unarmed strike damage replaces normal damage with BI die + Dexterity modifier. */
+export function danceUnarmedDamageFormula(
+  bardLevel: number,
+  dexterityModifier: number,
+): string {
+  return `${bardicInspirationDieAtLevel(bardLevel)}${dexterityModifier < 0 ? "" : "+"}${dexterityModifier}`;
+}
+
+/** Inspiring Movement is available after a visible enemy ends its turn within 5 feet. */
+export function canUseInspiringMovement(
+  bardLevel: number,
+  subclassId: string | undefined,
+  enemyVisibleWithin5Feet: boolean,
+  reactionAvailable: boolean,
+  inspirationAvailable: boolean,
+): boolean {
+  return bardLevel >= 6 && subclassId === "college-of-dance" &&
+    enemyVisibleWithin5Feet && reactionAvailable && inspirationAvailable;
+}
+
+/** Tandem Footwork can be chosen when rolling initiative, unless the Bard is incapacitated. */
+export function canUseTandemFootwork(
+  bardLevel: number,
+  subclassId: string | undefined,
+  incapacitated: boolean,
+  inspirationAvailable: boolean,
+): boolean {
+  return bardLevel >= 6 && subclassId === "college-of-dance" &&
+    !incapacitated && inspirationAvailable;
+}
+
+/** Leading Evasion shares Evasion with nearby allies only for the same Dexterity save. */
+export function leadingEvasionAppliesToAlly(
+  bardLevel: number,
+  subclassId: string | undefined,
+  incapacitated: boolean,
+  sameDexteritySave: boolean,
+  allyWithin5Feet: boolean,
+): boolean {
+  return bardLevel >= 14 && subclassId === "college-of-dance" &&
+    !incapacitated && sameDexteritySave && allyWithin5Feet;
+}
+
+export function bardicInspirationDieAtLevel(bardLevel: number): "1d6" | "1d8" | "1d10" | "1d12" {
+  if (bardLevel >= 15) return "1d12";
+  if (bardLevel >= 10) return "1d10";
+  if (bardLevel >= 5) return "1d8";
+  return "1d6";
+}
+
+/** Beguiling Magic triggers only after a Glamour Bard spends a spell slot on a leveled Enchantment or Illusion spell. */
+export function canTriggerBeguilingMagic(
+  bardLevel: number,
+  subclassId: string | undefined,
+  spellLevel: number,
+  school: string | undefined,
+  usedSpellSlot: boolean,
+): boolean {
+  const normalizedSchool = school?.trim().toLocaleLowerCase("hu");
+  return bardLevel >= 3 &&
+    subclassId === "college-of-glamour" &&
+    spellLevel > 0 &&
+    usedSpellSlot &&
+    (normalizedSchool === "bűbáj" || normalizedSchool === "illúzió");
+}
+
+export function canTriggerUnbreakableMajesty(
+  bardLevel: number,
+  subclassId: string | undefined,
+  active: boolean,
+  alreadyTriggeredThisTurn: boolean,
+  incapacitated: boolean,
+): boolean {
+  return bardLevel >= 14 && subclassId === "college-of-glamour" && active && !alreadyTriggeredThisTurn && !incapacitated;
+}
+
+/** Cutting Words can alter only a visible creature's damage roll, ability check, or attack roll within 60 feet. */
+export function canUseCuttingWords(
+  bardLevel: number,
+  subclassId: string | undefined,
+  targetVisible: boolean,
+  targetWithin60Feet: boolean,
+  reactionAvailable: boolean,
+  inspirationAvailable: boolean,
+  rollType: "damage" | "ability-check" | "attack" | "saving-throw",
+): boolean {
+  return bardLevel >= 3 && subclassId === "college-of-lore" && targetVisible && targetWithin60Feet &&
+    reactionAvailable && inspirationAvailable && rollType !== "saving-throw";
+}
+
+export function cuttingWordsTotal(originalTotal: number, inspirationRoll: number): number {
+  return originalTotal - Math.max(0, Math.trunc(inspirationRoll));
+}
+
+/** Battle Magic allows a Valor Bard to make a weapon attack as a Bonus Action after casting an action-time spell. */
+export function canUseValorBattleMagic(
+  bardLevel: number,
+  subclassId: string | undefined,
+  spellCastingTime: string | undefined,
+): boolean {
+  return bardLevel >= 14 && subclassId === "college-of-valor" &&
+    spellCastingTime?.trim().toLocaleLowerCase("hu") === "1 akció";
+}
+
+/** College of Valor Extra Attack grants two attacks with the Attack action from Bard level 6. */
+export function valorExtraAttackCount(bardLevel: number, subclassId: string | undefined): number {
+  return bardLevel >= 6 && subclassId === "college-of-valor" ? 2 : 1;
+}
+
+/** One Valor Extra Attack can be replaced only by a Bard cantrip with an action casting time. */
+export function canReplaceValorAttackWithCantrip(
+  bardLevel: number,
+  subclassId: string | undefined,
+  isCantrip: boolean,
+  castingTime: string | undefined,
+): boolean {
+  return bardLevel >= 6 && subclassId === "college-of-valor" &&
+    isCantrip && castingTime?.trim().toLocaleLowerCase("hu") === "1 akció";
+}
+
+/** Combat Inspiration is available only to a creature holding this Bard's Bardic Inspiration die. */
+export function canUseCombatInspiration(
+  bardLevel: number,
+  subclassId: string | undefined,
+  hasBardicInspirationDieFromThisBard: boolean,
+  use: "defense" | "offense",
+): boolean {
+  return bardLevel >= 3 && subclassId === "college-of-valor" &&
+    hasBardicInspirationDieFromThisBard &&
+    (use === "defense" || use === "offense");
+}
+
+export function combatInspirationBonus(inspirationRoll: number): number {
+  return Math.max(0, Math.trunc(inspirationRoll));
+}
+
+/** Peerless Skill can turn a failed ability check or attack roll into a success. */
+export function canUsePeerlessSkill(
+  bardLevel: number,
+  subclassId: string | undefined,
+  rollType: "check" | "skill" | "initiative" | "attack" | "save" | "damage",
+  originalTotal: number,
+  targetNumber: number,
+  inspirationAvailable: boolean,
+): boolean {
+  return bardLevel >= 14 && subclassId === "college-of-lore" &&
+    (rollType === "check" || rollType === "skill" || rollType === "initiative" || rollType === "attack") &&
+    Number.isFinite(originalTotal) && Number.isFinite(targetNumber) &&
+    originalTotal < targetNumber && inspirationAvailable;
+}
+
+export function peerlessSkillTotal(originalTotal: number, inspirationRoll: number): number {
+  return Math.trunc(originalTotal) + Math.max(0, Math.trunc(inspirationRoll));
+}
+
 export function spellSaveDC(proficiencyBonus: number, abilityModifier: number): number {
   return 8 + proficiencyBonus + abilityModifier;
+}
+
+export function jackOfAllTradesBonus(
+  bardLevel: number,
+  proficiencyBonus: number,
+  skillProficiency: ProfLevel,
+): number {
+  return bardLevel >= 2 && skillProficiency === 0
+    ? Math.floor(proficiencyBonus / 2)
+    : 0;
+}
+
+/** Superior Inspiration restores expended Bardic Inspiration uses to a minimum of two on initiative. */
+export function superiorInspirationUsesAfterInitiative(currentUses: number, bardLevel: number): number {
+  const uses = Number.isFinite(currentUses) ? Math.max(0, Math.trunc(currentUses)) : 0;
+  return bardLevel >= 18 ? Math.max(uses, 2) : uses;
+}
+
+export function indomitableMightTarget(target: string, primalKnowledgeActive: boolean): string {
+  if (target === "skill.athletics") return "ability-check.str";
+  if (
+    primalKnowledgeActive &&
+    ["acrobatics", "intimidation", "perception", "stealth", "survival"].some(
+      (skillId) => target === `skill.${skillId}`,
+    )
+  ) {
+    return "ability-check.str";
+  }
+  return target;
+}
+
+export function indomitableMightTotal(
+  total: number,
+  strengthScore: number,
+  barbarianLevel: number,
+  target: string,
+): number {
+  const appliesToStrengthRoll = target === "ability-check.str" || target === "save.str";
+  return appliesToStrengthRoll && barbarianLevel >= 18 && total < strengthScore
+    ? strengthScore
+    : total;
 }
 
 export function searUndeadDamageFormula(wisdomModifier: number): string {
@@ -42,6 +321,22 @@ export function radianceOfTheDawnDamageFormula(clericLevel: number): string {
 
 export function improvedWardingFlareTempHpFormula(wisdomModifier: number): string {
   return `2d6${wisdomModifier < 0 ? "" : "+"}${Math.trunc(wisdomModifier)}`;
+}
+
+export function canChooseRecklessAttack(firstAttackRollMadeThisTurn: boolean): boolean {
+  return !firstAttackRollMadeThisTurn;
+}
+
+export function barbarianFrenzyDamageFormula(rageDamageBonus: number): string {
+  return `${Math.max(0, Math.trunc(rageDamageBonus))}d6`;
+}
+
+export function isWeaponOrUnarmedStrike(attack: Pick<Attack, "weaponId" | "attackType">): boolean {
+  return Boolean(attack.weaponId) || attack.attackType === "melee";
+}
+
+export function barbarianDivineFuryDamageFormula(barbarianLevel: number): string {
+  return `1d6+${Math.max(0, Math.floor(Math.trunc(barbarianLevel) / 2))}`;
 }
 
 export function divineStrikeDamageFormula(
@@ -172,6 +467,7 @@ export interface DerivedSheet {
   armorClass: number;
   initiative: number;
   speed: number;
+  activeWildShapeForm?: WildShapeForm;
   hitPoints: { current: number; max: number; temporary: number };
   savingThrows: Record<AbilityId, { proficiency: ProfLevel; bonus: number }>;
   skills: Record<string, { proficiency: ProfLevel; bonus: number }>;
@@ -187,12 +483,75 @@ export interface DerivedSheet {
   damageResistances: string[];
 }
 
+const INCAPACITATING_CONDITIONS = new Set<ConditionId>([
+  "incapacitated",
+  "paralyzed",
+  "petrified",
+  "stunned",
+  "unconscious",
+]);
+
+export function isMindlessRageImmuneCondition(
+  barbarianLevel: number,
+  isBerserker: boolean,
+  rageActive: boolean,
+  condition: ConditionId,
+): boolean {
+  return barbarianLevel >= 6 && isBerserker && rageActive && (condition === "charmed" || condition === "frightened");
+}
+
+export function hasIncapacitatingCondition(conditions: readonly ConditionId[]): boolean {
+  return conditions.some((condition) => INCAPACITATING_CONDITIONS.has(condition));
+}
+
+export function automaticallyFailsSavingThrow(
+  conditions: readonly ConditionId[],
+  target: string,
+): boolean {
+  const ability = target.startsWith("save.") ? target.slice("save.".length) : "";
+  return (ability === "str" || ability === "dex") && conditions.some((condition) =>
+    condition === "paralyzed" || condition === "petrified" || condition === "unconscious"
+  );
+}
+
+export function shouldEndBarbarianRage(
+  barbarianLevel: number,
+  conditions: readonly ConditionId[],
+): boolean {
+  return barbarianLevel >= 15
+    ? conditions.includes("unconscious")
+    : hasIncapacitatingCondition(conditions);
+}
+
+export interface BarbarianRageTurnState {
+  active: boolean;
+  extensionDue: boolean;
+  extendedThisTurn: boolean;
+}
+
+/** Advance Rage duration when the player starts their next turn. */
+export function advanceBarbarianRageTurn(
+  barbarianLevel: number,
+  active: boolean,
+  extensionDue: boolean,
+  extendedThisTurn: boolean,
+): BarbarianRageTurnState {
+  if (!active) return { active: false, extensionDue: false, extendedThisTurn: false };
+  if (barbarianLevel >= 15) return { active: true, extensionDue: false, extendedThisTurn: false };
+  if (!extensionDue) return { active: true, extensionDue: true, extendedThisTurn: false };
+  if (!extendedThisTurn) return { active: false, extensionDue: false, extendedThisTurn: false };
+  return { active: true, extensionDue: true, extendedThisTurn: false };
+}
+
 export const CONDITION_LABELS: Record<ConditionId, string> = {
+  charmed: "Bűvölt",
   blinded: "Vak",
   frightened: "Megrémült",
   grappled: "Megragadott",
   invisible: "Láthatatlan",
+  incapacitated: "Cselekvőképtelen",
   paralyzed: "Bénult",
+  petrified: "Megkövült",
   poisoned: "Mérgezett",
   prone: "Földre került",
   restrained: "Lefogott",
@@ -204,6 +563,7 @@ const CONDITION_ADJUSTMENTS: Record<
   ConditionId,
   Array<{ type: "advantage" | "disadvantage"; on: string }>
 > = {
+  charmed: [],
   blinded: [
     { type: "disadvantage", on: "attack" },
     { type: "advantage", on: "attack.against" },
@@ -213,11 +573,16 @@ const CONDITION_ADJUSTMENTS: Record<
     { type: "disadvantage", on: "ability-check" },
   ],
   grappled: [],
+  incapacitated: [],
   invisible: [
     { type: "advantage", on: "attack" },
     { type: "disadvantage", on: "attack.against" },
   ],
   paralyzed: [
+    { type: "advantage", on: "attack.against" },
+    { type: "disadvantage", on: "ability-check" },
+  ],
+  petrified: [
     { type: "advantage", on: "attack.against" },
     { type: "disadvantage", on: "ability-check" },
   ],
@@ -391,6 +756,8 @@ export function deriveSheet(
   if (level < 1 || level > 20) throw new Error("A karakter összszintje 1 és 20 közé essen.");
   const proficiencyBonus = 2 + Math.floor((level - 1) / 4);
   const classLevelMap = Object.fromEntries(classLevels.map((item) => [item.classId, item.level]));
+  const barbarianLevel = classLevelMap.barbarian ?? 0;
+  const bardLevel = classLevelMap.bard ?? 0;
   const classRules: Array<{ classLevel: ClassLevel; rule: ClassRule }> = classLevels.map(
     (item) => ({
       classLevel: item,
@@ -399,7 +766,15 @@ export function deriveSheet(
   );
   const species = findRule(rules.species, character.speciesId, "faj");
   const background = findRule(rules.backgrounds, character.backgroundId, "háttér");
-  const abilities = deriveAbilities(character, background.abilityOptions);
+  const baseAbilities = deriveAbilities(character, background.abilityOptions);
+  const activeWildShapeForm = character.activeWildShapeFormId
+    ? character.wildShapeForms?.find((form) => form.id === character.activeWildShapeFormId)
+    : undefined;
+  const abilities: ReturnType<typeof deriveAbilities> = { ...baseAbilities };
+  for (const ability of ["str", "dex", "con"] as const) {
+    const score = activeWildShapeForm?.abilityScores?.[ability];
+    if (score !== undefined) abilities[ability] = { score, modifier: Math.floor((score - 10) / 2) };
+  }
   const context: FormulaContext = {
     abilities: Object.fromEntries(ABILITY_IDS.map((id) => [id, abilities[id].score])) as Record<
       AbilityId,
@@ -494,6 +869,25 @@ export function deriveSheet(
   for (const skillId of background.skills) {
     skillProficiencies[skillId] = Math.max(skillProficiencies[skillId] ?? 0, 1) as ProfLevel;
   }
+  const barbarianSkillOptions = classRules.find((entry) => entry.rule.id === "barbarian")?.rule.skillOptions;
+  const primalKnowledgeSkill = character.barbarianPrimalKnowledgeSkill;
+  if (barbarianLevel >= 3 && typeof primalKnowledgeSkill === "string" && Array.isArray(barbarianSkillOptions) && barbarianSkillOptions.includes(primalKnowledgeSkill)) {
+    skillProficiencies[primalKnowledgeSkill] = Math.max(skillProficiencies[primalKnowledgeSkill] ?? 0, 1) as ProfLevel;
+  }
+  const bardLoreBonusSkills = character.subclasses?.bard === "college-of-lore" && bardLevel >= 3
+    ? [...new Set((character.bardLoreBonusSkills ?? []).filter((skillId) => typeof skillId === "string" && SKILLS.some((skill) => skill.id === skillId)))].slice(0, 3)
+    : [];
+  for (const skillId of bardLoreBonusSkills) {
+    skillProficiencies[skillId] = Math.max(skillProficiencies[skillId] ?? 0, 1) as ProfLevel;
+  }
+  const bardExpertiseLimit = bardLevel >= 9 ? 4 : bardLevel >= 2 ? 2 : 0;
+  const validSkillIds = new Set(SKILLS.map((skill) => skill.id));
+  const bardExpertiseSkills = [...new Set((character.bardExpertiseSkills ?? []).filter(
+    (skillId) => typeof skillId === "string" && validSkillIds.has(skillId) && (skillProficiencies[skillId] ?? 0) >= 1,
+  ))].slice(0, bardExpertiseLimit);
+  for (const skillId of bardExpertiseSkills) {
+    skillProficiencies[skillId] = 2;
+  }
   const saveProficiencies: Record<AbilityId, ProfLevel> = { ...character.saves };
   const otherProficiencies: Record<string, ProfLevel> = {};
   const modifiers: Record<string, number> = {};
@@ -502,6 +896,47 @@ export function deriveSheet(
   const rollAdjustments: DerivedSheet["rollAdjustments"] = [];
   const damageResistances: string[] = [];
   const featureResources: DerivedResource[] = [];
+
+  if (
+    character.barbarianZealotRageOfTheGodsActive === true &&
+    barbarianLevel >= 14 &&
+    character.subclasses?.barbarian === "path-of-the-zealot"
+  ) {
+    damageResistances.push("necrotic", "psychic", "radiant");
+  }
+
+  if (character.barbarianRageActive && barbarianLevel >= 1) {
+    rollAdjustments.push(
+      { type: "advantage", on: "save.str", source: "Dühöngés" },
+      { type: "advantage", on: "ability-check.str", source: "Dühöngés" },
+      { type: "advantage", on: "skill.athletics", source: "Dühöngés" },
+      ...(barbarianLevel >= 3
+        ? (["acrobatics", "intimidation", "perception", "stealth", "survival"] as const).map((skillId) => ({
+            type: "advantage" as const,
+            on: `skill.${skillId}`,
+            source: "Dühöngés",
+          }))
+        : []),
+    );
+    damageResistances.push("bludgeoning", "piercing", "slashing");
+  }
+  if (character.barbarianRageActive && barbarianLevel >= 3 && character.subclasses?.barbarian === "path-of-the-wild-heart") {
+    if (character.barbarianWildHeartRageChoice === "bear") {
+      damageResistances.push("acid", "cold", "fire", "lightning", "poison", "thunder");
+    }
+  }
+  const isIncapacitated = hasIncapacitatingCondition(character.conditions ?? []);
+  if (barbarianLevel >= 2 && !isIncapacitated) {
+    rollAdjustments.push({ type: "advantage", on: "save.dex", source: "Veszélyérzék" });
+  }
+
+  if (barbarianLevel >= 2 && character.barbarianRecklessAttackActive) {
+    rollAdjustments.push({ type: "advantage", on: "attack.str", source: "Vakmerő támadás" });
+  }
+
+  if (barbarianLevel >= 7) {
+    rollAdjustments.push({ type: "advantage", on: "initiative", source: "Vad ösztön" });
+  }
 
   if (clericLevel >= 1 && character.divineOrder === "protector") {
     otherProficiencies["Martial weapons"] = 1;
@@ -537,9 +972,10 @@ export function deriveSheet(
         Math.floor(evaluateFormula(resourceScaleValue ?? feature.uses.max, context)),
       );
       const recharge =
-        feature.id === "warding-flare" &&
-        character.subclasses?.cleric === "light-domain" &&
-        (classLevelMap.cleric ?? 0) >= 6
+        (feature.id === "warding-flare" &&
+          character.subclasses?.cleric === "light-domain" &&
+          (classLevelMap.cleric ?? 0) >= 6) ||
+        (feature.id === "bardic-inspiration" && (classLevelMap.bard ?? 0) >= 5)
           ? "short"
           : feature.uses.recharge;
       featureResources.push({
@@ -583,31 +1019,71 @@ export function deriveSheet(
     }
     if (condition === "grappled" || condition === "restrained") setValues["speed"] = 0;
   }
-  const baseArmorClass =
-    character.acOverride ?? setValues["ac"] ?? 10 + abilities.dex.modifier + (modifiers["ac"] ?? 0);
+  const equipmentState = equipmentArmorState(character.equipment, abilities.dex.modifier);
+  const wearingArmor = equipmentState.wearingArmor || character.wearingArmor === true;
+  const usingShield = equipmentState.usingShield || character.usingShield === true;
+  const wearingHeavyArmor = equipmentState.wearingArmor
+    ? equipmentState.wearingHeavyArmor
+    : character.wearingHeavyArmor === true || (character.wearingHeavyArmor === undefined && character.wearingArmor === true);
+  const barbarianUsesUnarmoredDefense =
+    (classLevelMap.barbarian ?? 0) >= 1 && !wearingArmor;
+  const bardDanceArmorClass = bardDanceUnarmoredArmorClass(
+    classLevelMap.bard ?? 0,
+    character.subclasses?.bard,
+    abilities.dex.modifier,
+    abilities.cha.modifier,
+    wearingArmor,
+    usingShield,
+  );
+  const calculatedBaseArmorClass = equipmentState.armorClass !== undefined
+    ? equipmentState.armorClass + (modifiers["ac"] ?? 0)
+    : bardDanceArmorClass !== undefined
+      ? bardDanceArmorClass + (modifiers["ac"] ?? 0)
+      : barbarianUsesUnarmoredDefense
+        ? 10 + abilities.dex.modifier + abilities.con.modifier + (modifiers["ac"] ?? 0)
+        : 10 + abilities.dex.modifier + (modifiers["ac"] ?? 0);
+  const moonCircleArmorClass = (classLevelMap.druid ?? 0) >= 3 &&
+    character.subclasses?.druid === "circle-of-the-moon"
+      ? 13 + abilities.wis.modifier
+      : 0;
+  const wildShapeArmorClass = activeWildShapeForm
+    ? Math.max(activeWildShapeForm.armorClass, moonCircleArmorClass)
+    : undefined;
+  const baseArmorClass = character.acOverride ??
+    (wildShapeArmorClass ?? setValues["ac"] ?? calculatedBaseArmorClass);
   const shieldOfFaithOnSelf =
     (character.concentrationSpell?.spellId === "shield-of-faith" && character.concentrationSpell.targetIsSelf === true) ||
     character.warGodsBlessing?.shieldOfFaith?.targetIsSelf === true;
   const barkskinOnSelf = character.concentrationSpell?.spellId === "barkskin" && character.concentrationSpell.targetIsSelf === true;
-  const armorClass = Math.max(baseArmorClass + (shieldOfFaithOnSelf ? 2 : 0), barkskinOnSelf ? 17 : 0);
+  const shieldBonus = activeWildShapeForm
+    ? 0
+    : equipmentState.usingShield
+      ? equipmentState.shieldBonus
+      : character.usingShield === true ? 2 : 0;
+  const armorClass = Math.max(
+    baseArmorClass + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
+    barkskinOnSelf ? 17 : 0,
+  );
   const initiative =
     setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0);
-  const speed = setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0);
+  const fastMovementBonus = barbarianLevel >= 5 && !wearingHeavyArmor ? 10 : 0;
+  const speed = activeWildShapeForm
+    ? setValues["speed"] === 0 ? 0 : activeWildShapeForm.speeds.walk ?? species.speed
+    : setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus;
   const hitPointsMax =
     setValues["hp.max"] ??
-    calculateHitPoints(classRules, abilities.con.modifier, character.hitPointGains) + (modifiers["hp.max"] ?? 0);
+    calculateHitPoints(classRules, baseAbilities.con.modifier, character.hitPointGains) + (modifiers["hp.max"] ?? 0);
   const savingThrows = Object.fromEntries(
     ABILITY_IDS.map((ability) => {
       const proficiency = saveProficiencies[ability] ?? 0;
+      const characterBonus = setValues[`save.${ability}`] ??
+        abilities[ability].modifier + proficiency * proficiencyBonus + (modifiers[`save.${ability}`] ?? 0);
+      const beastBonus = activeWildShapeForm?.savingThrowBonuses?.[ability];
       return [
         ability,
         {
           proficiency,
-          bonus:
-            setValues[`save.${ability}`] ??
-            abilities[ability].modifier +
-              proficiency * proficiencyBonus +
-              (modifiers[`save.${ability}`] ?? 0),
+          bonus: beastBonus === undefined ? characterBonus : Math.max(characterBonus, beastBonus),
         },
       ];
     }),
@@ -622,17 +1098,18 @@ export function deriveSheet(
   const skills = Object.fromEntries(
     [...skillIds].map((skillId) => {
       const definition = SKILLS.find((skill) => skill.id === skillId);
-      const ability = definition?.ability ?? "str";
+      const usesPrimalKnowledge = character.barbarianRageActive === true && barbarianLevel >= 3 && ["acrobatics", "intimidation", "perception", "stealth", "survival"].includes(skillId);
+      const ability = usesPrimalKnowledge ? "str" : definition?.ability ?? "str";
       const proficiency = skillProficiencies[skillId] ?? 0;
+      const characterBonus = setValues[`skill.${skillId}`] ??
+        abilities[ability].modifier + proficiency * proficiencyBonus +
+        jackOfAllTradesBonus(bardLevel, proficiencyBonus, proficiency) + (modifiers[`skill.${skillId}`] ?? 0);
+      const beastBonus = activeWildShapeForm?.skillBonuses?.[skillId];
       return [
         skillId,
         {
           proficiency,
-          bonus:
-            setValues[`skill.${skillId}`] ??
-            abilities[ability].modifier +
-              proficiency * proficiencyBonus +
-              (modifiers[`skill.${skillId}`] ?? 0),
+          bonus: beastBonus === undefined ? characterBonus : Math.max(characterBonus, beastBonus),
         },
       ];
     }),
@@ -659,6 +1136,7 @@ export function deriveSheet(
     armorClass,
     initiative,
     speed,
+    activeWildShapeForm,
     hitPoints: {
       current: Math.min(character.hp.current, hitPointsMax),
       max: hitPointsMax,
@@ -698,6 +1176,7 @@ export function resolveRollMode(
 function matchesRollTarget(pattern: string, target: string): boolean {
   if (pattern === target || pattern === "all") return true;
   if (pattern === "skill") return target.startsWith("skill.");
+  if (pattern === "attack") return target.startsWith("attack.") && target !== "attack.against";
   if (pattern === "save") return target.startsWith("save.");
   if (pattern === "ability-check") return target.startsWith("ability-check");
   return false;
@@ -758,6 +1237,8 @@ export function applyRest(
 
   return {
     ...character,
+    unbreakableMajestyActive: false,
+    unbreakableMajestyTriggeredThisTurn: false,
     tricksterBlessingActive: rest === "long" ? false : character.tricksterBlessingActive,
     invokeDuplicityActive: rest === "long" ? false : character.invokeDuplicityActive,
     invokeDuplicityLocation: rest === "long" ? "" : character.invokeDuplicityLocation,
@@ -810,10 +1291,14 @@ function deriveAbilities(
     if (chosen[0]) bonuses[chosen[0]] += 2;
     if (chosen[1] && chosen[1] !== chosen[0]) bonuses[chosen[1]] += 1;
   }
+  const barbarianLevel = character.classLevels?.find((item) => item.classId === "barbarian")?.level
+    ?? (character.classId === "barbarian" ? character.level : 0);
   return Object.fromEntries(
     ABILITY_IDS.map((ability) => {
       const score = character.abilities[ability] + bonuses[ability];
-      return [ability, { score, modifier: Math.floor((score - 10) / 2) }];
+      const primalChampionBonus = barbarianLevel >= 20 && (ability === "str" || ability === "con") ? 4 : 0;
+      const effectiveScore = Math.min(primalChampionBonus ? 25 : 20, score + primalChampionBonus);
+      return [ability, { score: effectiveScore, modifier: Math.floor((effectiveScore - 10) / 2) }];
     }),
   ) as DerivedSheet["abilities"];
 }

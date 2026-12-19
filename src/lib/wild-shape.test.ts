@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { advanceWildShapeDuration, druidWildShapeLimits, parseChallengeRating, parseWildShapeAttacks, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+
+describe("Druid Wild Shape limits (2024 PHB)", () => {
+  it("tracks known form counts, CR limits, and flight progression", () => {
+    expect(druidWildShapeLimits(2)).toEqual({ knownForms: 4, maximumChallengeRating: 0.25, canFly: false });
+    expect(druidWildShapeLimits(4)).toEqual({ knownForms: 6, maximumChallengeRating: 0.5, canFly: false });
+    expect(druidWildShapeLimits(8)).toEqual({ knownForms: 8, maximumChallengeRating: 1, canFly: true });
+    expect(druidWildShapeLimits(17).knownForms).toBe(8);
+  });
+
+  it("uses Circle of the Moon's level-third CR limit without granting early flight", () => {
+    expect(druidWildShapeLimits(3, true)).toEqual({ knownForms: 4, maximumChallengeRating: 1, canFly: false });
+    expect(druidWildShapeLimits(6, true).maximumChallengeRating).toBe(2);
+    expect(druidWildShapeLimits(18, true).maximumChallengeRating).toBe(6);
+    expect(druidWildShapeLimits(8, true).canFly).toBe(true);
+  });
+
+  it("parses integer and fractional challenge ratings", () => {
+    expect(parseChallengeRating("1/4")).toBe(0.25);
+    expect(parseChallengeRating("1/2")).toBe(0.5);
+    expect(parseChallengeRating("1")).toBe(1);
+    expect(parseChallengeRating("0")).toBe(0);
+    expect(parseChallengeRating("1/0")).toBeNull();
+    expect(parseChallengeRating("unknown")).toBeNull();
+  });
+
+  it("rejects non-Beasts, over-limit CR, and early flying forms", () => {
+    const limits = druidWildShapeLimits(4);
+    expect(validateWildShapeForm({ creatureType: "Beast", challengeRating: "1/4", speeds: { walk: 40 } }, limits)).toBeNull();
+    expect(validateWildShapeForm({ creatureType: "Dragon", challengeRating: "1/4", speeds: {} }, limits)).toContain("csak Bestia");
+    expect(validateWildShapeForm({ creatureType: "Beast", challengeRating: "1", speeds: {} }, limits)).toContain("legfeljebb");
+    expect(validateWildShapeForm({ creatureType: "Beast", challengeRating: "1/4", speeds: { fly: 30 } }, limits)).toContain("8. szintjétől");
+  });
+});
+
+describe("Wild Shape duration (2024 PHB)", () => {
+  it("uses half the Druid level in hours, rounded down, with a one-hour minimum", () => {
+    expect(wildShapeDurationSeconds(2)).toBe(3600);
+    expect(wildShapeDurationSeconds(3)).toBe(3600);
+    expect(wildShapeDurationSeconds(4)).toBe(7200);
+    expect(wildShapeDurationSeconds(20)).toBe(36000);
+  });
+
+  it("subtracts elapsed in-world time and expires at zero", () => {
+    expect(advanceWildShapeDuration(7200, 600)).toBe(6600);
+    expect(advanceWildShapeDuration(300, 3600)).toBe(0);
+    expect(advanceWildShapeDuration(300, -10)).toBe(300);
+  });
+});
+
+describe("structured Wild Shape attacks", () => {
+  it("parses attack bonus, reach, range, damage, type, and effects", () => {
+    expect(parseWildShapeAttacks("Harapás | 5 | 5 láb | | 1d8+3 | szúró | A célpont elesik")).toEqual([{ id: "beast-attack-1", name: "Harapás", attackBonus: 5, reach: "5 láb", damage: "1d8+3", damageType: "szúró", effect: "A célpont elesik" }]);
+  });
+  it("ignores incomplete or invalid attacks and caps the number of entries", () => {
+    expect(parseWildShapeAttacks("Hiányos | +4\nRossz bónusz | +99 | 5 láb | | 1d6 | vágó")).toEqual([]);
+    expect(parseWildShapeAttacks(Array.from({ length: 25 }, (_, i) => `Támadás ${i} | 3 | 5 láb | | 1d4 | zúzó`).join("\n"))).toHaveLength(20);
+  });
+});

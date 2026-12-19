@@ -1,0 +1,2244 @@
+{
+  "schemaVersion": 1,
+  "id": "bard-phb-2024",
+  "name": "Bárd varázslatok – PHB 2024",
+  "source": "PHB2024",
+  "classes": [],
+  "subclasses": [],
+  "species": [],
+  "backgrounds": [],
+  "feats": [],
+  "items": [],
+  "spells": [
+    {
+      "id": "blade-ward",
+      "name": "Pengő védelem",
+      "englishName": "Blade Ward",
+      "source": "PHB2024",
+      "features": [],
+      "description": "A következő köröd kezdetéig ellenállást kapsz az ütő, szúró és vágó sebzéssel szemben.",
+      "school": "Abjuration",
+      "level": 0,
+      "castingTime": "1 action",
+      "range": "Self",
+      "duration": "1 round",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "dancing-lights",
+      "name": "Táncoló fények",
+      "englishName": "Dancing Lights",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Legfeljebb négy lebegő fénygömböt vagy egy emberalakú fényjelenséget hozol létre, amelyeket bónuszakcióval mozgathatsz.",
+      "school": "Illusion",
+      "level": 0,
+      "castingTime": "1 action",
+      "range": "120 feet",
+      "duration": "Concentration, up to 1 minute",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "friends",
+      "name": "Barátkozás",
+      "englishName": "Friends",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Előnyt kapsz egy általad választott lény elleni Karizma-próbákra, amely nem ellenséges veled. A varázslat végén a célpont felismeri a mágikus befolyást.",
+      "school": "Enchantment",
+      "level": 0,
+      "castingTime": "1 action",
+      "range": "Self",
+      "duration": "Concentration, up to 1 minute",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "message",
+      "name": "Üzenet",
+      "englishName": "Message",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Suttogott üzenetet küldesz egy általad látott lénynek, amely halkan válaszolhat neked.",
+      "school": "Transmutation",
+      "level": 0,
+      "castingTime": "1 action",
+      "range": "120 feet",
+      "duration": "1 round",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "druid"
+      ]
+    },
+    {
+      "id": "minor-illusion",
+      "name": "Kisebb illúzió",
+      "englishName": "Minor Illusion",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Hangot vagy egy legfeljebb 5 láb oldalhosszúságú tárgy képét hozod létre; a vizsgálat felfedheti az illúziót.",
+      "school": "Illusion",
+      "level": 0,
+      "castingTime": "1 action",
+      "range": "30 feet",
+      "duration": "1 minute",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": false,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy kevés gyapjú vagy kevés homok"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "prestidigitation",
+      "name": "Bűvésztrükk",
+      "englishName": "Prestidigitation",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Apró mágikus trükköket hajtasz végre: érzékszervi hatást, tisztítást, melegítést, hűtést vagy kisebb jelenséget hozol létre.",
+      "school": "Transmutation",
+      "level": 0,
+      "castingTime": "1 action",
+      "range": "10 feet",
+      "duration": "Up to 1 hour",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "starry-wisp",
+      "name": "Csillagfényű szikra",
+      "englishName": "Starry Wisp",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Fénylő energiát lősz egy lényre; találatkor sugárzó sebzést okoz, és a célpont rövid időre fénylővé válik.",
+      "school": "Evocation",
+      "level": 0,
+      "castingTime": "1 action",
+      "range": "60 feet",
+      "duration": "Instantaneous",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "druid"
+      ]
+    },
+    {
+      "id": "thunderclap",
+      "name": "Mennydörgő taps",
+      "englishName": "Thunderclap",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Mennydörgő hangrobbanást keltesz magad körül; a közeledben lévő lények Állóképesség-mentődobással kerülhetik el a mennydörgés sebzést.",
+      "school": "Evocation",
+      "level": 0,
+      "castingTime": "1 action",
+      "range": "Self (5-foot radius)",
+      "duration": "Instantaneous",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ]
+    },
+    {
+      "id": "true-strike",
+      "name": "Igaz csapás",
+      "englishName": "True Strike",
+      "source": "PHB2024",
+      "features": [],
+      "description": "A varázslat részeként fegyverrel támadsz, és a támadás mágikus pontosságát használod; a fegyver sebzése sugárzóvá válik.",
+      "school": "Divination",
+      "level": 0,
+      "castingTime": "1 action",
+      "range": "Self",
+      "duration": "Instantaneous",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "animal-friendship",
+      "name": "Állati barátság",
+      "englishName": "Animal Friendship",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy bestiát bűvölsz el, ha elbukja a Bölcsesség-mentődobását. A varázslat nem működik, ha a bestia Intelligenciája legalább 4.",
+      "school": "Enchantment",
+      "level": 1,
+      "castingTime": "1 action",
+      "range": "30 feet",
+      "duration": "24 hours",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy falat étel"
+      },
+      "classes": [
+        "bard",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "druid"
+      ]
+    },
+    {
+      "id": "color-spray",
+      "name": "Színzuhatag",
+      "englishName": "Color Spray",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Vakító színek kavargó árját bocsátod ki; a kúpban lévő lényeket a varázslat életerejük alapján elvakíthatja.",
+      "school": "Illusion",
+      "level": 1,
+      "castingTime": "1 action",
+      "range": "Self (15-foot cone)",
+      "duration": "Instantaneous",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": "Egy csipetnyi színes homok"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "comprehend-languages",
+      "name": "Nyelvek megértése",
+      "englishName": "Comprehend Languages",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Megérted az általad hallott beszélt nyelvek szó szerinti jelentését, és elolvasod az érintett írásokat.",
+      "school": "Divination",
+      "level": 1,
+      "castingTime": "1 action",
+      "range": "Self",
+      "duration": "1 hour",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": true,
+        "materialDescription": "Egy csipetnyi korom és só"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "dissonant-whispers",
+      "name": "Disszonáns suttogás",
+      "englishName": "Dissonant Whispers",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Fájdalmas, disszonáns dallamot súgsz egy lény elméjébe; sikertelen Bölcsesség-mentődobás esetén pszichikus sebzést szenved és menekülni próbál.",
+      "school": "Enchantment",
+      "level": 1,
+      "castingTime": "1 action",
+      "range": "60 feet",
+      "duration": "Instantaneous",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "feather-fall",
+      "name": "Tollpihe-esés",
+      "englishName": "Feather Fall",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Legfeljebb öt zuhanó lény esési sebességét lelassítod, így a varázslat tartama alatt biztonságosan érnek földet.",
+      "school": "Transmutation",
+      "level": 1,
+      "castingTime": "1 reaction, which you take when you or a creature within 60 feet falls",
+      "range": "60 feet",
+      "duration": "1 minute",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": true,
+        "materialDescription": "Egy apró toll vagy pehely"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "heroism",
+      "name": "Hősiesség",
+      "englishName": "Heroism",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy lény immunitást kap a rémült állapottal szemben, és minden köröd elején ideiglenes életerőt szerez.",
+      "school": "Enchantment",
+      "level": 1,
+      "castingTime": "1 action",
+      "range": "Touch",
+      "duration": "Concentration, up to 1 minute",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "identify",
+      "name": "Azonosítás",
+      "englishName": "Identify",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Megérintesz egy tárgyat vagy lényt, és megtudod a rá vonatkozó mágikus tulajdonságokat, illetve aktív varázslatokat.",
+      "school": "Divination",
+      "level": 1,
+      "castingTime": "1 minute",
+      "range": "Touch",
+      "duration": "Instantaneous",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy gyöngy legalább 100 arany értékben és egy bagoly tollából készült pehely"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "illusory-script",
+      "name": "Illuzórikus írás",
+      "englishName": "Illusory Script",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy felületre írt szöveget illúzióval rejtesz el: mások számára más írás jelenik meg, vagy olvashatatlannak tűnik.",
+      "school": "Illusion",
+      "level": 1,
+      "castingTime": "1 minute",
+      "range": "Touch",
+      "duration": "10 days",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": false,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Ólom alapú tinta, legalább 10 arany értékben"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "longstrider",
+      "name": "Hosszú lépés",
+      "englishName": "Longstrider",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy lény mozgási sebessége 10 lábbal nő a varázslat időtartamára.",
+      "school": "Transmutation",
+      "level": 1,
+      "castingTime": "1 action",
+      "range": "Touch",
+      "duration": "1 hour",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy csipetnyi föld"
+      },
+      "classes": [
+        "bard",
+        "druid",
+        "ranger",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "druid",
+        "ranger",
+        "wizard"
+      ]
+    },
+    {
+      "id": "silent-image",
+      "name": "Néma képmás",
+      "englishName": "Silent Image",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy tárgy, lény vagy jelenség vizuális illúzióját hozod létre, amelyet a hatótávon belül mozgathatsz.",
+      "school": "Illusion",
+      "level": 1,
+      "castingTime": "1 action",
+      "range": "60 feet",
+      "duration": "Concentration, up to 10 minutes",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": false,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy kevés gyapjú"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "sleep",
+      "name": "Álom",
+      "englishName": "Sleep",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Mágikus álmot bocsátasz ki egy pont körül; a hatás a területen lévő lényeket a varázslat szabályai szerint elaltathatja.",
+      "school": "Enchantment",
+      "level": 1,
+      "castingTime": "1 action",
+      "range": "60 feet",
+      "duration": "1 minute",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy csipetnyi finom homok, rózsaszirom vagy tücsök"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "vicious-mockery",
+      "name": "Gúnyos szavak",
+      "englishName": "Vicious Mockery",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy lényt mágikus sértéssel támadsz meg. Sikertelen Bölcsesség-mentődobás esetén pszichikus sebzést szenved, és hátrányt kap a következő támadódobására.",
+      "school": "Enchantment",
+      "level": 0,
+      "castingTime": "1 action",
+      "range": "60 feet",
+      "duration": "Instantaneous",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "animal-messenger",
+      "name": "Állati hírvivő",
+      "englishName": "Animal Messenger",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy apró állatot bízol meg egy általad megadott helyre tartó üzenet eljuttatásával. Az állat elindul a megadott irányba, és a címzettnek legfeljebb huszonöt szavas üzenetet ad át, ha megtalálja.",
+      "school": "Transmutation",
+      "level": 2,
+      "castingTime": "1 akció vagy rituálé",
+      "range": "30 láb",
+      "duration": "24 óra",
+      "ritual": true,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy falat étel"
+      },
+      "classes": [
+        "bard",
+        "druid",
+        "ranger"
+      ],
+      "classIds": [
+        "bard",
+        "druid",
+        "ranger"
+      ]
+    },
+    {
+      "id": "cloud-of-daggers",
+      "name": "Tőrfelhő",
+      "englishName": "Cloud of Daggers",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Forgó tőrdarabokkal teli hengert hozol létre. A területre belépő vagy ott a körét kezdő lény vágó sebzést szenved.",
+      "school": "Conjuration",
+      "level": 2,
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy üvegszilánk"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "crown-of-madness",
+      "name": "Őrület koronája",
+      "englishName": "Crown of Madness",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy lényt Bűvölt állapotba hozol; spektrális korona jelenik meg a fején, és a körében közelharci támadásra kényszerítheted egy általad választott másik lény ellen. A hatás fenntartásához a későbbi köreidben mágikus akciót kell használnod.",
+      "school": "Enchantment",
+      "level": 2,
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "detect-thoughts",
+      "name": "Gondolatok érzékelése",
+      "englishName": "Detect Thoughts",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Érzékeled a közeledben gondolkodó lények jelenlétét, majd egy célpont felszínes gondolataiba pillanthatsz. Mélyebb vizsgálatkor a célpont Bölcsesség-mentőt dob; sikertelenség esetén feltárulnak az érzelmei és a gondolkodásának központi témái.",
+      "school": "Divination",
+      "level": 2,
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy rézérme"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "enlarge-reduce",
+      "name": "Nagyítás/kicsinyítés",
+      "englishName": "Enlarge/Reduce",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy lény vagy tárgy méretét megnöveled vagy lecsökkented. A nagyított célpont erősebbé válik, a kicsinyített célpont pedig gyengébbé; a felszerelése vele együtt változik.",
+      "school": "Transmutation",
+      "level": 2,
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy csipet vaspor"
+      },
+      "classes": [
+        "bard",
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "druid",
+        "sorcerer",
+        "wizard"
+      ]
+    },
+    {
+      "id": "enthrall",
+      "name": "Elbűvölés",
+      "englishName": "Enthrall",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Eltereled a közeledben lévő lények figyelmét. A sikertelen Bölcsesség-mentőt dobó célpontok hátrányt kapnak az Észlelés-próbákra, ha téged próbálnak észrevenni.",
+      "school": "Enchantment",
+      "level": 2,
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "heat-metal",
+      "name": "Fém felhevítése",
+      "englishName": "Heat Metal",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy általad látott, hatótávon belüli fémtárgyat izzásig hevítesz. A tárggyal érintkező lény a varázslat létrejöttekor 2d8 tűzsebzést szenved. Későbbi köreidben bónuszakcióként újra okozhatod ezt a sebzést, ha a tárgy még hatótávon belül van. Ha a tárgyat viselő vagy tartó lény sebzést szenved, Állóképesség mentőt tesz; sikertelenség esetén, ha képes rá, elejti a tárgyat. Ha nem ejti el, a következő köröd kezdetéig hátrányt szenved a támadásaira és képességpróbáira. Magasabb szintű varázslathely esetén a sebzés minden további szint után 1d8-cal nő.",
+      "school": "Transmutation",
+      "level": 2,
+      "castingTime": "1 akció",
+      "range": "50 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy darab vas és láng"
+      },
+      "classes": [
+        "bard",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "druid"
+      ],
+      "damageFormula": "2d8",
+      "damageType": "tűz",
+      "upcast": {
+        "formulaPerLevel": "1d8",
+        "startsAtLevel": 2
+      }
+    },
+    {
+      "id": "knock",
+      "name": "Zárnyitás",
+      "englishName": "Knock",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Kinyitsz egy általad látott, zárt vagy eltorlaszolt tárgyat. Mágikus zár esetén a Zárvarázs hatását rövid időre elnyomod; a varázslat hangos kopogást hallat.",
+      "school": "Transmutation",
+      "level": 2,
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "locate-animals-or-plants",
+      "name": "Állatok vagy növények felkutatása",
+      "englishName": "Locate Animals or Plants",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Megnevezel egy állatfajt, növénylényt vagy nem mágikus növényt, és megtudod a legközelebbi ilyen lény vagy növény irányát és távolságát, ha 5 mérföldön belül található.",
+      "school": "Divination",
+      "level": 2,
+      "castingTime": "1 akció vagy rituálé",
+      "range": "Önmagad",
+      "duration": "Azonnali",
+      "ritual": true,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy véreb szőre"
+      },
+      "classes": [
+        "bard",
+        "druid",
+        "ranger"
+      ],
+      "classIds": [
+        "bard",
+        "druid",
+        "ranger"
+      ]
+    },
+    {
+      "id": "magic-mouth",
+      "name": "Mágikus száj",
+      "englishName": "Magic Mouth",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy tárgyra mágikus szájat helyezel, amely egy általad meghatározott esemény bekövetkezésekor aktiválódik, és legfeljebb huszonöt szavas üzenetet mond el.",
+      "school": "Illusion",
+      "level": 2,
+      "castingTime": "1 perc vagy rituálé",
+      "range": "30 láb",
+      "duration": "Eloszlatásig",
+      "ritual": true,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Jádepor legalább 10 arany értékben"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "mirror-image",
+      "name": "Tükörképek",
+      "englishName": "Mirror Image",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Három illuzórikus másolat jelenik meg körülötted. Amikor egy lény támad rád, a másolatok elterelhetik a támadást; a másolatok fokozatosan eltűnnek, ahogy találat éri őket.",
+      "school": "Illusion",
+      "level": 2,
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "1 perc",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "phantasmal-force",
+      "name": "Képzelt erő",
+      "englishName": "Phantasmal Force",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy lény elméjében olyan illúziót keltesz, amelyet valóságosnak érzékel. A célpont az illúzióval összefüggő hatásokat valósnak hiszi, és a varázslat pszichikus sebzést is okozhat.",
+      "school": "Illusion",
+      "level": 2,
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy kevés gyapjú"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "shatter",
+      "name": "Szétzúzás",
+      "englishName": "Shatter",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Éles, fájdalmas hangrobbanást keltesz egy pont körül. A területen lévő lények Állóképesség-mentőt dobnak; sikertelenség esetén mennydörgéssebzést szenvednek, a szervetlen anyagok pedig különösen sérülékenyek.",
+      "school": "Evocation",
+      "level": 2,
+      "castingTime": "1 akció",
+      "range": "60 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy csipet csillámpala"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "suggestion",
+      "name": "Sugallat",
+      "englishName": "Suggestion",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy ésszerűnek hangzó cselekvést javasolsz egy lénynek, amely Bölcsesség-mentőt dob. Sikertelenség esetén a célpont a lehető legjobban követi az utasítást; a varázslat véget ér, ha te vagy társaid sebzést okoztok neki.",
+      "school": "Enchantment",
+      "level": 2,
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "Összpontosítás, legfeljebb 8 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": true,
+        "materialDescription": "Kígyónyelv és méhsejt vagy egy csepp édes olaj"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "fear",
+      "name": "Félelem",
+      "englishName": "Fear",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Félelmetes képet vetítesz egy 30 láb hosszú kúpban lévő lények elméjébe. A sikertelen Bölcsesség-mentőt dobó célpontok elejtik, amit tartanak, és menekülnek előled, amíg nem látnak téged.",
+      "school": "Illusion",
+      "level": 3,
+      "castingTime": "1 akció",
+      "range": "Önmagad (30 láb kúp)",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy fehér toll vagy egy tyúk szíve"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "leomunds-tiny-hut",
+      "name": "Leomund apró kunyhója",
+      "englishName": "Leomund's Tiny Hut",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy 10 láb sugarú, mozdulatlan mágikus kupolát hozol létre. A varázslat elmondásakor a területen lévő lények és tárgyak szabadon áthaladhatnak rajta, mások és az alacsonyabb szintű varázslatok nem hatolhatnak át rajta.",
+      "school": "Evocation",
+      "level": 3,
+      "castingTime": "1 perc vagy rituálé",
+      "range": "Önmagad",
+      "duration": "8 óra",
+      "ritual": true,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy kristálygyöngy"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "major-image",
+      "name": "Nagy illúzió",
+      "englishName": "Major Image",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy tárgy, lény vagy jelenség képét hozod létre, amely hangot, szagot és hőérzetet is kelthet. Az illúziót a hatótávon belül mozgathatod, és a fizikai kölcsönhatás felfedheti a természetét.",
+      "school": "Illusion",
+      "level": 3,
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy kevés gyapjú"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "plant-growth",
+      "name": "Növények növesztése",
+      "englishName": "Plant Growth",
+      "source": "PHB2024",
+      "features": [],
+      "description": "A növények dúsan növekednek a kijelölt területen, és nehezen járhatóvá teszik azt. A varázslat hosszabb változatával a föld termékenységét is jelentősen megnövelheted.",
+      "school": "Transmutation",
+      "level": 3,
+      "castingTime": "1 akció vagy 8 óra",
+      "range": "150 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "druid"
+      ]
+    },
+    {
+      "id": "slow",
+      "name": "Lassítás",
+      "englishName": "Slow",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Legfeljebb hat lény mozgását és reakcióit lassítod. A célpontok sebessége csökken, AC-juk és Ügyesség-mentőik módosulnak, és korlátozottan cselekedhetnek; Bölcsesség-mentővel ellenállhatnak.",
+      "school": "Transmutation",
+      "level": 3,
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy csepp melasz"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "speak-with-plants",
+      "name": "Beszéd a növényekkel",
+      "englishName": "Speak with Plants",
+      "source": "PHB2024",
+      "features": [],
+      "description": "A körülötted lévő növényekkel kommunikálhatsz, és korlátozott érzékelést, valamint mozgást adhatsz nekik. A növények információt adhatnak a közelmúlt eseményeiről és segíthetnek a nehéz terepen való áthaladásban.",
+      "school": "Transmutation",
+      "level": 3,
+      "castingTime": "1 akció",
+      "range": "Önmagad (30 láb)",
+      "duration": "10 perc",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "druid"
+      ]
+    },
+    {
+      "id": "stinking-cloud",
+      "name": "Bűzfelhő",
+      "englishName": "Stinking Cloud",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Hányingert keltő gázfelhőt hozol létre. A területen lévő vagy oda belépő lények Állóképesség-mentőt dobnak; sikertelenség esetén cselekvésük és mozgásuk korlátozottá válik a hányinger miatt.",
+      "school": "Conjuration",
+      "level": 3,
+      "castingTime": "1 akció",
+      "range": "90 láb",
+      "duration": "Összpontosítás, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Egy záptojás vagy bűzös káposzta"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "charm-monster",
+      "name": "Szörny elbűvölése",
+      "englishName": "Charm Monster",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy általad látott lényt megpróbálsz elbűvölni. A célpont Bölcsesség-mentődobást tesz; sikertelenség esetén Bűvölt állapotba kerül. Ha te vagy társaid harcoltok vele, előnnyel dobhat a mentőre.",
+      "school": "Enchantment",
+      "level": 4,
+      "castingTime": "1 action",
+      "range": "30 feet",
+      "duration": "Concentration, up to 1 hour",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "compulsion",
+      "name": "Kényszerítés",
+      "englishName": "Compulsion",
+      "source": "PHB2024",
+      "features": [],
+      "description": "A hatótávon belül általad látott lényeket táncra, illetve meghatározott irányba való mozgásra készteted. A célpontok Bölcsesség-mentődobást tesznek; sikertelenség esetén a varázslat által meghatározott módon mozogniuk kell.",
+      "school": "Enchantment",
+      "level": 4,
+      "castingTime": "1 action",
+      "range": "30 feet",
+      "duration": "Concentration, up to 1 minute",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "fount-of-moonlight",
+      "name": "Holdfény forrása",
+      "englishName": "Fount of Moonlight",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Holdfény ragyog körülötted. A varázslat fényt bocsát ki, ellenállóbbá tesz a sugárzó sebzéssel szemben, és a támadásaidat további sugárzó sebzéssel erősíti.",
+      "school": "Evocation",
+      "level": 4,
+      "castingTime": "1 action",
+      "range": "Self",
+      "duration": "Concentration, up to 10 minutes",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy holdkő"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "greater-invisibility",
+      "name": "Nagyobb láthatatlanság",
+      "englishName": "Greater Invisibility",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy általad megérintett lény Láthatatlan állapotba kerül a varázslat időtartamára, akkor is, ha támad vagy varázslatot mond el.",
+      "school": "Illusion",
+      "level": 4,
+      "castingTime": "1 action",
+      "range": "Touch",
+      "duration": "Concentration, up to 1 minute",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "hallucinatory-terrain",
+      "name": "Hallucinációs terep",
+      "englishName": "Hallucinatory Terrain",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy nagy kiterjedésű természetes terep látványát, hangját és egyéb érzékelhető jellemzőit illúzióval megváltoztatod, így a terület másféle terepnek tűnik.",
+      "school": "Illusion",
+      "level": 4,
+      "castingTime": "10 minutes",
+      "range": "300 feet",
+      "duration": "24 hours",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy kő, egy gally és egy zöld növény"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "phantasmal-killer",
+      "name": "Fantomgyilkos",
+      "englishName": "Phantasmal Killer",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy lény elméjében a legrosszabb rémálmát megtestesítő illúziót keltesz. Sikertelen Bölcsesség-mentődobás esetén Rémült állapotba kerül, és a rémálom pszichikus sebzést okoz neki.",
+      "school": "Illusion",
+      "level": 4,
+      "castingTime": "1 action",
+      "range": "120 feet",
+      "duration": "Concentration, up to 1 minute",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "polymorph",
+      "name": "Alakváltás",
+      "englishName": "Polymorph",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy általad látott lényt választott bestia alakjává változtatsz. A célpont Bölcsesség-mentődobást tesz; sikertelenség esetén az új alak statisztikáit használja, amíg a varázslat véget nem ér.",
+      "school": "Transmutation",
+      "level": 4,
+      "castingTime": "1 action",
+      "range": "60 feet",
+      "duration": "Concentration, up to 1 hour",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy hernyógubó"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "animate-objects",
+      "name": "Tárgyak megelevenítése",
+      "englishName": "Animate Objects",
+      "source": "PHB2024",
+      "features": [],
+      "description": "A hatótávon belül lévő nem mágikus tárgyakat megeleveníted, és mágikus energiával irányítod őket. A tárgyak a varázslat időtartama alatt a parancsaid szerint mozognak és támadnak.",
+      "school": "Transmutation",
+      "level": 5,
+      "castingTime": "1 action",
+      "range": "120 feet",
+      "duration": "Concentration, up to 1 minute",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "awaken",
+      "name": "Felébresztés",
+      "englishName": "Awaken",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy növényt vagy bestiát felruházol Intelligencia 10-es értékkel és beszéd képességével. A célpont barátságos lesz hozzád, és képes megérteni egy általad ismert nyelvet.",
+      "school": "Transmutation",
+      "level": 5,
+      "castingTime": "8 hours",
+      "range": "Touch",
+      "duration": "Instantaneous",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "legalább 1000 arany értékű achát, amelyet a varázslat elfogyaszt"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "dream",
+      "name": "Álom",
+      "englishName": "Dream",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Álomüzenetet küldesz egy általad ismert lénynek. Megjelenhetsz az álmában, beszélhetsz vele, és alakíthatod az álom környezetét; a célpont az üzenetre emlékezve ébred.",
+      "school": "Illusion",
+      "level": 5,
+      "castingTime": "1 minute",
+      "range": "Special",
+      "duration": "8 hours",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy marék homok, egy tintatartó és egy írótoll"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "mislead",
+      "name": "Félrevezetés",
+      "englishName": "Mislead",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Láthatatlanná válsz, miközben egy illuzórikus másolatod jelenik meg ott, ahol álltál. A másolatot irányíthatod, és az érzékelését rajta keresztül használhatod.",
+      "school": "Illusion",
+      "level": 5,
+      "castingTime": "1 action",
+      "range": "Self",
+      "duration": "Concentration, up to 1 hour",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": false,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "rarys-telepathic-bond",
+      "name": "Rary telepatikus kapcsolata",
+      "englishName": "Rary's Telepathic Bond",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Telepatikus kapcsolatot hozol létre legfeljebb nyolc készséges lény között. A résztvevők távolságtól és közös nyelvtől függetlenül kommunikálhatnak egymással, ha ugyanazon a létsíkon tartózkodnak.",
+      "school": "Divination",
+      "level": 5,
+      "castingTime": "1 action or Ritual",
+      "range": "30 feet",
+      "duration": "1 hour",
+      "ritual": true,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "különböző lényektől származó tojáshéjdarabok"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "seeming",
+      "name": "Álcázás",
+      "englishName": "Seeming",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Megváltoztatod legfeljebb saját magad és hét másik lény külső megjelenését. A változás a célpontok testalkatát és ruházatát is érintheti, de a fizikai kölcsönhatás felfedheti az illúziót.",
+      "school": "Illusion",
+      "level": 5,
+      "castingTime": "1 action",
+      "range": "30 feet",
+      "duration": "8 hours",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "synaptic-static",
+      "name": "Szinaptikus kisülés",
+      "englishName": "Synaptic Static",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Pszichikus energiával telített robbanást idézel elő egy pont körül. A területen lévő lények Intelligencia-mentődobást tesznek; sikertelenség esetén pszichikus sebzést szenvednek, és a zavaró hatás hátrányosan befolyásolja támadásaikat, képességpróbáikat és összpontosításukat.",
+      "school": "Enchantment",
+      "level": 5,
+      "castingTime": "1 action",
+      "range": "120 feet",
+      "duration": "Instantaneous",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "int"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "teleportation-circle",
+      "name": "Teleportációs kör",
+      "englishName": "Teleportation Circle",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Mágikus kört rajzolsz a földre, amely egy általad ismert, állandó teleportációs körhöz vezető kaput nyit. A kapu rövid ideig marad nyitva, és azon áthaladva a célkörhöz juthattok.",
+      "school": "Conjuration",
+      "level": 5,
+      "castingTime": "1 minute",
+      "range": "10 feet",
+      "duration": "1 round",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": true,
+        "materialDescription": "ritka, drágakőporral átitatott kréták és tinták, legalább 50 arany értékben, amelyeket a varázslat elfogyaszt"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "yolandes-regal-presence",
+      "name": "Yolande királyi jelenléte",
+      "englishName": "Yolande's Regal Presence",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Fenséges, mágikus jelenlétet árasztasz. A körülötted lévő ellenséges lények Bölcsesség-mentődobást tesznek; sikertelenség esetén pszichikus sebzést szenvednek, és a varázslat hatása alatt nem tudnak könnyen közeledni hozzád.",
+      "school": "Enchantment",
+      "level": 5,
+      "castingTime": "1 action",
+      "range": "Self",
+      "duration": "Concentration, up to 1 minute",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "eyebite",
+      "name": "Rémület tekintete",
+      "englishName": "Eyebite",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy lényt a hatótávon belül mágikus tekinteteddel sújtasz; Bölcsesség-mentődobásra kényszeríted, és sikertelenség esetén a választott hatás – Álmosítás, Pánik vagy Betegítés – érvényesül.",
+      "school": "Necromancy",
+      "level": 6,
+      "castingTime": "Action",
+      "range": "Self",
+      "duration": "Concentration, up to 1 minute",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "guards-and-wards",
+      "name": "Őrzővarázs",
+      "englishName": "Guards and Wards",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy legfeljebb 2500 négyzetlábnyi területet mágikusan védelmezel. A területen ajtókat, lépcsőket és folyosókat zavaró mágikus hatásokkal látsz el.",
+      "school": "Abjuration",
+      "level": 6,
+      "castingTime": "10 minutes",
+      "range": "Touch",
+      "duration": "24 hours",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "mass-suggestion",
+      "name": "Tömeges sugallat",
+      "englishName": "Mass Suggestion",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Legfeljebb tizenkét általad látott lénynek olyan tevékenységet javasolsz, amely ésszerűnek hangzik. A célpontok Bölcsesség-mentődobást tesznek.",
+      "school": "Enchantment",
+      "level": 6,
+      "castingTime": "Action",
+      "range": "60 feet",
+      "duration": "24 hours",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": true,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "ottos-irresistible-dance",
+      "name": "Otto ellenállhatatlan tánca",
+      "englishName": "Otto's Irresistible Dance",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy lény kényszerű táncba kezd. Amíg a hatás tart, hátrányt szenved a támadásaira és Ügyesség-mentődobásaira, valamint a mozgása korlátozott.",
+      "school": "Enchantment",
+      "level": 6,
+      "castingTime": "Action",
+      "range": "30 feet",
+      "duration": "Concentration, up to 1 minute",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "programmed-illusion",
+      "name": "Programozott illúzió",
+      "englishName": "Programmed Illusion",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Olyan illúziót hozol létre, amely egy általad meghatározott esemény bekövetkezésekor aktiválódik, majd legfeljebb öt percig működik.",
+      "school": "Illusion",
+      "level": 6,
+      "castingTime": "Action",
+      "range": "120 feet",
+      "duration": "Until dispelled",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "forcecage",
+      "name": "Erőtérkalitka",
+      "englishName": "Forcecage",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Mágikus, mozdíthatatlan erőteret hozol létre, amely egy területet vagy egy lényt zárhat körül. A kalitkából hagyományos fizikai eszközökkel nem lehet kijutni.",
+      "school": "Evocation",
+      "level": 7,
+      "castingTime": "Action",
+      "range": "100 feet",
+      "duration": "1 hour",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "mirage-arcane",
+      "name": "Délibáb",
+      "englishName": "Mirage Arcane",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy mérföldnyi terület terepének látványát, hangjait, szagait és tapintását illúzióval megváltoztatod; az illúzió a fizikai kölcsönhatásokat is képes befolyásolni.",
+      "school": "Illusion",
+      "level": 7,
+      "castingTime": "10 minutes",
+      "range": "Sight",
+      "duration": "10 days",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "mordenkainens-magnificent-mansion",
+      "name": "Mordenkainen pompás kastélya",
+      "englishName": "Mordenkainen's Magnificent Mansion",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy extradimenzionális lakóhely bejáratát hozod létre, amely fényűző termekkel, élelemmel és kiszolgáló személyzettel várja a belépőket.",
+      "school": "Conjuration",
+      "level": 7,
+      "castingTime": "1 minute",
+      "range": "300 feet",
+      "duration": "24 hours",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "mordenkainens-sword",
+      "name": "Mordenkainen kardja",
+      "englishName": "Mordenkainen's Sword",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy lebegő, mágikus erőből álló kardot idézel meg, amelyet bónuszakcióval irányítva megtámadhatsz vele egy célpontot.",
+      "school": "Evocation",
+      "level": 7,
+      "castingTime": "Action",
+      "range": "90 feet",
+      "duration": "Concentration, up to 1 minute",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "prismatic-spray",
+      "name": "Prizmatikus sugár",
+      "englishName": "Prismatic Spray",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Kúpos területen szivárványszínű fénysugarakat bocsátasz ki. Minden érintett lényre véletlenszerű szín hat, eltérő mágikus következménnyel.",
+      "school": "Evocation",
+      "level": 7,
+      "castingTime": "Action",
+      "range": "Self",
+      "duration": "Instantaneous",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "project-image",
+      "name": "Kivetített képmás",
+      "englishName": "Project Image",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy illuzórikus másolatot hozol létre magadról, amelyet távolról irányíthatsz, és amelyen keresztül beszélhetsz és érzékelhetsz.",
+      "school": "Illusion",
+      "level": 7,
+      "castingTime": "Action",
+      "range": "500 miles",
+      "duration": "Concentration, up to 1 day",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "teleport",
+      "name": "Teleportáció",
+      "englishName": "Teleport",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Téged és legfeljebb nyolc készséges lényt, illetve tárgyakat azonnal egy általad ismert célhelyre szállítasz.",
+      "school": "Conjuration",
+      "level": 7,
+      "castingTime": "Action",
+      "range": "10 feet",
+      "duration": "Instantaneous",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "antipathy-sympathy",
+      "name": "Ellenszenv/szimpátia",
+      "englishName": "Antipathy/Sympathy",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy lényben vagy tárgyban mágikus ellenszenvet vagy vonzalmat keltesz egy általad meghatározott lénycsoport iránt.",
+      "school": "Enchantment",
+      "level": 8,
+      "castingTime": "1 hour",
+      "range": "60 feet",
+      "duration": "10 days",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "befuddlement",
+      "name": "Elmeköd",
+      "englishName": "Befuddlement",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Pszichikus támadással sújtod egy lény elméjét. Sikertelen Intelligencia-mentődobás esetén jelentős pszichikus sebzést szenved, és bizonyos mentális képességei sérülnek.",
+      "school": "Enchantment",
+      "level": 8,
+      "castingTime": "Action",
+      "range": "150 feet",
+      "duration": "Instantaneous",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "dominate-monster",
+      "name": "Szörny uralása",
+      "englishName": "Dominate Monster",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy lényre Bűvölt hatást gyakorolsz, és telepatikus paranccsal irányíthatod. A célpont Bölcsesség-mentődobást tehet.",
+      "school": "Enchantment",
+      "level": 8,
+      "castingTime": "Action",
+      "range": "60 feet",
+      "duration": "Concentration, up to 1 hour",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "glibness",
+      "name": "Megnyerő beszéd",
+      "englishName": "Glibness",
+      "source": "PHB2024",
+      "features": [],
+      "description": "A varázslat időtartama alatt a Karizma-próbáid dobását 15-ös eredményre cserélheted, és a hazugságvizsgáló mágia igazmondónak érzékel.",
+      "school": "Enchantment",
+      "level": 8,
+      "castingTime": "Action",
+      "range": "Self",
+      "duration": "1 hour",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "mind-blank",
+      "name": "Elmevédelem",
+      "englishName": "Mind Blank",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy készséges lény elméjét megvéded a pszichikus sebzéstől, a gondolatolvasástól, a jövendölő varázslatoktól és a Bűvölt állapottól.",
+      "school": "Abjuration",
+      "level": 8,
+      "castingTime": "Action",
+      "range": "Touch",
+      "duration": "24 hours",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "power-word-stun",
+      "name": "Hatalomszó: kábulat",
+      "englishName": "Power Word Stun",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egyetlen szóval elárasztod egy lény elméjét. Ha legfeljebb 150 Életerőpontja van, Kábult állapotba kerül.",
+      "school": "Enchantment",
+      "level": 8,
+      "castingTime": "Action",
+      "range": "60 feet",
+      "duration": "Instantaneous",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "foresight",
+      "name": "Előrelátás",
+      "englishName": "Foresight",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Megérintesz egy készséges lényt, és megáldod a közeli jövőbe való betekintéssel. A célpont előnyt kap a D20-próbáira, mások pedig hátrányt a támadásaira.",
+      "school": "Divination",
+      "level": 9,
+      "castingTime": "1 minute",
+      "range": "Touch",
+      "duration": "8 hours",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "power-word-kill",
+      "name": "Hatalomszó: halál",
+      "englishName": "Power Word Kill",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egyetlen szóval megpróbálsz végezni egy általad látott lénnyel. Ha a célpontnak legfeljebb 100 Életerőpontja van, meghal; különben pszichikus sebzést szenved.",
+      "school": "Enchantment",
+      "level": 9,
+      "castingTime": "Action",
+      "range": "60 feet",
+      "duration": "Instantaneous",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "prismatic-wall",
+      "name": "Prizmatikus fal",
+      "englishName": "Prismatic Wall",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Színes, réteges mágikus falat hozol létre. Minden réteg saját védelmi és támadó hatással rendelkezik, és meghatározott módon semmisíthető meg.",
+      "school": "Abjuration",
+      "level": 9,
+      "castingTime": "Action",
+      "range": "60 feet",
+      "duration": "10 minutes",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    },
+    {
+      "id": "true-polymorph",
+      "name": "Valódi alakváltás",
+      "englishName": "True Polymorph",
+      "source": "PHB2024",
+      "features": [],
+      "description": "Egy lényt vagy tárgyat másik lénnyé vagy tárggyá változtatsz. A célpont Bölcsesség-mentődobással ellenállhat, ha nem készséges.",
+      "school": "Transmutation",
+      "level": 9,
+      "castingTime": "Action",
+      "range": "30 feet",
+      "duration": "Concentration, up to 1 hour",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard"
+      ],
+      "classIds": [
+        "bard"
+      ]
+    }
+  ]
+}

@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   defaultCharacter,
+  BARBARIAN_WEAPON_MASTERY_WEAPONS,
+  barbarianWeaponMasteryCount,
+  batteringRootsMasteryOptions,
   abilityScoreImprovementLevels,
   grantsAbilityScoreImprovement,
   grantsEpicBoon,
   experienceForLevel,
   experienceForNextLevel,
   effectiveAbilities,
+  damageFormula,
   maximumHitPoints,
   normalizeCharacter,
   proficiencyBonus,
@@ -14,8 +18,326 @@ import {
 } from "./character";
 import { SRD_CONTENT } from "./rules";
 import { contentPackSchema } from "@/types/rules";
+import { WEAPON_CATALOG, WEAPON_BY_ID } from "./weapons";
+
+describe("Equipment and Wild Shape character data", () => {
+  it("initializes empty inventory and saved-form collections", () => {
+    const character = defaultCharacter();
+    expect(character.equipment).toEqual([]);
+    expect(character.wildShapeForms).toEqual([]);
+    expect(character.activeWildShapeFormId).toBeUndefined();
+  });
+
+  it("normalizes equipment quantities, weights, slots, and armor fields", () => {
+    const character = defaultCharacter();
+    const normalized = normalizeCharacter({
+      ...character,
+      equipment: [
+        { id: "chain-mail", itemId: "chain-mail", name: "Láncing", quantity: 2.8, weight: 55.5, equipped: true, slot: "armor", armorClass: 16, armorType: "heavy", dexterityCap: 0, stealthDisadvantage: true, strengthRequirement: 13 },
+        { id: "bad", name: "Érvénytelen mennyiség", quantity: -4, weight: -10, equipped: false, slot: "invalid" },
+        { id: "empty", name: "   " },
+      ],
+    }, [SRD_CONTENT]);
+    expect(normalized?.equipment).toHaveLength(2);
+    expect(normalized?.equipment[0]).toMatchObject({ quantity: 2, weight: 55.5, equipped: true, slot: "armor", armorClass: 16, armorType: "heavy", dexterityCap: 0, stealthDisadvantage: true, strengthRequirement: 13 });
+    expect(normalized?.equipment[1]).toMatchObject({ quantity: 1, weight: 0, slot: "other" });
+  });
+
+  it("normalizes saved Beast forms and only retains a valid active form ID", () => {
+    const character = defaultCharacter();
+    const form = {
+      id: "wolf", name: "Farkas", creatureType: "Beast", size: "medium", challengeRating: "1/4",
+      armorClass: 13, hitPoints: 11, speeds: { walk: 40, climb: -5, fly: 600 },
+      senses: ["Sötétlátás 60 láb"], traits: ["Éles szaglás"], actions: ["Harapás"],
+    };
+    const normalized = normalizeCharacter({ ...character, wildShapeForms: [form], activeWildShapeFormId: "wolf" }, [SRD_CONTENT]);
+    expect(normalized?.wildShapeForms).toHaveLength(1);
+    expect(normalized?.wildShapeForms[0]).toMatchObject({ size: "medium", challengeRating: "1/4", armorClass: 13, hitPoints: 11, speeds: { walk: 40, fly: 500 }, senses: ["Sötétlátás 60 láb"], traits: ["Éles szaglás"], actions: ["Harapás"] });
+    expect(normalized?.activeWildShapeFormId).toBe("wolf");
+
+    const invalidActive = normalizeCharacter({ ...character, wildShapeForms: [form], activeWildShapeFormId: "owl" }, [SRD_CONTENT]);
+    expect(invalidActive?.activeWildShapeFormId).toBeUndefined();
+  });
+
+  it("keeps older character saves valid when the new collections are absent", () => {
+    const character = defaultCharacter();
+    const legacy = { ...character } as Record<string, unknown>;
+    delete legacy.equipment;
+    delete legacy.wildShapeForms;
+    delete legacy.activeWildShapeFormId;
+    const normalized = normalizeCharacter(legacy, [SRD_CONTENT]);
+    expect(normalized?.equipment).toEqual([]);
+    expect(normalized?.wildShapeForms).toEqual([]);
+    expect(normalized?.activeWildShapeFormId).toBeUndefined();
+  });
+});
+
+describe("Barbarian Weapon Mastery progression", () => {
+  it("grants the correct number of weapon mastery choices at each level threshold", () => {
+    expect([0, 1, 3, 4, 7, 8, 11, 12, 15, 16, 18, 19, 20].map(barbarianWeaponMasteryCount)).toEqual([
+      0, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7,
+    ]);
+  });
+});
+
+describe("World Tree Battering Roots mastery options", () => {
+  it("offers only a different mastery property from Push or Topple", () => {
+    expect(batteringRootsMasteryOptions("push")).toEqual(["topple"]);
+    expect(batteringRootsMasteryOptions("topple")).toEqual(["push"]);
+    expect(batteringRootsMasteryOptions("sap")).toEqual(["push", "topple"]);
+    expect(batteringRootsMasteryOptions(undefined)).toEqual(["push", "topple"]);
+  });
+});
+
+describe("2024 PHB weapon catalog", () => {
+  it("contains all 38 simple and martial melee and ranged weapons with complete table data", () => {
+    expect(WEAPON_CATALOG).toHaveLength(38);
+    expect(new Set(WEAPON_CATALOG.map((weapon) => weapon.id)).size).toBe(38);
+    expect(WEAPON_CATALOG.filter((weapon) => weapon.category === "simple" && weapon.attackType === "melee")).toHaveLength(10);
+    expect(WEAPON_CATALOG.filter((weapon) => weapon.category === "simple" && weapon.attackType === "ranged")).toHaveLength(4);
+    expect(WEAPON_CATALOG.filter((weapon) => weapon.category === "martial" && weapon.attackType === "melee")).toHaveLength(18);
+    expect(WEAPON_CATALOG.filter((weapon) => weapon.category === "martial" && weapon.attackType === "ranged")).toHaveLength(6);
+    expect(WEAPON_CATALOG.every((weapon) => weapon.name && weapon.englishName && weapon.damage && weapon.damageType && weapon.mastery && weapon.weight && weapon.cost)).toBe(true);
+    expect(WEAPON_BY_ID.longsword).toMatchObject({ damage: "1d8", versatileDamage: "1d10", mastery: "sap", weight: "3 lb.", cost: "15 GP" });
+    expect(WEAPON_BY_ID["heavy-crossbow"]).toMatchObject({ normalRange: 100, longRange: 400, ammunitionType: "számszeríjvessző" });
+    expect(WEAPON_BY_ID.lance.properties).toContain("two-handed-unless-mounted");
+    expect(WEAPON_BY_ID.lance.properties).not.toContain("two-handed");
+  });
+
+  it("limits Barbarian Weapon Mastery choices to simple and martial melee weapons", () => {
+    const rangedIds = ["dart", "light-crossbow", "shortbow", "sling", "blowgun", "hand-crossbow", "heavy-crossbow", "longbow", "musket", "pistol"];
+    expect(BARBARIAN_WEAPON_MASTERY_WEAPONS.some((weapon) => rangedIds.includes(weapon.id))).toBe(false);
+    expect(BARBARIAN_WEAPON_MASTERY_WEAPONS).toHaveLength(28);
+    const character = defaultCharacter();
+    character.classId = "barbarian";
+    character.classLevels = [{ classId: "barbarian", level: 1 }];
+    const normalized = normalizeCharacter({
+      ...character,
+      barbarianWeaponMasteryChoices: ["longsword", "longbow"],
+    }, [SRD_CONTENT]);
+    expect(normalized?.barbarianWeaponMasteryChoices).toEqual(["longsword", ""]);
+  });
+});
+
+describe("Barbarian · Őserejű bajnok", () => {
+  it("adds four Strength and Constitution at Barbarian level 20, capped at 25", () => {
+    const character = defaultCharacter();
+    character.classId = "barbarian";
+    character.level = 20;
+    character.classLevels = [{ classId: "barbarian", level: 20 }];
+    // Isolate Primal Champion from the default Soldier background's ability boosts.
+    character.backgroundBoosts = [];
+    character.abilities.str = 20;
+    character.abilities.con = 19;
+    character.abilities.dex = 16;
+
+    const withChampion = effectiveAbilities(character);
+    const withoutChampion = effectiveAbilities({
+      ...character,
+      classId: "fighter",
+      classLevels: [{ classId: "fighter", level: 20 }],
+    });
+    expect(withChampion.str).toBe(Math.min(25, withoutChampion.str + 4));
+    expect(withChampion.con).toBe(Math.min(25, withoutChampion.con + 4));
+    expect(withChampion.dex).toBe(withoutChampion.dex);
+
+    character.abilities.str = 23;
+    character.abilities.con = 25;
+    const capped = effectiveAbilities(character);
+    expect(capped.str).toBe(25);
+    expect(capped.con).toBe(25);
+  });
+
+  it("does not grant Primal Champion before Barbarian level 20 or from total character level", () => {
+    const level19 = defaultCharacter();
+    level19.classId = "barbarian";
+    level19.level = 19;
+    level19.classLevels = [{ classId: "barbarian", level: 19 }];
+    level19.backgroundBoosts = [];
+    const level19WithoutFeature = effectiveAbilities({
+      ...level19,
+      classId: "fighter",
+      classLevels: [{ classId: "fighter", level: 19 }],
+    });
+    expect(effectiveAbilities(level19).str).toBe(level19WithoutFeature.str);
+    expect(effectiveAbilities(level19).con).toBe(level19WithoutFeature.con);
+
+    const multiclass = defaultCharacter();
+    multiclass.classId = "barbarian";
+    multiclass.level = 20;
+    multiclass.classLevels = [
+      { classId: "barbarian", level: 19 },
+      { classId: "cleric", level: 1 },
+    ];
+    multiclass.backgroundBoosts = [];
+    const multiclassWithoutFeature = effectiveAbilities({
+      ...multiclass,
+      classId: "fighter",
+      classLevels: [
+        { classId: "fighter", level: 19 },
+        { classId: "cleric", level: 1 },
+      ],
+    });
+    expect(effectiveAbilities(multiclass).str).toBe(multiclassWithoutFeature.str);
+    expect(effectiveAbilities(multiclass).con).toBe(multiclassWithoutFeature.con);
+  });
+
+  it("supports legacy single-class level data when classLevels is empty", () => {
+    const legacy = defaultCharacter();
+    legacy.classId = "barbarian";
+    legacy.level = 20;
+    legacy.classLevels = [];
+    legacy.abilities.str = 21;
+    legacy.abilities.con = 22;
+    expect(effectiveAbilities(legacy)).toMatchObject({ str: 25, con: 25 });
+  });
+});
+
+describe("Multiclass normalization", () => {
+  it("filters invalid class entries and caps the combined level at 20", () => {
+    const character = defaultCharacter();
+    const normalized = normalizeCharacter({
+      ...character,
+      classId: "barbarian",
+      level: 20,
+      classLevels: [
+        { classId: "barbarian", level: 15 },
+        { classId: "cleric", level: 10 },
+        { classId: "not-a-class", level: 4 },
+        { classId: "wizard", level: 0 },
+      ],
+    }, [SRD_CONTENT]);
+
+    expect(normalized?.level).toBe(20);
+    expect(normalized?.classLevels).toEqual([
+      { classId: "barbarian", level: 15 },
+      { classId: "cleric", level: 5 },
+    ]);
+  });
+
+  it("restores the legacy single-class level when imported classLevels are empty", () => {
+    const character = defaultCharacter();
+    const normalized = normalizeCharacter({
+      ...character,
+      classId: "barbarian",
+      level: 7,
+      classLevels: [],
+    }, [SRD_CONTENT]);
+
+    expect(normalized?.level).toBe(7);
+    expect(normalized?.classLevels).toEqual([{ classId: "barbarian", level: 7 }]);
+  });
+});
+
+describe("Legacy armor normalization", () => {
+  it("does not infer Heavy Armor from the legacy any-armor flag", () => {
+    const character = defaultCharacter();
+    const legacy = normalizeCharacter({
+      ...character,
+      wearingArmor: true,
+      wearingHeavyArmor: undefined,
+    }, [SRD_CONTENT]);
+    expect(legacy?.wearingArmor).toBe(true);
+    expect(legacy?.wearingHeavyArmor).toBe(false);
+
+    const modernHeavy = normalizeCharacter({
+      ...character,
+      wearingArmor: true,
+      wearingHeavyArmor: true,
+    }, [SRD_CONTENT]);
+    expect(modernHeavy?.wearingHeavyArmor).toBe(true);
+
+    const modernMedium = normalizeCharacter({
+      ...character,
+      wearingArmor: true,
+      wearingHeavyArmor: false,
+    }, [SRD_CONTENT]);
+    expect(modernMedium?.wearingHeavyArmor).toBe(false);
+  });
+});
+
+describe("Rage of the Gods duration normalization", () => {
+  it("defaults missing duration progress to zero and clamps saved progress to ten rounds", () => {
+    const character = defaultCharacter();
+    const legacy = normalizeCharacter({
+      ...character,
+      barbarianZealotRageOfTheGodsActive: true,
+    }, [SRD_CONTENT]);
+    expect(legacy?.barbarianZealotRageOfTheGodsRoundsElapsed).toBe(0);
+
+    const savedProgress = normalizeCharacter({
+      ...character,
+      barbarianZealotRageOfTheGodsActive: true,
+      barbarianZealotRageOfTheGodsRoundsElapsed: 4.8,
+    }, [SRD_CONTENT]);
+    expect(savedProgress?.barbarianZealotRageOfTheGodsRoundsElapsed).toBe(4);
+
+    const excessiveProgress = normalizeCharacter({
+      ...character,
+      barbarianZealotRageOfTheGodsRoundsElapsed: 99,
+    }, [SRD_CONTENT]);
+    expect(excessiveProgress?.barbarianZealotRageOfTheGodsRoundsElapsed).toBe(10);
+  });
+});
 
 describe("2024 character calculations", () => {
+  it("persists the mounted state for a Lance and its conditional two-handed property", () => {
+    const character = defaultCharacter();
+    const normalized = normalizeCharacter({
+      ...character,
+      attacks: [{ ...character.attacks[0], weaponId: "lance", usingMount: true, weaponProperties: ["heavy", "reach", "two-handed-unless-mounted"] }],
+    }, [SRD_CONTENT]);
+    expect(normalized?.attacks[0].usingMount).toBe(true);
+    expect(normalized?.attacks[0].weaponProperties).toContain("two-handed-unless-mounted");
+  });
+
+  it("uses the alternate damage formula only when a Versatile weapon is wielded with two hands", () => {
+    const character = defaultCharacter();
+    const attack = {
+      ...character.attacks[0],
+      damage: "1d8",
+      versatileDamage: "1d10",
+      weaponProperties: ["versatile"] as ["versatile"],
+    };
+    expect(damageFormula(character, { ...attack, usingTwoHands: false })).toBe("1d8+3");
+    expect(damageFormula(character, { ...attack, usingTwoHands: true })).toBe("1d10+3");
+    expect(damageFormula(character, { ...attack, weaponProperties: [], usingTwoHands: true })).toBe("1d8+3");
+  });
+
+  it("stores and validates weapon properties and mastery for attacks", () => {
+    const character = defaultCharacter();
+    expect(character.attacks[0]).toMatchObject({
+      attackType: "melee",
+      weaponProperties: ["versatile"],
+      mastery: "sap",
+    });
+    const normalized = normalizeCharacter({
+      ...character,
+      attacks: [{
+        ...character.attacks[0],
+        attackType: "ranged",
+        batteringRootsMastery: "push",
+        weaponProperties: ["heavy", "versatile", "not-a-property", "special", "range"],
+        mastery: "topple",
+      }],
+    }, [SRD_CONTENT]);
+    expect(normalized?.attacks[0].attackType).toBe("ranged");
+    expect(normalized?.attacks[0].batteringRootsMastery).toBe("push");
+    expect(normalized?.attacks[0].weaponProperties).toEqual(["heavy", "versatile"]);
+    expect(normalized?.attacks[0].mastery).toBe("topple");
+    const invalidMastery = normalizeCharacter({
+      ...character,
+      attacks: [{ ...character.attacks[0], mastery: "invalid" }],
+    }, [SRD_CONTENT]);
+    expect(invalidMastery?.attacks[0].mastery).toBeUndefined();
+    const invalidAttackType = normalizeCharacter({
+      ...character,
+      attacks: [{ ...character.attacks[0], attackType: "thrown", batteringRootsMastery: "cleave" }],
+    }, [SRD_CONTENT]);
+    expect(invalidAttackType?.attacks[0].attackType).toBeUndefined();
+    expect(invalidAttackType?.attacks[0].batteringRootsMastery).toBeUndefined();
+  });
+
   it("uses the 2024 Ability Score Improvement levels for all twelve classes", () => {
     const expected: Record<string, number[]> = {
       barbarian: [4, 8, 12, 16],
@@ -120,6 +442,17 @@ describe("2024 character calculations", () => {
       expect(subclass!.features.map((entry) => entry.level).sort((a, b) => a - b), id).toEqual(levels);
       expect(subclass!.features.every((entry) => entry.description.trim().length > 0), id).toBe(true);
     }
+  });
+
+  it("persists valid Wild Heart Rage choices and nearby-target state", () => {
+    const character = defaultCharacter();
+    character.barbarianWildHeartRageChoice = "wolf";
+    character.barbarianWildHeartWolfTargetNearby = true;
+    const normalized = normalizeCharacter(character, [SRD_CONTENT]);
+    expect(normalized?.barbarianWildHeartRageChoice).toBe("wolf");
+    expect(normalized?.barbarianWildHeartWolfTargetNearby).toBe(true);
+    const invalid = normalizeCharacter({ ...character, barbarianWildHeartRageChoice: "owl" } as unknown, [SRD_CONTENT]);
+    expect(invalid?.barbarianWildHeartRageChoice).toBeUndefined();
   });
 
   it("persists triggered spell damage settings for Guardian of Faith and Forbiddance", () => {
@@ -364,6 +697,71 @@ describe("2024 character calculations", () => {
     ];
     const normalized = normalizeCharacter(character, [SRD_CONTENT]);
     expect(normalized?.activeSpellEffects?.find((effect) => effect.spellId === "geas")?.dailyDamageUsed).toBe(true);
+  });
+
+
+  it("uses the agreed Hungarian names and complete level 3 rules text for Barbarian paths", () => {
+    const expectedNames: Record<string, string> = {
+      "path-of-the-berserker": "Berserker útja",
+      "path-of-the-wild-heart": "Vad szív útja",
+      "path-of-the-world-tree": "Világfa útja",
+      "path-of-the-zealot": "Fanatikus útja",
+    };
+    for (const [id, name] of Object.entries(expectedNames)) {
+      expect(SRD_CONTENT.subclasses.find((entry) => entry.id === id)?.name).toBe(name);
+    }
+
+    const featureDescription = (id: string) =>
+      SRD_CONTENT.subclasses.flatMap((entry) => entry.features).find((feature) => feature.id === id)?.description ?? "";
+
+    expect(featureDescription("berserker-frenzy")).toContain("Vakmerő támadásodat");
+    expect(featureDescription("wild-heart-animal-speaker")).toContain("rituáléként");
+    expect(featureDescription("wild-heart-rage-of-the-wilds")).toContain("erő, nekrotikus, pszichikus és sugárzó");
+    expect(featureDescription("world-tree-vitality-of-the-tree")).toContain("Dühsebzés bónuszoddal megegyező számú d6");
+    expect(featureDescription("zealot-divine-fury")).toContain("minden alkalommal te választasz");
+    expect(featureDescription("zealot-warrior-of-the-gods")).toContain("6., 12. és 17. barbárszinten");
+  });
+
+
+  it("persists Barbarian once-per-turn subclass feature usage and Divine Fury damage type", () => {
+    const character = defaultCharacter();
+    character.barbarianFrenzyUsedThisTurn = true;
+    character.barbarianDivineFuryUsedThisTurn = true;
+    character.barbarianDivineFuryDamageType = "necrotic";
+    const normalized = normalizeCharacter(character, [SRD_CONTENT]);
+    expect(normalized?.barbarianFrenzyUsedThisTurn).toBe(true);
+    expect(normalized?.barbarianDivineFuryUsedThisTurn).toBe(true);
+    expect(normalized?.barbarianDivineFuryDamageType).toBe("necrotic");
+  });
+
+
+  it("persists the World Tree's once-per-Rage 150-foot teleport usage", () => {
+    const character = defaultCharacter();
+    character.barbarianWorldTreeTravel150UsedThisRage = true;
+    const normalized = normalizeCharacter(character, [SRD_CONTENT]);
+    expect(normalized?.barbarianWorldTreeTravel150UsedThisRage).toBe(true);
+    const invalid = normalizeCharacter({
+      ...character,
+      barbarianWorldTreeTravel150UsedThisRage: "true",
+    } as unknown, [SRD_CONTENT]);
+    expect(invalid?.barbarianWorldTreeTravel150UsedThisRage).toBe(false);
+  });
+
+
+  it("persists the Zealot choice to assume Rage of the Gods on Rage activation", () => {
+    const character = defaultCharacter();
+    character.barbarianZealotRageOfTheGodsOnNextRage = true;
+    expect(normalizeCharacter(character, [SRD_CONTENT])?.barbarianZealotRageOfTheGodsOnNextRage).toBe(true);
+    expect(normalizeCharacter({ ...character, barbarianZealotRageOfTheGodsOnNextRage: "true" } as unknown, [SRD_CONTENT])?.barbarianZealotRageOfTheGodsOnNextRage).toBe(false);
+  });
+
+  it("persists and clamps the Zealot Warrior of the Gods healing dice pool", () => {
+    const character = defaultCharacter();
+    character.barbarianZealotHealingDiceSpent = 3;
+    expect(normalizeCharacter(character, [SRD_CONTENT])?.barbarianZealotHealingDiceSpent).toBe(3);
+    expect(normalizeCharacter({ ...character, barbarianZealotHealingDiceSpent: 99 }, [SRD_CONTENT])?.barbarianZealotHealingDiceSpent).toBe(7);
+    expect(normalizeCharacter({ ...character, barbarianZealotHealingDiceSpent: -2 }, [SRD_CONTENT])?.barbarianZealotHealingDiceSpent).toBe(0);
+    expect(normalizeCharacter({ ...character, barbarianZealotHealingDiceSpent: "3" } as unknown, [SRD_CONTENT])?.barbarianZealotHealingDiceSpent).toBe(0);
   });
 
 });
