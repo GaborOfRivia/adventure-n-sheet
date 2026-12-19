@@ -2802,10 +2802,12 @@
       "ritual": false,
       "englishName": "Cure Wounds",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -2844,10 +2846,12 @@
       "features": [],
       "englishName": "Guidance",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -2888,10 +2892,12 @@
       "features": [],
       "englishName": "Mending",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -3143,10 +3149,12 @@
       },
       "englishName": "Create Or Destroy Water",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -3191,10 +3199,12 @@
       },
       "englishName": "Detect Magic",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -3218,10 +3228,12 @@
       },
       "englishName": "Detect Poison And Disease",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -3281,10 +3293,12 @@
       },
       "englishName": "Healing Word",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -3365,10 +3379,12 @@
       },
       "englishName": "Purify Food And Drink",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -3969,10 +3985,12 @@
       },
       "englishName": "Aura Of Vitality",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -4084,10 +4102,12 @@
       },
       "englishName": "Daylight",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -4111,10 +4131,12 @@
       },
       "englishName": "Dispel Magic",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -4138,10 +4160,12 @@
       },
       "englishName": "Feign Death",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -4234,10 +4258,12 @@
       },
       "englishName": "Meld Into Stone",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -4261,10 +4287,12 @@
       },
       "englishName": "Protection From Energy",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -4309,10 +4337,12 @@
       },
       "englishName": "Revivify",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -4442,10 +4472,12 @@
       },
       "englishName": "Water Walk",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -4536,10 +4568,12 @@
       },
       "englishName": "Control Water",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -4584,10 +4618,12 @@
       },
       "englishName": "Divination",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -4611,10 +4647,12 @@
       },
       "englishName": "Freedom Of Movement",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -4659,10 +4697,12 @@
       },
       "englishName": "Locate Creature",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -4686,10 +4726,12 @@
       },
       "englishName": "Stone Shape",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -4759,10 +4801,12 @@
       },
       "englishName": "Contagion",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -4838,10 +4882,12 @@
       },
       "englishName": "Geas",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -4865,10 +4911,12 @@
       },
       "englishName": "Greater Restoration",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -4935,10 +4983,12 @@
         "startsAtLevel": 5
       },
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -4989,10 +5039,12 @@
       },
       "englishName": "Mass Cure Wounds",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -5020,10 +5072,12 @@
       },
       "englishName": "Planar Binding",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
@@ -5068,10 +5122,12 @@
       },
       "englishName": "Scrying",
       "classes": [
-        "druid"
+        "druid",
+        "cleric"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "cleric"
       ]
     },
     {
