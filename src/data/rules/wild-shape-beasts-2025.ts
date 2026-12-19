@@ -686,9 +686,9 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   },
   {
     id: "mm2025-warhorse", name: "Harci ló (Warhorse)", creatureType: "Beast", size: "large", challengeRating: "1/2",
-    armorClass: 11, hitPoints: 19, speeds: { walk: 50 },
+    armorClass: 11, hitPoints: 19, speeds: { walk: 60 },
     senses: [], traits: [], actions: [],
-    attacks: [{ id: "warhorse-hooves", name: "Paták", attackBonus: 6, reach: "5 láb", damage: "1d8+4", damageType: "zúzó", effect: "Nagy vagy kisebb célpont ellen további 2d4 zúzó sebzést okoz és elesést idéz elő, ha a ló közvetlenül a találat előtt legalább 20 lábat egyenes vonalban mozgott felé." }],
+    attacks: [{ id: "warhorse-hooves", name: "Paták", attackBonus: 6, reach: "5 láb", damage: "2d4+4", damageType: "zúzó", effect: "Ha a célpont Nagy vagy kisebb méretű, és a ló közvetlenül a találat előtt legalább 20 lábat egyenes vonalban mozgott felé, a célpont további 2d4 zúzó sebzést szenved, és Elesett állapotba kerül." }],
     abilityScores: { str: 18, dex: 12, con: 13 },
   },
   {
