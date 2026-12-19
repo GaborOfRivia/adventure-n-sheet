@@ -125,3 +125,22 @@ export function canUseDruidPrimalStrike(
 ): boolean {
   return choice === "primal-strike" && !usedThisTurn;
 }
+
+
+export function archdruidNatureMagicianSlotLevel(usesToConvert: number): number | null {
+  const uses = Math.floor(usesToConvert);
+  return uses >= 1 && uses <= 4 ? uses * 2 : null;
+}
+
+export function canUseArchdruidNatureMagician(
+  wildShapeUses: number,
+  spellSlotUses: number,
+  spellSlotMaximum: number,
+  usedSinceLongRest: boolean,
+  usesToConvert: number,
+): boolean {
+  return archdruidNatureMagicianSlotLevel(usesToConvert) !== null &&
+    wildShapeUses >= usesToConvert &&
+    spellSlotUses < spellSlotMaximum &&
+    !usedSinceLongRest;
+}
