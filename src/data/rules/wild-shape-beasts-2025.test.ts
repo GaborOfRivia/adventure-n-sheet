@@ -348,3 +348,11 @@ describe("Giant Crocodile movement", () => {
     expect(giantCrocodile.speeds).toMatchObject({ walk: 30, swim: 50 });
   });
 });
+
+
+describe("Crocodile movement", () => {
+  it("includes the 30-foot swim speed from the Monster Manual", () => {
+    const crocodile = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-crocodile")!;
+    expect(crocodile.speeds).toMatchObject({ walk: 20, swim: 30 });
+  });
+});
