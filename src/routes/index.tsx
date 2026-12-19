@@ -40,7 +40,7 @@ import {
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
-import { advanceWildShapeDuration, canSummonWildCompanion, canUseDruidPrimalStrike, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidPrimalStrikeDamageDice, druidWildShapeLimits, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidPrimalStrikeDamageDice, druidWildShapeLimits, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -259,6 +259,7 @@ function Index() {
   const [spellTab, setSpellTab] = useState(false);
   const [druidWildCompanionPayment, setDruidWildCompanionPayment] = useState("wild-shape");
   const [druidWildResurgenceSlotId, setDruidWildResurgenceSlotId] = useState("");
+  const [archdruidUsesToConvert, setArchdruidUsesToConvert] = useState("1");
   const [activePage, setActivePage] = useState<"overview" | "combat" | "spells" | "equipment" | "wild-shape" | "other">("overview");
   const [levelUpOpen, setLevelUpOpen] = useState(false);
   const [levelUpClassId, setLevelUpClassId] = useState(character.classId);
@@ -917,6 +918,42 @@ function Index() {
     setSpellCastNotice("Vad megújulás: elköltöttél egy Alakváltás-használatot, és visszanyertél egy 1. szintű varázshelyet.");
   }
 
+  function useArchdruidNatureMagician() {
+    const usesToConvert = Math.floor(Number(archdruidUsesToConvert));
+    const slotLevel = archdruidNatureMagicianSlotLevel(usesToConvert);
+    const slot = slotLevel === null ? undefined : derived.spellSlots.find((entry) => entry.level === slotLevel);
+    if (!wildShapeResource || !slot || !canUseArchdruidNatureMagician(
+      wildShapeResource.current,
+      slot.current,
+      slot.max,
+      character.druidArchdruidNatureMagicianUsedSinceLongRest === true,
+      usesToConvert,
+    )) return;
+    setCharacter((current) => {
+      const featureUses = current.resources?.featureUses ?? {};
+      const spellSlots = current.resources?.spellSlots ?? {};
+      const currentUses = featureUses[wildShapeResource.id] ?? wildShapeResource.max;
+      const currentSlots = spellSlots[slot.id] ?? slot.max;
+      if (!canUseArchdruidNatureMagician(
+        currentUses,
+        currentSlots,
+        slot.max,
+        current.druidArchdruidNatureMagicianUsedSinceLongRest === true,
+        usesToConvert,
+      )) return current;
+      return {
+        ...current,
+        resources: {
+          ...current.resources,
+          featureUses: { ...featureUses, [wildShapeResource.id]: currentUses - usesToConvert },
+          spellSlots: { ...spellSlots, [slot.id]: currentSlots + 1 },
+        },
+        druidArchdruidNatureMagicianUsedSinceLongRest: true,
+      };
+    });
+    setSpellCastNotice(`Fődruida · Természetmágus: ${usesToConvert} Alakváltás-használatot átváltottál egy ${slotLevel}. szintű varázshelyre. Hosszú pihenőig nem használhatod újra.`);
+  }
+
   function advanceWildShapeTime(seconds: number) {
     if (!character.activeWildShapeFormId || typeof character.wildShapeRemainingSeconds !== "number") return;
     const next = advanceWildShapeDuration(character.wildShapeRemainingSeconds, seconds);
@@ -957,6 +994,7 @@ function Index() {
         druidWildResurgenceUsedThisTurn: false,
         druidWildResurgenceUsedSinceLongRest: false,
         druidPrimalStrikeUsedThisTurn: false,
+        druidArchdruidNatureMagicianUsedSinceLongRest: false,
         ...(current.subclasses?.druid === "circle-of-the-land" ? { druidLandChoiceAvailable: true } : {}),
       } : {}),
       // A rest lasts longer than Rage's 10-minute maximum duration.
@@ -2213,6 +2251,21 @@ function Index() {
               : current;
           });
         }
+      }
+      if (kind === "initiative" && wildShapeResource && canArchdruidEvergreenWildShape(druidLevel, wildShapeResource.current)) {
+        setCharacter((current) => {
+          const featureUses = current.resources?.featureUses ?? {};
+          const currentUses = featureUses[wildShapeResource.id] ?? wildShapeResource.max;
+          if (currentUses > 0) return current;
+          return {
+            ...current,
+            resources: {
+              ...current.resources,
+              featureUses: { ...featureUses, [wildShapeResource.id]: currentUses + 1 },
+            },
+          };
+        });
+        setSpellCastNotice("Fődruida · Örökzöld Alakváltás: kezdeményezésdobáskor visszanyertél egy Alakváltás-használatot.");
       }
       const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
       const rageResourceForPersistentRage = derived.resources.find((item) => item.id === "barbarian.rage");
@@ -3893,6 +3946,53 @@ function Index() {
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "archdruid" && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Örökzöld Alakváltás: ha kezdeményezést dobsz, és nincs Alakváltás-használatod, automatikusan visszanyersz egyet.
+                              Hosszú élet: tíz év alatt csak egy évet öregszik a tested.
+                            </small>
+                            <label className="ddb-inline-edit">
+                              Átváltandó Alakváltás-használatok
+                              <select
+                                aria-label="Fődruida átváltandó Alakváltás-használatok"
+                                value={archdruidUsesToConvert}
+                                onChange={(event) => setArchdruidUsesToConvert(event.target.value)}
+                              >
+                                {[1, 2, 3, 4].map((uses) => (
+                                  <option key={uses} value={String(uses)} disabled={!wildShapeResource || wildShapeResource.current < uses}>
+                                    {uses} használat → {uses * 2}. szintű varázshely
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            {(() => {
+                              const uses = Math.floor(Number(archdruidUsesToConvert));
+                              const slotLevel = archdruidNatureMagicianSlotLevel(uses);
+                              const slot = slotLevel === null ? undefined : derived.spellSlots.find((entry) => entry.level === slotLevel);
+                              return (
+                                <>
+                                  {slot && <small>{slotLevel}. szintű varázshely: {slot.current}/{slot.max}</small>}
+                                  <button
+                                    type="button"
+                                    className="ddb-secondary-button"
+                                    disabled={!wildShapeResource || !slot || !canUseArchdruidNatureMagician(
+                                      wildShapeResource.current,
+                                      slot.current,
+                                      slot.max,
+                                      character.druidArchdruidNatureMagicianUsedSinceLongRest === true,
+                                      uses,
+                                    )}
+                                    onClick={useArchdruidNatureMagician}
+                                  >
+                                    Természetmágus · varázshely visszanyerése
+                                  </button>
+                                </>
+                              );
+                            })()}
+                            {character.druidArchdruidNatureMagicianUsedSinceLongRest && <small>Természetmágus felhasználva · a következő hosszú pihenőig.</small>}
+                          </div>
+                        )}
                         {entry.feature.id === "elemental-fury" && (
                           <div className="ddb-feature-controls">
                             <label className="ddb-inline-edit">
