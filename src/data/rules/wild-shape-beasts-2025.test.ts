@@ -257,6 +257,7 @@ describe("twelfth batch of 2025 Monster Manual Beast forms", () => {
     expect(form("mm2025-warhorse").attacks?.[0].effect).toContain("2d4");
     expect(form("mm2025-weasel")).toMatchObject({ challengeRating: "0", armorClass: 13, hitPoints: 1, speeds: { climb: 30 } });
     expect(form("mm2025-wolf")).toMatchObject({ challengeRating: "1/4", armorClass: 12, hitPoints: 11, speeds: { walk: 40 } });
+    expect(form("mm2025-weasel")).toMatchObject({ abilityScores: { str: 3, dex: 16, con: 8 }, skillBonuses: { acrobatics: 5, perception: 3, stealth: 5 } });
     expect(form("mm2025-wolf").attacks?.[0].effect).toContain("elesik");
   });
 
