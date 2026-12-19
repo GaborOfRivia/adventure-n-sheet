@@ -4098,7 +4098,7 @@ function Index() {
                                   </select>
                                 </label>
                                 <small>Felhasznált keret: {character.druidNaturalRecoveryLevelsRecovered ?? 0}/{druidNaturalRecoveryBudget(druidLevel)}</small>
-                                <button type="button" className="ddb-secondary-button" disabled={!derived.spellSlots.some((slot) => slot.id === druidNaturalRecoverySlotId && canRecoverDruidNaturalRecoverySlot(druidLevel, true, character.druidNaturalRecoveryLevelsRecovered ?? 0, slot.level, slot.current, slot.max, slot.casterType))} onClick={recoverNaturalRecoverySlot}>Varázshely visszanyerése</button>
+                                <button type="button" className="ddb-secondary-button" disabled={!derived.spellSlots.some((slot) => slot.id === druidNaturalRecoverySlotId && canRecoverDruidNaturalRecoverySlot(druidLevel, true, character.druidNaturalRecoveryLevelsRecovered ?? 0, slot.level, slot.current, slot.max))} onClick={recoverNaturalRecoverySlot}>Varázshely visszanyerése</button>
                                 <button type="button" className="ddb-secondary-button" onClick={finishNaturalRecovery}>Befejezem a visszanyerést</button>
                               </>
                             )}
