@@ -4534,7 +4534,13 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Control Water"
+      "englishName": "Control Water",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4576,7 +4582,13 @@
         "material": true,
         "materialDescription": "tömjén és egy áldozati felajánlás, összesen legalább 25 arany értékben"
       },
-      "englishName": "Divination"
+      "englishName": "Divination",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4597,7 +4609,13 @@
         "material": true,
         "materialDescription": "egy bőrszíj, amelyet a célpont köré kötnek"
       },
-      "englishName": "Freedom Of Movement"
+      "englishName": "Freedom Of Movement",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4639,7 +4657,13 @@
         "material": true,
         "materialDescription": "egy kis szőrcsomó egy vadászkutyától"
       },
-      "englishName": "Locate Creature"
+      "englishName": "Locate Creature",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4660,7 +4684,13 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Stone Shape"
+      "englishName": "Stone Shape",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4727,7 +4757,13 @@
         "type": "save",
         "ability": "con"
       },
-      "englishName": "Contagion"
+      "englishName": "Contagion",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4800,7 +4836,13 @@
         "material": true,
         "materialDescription": "egy kis selyemfonal"
       },
-      "englishName": "Geas"
+      "englishName": "Geas",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4821,7 +4863,13 @@
         "material": true,
         "materialDescription": "legalább 100 arany értékű gyémántpor, amelyet a varázslat elfogyaszt"
       },
-      "englishName": "Greater Restoration"
+      "englishName": "Greater Restoration",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4885,7 +4933,13 @@
       "upcast": {
         "formulaPerLevel": "1d10",
         "startsAtLevel": 5
-      }
+      },
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4933,7 +4987,13 @@
         "formulaPerLevel": "1d8",
         "startsAtLevel": 5
       },
-      "englishName": "Mass Cure Wounds"
+      "englishName": "Mass Cure Wounds",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4958,7 +5018,13 @@
         "type": "save",
         "ability": "cha"
       },
-      "englishName": "Planar Binding"
+      "englishName": "Planar Binding",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -5000,7 +5066,13 @@
         "material": true,
         "materialDescription": "legalább 1000 arany értékű fókusz, például kristálygömb vagy ezüsttükör"
       },
-      "englishName": "Scrying"
+      "englishName": "Scrying",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ]
     },
     {
       "source": "PHB2024",
@@ -6540,9 +6612,14 @@
         "materialDescription": ""
       },
       "classes": [
-        "barbarian"
+        "barbarian",
+        "druid"
       ],
-      "features": []
+      "features": [],
+      "classIds": [
+        "barbarian",
+        "druid"
+      ]
     }
   ]
 }
