@@ -236,3 +236,30 @@ export function endsDruidNatureSanctuaryOnCondition(condition: string): boolean 
 export function endsDruidNatureSanctuaryOnDeath(deathSaveFailures: number): boolean {
   return deathSaveFailures >= 3;
 }
+
+
+export function druidWrathOfSeaDamageDice(wisdomModifier: number): string {
+  return `${Math.max(1, Math.trunc(wisdomModifier))}d6`;
+}
+
+export function canManifestDruidWrathOfSea(
+  druidLevel: number,
+  subclassId: string | undefined,
+  wildShapeUses: number,
+  bonusActionAlreadyUsed: boolean,
+  usesRequired: number,
+): boolean {
+  return druidLevel >= 3 &&
+    subclassId === "circle-of-the-sea" &&
+    (usesRequired === 1 || (usesRequired === 2 && druidLevel >= 14)) &&
+    wildShapeUses >= usesRequired &&
+    !bonusActionAlreadyUsed;
+}
+
+export function canUseDruidWrathOfSea(active: boolean, bonusActionAlreadyUsed: boolean): boolean {
+  return active && !bonusActionAlreadyUsed;
+}
+
+export function advanceDruidWrathOfSeaDuration(remainingSeconds: number, elapsedSeconds: number): number {
+  return Math.max(0, remainingSeconds - Math.max(0, elapsedSeconds));
+}
