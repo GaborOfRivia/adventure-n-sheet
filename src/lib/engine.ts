@@ -1076,8 +1076,16 @@ export function deriveSheet(
   const savingThrows = Object.fromEntries(
     ABILITY_IDS.map((ability) => {
       const proficiency = saveProficiencies[ability] ?? 0;
-      const characterBonus = setValues[`save.${ability}`] ??
-        abilities[ability].modifier + proficiency * proficiencyBonus + (modifiers[`save.${ability}`] ?? 0);
+      const moonCircleConstitutionBonus =
+        ability === "con" &&
+        activeWildShapeForm !== undefined &&
+        character.subclasses?.druid === "circle-of-the-moon" &&
+        (classLevelMap.druid ?? 0) >= 6
+          ? abilities.wis.modifier
+          : 0;
+      const characterBonus = (setValues[`save.${ability}`] ??
+        abilities[ability].modifier + proficiency * proficiencyBonus + (modifiers[`save.${ability}`] ?? 0)) +
+        moonCircleConstitutionBonus;
       const beastBonus = activeWildShapeForm?.savingThrowBonuses?.[ability];
       return [
         ability,
