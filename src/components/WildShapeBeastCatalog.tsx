@@ -7,21 +7,25 @@ interface WildShapeBeastCatalogProps {
   limits: { knownForms: number; maximumChallengeRating: number; canFly: boolean };
   knownFormCount: number;
   knownFormIds: string[];
-  onChoose: (form: WildShapeForm) => void;
+  knownForms: Array<Pick<WildShapeForm, "id" | "name">>;
+  canReplaceKnownForm: boolean;
+  onChoose: (form: WildShapeForm, replaceFormId?: string) => void;
 }
 
 const SIZE_LABELS: Record<string, string> = {
   tiny: "Apró", small: "Kicsi", medium: "Közepes", large: "Nagy", huge: "Hatalmas",
 };
 
-export function WildShapeBeastCatalog({ limits, knownFormCount, knownFormIds, onChoose }: WildShapeBeastCatalogProps) {
+export function WildShapeBeastCatalog({ limits, knownFormCount, knownFormIds, knownForms, canReplaceKnownForm, onChoose }: WildShapeBeastCatalogProps) {
   const [selectedId, setSelectedId] = useState("");
+  const [replaceFormId, setReplaceFormId] = useState("");
   const selectedBeast = useMemo(
     () => WILD_SHAPE_BEASTS_2025.find((beast) => beast.id === selectedId),
     [selectedId],
   );
   const selectedError = selectedBeast ? validateWildShapeForm(selectedBeast, limits) : null;
   const full = knownFormCount >= limits.knownForms;
+  const replacing = Boolean(replaceFormId) && canReplaceKnownForm;
   const alreadyKnown = selectedBeast
     ? knownFormIds.some((id) => id.startsWith(`wild-shape-${selectedBeast.id}-`))
     : false;
@@ -29,7 +33,7 @@ export function WildShapeBeastCatalog({ limits, knownFormCount, knownFormIds, on
   return (
     <section className="ddb-wild-shape-catalog" aria-label="2025-ös Szörnyek kézikönyve állatformái">
       <strong>Állatforma kiválasztása</strong>
-      <p>A legördülő listából válaszd ki a megtanult állatformáid közé felvenni kívánt bestiát. A szintkorlátba ütköző formák nem választhatók.</p>
+      <p>A legördülő listából válaszd ki a megtanulni kívánt bestiát. Hosszú pihenő után egy ismert formádat lecserélheted; a szintkorlátba ütköző formák nem választhatók.</p>
       <div className="ddb-wild-shape-picker">
         <label htmlFor="ddb-wild-shape-select">Elérhető állatformák</label>
         <select id="ddb-wild-shape-select" value={selectedId} onChange={(event) => setSelectedId(event.target.value)}>
@@ -46,6 +50,14 @@ export function WildShapeBeastCatalog({ limits, knownFormCount, knownFormIds, on
             );
           })}
         </select>
+        {canReplaceKnownForm && knownForms.length > 0 && (
+          <label htmlFor="ddb-wild-shape-replace">Lecserélendő ismert forma (hosszú pihenőnként 1)
+            <select id="ddb-wild-shape-replace" value={replaceFormId} onChange={(event) => setReplaceFormId(event.target.value)}>
+              <option value="">Új forma hozzáadása</option>
+              {knownForms.map((form) => <option key={form.id} value={form.id}>{form.name}</option>)}
+            </select>
+          </label>
+        )}
         {selectedBeast && (
           <div className="ddb-wild-shape-preview">
             <strong>{selectedBeast.name}</strong>
@@ -58,14 +70,15 @@ export function WildShapeBeastCatalog({ limits, knownFormCount, knownFormIds, on
         <button
           type="button"
           className="ddb-secondary-button"
-          disabled={!selectedBeast || Boolean(selectedError) || full || alreadyKnown}
+          disabled={!selectedBeast || Boolean(selectedError) || (full && !replacing) || alreadyKnown || (replaceFormId !== "" && !replacing)}
           onClick={() => {
-            if (!selectedBeast || selectedError || full || alreadyKnown) return;
-            onChoose({ ...selectedBeast, id: `wild-shape-${selectedBeast.id}-${Date.now()}` });
+            if (!selectedBeast || selectedError || (full && !replacing) || alreadyKnown || (replaceFormId !== "" && !replacing)) return;
+            onChoose({ ...selectedBeast, id: `wild-shape-${selectedBeast.id}-${Date.now()}` }, replacing ? replaceFormId : undefined);
             setSelectedId("");
+            setReplaceFormId("");
           }}
         >
-          Forma hozzáadása
+          {replacing ? "Forma cseréje" : "Forma hozzáadása"}
         </button>
       </div>
       <small className="ddb-wild-shape-source">Forrás: 2025-ös Szörnyek kézikönyve</small>
