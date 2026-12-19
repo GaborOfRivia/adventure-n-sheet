@@ -897,6 +897,9 @@ export function deriveSheet(
   const setValues: Record<string, number> = {};
   const grantedResources: DerivedResource[] = [];
   const rollAdjustments: DerivedSheet["rollAdjustments"] = [];
+  const seaDruidLevel = classLevelMap.druid ?? 0;
+  const isCircleOfTheSea = character.subclasses?.druid === "circle-of-the-sea";
+  const wrathOfSeaActive = isCircleOfTheSea && seaDruidLevel >= 3 && character.druidWrathOfSeaActive === true;
   const damageResistances: string[] = [];
   const featureResources: DerivedResource[] = [];
   const landWardResistance = druidNatureWardResistance(
@@ -1082,9 +1085,6 @@ export function deriveSheet(
   const speed = activeWildShapeForm
     ? setValues["speed"] === 0 ? 0 : activeWildShapeForm.speeds.walk ?? species.speed
     : setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus;
-  const seaDruidLevel = classLevelMap.druid ?? 0;
-  const isCircleOfTheSea = character.subclasses?.druid === "circle-of-the-sea";
-  const wrathOfSeaActive = isCircleOfTheSea && seaDruidLevel >= 3 && character.druidWrathOfSeaActive === true;
   const swimSpeedValue = activeWildShapeForm
     ? Math.max(activeWildShapeForm.speeds.swim ?? 0, isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0)
     : isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0;
