@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceDruidNatureSanctuaryDuration, advanceWildShapeDuration, endsDruidNatureSanctuaryOnDeath, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, endsDruidNatureSanctuaryOnCondition, moonlightStepMaximumUses, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceDruidNatureSanctuaryDuration, advanceDruidWrathOfSeaDuration, advanceWildShapeDuration, endsDruidNatureSanctuaryOnDeath, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canManifestDruidWrathOfSea, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseDruidWrathOfSea, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, druidWrathOfSeaDamageDice, endsDruidNatureSanctuaryOnCondition, moonlightStepMaximumUses, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 
 describe("Druid Wild Shape limits (2024 PHB)", () => {
   it("tracks known form counts, CR limits, and flight progression", () => {
@@ -242,5 +242,29 @@ describe("Circle of the Land Nature's Sanctuary", () => {
     expect(endsDruidNatureSanctuaryOnCondition("poisoned")).toBe(false);
     expect(endsDruidNatureSanctuaryOnDeath(2)).toBe(false);
     expect(endsDruidNatureSanctuaryOnDeath(3)).toBe(true);
+  });
+});
+
+
+describe("Circle of the Sea Wrath of the Sea", () => {
+  it("uses at least one d6 based on the Wisdom modifier", () => {
+    expect(druidWrathOfSeaDamageDice(3)).toBe("3d6");
+    expect(druidWrathOfSeaDamageDice(0)).toBe("1d6");
+    expect(druidWrathOfSeaDamageDice(-1)).toBe("1d6");
+  });
+  it("requires a Sea Druid, a Wild Shape use, an unused Bonus Action, and two uses for both emanations", () => {
+    expect(canManifestDruidWrathOfSea(3, "circle-of-the-sea", 1, false, 1)).toBe(true);
+    expect(canManifestDruidWrathOfSea(13, "circle-of-the-sea", 2, false, 2)).toBe(false);
+    expect(canManifestDruidWrathOfSea(14, "circle-of-the-sea", 2, false, 2)).toBe(true);
+    expect(canManifestDruidWrathOfSea(14, "circle-of-the-moon", 2, false, 2)).toBe(false);
+    expect(canManifestDruidWrathOfSea(14, "circle-of-the-sea", 1, false, 2)).toBe(false);
+    expect(canManifestDruidWrathOfSea(14, "circle-of-the-sea", 2, true, 2)).toBe(false);
+  });
+  it("requires an active emanation and an unused Bonus Action to use its effect", () => {
+    expect(canUseDruidWrathOfSea(true, false)).toBe(true);
+    expect(canUseDruidWrathOfSea(false, false)).toBe(false);
+    expect(canUseDruidWrathOfSea(true, true)).toBe(false);
+    expect(advanceDruidWrathOfSeaDuration(600, 60)).toBe(540);
+    expect(advanceDruidWrathOfSeaDuration(10, 60)).toBe(0);
   });
 });
