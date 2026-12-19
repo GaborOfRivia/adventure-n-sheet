@@ -5,8 +5,9 @@ export function replaceKnownWildShapeForm(
   replaceFormId: string,
   replacement: WildShapeForm,
   changedSinceLongRest: boolean,
+  replacementAvailable: boolean,
 ): { forms: WildShapeForm[]; changedSinceLongRest: true } | null {
-  if (!replaceFormId || changedSinceLongRest) return null;
+  if (!replaceFormId || changedSinceLongRest || !replacementAvailable) return null;
   if (!knownForms.some((form) => form.id === replaceFormId)) return null;
   return {
     forms: knownForms.map((form) => form.id === replaceFormId ? { ...replacement, id: replaceFormId } : form),
