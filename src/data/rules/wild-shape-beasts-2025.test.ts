@@ -364,3 +364,30 @@ describe("Draft Horse movement", () => {
     expect(draftHorse.speeds).toMatchObject({ walk: 40 });
   });
 });
+
+
+describe("Beast attack riders", () => {
+  it("stores Giant Scorpion grapple on its Claw attack", () => {
+    const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-scorpion")!;
+    expect(form.actions).toEqual(["Többtámadás: két Olló és egy Fullánk támadást hajt végre."]);
+    expect(form.attacks?.find((attack) => attack.id === "giant-scorpion-claw")?.effect).toContain("SF 13");
+  });
+
+  it("stores Giant Seahorse charge damage on its Ram attack", () => {
+    const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-seahorse")!;
+    expect(form.actions).toEqual([]);
+    expect(form.attacks?.find((attack) => attack.id === "giant-seahorse-ram")?.effect).toContain("2d8+2");
+  });
+
+  it("stores Giant Crab grapple on its Claw attack", () => {
+    const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-crab")!;
+    expect(form.actions).toEqual([]);
+    expect(form.attacks?.find((attack) => attack.id === "giant-crab-claw")?.effect).toContain("SF 11");
+  });
+
+  it("stores Giant Octopus grapple and Restrained rider on its Tentacles attack", () => {
+    const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-octopus")!;
+    expect(form.actions).toEqual([]);
+    expect(form.attacks?.find((attack) => attack.id === "giant-octopus-tentacles")?.effect).toContain("Megkötözött");
+  });
+});
