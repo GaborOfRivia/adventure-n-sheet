@@ -843,6 +843,7 @@ function Index() {
         wildShapeRemainingSeconds: undefined,
         druidSpellPreparationAvailable: true,
         druidWildShapeFormChangedSinceLongRest: false,
+        druidWildShapeFormReplacementAvailable: true,
         ...(current.subclasses?.druid === "circle-of-the-land" ? { druidLandChoiceAvailable: true } : {}),
       } : {}),
       // A rest lasts longer than Rage's 10-minute maximum duration.
@@ -7213,7 +7214,7 @@ function Index() {
               knownFormCount={(character.wildShapeForms ?? []).length}
               knownFormIds={(character.wildShapeForms ?? []).map((form) => form.id)}
               knownForms={(character.wildShapeForms ?? []).map(({ id, name }) => ({ id, name }))}
-              canReplaceKnownForm={!character.druidWildShapeFormChangedSinceLongRest}
+              canReplaceKnownForm={character.druidWildShapeFormReplacementAvailable === true && !character.druidWildShapeFormChangedSinceLongRest}
               onChoose={(form, replaceFormId) => {
                 const invalid = validateWildShapeForm(form, wildShapeLimits);
                 if (invalid) {
@@ -7226,6 +7227,7 @@ function Index() {
                     replaceFormId,
                     form,
                     character.druidWildShapeFormChangedSinceLongRest,
+                    character.druidWildShapeFormReplacementAvailable === true,
                   );
                   if (!replacement) {
                     setSpellCastNotice("Hosszú pihenőnként csak egy ismert formát cserélhetsz le.");
@@ -7235,6 +7237,7 @@ function Index() {
                     ...current,
                     wildShapeForms: replacement.forms,
                     druidWildShapeFormChangedSinceLongRest: replacement.changedSinceLongRest,
+                    druidWildShapeFormReplacementAvailable: false,
                   }));
                   setSpellCastNotice(`${form.name}: lecserélted a kiválasztott ismert állatformát.`);
                   return;
@@ -7272,10 +7275,10 @@ function Index() {
               const replaceFormId = String(data.get("replaceFormId") ?? "");
               const existingForms = character.wildShapeForms ?? [];
               if (replaceFormId) {
-                if (character.druidWildShapeFormChangedSinceLongRest) { setSpellCastNotice("Hosszú pihenőnként csak egy ismert formát cserélhetsz le."); return; }
+                if (!character.druidWildShapeFormReplacementAvailable || character.druidWildShapeFormChangedSinceLongRest) { setSpellCastNotice("Ismert állatformát csak hosszú pihenő befejezése után cserélhetsz, és pihenőnként csak egyet."); return; }
                 if (!existingForms.some((entry) => entry.id === replaceFormId)) return;
                 form.id = replaceFormId;
-                setCharacter((current) => ({ ...current, wildShapeForms: (current.wildShapeForms ?? []).map((entry) => entry.id === replaceFormId ? form : entry), druidWildShapeFormChangedSinceLongRest: true }));
+                setCharacter((current) => ({ ...current, wildShapeForms: (current.wildShapeForms ?? []).map((entry) => entry.id === replaceFormId ? form : entry), druidWildShapeFormChangedSinceLongRest: true, druidWildShapeFormReplacementAvailable: false }));
                 setSpellCastNotice("Az ismert állatformát lecserélted. Újabb cserére a következő hosszú pihenő után lesz lehetőséged.");
               } else {
                 if (existingForms.length >= wildShapeLimits.knownForms) { setSpellCastNotice("Elérted az ismert állatformák számodra engedélyezett maximumát. Hosszú pihenő után egy meglévő formát lecserélhetsz."); return; }
@@ -7285,7 +7288,7 @@ function Index() {
               event.currentTarget.reset();
             }}>
               <label>Forma neve<input name="name" required maxLength={120} placeholder="Pl. Farkas" /></label>
-              {(character.wildShapeForms ?? []).length > 0 && <label>Ismert forma cseréje (hosszú pihenőnként 1)<select name="replaceFormId" defaultValue="" disabled={character.druidWildShapeFormChangedSinceLongRest}><option value="">Új forma hozzáadása</option>{(character.wildShapeForms ?? []).map((form) => <option key={form.id} value={form.id}>{form.name}</option>)}</select></label>}
+              {(character.wildShapeForms ?? []).length > 0 && <label>Ismert forma cseréje (hosszú pihenő után 1)<select name="replaceFormId" defaultValue="" disabled={!character.druidWildShapeFormReplacementAvailable || character.druidWildShapeFormChangedSinceLongRest}><option value="">Új forma hozzáadása</option>{(character.wildShapeForms ?? []).map((form) => <option key={form.id} value={form.id}>{form.name}</option>)}</select></label>}
               <label>Méret<select name="size" defaultValue="medium"><option value="tiny">Apró</option><option value="small">Kicsi</option><option value="medium">Közepes</option><option value="large">Nagy</option><option value="huge">Hatalmas</option></select></label>
               <label>Kihívási érték<input name="cr" defaultValue="1/4" /></label>
               <label>Védettség (AC)<input name="ac" type="number" min="1" max="40" defaultValue="13" /></label>
