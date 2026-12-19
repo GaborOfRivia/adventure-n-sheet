@@ -212,7 +212,7 @@ describe("Druid Natural Recovery", () => {
     expect(canRecoverDruidNaturalRecoverySlot(6, true, 2, 1, 0, 4)).toBe(true);
     expect(canRecoverDruidNaturalRecoverySlot(6, true, 2, 2, 0, 4)).toBe(false);
     expect(canRecoverDruidNaturalRecoverySlot(6, true, 0, 6, 0, 1)).toBe(false);
-    expect(canRecoverDruidNaturalRecoverySlot(6, true, 0, 1, 1, 4)).toBe(false);
+    expect(canRecoverDruidNaturalRecoverySlot(6, true, 0, 1, 4, 4)).toBe(false);
     expect(canRecoverDruidNaturalRecoverySlot(5, true, 0, 1, 0, 4)).toBe(false);
   });
 });
