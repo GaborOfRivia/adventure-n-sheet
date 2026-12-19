@@ -391,3 +391,29 @@ describe("Beast attack riders", () => {
     expect(form.attacks?.find((attack) => attack.id === "giant-octopus-tentacles")?.effect).toContain("Megkötözött");
   });
 });
+
+
+describe("Giant Frog, Giant Goat, and Giant Hyena action riders", () => {
+  it("stores Giant Frog grapple on its Bite attack and keeps Swallow as an action", () => {
+    const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-frog")!;
+    expect(form.actions).toHaveLength(1);
+    expect(form.actions?.[0]).toContain("Lenyelés");
+    expect(form.attacks?.[0].effect).toContain("SF 11");
+  });
+
+  it("stores Giant Goat charge damage and Prone on its Ram attack", () => {
+    const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-goat")!;
+    expect(form.actions).toEqual([]);
+    expect(form.attacks?.[0].effect).toContain("20 lábat");
+    expect(form.attacks?.[0].effect).toContain("2d4 zúzó sebzést");
+    expect(form.attacks?.[0].effect).toContain("Elesett");
+  });
+
+  it("stores Giant Hyena Rampage as a limited-use Bonus Action", () => {
+    const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-hyena")!;
+    expect(form.notes).toBeUndefined();
+    expect(form.bonusActions?.[0]).toContain("már Vérzett");
+    expect(form.bonusActions?.[0]).toContain("naponta egyszer");
+    expect(form.bonusActions?.[0]).toContain("Harapás támadást");
+  });
+});
