@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidPrimalStrikeDamageDice, druidWildShapeLimits, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidPrimalStrikeDamageDice, druidWildShapeLimits, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 
 describe("Druid Wild Shape limits (2024 PHB)", () => {
   it("tracks known form counts, CR limits, and flight progression", () => {
@@ -138,6 +138,7 @@ describe("Druid Archdruid Nature Magician", () => {
     expect(archdruidNatureMagicianSlotLevel(4)).toBe(8);
     expect(archdruidNatureMagicianSlotLevel(0)).toBeNull();
     expect(archdruidNatureMagicianSlotLevel(5)).toBeNull();
+    expect(archdruidNatureMagicianSlotLevel(1.5)).toBeNull();
   });
 
   it("requires enough Wild Shape uses, an expended matching slot, and an unused Long Rest charge", () => {
@@ -145,5 +146,14 @@ describe("Druid Archdruid Nature Magician", () => {
     expect(canUseArchdruidNatureMagician(1, 0, 1, false, 2)).toBe(false);
     expect(canUseArchdruidNatureMagician(2, 1, 1, false, 2)).toBe(false);
     expect(canUseArchdruidNatureMagician(2, 0, 1, true, 2)).toBe(false);
+  });
+});
+
+
+describe("Archdruid Evergreen Wild Shape", () => {
+  it("restores a use on an initiative roll only at Druid level 20 with no uses remaining", () => {
+    expect(canArchdruidEvergreenWildShape(20, 0)).toBe(true);
+    expect(canArchdruidEvergreenWildShape(19, 0)).toBe(false);
+    expect(canArchdruidEvergreenWildShape(20, 1)).toBe(false);
   });
 });
