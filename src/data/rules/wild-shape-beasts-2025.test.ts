@@ -112,6 +112,8 @@ describe("fifth batch of 2025 Monster Manual Beast forms", () => {
     expect(form("mm2025-panther")).toMatchObject({ challengeRating: "1/4", armorClass: 13, hitPoints: 13, speeds: { climb: 40 } });
     expect(form("mm2025-plesiosaurus")).toMatchObject({ challengeRating: "2", armorClass: 13, hitPoints: 68, speeds: { swim: 40 } });
     expect(form("mm2025-polar-bear")).toMatchObject({ challengeRating: "2", armorClass: 12, hitPoints: 42, speeds: { swim: 40 } });
+    expect(form("mm2025-polar-bear").actions?.join(" ")).toContain("Többtámadás");
+    expect(form("mm2025-polar-bear").traits?.join(" ")).not.toContain("Többtámadás");
     expect(form("mm2025-pony")).toMatchObject({ challengeRating: "1/8", armorClass: 10, hitPoints: 11 });
     expect(form("mm2025-pteranodon")).toMatchObject({ challengeRating: "1/4", armorClass: 13, hitPoints: 13, speeds: { fly: 60 } });
     expect(form("mm2025-rat")).toMatchObject({ challengeRating: "0", armorClass: 10, hitPoints: 1, speeds: { climb: 20 } });
