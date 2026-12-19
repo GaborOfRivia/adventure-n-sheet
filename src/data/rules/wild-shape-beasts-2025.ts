@@ -109,7 +109,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   },
   {
     id: "mm2025-crocodile", name: "Krokodil (Crocodile)", creatureType: "Beast", size: "large", challengeRating: "1/2",
-    armorClass: 12, hitPoints: 13, speeds: { walk: 20 },
+    armorClass: 12, hitPoints: 13, speeds: { walk: 20, swim: 30 },
     senses: [], traits: ["Visszatartott lélegzet: akár 1 órán át vissza tudja tartani a lélegzetét."],
     actions: [],
     attacks: [{ id: "crocodile-bite", name: "Harapás", attackBonus: 4, reach: "5 láb", damage: "1d8+2", damageType: "szúró", effect: "Közepes vagy kisebb célpontot megragad (menekülési SF 12); amíg megragadott, Megkötözött." }],
