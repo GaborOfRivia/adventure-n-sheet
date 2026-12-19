@@ -962,12 +962,12 @@ function Index() {
   function recoverNaturalRecoverySlot() {
     const slot = derived.spellSlots.find((entry) => entry.id === druidNaturalRecoverySlotId);
     const levelsAlreadyRecovered = character.druidNaturalRecoveryLevelsRecovered ?? 0;
-    if (!slot || !canRecoverDruidNaturalRecoverySlot(druidLevel, character.druidNaturalRecoveryAvailable === true, levelsAlreadyRecovered, slot.level, slot.current, slot.max, slot.casterType)) return;
+    if (!slot || !canRecoverDruidNaturalRecoverySlot(druidLevel, character.druidNaturalRecoveryAvailable === true, levelsAlreadyRecovered, slot.level, slot.current, slot.max)) return;
     setCharacter((current) => {
       const spellSlots = current.resources?.spellSlots ?? {};
       const currentSlots = spellSlots[slot.id] ?? slot.max;
       const recovered = current.druidNaturalRecoveryLevelsRecovered ?? 0;
-      if (!canRecoverDruidNaturalRecoverySlot(druidLevel, current.druidNaturalRecoveryAvailable === true, recovered, slot.level, currentSlots, slot.max, slot.casterType)) return current;
+      if (!canRecoverDruidNaturalRecoverySlot(druidLevel, current.druidNaturalRecoveryAvailable === true, recovered, slot.level, currentSlots, slot.max)) return current;
       const nextRecovered = recovered + slot.level;
       return {
         ...current,
@@ -4083,14 +4083,14 @@ function Index() {
                         {entry.feature.description && <p>{entry.feature.description}</p>}
                         {entry.feature.id === "natural-recovery" && (
                           <div className="ddb-feature-controls">
-                            <small>Rövid pihenő után visszanyerhetsz elköltött varázshelyeket összesen legfeljebb {druidNaturalRecoveryBudget(druidLevel)} varázsszint értékben; 6. szintű vagy magasabb, illetve paktumvarázshely nem választható.</small>
+                            <small>Rövid pihenő után visszanyerhetsz elköltött varázshelyeket összesen legfeljebb {druidNaturalRecoveryBudget(druidLevel)} varázsszint értékben; 6. szintű vagy magasabb varázshely nem választható.</small>
                             {character.druidNaturalRecoveryAvailable && (
                               <>
                                 <label className="ddb-inline-edit">
                                   Visszanyerendő varázshely
                                   <select aria-label="Természetes felépülés varázshelye" value={druidNaturalRecoverySlotId} onChange={(event) => setDruidNaturalRecoverySlotId(event.target.value)}>
                                     <option value="">Válassz varázshelyet…</option>
-                                    {derived.spellSlots.filter((slot) => slot.casterType === "spell" && slot.level <= 5).map((slot) => (
+                                    {derived.spellSlots.filter((slot) => slot.level <= 5).map((slot) => (
                                       <option key={slot.id} value={slot.id} disabled={slot.current >= slot.max || (character.druidNaturalRecoveryLevelsRecovered ?? 0) + slot.level > druidNaturalRecoveryBudget(druidLevel)}>
                                         {slot.level}. szintű varázshely ({slot.current}/{slot.max})
                                       </option>
