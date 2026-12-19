@@ -328,3 +328,11 @@ describe("Black Bear action classification", () => {
     expect(blackBear.actions?.join(" ")).toContain("Többtámadás: két Hasítás támadást hajt végre.");
   });
 });
+
+
+describe("Giant Crocodile movement", () => {
+  it("includes the 50-foot swim speed from the Monster Manual", () => {
+    const giantCrocodile = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-crocodile")!;
+    expect(giantCrocodile.speeds).toMatchObject({ walk: 30, swim: 50 });
+  });
+});
