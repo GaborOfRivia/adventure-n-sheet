@@ -40,7 +40,7 @@ import {
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
-import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -124,7 +124,7 @@ import {
   toggleClericSpell,
 } from "@/lib/cleric-spellbook";
 import { bardClassLevel, canChooseBardSpell, isBardSpell, preparedBardSpells, selectedBardCantrips, loreMagicalDiscoverySpellIds } from "@/lib/bard-spellbook";
-import { canCastDruidSpell, druidAutomaticSpellIds, druidClassLevel, isDruidSpell } from "@/lib/druid-spellbook";
+import { canCastDruidSpell, druidAutomaticSpellIds, druidClassLevel, druidLandCircleSpellIds, isDruidSpell } from "@/lib/druid-spellbook";
 import {
   validateContentPack,
   type ContentPack,
@@ -261,6 +261,8 @@ function Index() {
   const [druidWildResurgenceSlotId, setDruidWildResurgenceSlotId] = useState("");
   const [archdruidUsesToConvert, setArchdruidUsesToConvert] = useState("1");
   const [moonlightStepSlotId, setMoonlightStepSlotId] = useState("");
+  const [druidNaturalRecoverySlotId, setDruidNaturalRecoverySlotId] = useState("");
+  const [druidNaturalRecoverySpellId, setDruidNaturalRecoverySpellId] = useState("");
   const [activePage, setActivePage] = useState<"overview" | "combat" | "spells" | "equipment" | "wild-shape" | "other">("overview");
   const [levelUpOpen, setLevelUpOpen] = useState(false);
   const [levelUpClassId, setLevelUpClassId] = useState(character.classId);
@@ -957,6 +959,31 @@ function Index() {
     setSpellCastNotice(`Fődruida · Természetmágus: ${usesToConvert} Alakváltás-használatot átváltottál egy ${slotLevel}. szintű varázshelyre. Hosszú pihenőig nem használhatod újra.`);
   }
 
+  function recoverNaturalRecoverySlot() {
+    const slot = derived.spellSlots.find((entry) => entry.id === druidNaturalRecoverySlotId);
+    const levelsAlreadyRecovered = character.druidNaturalRecoveryLevelsRecovered ?? 0;
+    if (!slot || !canRecoverDruidNaturalRecoverySlot(druidLevel, character.druidNaturalRecoveryAvailable === true, levelsAlreadyRecovered, slot.level, slot.current, slot.max, slot.casterType)) return;
+    setCharacter((current) => {
+      const spellSlots = current.resources?.spellSlots ?? {};
+      const currentSlots = spellSlots[slot.id] ?? slot.max;
+      const recovered = current.druidNaturalRecoveryLevelsRecovered ?? 0;
+      if (!canRecoverDruidNaturalRecoverySlot(druidLevel, current.druidNaturalRecoveryAvailable === true, recovered, slot.level, currentSlots, slot.max, slot.casterType)) return current;
+      const nextRecovered = recovered + slot.level;
+      return {
+        ...current,
+        resources: { ...current.resources, spellSlots: { ...spellSlots, [slot.id]: currentSlots + 1 } },
+        druidNaturalRecoveryUsedSinceLongRest: true,
+        druidNaturalRecoveryLevelsRecovered: nextRecovered,
+        druidNaturalRecoveryAvailable: nextRecovered < druidNaturalRecoveryBudget(druidLevel),
+      };
+    });
+    setSpellCastNotice(`Természetes felépülés: visszanyertél egy ${slot.level}. szintű varázshelyet.`);
+  }
+
+  function finishNaturalRecovery() {
+    setCharacter((current) => ({ ...current, druidNaturalRecoveryAvailable: false }));
+  }
+
   async function useLandsAid() {
     if (!wildShapeResource || wildShapeResource.current <= 0 || character.turnActionUsage?.action === true || !rollReady) return;
     const dice = druidLandsAidDamageDice(druidLevel);
@@ -1049,7 +1076,20 @@ function Index() {
     setLastResourceUse(null);
     setCharacter((current) => ({
       ...applyRest(current, deriveSheet(current, loadedContent), rest),
+      ...(rest === "short" ? {
+        druidNaturalRecoveryAvailable:
+          current.subclasses?.druid === "circle-of-the-land" &&
+          (current.classLevels.find((item) => item.classId === "druid")?.level ?? 0) >= 6 &&
+          current.druidNaturalRecoveryUsedSinceLongRest !== true,
+        druidNaturalRecoveryLevelsRecovered: current.druidNaturalRecoveryUsedSinceLongRest === true
+          ? current.druidNaturalRecoveryLevelsRecovered ?? 0
+          : 0,
+      } : {}),
       ...(rest === "long" ? {
+        druidNaturalRecoveryAvailable: false,
+        druidNaturalRecoveryUsedSinceLongRest: false,
+        druidNaturalRecoveryLevelsRecovered: 0,
+        druidNaturalRecoveryFreeCastUsedSinceLongRest: false,
         activeWildShapeFormId: undefined,
         wildShapeRemainingSeconds: undefined,
         druidSpellPreparationAvailable: true,
@@ -1789,7 +1829,7 @@ function Index() {
     }
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false, viaNaturalRecovery = false) {
     if (!rollReady) return;
     setRollError("");
     if (character.activeWildShapeFormId) {
@@ -1837,6 +1877,17 @@ function Index() {
     }
     const preparedAsClericSpell = clericLevel > 0 && isClericSpell(spell) && canCastClericSpell(character, spell, clericAutomaticSpellIds);
     const preparedAsDruidSpell = druidLevel > 0 && canCastDruidSpell(character, spell, druidAutomaticSpellIds(druidLevel, character.subclasses?.druid, character.druidLandType));
+    const naturalRecoveryCircleSpellIds = druidLandCircleSpellIds(druidLevel, character.druidLandType);
+    if (viaNaturalRecovery && (
+      druidLevel < 6 ||
+      character.subclasses?.druid !== "circle-of-the-land" ||
+      spell.level < 1 ||
+      !naturalRecoveryCircleSpellIds.includes(spell.id) ||
+      character.druidNaturalRecoveryFreeCastUsedSinceLongRest === true
+    )) {
+      setRollError("A Természetes felépülés ingyenes varázslata csak a Föld köre 1. szintű vagy magasabb körvarázslatai közül választható, hosszú pihenőnként egyszer.");
+      return;
+    }
     const starMapEntry = character.subclasses?.druid === "circle-of-the-stars"
       ? derived.features.find((feature) => feature.ownerType === "subclass" && feature.ownerId === "circle-of-the-stars" && feature.feature.id === "star-map")
       : undefined;
@@ -1873,8 +1924,8 @@ function Index() {
       setRollError("A Fenség köpenye használata már elfogyott. Hosszú pihenővel vagy legalább 5. szintű varázshely elköltésével töltheted vissza.");
       return;
     }
-    const slot = viaDivineIntervention || asRitual || viaMantleOfMajesty || useFreeGuidingBolt ? undefined : availableSpellSlot(spell, preferredSlotLevel);
-    if (!viaDivineIntervention && !asRitual && !viaMantleOfMajesty && !useFreeGuidingBolt && spell.level > 0 && !slot) {
+    const slot = viaDivineIntervention || asRitual || viaMantleOfMajesty || useFreeGuidingBolt || viaNaturalRecovery ? undefined : availableSpellSlot(spell, preferredSlotLevel);
+    if (!viaDivineIntervention && !asRitual && !viaMantleOfMajesty && !useFreeGuidingBolt && !viaNaturalRecovery && spell.level > 0 && !slot) {
       setRollError("Nincs elérhető varázslathely ehhez a varázslathoz.");
       return;
     }
@@ -1886,7 +1937,9 @@ function Index() {
     if (viaDivineIntervention && interventionResource && !reserveResource(interventionResource.id)) return;
     const targetCount = spellTargetCountForSlot(spell, slot?.level ?? spell.level);
     setSpellCastNotice(
-      viaMantleOfMajesty
+      viaNaturalRecovery
+        ? `${spellDisplayName(spell)}: elmondva a Természetes felépüléssel, varázshely felhasználása nélkül.`
+        : viaMantleOfMajesty
         ? mantleActive
           ? "Parancs (Command): bónuszakcióként, varázshely nélkül elmondva a Fenség köpenyével. Ha a célpont Bűvölt állapotban van általad, automatikusan elbukja a mentődobást."
           : "Fenség köpenye aktiválva: Parancs (Command) bónuszakcióként, varázshely nélkül. 1 percig összpontosítást tartasz fenn, és ezalatt további Parancsokat mondhatsz el bónuszakcióként, varázshely nélkül. Az általad Bűvölt célpont automatikusan elbukja a mentődobást."
@@ -1898,6 +1951,9 @@ function Index() {
             ? `${spellDisplayName(spell)}: elmondva, ${slot.level}. szintű varázshely felhasználásával${targetCount === undefined ? "" : ` · legfeljebb ${targetCount} célpont`}.`
             : `${spellDisplayName(spell)}: varázstrükk elmondva.`,
     );
+    if (viaNaturalRecovery) {
+      setCharacter((current) => ({ ...current, druidNaturalRecoveryFreeCastUsedSinceLongRest: true }));
+    }
     if (useFreeGuidingBolt && starMapResource) spendFeatureResource(starMapResource);
     if (slot) {
       spendSpellSlot(slot);
@@ -4025,6 +4081,47 @@ function Index() {
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "natural-recovery" && (
+                          <div className="ddb-feature-controls">
+                            <small>Rövid pihenő után visszanyerhetsz elköltött varázshelyeket összesen legfeljebb {druidNaturalRecoveryBudget(druidLevel)} varázsszint értékben; 6. szintű vagy magasabb, illetve paktumvarázshely nem választható.</small>
+                            {character.druidNaturalRecoveryAvailable && (
+                              <>
+                                <label className="ddb-inline-edit">
+                                  Visszanyerendő varázshely
+                                  <select aria-label="Természetes felépülés varázshelye" value={druidNaturalRecoverySlotId} onChange={(event) => setDruidNaturalRecoverySlotId(event.target.value)}>
+                                    <option value="">Válassz varázshelyet…</option>
+                                    {derived.spellSlots.filter((slot) => slot.casterType === "spell" && slot.level <= 5).map((slot) => (
+                                      <option key={slot.id} value={slot.id} disabled={slot.current >= slot.max || (character.druidNaturalRecoveryLevelsRecovered ?? 0) + slot.level > druidNaturalRecoveryBudget(druidLevel)}>
+                                        {slot.level}. szintű varázshely ({slot.current}/{slot.max})
+                                      </option>
+                                    ))}
+                                  </select>
+                                </label>
+                                <small>Felhasznált keret: {character.druidNaturalRecoveryLevelsRecovered ?? 0}/{druidNaturalRecoveryBudget(druidLevel)}</small>
+                                <button type="button" className="ddb-secondary-button" disabled={!derived.spellSlots.some((slot) => slot.id === druidNaturalRecoverySlotId && canRecoverDruidNaturalRecoverySlot(druidLevel, true, character.druidNaturalRecoveryLevelsRecovered ?? 0, slot.level, slot.current, slot.max, slot.casterType))} onClick={recoverNaturalRecoverySlot}>Varázshely visszanyerése</button>
+                                <button type="button" className="ddb-secondary-button" onClick={finishNaturalRecovery}>Befejezem a visszanyerést</button>
+                              </>
+                            )}
+                            {character.druidNaturalRecoveryUsedSinceLongRest && !character.druidNaturalRecoveryAvailable && <small>A rövid pihenő utáni visszanyerést már felhasználtad.</small>}
+                            {!character.druidNaturalRecoveryAvailable && !character.druidNaturalRecoveryUsedSinceLongRest && <small>A visszanyerés rövid pihenő után válik elérhetővé.</small>}
+                            <divider />
+                            <small>A Föld köre 1. szintű vagy magasabb körvarázslatai közül egyet varázshely nélkül is elmondhatsz, hosszú pihenőnként egyszer.</small>
+                            <label className="ddb-inline-edit">
+                              Ingyenes körvarázslat
+                              <select aria-label="Természetes felépülés ingyenes körvarázslata" value={druidNaturalRecoverySpellId} onChange={(event) => setDruidNaturalRecoverySpellId(event.target.value)}>
+                                <option value="">Válassz körvarázslatot…</option>
+                                {derived.spells.filter((spell) => spell.level >= 1 && druidLandCircleSpellIds(druidLevel, character.druidLandType).includes(spell.id)).map((spell) => (
+                                  <option key={spell.id} value={spell.id}>{spellDisplayName(spell)} · {spell.level}. szint</option>
+                                ))}
+                              </select>
+                            </label>
+                            <button type="button" className="ddb-secondary-button" disabled={character.druidNaturalRecoveryFreeCastUsedSinceLongRest === true || !rollReady || !derived.spells.some((spell) => spell.id === druidNaturalRecoverySpellId && spell.level >= 1 && druidLandCircleSpellIds(druidLevel, character.druidLandType).includes(spell.id))} onClick={() => {
+                              const spell = derived.spells.find((entry) => entry.id === druidNaturalRecoverySpellId);
+                              if (spell) void castSpell(spell, false, false, undefined, false, true);
+                            }}>Körvarázslat elmondása varázshely nélkül</button>
+                            {character.druidNaturalRecoveryFreeCastUsedSinceLongRest && <small>Az ingyenes körvarázslatot már felhasználtad a következő hosszú pihenőig.</small>}
+                          </div>
+                        )}
                         {entry.feature.id === "lands-aid" && (
                           <div className="ddb-feature-controls">
                             <small>
