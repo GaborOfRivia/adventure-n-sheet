@@ -337,6 +337,14 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     abilityScores: { str: 2, dex: 16, con: 9 },
   },
   {
+    id: "mm2025-piranha", name: "Pirája (Piranha)", creatureType: "Beast", size: "tiny", challengeRating: "0",
+    armorClass: 13, hitPoints: 1, speeds: { walk: 5, swim: 40 },
+    senses: ["Sötétlátás 60 láb"], traits: ["Víz alatti légzés: kizárólag víz alatt képes lélegezni."],
+    actions: [],
+    attacks: [{ id: "piranha-bite", name: "Harapás", attackBonus: 5, reach: "5 láb", damage: "1", damageType: "szúró", effect: "Előnnyel támad, ha a célpontnak nincs meg az összes életereje." }],
+    abilityScores: { str: 2, dex: 16, con: 9 },
+  },
+  {
     id: "mm2025-panther", name: "Párduc (Panther)", creatureType: "Beast", size: "medium", challengeRating: "1/4",
     armorClass: 13, hitPoints: 13, speeds: { walk: 50, climb: 40 },
     senses: ["Sötétlátás 60 láb"], traits: [],
