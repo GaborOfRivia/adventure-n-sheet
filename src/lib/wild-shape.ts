@@ -231,3 +231,8 @@ export function advanceDruidNatureSanctuaryDuration(remainingSeconds: number, el
 export function endsDruidNatureSanctuaryOnCondition(condition: string): boolean {
   return ["incapacitated", "paralyzed", "petrified", "stunned", "unconscious"].includes(condition);
 }
+
+
+export function endsDruidNatureSanctuaryOnDeath(deathSaveFailures: number): boolean {
+  return deathSaveFailures >= 3;
+}
