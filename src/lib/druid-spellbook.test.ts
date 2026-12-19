@@ -1,3 +1,4 @@
+import { druidLandCircleSpellIds } from "@/lib/druid-spellbook";
 import { druidCantripRangeWithPotentSpellcasting } from "@/lib/druid-spellbook";
 import { describe, expect, it } from "vitest";
 import type { Character } from "./character";
@@ -247,5 +248,15 @@ describe("Potent Spellcasting cantrip range", () => {
     expect(druidCantripRangeWithPotentSpellcasting("9 láb", 20, "potent-spellcasting")).toBe("9 láb");
     expect(druidCantripRangeWithPotentSpellcasting("30 láb", 14, "potent-spellcasting")).toBe("30 láb");
     expect(druidCantripRangeWithPotentSpellcasting("30 láb", 20, "primal-strike")).toBe("30 láb");
+  });
+});
+
+
+describe("Druid Land Circle spell selection", () => {
+  it("returns only the selected land's Circle Spells unlocked at the Druid's level", () => {
+    expect(druidLandCircleSpellIds(3, "arid")).toEqual(["blur", "burning-hands", "fire-bolt"]);
+    expect(druidLandCircleSpellIds(5, "polar")).toContain("sleet-storm");
+    expect(druidLandCircleSpellIds(5, "polar")).not.toContain("ice-storm");
+    expect(druidLandCircleSpellIds(20, undefined)).toEqual([]);
   });
 });

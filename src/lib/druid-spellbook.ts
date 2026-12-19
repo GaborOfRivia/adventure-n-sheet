@@ -209,6 +209,11 @@ const LAND_CIRCLE_SPELLS: Record<DruidLandType, { level: number; ids: string[] }
   ],
 };
 
+export function druidLandCircleSpellIds(level: number, landType?: DruidLandType): string[] {
+  if (!landType) return [];
+  return LAND_CIRCLE_SPELLS[landType].filter((tier) => level >= tier.level).flatMap((tier) => tier.ids);
+}
+
 export function druidAutomaticSpellIds(
   level: number,
   subclassId?: string,
