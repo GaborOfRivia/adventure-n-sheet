@@ -417,3 +417,27 @@ describe("Giant Frog, Giant Goat, and Giant Hyena action riders", () => {
     expect(form.bonusActions?.[0]).toContain("Harapás támadást");
   });
 });
+
+
+describe("Giant Boar, Giant Centipede, and Giant Crocodile attack effects", () => {
+  it("stores Giant Boar's charge rider on Gore", () => {
+    const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-boar")!;
+    expect(form.actions).toEqual([]);
+    expect(form.attacks?.[0].effect).toContain("Nagy vagy kisebb");
+    expect(form.attacks?.[0].effect).toContain("2d6 szúró");
+    expect(form.attacks?.[0].effect).toContain("Elesett");
+  });
+
+  it("stores Giant Centipede's Poisoned condition on Bite", () => {
+    const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-centipede")!;
+    expect(form.actions).toEqual([]);
+    expect(form.attacks?.[0].effect).toContain("következő köre kezdetéig Mérgezett");
+  });
+
+  it("keeps Giant Crocodile's Bite restriction with its Bite effect", () => {
+    const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-crocodile")!;
+    expect(form.actions).toHaveLength(1);
+    expect(form.actions?.[0]).toContain("Többtámadás");
+    expect(form.attacks?.find((attack) => attack.id === "giant-crocodile-bite")?.effect).toContain("nem célozható");
+  });
+});
