@@ -1,5 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { hasBeastSpellsMaterialRestriction } from "./wild-shape-spellcasting";
+import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "./wild-shape-spellcasting";
+
+describe("canCastMoonCircleSpellWhileWildShaped", () => {
+  it("allows always-prepared Circle of the Moon spells from Druid level 3", () => {
+    expect(canCastMoonCircleSpellWhileWildShaped(3, "circle-of-the-moon", "moonbeam", ["cure-wounds", "moonbeam", "starry-wisp"])).toBe(true);
+  });
+
+  it("does not allow Circle of the Moon spellcasting before level 3", () => {
+    expect(canCastMoonCircleSpellWhileWildShaped(2, "circle-of-the-moon", "moonbeam", ["moonbeam"])).toBe(false);
+  });
+
+  it("does not allow ordinary Druid spells through the Moon Circle exception", () => {
+    expect(canCastMoonCircleSpellWhileWildShaped(5, "circle-of-the-moon", "goodberry", ["cure-wounds", "moonbeam", "starry-wisp", "conjure-animals"])).toBe(false);
+  });
+
+  it("does not grant the exception to other Druid circles", () => {
+    expect(canCastMoonCircleSpellWhileWildShaped(3, "circle-of-the-stars", "guiding-bolt", ["guiding-bolt"])).toBe(false);
+  });
+});
 
 describe("hasBeastSpellsMaterialRestriction", () => {
   it("allows spells without material components", () => {
