@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, moonlightStepMaximumUses, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, moonlightStepMaximumUses, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 
 describe("Druid Wild Shape limits (2024 PHB)", () => {
   it("tracks known form counts, CR limits, and flight progression", () => {
@@ -197,5 +197,23 @@ describe("Circle of the Land features", () => {
     expect(druidNatureWardResistance(10, "circle-of-the-moon", "arid")).toBeUndefined();
     expect(druidNatureWardPoisonedImmunity(10, "circle-of-the-land")).toBe(true);
     expect(druidNatureWardPoisonedImmunity(9, "circle-of-the-land")).toBe(false);
+  });
+});
+
+
+describe("Druid Natural Recovery", () => {
+  it("uses half the Druid level rounded up as the recovery budget", () => {
+    expect(druidNaturalRecoveryBudget(6)).toBe(3);
+    expect(druidNaturalRecoveryBudget(7)).toBe(4);
+    expect(druidNaturalRecoveryBudget(20)).toBe(10);
+  });
+  it("recovers only expended level 1–5 spell slots within the remaining budget", () => {
+    expect(canRecoverDruidNaturalRecoverySlot(6, true, 0, 3, 0, 2, "spell")).toBe(true);
+    expect(canRecoverDruidNaturalRecoverySlot(6, true, 2, 1, 0, 4, "spell")).toBe(true);
+    expect(canRecoverDruidNaturalRecoverySlot(6, true, 2, 2, 0, 4, "spell")).toBe(false);
+    expect(canRecoverDruidNaturalRecoverySlot(6, true, 0, 6, 0, 1, "spell")).toBe(false);
+    expect(canRecoverDruidNaturalRecoverySlot(6, true, 0, 1, 1, 4, "spell")).toBe(false);
+    expect(canRecoverDruidNaturalRecoverySlot(6, true, 0, 1, 0, 4, "pact")).toBe(false);
+    expect(canRecoverDruidNaturalRecoverySlot(5, true, 0, 1, 0, 4, "spell")).toBe(false);
   });
 });
