@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BardSpellbook } from "@/components/BardSpellbook";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
+import { hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
 import { WildShapeBeastCatalog } from "@/components/WildShapeBeastCatalog";
 import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
@@ -1569,6 +1570,16 @@ function Index() {
   async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false) {
     if (!rollReady) return;
     setRollError("");
+    if (character.activeWildShapeFormId) {
+      if (druidLevel < 18) {
+        setRollError("Állatformában nem varázsolhatsz. A Bestia varázslatok képesség a druida 18. szintjén oldja fel ezt a korlátozást.");
+        return;
+      }
+      if (hasBeastSpellsMaterialRestriction(spell.components)) {
+        setRollError("Állatformában a Bestia varázslatok képesség ellenére sem mondhatsz el olyan varázslatot, amelynek meghatározott értékű vagy elfogyasztott anyagi összetevője van.");
+        return;
+      }
+    }
     if (character.barbarianRageActive) {
       setRollError("Dühöngés közben nem varázsolhatsz, és nem tarthatsz fenn összpontosítást.");
       return;
