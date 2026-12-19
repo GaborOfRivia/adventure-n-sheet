@@ -40,7 +40,7 @@ import {
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
-import { advanceWildShapeDuration, druidWildShapeLimits, parseWildShapeAttacks, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, druidWildShapeLimits, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -7212,14 +7212,35 @@ function Index() {
               limits={wildShapeLimits}
               knownFormCount={(character.wildShapeForms ?? []).length}
               knownFormIds={(character.wildShapeForms ?? []).map((form) => form.id)}
-              onChoose={(form) => {
-                if ((character.wildShapeForms ?? []).length >= wildShapeLimits.knownForms) {
-                  setSpellCastNotice("Elérted az ismert állatformák számodra engedélyezett maximumát.");
-                  return;
-                }
+              knownForms={(character.wildShapeForms ?? []).map(({ id, name }) => ({ id, name }))}
+              canReplaceKnownForm={!character.druidWildShapeFormChangedSinceLongRest}
+              onChoose={(form, replaceFormId) => {
                 const invalid = validateWildShapeForm(form, wildShapeLimits);
                 if (invalid) {
                   setSpellCastNotice(invalid);
+                  return;
+                }
+                if (replaceFormId) {
+                  const replacement = replaceKnownWildShapeForm(
+                    character.wildShapeForms ?? [],
+                    replaceFormId,
+                    form,
+                    character.druidWildShapeFormChangedSinceLongRest,
+                  );
+                  if (!replacement) {
+                    setSpellCastNotice("Hosszú pihenőnként csak egy ismert formát cserélhetsz le.");
+                    return;
+                  }
+                  setCharacter((current) => ({
+                    ...current,
+                    wildShapeForms: replacement.forms,
+                    druidWildShapeFormChangedSinceLongRest: replacement.changedSinceLongRest,
+                  }));
+                  setSpellCastNotice(`${form.name}: lecserélted a kiválasztott ismert állatformát.`);
+                  return;
+                }
+                if ((character.wildShapeForms ?? []).length >= wildShapeLimits.knownForms) {
+                  setSpellCastNotice("Elérted az ismert állatformák számodra engedélyezett maximumát. Hosszú pihenő után egy meglévő formát lecserélhetsz.");
                   return;
                 }
                 setCharacter((current) => ({ ...current, wildShapeForms: [...(current.wildShapeForms ?? []), form] }));
