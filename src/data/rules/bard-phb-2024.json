@@ -1215,10 +1215,12 @@
         "ability": "wis"
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid"
       ]
     },
     {
@@ -1327,10 +1329,12 @@
         "materialDescription": "egy kő, egy gally és egy zöld növény"
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid"
       ]
     },
     {
