@@ -410,8 +410,8 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     id: "mm2025-rhinoceros", name: "Orrszarvú (Rhinoceros)", creatureType: "Beast", size: "large", challengeRating: "2",
     armorClass: 13, hitPoints: 45, speeds: { walk: 40 },
     senses: [], traits: [],
-    actions: ["Rohanás: ha az orrszarvú legalább 20 lábat egyenes vonalban mozog közvetlenül a találat előtt, a célpont további 2d8 szúró sebzést szenved, és elesik."],
-    attacks: [{ id: "rhinoceros-gore", name: "Öklelés", attackBonus: 7, reach: "5 láb", damage: "2d8+5", damageType: "szúró" }],
+    actions: [],
+    attacks: [{ id: "rhinoceros-gore", name: "Öklelés", attackBonus: 7, reach: "5 láb", damage: "2d8+5", damageType: "szúró", effect: "Ha a célpont Nagy vagy kisebb méretű, és az orrszarvú közvetlenül a találat előtt legalább 20 lábat egyenes vonalban mozgott felé, a célpont további 2d8 szúró sebzést szenved, és Elesett állapotba kerül." }],
     abilityScores: { str: 21, dex: 8, con: 15 }, savingThrowBonuses: { str: 7 },
   },
   {
