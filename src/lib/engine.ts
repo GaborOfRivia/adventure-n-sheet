@@ -896,6 +896,12 @@ export function deriveSheet(
   const rollAdjustments: DerivedSheet["rollAdjustments"] = [];
   const damageResistances: string[] = [];
   const featureResources: DerivedResource[] = [];
+  const landWardResistance = druidNatureWardResistance(
+    classLevelMap.druid ?? 0,
+    character.subclasses?.druid,
+    character.druidLandType,
+  );
+  if (landWardResistance) damageResistances.push(landWardResistance);
 
   if (
     character.barbarianZealotRageOfTheGodsActive === true &&
