@@ -3352,9 +3352,11 @@
       },
       "englishName": "Protection From Evil And Good",
       "classes": [
+        "cleric",
         "druid"
       ],
       "classIds": [
+        "cleric",
         "druid"
       ]
     },
