@@ -95,3 +95,21 @@ export function canSummonWildCompanion(
 ): boolean {
   return !familiarActive && !actionAlreadyUsed && paymentAvailable;
 }
+
+
+export function canWildResurgenceRestoreShape(
+  wildShapeUses: number,
+  spellSlotUses: number,
+  usedThisTurn: boolean,
+): boolean {
+  return wildShapeUses <= 0 && spellSlotUses > 0 && !usedThisTurn;
+}
+
+export function canWildResurgenceRestoreSpellSlot(
+  wildShapeUses: number,
+  spellSlotUses: number,
+  spellSlotMaximum: number,
+  usedSinceLongRest: boolean,
+): boolean {
+  return wildShapeUses > 0 && spellSlotUses < spellSlotMaximum && !usedSinceLongRest;
+}
