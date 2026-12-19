@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidPrimalStrikeDamageDice, druidWildShapeLimits, moonlightStepMaximumUses, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, moonlightStepMaximumUses, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 
 describe("Druid Wild Shape limits (2024 PHB)", () => {
   it("tracks known form counts, CR limits, and flight progression", () => {
@@ -176,5 +176,26 @@ describe("Circle of the Moon features", () => {
     expect(canUseLunarForm(true, false)).toBe(true);
     expect(canUseLunarForm(false, false)).toBe(false);
     expect(canUseLunarForm(true, true)).toBe(false);
+  });
+});
+
+
+describe("Circle of the Land features", () => {
+  it("scales Lands Aid from 2d6 to 4d6 at Druid levels 10 and 14", () => {
+    expect(druidLandsAidDamageDice(3)).toBe("2d6");
+    expect(druidLandsAidDamageDice(9)).toBe("2d6");
+    expect(druidLandsAidDamageDice(10)).toBe("3d6");
+    expect(druidLandsAidDamageDice(14)).toBe("4d6");
+  });
+
+  it("grants Nature's Ward resistance based on the chosen land and Poisoned immunity at level 10", () => {
+    expect(druidNatureWardResistance(10, "circle-of-the-land", "arid")).toBe("fire");
+    expect(druidNatureWardResistance(10, "circle-of-the-land", "polar")).toBe("cold");
+    expect(druidNatureWardResistance(10, "circle-of-the-land", "temperate")).toBe("lightning");
+    expect(druidNatureWardResistance(10, "circle-of-the-land", "tropical")).toBe("poison");
+    expect(druidNatureWardResistance(9, "circle-of-the-land", "arid")).toBeUndefined();
+    expect(druidNatureWardResistance(10, "circle-of-the-moon", "arid")).toBeUndefined();
+    expect(druidNatureWardPoisonedImmunity(10, "circle-of-the-land")).toBe(true);
+    expect(druidNatureWardPoisonedImmunity(9, "circle-of-the-land")).toBe(false);
   });
 });

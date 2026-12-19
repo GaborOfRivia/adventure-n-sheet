@@ -40,7 +40,7 @@ import {
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
-import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidPrimalStrikeDamageDice, druidWildShapeLimits, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -957,6 +957,25 @@ function Index() {
     setSpellCastNotice(`Fődruida · Természetmágus: ${usesToConvert} Alakváltás-használatot átváltottál egy ${slotLevel}. szintű varázshelyre. Hosszú pihenőig nem használhatod újra.`);
   }
 
+  async function useLandsAid() {
+    if (!wildShapeResource || wildShapeResource.current <= 0 || character.turnActionUsage?.action === true || !rollReady) return;
+    const dice = druidLandsAidDamageDice(druidLevel);
+    const spellSaveDc = 8 + derived.proficiencyBonus + derived.abilities.wis.modifier;
+    setCharacter((current) => {
+      const featureUses = current.resources?.featureUses ?? {};
+      const currentUses = featureUses[wildShapeResource.id] ?? wildShapeResource.max;
+      if (currentUses <= 0 || current.turnActionUsage?.action === true) return current;
+      return {
+        ...current,
+        resources: { ...current.resources, featureUses: { ...featureUses, [wildShapeResource.id]: currentUses - 1 } },
+        turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), action: true },
+      };
+    });
+    setSpellCastNotice(`A föld segítsége: válassz egy pontot 60 lábon belül. 10 láb sugarú gömb; Alkotmány mentő DC ${spellSaveDc}; sebzés ${dice}, siker esetén fele. Egy általad választott lény ${dice} ÉP-t gyógyul.`);
+    await performRoll(dice, `A föld segítsége · Nekrotikus sebzés · CON mentő DC ${spellSaveDc}`, "damage");
+    await performRoll(dice, "A föld segítsége · Gyógyítás", "damage");
+  }
+
   function useMoonlightStep() {
     if (!canUseMoonlightStep(moonlightStepRemaining, character.turnActionUsage?.bonusAction === true)) return;
     setCharacter((current) => {
@@ -1089,6 +1108,8 @@ function Index() {
 
   function toggleCondition(condition: ConditionId) {
     setCharacter((current) => {
+      const druidLevel = current.classLevels.find((item) => item.classId === "druid")?.level ?? 0;
+      if (condition === "poisoned" && druidNatureWardPoisonedImmunity(druidLevel, current.subclasses?.druid)) return current;
       const barbarianLevel = current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
       if (isMindlessRageImmuneCondition(
         barbarianLevel,
@@ -3766,7 +3787,10 @@ function Index() {
                   type="button"
                   aria-pressed={character.conditions.includes(condition)}
                   className={character.conditions.includes(condition) ? "active" : ""}
-                  disabled={character.barbarianRageActive === true && character.subclasses?.barbarian === "path-of-the-berserker" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 6 && (condition === "charmed" || condition === "frightened") && !character.conditions.includes(condition)}
+                  disabled={
+                    (character.barbarianRageActive === true && character.subclasses?.barbarian === "path-of-the-berserker" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 6 && (condition === "charmed" || condition === "frightened") && !character.conditions.includes(condition)) ||
+                    (condition === "poisoned" && druidNatureWardPoisonedImmunity(druidLevel, character.subclasses?.druid) && !character.conditions.includes(condition))
+                  }
                   onClick={() => toggleCondition(condition)}
                 >
                   {CONDITION_LABELS[condition]}
@@ -4001,6 +4025,31 @@ function Index() {
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {entry.feature.id === "lands-aid" && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Mágikus cselekvés · költség: 1 Alakváltás-használat. Válassz egy pontot 60 lábon belül; a 10 láb sugarú gömbben minden általad választott lény Alkotmány mentőt dob a varázslatmentő DC ellen. Sikertelenség: teljes nekrotikus sebzés; siker: fele. Egy általad választott lény ugyanennyi ÉP-t gyógyul.
+                            </small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={!wildShapeResource || wildShapeResource.current <= 0 || character.turnActionUsage?.action === true || !rollReady}
+                              onClick={() => void useLandsAid()}
+                            >
+                              A föld segítsége · {druidLandsAidDamageDice(druidLevel)}
+                            </button>
+                          </div>
+                        )}
+                        {entry.feature.id === "natures-ward" && (
+                          <div className="ddb-feature-controls">
+                            <small>
+                              Immunis vagy a Mérgezett állapotra. A választott területtípusod ellenállást ad:
+                              {druidNatureWardResistance(druidLevel, character.subclasses?.druid, character.druidLandType)
+                                ? ` ${druidNatureWardResistance(druidLevel, character.subclasses?.druid, character.druidLandType)} sebzés.`
+                                : " válassz területtípust a druida varázskönyvében."}
+                            </small>
+                          </div>
+                        )}
                         {entry.feature.id === "improved-circle-forms" && (
                           <div className="ddb-feature-controls">
                             <small>Alakváltás közben a támadásaid sebzése lehet a bestia normál sebzéstípusa vagy sugárzó (minden találatnál külön választható). A Bölcsesség-módosítód hozzáadódik az Alakváltás közbeni Alkotmány mentődobásaidhoz.</small>
@@ -5356,7 +5405,7 @@ function Index() {
                             <small>Hátralévő hosszú pihenők: {character.divineInterventionCooldown}</small>
                           )}
                       </div>
-                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && entry.feature.id !== "wild-companion" && (
+                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && entry.feature.id !== "wild-companion" && entry.feature.id !== "lands-aid" && (
                         <button
                           type="button"
                           disabled={
