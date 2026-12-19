@@ -340,3 +340,27 @@ describe("Crocodile Bite effect", () => {
     });
   });
 });
+
+
+describe("Giant Crocodile movement", () => {
+  it("includes the 50-foot swim speed from the Monster Manual", () => {
+    const giantCrocodile = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-crocodile")!;
+    expect(giantCrocodile.speeds).toMatchObject({ walk: 30, swim: 50 });
+  });
+});
+
+
+describe("Crocodile movement", () => {
+  it("includes the 30-foot swim speed from the Monster Manual", () => {
+    const crocodile = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-crocodile")!;
+    expect(crocodile.speeds).toMatchObject({ walk: 20, swim: 30 });
+  });
+});
+
+
+describe("Draft Horse movement", () => {
+  it("uses the 40-foot walking speed from the Monster Manual", () => {
+    const draftHorse = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-draft-horse")!;
+    expect(draftHorse.speeds).toMatchObject({ walk: 40 });
+  });
+});
