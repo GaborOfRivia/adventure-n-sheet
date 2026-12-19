@@ -68,17 +68,21 @@ describe("Wild Shape known-form replacement", () => {
   const replacement = { ...known[0], id: "catalog-owl", name: "Bagoly" };
 
   it("replaces exactly the selected form while preserving its saved identity", () => {
-    const result = replaceKnownWildShapeForm(known, "known-wolf", replacement, false);
+    const result = replaceKnownWildShapeForm(known, "known-wolf", replacement, false, true);
     expect(result?.forms.map((form) => [form.id, form.name])).toEqual([["known-wolf", "Bagoly"], ["known-bear", "Medve"]]);
     expect(result?.changedSinceLongRest).toBe(true);
   });
 
+  it("rejects replacement if no Long Rest has made it available", () => {
+    expect(replaceKnownWildShapeForm(known, "known-wolf", replacement, false, false)).toBeNull();
+  });
+
   it("rejects a second replacement before the next Long Rest", () => {
-    expect(replaceKnownWildShapeForm(known, "known-wolf", replacement, true)).toBeNull();
+    expect(replaceKnownWildShapeForm(known, "known-wolf", replacement, true, true)).toBeNull();
   });
 
   it("rejects an unknown replacement target", () => {
-    expect(replaceKnownWildShapeForm(known, "missing", replacement, false)).toBeNull();
+    expect(replaceKnownWildShapeForm(known, "missing", replacement, false, true)).toBeNull();
   });
 });
 
