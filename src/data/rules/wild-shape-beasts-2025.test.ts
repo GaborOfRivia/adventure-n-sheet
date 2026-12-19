@@ -38,6 +38,7 @@ describe("additional 2025 Monster Manual Beast forms", () => {
     expect(form("mm2025-jackal")).toMatchObject({ challengeRating: "0", armorClass: 12, hitPoints: 3 });
     expect(form("mm2025-lion")).toMatchObject({ challengeRating: "1", armorClass: 12, hitPoints: 22 });
     expect(form("mm2025-killer-whale")).toMatchObject({ challengeRating: "3", armorClass: 12, hitPoints: 90 });
+    expect(form("mm2025-killer-whale").speeds).toMatchObject({ swim: 60 });
     expect(form("mm2025-lizard")).toMatchObject({ challengeRating: "0", armorClass: 10, hitPoints: 2 });
   });
 
