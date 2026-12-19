@@ -255,7 +255,8 @@ describe("twelfth batch of 2025 Monster Manual Beast forms", () => {
     expect(form("mm2025-venomous-snake")).toMatchObject({ challengeRating: "1/8", armorClass: 12, hitPoints: 5, speeds: { walk: 30, swim: 30 }, senses: ["Vaklátás 10 láb"] });
     expect(form("mm2025-venomous-snake").attacks?.[0]).toMatchObject({ attackBonus: 4, damage: "1d4+2", effect: expect.stringContaining("1d6") });
     expect(form("mm2025-vulture")).toMatchObject({ challengeRating: "0", armorClass: 10, hitPoints: 5, speeds: { fly: 50 } });
-    expect(form("mm2025-warhorse")).toMatchObject({ challengeRating: "1/2", armorClass: 11, hitPoints: 19, speeds: { walk: 50 } });
+    expect(form("mm2025-warhorse")).toMatchObject({ challengeRating: "1/2", armorClass: 11, hitPoints: 19, speeds: { walk: 60 } });
+    expect(form("mm2025-warhorse").attacks?.[0]).toMatchObject({ damage: "2d4+4" });
     expect(form("mm2025-warhorse").attacks?.[0].effect).toContain("2d4");
     expect(form("mm2025-weasel")).toMatchObject({ challengeRating: "0", armorClass: 13, hitPoints: 1, speeds: { climb: 30 } });
     expect(form("mm2025-wolf")).toMatchObject({ challengeRating: "1/4", armorClass: 12, hitPoints: 11, speeds: { walk: 40 } });
