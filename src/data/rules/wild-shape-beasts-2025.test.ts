@@ -143,7 +143,10 @@ describe("sixth batch of 2025 Monster Manual Beast forms", () => {
     expect(form("mm2025-scorpion")).toMatchObject({ challengeRating: "0", armorClass: 11, hitPoints: 1 });
     expect(form("mm2025-seahorse")).toMatchObject({ challengeRating: "0", armorClass: 12, hitPoints: 1, speeds: { swim: 20 }, attacks: [] });
     expect(form("mm2025-spider")).toMatchObject({ challengeRating: "0", armorClass: 12, hitPoints: 1, speeds: { climb: 20 } });
-    expect(form("mm2025-rhinoceros").actions?.join(" ")).toContain("további 2d8 szúró sebzést");
+    expect(form("mm2025-rhinoceros").actions).toEqual([]);
+    expect(form("mm2025-rhinoceros").attacks?.[0].effect).toContain("Nagy vagy kisebb méretű");
+    expect(form("mm2025-rhinoceros").attacks?.[0].effect).toContain("további 2d8 szúró sebzést");
+    expect(form("mm2025-rhinoceros").attacks?.[0].effect).toContain("Elesett állapotba kerül");
     expect(form("mm2025-saber-toothed-tiger").actions?.join(" ")).toContain("két Hasítás támadást");
     expect(form("mm2025-seahorse").actions?.join(" ")).toContain("alkalmi támadást");
     expect(form("mm2025-spider").traits?.join(" ")).toContain("Hálóvándor");
