@@ -59,7 +59,7 @@ describe("additional 2025 Monster Manual Beast forms", () => {
     expect(form("mm2025-giant-badger")).toMatchObject({ challengeRating: "1/4", armorClass: 13, hitPoints: 15, speeds: { walk: 30, burrow: 10 } });
     expect(form("mm2025-giant-boar")).toMatchObject({ challengeRating: "2", hitPoints: 42 });
     expect(form("mm2025-giant-centipede").attacks?.[0]).toMatchObject({ attackBonus: 4, damage: "1d4+2" });
-    expect(form("mm2025-giant-constrictor-snake")).toMatchObject({ challengeRating: "2", hitPoints: 60 });
+    expect(form("mm2025-giant-constrictor-snake")).toMatchObject({ challengeRating: "2", hitPoints: 60, speeds: { walk: 30, swim: 30 } });
     expect(form("mm2025-giant-crab")).toMatchObject({ challengeRating: "1/8", armorClass: 15 });
     expect(form("mm2025-giant-crocodile")).toMatchObject({ challengeRating: "5", hitPoints: 85 });
     expect(form("mm2025-giant-frog")).toMatchObject({ challengeRating: "1/4", hitPoints: 18 });
