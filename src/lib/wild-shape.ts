@@ -1,5 +1,19 @@
 import type { WildShapeForm } from "@/lib/character";
 
+export function replaceKnownWildShapeForm(
+  knownForms: WildShapeForm[],
+  replaceFormId: string,
+  replacement: WildShapeForm,
+  changedSinceLongRest: boolean,
+): { forms: WildShapeForm[]; changedSinceLongRest: true } | null {
+  if (!replaceFormId || changedSinceLongRest) return null;
+  if (!knownForms.some((form) => form.id === replaceFormId)) return null;
+  return {
+    forms: knownForms.map((form) => form.id === replaceFormId ? { ...replacement, id: replaceFormId } : form),
+    changedSinceLongRest: true,
+  };
+}
+
 export interface WildShapeLimits {
   knownForms: number;
   maximumChallengeRating: number;
