@@ -489,3 +489,16 @@ describe("Giant Shark and Giant Squid attack riders", () => {
     expect(form.attacks?.find((attack) => attack.id === "giant-squid-tentacle")?.effect).toContain("maga felé húzhatja");
   });
 });
+
+
+describe("Piranha stat block", () => {
+  it("includes the individual Piranha as a Beast, not as a swarm", () => {
+    const form = WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-piranha")!;
+    expect(form.creatureType).toBe("Beast");
+    expect(form.size).toBe("tiny");
+    expect(form.challengeRating).toBe("0");
+    expect(form.speeds).toEqual({ walk: 5, swim: 40 });
+    expect(form.traits?.join(" ")).toContain("Víz alatti légzés");
+    expect(form.attacks?.[0].effect).toContain("nincs meg az összes életereje");
+  });
+});
