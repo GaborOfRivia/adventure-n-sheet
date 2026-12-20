@@ -6312,9 +6312,9 @@
       "name": "Hatalomszó: gyógyítás",
       "level": 9,
       "school": "Bűbáj",
-      "description": "Egy hatótávon belüli lényt gyógyító szóval érintesz meg. A célpont teljes életerőre gyógyul, és megszűnik rajta a Megbénult, Megsüketült és Megvakult állapot; ha Fekvő állapotban van, felállhat.",
+      "description": "Egy általad látott, hatótávon belüli lény visszanyeri az összes ÉP-jét. Megszűnik rajta a Bűvölt, Rettegett, Bénult, Mérgezett vagy Kábult állapot. Ha Fekvő állapotban van, a reakciójával felállhat.",
       "castingTime": "1 akció",
-      "range": "Érintés",
+      "range": "60 láb",
       "duration": "Azonnali",
       "components": {
         "verbal": true,

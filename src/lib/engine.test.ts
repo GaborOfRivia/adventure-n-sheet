@@ -2356,3 +2356,26 @@ describe("Druida · Vad alak ellenállásai", () => {
     expect(deriveSheet(character, SRD_CONTENT).damageResistances).not.toContain("cold");
   });
 });
+
+
+describe("PHB 2024 healing spell data", () => {
+  it("uses the correct Power Word Heal range and removes the listed conditions", () => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "power-word-heal");
+    expect(spell).toBeDefined();
+    expect(spell?.range).toBe("60 láb");
+    expect(spell?.healingMode).toBe("full");
+    expect(spell?.description).toContain("Bűvölt");
+    expect(spell?.description).toContain("Rettegett");
+    expect(spell?.description).toContain("Bénult");
+    expect(spell?.description).toContain("Mérgezett");
+    expect(spell?.description).toContain("Kábult");
+    expect(spell?.description).toContain("reakciójával felállhat");
+  });
+
+  it("keeps Mass Cure Wounds on the 2024 PHB formula and class list", () => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "mass-cure-wounds");
+    expect(spell?.damageFormula).toBe("5d8+@spell.mod");
+    expect(spell?.upcast).toEqual({ formulaPerLevel: "1d8", startsAtLevel: 5 });
+    expect(spell?.classIds).toEqual(["bard", "cleric", "druid"]);
+  });
+});
