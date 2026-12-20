@@ -2076,7 +2076,7 @@
       "englishName": "Befuddlement",
       "source": "PHB2024",
       "features": [],
-      "description": "Pszichikus támadással sújtod egy lény elméjét. Sikertelen Intelligencia-mentődobás esetén jelentős pszichikus sebzést szenved, és bizonyos mentális képességei sérülnek.",
+      "description": "Egy lény elméjét pszichikus energiával támadod meg. Intelligencia-mentődobást tesz; sikertelen mentő esetén 10d12 pszichikus sebzést szenved, és nem tud varázslatot elmondani vagy Mágia-akciót végrehajtani. 30 naponta megismételheti a mentődobást, siker esetén megszüntetve a hatást. Sikeres mentő esetén csak a sebzés fele éri.",
       "school": "Enchantment",
       "level": 8,
       "castingTime": "Action",
@@ -2095,7 +2095,14 @@
       ],
       "classIds": [
         "bard"
-      ]
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "int"
+      },
+      "damageFormula": "10d12",
+      "damageType": "pszichikus",
+      "saveSuccess": "half"
     },
     {
       "id": "dominate-monster",
