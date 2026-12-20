@@ -92,6 +92,7 @@ import {
   resolveFormula,
   resolveRollMode,
   spellDamageFormulaAtLevel,
+  scaleCantripDamageFormula,
   tollTheDeadDamageFormula,
   spellRollOptionFormulaAtLevel,
   spellTargetCountAtLevel,
@@ -2454,7 +2455,7 @@ function Index() {
       const totalCharacterLevel = character.classLevels.reduce((total, entry) => total + entry.level, 0) || character.level;
       let formula = spell.id === "toll-the-dead"
         ? tollTheDeadDamageFormula(totalCharacterLevel, tollTheDeadTargetWasMissingHp)
-        : damageFormula ? resolveFormula(damageFormula, spellContext) : undefined;
+        : damageFormula ? resolveFormula(spell.level === 0 ? scaleCantripDamageFormula(damageFormula, totalCharacterLevel) : damageFormula, spellContext) : undefined;
       if (spell.id === "toll-the-dead") setTollTheDeadTargetMissingHp(false);
       if (spell.rollOptions?.length) formula = undefined;
       const isLifeDomain = character.subclasses?.cleric === "life-domain";
