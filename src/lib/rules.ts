@@ -70,6 +70,7 @@ export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
   classes: BASE_SRD_CONTENT.classes.map((rule) =>
     rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule,
   ),
+  feats: [...BASE_SRD_CONTENT.feats, ...FIGHTER_PHB_CONTENT.feats],
 });
 const BARD_PHB_CONTENT: ContentPack = contentPackSchema.parse(bardPhbContentData);
 const DRUID_PHB_CONTENT: ContentPack = contentPackSchema.parse(druidPhbContentData);
