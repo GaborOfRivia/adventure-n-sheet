@@ -7154,7 +7154,7 @@ function Index() {
                               mágikus hatásokra és mágikus tárgyakra is alkalmazd a varázslat szabályait.
                             </p>
                           )}
-                          {["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura", "gate", "aura-of-vitality"].includes(character.concentrationSpell.spellId) && (
+                          {["calm-emotions", "hold-person", "banishment", "spirit-guardians", "enhance-ability", "protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "conjure-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "holy-aura", "gate", "aura-of-vitality", "wall-of-fire", "flaming-sphere", "moonbeam", "call-lightning", "spike-growth", "conjure-woodland-beings", "incendiary-cloud", "heat-metal", "wall-of-thorns"].includes(character.concentrationSpell.spellId) && (
                             <>
                               {character.concentrationSpell.spellId === "calm-emotions" && (
                                 <p className="ddb-muted">
@@ -7362,6 +7362,27 @@ function Index() {
                                 <p className="ddb-muted">
                                   Gonosz és jó elűzése (Dispel Evil and Good): önmagadat véded a felsorolt természetfeletti lényekkel szemben. Jegyezd fel az érintett lényt, ha akcióval megpróbálod visszaküldeni a saját síkjára.
                                 </p>
+                              )}
+                              {["wall-of-fire", "flaming-sphere", "moonbeam", "call-lightning", "spike-growth", "conjure-woodland-beings", "incendiary-cloud", "heat-metal", "wall-of-thorns"].includes(character.concentrationSpell.spellId) && (
+                                <>
+                                  <p className="ddb-muted">
+                                    A varázslat ismétlődő vagy kiváltott sebzését minden szabály szerinti alkalommal külön dobd.
+                                    Több célpont esetén minden lény mentőjét külön kezeld; ez a gomb egyszerre egy sebzésdobást indít.
+                                  </p>
+                                  <div className="ddb-spellbook-entry-actions">
+                                    {derived.spells.find((spell) => spell.id === character.concentrationSpell?.spellId)?.rollOptions?.map((option) => (
+                                      <button
+                                        key={option.id}
+                                        type="button"
+                                        className="ddb-spellbook-cast-button"
+                                        disabled={!rollReady}
+                                        onClick={() => void rollActiveSpellOption(character.concentrationSpell!.spellId, option.id)}
+                                      >
+                                        {option.label} dobása
+                                      </button>
+                                    ))}
+                                  </div>
+                                </>
                               )}
                               <label className="ddb-inline-edit">
                                 Követett elem ({character.concentrationSpell.targetNames?.length ?? 0}/{character.concentrationSpell.targetLimit ?? 20})
