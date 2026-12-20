@@ -54,8 +54,8 @@ describe("Eldritch Knight spellcasting (2024 PHB)", () => {
 
   it("limits preparation to Wizard spells of a level with an available slot", () => {
     const spells = SRD_CONTENT.spells.filter((spell) => spell.source === "PHB2024");
-    const wizardLevel1 = spells.find((spell) => spell.id === "shield");
-    const wizardLevel2 = spells.find((spell) => spell.id === "misty-step");
+    const wizardLevel1 = spells.find((spell) => spell.id === "charm-person");
+    const wizardLevel2 = spells.find((spell) => spell.id === "see-invisibility");
     expect(wizardLevel1 && isWizardSpell(wizardLevel1)).toBe(true);
     expect(wizardLevel2 && isWizardSpell(wizardLevel2)).toBe(true);
     if (wizardLevel1 && wizardLevel2) {
