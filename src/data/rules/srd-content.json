@@ -4657,7 +4657,7 @@
           "damageType": "sugárzó",
           "upcast": {
             "formulaPerLevel": "1d8",
-            "startsAtLevel": 5
+            "startsAtLevel": 3
           }
         },
         {
@@ -4667,10 +4667,21 @@
           "damageType": "nekrotikus",
           "upcast": {
             "formulaPerLevel": "1d8",
-            "startsAtLevel": 5
+            "startsAtLevel": 3
           }
         }
-      ]
+      ],
+      "classIds": [
+        "cleric"
+      ],
+      "classes": [
+        "cleric"
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "saveSuccess": "half"
     },
     {
       "source": "PHB2024",
