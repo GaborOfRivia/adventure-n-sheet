@@ -184,7 +184,7 @@ export const spellSchema = z.object({
     })
     .optional(),
   saveSuccess: z.enum(["half", "none"]).optional(),
-  healingMode: z.enum(["full"]).optional(),
+  healingMode: z.enum(["full", "pool"]).optional(),
   secondaryDamage: z.object({
     formula: formulaSchema,
     damageType: z.string().trim().min(1),
