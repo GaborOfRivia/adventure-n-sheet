@@ -2371,11 +2371,12 @@ function Index() {
                 ? { damageType: previousConcentration.damageType }
                 : {}),
               ...(["bless", "bane"].includes(spell.id) ? { targetLimit: 3 + Math.max(0, (slot?.level ?? spell.level) - 1) } : {}),
+              ...(spell.id === "beacon-of-hope" ? { targetLimit: 0 } : {}),
               ...(["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "gate"].includes(spell.id) ? { targetLimit: 1 } : {}),
               ...(["enhance-ability", "hold-person"].includes(spell.id) ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 2) } : {}),
               ...(spell.id === "banishment" ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 4) } : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
-                ? { targetNames: previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, (slot?.level ?? spell.level) - 1) : ["enhance-ability", "hold-person"].includes(spell.id) ? 1 + Math.max(0, (slot?.level ?? spell.level) - 2) : ["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake"].includes(spell.id) ? 1 : spell.id === "banishment" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 4) : 20) }
+                ? { targetNames: spell.id === "beacon-of-hope" ? previousConcentration.targetNames : previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, (slot?.level ?? spell.level) - 1) : ["enhance-ability", "hold-person"].includes(spell.id) ? 1 + Math.max(0, (slot?.level ?? spell.level) - 2) : ["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake"].includes(spell.id) ? 1 : spell.id === "banishment" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 4) : 20) }
                 : {}),
             }
           : current.concentrationSpell;
@@ -7109,6 +7110,28 @@ function Index() {
                                 ? "Saját Kéregbőr-páncélosztály kikapcsolása"
                                 : "Saját karakterre alkalmazás (legalább 17 Páncélosztály)"}
                             </button>
+                          )}
+                          {character.concentrationSpell.spellId === "beacon-of-hope" && (
+                            <>
+                              <p className="ddb-muted">
+                                A 30 lábon belül kiválasztott lények Bölcsesség- és halálmentőikre előnyt kapnak, és minden gyógyításnál a gyógyító kockák maximális értékét kapják.
+                              </p>
+                              <label className="ddb-inline-edit">
+                                A remény jelzőfényének célpontjai ({character.concentrationSpell.targetNames?.length ?? 0})
+                                <input
+                                  type="text"
+                                  value={(character.concentrationSpell.targetNames ?? []).join(", ")}
+                                  placeholder="Célpontok nevei vesszővel elválasztva"
+                                  onChange={(event) => setCharacter((current) => {
+                                    const active = current.concentrationSpell;
+                                    if (!active || active.spellId !== "beacon-of-hope") return current;
+                                    const targetNames = event.target.value.split(",").map((name) => name.trim()).filter(Boolean);
+                                    return { ...current, concentrationSpell: { ...active, targetNames } };
+                                  })}
+                                />
+                              </label>
+                              <p className="ddb-muted">Bármennyi, a hatótávon belüli célpont megadható. A saját karaktered nevét is add hozzá, ha rá is vonatkozzon a hatás.</p>
+                            </>
                           )}
                           {character.concentrationSpell.spellId === "bless" && (
                             <>
