@@ -16,7 +16,7 @@ import {
   proficiencyBonus,
   skillBonus,
 } from "./character";
-import { SRD_CONTENT } from "./rules";
+import { CLASSES, SRD_CONTENT } from "./rules";
 import { contentPackSchema } from "@/types/rules";
 import { WEAPON_CATALOG, WEAPON_BY_ID } from "./weapons";
 
@@ -765,3 +765,27 @@ describe("2024 character calculations", () => {
   });
 
 });
+
+describe("Fighter PHB 2024 class progression data", () => {
+  it("uses the PHB Fighter class features and scaling resource thresholds", () => {
+    const fighter = CLASSES.find((entry) => entry.id === "fighter");
+    expect(fighter?.source).toBe("PHB2024");
+    expect(fighter?.features.map((feature) => feature.id)).toEqual([
+      "fighting-style", "second-wind", "weapon-mastery", "action-surge", "tactical-mind",
+      "fighter-subclass", "ability-score-improvement", "extra-attack", "tactical-shift",
+      "indomitable", "tactical-master", "two-extra-attacks", "studied-attacks", "epic-boon",
+      "three-extra-attacks",
+    ]);
+    const secondWind = fighter?.features.find((feature) => feature.id === "second-wind");
+    expect(secondWind?.uses).toMatchObject({
+      max: "2", recharge: "short", shortRestRecovery: 1,
+      scaling: { classId: "fighter", values: [{ level: 4, value: "3" }, { level: 10, value: "4" }, { level: 17, value: "5" }] },
+    });
+    const actionSurge = fighter?.features.find((feature) => feature.id === "action-surge");
+    expect(actionSurge?.uses?.scaling?.values).toEqual([{ level: 17, value: "2" }]);
+    const indomitable = fighter?.features.find((feature) => feature.id === "indomitable");
+    expect(indomitable?.uses?.scaling?.values).toEqual([{ level: 13, value: "2" }, { level: 17, value: "3" }]);
+    expect(SRD_CONTENT.classes.find((entry) => entry.id === "fighter")?.source).toBe("PHB2024");
+  });
+});
+
