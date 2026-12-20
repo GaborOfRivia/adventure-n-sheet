@@ -76,6 +76,21 @@ export function advanceWildShapeDuration(remainingSeconds: number, elapsedSecond
   return Math.max(0, Math.floor(remainingSeconds) - Math.max(0, Math.floor(elapsedSeconds)));
 }
 
+/** A standard eight-hour Long Rest advances an active Wild Shape without ending it early. */
+export function wildShapeAfterLongRest(
+  activeFormId: string | undefined,
+  remainingSeconds: number | undefined,
+  restDurationSeconds = 8 * 60 * 60,
+): { activeWildShapeFormId: string | undefined; wildShapeRemainingSeconds: number | undefined } {
+  if (!activeFormId || remainingSeconds === undefined) {
+    return { activeWildShapeFormId: undefined, wildShapeRemainingSeconds: undefined };
+  }
+  const remaining = advanceWildShapeDuration(remainingSeconds, restDurationSeconds);
+  return remaining > 0
+    ? { activeWildShapeFormId: activeFormId, wildShapeRemainingSeconds: remaining }
+    : { activeWildShapeFormId: undefined, wildShapeRemainingSeconds: undefined };
+}
+
 /** Parse one Beast attack per line: name | attack bonus | reach | range | damage | damage type | extra effect. */
 export function parseWildShapeAttacks(input: string) {
   return input.split("\n").map((line, index) => {
