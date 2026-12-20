@@ -1030,6 +1030,16 @@ describe("data-driven rules engine", () => {
     ]);
   });
 
+  it("derives Eldritch Knight third-caster spell slots from Fighter level", () => {
+    const level6 = characterWithClass("fighter", 6);
+    level6.subclasses = { fighter: "eldritch-knight" };
+    const level7 = characterWithClass("fighter", 7);
+    level7.subclasses = { fighter: "eldritch-knight" };
+
+    expect(deriveSheet(level6, srd).spellSlots.map(({ level, max }) => [level, max])).toEqual([[1, 3]]);
+    expect(deriveSheet(level7, srd).spellSlots.map(({ level, max }) => [level, max])).toEqual([[1, 4], [2, 2]]);
+  });
+
   it("applies the selected class-matched subclass features at their level", () => {
     const character = characterWithClass("fighter", 3);
     character.subclasses = { fighter: "champion" };
