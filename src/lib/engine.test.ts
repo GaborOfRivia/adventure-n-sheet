@@ -59,7 +59,8 @@ import {
   evaluateFormula,
   resolveFormula,
   resolveRollMode,
-  spellDamageFormulaAtLevel,\n  scaleCantripDamageFormula,
+  spellDamageFormulaAtLevel,
+  scaleCantripDamageFormula,
   spellTargetCountAtLevel,
   spellRollOptionFormulaAtLevel,
 } from "./engine";
