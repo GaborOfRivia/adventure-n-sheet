@@ -170,7 +170,7 @@
       "source": "PHB2024",
       "level": 1,
       "school": "Idézés",
-      "description": "Jégszilánkot hozol létre, és egy általad látott lény felé hajítod. Végezz távolsági varázsl attackot a célpont ellen; találat esetén 1d10 szúró sebzést okoz. Találattól függetlenül a szilánk felrobban: a célpontnak és a tőle 5 lábon belül lévő minden lénynek Ügyesség mentődobást kell tennie, sikertelenség esetén 2d6 hideg sebzést szenved.",
+      "description": "Jégszilánkot hozol létre, és egy általad látott lény felé hajítod. Végezz távolsági varázslattámadást a célpont ellen; találat esetén 1d10 szúró sebzést okoz. Találattól függetlenül a szilánk felrobban: a célpontnak és a tőle 5 lábon belül lévő minden lénynek Ügyesség mentődobást kell tennie, sikertelenség esetén 2d6 hideg sebzést szenved.",
       "castingTime": "1 akció",
       "range": "60 láb",
       "duration": "Azonnali",
@@ -191,7 +191,7 @@
         "formula": "2d6",
         "damageType": "hideg",
         "saveAbility": "dex",
-        "saveSuccess": "half",
+        "saveSuccess": "none",
         "upcast": { "formulaPerLevel": "1d6", "startsAtLevel": 1 }
       },
       "features": [],
