@@ -371,6 +371,13 @@ function Index() {
     saveSuccess?: "half" | "none";
     blessedTempHp?: number;
     critical?: boolean;
+    stage?: "attack-result" | "primary" | "secondary";
+    secondaryFormula?: string;
+    secondaryDamageType?: string;
+    secondarySaveDC?: number;
+    secondarySaveAbility?: string;
+    secondarySaveSuccess?: "half" | "none";
+    primaryDamageTotal?: number;
   } | null>(null);
   const [pendingSpellDamageRoll, setPendingSpellDamageRoll] = useState<RollResult | null>(null);
   const [countercharmTriggerConfirmed, setCountercharmTriggerConfirmed] = useState(false);
@@ -2484,6 +2491,17 @@ function Index() {
           ? await performRoll(`1d20${signed(derived.proficiencyBonus + abilityModifier)}`, `${spellDisplayName(spell)} · Támadás`, "attack", false, "attack")
           : null;
         if (spell.saveOrAttack?.type === "attack" && !attackResult) return;
+        const iceKnife = spell.id === "ice-knife" && spell.secondaryDamage;
+        const secondaryUpcast = spell.secondaryDamage?.upcast;
+        const secondaryFormula = spell.secondaryDamage
+          ? [
+              spell.secondaryDamage.formula,
+              ...Array.from(
+                { length: Math.max(0, slotLevel - (secondaryUpcast?.startsAtLevel ?? slotLevel + 1)) },
+                () => secondaryUpcast?.formulaPerLevel ?? "",
+              ).filter(Boolean),
+            ].join("+")
+          : undefined;
         setPendingSpellDamage({
           spellName: spellDisplayName(spell),
           formula,
@@ -2493,6 +2511,16 @@ function Index() {
                 saveDC: 8 + derived.proficiencyBonus + abilityModifier,
                 ...(spell.saveOrAttack.ability ? { saveAbility: spell.saveOrAttack.ability } : {}),
                 ...(spell.saveSuccess ? { saveSuccess: spell.saveSuccess } : {}),
+              }
+            : {}),
+          ...(iceKnife && secondaryFormula
+            ? {
+                stage: "attack-result" as const,
+                secondaryFormula: resolveFormula(secondaryFormula, spellContext),
+                secondaryDamageType: spell.secondaryDamage!.damageType,
+                secondarySaveDC: 8 + derived.proficiencyBonus + abilityModifier,
+                secondarySaveAbility: spell.secondaryDamage!.saveAbility,
+                secondarySaveSuccess: spell.secondaryDamage!.saveSuccess,
               }
             : {}),
           ...(attackResult?.natural === 20 ? { critical: true } : {}),
@@ -2522,13 +2550,26 @@ function Index() {
   async function rollPendingSpellDamage() {
     const pending = pendingSpellDamage;
     if (!pending || !rollReady || pendingSpellDamageRoll) return;
-    const result = await performRoll(pending.formula, `${pending.spellName} · Sebzés (${pending.damageType})`, "damage", pending.critical === true);
+    const isSecondary = pending.stage === "secondary";
+    const formula = isSecondary ? pending.secondaryFormula : pending.formula;
+    const damageType = isSecondary ? pending.secondaryDamageType : pending.damageType;
+    if (!formula || !damageType) return;
+    const result = await performRoll(
+      formula,
+      `${pending.spellName} · ${isSecondary ? "Robbanás" : "Sebzés"} (${damageType})`,
+      "damage",
+      !isSecondary && pending.critical === true,
+    );
     if (!result) return;
-    if (pending.saveSuccess) {
+    if (pending.stage === "primary" && pending.secondaryFormula) {
+      setPendingSpellDamage({ ...pending, primaryDamageTotal: result.total, stage: "secondary" });
+      return;
+    }
+    if (isSecondary || pending.saveSuccess) {
       setPendingSpellDamageRoll(result);
       return;
     }
-    setSpellCastNotice(`${pending.spellName}: ${result.total} ${pending.damageType} sebzés.`);
+    setSpellCastNotice(`${pending.spellName}: ${result.total} ${damageType} sebzés.`);
     if (pending.blessedTempHp !== undefined) setPendingBlessedTempHp(pending.blessedTempHp);
     setPendingSpellDamage(null);
   }
@@ -2536,9 +2577,14 @@ function Index() {
   function resolvePendingSpellDamage(successfulSave: boolean) {
     if (!pendingSpellDamage || !pendingSpellDamageRoll) return;
     const rawDamage = pendingSpellDamageRoll.total;
-    const finalDamage = successfulSave ? (pendingSpellDamage.saveSuccess === "half" ? Math.floor(rawDamage / 2) : 0) : rawDamage;
-    const outcomeLabel = successfulSave ? (pendingSpellDamage.saveSuccess === "half" ? "sikeres mentő · fél sebzés" : "sikeres mentő · nincs sebzés") : "sikertelen mentő · teljes sebzés";
-    setSpellCastNotice(`${pendingSpellDamage.spellName}: ${finalDamage} ${pendingSpellDamage.damageType} sebzés (${outcomeLabel}).`);
+    const saveSuccess = pendingSpellDamage.secondarySaveSuccess ?? pendingSpellDamage.saveSuccess;
+    const damageType = pendingSpellDamage.secondaryDamageType ?? pendingSpellDamage.damageType;
+    const finalDamage = successfulSave ? (saveSuccess === "half" ? Math.floor(rawDamage / 2) : 0) : rawDamage;
+    const outcomeLabel = successfulSave ? (saveSuccess === "half" ? "sikeres mentő · fél sebzés" : "sikeres mentő · nincs sebzés") : "sikertelen mentő · teljes sebzés";
+    const primary = pendingSpellDamage.primaryDamageTotal !== undefined
+      ? ` A találat szúró sebzése: ${pendingSpellDamage.primaryDamageTotal}.`
+      : "";
+    setSpellCastNotice(`${pendingSpellDamage.spellName} robbanása: ${finalDamage} ${damageType} sebzés (${outcomeLabel}).${primary}`);
     if (pendingSpellDamage.blessedTempHp !== undefined) setPendingBlessedTempHp(pendingSpellDamage.blessedTempHp);
     setPendingSpellDamage(null);
     setPendingSpellDamageRoll(null);
@@ -9450,23 +9496,38 @@ function Index() {
         <aside className="ddb-spell-damage-launcher" aria-live="polite">
           <div>
             <strong>{pendingSpellDamage.spellName}</strong>
-            <span>{pendingSpellDamage.formula} · {pendingSpellDamage.damageType}</span>
+            <span>
+              {pendingSpellDamage.stage === "attack-result"
+                ? "Találat esetén 1d10 szúró sebzés · a robbanás mindig bekövetkezik"
+                : pendingSpellDamage.stage === "secondary"
+                  ? `${pendingSpellDamage.secondaryFormula} · ${pendingSpellDamage.secondaryDamageType} robbanás`
+                  : `${pendingSpellDamage.formula} · ${pendingSpellDamage.damageType}`}
+            </span>
           </div>
-          <button type="button" onClick={() => void rollPendingSpellDamage()} disabled={!rollReady || pendingSpellDamageRoll !== null}>Sebzés dobása</button>
+          {pendingSpellDamage.stage === "attack-result" ? (
+            <div className="ddb-ice-knife-hit-actions">
+              <button type="button" onClick={() => setPendingSpellDamage({ ...pendingSpellDamage, stage: "primary" })}>Találat</button>
+              <button type="button" onClick={() => setPendingSpellDamage({ ...pendingSpellDamage, stage: "secondary" })}>Elhibázta</button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => void rollPendingSpellDamage()} disabled={!rollReady || pendingSpellDamageRoll !== null}>
+              {pendingSpellDamage.stage === "secondary" ? "Robbanás dobása" : "Sebzés dobása"}
+            </button>
+          )}
           <button type="button" className="ddb-spell-damage-dismiss" aria-label="Sebzésdobás bezárása" onClick={() => { setPendingSpellDamage(null); setPendingSpellDamageRoll(null); }}>×</button>
         </aside>
       )}
-      {pendingSpellDamage && pendingSpellDamageRoll && pendingSpellDamage.saveSuccess && (
+      {pendingSpellDamage && pendingSpellDamageRoll && (pendingSpellDamage.secondarySaveSuccess || pendingSpellDamage.saveSuccess) && (
         <div className="ddb-spell-save-overlay" role="presentation">
           <section className="ddb-spell-save-dialog" role="dialog" aria-modal="true" aria-labelledby="ddb-spell-save-title">
             <span className="ddb-spell-save-eyebrow">MENTŐDOBÁS EREDMÉNYE</span>
             <h2 id="ddb-spell-save-title">{pendingSpellDamage.spellName}</h2>
-            <p className="ddb-spell-save-raw">{pendingSpellDamageRoll.total} {pendingSpellDamage.damageType} sebzés dobva</p>
-            <p className="ddb-spell-save-instruction">{pendingSpellDamage.saveDC ? `Mentő DC ${pendingSpellDamage.saveDC}. ` : ""}Mit mondott a KM a célpont mentődobásáról?</p>
+            <p className="ddb-spell-save-raw">{pendingSpellDamageRoll.total} {pendingSpellDamage.secondaryDamageType ?? pendingSpellDamage.damageType} sebzés dobva</p>
+            <p className="ddb-spell-save-instruction">{(pendingSpellDamage.secondarySaveDC ?? pendingSpellDamage.saveDC) ? `Mentő DC ${pendingSpellDamage.secondarySaveDC ?? pendingSpellDamage.saveDC}. ` : ""}Mit mondott a KM a célpont mentődobásáról?</p>
             <div className="ddb-spell-save-actions">
               <button type="button" className="ddb-spell-save-success" onClick={() => resolvePendingSpellDamage(true)}>
                 <strong>SIKERES MENTŐ</strong>
-                <span>{pendingSpellDamage.saveSuccess === "half" ? `Fél sebzés · ${Math.floor(pendingSpellDamageRoll.total / 2)}` : "Nincs sebzés"}</span>
+                <span>{(pendingSpellDamage.secondarySaveSuccess ?? pendingSpellDamage.saveSuccess) === "half" ? `Fél sebzés · ${Math.floor(pendingSpellDamageRoll.total / 2)}` : "Nincs sebzés"}</span>
               </button>
               <button type="button" className="ddb-spell-save-failure" onClick={() => resolvePendingSpellDamage(false)}>
                 <strong>SIKERTELEN MENTŐ</strong>
