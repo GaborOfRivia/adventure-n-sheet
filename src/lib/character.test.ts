@@ -20,6 +20,7 @@ import {
 import { CLASSES, SRD_CONTENT } from "./rules";
 import { contentPackSchema } from "@/types/rules";
 import { WEAPON_CATALOG, WEAPON_BY_ID } from "./weapons";
+import { deriveSheet } from "./engine";
 
 describe("Equipment and Wild Shape character data", () => {
   it("initializes empty inventory and saved-form collections", () => {
@@ -781,6 +782,17 @@ describe("2024 character calculations", () => {
     expect(normalizeCharacter({ ...character, barbarianZealotHealingDiceSpent: "3" } as unknown, [SRD_CONTENT])?.barbarianZealotHealingDiceSpent).toBe(0);
   });
 
+});
+
+describe("Fighter Fighting Style feat selection", () => {
+  it("normalizes the selected Fighter Fighting Style to a valid single feat", () => {
+    const character = defaultCharacter();
+    character.classLevels = [{ classId: "fighter", level: 1 }];
+    character.fighterFightingStyleFeatIds = ["archery", "defense", "not-a-fighting-style"];
+    const normalized = normalizeCharacter(character, [SRD_CONTENT]);
+    expect(normalized?.fighterFightingStyleFeatIds).toEqual(["archery"]);
+    expect(deriveSheet(normalized!, SRD_CONTENT).features.some((entry) => entry.feature.id === "archery-benefit")).toBe(true);
+  });
 });
 
 describe("Fighter PHB 2024 class progression data", () => {
