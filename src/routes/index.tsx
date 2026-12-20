@@ -341,6 +341,7 @@ function Index() {
   const [lastResourceUse, setLastResourceUse] = useState<{ id: string; name: string; max: number } | null>(null);
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [fighterTacticalMindDc, setFighterTacticalMindDc] = useState("10");
+  const [fighterIndomitableDc, setFighterIndomitableDc] = useState("10");
   const [peerlessTargetDraft, setPeerlessTargetDraft] = useState<{ result: RollResult; targetNumber: string } | null>(null);
   const [peerlessSkillMessage, setPeerlessSkillMessage] = useState<string | null>(null);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
@@ -2647,7 +2648,7 @@ function Index() {
     kind: RollKind,
     critical = false,
     target: string = kind,
-    modeOverride?: "normal",
+    modeOverride?: RollMode,
     isReactionAttack = false,
     countsAsOwnTurnAttack = !isReactionAttack,
     isConcentrationSave = false,
@@ -2761,10 +2762,10 @@ function Index() {
             formula: `${starryAdjustedResult.formula} → ${adjustedTotal} (Legyőzhetetlen erő)`,
           }
         : starryAdjustedResult;
-      let result: RollResult = rawResult;
+      let result: RollResult = kind === "save" ? { ...rawResult, target } : rawResult;
       if (obr) {
         const [who, rollerId, color] = await Promise.all([getPlayerName(obr), obr.player.getConnectionId(), obr.player.getColor()]);
-        result = { ...rawResult, playerName: who, label: `${who} · ${rawResult.label}` };
+        result = { ...result, playerName: who, label: `${who} · ${rawResult.label}` };
         const parsed = parseFormula(formula);
         if (!parsed) throw new Error("Érvénytelen dobásképlet.");
         const sharedRequest: RollRequest = {
@@ -5987,6 +5988,75 @@ function Index() {
                               Ösztönös rávetődés · mozgás felhasználása
                             </button>
                             <small>A tényleges mozgást és a token elhelyezését az Owlbear térképen te intézed.</small>
+                          </div>
+                        )}
+                        {entry.feature.id === "indomitable" && (
+                          <div className="ddb-feature-controls">
+                            <small>Sikertelen mentődobás után újradobhatod a kockát, és hozzáadhatod a Harcos-szintedet. Az új eredményt kell használnod. A használat a dobás után akkor is elfogy, ha az új eredmény sem sikerül.</small>
+                            <label className="ddb-inline-edit">
+                              A mentődobás célszáma
+                              <input
+                                type="number"
+                                min="1"
+                                max="100"
+                                value={fighterIndomitableDc}
+                                onChange={(event) => setFighterIndomitableDc(event.target.value)}
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={
+                                !derived.resources.some((item) => item.id === "fighter.indomitable" && item.current > 0) ||
+                                rollLog[0]?.kind !== "save" ||
+                                !rollLog[0]?.target?.startsWith("save.") ||
+                                !Number.isFinite(Number(fighterIndomitableDc)) ||
+                                Number(fighterIndomitableDc) < 1 ||
+                                Number(fighterIndomitableDc) > 100 ||
+                                Number(fighterIndomitableDc) <= (rollLog[0]?.total ?? 0) ||
+                                rollLog[0]?.natural === undefined ||
+                                !rollReady
+                              }
+                              onClick={async () => {
+                                const priorSave = rollLog[0];
+                                const dc = Number(fighterIndomitableDc);
+                                const resource = derived.resources.find((item) => item.id === "fighter.indomitable");
+                                const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
+                                if (
+                                  !priorSave ||
+                                  priorSave.kind !== "save" ||
+                                  !priorSave.target?.startsWith("save.") ||
+                                  priorSave.natural === undefined ||
+                                  priorSave.total >= dc ||
+                                  !resource ||
+                                  resource.current <= 0 ||
+                                  fighterLevel < 9 ||
+                                  !reserveResource(resource.id)
+                                ) return;
+                                try {
+                                  const reroll = await performRoll(
+                                    `1d20${signed(priorSave.modifier + fighterLevel)}`,
+                                    `Állhatatlan · ${priorSave.label}`,
+                                    "save",
+                                    false,
+                                    priorSave.target,
+                                    priorSave.mode,
+                                  );
+                                  if (!reroll) return;
+                                  spendFeatureResource(resource);
+                                  const succeeded = reroll.total >= dc;
+                                  setSpellCastNotice(
+                                    succeeded
+                                      ? `Az Állhatatlan sikeres mentődobást eredményezett: ${reroll.total} (DC ${dc}). A használat elköltve.`
+                                      : `Az Állhatatlan új dobása is sikertelen: ${reroll.total} (DC ${dc}). A használat elköltve.`,
+                                  );
+                                } finally {
+                                  releaseResource(resource.id);
+                                }
+                              }}
+                            >
+                              Állhatatlan használata
+                            </button>
                           </div>
                         )}
                         {entry.feature.id === "tactical-mind" && (
