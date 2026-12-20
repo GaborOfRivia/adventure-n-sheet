@@ -1008,7 +1008,7 @@ function Index() {
       "Csillagforma · Íjász · Távolsági varázstámadás (60 láb)",
       "attack",
       false,
-      "attack.spell",
+      undefined,
       undefined,
       false,
       false,
