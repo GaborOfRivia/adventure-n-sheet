@@ -1420,7 +1420,7 @@
       "englishName": "Phantasmal Killer",
       "source": "PHB2024",
       "features": [],
-      "description": "Egy lény elméjében a legrosszabb rémálmát megtestesítő illúziót keltesz. Sikertelen Bölcsesség-mentődobás esetén Rémült állapotba kerül, és a rémálom pszichikus sebzést okoz neki.",
+      "description": "Egy lény legmélyebb félelmeiből táplálkozó rémképet idézel elé. Sikertelen Bölcsesség-mentődobás esetén 4d10 pszichikus sebzést szenved, és a varázslat végéig hátrányt kap a képességpróbáira és támadódobásaira. Sikeres mentő esetén a sebzés fele éri, és a varázslat véget ér. A célpont minden körének végén újabb Bölcsesség-mentőt tesz: sikertelenség esetén ismét elszenvedi a sebzést, siker esetén a varázslat véget ér. 5. vagy magasabb szintű varázslathely használatakor a sebzés minden további szinttel 1d10-zel nő.",
       "school": "Illusion",
       "level": 4,
       "castingTime": "1 action",
@@ -1443,7 +1443,14 @@
       ],
       "classIds": [
         "bard"
-      ]
+      ],
+      "damageFormula": "4d10",
+      "damageType": "pszichikus",
+      "saveSuccess": "half",
+      "upcast": {
+        "formulaPerLevel": "1d10",
+        "startsAtLevel": 5
+      }
     },
     {
       "id": "polymorph",
@@ -1705,7 +1712,7 @@
       "englishName": "Yolande's Regal Presence",
       "source": "PHB2024",
       "features": [],
-      "description": "Fenséges, mágikus jelenlétet árasztasz. A körülötted lévő ellenséges lények Bölcsesség-mentődobást tesznek; sikertelenség esetén pszichikus sebzést szenvednek, és a varázslat hatása alatt nem tudnak könnyen közeledni hozzád.",
+      "description": "10 láb sugarú mágikus aurával veszed körül magad. Amikor az aura egy általad látott lény terébe lép, vagy egy általad látott lény belép az aurába, illetve ott fejezi be a körét, Bölcsesség-mentődobásra kényszerítheted. Sikertelenség esetén 4d6 pszichikus sebzést szenved, elesik, és legfeljebb 10 lábbal eltolhatod. Sikeres mentő esetén a sebzés fele éri. Egy lény körönként csak egyszer tehet mentődobást e hatás ellen.",
       "school": "Enchantment",
       "level": 5,
       "castingTime": "1 action",
@@ -1728,7 +1735,10 @@
       ],
       "classIds": [
         "bard"
-      ]
+      ],
+      "damageFormula": "4d6",
+      "damageType": "pszichikus",
+      "saveSuccess": "half"
     },
     {
       "id": "eyebite",
