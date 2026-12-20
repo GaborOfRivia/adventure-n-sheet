@@ -32,8 +32,6 @@ import {
   barbarianWeaponMasteryCount,
   fighterWeaponMasteryCount,
   fighterExtraAttackCount,
-  fighterSecondWindMaximumUses,
-  fighterIndomitableMaximumUses,
   fighterTacticalShiftDistance,
   batteringRootsMasteryOptions,
   type ActiveDefense,
@@ -6070,7 +6068,7 @@ function Index() {
                                   key={ability}
                                   type="button"
                                   className="ddb-secondary-button"
-                                  disabled={!resource || resource.current <= 0 || !rollReady || hasIncapacitatingCondition(character.conditions)}
+                                  disabled={!resource || resource.current <= 0 || !rollReady}
                                   onClick={async () => {
                                     if (!resource || resource.current <= 0 || !reserveResource(resource.id)) return;
                                     try {
