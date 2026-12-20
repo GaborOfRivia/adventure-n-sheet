@@ -6060,7 +6060,7 @@ function Index() {
                                 try {
                                   const reroll = await performRoll(
                                     `1d20${signed(priorSave.modifier + fighterLevel)}`,
-                                    `Állhatatlan · ${priorSave.label}`,
+                                    `Hajthatatlan · ${priorSave.label}`,
                                     "save",
                                     false,
                                     priorSave.target,
@@ -6071,15 +6071,15 @@ function Index() {
                                   const succeeded = reroll.total >= dc;
                                   setSpellCastNotice(
                                     succeeded
-                                      ? `Az Állhatatlan sikeres mentődobást eredményezett: ${reroll.total} (DC ${dc}). A használat elköltve.`
-                                      : `Az Állhatatlan új dobása is sikertelen: ${reroll.total} (DC ${dc}). A használat elköltve.`,
+                                      ? `Az Hajthatatlan sikeres mentődobást eredményezett: ${reroll.total} (DC ${dc}). A használat elköltve.`
+                                      : `Az Hajthatatlan új dobása is sikertelen: ${reroll.total} (DC ${dc}). A használat elköltve.`,
                                   );
                                 } finally {
                                   releaseResource(resource.id);
                                 }
                               }}
                             >
-                              Állhatatlan használata
+                              Hajthatatlan használata
                             </button>
                           </div>
                         )}
