@@ -2383,6 +2383,7 @@ describe("PHB 2024 healing spell data", () => {
     const spell = SRD_CONTENT.spells.find((entry) => entry.id === "mass-heal");
     expect(spell?.range).toBe("50 láb");
     expect(spell?.healingMode).toBe("pool");
+    expect(spell?.components.somatic).toBe(true);
     expect(spell?.description).toContain("Legfeljebb 700 ÉP-t oszthatsz szét");
     expect(spell?.description).toContain("50 lábon belüli");
   });
