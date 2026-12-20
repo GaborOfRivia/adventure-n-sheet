@@ -42,7 +42,7 @@ let activeRollRelease: (() => void) | null = null;
 let displayListeners = 0;
 let diceStatus: DiceStatus = { loading: true, available: false };
 
-const DICE_TIMEOUT_MS = 4000;
+const DICE_TIMEOUT_MS = 8000;
 const DISPLAY_TIMEOUT_MS = 5000;
 
 export interface DiceStatus {
