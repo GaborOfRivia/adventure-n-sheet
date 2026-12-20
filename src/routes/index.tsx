@@ -2094,6 +2094,7 @@ function Index() {
 
   async function activateFeature(entry: DerivedFeature) {
     if (!rollReady || entry.feature.activation === "passive") return;
+    if (entry.feature.id === "second-wind" && character.turnActionUsage?.bonusAction === true) return;
     const resource = featureResource(entry);
     if (resource && (resource.current <= 0 || !reserveResource(resource.id))) return;
     if (resource) spendFeatureResource(resource);
@@ -2103,6 +2104,15 @@ function Index() {
       );
       for (const effect of rollEffects) {
         await executeRollEffect(effect, `${entry.feature.name} · `);
+      }
+      if (entry.feature.id === "second-wind") {
+        setCharacter((current) => ({
+          ...current,
+          turnActionUsage: {
+            ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }),
+            bonusAction: true,
+          },
+        }));
       }
     } finally {
       if (resource) releaseResource(resource.id);
@@ -6203,6 +6213,7 @@ function Index() {
                           disabled={
                             ((rollCount > 0 || entry.feature.id === "channel-divinity") && !rollReady) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.wearingHeavyArmor === true) ||
+                            (entry.feature.id === "second-wind" && character.turnActionUsage?.bonusAction === true) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.turnActionUsage?.bonusAction === true) ||
                             (entry.feature.id === "reckless-attack" && !canChooseRecklessAttack(character.barbarianFirstAttackRollMadeThisTurn === true)) ||
                             (entry.feature.id === "berserker-intimidating-presence" && character.turnActionUsage?.bonusAction === true) ||
