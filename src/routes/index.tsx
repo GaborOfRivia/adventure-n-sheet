@@ -263,8 +263,6 @@ function Index() {
   const [moonlightStepSlotId, setMoonlightStepSlotId] = useState("");
   const [druidNaturalRecoverySlotId, setDruidNaturalRecoverySlotId] = useState("");
   const [druidNaturalRecoverySpellId, setDruidNaturalRecoverySpellId] = useState("");
-  const [druidWrathOfSeaManifestMode, setDruidWrathOfSeaManifestMode] = useState("self");
-  const [druidWrathOfSeaCenterName, setDruidWrathOfSeaCenterName] = useState("");
   const [druidWrathOfSeaTargetName, setDruidWrathOfSeaTargetName] = useState("");
   const [activePage, setActivePage] = useState<"overview" | "combat" | "spells" | "equipment" | "wild-shape" | "other">("overview");
   const [levelUpOpen, setLevelUpOpen] = useState(false);
@@ -988,7 +986,7 @@ function Index() {
   }
 
   async function manifestDruidWrathOfSea() {
-    const mode = druidLevel >= 14 ? druidWrathOfSeaManifestMode : "self";
+    const mode = druidLevel >= 14 ? character.druidWrathOfSeaManifestMode ?? "self" : "self";
     const usesRequired = mode === "both" ? 2 : 1;
     if (!wildShapeResource || !canManifestDruidWrathOfSea(druidLevel, character.subclasses?.druid, wildShapeResource.current, character.turnActionUsage?.bonusAction === true, usesRequired) || !rollReady) return;
     setCharacter((current) => {
@@ -1001,9 +999,11 @@ function Index() {
         turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
         druidWrathOfSeaActive: true,
         druidWrathOfSeaRemainingSeconds: 600,
+        druidWrathOfSeaManifestMode: mode,
+        druidWrathOfSeaCenterName: character.druidWrathOfSeaCenterName,
       };
     });
-    const centerText = mode === "self" ? "körülötted" : mode === "ally" ? `${druidWrathOfSeaCenterName || "a választott társ"} körül` : `körülötted és ${druidWrathOfSeaCenterName || "a választott társ"} körül`;
+    const centerText = mode === "self" ? "körülötted" : mode === "ally" ? `${character.druidWrathOfSeaCenterName || "a választott társ"} körül` : `körülötted és ${druidWrathOfSeaCenterName || "a választott társ"} körül`;
     const radius = druidLevel >= 6 ? 10 : 5;
     const dc = 8 + derived.proficiencyBonus + derived.abilities.wis.modifier;
     setSpellCastNotice(`A tenger haragja megjelent ${centerText}: ${radius} láb sugarú Emanáció, 10 percig. Mentő DC ${dc}; sikertelen Alkotmány-mentő esetén ${druidWrathOfSeaDamageDice(derived.abilities.wis.modifier)} hideg sebzés, Large vagy kisebb célpont legfeljebb 15 lábbal hátralökhető.`);
@@ -4264,24 +4264,24 @@ function Index() {
                             {druidLevel >= 14 && (
                               <label className="ddb-inline-edit">
                                 Az Emanáció középpontja
-                                <select value={druidWrathOfSeaManifestMode} onChange={(event) => setDruidWrathOfSeaManifestMode(event.target.value)}>
+                                <select value={character.druidWrathOfSeaManifestMode ?? "self"} onChange={(event) => setCharacter((current) => ({ ...current, druidWrathOfSeaManifestMode: event.target.value as "self" | "ally" | "both" }))}>
                                   <option value="self">Körülöttem</option>
                                   <option value="ally">Egy önkéntes társ körül (60 lábon belül)</option>
                                   <option value="both">Körülöttem és egy társ körül (2 használat)</option>
                                 </select>
                               </label>
                             )}
-                            {druidLevel >= 14 && druidWrathOfSeaManifestMode !== "self" && (
+                            {druidLevel >= 14 && (character.druidWrathOfSeaManifestMode ?? "self") !== "self" && (
                               <label className="ddb-inline-edit">
                                 A társ neve
-                                <input value={druidWrathOfSeaCenterName} onChange={(event) => setDruidWrathOfSeaCenterName(event.target.value)} placeholder="Önkéntes társ" />
+                                <input value={character.druidWrathOfSeaCenterName ?? ""} onChange={(event) => setCharacter((current) => ({ ...current, druidWrathOfSeaCenterName: event.target.value }))} placeholder="Önkéntes társ" />
                               </label>
                             )}
                             <label className="ddb-inline-edit">
                               A sebzés célpontja
                               <input value={druidWrathOfSeaTargetName} onChange={(event) => setDruidWrathOfSeaTargetName(event.target.value)} placeholder="A kiválasztott lény neve" />
                             </label>
-                            <button type="button" className="ddb-secondary-button" disabled={!wildShapeResource || !canManifestDruidWrathOfSea(druidLevel, character.subclasses?.druid, wildShapeResource.current, character.turnActionUsage?.bonusAction === true, druidLevel >= 14 && druidWrathOfSeaManifestMode === "both" ? 2 : 1) || !rollReady} onClick={() => void manifestDruidWrathOfSea()}>
+                            <button type="button" className="ddb-secondary-button" disabled={!wildShapeResource || !canManifestDruidWrathOfSea(druidLevel, character.subclasses?.druid, wildShapeResource.current, character.turnActionUsage?.bonusAction === true, druidLevel >= 14 && character.druidWrathOfSeaManifestMode === "both" ? 2 : 1) || !rollReady} onClick={() => void manifestDruidWrathOfSea()}>
                               {character.druidWrathOfSeaActive ? "Új Emanáció megidézése" : "A tenger haragjának megidézése"}
                             </button>
                             {character.druidWrathOfSeaActive && (
