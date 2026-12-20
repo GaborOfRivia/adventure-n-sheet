@@ -2460,10 +2460,12 @@ function Index() {
       if (spell.rollOptions?.length) formula = undefined;
       const isLifeDomain = character.subclasses?.cleric === "life-domain";
       const isHealingSpell = /gyógyítás|healing/i.test(spell.damageType ?? "");
+      const beaconOfHopeAffectsSelf = character.concentrationSpell?.spellId === "beacon-of-hope"
+        && (character.concentrationSpell.targetNames ?? []).some((name) => name.trim().toLocaleLowerCase() === character.name.trim().toLocaleLowerCase());
       if (formula && slot && !viaDivineIntervention && isLifeDomain && isHealingSpell && spell.level > 0) {
         formula = lifeDomainHealingFormula(formula, slotLevel);
       }
-      if (formula && isLifeDomain && clericLevel >= 17 && isHealingSpell) {
+      if (formula && isHealingSpell && (beaconOfHopeAffectsSelf || (isLifeDomain && clericLevel >= 17))) {
         formula = maximizeHealingFormula(formula);
       }
       if (formula && isClericCantrip(spell) && character.blessedStrikes === "potent-spellcasting") {
@@ -2685,8 +2687,10 @@ function Index() {
     const isHealing = /gyógyítás|healing/i.test(option.damageType ?? "");
     const isLifeDomain = character.subclasses?.cleric === "life-domain";
     const clericLevel = character.classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;
+    const beaconOfHopeAffectsSelf = character.concentrationSpell?.spellId === "beacon-of-hope"
+      && (character.concentrationSpell.targetNames ?? []).some((name) => name.trim().toLocaleLowerCase() === character.name.trim().toLocaleLowerCase());
     if (isHealing && isLifeDomain) formula = lifeDomainHealingFormula(formula, slotLevel);
-    if (isHealing && isLifeDomain && clericLevel >= 17) formula = maximizeHealingFormula(formula);
+    if (isHealing && (beaconOfHopeAffectsSelf || (isLifeDomain && clericLevel >= 17))) formula = maximizeHealingFormula(formula);
     if (
       druidLevel >= 7 &&
       character.druidElementalFuryChoice === "potent-spellcasting" &&
