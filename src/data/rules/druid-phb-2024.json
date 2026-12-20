@@ -1864,8 +1864,9 @@
         "verbal": true,
         "somatic": true,
         "material": false,
-        "materialDescription": ""
-      },
+        "materialDescription": "",
+    "saveSuccess": "half"
+  },
       "saveOrAttack": {
         "type": "save",
         "ability": "str"
