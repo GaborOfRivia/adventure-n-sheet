@@ -314,7 +314,7 @@
           "id": "interception-benefit",
           "name": "Elfogás (Interception)",
           "level": 1,
-          "description": "Reakcióként, amikor egy általad látott lény 5 lábon belül eltalál egy másik lényt, csökkentheted a célpontnak okozott sebzést 1d10 + jártassági bónusz értékkel. Pajzsot vagy egyszerű/hadi fegyvert kell tartanod.",
+          "description": "Reakcióként, amikor egy általad látott lény támadódobással eltalál egy másik, tőled legfeljebb 5 lábra lévő lényt, csökkentheted a célpontnak okozott sebzést 1d10 + jártassági bónusz értékkel. Pajzsot vagy egyszerű/hadi fegyvert kell tartanod.",
           "activation": "passive",
           "effects": []
         }
@@ -331,7 +331,7 @@
           "id": "protection-benefit",
           "name": "Oltalmazás (Protection)",
           "level": 1,
-          "description": "Reakcióként, ha egy általad látott lény egy 5 lábon belüli, nem téged célzó lényt támad, pajzsoddal hátrányt adhatsz a kiváltó támadódobásra és a célpont elleni további támadásokra a következő köröd kezdetéig, amíg 5 lábon belül maradsz.",
+          "description": "Reakcióként, ha egy általad látott lény egy tőled legfeljebb 5 lábra lévő, nem téged célzó lényt támad, és pajzsot tartasz, közbeavatkozhatsz: hátrányt adsz a kiváltó támadódobásra és a célpont elleni további támadásokra a következő köröd kezdetéig, amíg 5 lábon belül maradsz.",
           "activation": "passive",
           "effects": []
         }
