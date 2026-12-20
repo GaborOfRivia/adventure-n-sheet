@@ -472,7 +472,7 @@ describe("Cleric spellbook rules", () => {
     expect(spell.damageFormula).toBe("6d10");
     expect(spell.damageType).toBe("erő");
     expect(spell.rollOptions?.[0]).toMatchObject({ id: "area-damage", formula: "6d10", damageType: "erő" });
-    expect(spell.description).toContain("6d10 erő sebzést");
+    expect(spell.description).toContain("6d10 erősebzést");
   });
 
   it("documents Earthquake's 2024 PHB tremors, fissures, and structural damage", () => {
