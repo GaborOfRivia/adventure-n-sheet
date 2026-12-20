@@ -2419,6 +2419,8 @@ describe("PHB 2024 detailed spell descriptions", () => {
     const spell = druidPhbContent.spells.find((entry) => entry.id === "acid-splash");
     expect(spell?.description).toContain("5 láb sugarú gömbben");
     expect(spell?.description).toContain("17. szinten 4d6");
+  });
+
   it("explains the full mechanics of B spells in the SRD and class packs", () => {
     const core = new Map(SRD_CONTENT.spells.map((spell) => [spell.id, spell.description]));
     expect(core.get("bane")).toContain("Karizma-mentődobást");
