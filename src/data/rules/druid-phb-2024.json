@@ -402,7 +402,8 @@
         "sorcerer",
         "wizard"
       ],
-      "features": []
+      "features": [],
+      "saveSuccess": "half"
     },
     {
       "id": "barkskin",
@@ -543,7 +544,8 @@
         "sorcerer",
         "wizard"
       ],
-      "features": []
+      "features": [],
+      "saveSuccess": "half"
     },
     {
       "id": "gust-of-wind",
@@ -617,7 +619,8 @@
       "classIds": [
         "druid"
       ],
-      "features": []
+      "features": [],
+      "saveSuccess": "half"
     },
     {
       "id": "spike-growth",
@@ -714,7 +717,8 @@
       "upcast": {
         "formulaPerLevel": "1d10",
         "startsAtLevel": 3
-      }
+      },
+      "saveSuccess": "half"
     },
     {
       "id": "conjure-animals",
@@ -751,7 +755,8 @@
       "upcast": {
         "formulaPerLevel": "1d10",
         "startsAtLevel": 3
-      }
+      },
+      "saveSuccess": "none"
     },
     {
       "id": "elemental-weapon",
@@ -896,7 +901,8 @@
         "ability": "str"
       },
       "damageFormula": "3d8",
-      "damageType": "ütő"
+      "damageType": "ütő",
+      "saveSuccess": "none"
     },
     {
       "id": "blight",
@@ -939,7 +945,8 @@
       "upcast": {
         "formulaPerLevel": "1d8",
         "startsAtLevel": 4
-      }
+      },
+      "saveSuccess": "half"
     },
     {
       "id": "conjure-minor-elementals",
@@ -1011,7 +1018,8 @@
       "upcast": {
         "formulaPerLevel": "1d8",
         "startsAtLevel": 5
-      }
+      },
+      "saveSuccess": "half"
     },
     {
       "id": "dominate-beast",
@@ -1148,7 +1156,8 @@
       "upcast": {
         "formulaPerLevel": "1d10",
         "startsAtLevel": 4
-      }
+      },
+      "saveSuccess": "half"
     },
     {
       "id": "stoneskin",
@@ -1303,7 +1312,8 @@
       "upcast": {
         "formulaPerLevel": "1d8",
         "startsAtLevel": 5
-      }
+      },
+      "saveSuccess": "half"
     },
     {
       "id": "conjure-elemental",
@@ -1340,7 +1350,8 @@
       "upcast": {
         "formulaPerLevel": "2d8",
         "startsAtLevel": 5
-      }
+      },
+      "saveSuccess": "none"
     },
     {
       "id": "reincarnate",
@@ -1601,7 +1612,8 @@
           "formula": "7d8",
           "damageType": "vágó"
         }
-      ]
+      ],
+      "saveSuccess": "half"
     },
     {
       "id": "wind-walk",
@@ -1787,7 +1799,8 @@
         "warlock",
         "wizard"
       ],
-      "features": []
+      "features": [],
+      "saveSuccess": "half"
     },
     {
       "id": "incendiary-cloud",
@@ -1824,7 +1837,8 @@
         "sorcerer",
         "wizard"
       ],
-      "features": []
+      "features": [],
+      "saveSuccess": "half"
     },
     {
       "id": "tsunami",
@@ -2007,7 +2021,8 @@
       "upcast": {
         "formulaPerLevel": "1d8",
         "startsAtLevel": 2
-      }
+      },
+      "saveSuccess": "half"
     },
     {
       "id": "lightning-bolt",
@@ -2040,7 +2055,8 @@
       "upcast": {
         "formulaPerLevel": "1d6",
         "startsAtLevel": 3
-      }
+      },
+      "saveSuccess": "half"
     },
     {
       "id": "blur",
@@ -2206,7 +2222,8 @@
         "sorcerer",
         "wizard"
       ],
-      "features": []
+      "features": [],
+      "saveSuccess": "none"
     },
     {
       "id": "ray-of-sickness",
