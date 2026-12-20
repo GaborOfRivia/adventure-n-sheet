@@ -1899,14 +1899,137 @@
       "name": "Misztikus lovag",
       "source": "2024 PHB",
       "classId": "fighter",
-      "features": []
+      "features": [
+        {
+          "id": "spellcasting",
+          "name": "Varázslás (Spellcasting)",
+          "level": 3,
+          "description": "Két varázstrükköt tanulsz a Varázsló varázslistájáról; a 10. Harcos-szinten egy harmadikat is. Minden Harcos-szint megszerzésekor lecserélhetsz egy ismert varázstrükköt egy másik Varázsló-varázstrükkre. Intelligencia a varázslási képességed, és Arkán fókuszt használhatsz. Három 1. szintű Varázsló-varázslatot készítesz elő. A felkészített varázslatok száma: 3. szint 3; 4. szint 4; 5–6. szint 4; 7. szint 5; 8–9. szint 6; 10. szint 7; 11–12. szint 8; 13. szint 9; 14–15. szint 10; 16–18. szint 11; 19. szint 12; 20. szint 13. Csak olyan szintű varázslatot készíthetsz elő, amelyhez van varázshelyed. Harcos-szintlépéskor egy előkészített varázslatot lecserélhetsz egy olyan Varázsló-varázslatra, amelyhez van varázshelyed. Minden elköltött varázshelyedet hosszú pihenő végén visszanyered. Varázshelyek szintenként (1/2/3/4): 3. szint: 2/0/0/0; 4–6. szint: 3/0/0/0; 7–9. szint: 4/2/0/0; 10–12. szint: 4/3/0/0; 13–15. szint: 4/3/2/0; 16–18. szint: 4/3/3/0; 19–20. szint: 4/3/3/1.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "war-bond",
+          "name": "Fegyverkötés (War Bond)",
+          "level": 3,
+          "description": "Egyórás szertartással mágikus köteléket hozhatsz létre egy fegyverrel; a szertartás rövid pihenő alatt is elvégezhető. A fegyver végig legyen elérhető közelségben. Nem köthetsz magadhoz olyan fegyvert, amelyhez egy másik Harcos már kötődik, illetve olyan mágikus fegyvert, amelyhez más már hozzá van hangolódva. A kötött fegyvertől nem lehet lefegyverezni, kivéve, ha Cselekvőképtelen vagy. Ha ugyanazon a síkon van, bónuszakcióként a kezedbe idézheted. Legfeljebb két fegyverhez kötődhetsz; bónuszakcióként egyszerre csak egyet idézhetsz meg. Harmadik kötéskor az egyik korábbit meg kell szüntetned.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "war-magic",
+          "name": "Háborús mágia (War Magic)",
+          "level": 7,
+          "description": "Amikor a körödben végrehajtod a Támadás akciót, az egyik támadásodat lecserélheted egy olyan Varázsló-varázstrükk elmondására, amelynek varázslási ideje egy akció.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "eldritch-strike",
+          "name": "Misztikus csapás (Eldritch Strike)",
+          "level": 10,
+          "description": "Amikor fegyveres támadással eltalálsz egy lényt, hátrányt kap a következő mentődobására egy általad a következő köröd végéig elmondott varázslat ellen.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "arcane-charge",
+          "name": "Arkán roham (Arcane Charge)",
+          "level": 15,
+          "description": "Amikor használod az Akcióhullámot, legfeljebb 30 lábra teleportálhatsz egy általad látott, szabad helyre. A teleportálás a további akció előtt vagy után történhet.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "improved-war-magic",
+          "name": "Továbbfejlesztett háborús mágia (Improved War Magic)",
+          "level": 18,
+          "description": "Amikor a körödben végrehajtod a Támadás akciót, két támadásodat lecserélheted egy olyan 1. vagy 2. szintű Varázsló-varázslat elmondására, amelynek varázslási ideje egy akció.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "psi-warrior",
       "name": "Pszí-harcos",
       "source": "2024 PHB",
       "classId": "fighter",
-      "features": []
+      "features": [
+        {
+          "id": "psionic-power",
+          "name": "Pszionikus erő (Psionic Power)",
+          "level": 3,
+          "description": "Pszionikus energia-kockáid száma és mérete: 3. Harcos-szint: 4d6; 5. szint: 6d8; 9. szint: 8d8; 11. szint: 8d10; 13. szint: 10d10; 17. szint: 12d12. Egy elköltött kockát rövid pihenő végén, az összeset hosszú pihenő végén visszanyered. A képességeid csak e kockákat használják. Védőmező: amikor te vagy egy általad látott, 30 lábon belüli lény sebzést szenved, reakcióként elkölthetsz egy kockát, és a dobott értékkel + Intelligencia-módosítóddal (legalább 1) csökkentheted a sebzést. Pszionikus csapás: körönként egyszer, közvetlenül azután, hogy fegyveres támadással eltalálsz egy 30 lábon belüli célpontot és sebzést okozol neki, elkölthetsz egy kockát; a célpont a dobott érték + Intelligencia-módosítód értékű erősebzést szenved. Telekinetikus mozgatás: mágikus cselekvésként válassz egy általad látott, 30 lábon belüli tárgyat vagy lényt. A tárgy legfeljebb Nagy méretű és szabadon mozgatható lehet; a lény rajtad kívül készséges lehet. A célpontot legfeljebb 50 lábra egy általad látott, szabad helyre mozgatod. Apró tárgyat a kezedbe idézhetsz vagy onnan elmozdíthatsz. Használat után rövid vagy hosszú pihenőig nem használhatod újra, kivéve, ha elköltesz egy Pszionikus energia-kockát a használat visszaállítására.",
+          "activation": "passive",
+          "effects": [],
+          "uses": {
+            "max": "4",
+            "recharge": "short",
+            "scaling": {
+              "classId": "fighter",
+              "values": [
+                {
+                  "level": 5,
+                  "value": "6"
+                },
+                {
+                  "level": 9,
+                  "value": "8"
+                },
+                {
+                  "level": 13,
+                  "value": "10"
+                },
+                {
+                  "level": 17,
+                  "value": "12"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "telekinetic-adept",
+          "name": "Telekinetikus mester (Telekinetic Adept)",
+          "level": 7,
+          "description": "Pszionikus ugrás: bónuszakcióként a köröd végéig a sebességed kétszeresének megfelelő repülési sebességet kapsz. Rövid vagy hosszú pihenőig egyszer használhatod újra, kivéve, ha egy Pszionikus energia-kockát költesz el a használat visszaállítására. Telekinetikus lökés: amikor Pszionikus csapással sebzést okozol, a célpont Erő-mentőt tesz (DC 8 + Intelligencia-módosító + jártassági bónusz); sikertelenség esetén Földre döntheted vagy vízszintesen legfeljebb 10 lábbal elmozdíthatod.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "guarded-mind",
+          "name": "Védett elme (Guarded Mind)",
+          "level": 10,
+          "description": "Ellenállást szerzel a pszichikus sebzéssel szemben. A köröd kezdetén, ha Elbűvölt vagy Rémült állapotban vagy, elkölthetsz egy Pszionikus energia-kockát külön cselekvés nélkül, hogy megszüntesd magadon az ezeket az állapotokat okozó összes hatást.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "bulwark-of-force",
+          "name": "Erőbástya (Bulwark of Force)",
+          "level": 15,
+          "description": "Bónuszakcióként legfeljebb az Intelligencia-módosítóddal megegyező számú, legalább egy, 30 lábon belüli lényt választhatsz, önmagadat is beleértve. Mindegyikük félfedezéket kap 1 percre, vagy amíg Cselekvőképtelen állapotba nem kerülsz. Hosszú pihenőnként egyszer használhatod; egy Pszionikus energia-kocka elköltésével külön cselekvés nélkül visszaállíthatod a használatát.",
+          "activation": "bonus",
+          "effects": [],
+          "uses": {
+            "max": "1",
+            "recharge": "long"
+          }
+        },
+        {
+          "id": "telekinetic-master",
+          "name": "Telekinetikus főmester (Telekinetic Master)",
+          "level": 18,
+          "description": "A Telekinézis (Telekinesis) varázslat mindig elő van készítve számodra. Varázshely és varázskomponensek nélkül elmondhatod; a varázslási képességed az Intelligencia. Minden körödben, amíg fenntartod az összpontosítást a varázslaton – beleértve az elmondás körét is –, bónuszakcióként egy fegyveres támadást hajthatsz végre. Ezt a varázslatot hosszú pihenőnként egyszer mondhatod el így, kivéve, ha egy Pszionikus energia-kockát költesz el a használat visszaállítására.",
+          "activation": "bonus",
+          "effects": [],
+          "uses": {
+            "max": "1",
+            "recharge": "long"
+          }
+        }
+      ]
     },
     {
       "id": "warrior-of-mercy",
