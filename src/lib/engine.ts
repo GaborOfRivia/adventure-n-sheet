@@ -831,6 +831,7 @@ export function deriveSheet(
   for (const featId of new Set([
     ...(background.featId ? [background.featId] : []),
     ...(character.featIds ?? []),
+    ...(character.fighterFightingStyleFeatIds ?? []),
   ])) {
     const feat = findRule(rules.feats, featId, "képesség");
     addFeatures("feat", feat.id, feat.features, level);
