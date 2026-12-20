@@ -3291,7 +3291,7 @@
       "source": "PHB2024",
       "level": 1,
       "school": "Bűbáj",
-      "description": "Legfeljebb három általad választott, látótávolságon belüli lény Karizma mentőt dob. Aki elbukja, a varázslat időtartama alatt 1d4-et levon a támadódobásaiból és mentődobásaiból. Minden, az 1. szint feletti varázslathelyszint után egy további lényt célozhatsz meg.",
+      "description": "Legfeljebb három, a hatótávon belül általad választott lény Karizma-mentődobást tesz. Sikertelenség esetén a célpont a varázslat időtartama alatt minden támadódobásából és mentődobásából 1d4-et levon. A varázslat koncentrációt igényel, legfeljebb 1 percig tarthat. Minden, az 1. szint feletti elhasznált varázslathelyszint után egy további lényt célozhatsz meg.",
       "castingTime": "1 akció",
       "range": "30 láb",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -3319,7 +3319,7 @@
       "source": "PHB2024",
       "level": 1,
       "school": "Bűbáj",
-      "description": "Legfeljebb három lényt áldasz meg. Amíg a varázslat tart, a célpontok 1d4-et adhatnak minden támadódobásukhoz és mentődobásukhoz.",
+      "description": "Legfeljebb három, a hatótávon belüli lényt választasz. A varázslat időtartama alatt minden célpont 1d4-et adhat hozzá a támadódobásaihoz és mentődobásaihoz. A varázslat koncentrációt igényel, legfeljebb 1 percig tart. Minden 1. szint feletti varázslathely után egy további lényt célozhatsz meg.",
       "castingTime": "1 akció",
       "range": "30 láb",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -3752,7 +3752,7 @@
       "name": "Vakság vagy süketség",
       "level": 2,
       "school": "Transzmutáció",
-      "description": "Egy látható lény Állóképesség mentőt dob. Sikertelenség esetén választásod szerint megvakul vagy megsüketül a varázslat időtartamára. A célpont minden köre végén új mentőt dobhat, siker esetén a hatás véget ér.",
+      "description": "Egy, a hatótávon belül általad látott lény Állóképesség-mentődobást tesz. Sikertelenség esetén választásod szerint megvakul vagy megsüketül 1 percig. A célpont minden saját köre végén megismételheti a mentődobást; siker esetén a rá gyakorolt hatás véget ér. Magasabb szintű varázslathely használatakor minden 2. szint feletti hely után egy további lényt célozhatsz meg.",
       "castingTime": "1 akció",
       "range": "120 láb",
       "duration": "1 perc",
@@ -7105,4 +7105,4 @@
       ]
     }
   ]
-}
+}\n
