@@ -3033,12 +3033,14 @@
       "classes": [
         "bard",
         "cleric",
-        "druid"
+        "druid",
+        "paladin"
       ],
       "classIds": [
         "bard",
         "cleric",
-        "druid"
+        "druid",
+        "paladin"
       ]
     },
     {
