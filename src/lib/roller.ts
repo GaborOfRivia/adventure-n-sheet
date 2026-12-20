@@ -21,6 +21,7 @@ export interface RollResult {
   natural?: number;
   time: number;
   playerName?: string;
+  target?: string;
 }
 
 export interface RollOptions {
