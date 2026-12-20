@@ -3017,7 +3017,7 @@
         "material": false,
         "materialDescription": ""
       },
-      "damageFormula": "2d8+@wis.mod",
+      "damageFormula": "2d8+@spell.mod",
       "damageType": "gyógyítás",
       "upcast": {
         "formulaPerLevel": "2d8",
@@ -3031,12 +3031,14 @@
       "ritual": false,
       "englishName": "Cure Wounds",
       "classes": [
-        "druid",
-        "cleric"
+        "bard",
+        "cleric",
+        "druid"
       ],
       "classIds": [
-        "druid",
-        "cleric"
+        "bard",
+        "cleric",
+        "druid"
       ]
     },
     {
@@ -3517,7 +3519,7 @@
         "material": false,
         "materialDescription": ""
       },
-      "damageFormula": "2d4+@wis.mod",
+      "damageFormula": "2d4+@spell.mod",
       "damageType": "gyógyítás",
       "upcast": {
         "formulaPerLevel": "2d4",
@@ -3525,12 +3527,14 @@
       },
       "englishName": "Healing Word",
       "classes": [
-        "druid",
-        "cleric"
+        "bard",
+        "cleric",
+        "druid"
       ],
       "classIds": [
-        "druid",
-        "cleric"
+        "bard",
+        "cleric",
+        "druid"
       ]
     },
     {
@@ -4033,7 +4037,7 @@
       "name": "Gyógyító ima",
       "level": 2,
       "school": "Abjuráció",
-      "description": "Egy imával legfeljebb hat, általad választott, hatótávon belüli lényt gyógyítasz. A varázslat nem hat élőhalottakra vagy szerkezetekre.",
+      "description": "Legfeljebb öt, a teljes varázslási idő alatt a hatótávon belül maradó, általad választott lény megkapja egy rövid pihenő előnyeit, és 2d8 ÉP-t gyógyul. Egy lényre a varázslat csak egyszer hathat, amíg hosszú pihenőt nem fejez be.",
       "castingTime": "10 perc",
       "range": "30 láb",
       "duration": "Azonnali",
@@ -4043,13 +4047,21 @@
         "material": false,
         "materialDescription": ""
       },
-      "damageFormula": "2d8+@wis.mod",
+      "damageFormula": "2d8",
       "damageType": "gyógyítás",
       "upcast": {
         "formulaPerLevel": "1d8",
         "startsAtLevel": 2
       },
-      "englishName": "Prayer Of Healing"
+      "englishName": "Prayer of Healing",
+      "classes": [
+        "cleric",
+        "paladin"
+      ],
+      "classIds": [
+        "cleric",
+        "paladin"
+      ]
     },
     {
       "source": "PHB2024",
@@ -4508,7 +4520,7 @@
       "school": "Abjuráció",
       "description": "Legfeljebb hat, általad választott, hatótávon belüli lény hallja gyógyító szavadat, és mindegyikük életerőt nyer vissza. A varázslat nem hat élőhalottakra vagy szerkezetekre.",
       "castingTime": "1 bónuszakció",
-      "range": "60 láb",
+      "range": "50 láb",
       "duration": "Azonnali",
       "components": {
         "verbal": true,
@@ -4516,13 +4528,21 @@
         "material": false,
         "materialDescription": ""
       },
-      "damageFormula": "2d4+@wis.mod",
+      "damageFormula": "2d4+@spell.mod",
       "damageType": "gyógyítás",
       "upcast": {
         "formulaPerLevel": "1d4",
         "startsAtLevel": 3
       },
-      "englishName": "Mass Healing Word"
+      "englishName": "Mass Healing Word",
+      "classes": [
+        "bard",
+        "cleric"
+      ],
+      "classIds": [
+        "bard",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -5342,9 +5362,9 @@
       "name": "Tömeges sebek gyógyítása",
       "level": 5,
       "school": "Abjuráció",
-      "description": "Gyógyító energia árad egy 30 láb sugarú pontból. Legfeljebb hat, általad választott lény életerőt nyer vissza; a varázslat nem hat élőhalottakra vagy szerkezetekre.",
+      "description": "Gyógyító energia árad egy általad látott, hatótávon belüli pontból. Válassz legfeljebb hat lényt a pont körüli 50 láb sugarú gömbben; mindegyikük 5d8 + a varázslási képességmódosítód értékű életerőt nyer vissza. A varázslat nem hat élőhalottakra vagy szerkezetekre.",
       "castingTime": "1 akció",
-      "range": "60 láb (30 láb sugarú gömb)",
+      "range": "60 láb (50 láb sugarú gömb)",
       "duration": "Azonnali",
       "components": {
         "verbal": true,
@@ -5352,7 +5372,7 @@
         "material": false,
         "materialDescription": ""
       },
-      "damageFormula": "3d8+@wis.mod",
+      "damageFormula": "5d8+@spell.mod",
       "damageType": "gyógyítás",
       "upcast": {
         "formulaPerLevel": "1d8",
@@ -5360,12 +5380,14 @@
       },
       "englishName": "Mass Cure Wounds",
       "classes": [
-        "druid",
-        "cleric"
+        "bard",
+        "cleric",
+        "druid"
       ],
       "classIds": [
-        "druid",
-        "cleric"
+        "bard",
+        "cleric",
+        "druid"
       ]
     },
     {

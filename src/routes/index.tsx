@@ -2425,10 +2425,12 @@ function Index() {
     }
     try {
       const classRulesForCasting = loadedContent.flatMap((pack) => pack.classes);
-      const clericCastingClass = isClericSpell(spell)
+      const hasClericSpellcasting = character.classLevels.some((entry) => entry.classId === "cleric" && entry.level > 0);
+      const clericCastingClass = isClericSpell(spell) && hasClericSpellcasting
         ? classRulesForCasting.find((rule) => rule.id === "cleric")
         : undefined;
       const casterClass = clericCastingClass ?? character.classLevels
+        .filter((entry) => !spell.classIds?.length || spell.classIds.includes(entry.classId))
         .map((entry) =>
           classRulesForCasting
             .slice()
@@ -2453,9 +2455,12 @@ function Index() {
       const spellContext = formulaContextFor(character, derived, slotLevel);
       const damageFormula = spellDamageFormulaAtLevel(spell, slotLevel);
       const totalCharacterLevel = character.classLevels.reduce((total, entry) => total + entry.level, 0) || character.level;
+      const formulaForCaster = damageFormula?.includes("@spell.mod")
+        ? (ability ? damageFormula.replaceAll("@spell.mod", `@${ability}.mod`) : undefined)
+        : damageFormula;
       let formula = spell.id === "toll-the-dead"
         ? tollTheDeadDamageFormula(totalCharacterLevel, tollTheDeadTargetWasMissingHp)
-        : damageFormula ? resolveFormula(spell.level === 0 ? scaleCantripDamageFormula(damageFormula, totalCharacterLevel) : damageFormula, spellContext) : undefined;
+        : formulaForCaster ? resolveFormula(spell.level === 0 ? scaleCantripDamageFormula(formulaForCaster, totalCharacterLevel) : formulaForCaster, spellContext) : undefined;
       if (spell.id === "toll-the-dead") setTollTheDeadTargetMissingHp(false);
       if (spell.rollOptions?.length) formula = undefined;
       const isLifeDomain = character.subclasses?.cleric === "life-domain";
