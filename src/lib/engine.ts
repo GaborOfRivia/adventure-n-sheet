@@ -470,6 +470,7 @@ export interface DerivedSheet {
   speed: number;
   swimSpeed?: number;
   flySpeed?: number;
+  canHover?: boolean;
   activeWildShapeForm?: WildShapeForm;
   hitPoints: { current: number; max: number; temporary: number };
   savingThrows: Record<AbilityId, { proficiency: ProfLevel; bonus: number }>;
@@ -900,6 +901,10 @@ export function deriveSheet(
   const seaDruidLevel = classLevelMap.druid ?? 0;
   const isCircleOfTheSea = character.subclasses?.druid === "circle-of-the-sea";
   const wrathOfSeaActive = isCircleOfTheSea && seaDruidLevel >= 3 && character.druidWrathOfSeaActive === true;
+  const starsDruidLevel = classLevelMap.druid ?? 0;
+  const isCircleOfTheStars = character.subclasses?.druid === "circle-of-the-stars";
+  const starryFormActive = isCircleOfTheStars && starsDruidLevel >= 3 && character.druidStarryFormActive === true;
+  const starryConstellation = character.druidStarryFormConstellation ?? "archer";
   const damageResistances: string[] = [];
   const featureResources: DerivedResource[] = [];
   const landWardResistance = druidNatureWardResistance(
@@ -910,6 +915,9 @@ export function deriveSheet(
   if (landWardResistance) damageResistances.push(landWardResistance);
   if (isCircleOfTheSea && seaDruidLevel >= 10 && wrathOfSeaActive) {
     damageResistances.push("cold", "lightning", "thunder");
+  }
+  if (isCircleOfTheStars && starsDruidLevel >= 14 && starryFormActive) {
+    damageResistances.push("bludgeoning", "piercing", "slashing");
   }
 
   if (
@@ -1088,9 +1096,11 @@ export function deriveSheet(
   const swimSpeedValue = activeWildShapeForm
     ? Math.max(activeWildShapeForm.speeds.swim ?? 0, isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0)
     : isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0;
+  const starryDragonFlySpeed = isCircleOfTheStars && starsDruidLevel >= 10 && starryFormActive && starryConstellation === "dragon" ? 20 : 0;
   const flySpeedValue = activeWildShapeForm
-    ? Math.max(activeWildShapeForm.speeds.fly ?? 0, isCircleOfTheSea && seaDruidLevel >= 10 && wrathOfSeaActive ? speed : 0)
-    : isCircleOfTheSea && seaDruidLevel >= 10 && wrathOfSeaActive ? speed : 0;
+    ? Math.max(activeWildShapeForm.speeds.fly ?? 0, isCircleOfTheSea && seaDruidLevel >= 10 && wrathOfSeaActive ? speed : 0, starryDragonFlySpeed)
+    : Math.max(isCircleOfTheSea && seaDruidLevel >= 10 && wrathOfSeaActive ? speed : 0, starryDragonFlySpeed);
+  const canHover = starryDragonFlySpeed > 0;
   const swimSpeed = swimSpeedValue > 0 ? swimSpeedValue : undefined;
   const flySpeed = flySpeedValue > 0 ? flySpeedValue : undefined;
   const hitPointsMax =
@@ -1169,6 +1179,7 @@ export function deriveSheet(
     speed,
     swimSpeed,
     flySpeed,
+    canHover,
     activeWildShapeForm,
     hitPoints: {
       current: Math.min(character.hp.current, hitPointsMax),
