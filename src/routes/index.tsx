@@ -2562,6 +2562,9 @@ function Index() {
       if (spell.healingMode === "full") {
         setSpellCastNotice(`${spellDisplayName(spell)}: a célpont teljes ÉP-re gyógyul. A Megbénult, Megsüketült és Megvakult állapot megszűnik; a Fekvő célpont felállhat.`);
       }
+      if (spell.healingMode === "pool") {
+        setSpellCastNotice(`${spellDisplayName(spell)}: legfeljebb 700 ÉP osztható szét tetszőleges számú, általad látott, 60 lábon belüli lény között. A gyógyított célpontokon megszűnik a Megvakult, Megsüketült és Mérgezett állapot. A célpontonként kiosztott mennyiséget a KM-mel egyeztetve vezesd fel; a fel nem használt keret elvész.`);
+      }
     } finally {
       if (slot) releaseResource(slot.id);
       if (useFreeGuidingBolt && starMapResource) releaseResource(starMapResource.id);
