@@ -150,7 +150,7 @@
           "id": "indomitable",
           "name": "Legyőzhetetlen",
           "level": 9,
-          "description": "Ha elbuksz egy mentődobást, újradobhatod, és hozzáadhatod a Harcos-szintedet. Az új eredményt kell használnod. Hosszú pihenőnként egyszer használhatod; 13. szinten kétszer, 17. szinten háromszor.",
+          "description": "Ha elbuksz egy mentődobást, újradobhatod, és hozzáadhatod a Harcos-szintedet. Az új eredményt kell használnod. Hosszú pihenőnként egyszer használhatod; 15. szinten kétszer, 17. szinten háromszor.",
           "activation": "passive",
           "uses": {
             "max": "1",
@@ -159,7 +159,7 @@
               "classId": "fighter",
               "values": [
                 {
-                  "level": 13,
+                  "level": 15,
                   "value": "2"
                 },
                 {
