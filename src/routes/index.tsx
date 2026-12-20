@@ -473,6 +473,34 @@ function Index() {
     backgrounds.find((item) => item.id === character.backgroundId) ?? backgrounds[0]!;
   const derived = deriveSheet(character, loadedContent);
   useEffect(() => {
+    if (!shouldEndDruidFormsOnZeroHitPoints(character.hp.current)) return;
+    if (
+      !character.activeWildShapeFormId &&
+      character.druidNatureSanctuaryActive !== true &&
+      character.druidWrathOfSeaActive !== true &&
+      character.druidStarryFormActive !== true
+    ) return;
+    setCharacter((current) => ({
+      ...current,
+      activeWildShapeFormId: undefined,
+      wildShapeRemainingSeconds: undefined,
+      druidNatureSanctuaryActive: false,
+      druidNatureSanctuaryRemainingSeconds: 0,
+      druidNatureSanctuaryLocation: undefined,
+      druidWrathOfSeaActive: false,
+      druidWrathOfSeaRemainingSeconds: 0,
+      druidStarryFormActive: false,
+      druidStarryFormRemainingSeconds: 0,
+    }));
+  }, [
+    character.hp.current,
+    character.activeWildShapeFormId,
+    character.druidNatureSanctuaryActive,
+    character.druidWrathOfSeaActive,
+    character.druidStarryFormActive,
+  ]);
+
+  useEffect(() => {
     if (character.barbarianZealotRageOfTheGodsActive && character.hp.current <= 0) {
       setCharacter((current) => ({
         ...current,
