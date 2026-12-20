@@ -366,6 +366,9 @@ export interface Character {
   druidCosmicOmenResult?: "weal" | "woe";
   druidCosmicOmenUses?: number;
   spellIds?: string[];
+  /** Eldritch Knight selections are stored separately from other multiclass spell lists. */
+  fighterEldritchKnightCantripIds?: string[];
+  fighterEldritchKnightPreparedSpellIds?: string[];
   /** Prepared leveled spells; spellIds still stores selected/known spells. */
   preparedSpellIds?: string[];
   resources?: CharacterResourceState;
@@ -1010,6 +1013,8 @@ export function normalizeCharacter(
     spellIds: Array.isArray(r.spellIds)
       ? r.spellIds.filter((id): id is string => typeof id === "string")
       : [],
+    fighterEldritchKnightCantripIds: Array.isArray(r.fighterEldritchKnightCantripIds) ? r.fighterEldritchKnightCantripIds.filter((id): id is string => typeof id === "string") : [],
+    fighterEldritchKnightPreparedSpellIds: Array.isArray(r.fighterEldritchKnightPreparedSpellIds) ? r.fighterEldritchKnightPreparedSpellIds.filter((id): id is string => typeof id === "string") : [],
     preparedSpellIds: Array.isArray(r.preparedSpellIds)
       ? [...new Set(r.preparedSpellIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0).map((id) => id.trim()))]
       : [],

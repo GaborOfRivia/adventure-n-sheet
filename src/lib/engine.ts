@@ -3,6 +3,7 @@ import type { Attack, Character, ClassLevel, ConditionId, EquipmentEntry, ProfLe
 import type { ClassRule, ContentPack, FeatureEffect, RuleFeature, SpellRule } from "@/types/rules";
 import { clericDomainSpellIds } from "./cleric-spellbook";
 import { druidNatureWardResistance } from "./wild-shape";
+import { eldritchKnightSpellSlots } from "./eldritch-knight-spellbook";
 
 export interface FormulaContext {
   abilities: Record<AbilityId, number>;
@@ -1384,9 +1385,27 @@ function deriveSpellSlots(
   classRules: Array<{ classLevel: ClassLevel; rule: ClassRule }>,
   character: Character,
 ): DerivedSpellSlot[] {
+  const singleClassEldritchKnight = classRules.length === 1 &&
+    classRules[0]?.rule.id === "fighter" &&
+    character.subclasses?.fighter === "eldritch-knight";
+  if (singleClassEldritchKnight) {
+    return eldritchKnightSpellSlots(classRules[0]!.classLevel.level)
+      .slice(1)
+      .flatMap((max, index) => max > 0 ? [{
+        id: `spell-slot-${index + 1}`,
+        level: index + 1,
+        max,
+        current: clampResource(character.resources?.spellSlots?.[`spell-slot-${index + 1}`], max),
+        casterType: "spell" as const,
+        recharge: "long" as const,
+      }] : []);
+  }
   let casterLevel = 0;
   let pactLevel = 0;
   for (const { classLevel, rule } of classRules) {
+    if (rule.id === "fighter" && character.subclasses?.fighter === "eldritch-knight") {
+      casterLevel += Math.floor(classLevel.level / 3);
+    }
     switch (rule.spellcasting?.casterType ?? "none") {
       case "full":
         casterLevel += classLevel.level;

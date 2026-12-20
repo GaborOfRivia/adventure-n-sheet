@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BardSpellbook } from "@/components/BardSpellbook";
+import { EldritchKnightSpellbook } from "@/components/EldritchKnightSpellbook";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
 import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
 import { WildShapeBeastCatalog } from "@/components/WildShapeBeastCatalog";
@@ -126,6 +127,7 @@ import {
   toggleClericSpell,
 } from "@/lib/cleric-spellbook";
 import { bardClassLevel, canChooseBardSpell, isBardSpell, preparedBardSpells, selectedBardCantrips, loreMagicalDiscoverySpellIds } from "@/lib/bard-spellbook";
+import { eldritchKnightLevel, isWizardSpell, manuallyPreparedEldritchKnightSpells, selectedEldritchKnightCantrips } from "@/lib/eldritch-knight-spellbook";
 import { canCastDruidSpell, druidAutomaticSpellIds, druidClassLevel, druidLandCircleSpellIds, isDruidSpell } from "@/lib/druid-spellbook";
 import {
   validateContentPack,
@@ -554,6 +556,9 @@ function Index() {
   }, [character.barbarianRageActive, character.wearingHeavyArmor, character.conditions, character.classLevels]);
   const clericLevel = getClericClassLevel(character);
   const bardLevel = bardClassLevel(character);
+  const fighterLevel = eldritchKnightLevel(character);
+  const wizardLevel = character.classLevels.find((entry) => entry.classId === "wizard")?.level ?? (character.classId === "wizard" ? character.level : 0);
+  const isEldritchKnight = character.subclasses?.fighter === "eldritch-knight" && fighterLevel >= 3;
   const bardLoreDiscoveryIds = loreMagicalDiscoverySpellIds(character, contentSpells);
   const bardSpellList = contentSpells.filter((spell) => canChooseBardSpell(spell, bardLevel, character.subclasses?.bard, bardLoreDiscoveryIds)).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, "hu"));
   useEffect(() => {
@@ -2181,6 +2186,15 @@ function Index() {
       setRollError("Ezt a varázslatot nem lehet rituáléként elmondani.");
       return;
     }
+    if (!viaDivineIntervention && isEldritchKnight && wizardLevel === 0 && isWizardSpell(spell)) {
+      const selectedForEldritchKnight = spell.level === 0
+        ? selectedEldritchKnightCantrips(character, contentSpells).includes(spell.id)
+        : manuallyPreparedEldritchKnightSpells(character, contentSpells).includes(spell.id);
+      if (!selectedForEldritchKnight) {
+        setRollError("Ezt a varázslatot előbb ki kell választanod vagy elő kell készítened a Misztikus lovag varázskönyvében.");
+        return;
+      }
+    }
     if (!viaDivineIntervention && bardLevel > 0 && canChooseBardSpell(spell, bardLevel, character.subclasses?.bard, bardLoreDiscoveryIds)) {
       const selectedForBard = spell.level === 0
         ? selectedBardCantrips(character, bardSpellList).includes(spell.id) || preparedBardSpells(character, bardSpellList).includes(spell.id)
@@ -2377,7 +2391,7 @@ function Index() {
         )
         .find((rule) => rule?.spellcasting?.casterType !== "none");
       const isWildHeartRitualSpell = ["speak-with-animals", "beast-sense", "commune-with-nature"].includes(spell.id) && hasWildHeartRitualSpells;
-      const ability = isWildHeartRitualSpell ? "wis" : casterClass?.spellcasting?.ability;
+      const ability = isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
       const abilityModifier =
         ability && ABILITY_IDS.includes(ability as AbilityId)
           ? derived.abilities[ability as AbilityId].modifier
@@ -7692,6 +7706,15 @@ function Index() {
                     </button>
                   </div>
                 </div>
+              )}
+              {isEldritchKnight && (
+                <EldritchKnightSpellbook
+                  character={character}
+                  spells={contentSpells}
+                  onCharacterChange={setCharacter}
+                  availableSlots={(spell) => availableSpellSlots(spell).map((slot) => slot.level)}
+                  onCast={(spell, slotLevel) => void castSpell(spell, false, false, slotLevel)}
+                />
               )}
               {bardLevel > 0 && (
                 <BardSpellbook

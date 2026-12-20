@@ -58,7 +58,7 @@ export function eldritchKnightMaximumSpellLevel(level: number): number {
 }
 
 function spellClasses(spell: SpellRule): string[] {
-  return (spell.classIds ?? spell.classes ?? []).map((id) => id.toLowerCase());
+  return [...(spell.classIds ?? []), ...(spell.classes ?? [])].map((id) => id.toLowerCase());
 }
 
 export function isWizardSpell(spell: SpellRule): boolean {
@@ -74,14 +74,14 @@ export function selectedEldritchKnightCantrips(character: Character, spells: Spe
   const level = eldritchKnightLevel(character);
   if (character.subclasses?.fighter !== "eldritch-knight" || level < 3) return [];
   return spells.filter((spell) => spell.level === 0 && isWizardSpell(spell) &&
-    (character.spellIds ?? []).includes(spell.id)).map((spell) => spell.id);
+    (character.fighterEldritchKnightCantripIds ?? []).includes(spell.id)).map((spell) => spell.id);
 }
 
 export function manuallyPreparedEldritchKnightSpells(character: Character, spells: SpellRule[]): string[] {
   const level = eldritchKnightLevel(character);
   if (character.subclasses?.fighter !== "eldritch-knight" || level < 3) return [];
   return spells.filter((spell) => eldritchKnightCanPrepareSpell(spell, level) &&
-    (character.preparedSpellIds ?? []).includes(spell.id)).map((spell) => spell.id);
+    (character.fighterEldritchKnightPreparedSpellIds ?? []).includes(spell.id)).map((spell) => spell.id);
 }
 
 export function canReplaceEldritchKnightSelection(character: Character, isCantrip: boolean): boolean {
@@ -105,7 +105,7 @@ export function replaceEldritchKnightSpell(
   if (!canReplaceEldritchKnightSelection(character, isCantrip)) return character;
   if (isCantrip ? newSpell.level !== 0 || !isWizardSpell(newSpell) :
     !eldritchKnightCanPrepareSpell(newSpell, level)) return character;
-  const key = isCantrip ? "spellIds" : "preparedSpellIds";
+  const key = isCantrip ? "fighterEldritchKnightCantripIds" : "fighterEldritchKnightPreparedSpellIds";
   const selected = character[key] ?? [];
   if (!selected.includes(oldSpellId) || selected.includes(newSpell.id)) return character;
   if (!spells.some((spell) => spell.id === oldSpellId &&
@@ -129,7 +129,7 @@ export function toggleEldritchKnightSpell(
   if (character.subclasses?.fighter !== "eldritch-knight" || level < 3) return character;
   const isCantrip = spell.level === 0;
   if (isCantrip ? !isWizardSpell(spell) : !eldritchKnightCanPrepareSpell(spell, level)) return character;
-  const key = isCantrip ? "spellIds" : "preparedSpellIds";
+  const key = isCantrip ? "fighterEldritchKnightCantripIds" : "fighterEldritchKnightPreparedSpellIds";
   const selected = character[key] ?? [];
   if (selected.includes(spell.id)) return character;
   const current = isCantrip
