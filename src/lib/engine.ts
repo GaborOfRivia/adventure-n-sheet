@@ -971,6 +971,17 @@ export function deriveSheet(
     modifiers["skill.religion"] = (modifiers["skill.religion"] ?? 0) + wisdomBonus;
   }
 
+  const druidLevel = classLevelMap.druid ?? 0;
+  if (druidLevel >= 1 && character.druidPrimalOrder === "warden") {
+    otherProficiencies["Martial weapons"] = 1;
+    otherProficiencies["Medium armor"] = 1;
+  }
+  if (druidLevel >= 1 && character.druidPrimalOrder === "magician") {
+    const wisdomBonus = Math.max(1, abilities.wis.modifier);
+    modifiers["skill.arcana"] = (modifiers["skill.arcana"] ?? 0) + wisdomBonus;
+    modifiers["skill.nature"] = (modifiers["skill.nature"] ?? 0) + wisdomBonus;
+  }
+
   const startingClass = classRules[0]?.rule;
   for (const ability of startingClass?.savingThrows ?? []) {
     if (ABILITY_IDS.includes(ability as AbilityId)) {
