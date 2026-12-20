@@ -51,7 +51,8 @@ async function createDiceBox(host: HTMLDivElement): Promise<void> {
     origin: window.location.origin,
     theme: "default",
     themeColor: "#2b83b4",
-    scale: 6,
+    // Smaller scale keeps the dice inside narrow phone viewports.
+    scale: Math.min(6, Math.max(3, Math.min(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight) / 110)),
     gravity: 1.5,
     settleTimeout: 4000,
   }) as DiceBoxInstance;
