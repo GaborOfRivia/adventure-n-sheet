@@ -3517,13 +3517,23 @@
         "material": false,
         "materialDescription": ""
       },
-      "damageFormula": "2d4+@wis.mod",
+      "damageFormula": "2d4+@spell.mod",
       "damageType": "gyógyítás",
       "upcast": {
         "formulaPerLevel": "2d4",
         "startsAtLevel": 1
       },
       "englishName": "Healing Word",
+      "classes": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
       "classes": [
         "druid",
         "cleric"
@@ -4524,7 +4534,7 @@
         "material": false,
         "materialDescription": ""
       },
-      "damageFormula": "2d4+@wis.mod",
+      "damageFormula": "2d4+@spell.mod",
       "damageType": "gyógyítás",
       "upcast": {
         "formulaPerLevel": "1d4",
