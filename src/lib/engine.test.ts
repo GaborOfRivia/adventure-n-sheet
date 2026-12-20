@@ -1204,12 +1204,12 @@ describe("data-driven rules engine", () => {
     expect(spellDamageFormulaAtLevel(healSpell, 8)).toBe("70+10+10");
 
     const prayerOfHealing = SRD_CONTENT.spells.find((entry) => entry.id === "prayer-of-healing")!;
-    expect(spellDamageFormulaAtLevel(prayerOfHealing, 2)).toBe("2d8+@wis.mod");
-    expect(spellDamageFormulaAtLevel(prayerOfHealing, 4)).toBe("2d8+@wis.mod+1d8+1d8");
+    expect(spellDamageFormulaAtLevel(prayerOfHealing, 2)).toBe("2d8");
+    expect(spellDamageFormulaAtLevel(prayerOfHealing, 4)).toBe("2d8+1d8+1d8");
 
     const massHealingWord = SRD_CONTENT.spells.find((entry) => entry.id === "mass-healing-word")!;
-    expect(spellDamageFormulaAtLevel(massHealingWord, 3)).toBe("2d4+@wis.mod");
-    expect(spellDamageFormulaAtLevel(massHealingWord, 5)).toBe("2d4+@wis.mod+1d4+1d4");
+    expect(spellDamageFormulaAtLevel(massHealingWord, 3)).toBe("2d4+@spell.mod");
+    expect(spellDamageFormulaAtLevel(massHealingWord, 5)).toBe("2d4+@spell.mod+1d4+1d4");
 
     const spiritGuardians = SRD_CONTENT.spells.find((entry) => entry.id === "spirit-guardians")!;
     expect(spiritGuardians.rollOptions?.map((option) => spellRollOptionFormulaAtLevel(option, 7))).toEqual([
@@ -1242,12 +1242,12 @@ describe("data-driven rules engine", () => {
 
   it("scales core damage and healing spells with the selected spell slot", () => {
     const expected = [
-      ["cure-wounds", 3, "2d8+@wis.mod+2d8+2d8"],
-      ["healing-word", 3, "2d4+@wis.mod+2d4+2d4"],
+      ["cure-wounds", 3, "2d8+@spell.mod+2d8+2d8"],
+      ["healing-word", 3, "2d4+@spell.mod+2d4+2d4"],
       ["burning-hands", 3, "3d6+1d6+1d6"],
       ["guiding-bolt", 3, "4d6+1d6+1d6"],
       ["inflict-wounds", 3, "2d10+1d10+1d10"],
-      ["mass-cure-wounds", 7, "3d8+@wis.mod+1d8+1d8"],
+      ["mass-cure-wounds", 7, "5d8+@spell.mod+1d8+1d8"],
       ["spiritual-weapon", 4, "1d8+@wis.mod+1d8+1d8"],
     ] as const;
 
