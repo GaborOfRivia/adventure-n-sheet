@@ -23,9 +23,10 @@ export function hasBeastSpellsMaterialRestriction(
   if (!components?.material) return false;
   const description = components.materialDescription?.trim() ?? "";
   if (!description) return false;
+  const currency = "(?:réz|ezüst|arany|platina|cp|sp|gp|pp|copper|silver|gold|platinum)";
   const hasSpecifiedCost =
-    /\b\d[\d.,]*\s*(?:arany(?:\s*érték(?:ű|ben))?|gp|gold pieces?)\b/i.test(description) ||
-    /(?:érték(?:ű|ben)|worth)\s*(?:legalább\s*)?\d[\d.,]*\s*(?:arany|gp|gold)/i.test(description);
-  const isConsumed = /elfogyaszt(?:ja|ódik|andó|va)?|consum(?:e|es|ed|ing)/i.test(description);
+    new RegExp(`\\b\\d[\\d.,]*(?:\\+)?\\s*${currency}\\b`, "i").test(description) ||
+    new RegExp(`(?:érték(?:ű|ben)|worth)\\s*(?:legalább\\s*|at least\\s*)?\\d[\\d.,]*(?:\\+)?\\s*${currency}\\b`, "i").test(description);
+  const isConsumed = /elfogyaszt|felemészt|consum/i.test(description);
   return hasSpecifiedCost || isConsumed;
 }
