@@ -1766,7 +1766,77 @@
       "name": "Harci mester",
       "source": "2024 PHB",
       "classId": "fighter",
-      "features": []
+      "features": [
+        {
+          "id": "combat-superiority",
+          "name": "Harci fölény (Combat Superiority)",
+          "level": 3,
+          "description": "Három általad választott manővert tanulsz; egy támadáshoz csak egy manővert használhatsz. A 7., 10. és 15. Harcos-szinten további két-két manővert tanulsz, és minden új manőver tanulásakor egy ismert manővert lecserélhetsz. Négy Fölénykockád van, mindegyik d8; minden elköltött kockát visszanyersz rövid vagy hosszú pihenő végén. A kockák száma 7. szinten 5-re, 15. szinten 6-ra nő. A manőverek mentő DC-je 8 + az általad választott Erő- vagy Ügyesség-módosító + jártassági bónusz. A manőverek: Rajtaütés (Ambush), Helycsere (Bait and Switch), Parancsnoki csapás (Commander's Strike), Parancsoló jelenlét (Commanding Presence), Lefegyverző támadás (Disarming Attack), Figyelemelterelő csapás (Distracting Strike), Kitérő lábmunka (Evasive Footwork), Cseles támadás (Feinting Attack), Provokáló támadás (Goading Attack), Kitörő támadás (Lunging Attack), Helyezkedő csapás (Maneuvering Attack), Fenyegető támadás (Menacing Attack), Hárítás (Parry), Pontos támadás (Precision Attack), Lökő támadás (Pushing Attack), Bátorítás (Rally), Visszavágás (Riposte), Kaszáló támadás (Sweeping Attack), Taktikai értékelés (Tactical Assessment), Buktató támadás (Trip Attack).",
+          "activation": "passive",
+          "effects": [],
+          "uses": {
+            "max": "4",
+            "recharge": "short",
+            "scaling": {
+              "classId": "fighter",
+              "values": [
+                {
+                  "level": 7,
+                  "value": "5"
+                },
+                {
+                  "level": 15,
+                  "value": "6"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "student-of-war",
+          "name": "A háború tanulója (Student of War)",
+          "level": 3,
+          "description": "Jártasságot szerzel egy általad választott kézműves szerszámkészlettel, valamint egy, a Harcos alapképzettségi listáján szereplő általad választott képzettséggel.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "know-your-enemy",
+          "name": "Ismerd az ellenséged (Know Your Enemy)",
+          "level": 7,
+          "description": "Bónuszakcióként megvizsgálhatsz egy általad látott, 30 lábon belüli lényt, és megtudod, rendelkezik-e immunitással, ellenállással vagy sebezhetőséggel, és ha igen, melyekkel. Hosszú pihenőnként egyszer használhatod; egy Fölénykocka elköltésével külön cselekvés nélkül visszaállíthatod a használatát.",
+          "activation": "bonus",
+          "effects": [],
+          "uses": {
+            "max": "1",
+            "recharge": "long"
+          }
+        },
+        {
+          "id": "improved-combat-superiority",
+          "name": "Továbbfejlesztett harci fölény (Improved Combat Superiority)",
+          "level": 10,
+          "description": "A Fölénykockáid d10-es kockává válnak.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "relentless",
+          "name": "Könyörtelen (Relentless)",
+          "level": 15,
+          "description": "Körönként egyszer, amikor manővert használsz, dobhatsz 1d8-cal, és a kapott eredményt használhatod anélkül, hogy Fölénykockát költenél el.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "ultimate-combat-superiority",
+          "name": "Végső harci fölény (Ultimate Combat Superiority)",
+          "level": 18,
+          "description": "A Fölénykockáid d12-es kockává válnak.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "champion",
@@ -1775,18 +1845,52 @@
       "classId": "fighter",
       "features": [
         {
-          "id": "remarkable-athlete",
-          "name": "Kiváló atléta",
+          "id": "improved-critical",
+          "name": "Továbbfejlesztett kritikus találat (Improved Critical)",
           "level": 3,
-          "description": "",
+          "description": "Fegyveres és fegyvertelen támadódobásaid 19-es vagy 20-as d20-eredménynél kritikus találatot okoznak.",
           "activation": "passive",
-          "effects": [
-            {
-              "type": "modifier",
-              "target": "initiative",
-              "value": "@prof/2"
-            }
-          ]
+          "effects": []
+        },
+        {
+          "id": "remarkable-athlete",
+          "name": "Kivételes atléta (Remarkable Athlete)",
+          "level": 3,
+          "description": "Előnyt kapsz a Kezdeményezés-dobásaidra és az Erő (Atlétika) próbáidra. Közvetlenül azután, hogy kritikus találatot érsz el, sebességed felével mozoghatsz anélkül, hogy lehetőség szerinti támadást váltanál ki.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "additional-fighting-style",
+          "name": "További harcstílus (Additional Fighting Style)",
+          "level": 7,
+          "description": "Válassz egy további Harcstílus főadottságot.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "heroic-warrior",
+          "name": "Hősies harcos (Heroic Warrior)",
+          "level": 10,
+          "description": "Harc közben minden köröd kezdetén Hősi ihletet kapsz, ha éppen nincs Hősi ihleted.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "superior-critical",
+          "name": "Felsőbbrendű kritikus találat (Superior Critical)",
+          "level": 15,
+          "description": "Fegyveres és fegyvertelen támadódobásaid 18-as, 19-es vagy 20-as d20-eredménynél kritikus találatot okoznak.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "survivor",
+          "name": "Túlélő (Survivor)",
+          "level": 18,
+          "description": "Dacolás a halállal: előnyt kapsz a halálmentő dobásaidra, és ha 18–20-at dobsz egy halálmentőn, úgy részesülsz a hatásából, mintha 20-ast dobtál volna. Hősies talpra állás: minden köröd kezdetén 5 + Állóképesség-módosító ÉP-t nyersz vissza, ha Vérző állapotban vagy és legalább 1 ÉP-d van.",
+          "activation": "passive",
+          "effects": []
         }
       ]
     },
