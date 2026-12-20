@@ -321,3 +321,8 @@ export function isWildShapeFormKnown(
   return knownFormIds.some((id) => id.startsWith(idPrefix)) ||
     knownFormNames.some((name) => name.trim().toLocaleLowerCase() === normalizedName);
 }
+
+
+export function shouldEndDruidFormsOnZeroHitPoints(currentHitPoints: number): boolean {
+  return currentHitPoints <= 0;
+}
