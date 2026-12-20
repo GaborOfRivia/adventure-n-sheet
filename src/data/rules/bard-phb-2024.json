@@ -1567,7 +1567,7 @@
       "englishName": "Synaptic Static",
       "source": "PHB2024",
       "features": [],
-      "description": "Pszichikus energiával telített robbanást idézel elő egy pont körül. A területen lévő lények Intelligencia-mentődobást tesznek; sikertelenség esetén pszichikus sebzést szenvednek, és a zavaró hatás hátrányosan befolyásolja támadásaikat, képességpróbáikat és összpontosításukat.",
+      "description": "Pszichikus energiát robbantasz ki egy általad választott pont körül, 20 láb sugarú gömbben. Minden lény Intelligencia-mentődobást tesz; sikertelenség esetén 8d6 pszichikus sebzést szenved, siker esetén ennek felét. Sikertelen mentő esetén a célpont gondolatai 1 percig zavartak: 1d6-ot von le a támadásdobásaiból, képességpróbáiból és az összpontosítás fenntartására tett Állóképesség-mentőiből. A célpont minden köre végén újabb Intelligencia-mentőt tehet, siker esetén megszüntetve a zavart hatást.",
       "school": "Enchantment",
       "level": 5,
       "castingTime": "1 action",
@@ -1590,7 +1590,10 @@
       ],
       "classIds": [
         "bard"
-      ]
+      ],
+      "damageFormula": "8d6",
+      "damageType": "pszichikus",
+      "saveSuccess": "half"
     },
     {
       "id": "teleportation-circle",
