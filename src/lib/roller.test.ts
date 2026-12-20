@@ -125,7 +125,7 @@ describe("standalone dice roller", () => {
     const unregister = registerDiceDriver(driver);
     const pending = roll("1d20", "Időkorlátos dobás");
 
-    await vi.advanceTimersByTimeAsync(4000);
+    await vi.advanceTimersByTimeAsync(8000);
     const result = await pending;
 
     expect(driver).toHaveBeenCalledOnce();
