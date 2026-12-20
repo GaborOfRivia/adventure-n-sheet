@@ -4429,7 +4429,44 @@
         "material": true,
         "materialDescription": "legalább 200 arany értékű tömjén és gyémántpor, amelyet a varázslat elfogyaszt"
       },
-      "englishName": "Glyph Of Warding"
+      "englishName": "Glyph Of Warding",
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "saveSuccess": "half",
+      "rollOptions": [
+        {
+          "id": "glyph-acid",
+          "label": "Robbanó rúna – sav",
+          "formula": "5d8",
+          "damageType": "sav"
+        },
+        {
+          "id": "glyph-cold",
+          "label": "Robbanó rúna – hideg",
+          "formula": "5d8",
+          "damageType": "hideg"
+        },
+        {
+          "id": "glyph-fire",
+          "label": "Robbanó rúna – tűz",
+          "formula": "5d8",
+          "damageType": "tűz"
+        },
+        {
+          "id": "glyph-lightning",
+          "label": "Robbanó rúna – villám",
+          "formula": "5d8",
+          "damageType": "villám"
+        },
+        {
+          "id": "glyph-thunder",
+          "label": "Robbanó rúna – mennydörgés",
+          "formula": "5d8",
+          "damageType": "mennydörgés"
+        }
+      ]
     },
     {
       "source": "PHB2024",
@@ -4927,7 +4964,20 @@
         "material": true,
         "materialDescription": "egy harci szimbólumot ábrázoló pajzs"
       },
-      "englishName": "Guardian Of Faith"
+      "englishName": "Guardian Of Faith",
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "saveSuccess": "half",
+      "rollOptions": [
+        {
+          "id": "guardian-of-faith-damage",
+          "label": "Hit őrzője – sebzés",
+          "formula": "20",
+          "damageType": "sugárzó"
+        }
+      ]
     },
     {
       "source": "PHB2024",
@@ -5142,6 +5192,14 @@
       "classIds": [
         "druid",
         "cleric"
+      ],
+      "rollOptions": [
+        {
+          "id": "geas-broken-command",
+          "label": "Kényszerítő parancs – parancs megszegése",
+          "formula": "5d10",
+          "damageType": "pszichikus"
+        }
       ]
     },
     {
@@ -5517,7 +5575,15 @@
         "material": true,
         "materialDescription": "legalább 1000 arany értékű rubinpor"
       },
-      "englishName": "Forbiddance"
+      "englishName": "Forbiddance",
+      "rollOptions": [
+        {
+          "id": "forbiddance-trigger",
+          "label": "Tiltott terület – kiváltott sebzés",
+          "formula": "5d10",
+          "damageType": "sugárzó vagy nekrotikus"
+        }
+      ]
     },
     {
       "source": "PHB2024",
@@ -6821,7 +6887,21 @@
         "sorcerer",
         "wizard"
       ],
-      "features": []
+      "features": [],
+      "rollOptions": [
+        {
+          "id": "fire-shield-reaction",
+          "label": "Tűzpajzs – visszacsapó sebzés (tűz)",
+          "formula": "2d8",
+          "damageType": "tűz"
+        },
+        {
+          "id": "fire-shield-cold-reaction",
+          "label": "Tűzpajzs – visszacsapó sebzés (hideg)",
+          "formula": "2d8",
+          "damageType": "hideg"
+        }
+      ]
     },
     {
       "id": "hold-monster",
