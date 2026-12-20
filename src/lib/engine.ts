@@ -421,6 +421,16 @@ export function spellDamageFormulaAtLevel(spell: SpellRule, slotLevel: number): 
   return [formula, ...Array.from({ length: count }, () => upcast.formulaPerLevel)].join("+");
 }
 
+export function scaleCantripDamageFormula(formula: string, characterLevel: number): string {
+  const match = formula.trim().match(/^(\\d+)d(\\d+)$/i);
+  if (!match) return formula;
+  const baseDice = Number(match[1]);
+  const dieSize = match[2];
+  const level = Math.max(1, Math.trunc(characterLevel));
+  const multiplier = level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1;
+  return `${baseDice * multiplier}d${dieSize}`;
+}
+
 export function tollTheDeadDamageFormula(characterLevel: number, targetMissingHitPoints: boolean): string {
   const level = Math.max(1, Math.trunc(characterLevel));
   const diceCount = level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1;
