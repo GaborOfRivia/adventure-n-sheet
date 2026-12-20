@@ -6071,8 +6071,8 @@ function Index() {
                                   const succeeded = reroll.total >= dc;
                                   setSpellCastNotice(
                                     succeeded
-                                      ? `Az Hajthatatlan sikeres mentődobást eredményezett: ${reroll.total} (DC ${dc}). A használat elköltve.`
-                                      : `Az Hajthatatlan új dobása is sikertelen: ${reroll.total} (DC ${dc}). A használat elköltve.`,
+                                      ? `A Hajthatatlan sikeres mentődobást eredményezett: ${reroll.total} (DC ${dc}). A használat elköltve.`
+                                      : `A Hajthatatlan új dobása is sikertelen: ${reroll.total} (DC ${dc}). A használat elköltve.`,
                                   );
                                 } finally {
                                   releaseResource(resource.id);
