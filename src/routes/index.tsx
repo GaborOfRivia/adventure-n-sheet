@@ -2095,6 +2095,7 @@ function Index() {
   async function activateFeature(entry: DerivedFeature) {
     if (!rollReady || entry.feature.activation === "passive") return;
     if (entry.feature.id === "second-wind" && character.turnActionUsage?.bonusAction === true) return;
+    if (entry.feature.id === "action-surge" && character.fighterActionSurgeUsedThisTurn === true) return;
     const resource = featureResource(entry);
     if (resource && (resource.current <= 0 || !reserveResource(resource.id))) return;
     if (resource) spendFeatureResource(resource);
@@ -2104,6 +2105,9 @@ function Index() {
       );
       for (const effect of rollEffects) {
         await executeRollEffect(effect, `${entry.feature.name} · `);
+      }
+      if (entry.feature.id === "action-surge") {
+        setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: true }));
       }
       if (entry.feature.id === "second-wind") {
         setCharacter((current) => ({
@@ -6214,6 +6218,7 @@ function Index() {
                             ((rollCount > 0 || entry.feature.id === "channel-divinity") && !rollReady) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.wearingHeavyArmor === true) ||
                             (entry.feature.id === "second-wind" && character.turnActionUsage?.bonusAction === true) ||
+                            (entry.feature.id === "action-surge" && character.fighterActionSurgeUsedThisTurn === true) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.turnActionUsage?.bonusAction === true) ||
                             (entry.feature.id === "reckless-attack" && !canChooseRecklessAttack(character.barbarianFirstAttackRollMadeThisTurn === true)) ||
                             (entry.feature.id === "berserker-intimidating-presence" && character.turnActionUsage?.bonusAction === true) ||
@@ -8072,6 +8077,7 @@ function Index() {
                         barbarianZealotFanaticalFocusUsedThisRage: false,
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
+                      fighterActionSurgeUsedThisTurn: false,
                       druidWildResurgenceUsedThisTurn: false,
                       druidPrimalStrikeUsedThisTurn: false,
                       druidMoonlightStepAdvantageUntilTurnEnd: false,
