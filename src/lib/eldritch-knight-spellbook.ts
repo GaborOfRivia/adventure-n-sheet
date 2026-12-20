@@ -58,7 +58,7 @@ export function eldritchKnightMaximumSpellLevel(level: number): number {
 }
 
 function spellClasses(spell: SpellRule): string[] {
-  return (spell.classIds ?? spell.classes ?? []).map((id) => id.toLowerCase());
+  return [...(spell.classIds ?? []), ...(spell.classes ?? [])].map((id) => id.toLowerCase());
 }
 
 export function isWizardSpell(spell: SpellRule): boolean {
