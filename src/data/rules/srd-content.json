@@ -5765,7 +5765,18 @@
             "startsAtLevel": 7
           }
         }
-      ]
+      ],
+      "classes": [
+        "cleric"
+      ],
+      "classIds": [
+        "cleric"
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "saveSuccess": "half"
     },
     {
       "source": "PHB2024",
