@@ -85,7 +85,7 @@ const srd = contentPackSchema.parse({
       features: [
         {
           id: "second-wind",
-          name: "Második szél",
+          name: "Új lendület",
           level: 1,
           activation: "bonus",
           uses: { max: "@prof", recharge: "short" },
@@ -93,7 +93,7 @@ const srd = contentPackSchema.parse({
             {
               type: "grantResource",
               id: "second-wind",
-              name: "Második szél",
+              name: "Új lendület",
               max: "@prof",
               recharge: "short",
             },
@@ -941,7 +941,7 @@ describe("data-driven rules engine", () => {
     expect(sheet.rollAdjustments).toContainEqual(
       expect.objectContaining({ type: "advantage", on: "damage" }),
     );
-    expect(sheet.resources.filter((resource) => resource.name === "Második szél")).toHaveLength(1);
+    expect(sheet.resources.filter((resource) => resource.name === "Új lendület")).toHaveLength(1);
   });
 
   it("derives a level 1 fighter, hit die, saves, and feature resources", () => {
@@ -951,7 +951,7 @@ describe("data-driven rules engine", () => {
     expect(sheet.hitPoints.max).toBe(12);
     expect(sheet.savingThrows.str?.proficiency).toBe(1);
     expect(sheet.resources).toContainEqual(
-      expect.objectContaining({ id: "fighter.second-wind", name: "Második szél", max: 2 }),
+      expect.objectContaining({ id: "fighter.second-wind", name: "Új lendület", max: 2 }),
     );
     expect(sheet.hitDice).toEqual([{ classId: "fighter", current: 1, max: 1, die: 10 }]);
   });
