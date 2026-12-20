@@ -245,6 +245,10 @@ export interface Character {
   bardSpellReplacementLastChangedAtLevel?: number;
   /** Bard level at which a cantrip was last replaced. */
   bardCantripReplacementLastChangedAtLevel?: number;
+  /** Fighter level at which the Eldritch Knight last replaced a Wizard cantrip. */
+  fighterEldritchKnightCantripReplacementLastChangedAtLevel?: number;
+  /** Fighter level at which the Eldritch Knight last replaced a prepared Wizard spell. */
+  fighterEldritchKnightSpellReplacementLastChangedAtLevel?: number;
   /** Bard Expertise skill selections (up to two at Bard 2, four at Bard 9). */
   bardExpertiseSkills?: string[];
   /** Whether College of Glamour Unbreakable Majesty is currently active. */
@@ -829,6 +833,8 @@ export function normalizeCharacter(
     bardLoreMagicalDiscoveryLastChangedAtLevel,
     bardSpellReplacementLastChangedAtLevel,
     bardCantripReplacementLastChangedAtLevel,
+    fighterEldritchKnightCantripReplacementLastChangedAtLevel: typeof r.fighterEldritchKnightCantripReplacementLastChangedAtLevel === "number" && Number.isInteger(r.fighterEldritchKnightCantripReplacementLastChangedAtLevel) ? Math.max(1, Math.min(20, r.fighterEldritchKnightCantripReplacementLastChangedAtLevel)) : undefined,
+    fighterEldritchKnightSpellReplacementLastChangedAtLevel: typeof r.fighterEldritchKnightSpellReplacementLastChangedAtLevel === "number" && Number.isInteger(r.fighterEldritchKnightSpellReplacementLastChangedAtLevel) ? Math.max(1, Math.min(20, r.fighterEldritchKnightSpellReplacementLastChangedAtLevel)) : undefined,
     divineOrder,
     divineOrderCantripId,
     blessedStrikes,
