@@ -366,6 +366,9 @@ export interface Character {
   druidCosmicOmenResult?: "weal" | "woe";
   druidCosmicOmenUses?: number;
   spellIds?: string[];
+  /** Eldritch Knight selections are stored separately from other multiclass spell lists. */
+  fighterEldritchKnightCantripIds?: string[];
+  fighterEldritchKnightPreparedSpellIds?: string[];
   /** Prepared leveled spells; spellIds still stores selected/known spells. */
   preparedSpellIds?: string[];
   resources?: CharacterResourceState;
