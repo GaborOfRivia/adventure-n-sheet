@@ -2084,7 +2084,7 @@
       "englishName": "Antipathy/Sympathy",
       "source": "PHB2024",
       "features": [],
-      "description": "Egy lényben vagy tárgyban mágikus ellenszenvet vagy vonzalmat keltesz egy általad meghatározott lénycsoport iránt.",
+      "description": "A varázslat elmondásakor válaszd ki, hogy ellenszenvet vagy szimpátiát keltesz, majd jelölj ki egy Hatalmas vagy kisebb lényt vagy tárgyat, valamint egy lényfajtát. A választott fajtához tartozó lényeknek Bölcsesség mentődobást kell tenniük, amikor 120 lábon belül kerülnek a célponttól. Sikertelenség esetén ellenszenvnél Megrémült, szimpátiánál Bűvölt állapotba kerülnek. A Megrémült lény a lehető legbiztonságosabb útvonalon távolodik a célponttól; a Bűvölt lény a lehető legbiztonságosabb útvonalon közeledik hozzá, és 5 lábon belül nem távolodhat el tőle önként. Ha a célpont sebzést okoz a Bűvölt lénynek, az újabb Bölcsesség mentődobást tehet a hatás megszüntetésére. Ha az érintett lény a köre végén 120 lábnál távolabb van a célponttól, újabb Bölcsesség mentődobást tesz; siker esetén a hatás megszűnik, és 1 percig immunis lesz erre a varázslatra. A hatás 10 napig tart.",
       "school": "Enchantment",
       "level": 8,
       "castingTime": "1 hour",
