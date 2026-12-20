@@ -69,7 +69,7 @@ export function barbarianWeaponMasteryCount(level: number): number {
 
 /** 2024 PHB Fighter Weapon Mastery choices: 3, then +1 at levels 4, 9, and 16. */
 export function fighterWeaponMasteryCount(level: number): number {
-  return level >= 16 ? 6 : level >= 9 ? 5 : level >= 4 ? 4 : level >= 1 ? 3 : 0;
+  return level >= 16 ? 6 : level >= 10 ? 5 : level >= 4 ? 4 : level >= 1 ? 3 : 0;
 }
 
 export interface Attack {
@@ -217,6 +217,9 @@ export interface Character {
   fighterWeaponMasteryChoices?: string[];
   fighterWeaponMasteryChangedSinceLongRest?: boolean;
   fighterFightingStyleFeatIds?: string[];
+  fighterActionSurgeUsedThisTurn?: boolean;
+  fighterActionSurgeActive?: boolean;
+  fighterTacticalShiftAvailable?: boolean;
   /** Whether the character wears heavy armor; undefined preserves legacy armor behavior. */
   wearingHeavyArmor?: boolean;
   /** Whether Instinctive Pounce movement is still available for the current Rage. */
@@ -1100,6 +1103,9 @@ export function normalizeCharacter(
           contentPacks.some((pack) => pack.feats.some((feat) => feat.id === id && feat.category === "fighting-style"))
         ))].slice(0, 1)
       : [],
+    fighterActionSurgeUsedThisTurn: r.fighterActionSurgeUsedThisTurn === true,
+    fighterActionSurgeActive: r.fighterActionSurgeActive === true,
+    fighterTacticalShiftAvailable: r.fighterTacticalShiftAvailable === true,
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
     hp: {
       ...d.hp,

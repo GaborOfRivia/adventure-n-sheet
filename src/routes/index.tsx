@@ -42,6 +42,7 @@ import {
   type ProfLevel,
 } from "@/lib/character";
 import { advanceDruidNatureSanctuaryDuration, advanceDruidStarryFormDuration, advanceDruidWrathOfSeaDuration, advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canManifestDruidStarryForm, canManifestDruidWrathOfSea, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseDruidWrathOfSea, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidCosmicOmenMaximumUses, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidStarryArcherDamageFormula, druidStarryChaliceHealingFormula, druidWildShapeLimits, druidWrathOfSeaDamageDice, endsDruidNatureSanctuaryOnCondition, endsDruidNatureSanctuaryOnDeath, isStarryDragonEligibleRoll, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, resolveDruidCosmicOmen, starryDragonMinimumD20, shouldEndDruidFormsOnZeroHitPoints, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { fighterExtraAttackCount, fighterTacticalShiftDistance } from "@/lib/fighter";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -340,6 +341,7 @@ function Index() {
   const [searUndeadEnabled, setSearUndeadEnabled] = useState(true);
   const [lastResourceUse, setLastResourceUse] = useState<{ id: string; name: string; max: number } | null>(null);
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
+  const [fighterTacticalMindDc, setFighterTacticalMindDc] = useState("10");
   const [peerlessTargetDraft, setPeerlessTargetDraft] = useState<{ result: RollResult; targetNumber: string } | null>(null);
   const [peerlessSkillMessage, setPeerlessSkillMessage] = useState<string | null>(null);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
@@ -1386,6 +1388,9 @@ function Index() {
       // A rest lasts longer than Rage's 10-minute maximum duration.
       barbarianRageActive: false,
       barbarianRageExtensionDue: false,
+      fighterActionSurgeUsedThisTurn: false,
+      fighterActionSurgeActive: false,
+      fighterTacticalShiftAvailable: false,
       barbarianRageExtendedThisTurn: false,
       barbarianWorldTreeFreeTeleportAvailable: false,
       barbarianWorldTreeTeleportUsedThisTurn: false,
@@ -2078,6 +2083,7 @@ function Index() {
 
   async function activateFeature(entry: DerivedFeature) {
     if (!rollReady || entry.feature.activation === "passive") return;
+    if (entry.feature.id === "second-wind" && character.turnActionUsage?.bonusAction === true) return;
     const resource = featureResource(entry);
     if (resource && (resource.current <= 0 || !reserveResource(resource.id))) return;
     if (resource) spendFeatureResource(resource);
@@ -2087,6 +2093,17 @@ function Index() {
       );
       for (const effect of rollEffects) {
         await executeRollEffect(effect, `${entry.feature.name} · `);
+      }
+      if (entry.feature.id === "second-wind") {
+        const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
+        setCharacter((current) => ({
+          ...current,
+          turnActionUsage: {
+            ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }),
+            bonusAction: true,
+          },
+          fighterTacticalShiftAvailable: fighterLevel >= 5,
+        }));
       }
     } finally {
       if (resource) releaseResource(resource.id);
@@ -6003,6 +6020,136 @@ function Index() {
                             <small>A Harcos szintlépésekor lecserélheted ezt a választást egy másik Harcstílus főadottságra.</small>
                           </div>
                         )}
+                        {entry.feature.id === "action-surge" && (
+                          <div className="ddb-feature-controls">
+                            <small>A saját körödben egy további akciót kapsz. Ez nem lehet Mágikus cselekvés. A 17. szinttől körönként legfeljebb egyszer használhatod.</small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={!resource || resource.current <= 0 || character.fighterActionSurgeUsedThisTurn === true || hasIncapacitatingCondition(character.conditions) || !rollReady}
+                              onClick={() => {
+                                if (!resource || resource.current <= 0 || character.fighterActionSurgeUsedThisTurn === true || hasIncapacitatingCondition(character.conditions) || !reserveResource(resource.id)) return;
+                                try {
+                                  spendFeatureResource(resource);
+                                  setCharacter((current) => ({
+                                    ...current,
+                                    fighterActionSurgeUsedThisTurn: true,
+                                    fighterActionSurgeActive: true,
+                                  }));
+                                  setSpellCastNotice("Akcióhullám aktiválva: egy további akciót hajthatsz végre ebben a körben. Mágikus cselekvésre nem használható.");
+                                } finally {
+                                  releaseResource(resource.id);
+                                }
+                              }}
+                            >
+                              Akcióhullám használata
+                            </button>
+                            {character.fighterActionSurgeActive && (
+                              <button
+                                type="button"
+                                className="ddb-secondary-button"
+                                onClick={() => setCharacter((current) => ({ ...current, fighterActionSurgeActive: false }))}
+                              >
+                                Az extra akció felhasználva
+                              </button>
+                            )}
+                          </div>
+                        )}
+                        {entry.feature.id === "indomitable" && (
+                          <div className="ddb-feature-controls">
+                            <small>Sikertelen mentődobás után dobd újra a kiválasztott mentőt, és add hozzá a Harcos-szintedet. Az új eredményt kell használnod.</small>
+                            <div className="ddb-feature-button-row">
+                              {([
+                                ["str", "Erő"], ["dex", "Ügyesség"], ["con", "Állóképesség"],
+                                ["int", "Intelligencia"], ["wis", "Bölcsesség"], ["cha", "Karizma"],
+                              ] as const).map(([ability, label]) => (
+                                <button
+                                  key={ability}
+                                  type="button"
+                                  className="ddb-secondary-button"
+                                  disabled={!resource || resource.current <= 0 || !rollReady}
+                                  onClick={async () => {
+                                    if (!resource || resource.current <= 0 || !reserveResource(resource.id)) return;
+                                    try {
+                                      const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
+                                      const result = await performRoll(
+                                        `1d20${signed(derived.savingThrows[ability].bonus + fighterLevel)}`,
+                                        `Legyőzhetetlen · ${label} mentődobás`,
+                                        "save",
+                                        false,
+                                        `save.${ability}`,
+                                      );
+                                      if (!result) return;
+                                      spendFeatureResource(resource);
+                                      setSpellCastNotice(`Legyőzhetetlen: az új ${label} mentődobás eredményét kell használnod. A képesség felhasználva.`);
+                                    } finally {
+                                      releaseResource(resource.id);
+                                    }
+                                  }}
+                                >
+                                  {label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        {entry.feature.id === "tactical-mind" && (
+                          <div className="ddb-feature-controls">
+                            <small>Sikertelen képességpróba után dobd a d10-et, és add hozzá az eredeti próbához. Ha így sikerül, egy Második szél-használatot költesz el; ha továbbra is sikertelen, a használat megmarad.</small>
+                            <label className="ddb-inline-edit">
+                              A próba célszáma
+                              <input type="number" min="1" max="100" value={fighterTacticalMindDc} onChange={(event) => setFighterTacticalMindDc(event.target.value)} />
+                            </label>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={
+                                !derived.resources.some((item) => item.id === "fighter.second-wind" && item.current > 0) ||
+                                rollLog[0]?.kind !== "check" ||
+                                rollLog[0]?.label.toLowerCase().includes("taktikus elme") === true ||
+                                !Number.isFinite(Number(fighterTacticalMindDc)) ||
+                                Number(fighterTacticalMindDc) <= rollLog[0]?.total ||
+                                !rollReady
+                              }
+                              onClick={async () => {
+                                const priorCheck = rollLog[0];
+                                const dc = Number(fighterTacticalMindDc);
+                                const secondWind = derived.resources.find((item) => item.id === "fighter.second-wind");
+                                if (!priorCheck || priorCheck.kind !== "check" || priorCheck.total >= dc || !secondWind || secondWind.current <= 0 || !reserveResource(secondWind.id)) return;
+                                try {
+                                  const bonusRoll = await performRoll("1d10", "Taktikus elme · d10 bónusz", "check", false, "check", "normal");
+                                  if (!bonusRoll) return;
+                                  const newTotal = priorCheck.total + bonusRoll.total;
+                                  if (newTotal >= dc) {
+                                    spendFeatureResource(secondWind);
+                                    setSpellCastNotice(`A Taktikus elme sikeressé tette a próbát: ${priorCheck.total} + ${bonusRoll.total} = ${newTotal} (DC ${dc}). A Második szél használat elköltve.`);
+                                  } else {
+                                    setSpellCastNotice(`A Taktikus elme után is sikertelen: ${priorCheck.total} + ${bonusRoll.total} = ${newTotal} (DC ${dc}). A Második szél használat megmaradt.`);
+                                  }
+                                } finally {
+                                  releaseResource(secondWind.id);
+                                }
+                              }}
+                            >
+                              Taktikus elme használata
+                            </button>
+                          </div>
+                        )}
+                        {entry.feature.id === "tactical-shift" && character.fighterTacticalShiftAvailable === true && (
+                          <div className="ddb-feature-controls">
+                            <small>A Második szél aktiválásakor a sebességed felével mozoghatsz anélkül, hogy lehetőség szerinti támadást váltanál ki. Ez a mozgás legfeljebb {fighterTacticalShiftDistance(derived.speed)} láb.</small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              onClick={() => {
+                                setCharacter((current) => ({ ...current, fighterTacticalShiftAvailable: false }));
+                                setSpellCastNotice("A Taktikus helyezkedés mozgását felhasználtad.");
+                              }}
+                            >
+                              Taktikus helyezkedés · mozgás felhasználása
+                            </button>
+                          </div>
+                        )}
                         {entry.feature.id === "primal-knowledge" && (
                           <label className="ddb-inline-edit">
                             Extra jártasság
@@ -6028,6 +6175,7 @@ function Index() {
                           type="button"
                           disabled={
                             ((rollCount > 0 || entry.feature.id === "channel-divinity") && !rollReady) ||
+                            (entry.feature.id === "second-wind" && character.turnActionUsage?.bonusAction === true) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.wearingHeavyArmor === true) ||
                             (entry.feature.id === "rage" && !character.barbarianRageActive && character.turnActionUsage?.bonusAction === true) ||
                             (entry.feature.id === "reckless-attack" && !canChooseRecklessAttack(character.barbarianFirstAttackRollMadeThisTurn === true)) ||
@@ -7904,11 +8052,27 @@ function Index() {
                   setBrutalStrikeMessage(null);
                   setPendingCritical({});
                   setPendingAttackContexts({});
+                  setCharacter((current) => ({
+                    ...current,
+                    fighterActionSurgeUsedThisTurn: false,
+                    fighterActionSurgeActive: false,
+                    fighterTacticalShiftAvailable: false,
+                  }));
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});
                   setReactionAttacksOnOwnTurn({});
                 }}>Új kör · körönkénti képességek visszaállítása</button>
             </div>
+            {(character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0) >= 5 && (() => {
+              const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
+              const attacks = fighterExtraAttackCount(fighterLevel);
+              return (
+                <section className="ddb-feature-controls" role="status">
+                  <strong>Extra Attack · {attacks} támadás a Támadás akcióval</strong>
+                  <small>{fighterLevel >= 20 ? "A 20. Harcos-szinttől négy támadást hajthatsz végre." : fighterLevel >= 11 ? "A 11. Harcos-szinttől három támadást hajthatsz végre." : "Az 5. Harcos-szinttől két támadást hajthatsz végre."} A támadásokat külön-külön indítsd a támadáslistából; ez nem jelent több Támadás akciót.</small>
+                </section>
+              );
+            })()}
             {(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 5 && (
               <section className="ddb-feature-controls" role="status">
                 <strong>Extra Attack · 2 támadás az Attack akcióval</strong>
@@ -7962,7 +8126,7 @@ function Index() {
               return (
                 <section className="ddb-feature-controls">
                   <strong>Fegyvermesteri jártasság (Weapon Mastery) · {choices.filter(Boolean).length}/{choiceCount}</strong>
-                  <small>Három egyszerű vagy hadi fegyvertípus közül választhatsz, közelharci és távolsági fegyvereket is beleértve. A választási keret a 4., 9. és 16. Harcos-szinten nő eggyel. Hosszú pihenőnként egy korábbi választást cserélhetsz le.</small>
+                  <small>Három egyszerű vagy hadi fegyvertípus közül választhatsz, közelharci és távolsági fegyvereket is beleértve. A választási keret a 4., 10. és 16. Harcos-szinten nő eggyel. Hosszú pihenőnként egy korábbi választást cserélhetsz le.</small>
                   {Array.from({ length: choiceCount }, (_, index) => (
                     <label className="ddb-inline-edit" key={index}>
                       Fegyverválasztás {index + 1}

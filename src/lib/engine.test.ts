@@ -2324,3 +2324,21 @@ describe("Druida · Vad alak ellenállásai", () => {
     expect(deriveSheet(character, SRD_CONTENT).damageResistances).not.toContain("cold");
   });
 });
+
+describe("Fighter class feature resources", () => {
+  it("scales Second Wind, Action Surge, and Indomitable uses at the PHB levels", () => {
+    const level4 = deriveSheet(characterWithClass("fighter", 4), SRD_CONTENT);
+    expect(level4.resources.find((resource) => resource.id === "fighter.second-wind")?.max).toBe(3);
+
+    const level10 = deriveSheet(characterWithClass("fighter", 10), SRD_CONTENT);
+    expect(level10.resources.find((resource) => resource.id === "fighter.second-wind")?.max).toBe(4);
+    expect(level10.resources.find((resource) => resource.id === "fighter.action-surge")?.max).toBe(1);
+    expect(level10.resources.find((resource) => resource.id === "fighter.indomitable")?.max).toBe(1);
+
+    const level17 = deriveSheet(characterWithClass("fighter", 17), SRD_CONTENT);
+    expect(level17.resources.find((resource) => resource.id === "fighter.second-wind")?.max).toBe(4);
+    expect(level17.resources.find((resource) => resource.id === "fighter.action-surge")?.max).toBe(2);
+    expect(level17.resources.find((resource) => resource.id === "fighter.indomitable")?.max).toBe(3);
+  });
+});
+

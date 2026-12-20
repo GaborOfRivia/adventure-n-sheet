@@ -45,7 +45,7 @@
           "id": "second-wind",
           "name": "Második szél",
           "level": 1,
-          "description": "Bónuszakcióként visszanyersz 1d10 + Harcos-szinted mennyiségű ÉP-t. Két használatod van; rövid pihenő végén egyet, hosszú pihenő végén mindet visszanyered. 4. szinten 3, 10. szinten 4, 17. szinten 5 használatod lesz.",
+          "description": "Bónuszakcióként visszanyersz 1d10 + Harcos-szinted mennyiségű ÉP-t. Két használatod van; rövid pihenő végén egyet, hosszú pihenő végén mindet visszanyered. 4. szinten 3, 10. szinten 4 használatod lesz.",
           "activation": "bonus",
           "uses": {
             "max": "2",
@@ -61,10 +61,6 @@
                 {
                   "level": 10,
                   "value": "4"
-                },
-                {
-                  "level": 17,
-                  "value": "5"
                 }
               ]
             }
@@ -81,7 +77,7 @@
           "id": "weapon-mastery",
           "name": "Fegyvermesteri jártasság",
           "level": 1,
-          "description": "Három egyszerű vagy hadi fegyver mesteri tulajdonságát használhatod. Hosszú pihenő végén egy választásodat lecserélheted. A választások száma 4. szinten 4-re, 9. szinten 5-re, 16. szinten 6-ra nő.",
+          "description": "Három egyszerű vagy hadi fegyver mesteri tulajdonságát használhatod. Hosszú pihenő végén egy választásodat lecserélheted. A választások száma 4. szinten 4-re, 10. szinten 5-re, 16. szinten 6-ra nő.",
           "activation": "passive",
           "effects": []
         },
