@@ -2621,6 +2621,7 @@ function Index() {
       };
       const spellcastingAbilities = [...new Set(
         (spell.classIds ?? [])
+          .filter((classId) => character.classLevels.some((entry) => entry.classId === classId && entry.level > 0))
           .map((classId) => spellcastingAbilityByClass[classId])
           .filter((ability): ability is keyof typeof derived.abilities => Boolean(ability)),
       )];
