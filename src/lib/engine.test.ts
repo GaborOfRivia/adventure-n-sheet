@@ -2268,3 +2268,43 @@ describe("Moonlight Step attack advantage", () => {
     expect(resolveRollMode([{ type: "advantage", on: "attack", source: "Holdfénylépés" }], "attack.str", "normal")).toBe("advantage");
   });
 });
+
+describe("Druida · Ősi rend", () => {
+  it("adds at least +1, or the Wisdom modifier, to Intelligence (Arcana and Nature) checks for the Magician", () => {
+    const minimumBonus = characterWithClass("druid", 1);
+    minimumBonus.druidPrimalOrder = "magician";
+    const minimumSheet = deriveSheet(minimumBonus, SRD_CONTENT);
+    expect(minimumSheet.skills.arcana?.bonus).toBe(2);
+    expect(minimumSheet.skills.nature?.bonus).toBe(2);
+    expect(minimumSheet.skills.insight?.bonus).toBe(0);
+
+    const higherBonus = characterWithClass("druid", 1);
+    higherBonus.druidPrimalOrder = "magician";
+    higherBonus.abilities.wis = 16;
+    const higherSheet = deriveSheet(higherBonus, SRD_CONTENT);
+    expect(higherSheet.skills.arcana?.bonus).toBe(4);
+    expect(higherSheet.skills.nature?.bonus).toBe(4);
+  });
+
+  it("grants Martial weapon and Medium armor proficiency to the Warden, but not Heavy armor", () => {
+    const warden = characterWithClass("druid", 1);
+    warden.druidPrimalOrder = "warden";
+    const sheet = deriveSheet(warden, SRD_CONTENT);
+    expect(sheet.otherProficiencies["Martial weapons"]).toBe(1);
+    expect(sheet.otherProficiencies["Medium armor"]).toBe(1);
+    expect(sheet.otherProficiencies["Heavy armor"]).toBeUndefined();
+  });
+
+  it("does not grant either Primal Order benefit when no order is selected or to another class", () => {
+    const unchosen = characterWithClass("druid", 1);
+    const unchosenSheet = deriveSheet(unchosen, SRD_CONTENT);
+    expect(unchosenSheet.skills.arcana?.bonus).toBe(1);
+    expect(unchosenSheet.otherProficiencies["Martial weapons"]).toBeUndefined();
+
+    const otherClass = characterWithClass("fighter", 5);
+    otherClass.druidPrimalOrder = "warden";
+    const otherClassSheet = deriveSheet(otherClass, SRD_CONTENT);
+    expect(otherClassSheet.otherProficiencies["Martial weapons"]).toBeUndefined();
+    expect(otherClassSheet.otherProficiencies["Medium armor"]).toBeUndefined();
+  });
+});
