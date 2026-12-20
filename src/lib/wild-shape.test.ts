@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceDruidNatureSanctuaryDuration, advanceDruidStarryFormDuration, advanceDruidWrathOfSeaDuration, advanceWildShapeDuration, endsDruidNatureSanctuaryOnDeath, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canManifestDruidStarryForm, canManifestDruidWrathOfSea, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseDruidWrathOfSea, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidCosmicOmenMaximumUses, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidStarryArcherDamageFormula, druidStarryChaliceHealingFormula, druidWildShapeLimits, druidWrathOfSeaDamageDice, endsDruidNatureSanctuaryOnCondition, isStarryDragonEligibleRoll, isWildShapeFormKnown, moonlightStepMaximumUses, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, resolveDruidCosmicOmen, starryDragonMinimumD20, shouldEndDruidFormsOnZeroHitPoints, validateWildShapeForm, wildShapeAfterLongRest, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceDruidNatureSanctuaryDuration, advanceDruidStarryFormDuration, advanceDruidWrathOfSeaDuration, advanceWildShapeDuration, endsDruidNatureSanctuaryOnDeath, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canManifestDruidStarryForm, canManifestDruidWrathOfSea, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseDruidWrathOfSea, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidCosmicOmenMaximumUses, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidStarryArcherDamageFormula, druidStarryChaliceHealingFormula, druidWildShapeLimits, druidWrathOfSeaDamageDice, endsDruidNatureSanctuaryOnCondition, isStarryDragonEligibleRoll, isWildShapeFormKnown, moonlightStepMaximumUses, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, resolveDruidCosmicOmen, starryDragonMinimumD20, shouldEndDruidFormsOnZeroHitPoints, validateWildShapeForm, wildShapeAfterLongRest, shouldEndWildShapeOnCondition, wildShapeDurationSeconds } from "@/lib/wild-shape";
 
 describe("Druid Wild Shape limits (2024 PHB)", () => {
   it("tracks known form counts, CR limits, and flight progression", () => {
@@ -355,5 +355,16 @@ describe("Wild Shape duration during a Long Rest", () => {
       activeWildShapeFormId: undefined,
       wildShapeRemainingSeconds: undefined,
     });
+  });
+});
+
+
+describe("Wild Shape ending conditions", () => {
+  it.each(["incapacitated", "paralyzed", "petrified", "stunned", "unconscious"])("ends when the Druid is %s", (condition) => {
+    expect(shouldEndWildShapeOnCondition([condition])).toBe(true);
+  });
+
+  it.each(["blinded", "charmed", "frightened", "grappled", "poisoned", "prone", "restrained"])("does not end for %s alone", (condition) => {
+    expect(shouldEndWildShapeOnCondition([condition])).toBe(false);
   });
 });
