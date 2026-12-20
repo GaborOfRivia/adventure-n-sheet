@@ -4657,7 +4657,7 @@
           "damageType": "sugárzó",
           "upcast": {
             "formulaPerLevel": "1d8",
-            "startsAtLevel": 3
+            "startsAtLevel": 5
           }
         },
         {
@@ -4667,7 +4667,7 @@
           "damageType": "nekrotikus",
           "upcast": {
             "formulaPerLevel": "1d8",
-            "startsAtLevel": 3
+            "startsAtLevel": 5
           }
         }
       ],
