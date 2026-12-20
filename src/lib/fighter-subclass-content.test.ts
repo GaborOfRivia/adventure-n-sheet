@@ -24,6 +24,9 @@ describe("2024 PHB Fighter subclasses", () => {
     for (const maneuver of ["Ambush", "Bait and Switch", "Commander's Strike", "Commanding Presence", "Disarming Attack", "Distracting Strike", "Evasive Footwork", "Feinting Attack", "Goading Attack", "Lunging Attack", "Maneuvering Attack", "Menacing Attack", "Parry", "Precision Attack", "Pushing Attack", "Rally", "Riposte", "Sweeping Attack", "Tactical Assessment", "Trip Attack"]) {
       expect(superiority?.description).toContain(maneuver);
     }
+    for (const rule of ["legalább 5 láb mozgással helyet cserélhetsz", "a következő köröd kezdetéig", "elhibázol egy támadódobást", "legfeljebb 15 lábbal", "ideiglenes ÉP-t"]) {
+      expect(superiority?.description).toContain(rule);
+    }
   });
 
   it("defines the Champion features and the correct critical ranges", () => {
