@@ -173,6 +173,8 @@ export interface WildShapeForm {
 export interface Character {
   /** Per-round action economy markers; manually adjustable and reset at the start of a new turn. */
   turnActionUsage?: { action: boolean; bonusAction: boolean; reaction: boolean };
+  /** Action Surge can be used only once per turn, even when two uses are available. */
+  fighterActionSurgeUsedThisTurn?: boolean;
   version: 1;
   name: string;
   alignment: string;

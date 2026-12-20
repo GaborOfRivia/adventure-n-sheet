@@ -86,7 +86,7 @@
           "name": "Akcióhullám",
           "level": 2,
           "description": "A saját körödben egy további akciót hajthatsz végre, kivéve a Mágikus cselekvést. Rövid vagy hosszú pihenő után használhatod újra. 17. szinttől pihenőnként kétszer használhatod, de körönként csak egyszer.",
-          "activation": "passive",
+          "activation": "free",
           "uses": {
             "max": "1",
             "recharge": "short",
@@ -138,7 +138,7 @@
           "id": "tactical-shift",
           "name": "Taktikus helyezkedés",
           "level": 5,
-          "description": "Amikor bónuszakcióként aktiválod a Új lendületet, a sebességed felével mozoghatsz anélkül, hogy lehetőség szerinti támadást váltanál ki.",
+          "description": "Amikor bónuszakcióként aktiválod az Új lendületet, a sebességed felével mozoghatsz anélkül, hogy lehetőség szerinti támadást váltanál ki.",
           "activation": "passive",
           "effects": []
         },
