@@ -78,13 +78,13 @@ describe("Eldritch Knight spellbook", () => {
     const oldSpell = spell("charm-person", 1);
     const newSpell = spell("detect-magic", 1);
     const all = [oldCantrip, newCantrip, oldSpell, newSpell];
-    const pc = character(4, { spellIds: ["fire-bolt"], preparedSpellIds: ["charm-person"] });
+    const pc = character(4, { fighterEldritchKnightCantripIds: ["fire-bolt"], fighterEldritchKnightPreparedSpellIds: ["charm-person"] });
     expect(canReplaceEldritchKnightSelection(pc, true)).toBe(true);
     const afterCantrip = replaceEldritchKnightSpell(pc, "fire-bolt", newCantrip, all, true);
-    expect(afterCantrip.spellIds).toEqual(["mage-hand"]);
+    expect(afterCantrip.fighterEldritchKnightCantripIds).toEqual(["mage-hand"]);
     expect(canReplaceEldritchKnightSelection(afterCantrip, true)).toBe(false);
     const afterSpell = replaceEldritchKnightSpell(afterCantrip, "charm-person", newSpell, all, false);
-    expect(afterSpell.preparedSpellIds).toEqual(["detect-magic"]);
+    expect(afterSpell.fighterEldritchKnightPreparedSpellIds).toEqual(["detect-magic"]);
     expect(canReplaceEldritchKnightSelection(afterSpell, false)).toBe(false);
   });
 
