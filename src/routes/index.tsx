@@ -6180,12 +6180,14 @@ function Index() {
                                 value={character.fighterFightingStyleFeatIds?.[0] ?? ""}
                                 onChange={(event) => setCharacter((current) => ({
                                   ...current,
-                                  fighterFightingStyleFeatIds: event.target.value ? [event.target.value] : [],
+                                  fighterFightingStyleFeatIds: event.target.value
+                                    ? [event.target.value, ...(current.fighterFightingStyleFeatIds?.[1] && current.fighterFightingStyleFeatIds[1] !== event.target.value ? [current.fighterFightingStyleFeatIds[1]] : [])]
+                                    : (current.fighterFightingStyleFeatIds?.[1] ? [current.fighterFightingStyleFeatIds[1]] : []),
                                 }))}
                               >
                                 <option value="">Válassz harcstílust…</option>
                                 {FEATS.filter((feat) => feat.category === "fighting-style").map((feat) => (
-                                  <option key={feat.id} value={feat.id}>{feat.name}</option>
+                                  <option key={feat.id} value={feat.id} disabled={feat.id === character.fighterFightingStyleFeatIds?.[1]}>{feat.name}</option>
                                 ))}
                               </select>
                             </label>
@@ -6193,6 +6195,32 @@ function Index() {
                               <small>{FEATS.find((feat) => feat.id === character.fighterFightingStyleFeatIds?.[0])?.features[0]?.description}</small>
                             )}
                             <small>A Harcos szintlépésekor lecserélheted ezt a választást egy másik Harcstílus főadottságra.</small>
+                          </div>
+                        )}
+                        {entry.feature.id === "additional-fighting-style" && (
+                          <div className="ddb-feature-controls">
+                            <label className="ddb-inline-edit">
+                              Második választott Harcstílus főadottság
+                              <select
+                                value={character.fighterFightingStyleFeatIds?.[1] ?? ""}
+                                disabled={!character.fighterFightingStyleFeatIds?.[0]}
+                                onChange={(event) => setCharacter((current) => ({
+                                  ...current,
+                                  fighterFightingStyleFeatIds: current.fighterFightingStyleFeatIds?.[0]
+                                    ? [current.fighterFightingStyleFeatIds[0], ...(event.target.value ? [event.target.value] : [])]
+                                    : current.fighterFightingStyleFeatIds ?? [],
+                                }))}
+                              >
+                                <option value="">Válassz második harcstílust…</option>
+                                {FEATS.filter((feat) => feat.category === "fighting-style" && feat.id !== character.fighterFightingStyleFeatIds?.[0]).map((feat) => (
+                                  <option key={feat.id} value={feat.id}>{feat.name}</option>
+                                ))}
+                              </select>
+                            </label>
+                            {character.fighterFightingStyleFeatIds?.[1] && (
+                              <small>{FEATS.find((feat) => feat.id === character.fighterFightingStyleFeatIds?.[1])?.features[0]?.description}</small>
+                            )}
+                            <small>A Bajnok 7. szintű További harcstílus képességével egy második, különböző Harcstílus főadottságot választhatsz.</small>
                           </div>
                         )}
                         {entry.feature.id === "primal-knowledge" && (
