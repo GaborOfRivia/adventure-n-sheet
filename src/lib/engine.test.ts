@@ -2434,5 +2434,4 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(bard.get("blade-ward")).toContain("ellenállást kapsz az ütő, szúró és vágó sebzéssel szemben");
   });
 
-  });
 });
