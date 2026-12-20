@@ -2425,7 +2425,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
     const core = new Map(SRD_CONTENT.spells.map((spell) => [spell.id, spell.description]));
     expect(core.get("bane")).toContain("Karizma-mentődobást");
     expect(core.get("bane")).toContain("minden támadódobásából és mentődobásából 1d4-et levon");
-    expect(core.get("bless")).toContain("minden 1. szint feletti varázslathely után");
+    expect(core.get("bless")).toContain("Minden 1. szint feletti varázslathely után");
     expect(core.get("blindness-deafness")).toContain("minden saját köre végén");
     const druid = new Map(druidPhbContent.spells.map((spell) => [spell.id, spell.description]));
     expect(druid.get("blight")).toContain("Növénylény automatikusan elbukja");
