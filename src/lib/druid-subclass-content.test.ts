@@ -35,6 +35,8 @@ describe("2024 PHB Druida – A Föld köre", () => {
     expect(ward).toContain("Immunis vagy a Mérgezett állapotra");
     expect(sanctuary).toContain("félfedezéket");
     expect(sanctuary).toContain("60 lábbal");
+    expect(sanctuary).toContain("120 lábon belüli talajon lévő pont körül");
+    expect(sanctuary).not.toContain("általad látott");
   });
 });
 
