@@ -5578,10 +5578,16 @@
       "englishName": "Forbiddance",
       "rollOptions": [
         {
-          "id": "forbiddance-trigger",
-          "label": "Tiltott terület – kiváltott sebzés",
+          "id": "forbiddance-radiant",
+          "label": "Tiltott terület – sugárzó sebzés",
           "formula": "5d10",
-          "damageType": "sugárzó vagy nekrotikus"
+          "damageType": "sugárzó"
+        },
+        {
+          "id": "forbiddance-necrotic",
+          "label": "Tiltott terület – nekrotikus sebzés",
+          "formula": "5d10",
+          "damageType": "nekrotikus"
         }
       ]
     },
