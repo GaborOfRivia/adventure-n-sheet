@@ -39,4 +39,13 @@ describe("hasBeastSpellsMaterialRestriction", () => {
   it("does not apply restrictions when a spell has no material component", () => {
     expect(hasBeastSpellsMaterialRestriction({ material: false, materialDescription: "legalább 1500 arany értékű jáde fejdísz" })).toBe(false);
   });
+  
+  it("blocks material components with a specified copper or silver value", () => {
+    expect(hasBeastSpellsMaterialRestriction({ material: true, materialDescription: "legalább 5 réz értékű szent szimbólum" })).toBe(true);
+    expect(hasBeastSpellsMaterialRestriction({ material: true, materialDescription: "egy legalább 1 ezüst értékű közelharci fegyver" })).toBe(true);
+  });
+
+  it("recognizes plus-suffixed costs and the Hungarian word felemészt", () => {
+    expect(hasBeastSpellsMaterialRestriction({ material: true, materialDescription: "25+ arany értékű gyémántpor, amelyet a varázslat felemészt" })).toBe(true);
+  });
 });
