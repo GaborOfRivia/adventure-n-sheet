@@ -3540,7 +3540,7 @@ function Index() {
                   <small>SEBESSÉG</small>
                   <strong>{derived.speed} láb</strong>
                   {derived.swimSpeed !== undefined && <small>Úszás: {derived.swimSpeed} láb</small>}
-                  {derived.flySpeed !== undefined && <small>Repülés: {derived.flySpeed} láb</small>
+                  {derived.flySpeed !== undefined && <small>Repülés: {derived.flySpeed} láb</small>}
                   {character.classLevels.some((item) => item.classId === "barbarian" && item.level >= 5) && (
                     <small>{derived.speed > 0 && !character.wearingHeavyArmor ? "Gyors mozgás beszámítva" : "Nehéz páncél miatt nincs gyors mozgás"}</small>
                   )}
