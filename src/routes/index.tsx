@@ -6007,7 +6007,7 @@ function Index() {
                               className="ddb-secondary-button"
                               disabled={
                                 !derived.resources.some((item) => item.id === "fighter.second-wind" && item.current > 0) ||
-                                rollLog[0]?.kind !== "check" ||
+                                !(rollLog[0]?.kind === "skill" || (rollLog[0]?.kind === "check" && rollLog[0]?.natural !== undefined)) ||
                                 rollLog[0]?.label.toLowerCase().includes("taktikus elme") === true ||
                                 !Number.isFinite(Number(fighterTacticalMindDc)) ||
                                 Number(fighterTacticalMindDc) < 1 ||
@@ -6021,7 +6021,7 @@ function Index() {
                                 const secondWind = derived.resources.find((item) => item.id === "fighter.second-wind");
                                 if (
                                   !priorCheck ||
-                                  priorCheck.kind !== "check" ||
+                                  !(priorCheck.kind === "skill" || (priorCheck.kind === "check" && priorCheck.natural !== undefined)) ||
                                   priorCheck.total >= dc ||
                                   !secondWind ||
                                   secondWind.current <= 0 ||
