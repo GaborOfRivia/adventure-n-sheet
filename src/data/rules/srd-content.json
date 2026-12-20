@@ -3017,7 +3017,7 @@
         "material": false,
         "materialDescription": ""
       },
-      "damageFormula": "2d8+@wis.mod",
+      "damageFormula": "2d8+@spell.mod",
       "damageType": "gyógyítás",
       "upcast": {
         "formulaPerLevel": "2d8",
@@ -3031,12 +3031,14 @@
       "ritual": false,
       "englishName": "Cure Wounds",
       "classes": [
-        "druid",
-        "cleric"
+        "bard",
+        "cleric",
+        "druid"
       ],
       "classIds": [
-        "druid",
-        "cleric"
+        "bard",
+        "cleric",
+        "druid"
       ]
     },
     {
