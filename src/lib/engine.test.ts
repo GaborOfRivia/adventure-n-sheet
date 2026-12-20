@@ -2308,3 +2308,19 @@ describe("Druida · Ősi rend", () => {
     expect(otherClassSheet.otherProficiencies["Medium armor"]).toBeUndefined();
   });
 });
+
+describe("Druida · Vad alak ellenállásai", () => {
+  it("adds the active Beast form's damage resistances to the character", () => {
+    const character = characterWithClass("druid", 6);
+    character.subclasses = { druid: "circle-of-the-moon" };
+    character.wildShapeForms = [{
+      id: "polar-bear", name: "Jegesmedve", creatureType: "Beast", size: "large",
+      challengeRating: "2", armorClass: 12, hitPoints: 42, speeds: { walk: 40, swim: 40 },
+      senses: [], traits: [], actions: [], damageResistances: ["cold"],
+    }];
+    character.activeWildShapeFormId = "polar-bear";
+    expect(deriveSheet(character, SRD_CONTENT).damageResistances).toContain("cold");
+    character.activeWildShapeFormId = undefined;
+    expect(deriveSheet(character, SRD_CONTENT).damageResistances).not.toContain("cold");
+  });
+});

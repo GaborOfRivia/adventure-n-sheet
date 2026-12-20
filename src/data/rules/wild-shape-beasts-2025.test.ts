@@ -14,6 +14,13 @@ describe("2025 Monster Manual Wild Shape catalogue", () => {
     }
   });
 
+
+
+  it("stores the Polar Bear and Giant Fire Beetle resistances as structured form data", () => {
+    expect(WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-polar-bear")?.damageResistances).toEqual(["cold"]);
+    expect(WILD_SHAPE_BEASTS_2025.find((entry) => entry.id === "mm2025-giant-fire-beetle")?.damageResistances).toEqual(["fire"]);
+  });
+
   it("filters forms by CR and flight rules at the current Druid level", () => {
     const levelTwo = druidWildShapeLimits(2);
     expect(validateWildShapeForm(WILD_SHAPE_BEASTS_2025.find((form) => form.id === "mm2025-baboon")!, levelTwo)).toBeNull();

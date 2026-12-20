@@ -356,8 +356,8 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
   {
     id: "mm2025-polar-bear", name: "Jegesmedve (Polar Bear)", creatureType: "Beast", size: "large", challengeRating: "2",
     armorClass: 12, hitPoints: 42, speeds: { walk: 40, swim: 40 },
-    senses: ["Sötétlátás 60 láb"], traits: ["Hidegsebzés-ellenállás"],
-    actions: ["Többtámadás: két Hasítás támadást hajt végre."],
+    senses: ["Sötétlátás 60 láb"], traits: [],
+    actions: ["Többtámadás: két Hasítás támadást hajt végre."], damageResistances: ["cold"],
     attacks: [{ id: "polar-bear-rend", name: "Hasítás", attackBonus: 7, reach: "5 láb", damage: "1d8+5", damageType: "vágó" }],
     abilityScores: { str: 20, dex: 14, con: 16 }, skillBonuses: { perception: 5, stealth: 4 },
   },
@@ -499,7 +499,7 @@ export const WILD_SHAPE_BEASTS_2025: WildShapeForm[] = [
     armorClass: 13, hitPoints: 4, speeds: { walk: 30, climb: 30 }, senses: ["Vaklátás 30 láb"],
     traits: ["Fénykibocsátás: 10 láb sugarú erős fényt és további 10 lábnyi félhomályt bocsát ki."], actions: [],
     attacks: [{ id: "giant-fire-beetle-bite", name: "Harapás", attackBonus: 1, reach: "5 láb", damage: "1", damageType: "tűz" }],
-    abilityScores: { str: 8, dex: 10, con: 12 }, notes: "Tűzellenállás.",
+    abilityScores: { str: 8, dex: 10, con: 12 }, damageResistances: ["fire"],
   },
   {
     id: "mm2025-giant-hyena", name: "Óriáshiéna (Giant Hyena)", creatureType: "Beast", size: "large", challengeRating: "1",
