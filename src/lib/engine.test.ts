@@ -2412,6 +2412,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(spells.get("animal-messenger")).toContain("legfeljebb 25 szóból álló üzenetet");
     expect(spells.get("animate-objects")).toContain("Közepes vagy kisebb tárgynál +1d4");
     expect(spells.get("awaken")).toContain("30 napig Bűvölt állapotban");
+    expect(spells.get("antipathy-sympathy")).toContain("Hatalmas vagy kisebb");
   });
 
   it("explains the full area, save, and scaling of Acid Splash", () => {
