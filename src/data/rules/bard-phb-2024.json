@@ -201,7 +201,12 @@
       "classIds": [
         "bard",
         "druid"
-      ]
+      ],
+      "saveOrAttack": {
+        "type": "attack"
+      },
+      "damageFormula": "1d8",
+      "damageType": "sugárzó"
     },
     {
       "id": "thunderclap",
@@ -236,7 +241,14 @@
         "sorcerer",
         "warlock",
         "wizard"
-      ]
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "damageFormula": "1d6",
+      "damageType": "mennydörgés",
+      "saveSuccess": "half"
     },
     {
       "id": "true-strike",
@@ -373,7 +385,18 @@
       ],
       "classIds": [
         "bard"
-      ]
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "damageFormula": "3d6",
+      "damageType": "pszichikus",
+      "saveSuccess": "half",
+      "upcast": {
+        "formulaPerLevel": "1d6",
+        "startsAtLevel": 2
+      }
     },
     {
       "id": "feather-fall",
@@ -595,7 +618,14 @@
       ],
       "classIds": [
         "bard"
-      ]
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "damageFormula": "1d6",
+      "damageType": "pszichikus",
+      "saveSuccess": "none"
     },
     {
       "id": "animal-messenger",
@@ -653,6 +683,20 @@
       ],
       "classIds": [
         "bard"
+      ],
+      "damageFormula": "4d4",
+      "damageType": "vágó",
+      "rollOptions": [
+        {
+          "id": "cloud-of-daggers-damage",
+          "label": "Tőrfelhő sebzése · ismétlődő",
+          "formula": "4d4",
+          "damageType": "vágó",
+          "upcast": {
+            "formulaPerLevel": "2d4",
+            "startsAtLevel": 3
+          }
+        }
       ]
     },
     {
