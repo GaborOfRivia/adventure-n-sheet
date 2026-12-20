@@ -975,7 +975,7 @@
       "source": "PHB2024",
       "level": 4,
       "school": "Nekromancia",
-      "description": "Egy általad látott lénynek Állóképesség mentődobást kell tennie; sikertelenség esetén 8d8 nekrotikus sebzést szenved, siker esetén feleannyit. A növénylények automatikusan elbukják a mentőt. Nem mágikus növényt is megcélozhatsz: az mentődobás nélkül elhervad és elpusztul.",
+      "description": "Egy, a hatótávon belül általad látott lény Állóképesség-mentődobást tesz. Sikertelenség esetén 8d8 nekrotikus sebzést szenved, siker esetén a sebzés fele éri. Növénylény automatikusan elbukja ezt a mentőt. A varázslat helyett egy nem mágikus, nem lénynek számító növényt – például fát vagy bokrot – is megcélozhatsz; az mentődobás nélkül elhervad és elpusztul. Minden 4. szint feletti varázslathely után a sebzés 1d8-cal nő.",
       "castingTime": "1 akció",
       "range": "30 láb",
       "duration": "Azonnali",
@@ -2188,7 +2188,7 @@
       "source": "PHB2024",
       "level": 2,
       "school": "Illúzió",
-      "description": "A tested elmosódik, és nehezebben követhetővé válik. A varázslat végéig a támadódobások hátránnyal történnek ellened, kivéve ha a támadó átlát az illúzión.",
+      "description": "A tested elmosódik és bizonytalanná válik. A varázslat koncentrációt igényel, legfeljebb 1 percig tart; ezalatt a lények hátránnyal támadnak rád. A támadó figyelmen kívül hagyja ezt a hátrányt, ha látás helyett valódi látással vagy tapintással érzékel, például Tisztánlátással vagy Vaklátással.",
       "castingTime": "1 akció",
       "range": "Önmagad",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -2549,4 +2549,4 @@
       "features": []
     }
   ]
-}
+}\n
