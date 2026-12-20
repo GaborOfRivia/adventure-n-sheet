@@ -1396,6 +1396,7 @@ function Index() {
       // A rest lasts longer than Rage's 10-minute maximum duration.
       barbarianRageActive: false,
       barbarianRageExtensionDue: false,
+      fighterActionSurgeUsedThisTurn: false,
       barbarianRageExtendedThisTurn: false,
       barbarianWorldTreeFreeTeleportAvailable: false,
       barbarianWorldTreeTeleportUsedThisTurn: false,
@@ -5990,6 +5991,29 @@ function Index() {
                             <small>A tényleges mozgást és a token elhelyezését az Owlbear térképen te intézed.</small>
                           </div>
                         )}
+                        {entry.feature.id === "action-surge" && (
+                          <div className="ddb-feature-controls">
+                            <small>A saját körödben egy további akciót kapsz, de ez nem lehet Mágikus cselekvés. A 17. szinttől két használatod van pihenőnként, de körönként továbbra is csak egyszer aktiválhatod.</small>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={!resource || resource.current <= 0 || character.fighterActionSurgeUsedThisTurn === true || hasIncapacitatingCondition(character.conditions) || !rollReady}
+                              onClick={() => {
+                                if (!resource || resource.current <= 0 || character.fighterActionSurgeUsedThisTurn === true || hasIncapacitatingCondition(character.conditions) || !reserveResource(resource.id)) return;
+                                try {
+                                  spendFeatureResource(resource);
+                                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: true }));
+                                  setSpellCastNotice("Akcióhullám aktiválva: ebben a körben egy további akciód van. Mágikus cselekvésre nem használható.");
+                                } finally {
+                                  releaseResource(resource.id);
+                                }
+                              }}
+                            >
+                              Akcióhullám használata
+                            </button>
+                            {character.fighterActionSurgeUsedThisTurn === true && <small>Ebben a körben már felhasználtad.</small>}
+                          </div>
+                        )}
                         {entry.feature.id === "indomitable" && (
                           <div className="ddb-feature-controls">
                             <small>Sikertelen mentődobás után újradobhatod a kockát, és hozzáadhatod a Harcos-szintedet. Az új eredményt kell használnod. A használat a dobás után akkor is elfogy, ha az új eredmény sem sikerül.</small>
@@ -8040,6 +8064,7 @@ function Index() {
                   setBrutalStrikeMessage(null);
                   setPendingCritical({});
                   setPendingAttackContexts({});
+                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false }));
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});
                   setReactionAttacksOnOwnTurn({});
