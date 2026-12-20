@@ -308,3 +308,8 @@ export function druidCosmicOmenMaximumUses(wisdomModifier: number): number {
 export function advanceDruidStarryFormDuration(remainingSeconds: number, elapsedSeconds: number): number {
   return Math.max(0, remainingSeconds - Math.max(0, elapsedSeconds));
 }
+
+
+export function shouldEndDruidFormsOnZeroHitPoints(currentHitPoints: number): boolean {
+  return currentHitPoints <= 0;
+}
