@@ -3,7 +3,7 @@ export function fighterExtraAttackCount(level: number): number {
 }
 
 export function fighterSecondWindMaximumUses(level: number): number {
-  return level >= 17 ? 5 : level >= 10 ? 4 : level >= 4 ? 3 : level >= 1 ? 2 : 0;
+  return level >= 10 ? 4 : level >= 4 ? 3 : level >= 1 ? 2 : 0;
 }
 
 export function fighterIndomitableMaximumUses(level: number): number {
