@@ -2614,12 +2614,30 @@ function Index() {
       formula = potentSpellcastingDamageFormula(formula, derived.abilities.wis.modifier);
     }
     if (option.damageType && !isHealing) {
+      const spellcastingAbilityByClass: Record<string, keyof typeof derived.abilities> = {
+        barbarian: "str", bard: "cha", cleric: "wis", druid: "wis",
+        fighter: "int", monk: "wis", paladin: "cha", ranger: "wis",
+        rogue: "int", sorcerer: "cha", warlock: "cha", wizard: "int",
+      };
+      const spellcastingAbilities = [...new Set(
+        (spell.classIds ?? [])
+          .map((classId) => spellcastingAbilityByClass[classId])
+          .filter((ability): ability is keyof typeof derived.abilities => Boolean(ability)),
+      )];
+      const spellcastingAbility = spellcastingAbilities.length === 1 ? spellcastingAbilities[0] : undefined;
+      const saveDC = spellcastingAbility
+        ? 8 + derived.proficiencyBonus + derived.abilities[spellcastingAbility].modifier
+        : undefined;
       setPendingSpellDamage({
         spellName: `${spellDisplayName(spell)} · ${option.label}`,
         formula,
         damageType: option.damageType,
-        ...(spell.saveOrAttack?.type === "save" && spell.saveSuccess
-          ? { saveSuccess: spell.saveSuccess }
+        ...(spell.saveOrAttack?.type === "save"
+          ? {
+              ...(saveDC !== undefined ? { saveDC } : {}),
+              ...(spell.saveOrAttack.ability ? { saveAbility: spell.saveOrAttack.ability } : {}),
+              ...(spell.saveSuccess ? { saveSuccess: spell.saveSuccess } : {}),
+            }
           : {}),
       });
       setPendingSpellDamageRoll(null);
