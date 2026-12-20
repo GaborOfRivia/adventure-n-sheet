@@ -40,7 +40,7 @@ import {
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
-import { advanceDruidNatureSanctuaryDuration, advanceDruidStarryFormDuration, advanceDruidWrathOfSeaDuration, advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canManifestDruidStarryForm, canManifestDruidWrathOfSea, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseDruidWrathOfSea, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidCosmicOmenMaximumUses, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidStarryArcherDamageFormula, druidStarryChaliceHealingFormula, druidWildShapeLimits, druidWrathOfSeaDamageDice, endsDruidNatureSanctuaryOnCondition, endsDruidNatureSanctuaryOnDeath, isStarryDragonEligibleRoll, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, resolveDruidCosmicOmen, starryDragonMinimumD20, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceDruidNatureSanctuaryDuration, advanceDruidStarryFormDuration, advanceDruidWrathOfSeaDuration, advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canManifestDruidStarryForm, canManifestDruidWrathOfSea, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseDruidWrathOfSea, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidCosmicOmenMaximumUses, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidStarryArcherDamageFormula, druidStarryChaliceHealingFormula, druidWildShapeLimits, druidWrathOfSeaDamageDice, endsDruidNatureSanctuaryOnCondition, endsDruidNatureSanctuaryOnDeath, isStarryDragonEligibleRoll, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, resolveDruidCosmicOmen, starryDragonMinimumD20, shouldEndDruidFormsOnZeroHitPoints, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -472,6 +472,34 @@ function Index() {
   const background =
     backgrounds.find((item) => item.id === character.backgroundId) ?? backgrounds[0]!;
   const derived = deriveSheet(character, loadedContent);
+  useEffect(() => {
+    if (!shouldEndDruidFormsOnZeroHitPoints(character.hp.current)) return;
+    if (
+      !character.activeWildShapeFormId &&
+      character.druidNatureSanctuaryActive !== true &&
+      character.druidWrathOfSeaActive !== true &&
+      character.druidStarryFormActive !== true
+    ) return;
+    setCharacter((current) => ({
+      ...current,
+      activeWildShapeFormId: undefined,
+      wildShapeRemainingSeconds: undefined,
+      druidNatureSanctuaryActive: false,
+      druidNatureSanctuaryRemainingSeconds: 0,
+      druidNatureSanctuaryLocation: undefined,
+      druidWrathOfSeaActive: false,
+      druidWrathOfSeaRemainingSeconds: 0,
+      druidStarryFormActive: false,
+      druidStarryFormRemainingSeconds: 0,
+    }));
+  }, [
+    character.hp.current,
+    character.activeWildShapeFormId,
+    character.druidNatureSanctuaryActive,
+    character.druidWrathOfSeaActive,
+    character.druidStarryFormActive,
+  ]);
+
   useEffect(() => {
     if (character.barbarianZealotRageOfTheGodsActive && character.hp.current <= 0) {
       setCharacter((current) => ({
@@ -1415,6 +1443,11 @@ function Index() {
         ...(sanctuaryEnds ? { druidNatureSanctuaryActive: false, druidNatureSanctuaryRemainingSeconds: 0 } : {}),
         ...(nextConditions.some(endsDruidNatureSanctuaryOnCondition)
           ? {
+              activeWildShapeFormId: undefined,
+              wildShapeRemainingSeconds: undefined,
+              druidNatureSanctuaryActive: false,
+              druidNatureSanctuaryRemainingSeconds: 0,
+              druidNatureSanctuaryLocation: undefined,
               druidWrathOfSeaActive: false,
               druidWrathOfSeaRemainingSeconds: 0,
               druidStarryFormActive: false,
@@ -1440,8 +1473,13 @@ function Index() {
         },
         ...(endsDruidNatureSanctuaryOnDeath(nextFailures)
           ? {
+              activeWildShapeFormId: undefined,
+              wildShapeRemainingSeconds: undefined,
               druidNatureSanctuaryActive: false,
               druidNatureSanctuaryRemainingSeconds: 0,
+              druidNatureSanctuaryLocation: undefined,
+              druidWrathOfSeaActive: false,
+              druidWrathOfSeaRemainingSeconds: 0,
               druidStarryFormActive: false,
               druidStarryFormRemainingSeconds: 0,
             }
@@ -3883,13 +3921,26 @@ function Index() {
                             const instantDeath =
                               current.hp.current > 0 &&
                               remainingDamage >= current.hp.current + maxHp;
+                            const nextCurrentHp = Math.max(0, current.hp.current - remainingDamage);
+                            const endsDruidForms = shouldEndDruidFormsOnZeroHitPoints(nextCurrentHp) || instantDeath;
                             return {
                               ...current,
                               hp: {
                                 ...current.hp,
                                 temp: current.hp.temp - absorbedByTempHp,
-                                current: Math.max(0, current.hp.current - remainingDamage),
+                                current: nextCurrentHp,
                               },
+                              ...(endsDruidForms ? {
+                                activeWildShapeFormId: undefined,
+                                wildShapeRemainingSeconds: undefined,
+                                druidNatureSanctuaryActive: false,
+                                druidNatureSanctuaryRemainingSeconds: 0,
+                                druidNatureSanctuaryLocation: undefined,
+                                druidWrathOfSeaActive: false,
+                                druidWrathOfSeaRemainingSeconds: 0,
+                                druidStarryFormActive: false,
+                                druidStarryFormRemainingSeconds: 0,
+                              } : {}),
                               resources: {
                                 ...current.resources,
                                 deathSaves: {
