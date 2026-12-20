@@ -59,7 +59,7 @@ import {
   evaluateFormula,
   resolveFormula,
   resolveRollMode,
-  spellDamageFormulaAtLevel,
+  spellDamageFormulaAtLevel,\n  scaleCantripDamageFormula,
   spellTargetCountAtLevel,
   spellRollOptionFormulaAtLevel,
 } from "./engine";
@@ -160,6 +160,20 @@ function characterWithClass(classId: string, level: number) {
   }
   return character;
 }
+
+describe("Cantrip damage scaling", () => {
+  it("scales damage dice at character levels 5, 11 and 17", () => {
+    expect(scaleCantripDamageFormula("1d8", 1)).toBe("1d8");
+    expect(scaleCantripDamageFormula("1d8", 5)).toBe("2d8");
+    expect(scaleCantripDamageFormula("1d8", 11)).toBe("3d8");
+    expect(scaleCantripDamageFormula("1d8", 17)).toBe("4d8");
+  });
+
+  it("preserves multi-die bases and leaves non-simple formulas unchanged", () => {
+    expect(scaleCantripDamageFormula("2d6", 11)).toBe("6d6");
+    expect(scaleCantripDamageFormula("1d8+3", 17)).toBe("1d8+3");
+  });
+});
 
 describe("Druid · Vad alak statisztikái", () => {
   it("uses the Beast's Strength, Dexterity and Constitution but retains Int, Wis and Cha", () => {
