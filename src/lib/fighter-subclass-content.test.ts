@@ -55,7 +55,7 @@ describe("2024 PHB Fighter subclasses", () => {
       ["improved-war-magic", 18],
     ]);
     const spellcasting = subclass?.features.find(({ id }) => id === "spellcasting")?.description ?? "";
-    for (const detail of ["két varázstrükköt", "10. Harcos-szinten", "3. szint: 2/0/0/0", "7–9. szint: 4/2/0/0", "19–20. szint: 4/3/3/1", "Intelligencia"]) {
+    for (const detail of ["Két varázstrükköt", "10. Harcos-szinten", "3. szint: 2/0/0/0", "7–9. szint: 4/2/0/0", "19–20. szint: 4/3/3/1", "Intelligencia"]) {
       expect(spellcasting).toContain(detail);
     }
   });
