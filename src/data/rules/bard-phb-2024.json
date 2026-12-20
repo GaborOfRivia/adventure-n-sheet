@@ -43,7 +43,7 @@
       "englishName": "Dancing Lights",
       "source": "PHB2024",
       "features": [],
-      "description": "Legfeljebb négy lebegő fénygömböt vagy egy emberalakú fényjelenséget hozol létre, amelyeket bónuszakcióval mozgathatsz.",
+      "description": "Legfeljebb négy, különálló fénygömböt hozol létre 120 lábon belül. Mindegyik fény egy 10 láb sugarú területen halvány fényt ad, és a fények egymástól legfeljebb 20 lábra lehetnek. Egy fény helyett egy közepes méretű, emberhez hasonló alakot is létrehozhatsz. Bónuszakcióként legfeljebb 60 lábbal áthelyezheted a fényeket, de mindegyiknek a varázslat hatótávján belül kell maradnia. Összpontosítást igényel, legfeljebb 1 percig tart.",
       "school": "Illusion",
       "level": 0,
       "castingTime": "1 action",
@@ -70,11 +70,11 @@
       "englishName": "Friends",
       "source": "PHB2024",
       "features": [],
-      "description": "Előnyt kapsz egy általad választott lény elleni Karizma-próbákra, amely nem ellenséges veled. A varázslat végén a célpont felismeri a mágikus befolyást.",
+      "description": "Egy általad látott, 10 lábon belüli lény felé mágikusan barátságos érzést sugárzol. A célpontnak Bölcsesség mentődobást kell tennie; sikertelenség esetén a varázslat végéig Bűvölt állapotba kerül. A célpont automatikusan sikerrel jár, ha nem Humanoid, ha éppen harcoltok egymással, vagy ha az elmúlt 24 órában már elmondtad rajta ezt a varázslatot. Összpontosítást igényel, legfeljebb 1 percig tart.",
       "school": "Enchantment",
       "level": 0,
       "castingTime": "1 action",
-      "range": "Self",
+      "range": "10 feet",
       "duration": "Concentration, up to 1 minute",
       "ritual": false,
       "concentration": true,
@@ -89,7 +89,11 @@
       ],
       "classIds": [
         "bard"
-      ]
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      }
     },
     {
       "id": "message",
@@ -97,7 +101,7 @@
       "englishName": "Message",
       "source": "PHB2024",
       "features": [],
-      "description": "Suttogott üzenetet küldesz egy általad látott lénynek, amely halkan válaszolhat neked.",
+      "description": "Egy általad mutatott, legfeljebb 120 lábra lévő lénynek suttogsz üzenetet, amelyet csak ő hall. A célpont hasonló módon, suttogva válaszolhat, és a választ csak te hallod. A varázslat átjuthat szilárd akadályon, ha ismered a célpontot és tudod, hogy az akadály túloldalán van; mágikus csend, legalább 1 láb kő, fém vagy fa, illetve bármilyen vastagságú ólom azonban blokkolja.",
       "school": "Transmutation",
       "level": 0,
       "castingTime": "1 action",
@@ -126,7 +130,7 @@
       "englishName": "Minor Illusion",
       "source": "PHB2024",
       "features": [],
-      "description": "Hangot vagy egy legfeljebb 5 láb oldalhosszúságú tárgy képét hozod létre; a vizsgálat felfedheti az illúziót.",
+      "description": "A hatótávon belül hangot vagy egy legfeljebb 5 láb oldalhosszúságú kockába illő tárgy képét hozod létre. A hang lehet halk suttogás vagy hangos kiáltás, és a varázslat alatt ismételhető. A kép nem ad hangot, szagot, fényt vagy más érzékelhető hatást. Fizikai érintés felfedi, hogy a kép illúzió; a vizsgálatára fordított Tanulmányozás akcióval Intelligencia (Vizsgálódás) próbát lehet tenni a varázslat mentődobás-DC-je ellen. A hatás 1 percig tart.",
       "school": "Illusion",
       "level": 0,
       "castingTime": "1 action",
@@ -153,7 +157,7 @@
       "englishName": "Prestidigitation",
       "source": "PHB2024",
       "features": [],
-      "description": "Apró mágikus trükköket hajtasz végre: érzékszervi hatást, tisztítást, melegítést, hűtést vagy kisebb jelenséget hozol létre.",
+      "description": "Apró mágikus trükkök egyikét hajtod végre 10 lábon belül: azonnali, ártalmatlan érzékszervi hatást keltesz; meggyújtasz vagy eloltatsz egy gyertyát, fáklyát vagy kis tüzet; megtisztítasz vagy beszennyezel egy legfeljebb 1 köblábnyi tárgyat; felmelegítesz, lehűtesz vagy ízesítesz legfeljebb 1 köblábnyi élettelen anyagot 1 órára; színt vagy jelet hozol létre egy tárgyon 1 órára; vagy létrehozol egy nem mágikus, értéktelen apró tárgyat, amely a következő köröd végéig marad meg. Egyszerre legfeljebb három ilyen nem azonnali hatást tarthatsz fenn.",
       "school": "Transmutation",
       "level": 0,
       "castingTime": "1 action",
@@ -312,7 +316,7 @@
       "englishName": "Color Spray",
       "source": "PHB2024",
       "features": [],
-      "description": "Vakító színek kavargó árját bocsátod ki; a kúpban lévő lényeket a varázslat életerejük alapján elvakíthatja.",
+      "description": "Vakító, villódzó színáradatot bocsátasz ki magadból egy 15 láb hosszú kúpban. Minden, a kúpban lévő lénynek sikeres Állóképesség mentődobást kell tennie, különben a következő köröd végéig Vakult állapotba kerül. A varázslat nem okoz sebzést.",
       "school": "Illusion",
       "level": 1,
       "castingTime": "1 action",
@@ -331,7 +335,11 @@
       ],
       "classIds": [
         "bard"
-      ]
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      }
     },
     {
       "id": "comprehend-languages",
@@ -339,7 +347,7 @@
       "englishName": "Comprehend Languages",
       "source": "PHB2024",
       "features": [],
-      "description": "Megérted az általad hallott beszélt nyelvek szó szerinti jelentését, és elolvasod az érintett írásokat.",
+      "description": "A varázslat időtartama alatt megérted minden beszélt nyelv szó szerinti jelentését, amelyet hallasz. Az általad megérintett írásokat is el tudod olvasni, ha legalább 1 percet töltesz az adott szöveg tanulmányozásával. A varázslat nem fejti meg a titkos üzeneteket, kódokat vagy olyan szövegeket, amelyek nem nyelvi formában közvetítik a jelentésüket. Rituáléként is elmondható.",
       "school": "Divination",
       "level": 1,
       "castingTime": "1 action",
@@ -404,7 +412,7 @@
       "englishName": "Feather Fall",
       "source": "PHB2024",
       "features": [],
-      "description": "Legfeljebb öt zuhanó lény esési sebességét lelassítod, így a varázslat tartama alatt biztonságosan érnek földet.",
+      "description": "Reakcióként, amikor te vagy egy 60 lábon belül lévő lény zuhanni kezd, legfeljebb öt zuhanó lényt választhatsz célpontul. A célpontok zuhanási sebessége körönként 60 lábra csökken; a varázslat védi őket a zuhanásból eredő sebzéstől, és talpra érkeznek. A hatás egy célponton azonnal véget ér, amikor földet ér.",
       "school": "Transmutation",
       "level": 1,
       "castingTime": "1 reaction, which you take when you or a creature within 60 feet falls",
@@ -431,7 +439,7 @@
       "englishName": "Heroism",
       "source": "PHB2024",
       "features": [],
-      "description": "Egy lény immunitást kap a rémült állapottal szemben, és minden köröd elején ideiglenes életerőt szerez.",
+      "description": "Megérintesz egy készséges lényt. A célpont immunissá válik a Rémült állapotra, és minden saját köröd kezdetén ideiglenes Életerőpontot kap, amelynek mennyisége megegyezik a varázslási képességed módosítójával (legalább 1). A varázslat összpontosítást igényel, legfeljebb 1 percig tart. Magasabb szintű varázslathely használatakor minden, az 1. szint feletti szint után egy további lényt célozhatsz meg.",
       "school": "Enchantment",
       "level": 1,
       "castingTime": "1 action",
@@ -458,7 +466,7 @@
       "englishName": "Identify",
       "source": "PHB2024",
       "features": [],
-      "description": "Megérintesz egy tárgyat vagy lényt, és megtudod a rá vonatkozó mágikus tulajdonságokat, illetve aktív varázslatokat.",
+      "description": "A varázslat elmondásakor megérintesz egy tárgyat, és megtudod annak mágikus tulajdonságait, használatának módját, azt, hogy szükséges-e hozzá ráhangolódás, valamint az esetleges töltéseinek számát. Azt is megtudod, milyen varázslatok hatnak jelenleg a tárgyra. Ha egy lényt érintesz meg, megtudod, milyen varázslatok hatnak rá. Rituáléként is elmondható; a varázslat elmondása 1 percet vesz igénybe.",
       "school": "Divination",
       "level": 1,
       "castingTime": "1 minute",
@@ -512,7 +520,7 @@
       "englishName": "Longstrider",
       "source": "PHB2024",
       "features": [],
-      "description": "Egy lény mozgási sebessége 10 lábbal nő a varázslat időtartamára.",
+      "description": "Megérintesz egy lényt. A célpont mozgási sebessége 10 lábbal nő 1 órára. Magasabb szintű varázslathely használatakor minden, az 1. szint feletti szint után egy további lényt célozhatsz meg.",
       "school": "Transmutation",
       "level": 1,
       "castingTime": "1 action",
@@ -545,7 +553,7 @@
       "englishName": "Silent Image",
       "source": "PHB2024",
       "features": [],
-      "description": "Egy tárgy, lény vagy jelenség vizuális illúzióját hozod létre, amelyet a hatótávon belül mozgathatsz.",
+      "description": "Egy általad választott ponton 15 láb oldalhosszúságú kockán belül látható illúziót hozol létre: tárgy, lény vagy más jelenség képét. Az illúzió nem ad hangot, szagot, hőt vagy más érzékelhető hatást. Mágikus akcióval áthelyezheted a képet a hatótávon belül, és úgy változtathatod a mozgását, hogy a kép természetesnek tűnjön. A fizikai kölcsönhatás felfedi az illúziót; a vizsgálatára fordított Tanulmányozás akcióval Intelligencia (Vizsgálódás) próbát lehet tenni a varázslat mentődobás-DC-je ellen. Összpontosítást igényel, legfeljebb 10 percig tart.",
       "school": "Illusion",
       "level": 1,
       "castingTime": "1 action",
