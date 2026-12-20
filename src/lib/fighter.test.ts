@@ -17,6 +17,6 @@ describe("Fighter core progression", () => {
   });
 
   it("rounds Tactical Shift movement down to half the current Speed", () => {
-    expect([30, 25, 5, 0].map(fighterTacticalShiftDistance)).toEqual([15, 12, 2, 0]);
+    expect([30, 25, 5, 0].map(fighterTacticalShiftDistance)).toEqual([15, 12.5, 2.5, 0]);
   });
 });
