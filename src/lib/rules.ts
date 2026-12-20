@@ -4,6 +4,7 @@ import characterOptionsData from "@/data/rules/character-options.json";
 import srdContentData from "@/data/rules/srd-content.json";
 import bardPhbContentData from "@/data/rules/bard-phb-2024.json";
 import druidPhbContentData from "@/data/rules/druid-phb-2024.json";
+import fighterPhbContentData from "@/data/rules/fighter-phb-2024.json";
 import {
   contentPackSchema,
   type BackgroundRule,
@@ -62,7 +63,14 @@ export interface CharacterOptions {
   pointBuyBudget: number;
 }
 
-export const SRD_CONTENT: ContentPack = contentPackSchema.parse(srdContentData);
+const BASE_SRD_CONTENT: ContentPack = contentPackSchema.parse(srdContentData);
+const FIGHTER_PHB_CONTENT: ContentPack = contentPackSchema.parse(fighterPhbContentData);
+export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
+  ...BASE_SRD_CONTENT,
+  classes: BASE_SRD_CONTENT.classes.map((rule) =>
+    rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule,
+  ),
+});
 const BARD_PHB_CONTENT: ContentPack = contentPackSchema.parse(bardPhbContentData);
 const DRUID_PHB_CONTENT: ContentPack = contentPackSchema.parse(druidPhbContentData);
 export const SKILLS = skillsData as SkillDef[];
