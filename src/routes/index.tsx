@@ -40,7 +40,7 @@ import {
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
-import { advanceDruidNatureSanctuaryDuration, advanceDruidWrathOfSeaDuration, advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canManifestDruidWrathOfSea, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseDruidWrathOfSea, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, druidWrathOfSeaDamageDice, endsDruidNatureSanctuaryOnCondition, endsDruidNatureSanctuaryOnDeath, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceDruidNatureSanctuaryDuration, advanceDruidStarryFormDuration, advanceDruidWrathOfSeaDuration, advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canManifestDruidStarryForm, canManifestDruidWrathOfSea, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseDruidWrathOfSea, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidCosmicOmenMaximumUses, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidStarryArcherDamageFormula, druidStarryChaliceHealingFormula, druidWildShapeLimits, druidWrathOfSeaDamageDice, endsDruidNatureSanctuaryOnCondition, endsDruidNatureSanctuaryOnDeath, isStarryDragonEligibleRoll, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, resolveDruidCosmicOmen, starryDragonMinimumD20, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -264,6 +264,8 @@ function Index() {
   const [druidNaturalRecoverySlotId, setDruidNaturalRecoverySlotId] = useState("");
   const [druidNaturalRecoverySpellId, setDruidNaturalRecoverySpellId] = useState("");
   const [druidWrathOfSeaTargetName, setDruidWrathOfSeaTargetName] = useState("");
+  const [starryArcherCritical, setStarryArcherCritical] = useState(false);
+  const [cosmicOmenTargetName, setCosmicOmenTargetName] = useState("");
   const [activePage, setActivePage] = useState<"overview" | "combat" | "spells" | "equipment" | "wild-shape" | "other">("overview");
   const [levelUpOpen, setLevelUpOpen] = useState(false);
   const [levelUpClassId, setLevelUpClassId] = useState(character.classId);
@@ -783,6 +785,10 @@ function Index() {
   }
 
   function activateWildShape(formId: string) {
+    if (character.druidStarryFormActive === true) {
+      setSpellCastNotice("Előbb szüntesd meg a Csillagformát; egyszerre csak egy Alakváltás-forma lehet aktív.");
+      return;
+    }
     const form = (character.wildShapeForms ?? []).find((entry) => entry.id === formId);
     if (!form) return;
     const invalid = validateWildShapeForm(form, wildShapeLimits);
@@ -985,6 +991,126 @@ function Index() {
     setCharacter((current) => ({ ...current, druidNaturalRecoveryAvailable: false }));
   }
 
+  async function rollStarryArcherAttack(consumeBonusAction: boolean, duringManifestation = false) {
+    if ((!duringManifestation && character.druidStarryFormActive !== true) ||
+      (character.druidStarryFormConstellation ?? "archer") !== "archer" ||
+      !rollReady) return;
+    if (consumeBonusAction) {
+      if (character.turnActionUsage?.bonusAction === true) return;
+      setCharacter((current) => ({
+        ...current,
+        turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+      }));
+    }
+    const spellAttackBonus = derived.proficiencyBonus + derived.abilities.wis.modifier;
+    const result = await performRoll(
+      `1d20${signed(spellAttackBonus)}`,
+      "Csillagforma · Íjász · Távolsági varázstámadás (60 láb)",
+      "attack",
+      false,
+      "attack.spell",
+      undefined,
+      false,
+      false,
+    );
+    if (result) setStarryArcherCritical(result.natural === 20);
+  }
+
+  async function rollStarryArcherDamage() {
+    if (!rollReady || character.druidStarryFormActive !== true || (character.druidStarryFormConstellation ?? "archer") !== "archer") return;
+    const formula = druidStarryArcherDamageFormula(druidLevel, derived.abilities.wis.modifier);
+    const result = await performRoll(formula, "Csillagforma · Íjász · Sugárzó sebzés", "damage", starryArcherCritical);
+    if (result) setStarryArcherCritical(false);
+  }
+
+  async function rollStarryChaliceHealing() {
+    if (!rollReady || character.druidStarryFormActive !== true || (character.druidStarryFormConstellation ?? "archer") !== "chalice") return;
+    const formula = druidStarryChaliceHealingFormula(druidLevel, derived.abilities.wis.modifier);
+    await performRoll(formula, "Csillagforma · Kehely · Gyógyítás", "damage");
+  }
+
+  async function rollStarryDragonConcentrationSave() {
+    if (!character.concentrationSpell || !rollReady || character.druidStarryFormActive !== true || character.druidStarryFormConstellation !== "dragon") return;
+    await performRoll(
+      `1d20${signed(derived.savingThrows.con.bonus)}`,
+      `Csillagforma · Sárkány · Összpontosítási mentődobás · ${character.concentrationSpell.name}`,
+      "save",
+      false,
+      "save.con",
+      undefined,
+      false,
+      false,
+      true,
+    );
+  }
+
+  async function manifestDruidStarryForm() {
+    if (!wildShapeResource || !canManifestDruidStarryForm(
+      druidLevel,
+      character.subclasses?.druid,
+      wildShapeResource.current,
+      character.turnActionUsage?.bonusAction === true,
+      Boolean(character.activeWildShapeFormId),
+    ) || !rollReady) return;
+    const constellation = character.druidStarryFormConstellation ?? "archer";
+    setCharacter((current) => {
+      const featureUses = current.resources?.featureUses ?? {};
+      const currentUses = featureUses[wildShapeResource.id] ?? wildShapeResource.max;
+      if (!canManifestDruidStarryForm(
+        druidLevel,
+        current.subclasses?.druid,
+        currentUses,
+        current.turnActionUsage?.bonusAction === true,
+        Boolean(current.activeWildShapeFormId),
+      )) return current;
+      return {
+        ...current,
+        resources: { ...current.resources, featureUses: { ...featureUses, [wildShapeResource.id]: currentUses - 1 } },
+        turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+        druidStarryFormActive: true,
+        druidStarryFormRemainingSeconds: 600,
+        druidStarryFormConstellation: constellation,
+      };
+    });
+    setSpellCastNotice(`Csillagforma: ${constellation === "archer" ? "Íjász" : constellation === "chalice" ? "Kehely" : "Sárkány"} alak. 10 percig tart; 10 láb fény és további 10 láb félhomály.`);
+    if (constellation === "archer") await rollStarryArcherAttack(false, true);
+  }
+
+  function dismissDruidStarryForm() {
+    setCharacter((current) => ({ ...current, druidStarryFormActive: false, druidStarryFormRemainingSeconds: 0 }));
+    setStarryArcherCritical(false);
+    setSpellCastNotice("A Csillagformát megszüntetted (nem igényel akciót).");
+  }
+
+  async function rollDruidCosmicOmen() {
+    if (character.druidCosmicOmenResult || !rollReady || druidLevel < 6 || character.subclasses?.druid !== "circle-of-the-stars") return;
+    const result = await performRoll("1d6", "Kozmikus előjel · hosszú pihenő utáni dobás", "check", false, "cosmic-omen");
+    if (!result) return;
+    const omen = resolveDruidCosmicOmen(result.total);
+    const uses = druidCosmicOmenMaximumUses(derived.abilities.wis.modifier);
+    setCharacter((current) => ({ ...current, druidCosmicOmenResult: omen, druidCosmicOmenUses: uses }));
+    setSpellCastNotice(`Kozmikus előjel: ${omen === "weal" ? "Áldás" : "Balsors"}. ${uses} reakcióhasználatod van a következő hosszú pihenőig.`);
+  }
+
+  async function useDruidCosmicOmen() {
+    if (!character.druidCosmicOmenResult || (character.druidCosmicOmenUses ?? 0) <= 0 ||
+      character.turnActionUsage?.reaction === true || !rollReady) return;
+    const result = await performRoll("1d6", "Kozmikus előjel · módosító kocka", "check", false, "cosmic-omen");
+    if (!result) return;
+    const omen = character.druidCosmicOmenResult;
+    const targetName = cosmicOmenTargetName.trim() || "a kiválasztott lény";
+    setCharacter((current) => {
+      const uses = current.druidCosmicOmenUses ?? 0;
+      if (uses <= 0 || current.turnActionUsage?.reaction === true) return current;
+      return {
+        ...current,
+        druidCosmicOmenUses: uses - 1,
+        turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), reaction: true },
+      };
+    });
+    setSpellCastNotice(`Kozmikus előjel · ${omen === "weal" ? "Áldás" : "Balsors"}: ${targetName} ${omen === "weal" ? "hozzáadja" : "levonja"} a d20-próbájához a ${result.total} eredményt. Hatótáv: ${omen === "weal" ? 30 : 50} láb.`);
+  }
+
   async function manifestDruidWrathOfSea() {
     const mode = druidLevel >= 14 ? character.druidWrathOfSeaManifestMode ?? "self" : "self";
     const usesRequired = mode === "both" ? 2 : 1;
@@ -1131,7 +1257,8 @@ function Index() {
     const hasWildShapeTimer = Boolean(character.activeWildShapeFormId) && typeof character.wildShapeRemainingSeconds === "number";
     const hasSanctuaryTimer = character.druidNatureSanctuaryActive === true && typeof character.druidNatureSanctuaryRemainingSeconds === "number";
     const hasWrathOfSeaTimer = character.druidWrathOfSeaActive === true && typeof character.druidWrathOfSeaRemainingSeconds === "number";
-    if (!hasWildShapeTimer && !hasSanctuaryTimer && !hasWrathOfSeaTimer) return;
+    const hasStarryFormTimer = character.druidStarryFormActive === true && typeof character.druidStarryFormRemainingSeconds === "number";
+    if (!hasWildShapeTimer && !hasSanctuaryTimer && !hasWrathOfSeaTimer && !hasStarryFormTimer) return;
     const nextWildShape = hasWildShapeTimer
       ? advanceWildShapeDuration(character.wildShapeRemainingSeconds as number, seconds)
       : undefined;
@@ -1140,6 +1267,9 @@ function Index() {
       : undefined;
     const nextWrathOfSea = hasWrathOfSeaTimer
       ? advanceDruidWrathOfSeaDuration(character.druidWrathOfSeaRemainingSeconds as number, seconds)
+      : undefined;
+    const nextStarryForm = hasStarryFormTimer
+      ? advanceDruidStarryFormDuration(character.druidStarryFormRemainingSeconds as number, seconds)
       : undefined;
     setCharacter((current) => ({
       ...current,
@@ -1155,10 +1285,15 @@ function Index() {
         druidWrathOfSeaRemainingSeconds: nextWrathOfSea,
         ...(nextWrathOfSea === 0 ? { druidWrathOfSeaActive: false } : {}),
       } : {}),
+      ...(nextStarryForm !== undefined ? {
+        druidStarryFormRemainingSeconds: nextStarryForm,
+        ...(nextStarryForm === 0 ? { druidStarryFormActive: false } : {}),
+      } : {}),
     }));
     if (nextWildShape === 0) setSpellCastNotice("Az Alakváltás időtartama lejárt; visszatértél a normál alakodba.");
     if (nextSanctuary === 0) setSpellCastNotice("A Természet szentélyének időtartama lejárt.");
     if (nextWrathOfSea === 0) setSpellCastNotice("A tenger haragjának időtartama lejárt.");
+    if (nextStarryForm === 0) setSpellCastNotice("A Csillagforma időtartama lejárt.");
   }
 
   function endWildShape() {
@@ -1199,6 +1334,10 @@ function Index() {
         druidNatureSanctuaryLocation: undefined,
         druidWrathOfSeaActive: false,
         druidWrathOfSeaRemainingSeconds: 0,
+        druidStarryFormActive: false,
+        druidStarryFormRemainingSeconds: 0,
+        druidCosmicOmenResult: undefined,
+        druidCosmicOmenUses: 0,
         activeWildShapeFormId: undefined,
         wildShapeRemainingSeconds: undefined,
         druidSpellPreparationAvailable: true,
@@ -1275,7 +1414,12 @@ function Index() {
         conditions: nextConditions,
         ...(sanctuaryEnds ? { druidNatureSanctuaryActive: false, druidNatureSanctuaryRemainingSeconds: 0 } : {}),
         ...(nextConditions.some(endsDruidNatureSanctuaryOnCondition)
-          ? { druidWrathOfSeaActive: false, druidWrathOfSeaRemainingSeconds: 0 }
+          ? {
+              druidWrathOfSeaActive: false,
+              druidWrathOfSeaRemainingSeconds: 0,
+              druidStarryFormActive: false,
+              druidStarryFormRemainingSeconds: 0,
+            }
           : {}),
       };
     });
@@ -1295,7 +1439,12 @@ function Index() {
           },
         },
         ...(endsDruidNatureSanctuaryOnDeath(nextFailures)
-          ? { druidNatureSanctuaryActive: false, druidNatureSanctuaryRemainingSeconds: 0 }
+          ? {
+              druidNatureSanctuaryActive: false,
+              druidNatureSanctuaryRemainingSeconds: 0,
+              druidStarryFormActive: false,
+              druidStarryFormRemainingSeconds: 0,
+            }
           : {}),
       };
     });
@@ -2451,6 +2600,7 @@ function Index() {
     modeOverride?: "normal",
     isReactionAttack = false,
     countsAsOwnTurnAttack = !isReactionAttack,
+    isConcentrationSave = false,
   ): Promise<RollResult | null> {
     if (!rollReady) return null;
     if (kind === "save" && automaticallyFailsSavingThrow(character.conditions ?? [], target)) {
@@ -2533,18 +2683,34 @@ function Index() {
       }
       const primalKnowledgeActive = character.barbarianRageActive === true && barbarianLevel >= 3;
       const indomitableTarget = indomitableMightTarget(target, primalKnowledgeActive);
-      const adjustedTotal = kind === "check" || kind === "skill" || kind === "save"
-        ? indomitableMightTotal(rolledResult.total, derived.abilities.str.score, barbarianLevel, indomitableTarget)
+      const starryDragonApplies = character.druidStarryFormActive === true &&
+        character.druidStarryFormConstellation === "dragon" &&
+        isStarryDragonEligibleRoll(kind, target, isConcentrationSave);
+      const starryNatural = starryDragonApplies ? starryDragonMinimumD20(rolledResult.natural) : rolledResult.natural;
+      const starryDragonAdjustedTotal = starryNatural !== undefined && rolledResult.natural !== undefined && starryNatural > rolledResult.natural
+        ? rolledResult.total + (starryNatural - rolledResult.natural)
         : rolledResult.total;
-      const indomitableMightApplies = adjustedTotal !== rolledResult.total;
-      const rawResult: RollResult = indomitableMightApplies
+      const starryDragonApplied = starryDragonAdjustedTotal !== rolledResult.total;
+      const starryAdjustedResult: RollResult = starryDragonApplied
         ? {
             ...rolledResult,
-            total: adjustedTotal,
-            label: `${rolledResult.label} · Legyőzhetetlen erő (${adjustedTotal})`,
-            formula: `${rolledResult.formula} → ${adjustedTotal} (Legyőzhetetlen erő)`,
+            total: starryDragonAdjustedTotal,
+            label: `${rolledResult.label} · Csillagforma (Sárkány): minimum 10`,
+            formula: `${rolledResult.formula} → ${starryDragonAdjustedTotal} (Sárkány)`,
           }
         : rolledResult;
+      const adjustedTotal = kind === "check" || kind === "skill" || kind === "save"
+        ? indomitableMightTotal(starryDragonAdjustedTotal, derived.abilities.str.score, barbarianLevel, indomitableTarget)
+        : starryDragonAdjustedTotal;
+      const indomitableMightApplies = adjustedTotal !== starryDragonAdjustedTotal;
+      const rawResult: RollResult = indomitableMightApplies
+        ? {
+            ...starryAdjustedResult,
+            total: adjustedTotal,
+            label: `${starryAdjustedResult.label} · Legyőzhetetlen erő (${adjustedTotal})`,
+            formula: `${starryAdjustedResult.formula} → ${adjustedTotal} (Legyőzhetetlen erő)`,
+          }
+        : starryAdjustedResult;
       let result: RollResult = rawResult;
       if (obr) {
         const [who, rollerId, color] = await Promise.all([getPlayerName(obr), obr.player.getConnectionId(), obr.player.getColor()]);
@@ -3541,6 +3707,7 @@ function Index() {
                   <strong>{derived.speed} láb</strong>
                   {derived.swimSpeed !== undefined && <small>Úszás: {derived.swimSpeed} láb</small>}
                   {derived.flySpeed !== undefined && <small>Repülés: {derived.flySpeed} láb</small>}
+                  {derived.canHover && <small>Lebegés</small>}
                   {character.classLevels.some((item) => item.classId === "barbarian" && item.level >= 5) && (
                     <small>{derived.speed > 0 && !character.wearingHeavyArmor ? "Gyors mozgás beszámítva" : "Nehéz páncél miatt nincs gyors mozgás"}</small>
                   )}
@@ -4257,6 +4424,71 @@ function Index() {
                               A föld segítsége · {druidLandsAidDamageDice(druidLevel)}
                             </button>
                           </div>
+                        )}
+                        {entry.feature.id === "starry-form" && (
+                          <div className="ddb-feature-controls">
+                            <small>Bónuszakció · 1 Alakváltás-használat · 10 perc. Fény: 10 láb erős fény, további 10 láb félhomály. Válassz csillagképet.</small>
+                            <label className="ddb-inline-edit">
+                              Csillagkép
+                              <select value={character.druidStarryFormConstellation ?? "archer"} disabled={character.druidStarryFormActive === true && druidLevel < 10} onChange={(event) => setCharacter((current) => ({ ...current, druidStarryFormConstellation: event.target.value as "archer" | "chalice" | "dragon" }))}>
+                                <option value="archer">Íjász</option>
+                                <option value="chalice">Kehely</option>
+                                <option value="dragon">Sárkány</option>
+                              </select>
+                            </label>
+                            <button type="button" className="ddb-secondary-button" disabled={!wildShapeResource || !canManifestDruidStarryForm(druidLevel, character.subclasses?.druid, wildShapeResource.current, character.turnActionUsage?.bonusAction === true, Boolean(character.activeWildShapeFormId)) || !rollReady} onClick={() => void manifestDruidStarryForm()}>
+                              {character.druidStarryFormActive ? "Csillagforma újramegidézése · 1 Alakváltás" : "Csillagforma felvétele · 1 Alakváltás"}
+                            </button>
+                            {character.druidStarryFormActive && (
+                              <>
+                                <small>Aktív · hátralévő idő: {Math.floor((character.druidStarryFormRemainingSeconds ?? 0) / 60)} perc {((character.druidStarryFormRemainingSeconds ?? 0) % 60)} másodperc.</small>
+                                {druidLevel >= 10 && <small>A 10. szinttől a csillagképet a köröd elején megváltoztathatod.</small>}
+                                {character.druidStarryFormConstellation === "archer" && (
+                                  <>
+                                    <small>Íjász: 60 láb hatótávú távolsági varázstámadás; találatkor {druidStarryArcherDamageFormula(druidLevel, derived.abilities.wis.modifier)} sugárzó sebzés.</small>
+                                    <button type="button" className="ddb-secondary-button" disabled={character.turnActionUsage?.bonusAction === true || !rollReady} onClick={() => void rollStarryArcherAttack(true)}>Íjász támadása · bónuszakció</button>
+                                    <button type="button" className="ddb-secondary-button" disabled={!rollReady} onClick={() => void rollStarryArcherDamage()}>Íjász sebzés dobása</button>
+                                  </>
+                                )}
+                                {character.druidStarryFormConstellation === "chalice" && (
+                                  <>
+                                    <small>Kehely: amikor varázshely felhasználásával ÉP-t visszaadó varázslatot mondasz el, te vagy egy 50 lábon belüli lény {druidStarryChaliceHealingFormula(druidLevel, derived.abilities.wis.modifier)} ÉP-t gyógyulhat.</small>
+                                    <button type="button" className="ddb-secondary-button" disabled={!rollReady} onClick={() => void rollStarryChaliceHealing()}>Kehely gyógyítás dobása</button>
+                                  </>
+                                )}
+                                {character.druidStarryFormConstellation === "dragon" && (
+                                  <>
+                                    <small>Sárkány: Intelligencia- és Bölcsesség-próbán, valamint összpontosítás fenntartásáért tett Állóképesség-mentőn a d20 9-es vagy kisebb eredményét 10-nek tekinted.</small>
+                                    <button type="button" className="ddb-secondary-button" disabled={!character.concentrationSpell || !rollReady} onClick={() => void rollStarryDragonConcentrationSave()}>Összpontosítási mentődobás</button>
+                                  </>
+                                )}
+                                <div className="ddb-wild-shape-time-controls">
+                                  <button type="button" className="ddb-secondary-button" onClick={() => advanceWildShapeTime(60)}>+1 perc eltelt</button>
+                                  <button type="button" className="ddb-secondary-button" onClick={() => advanceWildShapeTime(600)}>+10 perc eltelt</button>
+                                </div>
+                                <button type="button" className="ddb-secondary-button" onClick={dismissDruidStarryForm}>Csillagforma megszüntetése (ingyenes)</button>
+                              </>
+                            )}
+                          </div>
+                        )}
+                        {entry.feature.id === "cosmic-omen" && (
+                          <div className="ddb-feature-controls">
+                            <small>Hosszú pihenő után dobj 1d6-tal: páros eredmény Áldás, páratlan Balsors. A Bölcsesség-módosítódnak megfelelő számú reakcióhasználatod van (minimum 1).</small>
+                            {!character.druidCosmicOmenResult && <button type="button" className="ddb-secondary-button" disabled={!rollReady} onClick={() => void rollDruidCosmicOmen()}>Kozmikus előjel dobása · 1d6</button>}
+                            {character.druidCosmicOmenResult && (
+                              <>
+                                <small>{character.druidCosmicOmenResult === "weal" ? "Áldás: +1d6 egy 30 lábon belül látott lény d20-próbájához." : "Balsors: −1d6 egy 50 lábon belül látott lény d20-próbájához."} Hátralévő használat: {character.druidCosmicOmenUses ?? 0}.</small>
+                                <label className="ddb-inline-edit">A célpont neve<input value={cosmicOmenTargetName} onChange={(event) => setCosmicOmenTargetName(event.target.value)} placeholder="A kiválasztott lény" /></label>
+                                <button type="button" className="ddb-secondary-button" disabled={(character.druidCosmicOmenUses ?? 0) <= 0 || character.turnActionUsage?.reaction === true || !rollReady} onClick={() => void useDruidCosmicOmen()}>Kozmikus előjel használata · reakció</button>
+                              </>
+                            )}
+                          </div>
+                        )}
+                        {entry.feature.id === "twinkling-constellations" && (
+                          <div className="ddb-feature-controls"><small>10. szinttől az Íjász és Kehely kockái 2d8-ra nőnek; a Sárkány csillagkép 20 láb repülési sebességet és lebegést ad. A köröd elején másik csillagképre válthatsz.</small></div>
+                        )}
+                        {entry.feature.id === "full-of-stars" && (
+                          <div className="ddb-feature-controls"><small>14. szinttől, amíg a Csillagforma aktív, ellenállásod van az ütő, szúró és vágó sebzéssel szemben.</small></div>
                         )}
                         {entry.feature.id === "wrath-of-the-sea" && (
                           <div className="ddb-feature-controls">
@@ -5714,7 +5946,7 @@ function Index() {
                             <small>Hátralévő hosszú pihenők: {character.divineInterventionCooldown}</small>
                           )}
                       </div>
-                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && entry.feature.id !== "wild-companion" && entry.feature.id !== "lands-aid" && entry.feature.id !== "moonlight-step" && entry.feature.id !== "natures-sanctuary" && entry.feature.id !== "wrath-of-the-sea" && (
+                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && entry.feature.id !== "wild-companion" && entry.feature.id !== "lands-aid" && entry.feature.id !== "moonlight-step" && entry.feature.id !== "natures-sanctuary" && entry.feature.id !== "wrath-of-the-sea" && entry.feature.id !== "starry-form" && entry.feature.id !== "cosmic-omen" && (
                         <button
                           type="button"
                           disabled={
