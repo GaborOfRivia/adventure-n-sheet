@@ -1766,7 +1766,56 @@
       "name": "Harci mester",
       "source": "2024 PHB",
       "classId": "fighter",
-      "features": []
+      "features": [
+        {
+          "id": "combat-superiority",
+          "name": "Harci fölény",
+          "level": 3,
+          "description": "Négy d8-as Fölénykockád van; mind visszatér rövid vagy hosszú pihenő végén. Egy támadáshoz legfeljebb egy manővert használhatsz. 7. szinten 5, 15. szinten 6 kockád lesz; 10. szinten a kocka d10-re, 18. szinten d12-re nő. 3. szinten három manővert tanulsz, majd 7., 10. és 15. szinten további kettőt; új tanuláskor egy ismert manővert lecserélhetsz. A mentődobást igénylő manőverek DC-je 8 + választott Erő vagy Ügyesség módosító + jártassági bónusz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "student-of-war",
+          "name": "A háború tanulója",
+          "level": 3,
+          "description": "Jártasságot szerzel egy általad választott kézműves szerszámmal és egy, a Harcos számára elérhető képzettséggel.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "know-your-enemy",
+          "name": "Ismerd az ellenséged",
+          "level": 7,
+          "description": "Bónuszakcióként megismered egy általad látott, 30 lábon belüli lény immunitásait, ellenállásait és sebezhetőségeit. Hosszú pihenőnként egyszer használhatod; egy Fölénykocka elköltésével további használatot nyerhetsz vissza cselekvés nélkül.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "improved-combat-superiority",
+          "name": "Továbbfejlesztett harci fölény",
+          "level": 10,
+          "description": "A Fölénykockáid d10-esek lesznek.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "relentless",
+          "name": "Kifogyhatatlan",
+          "level": 15,
+          "description": "Körönként egyszer, amikor manővert használsz, dobhatsz 1d8-cal, és a kapott értéket használhatod Fölénykocka elköltése helyett.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "ultimate-combat-superiority",
+          "name": "Végső harci fölény",
+          "level": 18,
+          "description": "A Fölénykockáid d12-esek lesznek.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "champion",
@@ -1775,18 +1824,52 @@
       "classId": "fighter",
       "features": [
         {
-          "id": "remarkable-athlete",
-          "name": "Kiváló atléta",
+          "id": "improved-critical",
+          "name": "Továbbfejlesztett kritikus találat",
           "level": 3,
-          "description": "",
+          "description": "Fegyveres és fegyvertelen támadódobásaid 19-es vagy 20-as d20-eredménynél kritikus találatot okoznak.",
           "activation": "passive",
-          "effects": [
-            {
-              "type": "modifier",
-              "target": "initiative",
-              "value": "@prof/2"
-            }
-          ]
+          "effects": []
+        },
+        {
+          "id": "remarkable-athlete",
+          "name": "Kivételes atléta",
+          "level": 3,
+          "description": "Előnyt kapsz a kezdeményezésdobásaidra és az Erő (Atlétika) próbáidra. Kritikus találat után lehetőség szerinti támadás kiváltása nélkül mozoghatsz legfeljebb a sebességed felével.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "additional-fighting-style",
+          "name": "További harcstílus",
+          "level": 7,
+          "description": "Válassz egy további Harcstílus főadottságot.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "heroic-warrior",
+          "name": "Hősies harcos",
+          "level": 10,
+          "description": "Harc közben a köröd kezdetén Hősi inspirációt kapsz, ha éppen nincs nálad.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "superior-critical",
+          "name": "Felsőbbrendű kritikus találat",
+          "level": 15,
+          "description": "Fegyveres és fegyvertelen támadódobásaid 18-as, 19-es vagy 20-as d20-eredménynél kritikus találatot okoznak.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "survivor",
+          "name": "Túlélő",
+          "level": 18,
+          "description": "Előnyt kapsz a halálmentő dobásaidra; ha 18–20-at dobsz, a 20-as dobás előnyét kapod. Köröd kezdetén 5 + Állóképesség-módosító ÉP-t gyógyulsz, ha Vérző állapotban vagy, de legalább 1 ÉP-d van.",
+          "activation": "passive",
+          "effects": []
         }
       ]
     },
@@ -1795,14 +1878,104 @@
       "name": "Misztikus lovag",
       "source": "2024 PHB",
       "classId": "fighter",
-      "features": []
+      "features": [
+        {
+          "id": "spellcasting",
+          "name": "Varázslás",
+          "level": 3,
+          "description": "Két varázstrükköt ismersz a Varázsló varázslistájáról; Harcos-szintlépéskor egyet lecserélhetsz, 10. szinten pedig egy harmadikat tanulsz. Kezdetben három 1. szintű Varázsló-varázslatot készítesz elő. A további előkészített varázslatok és a varázshelyek száma az Eldritch Knight táblázatát követi; varázshelyeid hosszú pihenő végén térnek vissza. Intelligencia a varázslási képességed, és Arkán fókuszt használhatsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "weapon-bond",
+          "name": "Fegyverkötés",
+          "level": 3,
+          "description": "Egyórás szertartással, amely rövid pihenő alatt is elvégezhető, mágikus köteléket hozol létre egy elérhető fegyverrel. Legfeljebb két fegyverhez kötődhetsz. A kötött fegyvert nem lehet kiejteni a kezedből, kivéve ha Cselekvőképtelen vagy; ha ugyanazon a síkon van, bónuszakcióként a kezedbe idézheted. Harmadik kötéskor az egyik korábbit meg kell szüntetned. Másik Harcoshoz kötött vagy más által ráhangolt mágikus fegyverrel a rituálé nem működik.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "war-magic",
+          "name": "Háborús mágia",
+          "level": 7,
+          "description": "Amikor a körödben a Támadás akciót hajtod végre, az egyik támadásodat lecserélheted egy olyan Varázsló-varázstrükk elmondására, amelynek varázslási ideje egy akció.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "eldritch-strike",
+          "name": "Misztikus csapás",
+          "level": 10,
+          "description": "Amikor fegyveres támadással eltalálsz egy lényt, hátrányt kap a következő mentődobására egy olyan varázslat ellen, amelyet a következő köröd végéig elmondasz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "arcane-charge",
+          "name": "Arkán roham",
+          "level": 15,
+          "description": "Akcióhullám használatakor legfeljebb 30 lábra teleportálhatsz egy általad látott, szabad helyre; ezt a teleportálást a további akció előtt vagy után hajthatod végre.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "improved-war-magic",
+          "name": "Továbbfejlesztett háborús mágia",
+          "level": 18,
+          "description": "Amikor a körödben a Támadás akciót hajtod végre, két támadásodat lecserélheted egy 1. vagy 2. szintű Varázsló-varázslat elmondására, ha annak varázslási ideje egy akció.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "psi-warrior",
       "name": "Pszí-harcos",
       "source": "2024 PHB",
       "classId": "fighter",
-      "features": []
+      "features": [
+        {
+          "id": "psionic-power",
+          "name": "Pszionikus erő",
+          "level": 3,
+          "description": "Négy d6-os Pszionikus energiakockád van; egyet visszanyersz rövid, mindet hosszú pihenő végén. 5. szinten 6 d8, 9. szinten 8 d8, 11. szinten 8 d10, 13. szinten 10 d10, 17. szinten 12 d12 kockád lesz. Védőmező: reakcióként, ha te vagy egy 30 lábon belül látott lény sebzést szenved, elköltött kockával csökkented a sebzést a dobás + Intelligencia-módosító értékével (legalább 1). Pszionikus csapás: körönként egyszer, fegyveres találat után, ha a célpont 30 lábon belül van, kockát költhetsz, és a dobás + Intelligencia-módosító erősebzést okoz. Telekinetikus mozgatás: mágikus cselekvésként egy általad látott, 30 lábon belüli, legfeljebb Nagy méretű szabad tárgyat vagy egy önkéntes, rajtad kívüli lényt legfeljebb 50 lábra szállíthatsz egy általad látott szabad helyre; Apró tárgyat a kezedbe vagy onnan is mozgathatsz. Használatát rövid vagy hosszú pihenő után nyered vissza, vagy kocka elköltésével.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "telekinetic-adept",
+          "name": "Telekinetikus jártasság",
+          "level": 7,
+          "description": "Pszí-erős ugrás: bónuszakcióként a köröd végéig a sebességed kétszeresének megfelelő repülési sebességet kapsz; rövid vagy hosszú pihenő után tér vissza, vagy Pszionikus energiakocka elköltésével. Telekinetikus lökés: amikor Pszionikus csapással sebzést okozol, a célpont Erő-mentődobást tesz (DC 8 + Intelligencia-módosító + jártassági bónusz); sikertelenség esetén Földre kerülhet vagy vízszintesen legfeljebb 10 lábbal arrébb helyezheted.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "guarded-mind",
+          "name": "Védett elme",
+          "level": 10,
+          "description": "Ellenállásod van a pszichikus sebzéssel szemben. Ha köröd kezdetén Bűvölt vagy Rémült állapotban vagy, Pszionikus energiakockát költhetsz cselekvés nélkül, hogy megszüntesd magadon az ezeket az állapotokat okozó összes hatást.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "bulwark-of-force",
+          "name": "Erőbástya",
+          "level": 15,
+          "description": "Bónuszakcióként legfeljebb Intelligencia-módosítóddal megegyező számú, 30 lábon belüli lényt választhatsz (legalább egyet, magadat is beleértve). A kiválasztottak 1 percig félfedezéket kapnak, vagy amíg Cselekvőképtelen nem leszel. Hosszú pihenő után tér vissza, vagy Pszionikus energiakocka elköltésével.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "telekinetic-master",
+          "name": "Telekinetikus mester",
+          "level": 18,
+          "description": "A Telekinézis varázslat mindig elő van készítve számodra; varázshely és összetevők nélkül elmondhatod, Intelligenciát használva varázslási képességként. Minden körödben, amíg fenntartod a koncentrációt, bónuszakcióként egy fegyveres támadást hajthatsz végre. Hosszú pihenő után tér vissza, vagy Pszionikus energiakocka elköltésével.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "warrior-of-mercy",
