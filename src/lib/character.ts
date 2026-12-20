@@ -343,6 +343,11 @@ export interface Character {
   druidWrathOfSeaRemainingSeconds?: number;
   druidWrathOfSeaManifestMode?: "self" | "ally" | "both";
   druidWrathOfSeaCenterName?: string;
+  druidStarryFormActive?: boolean;
+  druidStarryFormRemainingSeconds?: number;
+  druidStarryFormConstellation?: "archer" | "chalice" | "dragon";
+  druidCosmicOmenResult?: "weal" | "woe";
+  druidCosmicOmenUses?: number;
   spellIds?: string[];
   /** Prepared leveled spells; spellIds still stores selected/known spells. */
   preparedSpellIds?: string[];

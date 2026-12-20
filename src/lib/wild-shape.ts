@@ -263,3 +263,48 @@ export function canUseDruidWrathOfSea(active: boolean, bonusActionAlreadyUsed: b
 export function advanceDruidWrathOfSeaDuration(remainingSeconds: number, elapsedSeconds: number): number {
   return Math.max(0, remainingSeconds - Math.max(0, elapsedSeconds));
 }
+
+
+export function canManifestDruidStarryForm(
+  druidLevel: number,
+  subclassId: string | undefined,
+  wildShapeUses: number,
+  bonusActionAlreadyUsed: boolean,
+  wildShapeAlreadyActive: boolean,
+): boolean {
+  return druidLevel >= 3 && subclassId === "circle-of-the-stars" &&
+    wildShapeUses > 0 && !bonusActionAlreadyUsed && !wildShapeAlreadyActive;
+}
+
+export function druidStarryArcherDamageFormula(druidLevel: number, wisdomModifier: number): string {
+  return `${druidLevel >= 10 ? "2d8" : "1d8"}${wisdomModifier >= 0 ? "+" : ""}${Math.trunc(wisdomModifier)}`;
+}
+
+export function druidStarryChaliceHealingFormula(druidLevel: number, wisdomModifier: number): string {
+  return `${druidLevel >= 10 ? "2d8" : "1d8"}${wisdomModifier >= 0 ? "+" : ""}${Math.trunc(wisdomModifier)}`;
+}
+
+export function starryDragonMinimumD20(naturalRoll: number | undefined): number | undefined {
+  return naturalRoll === undefined ? undefined : Math.max(10, naturalRoll);
+}
+
+export function isStarryDragonEligibleRoll(kind: string, target: string, isConcentrationSave = false): boolean {
+  if (kind === "check" && ["ability-check.int", "ability-check.wis"].includes(target)) return true;
+  if (kind === "skill") {
+    const skillId = target.startsWith("skill.") ? target.slice(6) : target;
+    return ["arcana", "history", "investigation", "nature", "religion", "animal-handling", "insight", "medicine", "perception", "survival"].includes(skillId);
+  }
+  return kind === "save" && isConcentrationSave && target === "save.con";
+}
+
+export function resolveDruidCosmicOmen(d6: number): "weal" | "woe" {
+  return d6 % 2 === 0 ? "weal" : "woe";
+}
+
+export function druidCosmicOmenMaximumUses(wisdomModifier: number): number {
+  return Math.max(1, Math.trunc(wisdomModifier));
+}
+
+export function advanceDruidStarryFormDuration(remainingSeconds: number, elapsedSeconds: number): number {
+  return Math.max(0, remainingSeconds - Math.max(0, elapsedSeconds));
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceDruidNatureSanctuaryDuration, advanceDruidWrathOfSeaDuration, advanceWildShapeDuration, endsDruidNatureSanctuaryOnDeath, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canManifestDruidWrathOfSea, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseDruidWrathOfSea, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, druidWrathOfSeaDamageDice, endsDruidNatureSanctuaryOnCondition, moonlightStepMaximumUses, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceDruidNatureSanctuaryDuration, advanceDruidStarryFormDuration, advanceDruidWrathOfSeaDuration, advanceWildShapeDuration, endsDruidNatureSanctuaryOnDeath, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canManifestDruidStarryForm, canManifestDruidWrathOfSea, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseDruidWrathOfSea, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidCosmicOmenMaximumUses, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidStarryArcherDamageFormula, druidStarryChaliceHealingFormula, druidWildShapeLimits, druidWrathOfSeaDamageDice, endsDruidNatureSanctuaryOnCondition, isStarryDragonEligibleRoll, moonlightStepMaximumUses, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, resolveDruidCosmicOmen, starryDragonMinimumD20, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 
 describe("Druid Wild Shape limits (2024 PHB)", () => {
   it("tracks known form counts, CR limits, and flight progression", () => {
@@ -266,5 +266,47 @@ describe("Circle of the Sea Wrath of the Sea", () => {
     expect(canUseDruidWrathOfSea(true, true)).toBe(false);
     expect(advanceDruidWrathOfSeaDuration(600, 60)).toBe(540);
     expect(advanceDruidWrathOfSeaDuration(10, 60)).toBe(0);
+  });
+});
+
+
+describe("Circle of the Stars features", () => {
+  it("requires a level 3 Stars Druid, a Wild Shape use, an unused Bonus Action, and no active Beast form", () => {
+    expect(canManifestDruidStarryForm(3, "circle-of-the-stars", 1, false, false)).toBe(true);
+    expect(canManifestDruidStarryForm(2, "circle-of-the-stars", 1, false, false)).toBe(false);
+    expect(canManifestDruidStarryForm(3, "circle-of-the-moon", 1, false, false)).toBe(false);
+    expect(canManifestDruidStarryForm(3, "circle-of-the-stars", 0, false, false)).toBe(false);
+    expect(canManifestDruidStarryForm(3, "circle-of-the-stars", 1, true, false)).toBe(false);
+    expect(canManifestDruidStarryForm(3, "circle-of-the-stars", 1, false, true)).toBe(false);
+  });
+
+  it("scales Archer and Chalice dice at level 10", () => {
+    expect(druidStarryArcherDamageFormula(3, 3)).toBe("1d8+3");
+    expect(druidStarryArcherDamageFormula(10, 3)).toBe("2d8+3");
+    expect(druidStarryChaliceHealingFormula(3, 2)).toBe("1d8+2");
+    expect(druidStarryChaliceHealingFormula(10, 2)).toBe("2d8+2");
+  });
+
+  it("applies the Dragon minimum to eligible checks and concentration saves only", () => {
+    expect(starryDragonMinimumD20(7)).toBe(10);
+    expect(starryDragonMinimumD20(15)).toBe(15);
+    expect(isStarryDragonEligibleRoll("check", "ability-check.int")).toBe(true);
+    expect(isStarryDragonEligibleRoll("skill", "skill.nature")).toBe(true);
+    expect(isStarryDragonEligibleRoll("skill", "skill.perception")).toBe(true);
+    expect(isStarryDragonEligibleRoll("skill", "skill.athletics")).toBe(false);
+    expect(isStarryDragonEligibleRoll("save", "save.con")).toBe(false);
+    expect(isStarryDragonEligibleRoll("save", "save.con", true)).toBe(true);
+  });
+
+  it("resolves Cosmic Omen parity and uses at least one charge", () => {
+    expect(resolveDruidCosmicOmen(2)).toBe("weal");
+    expect(resolveDruidCosmicOmen(3)).toBe("woe");
+    expect(druidCosmicOmenMaximumUses(3)).toBe(3);
+    expect(druidCosmicOmenMaximumUses(0)).toBe(1);
+  });
+
+  it("tracks the ten-minute Starry Form duration", () => {
+    expect(advanceDruidStarryFormDuration(600, 60)).toBe(540);
+    expect(advanceDruidStarryFormDuration(30, 60)).toBe(0);
   });
 });
