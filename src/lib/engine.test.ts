@@ -2420,4 +2420,18 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(spell?.description).toContain("5 láb sugarú gömbben");
     expect(spell?.description).toContain("17. szinten 4d6");
   });
+
+  it("explains the full mechanics of B spells in the SRD and class packs", () => {
+    const core = new Map(SRD_CONTENT.spells.map((spell) => [spell.id, spell.description]));
+    expect(core.get("bane")).toContain("Karizma-mentődobást");
+    expect(core.get("bane")).toContain("minden támadódobásából és mentődobásából 1d4-et levon");
+    expect(core.get("bless")).toContain("Minden 1. szint feletti varázslathely után");
+    expect(core.get("blindness-deafness")).toContain("minden saját köre végén");
+    const druid = new Map(druidPhbContent.spells.map((spell) => [spell.id, spell.description]));
+    expect(druid.get("blight")).toContain("Növénylény automatikusan elbukja");
+    expect(druid.get("blur")).toContain("Vaklátással");
+    const bard = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell.description]));
+    expect(bard.get("blade-ward")).toContain("ellenállást kapsz az ütő, szúró és vágó sebzéssel szemben");
+  });
+
 });
