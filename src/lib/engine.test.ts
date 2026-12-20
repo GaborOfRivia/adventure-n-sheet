@@ -2440,4 +2440,23 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(bard.get("blade-ward")).toContain("ellenállást kapsz az ütő, szúró és vágó sebzéssel szemben");
   });
 
+  it("documents complete healing, control, utility, and revival spells", () => {
+    const spells = new Map(SRD_CONTENT.spells.map((spell) => [spell.id, spell]));
+    expect(spells.get("cure-wounds")?.description).toContain("2d8 + a varázslásodhoz használt képességmódosítóddal");
+    expect(spells.get("command")?.description).toContain("Bölcsesség mentőt dob");
+    expect(spells.get("guiding-bolt")?.description).toContain("4d6 sugárzó sebzést");
+    expect(spells.get("healing-word")?.description).toContain("2d4 + a varázslásodhoz használt képességmódosítóddal");
+    expect(spells.get("hold-person")?.description).toContain("minden köre végén");
+    expect(spells.get("lesser-restoration")?.description).toContain("Vakult, Siketült, Bénult vagy Mérgezett");
+    expect(spells.get("silence")?.description).toContain("a kijelölt pont körül marad");
+    expect(spells.get("spiritual-weapon")?.description).toContain("1d8 + a Bölcsesség-módosítód");
+    expect(spells.get("zone-of-truth")?.description).toContain("nem mondhat tudatosan hazugságot");
+    expect(spells.get("daylight")?.description).toContain("napfénynek számít");
+    expect(spells.get("revivify")?.description).toContain("az elmúlt percben halt meg");
+    expect(spells.get("sending")?.description).toContain("5% esély");
+    expect(spells.get("speak-with-dead")?.description).toContain("10 napon belül");
+    expect(spells.get("death-ward")?.description).toContain("sebzés nélkül azonnal megölné");
+    expect(spells.get("banishment")?.description).toContain("ártalmatlan zseblétsíkban");
+  });
+
 });
