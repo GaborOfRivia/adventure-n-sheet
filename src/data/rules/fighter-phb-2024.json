@@ -86,7 +86,7 @@
           "name": "Akcióhullám",
           "level": 2,
           "description": "A saját körödben egy további akciót hajthatsz végre, kivéve a Mágikus cselekvést. Rövid vagy hosszú pihenő után használhatod újra. 17. szinttől pihenőnként kétszer használhatod, de körönként csak egyszer.",
-          "activation": "passive",
+          "activation": "free",
           "uses": {
             "max": "1",
             "recharge": "short",
