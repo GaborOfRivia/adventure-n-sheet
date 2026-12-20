@@ -2186,6 +2186,23 @@ describe("Druida · aktív Vad alak harci értékei", () => {
     expect(character.abilities).toEqual({ str: 15, dex: 14, con: 14, int: 12, wis: 10, cha: 8 });
   });
 
+  it("grants Starry Dragon flight and Full of Stars resistances at the correct levels", () => {
+    const level10 = characterWithClass("druid", 10);
+    level10.subclasses = { druid: "circle-of-the-stars" };
+    level10.druidStarryFormActive = true;
+    level10.druidStarryFormConstellation = "dragon";
+    const dragon = deriveSheet(level10, SRD_CONTENT);
+    expect(dragon.flySpeed).toBe(20);
+    expect(dragon.canHover).toBe(true);
+    expect(dragon.damageResistances).not.toContain("bludgeoning");
+
+    const level14 = characterWithClass("druid", 14);
+    level14.subclasses = { druid: "circle-of-the-stars" };
+    level14.druidStarryFormActive = true;
+    const fullOfStars = deriveSheet(level14, SRD_CONTENT);
+    expect(fullOfStars.damageResistances).toEqual(expect.arrayContaining(["bludgeoning", "piercing", "slashing"]));
+  });
+
   it("grants Sea Circle Swim Speed at level 6 and Fly Speed plus resistances while Wrath is active at level 10", () => {
     const level6 = characterWithClass("druid", 6);
     level6.subclasses = { druid: "circle-of-the-sea" };
