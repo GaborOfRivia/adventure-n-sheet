@@ -1387,6 +1387,9 @@ function deriveSpellSlots(
   let casterLevel = 0;
   let pactLevel = 0;
   for (const { classLevel, rule } of classRules) {
+    if (rule.id === "fighter" && character.subclasses?.fighter === "eldritch-knight") {
+      casterLevel += Math.floor(classLevel.level / 3);
+    }
     switch (rule.spellcasting?.casterType ?? "none") {
       case "full":
         casterLevel += classLevel.level;
