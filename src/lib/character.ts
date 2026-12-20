@@ -159,6 +159,8 @@ export interface WildShapeForm {
   /** Final stat-block bonuses, used only when higher than the character's bonus. */
   skillBonuses?: Record<string, number>;
   savingThrowBonuses?: Partial<Record<AbilityId, number>>;
+  /** Damage resistances granted by the Beast form. */
+  damageResistances?: string[];
   notes?: string;
 }
 
