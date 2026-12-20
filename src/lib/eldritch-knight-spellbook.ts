@@ -129,7 +129,7 @@ export function toggleEldritchKnightSpell(
   if (character.subclasses?.fighter !== "eldritch-knight" || level < 3) return character;
   const isCantrip = spell.level === 0;
   if (isCantrip ? !isWizardSpell(spell) : !eldritchKnightCanPrepareSpell(spell, level)) return character;
-  const key = isCantrip ? "spellIds" : "preparedSpellIds";
+  const key = isCantrip ? "fighterEldritchKnightCantripIds" : "fighterEldritchKnightPreparedSpellIds";
   const selected = character[key] ?? [];
   if (selected.includes(spell.id)) return character;
   const current = isCantrip
