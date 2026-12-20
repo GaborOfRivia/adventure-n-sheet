@@ -217,7 +217,178 @@
   "subclasses": [],
   "species": [],
   "backgrounds": [],
-  "feats": [],
+  "feats": [
+    {
+      "id": "archery",
+      "name": "Íjászat (Archery)",
+      "source": "PHB2024",
+      "category": "fighting-style",
+      "prerequisite": "Harcstílus főadottság",
+      "features": [
+        {
+          "id": "archery-benefit",
+          "name": "Íjászat (Archery)",
+          "level": 1,
+          "description": "A távolsági fegyverekkel végzett támadódobásaidhoz +2 bónuszt kapsz.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "blind-fighting",
+      "name": "Vakharc (Blind Fighting)",
+      "source": "PHB2024",
+      "category": "fighting-style",
+      "prerequisite": "Harcstílus főadottság",
+      "features": [
+        {
+          "id": "blind-fighting-benefit",
+          "name": "Vakharc (Blind Fighting)",
+          "level": 1,
+          "description": "10 láb hatótávolságú vaklátással rendelkezel.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "defense",
+      "name": "Védelem (Defense)",
+      "source": "PHB2024",
+      "category": "fighting-style",
+      "prerequisite": "Harcstílus főadottság",
+      "features": [
+        {
+          "id": "defense-benefit",
+          "name": "Védelem (Defense)",
+          "level": 1,
+          "description": "Amíg könnyű, közepes vagy nehéz páncélt viselsz, +1 bónuszt kapsz a VÉ-dhez.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "dueling",
+      "name": "Párbaj (Dueling)",
+      "source": "PHB2024",
+      "category": "fighting-style",
+      "prerequisite": "Harcstílus főadottság",
+      "features": [
+        {
+          "id": "dueling-benefit",
+          "name": "Párbaj (Dueling)",
+          "level": 1,
+          "description": "Ha egy kézben tartasz egy közelharci fegyvert, és nincs más fegyvered, +2 bónuszt kapsz az adott fegyver sebzésére.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "great-weapon-fighting",
+      "name": "Nehézfegyveres harc (Great Weapon Fighting)",
+      "source": "PHB2024",
+      "category": "fighting-style",
+      "prerequisite": "Harcstílus főadottság",
+      "features": [
+        {
+          "id": "great-weapon-fighting-benefit",
+          "name": "Nehézfegyveres harc (Great Weapon Fighting)",
+          "level": 1,
+          "description": "Két kézzel tartott közelharci fegyver sebzésdobásakor a sebzéskockán dobott 1-est vagy 2-est 3-asnak tekintheted. A fegyvernek Kétkezes vagy Sokoldalú tulajdonságúnak kell lennie.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "interception",
+      "name": "Elfogás (Interception)",
+      "source": "PHB2024",
+      "category": "fighting-style",
+      "prerequisite": "Harcstílus főadottság",
+      "features": [
+        {
+          "id": "interception-benefit",
+          "name": "Elfogás (Interception)",
+          "level": 1,
+          "description": "Reakcióként, amikor egy általad látott lény 5 lábon belül eltalál egy másik lényt, csökkentheted a célpontnak okozott sebzést 1d10 + jártassági bónusz értékkel. Pajzsot vagy egyszerű/hadi fegyvert kell tartanod.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "protection",
+      "name": "Oltalmazás (Protection)",
+      "source": "PHB2024",
+      "category": "fighting-style",
+      "prerequisite": "Harcstílus főadottság",
+      "features": [
+        {
+          "id": "protection-benefit",
+          "name": "Oltalmazás (Protection)",
+          "level": 1,
+          "description": "Reakcióként, ha egy általad látott lény egy 5 lábon belüli, nem téged célzó lényt támad, pajzsoddal hátrányt adhatsz a kiváltó támadódobásra és a célpont elleni további támadásokra a következő köröd kezdetéig, amíg 5 lábon belül maradsz.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "thrown-weapon-fighting",
+      "name": "Dobófegyveres harc (Thrown Weapon Fighting)",
+      "source": "PHB2024",
+      "category": "fighting-style",
+      "prerequisite": "Harcstílus főadottság",
+      "features": [
+        {
+          "id": "thrown-weapon-fighting-benefit",
+          "name": "Dobófegyveres harc (Thrown Weapon Fighting)",
+          "level": 1,
+          "description": "Ha távolsági támadódobással eltalálsz egy Dobható tulajdonságú fegyverrel, +2 bónuszt kapsz a sebzésdobáshoz.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "two-weapon-fighting",
+      "name": "Kétfegyveres harc (Two-Weapon Fighting)",
+      "source": "PHB2024",
+      "category": "fighting-style",
+      "prerequisite": "Harcstílus főadottság",
+      "features": [
+        {
+          "id": "two-weapon-fighting-benefit",
+          "name": "Kétfegyveres harc (Two-Weapon Fighting)",
+          "level": 1,
+          "description": "Ha Könnyű tulajdonságú fegyverrel végrehajtott extra támadást teszel, hozzáadhatod a képességmódosítódat a sebzéshez, ha azt még nem adod hozzá.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "unarmed-fighting",
+      "name": "Fegyvertelen harc (Unarmed Fighting)",
+      "source": "PHB2024",
+      "category": "fighting-style",
+      "prerequisite": "Harcstílus főadottság",
+      "features": [
+        {
+          "id": "unarmed-fighting-benefit",
+          "name": "Fegyvertelen harc (Unarmed Fighting)",
+          "level": 1,
+          "description": "Fegyvertelen csapásod sebzése 1d6 + Erő módosító. Ha sem fegyvert, sem pajzsot nem tartasz, a kocka 1d8. Köröd kezdetén 1d4 zúzó sebzést okozhatsz egy általad megragadott lénynek.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    }
+  ],
   "items": [],
   "spells": []
 }
