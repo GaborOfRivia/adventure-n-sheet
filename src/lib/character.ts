@@ -1,6 +1,7 @@
 import { ABILITY_IDS, SKILLS, type AbilityId } from "./rules";
 import { BACKGROUNDS, CLASSES, SPECIES, SRD_CONTENT } from "./rules";
 import type { ContentPack } from "@/types/rules";
+import { WEAPON_CATALOG } from "./weapons";
 
 /** 0 = none, 1 = proficient, 2 = expertise */
 export type ProfLevel = 0 | 1 | 2;
@@ -64,6 +65,11 @@ export const BARBARIAN_WEAPON_MASTERY_WEAPONS = [
 ] as const;
 export function barbarianWeaponMasteryCount(level: number): number {
   return level >= 10 ? 4 : level >= 4 ? 3 : level >= 1 ? 2 : 0;
+}
+
+/** 2024 PHB Fighter Weapon Mastery choices: 3, then +1 at levels 4, 9, and 16. */
+export function fighterWeaponMasteryCount(level: number): number {
+  return level >= 16 ? 6 : level >= 9 ? 5 : level >= 4 ? 4 : level >= 1 ? 3 : 0;
 }
 
 export interface Attack {
@@ -208,6 +214,8 @@ export interface Character {
   barbarianPersistentRageRestorationAvailable?: boolean;
   barbarianWeaponMasteryChoices?: string[];
   barbarianWeaponMasteryChangedSinceLongRest?: boolean;
+  fighterWeaponMasteryChoices?: string[];
+  fighterWeaponMasteryChangedSinceLongRest?: boolean;
   /** Whether the character wears heavy armor; undefined preserves legacy armor behavior. */
   wearingHeavyArmor?: boolean;
   /** Whether Instinctive Pounce movement is still available for the current Rage. */
@@ -1080,6 +1088,11 @@ export function normalizeCharacter(
           typeof choice === "string" && BARBARIAN_WEAPON_MASTERY_WEAPONS.some((weapon) => weapon.id === choice) && all.indexOf(choice) === index ? choice : "")
       : [],
     barbarianWeaponMasteryChangedSinceLongRest: r.barbarianWeaponMasteryChangedSinceLongRest === true,
+    fighterWeaponMasteryChoices: Array.isArray(r.fighterWeaponMasteryChoices)
+      ? r.fighterWeaponMasteryChoices.slice(0, fighterWeaponMasteryCount(classLevels.find((entry) => entry.classId === "fighter")?.level ?? 0)).map((choice, index, all) =>
+          typeof choice === "string" && WEAPON_CATALOG.some((weapon) => weapon.id === choice) && all.indexOf(choice) === index ? choice : "")
+      : [],
+    fighterWeaponMasteryChangedSinceLongRest: r.fighterWeaponMasteryChangedSinceLongRest === true,
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
     hp: {
       ...d.hp,

@@ -30,6 +30,7 @@ import {
   WEAPON_PROPERTIES,
   BARBARIAN_WEAPON_MASTERY_WEAPONS,
   barbarianWeaponMasteryCount,
+  fighterWeaponMasteryCount,
   batteringRootsMasteryOptions,
   type ActiveDefense,
   type Character,
@@ -1415,6 +1416,7 @@ function Index() {
         barbarianPersistentRageUsedSinceLongRest: false,
         barbarianPersistentRageRestorationAvailable: false,
         barbarianWeaponMasteryChangedSinceLongRest: false,
+        fighterWeaponMasteryChangedSinceLongRest: false,
         barbarianZealotZealousPresenceUsedSinceLongRest: false,
         barbarianZealotRageOfTheGodsActive: false,
         barbarianZealotRageOfTheGodsUsedSinceLongRest: false,
@@ -7929,6 +7931,49 @@ function Index() {
                 </section>
               );
             })()}
+            {(character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0) > 0 && (() => {
+              const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
+              const choiceCount = fighterWeaponMasteryCount(fighterLevel);
+              const choices = character.fighterWeaponMasteryChoices ?? [];
+              return (
+                <section className="ddb-feature-controls">
+                  <strong>Fegyvermesteri jártasság (Weapon Mastery) · {choices.filter(Boolean).length}/{choiceCount}</strong>
+                  <small>Három egyszerű vagy hadi fegyvertípus közül választhatsz, közelharci és távolsági fegyvereket is beleértve. A választási keret a 4., 9. és 16. Harcos-szinten nő eggyel. Hosszú pihenőnként egy korábbi választást cserélhetsz le.</small>
+                  {Array.from({ length: choiceCount }, (_, index) => (
+                    <label className="ddb-inline-edit" key={index}>
+                      Fegyverválasztás {index + 1}
+                      <select
+                        value={choices[index] ?? ""}
+                        disabled={Boolean(choices[index]) && character.fighterWeaponMasteryChangedSinceLongRest === true}
+                        onChange={(event) => {
+                          const nextChoice = event.target.value;
+                          setCharacter((current) => {
+                            const currentChoices = current.fighterWeaponMasteryChoices ?? [];
+                            if (!nextChoice && currentChoices[index]) return current;
+                            if (nextChoice && currentChoices.some((choice, choiceIndex) => choice === nextChoice && choiceIndex !== index)) return current;
+                            const nextChoices = [...currentChoices];
+                            nextChoices[index] = nextChoice;
+                            return {
+                              ...current,
+                              fighterWeaponMasteryChoices: nextChoices,
+                              ...(currentChoices[index] ? { fighterWeaponMasteryChangedSinceLongRest: true } : {}),
+                            };
+                          });
+                        }}
+                      >
+                        <option value="" disabled={Boolean(choices[index])}>Válassz fegyvertípust</option>
+                        {WEAPON_CATALOG.map((weapon) => (
+                          <option key={weapon.id} value={weapon.id} disabled={choices.some((choice, choiceIndex) => choice === weapon.id && choiceIndex !== index)}>
+                            {weapon.name} ({weapon.englishName}) · {weapon.mastery.toUpperCase()}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                  <small>{character.fighterWeaponMasteryChangedSinceLongRest ? "A hosszú pihenő utáni fegyvercsere már felhasználva." : "Hosszú pihenőnként egy már kiválasztott fegyvertípust lecserélhetsz."}</small>
+                </section>
+              );
+            })()}
             {character.attacks.length === 0 ? (
               <p className="ddb-muted">Ehhez a karakterhez még nincs támadás felvéve.</p>
             ) : (
@@ -8055,6 +8100,13 @@ function Index() {
                             const weapon = WEAPON_CATALOG.find((item) => item.id === attack.weaponId);
                             return weapon ? <small>{weapon.category === "simple" ? "Egyszerű" : "Hadi"} fegyver · {weapon.weight} · {weapon.cost}{weapon.normalRange ? ` · Hatótáv: ${weapon.weaponNormalRange}/${weapon.weaponLongRange} láb` : ""}{weapon.ammunitionType ? ` · Lőszer: ${weapon.ammunitionType}` : ""}</small> : null;
                           })()}
+                          {attack.weaponId && (character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0) > 0 && (
+                            <small>
+                              {(character.fighterWeaponMasteryChoices ?? []).includes(attack.weaponId)
+                                ? "Harcos fegyvermesteri tulajdonság elérhető ennél a fegyvernél."
+                                : "Ezt a fegyvertípust a Harcos nem választotta ki fegyvermesteri jártassághoz."}
+                            </small>
+                          )}
                           <label className="ddb-inline-edit">
                             Támadás típusa
                             <select
