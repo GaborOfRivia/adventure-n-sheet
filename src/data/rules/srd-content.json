@@ -3535,14 +3535,6 @@
         "bard",
         "cleric",
         "druid"
-      ],
-      "classes": [
-        "druid",
-        "cleric"
-      ],
-      "classIds": [
-        "druid",
-        "cleric"
       ]
     },
     {
