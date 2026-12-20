@@ -2463,10 +2463,12 @@ describe("PHB 2024 detailed spell descriptions", () => {
     const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell.description]));
     expect(spells.get("dancing-lights")).toContain("legfeljebb 60 lábbal");
     expect(spells.get("friends")).toContain("Bölcsesség mentődobást");
+    expect(bardPhbContent.spells.find((spell) => spell.id === "friends")?.saveOrAttack).toEqual({ type: "save", ability: "wis" });
     expect(spells.get("message")).toContain("legalább 1 láb kő, fém vagy fa");
     expect(spells.get("minor-illusion")).toContain("Intelligencia (Vizsgálódás) próbát");
     expect(spells.get("prestidigitation")).toContain("legfeljebb három");
     expect(spells.get("color-spray")).toContain("Állóképesség mentődobást");
+    expect(bardPhbContent.spells.find((spell) => spell.id === "color-spray")?.saveOrAttack).toEqual({ type: "save", ability: "con" });
     expect(spells.get("color-spray")).not.toContain("6d10");
     expect(spells.get("comprehend-languages")).toContain("Rituáléként");
     expect(spells.get("feather-fall")).toContain("legfeljebb öt");
