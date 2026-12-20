@@ -2427,9 +2427,15 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(core.get("bane")).toContain("minden támadódobásából és mentődobásából 1d4-et levon");
     expect(core.get("bless")).toContain("Minden 1. szint feletti varázslathely után");
     expect(core.get("blindness-deafness")).toContain("minden saját köre végén");
+    expect(core.get("beacon-of-hope")).toContain("halálmentő dobásaira");
+    expect(core.get("bestow-curse")).toContain("5–6. szintű hely esetén");
+    expect(core.get("blade-barrier")).toContain("háromnegyed fedezéket");
+    expect(core.get("beast-sense")).toContain("saját környezetedben vak és süket vagy");
+    expect(core.get("burning-hands")).toContain("15 láb hosszú kúpban");
     const druid = new Map(druidPhbContent.spells.map((spell) => [spell.id, spell.description]));
     expect(druid.get("blight")).toContain("Növénylény automatikusan elbukja");
     expect(druid.get("blur")).toContain("Vaklátással");
+    expect(druid.get("barkskin")).toContain("Védettsége (AC) 17");
     const bard = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell.description]));
     expect(bard.get("blade-ward")).toContain("ellenállást kapsz az ütő, szúró és vágó sebzéssel szemben");
   });
