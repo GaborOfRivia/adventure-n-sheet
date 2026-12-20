@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { isWildShapeFormKnown } from "@/lib/wild-shape";
 import { WILD_SHAPE_BEASTS_2025 } from "@/data/rules/wild-shape-beasts-2025";
 import type { WildShapeForm } from "@/lib/character";
 import { validateWildShapeForm } from "@/lib/wild-shape";
@@ -27,7 +28,7 @@ export function WildShapeBeastCatalog({ limits, knownFormCount, knownFormIds, kn
   const full = knownFormCount >= limits.knownForms;
   const replacing = Boolean(replaceFormId) && canReplaceKnownForm;
   const alreadyKnown = selectedBeast
-    ? knownFormIds.some((id) => id.startsWith(`wild-shape-${selectedBeast.id}-`))
+    ? isWildShapeFormKnown(selectedBeast.id, selectedBeast.name, knownFormIds, knownForms.map((form) => form.name))
     : false;
 
   return (
@@ -40,7 +41,7 @@ export function WildShapeBeastCatalog({ limits, knownFormCount, knownFormIds, kn
           <option value="">Válassz egy állatot…</option>
           {WILD_SHAPE_BEASTS_2025.map((beast) => {
             const invalid = validateWildShapeForm(beast, limits);
-            const known = knownFormIds.some((id) => id.startsWith(`wild-shape-${beast.id}-`));
+            const known = isWildShapeFormKnown(beast.id, beast.name, knownFormIds, knownForms.map((form) => form.name));
             const disabled = Boolean(invalid) || (full && !replacing) || known;
             const reason = known ? " · már felvetted" : invalid ? ` · ${invalid}` : full && !replacing ? " · betelt a formakeret" : "";
             return (
