@@ -138,7 +138,7 @@
           "id": "tactical-shift",
           "name": "Taktikus helyezkedés",
           "level": 5,
-          "description": "Amikor bónuszakcióként aktiválod a Új lendületet, a sebességed felével mozoghatsz anélkül, hogy lehetőség szerinti támadást váltanál ki.",
+          "description": "Amikor bónuszakcióként aktiválod az Új lendületet, a sebességed felével mozoghatsz anélkül, hogy lehetőség szerinti támadást váltanál ki.",
           "activation": "passive",
           "effects": []
         },
