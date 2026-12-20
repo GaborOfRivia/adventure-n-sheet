@@ -291,7 +291,7 @@ export function starryDragonMinimumD20(naturalRoll: number | undefined): number 
 export function isStarryDragonEligibleRoll(kind: string, target: string, isConcentrationSave = false): boolean {
   if (kind === "check" && ["ability-check.int", "ability-check.wis"].includes(target)) return true;
   if (kind === "skill") {
-    const skillId = target.replace(/^skill\\./, "");
+    const skillId = target.startsWith("skill.") ? target.slice(6) : target;
     return ["arcana", "history", "investigation", "nature", "religion", "animal-handling", "insight", "medicine", "perception", "survival"].includes(skillId);
   }
   return kind === "save" && isConcentrationSave && target === "save.con";
