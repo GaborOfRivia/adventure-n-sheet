@@ -6722,7 +6722,29 @@
         "formulaPerLevel": "1d8",
         "startsAtLevel": 4
       },
-      "saveSuccess": "half"
+      "saveSuccess": "half",
+      "rollOptions": [
+        {
+          "id": "wall-appearance",
+          "label": "A Tűzfal megjelenése",
+          "formula": "5d8",
+          "damageType": "tűz",
+          "upcast": {
+            "formulaPerLevel": "1d8",
+            "startsAtLevel": 4
+          }
+        },
+        {
+          "id": "wall-trigger",
+          "label": "Tűzfal ismétlődő sebzése",
+          "formula": "5d8",
+          "damageType": "tűz",
+          "upcast": {
+            "formulaPerLevel": "1d8",
+            "startsAtLevel": 4
+          }
+        }
+      ]
     },
     {
       "id": "magic-weapon",
