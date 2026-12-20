@@ -308,3 +308,16 @@ export function druidCosmicOmenMaximumUses(wisdomModifier: number): number {
 export function advanceDruidStarryFormDuration(remainingSeconds: number, elapsedSeconds: number): number {
   return Math.max(0, remainingSeconds - Math.max(0, elapsedSeconds));
 }
+
+
+export function isWildShapeFormKnown(
+  beastId: string,
+  beastName: string,
+  knownFormIds: string[],
+  knownFormNames: string[],
+): boolean {
+  const idPrefix = `wild-shape-${beastId}-`;
+  const normalizedName = beastName.trim().toLocaleLowerCase();
+  return knownFormIds.some((id) => id.startsWith(idPrefix)) ||
+    knownFormNames.some((name) => name.trim().toLocaleLowerCase() === normalizedName);
+}
