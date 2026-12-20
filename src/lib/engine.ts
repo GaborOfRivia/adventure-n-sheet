@@ -468,6 +468,8 @@ export interface DerivedSheet {
   armorClass: number;
   initiative: number;
   speed: number;
+  swimSpeed?: number;
+  flySpeed?: number;
   activeWildShapeForm?: WildShapeForm;
   hitPoints: { current: number; max: number; temporary: number };
   savingThrows: Record<AbilityId, { proficiency: ProfLevel; bonus: number }>;
@@ -895,6 +897,9 @@ export function deriveSheet(
   const setValues: Record<string, number> = {};
   const grantedResources: DerivedResource[] = [];
   const rollAdjustments: DerivedSheet["rollAdjustments"] = [];
+  const seaDruidLevel = classLevelMap.druid ?? 0;
+  const isCircleOfTheSea = character.subclasses?.druid === "circle-of-the-sea";
+  const wrathOfSeaActive = isCircleOfTheSea && seaDruidLevel >= 3 && character.druidWrathOfSeaActive === true;
   const damageResistances: string[] = [];
   const featureResources: DerivedResource[] = [];
   const landWardResistance = druidNatureWardResistance(
@@ -903,6 +908,9 @@ export function deriveSheet(
     character.druidLandType,
   );
   if (landWardResistance) damageResistances.push(landWardResistance);
+  if (isCircleOfTheSea && seaDruidLevel >= 10 && wrathOfSeaActive) {
+    damageResistances.push("cold", "lightning", "thunder");
+  }
 
   if (
     character.barbarianZealotRageOfTheGodsActive === true &&
@@ -1077,6 +1085,14 @@ export function deriveSheet(
   const speed = activeWildShapeForm
     ? setValues["speed"] === 0 ? 0 : activeWildShapeForm.speeds.walk ?? species.speed
     : setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus;
+  const swimSpeedValue = activeWildShapeForm
+    ? Math.max(activeWildShapeForm.speeds.swim ?? 0, isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0)
+    : isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0;
+  const flySpeedValue = activeWildShapeForm
+    ? Math.max(activeWildShapeForm.speeds.fly ?? 0, isCircleOfTheSea && seaDruidLevel >= 10 && wrathOfSeaActive ? speed : 0)
+    : isCircleOfTheSea && seaDruidLevel >= 10 && wrathOfSeaActive ? speed : 0;
+  const swimSpeed = swimSpeedValue > 0 ? swimSpeedValue : undefined;
+  const flySpeed = flySpeedValue > 0 ? flySpeedValue : undefined;
   const hitPointsMax =
     setValues["hp.max"] ??
     calculateHitPoints(classRules, baseAbilities.con.modifier, character.hitPointGains) + (modifiers["hp.max"] ?? 0);
@@ -1151,6 +1167,8 @@ export function deriveSheet(
     armorClass,
     initiative,
     speed,
+    swimSpeed,
+    flySpeed,
     activeWildShapeForm,
     hitPoints: {
       current: Math.min(character.hp.current, hitPointsMax),

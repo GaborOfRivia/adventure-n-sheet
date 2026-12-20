@@ -40,7 +40,7 @@ import {
   type DamageType,
   type ProfLevel,
 } from "@/lib/character";
-import { advanceDruidNatureSanctuaryDuration, advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, endsDruidNatureSanctuaryOnCondition, endsDruidNatureSanctuaryOnDeath, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceDruidNatureSanctuaryDuration, advanceDruidWrathOfSeaDuration, advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canManifestDruidWrathOfSea, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseDruidWrathOfSea, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidWildShapeLimits, druidWrathOfSeaDamageDice, endsDruidNatureSanctuaryOnCondition, endsDruidNatureSanctuaryOnDeath, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
@@ -263,6 +263,7 @@ function Index() {
   const [moonlightStepSlotId, setMoonlightStepSlotId] = useState("");
   const [druidNaturalRecoverySlotId, setDruidNaturalRecoverySlotId] = useState("");
   const [druidNaturalRecoverySpellId, setDruidNaturalRecoverySpellId] = useState("");
+  const [druidWrathOfSeaTargetName, setDruidWrathOfSeaTargetName] = useState("");
   const [activePage, setActivePage] = useState<"overview" | "combat" | "spells" | "equipment" | "wild-shape" | "other">("overview");
   const [levelUpOpen, setLevelUpOpen] = useState(false);
   const [levelUpClassId, setLevelUpClassId] = useState(character.classId);
@@ -984,6 +985,50 @@ function Index() {
     setCharacter((current) => ({ ...current, druidNaturalRecoveryAvailable: false }));
   }
 
+  async function manifestDruidWrathOfSea() {
+    const mode = druidLevel >= 14 ? character.druidWrathOfSeaManifestMode ?? "self" : "self";
+    const usesRequired = mode === "both" ? 2 : 1;
+    if (!wildShapeResource || !canManifestDruidWrathOfSea(druidLevel, character.subclasses?.druid, wildShapeResource.current, character.turnActionUsage?.bonusAction === true, usesRequired) || !rollReady) return;
+    setCharacter((current) => {
+      const featureUses = current.resources?.featureUses ?? {};
+      const currentUses = featureUses[wildShapeResource.id] ?? wildShapeResource.max;
+      if (!canManifestDruidWrathOfSea(druidLevel, current.subclasses?.druid, currentUses, current.turnActionUsage?.bonusAction === true, usesRequired)) return current;
+      return {
+        ...current,
+        resources: { ...current.resources, featureUses: { ...featureUses, [wildShapeResource.id]: currentUses - usesRequired } },
+        turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
+        druidWrathOfSeaActive: true,
+        druidWrathOfSeaRemainingSeconds: 600,
+        druidWrathOfSeaManifestMode: mode,
+        druidWrathOfSeaCenterName: character.druidWrathOfSeaCenterName,
+      };
+    });
+    const centerText = mode === "self" ? "körülötted" : mode === "ally" ? `${character.druidWrathOfSeaCenterName || "a választott társ"} körül` : `körülötted és ${druidWrathOfSeaCenterName || "a választott társ"} körül`;
+    const radius = druidLevel >= 6 ? 10 : 5;
+    const dc = 8 + derived.proficiencyBonus + derived.abilities.wis.modifier;
+    setSpellCastNotice(`A tenger haragja megjelent ${centerText}: ${radius} láb sugarú Emanáció, 10 percig. Mentő DC ${dc}; sikertelen Alkotmány-mentő esetén ${druidWrathOfSeaDamageDice(derived.abilities.wis.modifier)} hideg sebzés, Large vagy kisebb célpont legfeljebb 15 lábbal hátralökhető.`);
+    if (druidWrathOfSeaTargetName.trim()) {
+      await performRoll(druidWrathOfSeaDamageDice(derived.abilities.wis.modifier), `A tenger haragja · ${druidWrathOfSeaTargetName.trim()} · hideg sebzés · CON mentő DC ${dc}`, "damage");
+    }
+  }
+
+  async function useDruidWrathOfSea() {
+    if (!canUseDruidWrathOfSea(character.druidWrathOfSeaActive === true, character.turnActionUsage?.bonusAction === true) || !rollReady) return;
+    setCharacter((current) => {
+      if (!canUseDruidWrathOfSea(current.druidWrathOfSeaActive === true, current.turnActionUsage?.bonusAction === true)) return current;
+      return { ...current, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true } };
+    });
+    const dc = 8 + derived.proficiencyBonus + derived.abilities.wis.modifier;
+    const target = druidWrathOfSeaTargetName.trim() || "a választott célpont";
+    await performRoll(druidWrathOfSeaDamageDice(derived.abilities.wis.modifier), `A tenger haragja · ${target} · hideg sebzés · CON mentő DC ${dc}`, "damage");
+    setSpellCastNotice(`A tenger haragja: ${target} Alkotmány-mentőt dob DC ${dc} ellen; sikertelenség esetén hideg sebzést szenved és Large vagy kisebb méret esetén legfeljebb 15 lábbal hátralökhető.`);
+  }
+
+  function dismissDruidWrathOfSea() {
+    setCharacter((current) => ({ ...current, druidWrathOfSeaActive: false, druidWrathOfSeaRemainingSeconds: 0 }));
+    setSpellCastNotice("A tenger haragját megszüntetted.");
+  }
+
   function manifestDruidNatureSanctuary() {
     if (!wildShapeResource || !canManifestDruidNatureSanctuary(
       druidLevel,
@@ -1085,12 +1130,16 @@ function Index() {
   function advanceWildShapeTime(seconds: number) {
     const hasWildShapeTimer = Boolean(character.activeWildShapeFormId) && typeof character.wildShapeRemainingSeconds === "number";
     const hasSanctuaryTimer = character.druidNatureSanctuaryActive === true && typeof character.druidNatureSanctuaryRemainingSeconds === "number";
-    if (!hasWildShapeTimer && !hasSanctuaryTimer) return;
+    const hasWrathOfSeaTimer = character.druidWrathOfSeaActive === true && typeof character.druidWrathOfSeaRemainingSeconds === "number";
+    if (!hasWildShapeTimer && !hasSanctuaryTimer && !hasWrathOfSeaTimer) return;
     const nextWildShape = hasWildShapeTimer
       ? advanceWildShapeDuration(character.wildShapeRemainingSeconds as number, seconds)
       : undefined;
     const nextSanctuary = hasSanctuaryTimer
       ? advanceDruidNatureSanctuaryDuration(character.druidNatureSanctuaryRemainingSeconds as number, seconds)
+      : undefined;
+    const nextWrathOfSea = hasWrathOfSeaTimer
+      ? advanceDruidWrathOfSeaDuration(character.druidWrathOfSeaRemainingSeconds as number, seconds)
       : undefined;
     setCharacter((current) => ({
       ...current,
@@ -1102,9 +1151,14 @@ function Index() {
         druidNatureSanctuaryRemainingSeconds: nextSanctuary,
         ...(nextSanctuary === 0 ? { druidNatureSanctuaryActive: false } : {}),
       } : {}),
+      ...(nextWrathOfSea !== undefined ? {
+        druidWrathOfSeaRemainingSeconds: nextWrathOfSea,
+        ...(nextWrathOfSea === 0 ? { druidWrathOfSeaActive: false } : {}),
+      } : {}),
     }));
     if (nextWildShape === 0) setSpellCastNotice("Az Alakváltás időtartama lejárt; visszatértél a normál alakodba.");
     if (nextSanctuary === 0) setSpellCastNotice("A Természet szentélyének időtartama lejárt.");
+    if (nextWrathOfSea === 0) setSpellCastNotice("A tenger haragjának időtartama lejárt.");
   }
 
   function endWildShape() {
@@ -1143,6 +1197,8 @@ function Index() {
         druidNatureSanctuaryActive: false,
         druidNatureSanctuaryRemainingSeconds: 0,
         druidNatureSanctuaryLocation: undefined,
+        druidWrathOfSeaActive: false,
+        druidWrathOfSeaRemainingSeconds: 0,
         activeWildShapeFormId: undefined,
         wildShapeRemainingSeconds: undefined,
         druidSpellPreparationAvailable: true,
@@ -1218,6 +1274,9 @@ function Index() {
         ...current,
         conditions: nextConditions,
         ...(sanctuaryEnds ? { druidNatureSanctuaryActive: false, druidNatureSanctuaryRemainingSeconds: 0 } : {}),
+        ...(nextConditions.some(endsDruidNatureSanctuaryOnCondition)
+          ? { druidWrathOfSeaActive: false, druidWrathOfSeaRemainingSeconds: 0 }
+          : {}),
       };
     });
   }
@@ -3480,6 +3539,8 @@ function Index() {
                 <div>
                   <small>SEBESSÉG</small>
                   <strong>{derived.speed} láb</strong>
+                  {derived.swimSpeed !== undefined && <small>Úszás: {derived.swimSpeed} láb</small>}
+                  {derived.flySpeed !== undefined && <small>Repülés: {derived.flySpeed} láb</small>}
                   {character.classLevels.some((item) => item.classId === "barbarian" && item.level >= 5) && (
                     <small>{derived.speed > 0 && !character.wearingHeavyArmor ? "Gyors mozgás beszámítva" : "Nehéz páncél miatt nincs gyors mozgás"}</small>
                   )}
@@ -4196,6 +4257,60 @@ function Index() {
                               A föld segítsége · {druidLandsAidDamageDice(druidLevel)}
                             </button>
                           </div>
+                        )}
+                        {entry.feature.id === "wrath-of-the-sea" && (
+                          <div className="ddb-feature-controls">
+                            <small>Bónuszakció · 1 Alakváltás-használat. 5 láb sugarú Emanációt hozol létre magad körül 10 percre; a 6. szinttől a sugara 10 láb. Megidézéskor és a következő köreid bónuszakciójaként egy általad látott lény Alkotmány-mentőt dob a varázslatmentő DC ellen. Sikertelenség: {druidWrathOfSeaDamageDice(derived.abilities.wis.modifier)} hideg sebzés; Large vagy kisebb célpont legfeljebb 15 lábbal hátralökhető.</small>
+                            {druidLevel >= 14 && (
+                              <label className="ddb-inline-edit">
+                                Az Emanáció középpontja
+                                <select value={character.druidWrathOfSeaManifestMode ?? "self"} onChange={(event) => setCharacter((current) => ({ ...current, druidWrathOfSeaManifestMode: event.target.value as "self" | "ally" | "both" }))}>
+                                  <option value="self">Körülöttem</option>
+                                  <option value="ally">Egy önkéntes társ körül (60 lábon belül)</option>
+                                  <option value="both">Körülöttem és egy társ körül (2 használat)</option>
+                                </select>
+                              </label>
+                            )}
+                            {druidLevel >= 14 && (character.druidWrathOfSeaManifestMode ?? "self") !== "self" && (
+                              <label className="ddb-inline-edit">
+                                A társ neve
+                                <input value={character.druidWrathOfSeaCenterName ?? ""} onChange={(event) => setCharacter((current) => ({ ...current, druidWrathOfSeaCenterName: event.target.value }))} placeholder="Önkéntes társ" />
+                              </label>
+                            )}
+                            <label className="ddb-inline-edit">
+                              A sebzés célpontja
+                              <input value={druidWrathOfSeaTargetName} onChange={(event) => setDruidWrathOfSeaTargetName(event.target.value)} placeholder="A kiválasztott lény neve" />
+                            </label>
+                            <button type="button" className="ddb-secondary-button" disabled={!wildShapeResource || !canManifestDruidWrathOfSea(druidLevel, character.subclasses?.druid, wildShapeResource.current, character.turnActionUsage?.bonusAction === true, druidLevel >= 14 && character.druidWrathOfSeaManifestMode === "both" ? 2 : 1) || !rollReady} onClick={() => void manifestDruidWrathOfSea()}>
+                              {character.druidWrathOfSeaActive ? "Új Emanáció megidézése" : "A tenger haragjának megidézése"}
+                            </button>
+                            {character.druidWrathOfSeaActive && (
+                              <>
+                                <small>Aktív · hátralévő idő: {Math.floor((character.druidWrathOfSeaRemainingSeconds ?? 0) / 60)} perc {((character.druidWrathOfSeaRemainingSeconds ?? 0) % 60)} másodperc.</small>
+                                <button type="button" className="ddb-secondary-button" disabled={!canUseDruidWrathOfSea(true, character.turnActionUsage?.bonusAction === true) || !rollReady} onClick={() => void useDruidWrathOfSea()}>
+                                  Tenger haragja · hideg sebzés (bónuszakció)
+                                </button>
+                                <div className="ddb-wild-shape-time-controls">
+                                  <button type="button" className="ddb-secondary-button" onClick={() => advanceWildShapeTime(60)}>+1 perc eltelt</button>
+                                  <button type="button" className="ddb-secondary-button" onClick={() => advanceWildShapeTime(600)}>+10 perc eltelt</button>
+                                </div>
+                                <button type="button" className="ddb-secondary-button" onClick={dismissDruidWrathOfSea}>Emanáció megszüntetése (ingyenes)</button>
+                              </>
+                            )}
+                          </div>
+                        )}
+                        {entry.feature.id === "aquatic-affinity" && (
+                          <div className="ddb-feature-controls"><small>Úszási sebességed a járási sebességeddel egyezik meg: {derived.swimSpeed ?? derived.speed} láb.</small></div>
+                        )}
+                        {entry.feature.id === "stormborn" && (
+                          <div className="ddb-feature-controls">
+                            <small>{character.druidWrathOfSeaActive
+                              ? `A tenger haragja aktív: repülési sebesség ${derived.flySpeed ?? derived.speed} láb; ellenállás a hideg, villám és mennydörgés sebzésre.`
+                              : "A repülési sebesség és a hideg, villám, valamint mennydörgés ellenállás csak A tenger haragja aktív állapotában jár."}</small>
+                          </div>
+                        )}
+                        {entry.feature.id === "oceanic-gift" && (
+                          <div className="ddb-feature-controls"><small>14. szinttől az Emanációt egy 60 lábon belüli önkéntes társ körül is megidézheted. Két Alakváltás-használattal egyszerre magad és a társad körül is létrehozhatod; a társ az Emanáció minden előnyét megkapja, a mentő DC és a Bölcsesség-módosító a tiéd.</small></div>
                         )}
                         {entry.feature.id === "natures-sanctuary" && (
                           <div className="ddb-feature-controls">
@@ -5599,7 +5714,7 @@ function Index() {
                             <small>Hátralévő hosszú pihenők: {character.divineInterventionCooldown}</small>
                           )}
                       </div>
-                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && entry.feature.id !== "wild-companion" && entry.feature.id !== "lands-aid" && entry.feature.id !== "moonlight-step" && entry.feature.id !== "natures-sanctuary" && (
+                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && entry.feature.id !== "wild-companion" && entry.feature.id !== "lands-aid" && entry.feature.id !== "moonlight-step" && entry.feature.id !== "natures-sanctuary" && entry.feature.id !== "wrath-of-the-sea" && (
                         <button
                           type="button"
                           disabled={

@@ -2186,6 +2186,22 @@ describe("Druida · aktív Vad alak harci értékei", () => {
     expect(character.abilities).toEqual({ str: 15, dex: 14, con: 14, int: 12, wis: 10, cha: 8 });
   });
 
+  it("grants Sea Circle Swim Speed at level 6 and Fly Speed plus resistances while Wrath is active at level 10", () => {
+    const level6 = characterWithClass("druid", 6);
+    level6.subclasses = { druid: "circle-of-the-sea" };
+    const aquatic = deriveSheet(level6, SRD_CONTENT);
+    expect(aquatic.swimSpeed).toBe(aquatic.speed);
+    expect(aquatic.flySpeed).toBeUndefined();
+    expect(aquatic.damageResistances).not.toContain("cold");
+
+    const level10 = characterWithClass("druid", 10);
+    level10.subclasses = { druid: "circle-of-the-sea" };
+    level10.druidWrathOfSeaActive = true;
+    const stormborn = deriveSheet(level10, SRD_CONTENT);
+    expect(stormborn.flySpeed).toBe(stormborn.speed);
+    expect(stormborn.damageResistances).toEqual(expect.arrayContaining(["cold", "lightning", "thunder"]));
+  });
+
   it("adds Circle of the Land's selected Nature's Ward resistance at level 10", () => {
     const character = characterWithClass("druid", 10);
     character.subclasses = { druid: "circle-of-the-land" };
