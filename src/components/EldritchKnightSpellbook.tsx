@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import type { Character } from "@/lib/character";
 import { spellDisplayName } from "@/lib/rules";
 import {
-  canReplaceEldritchKnightSelection,
   eldritchKnightCantripLimit,
   eldritchKnightCanPrepareSpell,
   eldritchKnightLevel,
