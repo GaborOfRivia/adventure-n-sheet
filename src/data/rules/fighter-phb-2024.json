@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "id": "fighter-phb-2024",
+  "name": "Harcos – PHB 2024",
+  "source": "PHB2024",
+  "classes": [
+    {
+      "id": "fighter",
+      "name": "Harcos",
+      "source": "PHB2024",
+      "hitDie": 10,
+      "primaryAbilities": [
+        "str",
+        "dex"
+      ],
+      "savingThrows": [
+        "str",
+        "con"
+      ],
+      "skillChoices": 2,
+      "skillOptions": [
+        "acrobatics",
+        "animal-handling",
+        "athletics",
+        "history",
+        "insight",
+        "intimidation",
+        "persuasion",
+        "perception",
+        "survival"
+      ],
+      "spellcasting": {
+        "casterType": "none"
+      },
+      "features": [
+        {
+          "id": "fighting-style",
+          "name": "Harcstílus",
+          "level": 1,
+          "description": "Válassz egy Harcstílus főadottságot. Minden további Harcos-szint megszerzésekor lecserélheted ezt a választást egy másik Harcstílus főadottságra.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "second-wind",
+          "name": "Második szél",
+          "level": 1,
+          "description": "Bónuszakcióként visszanyersz 1d10 + Harcos-szinted mennyiségű ÉP-t. Két használatod van; rövid pihenő végén egyet, hosszú pihenő végén mindet visszanyered. 4. szinten 3, 10. szinten 4, 17. szinten 5 használatod lesz.",
+          "activation": "bonus",
+          "uses": {
+            "max": "2",
+            "recharge": "short",
+            "shortRestRecovery": 1,
+            "scaling": {
+              "classId": "fighter",
+              "values": [
+                {
+                  "level": 4,
+                  "value": "3"
+                },
+                {
+                  "level": 10,
+                  "value": "4"
+                },
+                {
+                  "level": 17,
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "effects": [
+            {
+              "type": "roll",
+              "label": "Második szél · gyógyítás",
+              "formula": "1d10+@class.fighter.level"
+            }
+          ]
+        },
+        {
+          "id": "weapon-mastery",
+          "name": "Fegyvermesteri jártasság",
+          "level": 1,
+          "description": "Három egyszerű vagy hadi fegyver mesteri tulajdonságát használhatod. Hosszú pihenő végén egy választásodat lecserélheted. A választások száma 4. szinten 4-re, 9. szinten 5-re, 16. szinten 6-ra nő.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "action-surge",
+          "name": "Akcióhullám",
+          "level": 2,
+          "description": "A saját körödben egy további akciót hajthatsz végre, kivéve a Mágikus cselekvést. Rövid vagy hosszú pihenő után használhatod újra. 17. szinttől pihenőnként kétszer használhatod, de körönként csak egyszer.",
+          "activation": "passive",
+          "uses": {
+            "max": "1",
+            "recharge": "short",
+            "scaling": {
+              "classId": "fighter",
+              "values": [
+                {
+                  "level": 17,
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "effects": []
+        },
+        {
+          "id": "tactical-mind",
+          "name": "Taktikus elme",
+          "level": 2,
+          "description": "Ha egy képességpróbád sikertelen, elkölthetsz egy Második szél-használatot, hogy 1d10-et adj a próbához. Ha így sikerül a próba, a használat elköltöttnek számít; ha továbbra is sikertelen, nem fogyasztja el a használatot.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "fighter-subclass",
+          "name": "Harcos alosztály",
+          "level": 3,
+          "description": "Válassz Harcos alosztályt: Harci mester, Bajnok, Misztikus lovag vagy Pszí-harcos.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "ability-score-improvement",
+          "name": "Képességpont-növelés",
+          "level": 4,
+          "description": "Válassz Képességpont-növelés főadottságot vagy egy másik, számodra megfelelő főadottságot. Harcosként ezt a képességet a 4., 6., 8., 12., 14. és 16. szinten kapod meg.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "extra-attack",
+          "name": "Extra támadás",
+          "level": 5,
+          "description": "A Támadás akció végrehajtásakor egy helyett két támadást hajthatsz végre.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "tactical-shift",
+          "name": "Taktikus helyezkedés",
+          "level": 5,
+          "description": "Amikor bónuszakcióként aktiválod a Második szelet, a sebességed felével mozoghatsz anélkül, hogy lehetőség szerinti támadást váltanál ki.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "indomitable",
+          "name": "Legyőzhetetlen",
+          "level": 9,
+          "description": "Ha elbuksz egy mentődobást, újradobhatod, és hozzáadhatod a Harcos-szintedet. Az új eredményt kell használnod. Hosszú pihenőnként egyszer használhatod; 13. szinten kétszer, 17. szinten háromszor.",
+          "activation": "passive",
+          "uses": {
+            "max": "1",
+            "recharge": "long",
+            "scaling": {
+              "classId": "fighter",
+              "values": [
+                {
+                  "level": 13,
+                  "value": "2"
+                },
+                {
+                  "level": 17,
+                  "value": "3"
+                }
+              ]
+            }
+          },
+          "effects": []
+        },
+        {
+          "id": "tactical-master",
+          "name": "Taktikai mester",
+          "level": 9,
+          "description": "Amikor olyan fegyverrel támadsz, amelynek mesteri tulajdonságát használhatod, az adott támadásnál lecserélheted azt a Toló, Gyengítő vagy Lassító tulajdonságra.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "two-extra-attacks",
+          "name": "Két extra támadás",
+          "level": 11,
+          "description": "A Támadás akció végrehajtásakor egy helyett három támadást hajthatsz végre.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "studied-attacks",
+          "name": "Tanulmányozott támadások",
+          "level": 13,
+          "description": "Ha egy lény ellen támadódobást végzel és elhibázod, a következő, ellene végzett támadódobásodra előnyt kapsz a következő köröd végéig.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "epic-boon",
+          "name": "Epikus áldás",
+          "level": 19,
+          "description": "Válassz egy Epikus áldás főadottságot vagy egy másik, számodra megfelelő főadottságot.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "three-extra-attacks",
+          "name": "Három extra támadás",
+          "level": 20,
+          "description": "A Támadás akció végrehajtásakor egy helyett négy támadást hajthatsz végre.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    }
+  ],
+  "subclasses": [],
+  "species": [],
+  "backgrounds": [],
+  "feats": [],
+  "items": [],
+  "spells": []
+}

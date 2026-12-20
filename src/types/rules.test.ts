@@ -12,7 +12,9 @@ describe("rules content schema", () => {
     expect(SRD_CONTENT.spells.length).toBeGreaterThan(0);
     expect(
       [...SRD_CONTENT.classes, ...SRD_CONTENT.species, ...SRD_CONTENT.backgrounds].every(
-        (entity) => entity.source === "SRD5.2" && Array.isArray(entity.features),
+        (entity) =>
+          (entity.source === "SRD5.2" || (entity.id === "fighter" && entity.source === "PHB2024")) &&
+          Array.isArray(entity.features),
       ),
     ).toBe(true);
   });
