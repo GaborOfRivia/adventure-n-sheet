@@ -2559,6 +2559,9 @@ function Index() {
           setPendingBlessedHealer({ spellName: spellDisplayName(spell), bonus: blessedHealerBonus(spell.level) });
         }
       }
+      if (spell.healingMode === "full") {
+        setSpellCastNotice(`${spellDisplayName(spell)}: a célpont teljes ÉP-re gyógyul. A Megbénult, Megsüketült és Megvakult állapot megszűnik; a Fekvő célpont felállhat.`);
+      }
     } finally {
       if (slot) releaseResource(slot.id);
       if (useFreeGuidingBolt && starMapResource) releaseResource(starMapResource.id);
