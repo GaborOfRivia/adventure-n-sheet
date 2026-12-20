@@ -65,6 +65,8 @@ import {
   spellRollOptionFormulaAtLevel,
 } from "./engine";
 import { ABILITY_IDS, SRD_CONTENT, type AbilityId } from "./rules";
+import bardPhbContent from "@/data/rules/bard-phb-2024.json";
+import druidPhbContent from "@/data/rules/druid-phb-2024.json";
 import { contentPackSchema, type ContentPack, type SpellRule } from "@/types/rules";
 
 import { bardCantripLimit, bardPreparationLimit, canChooseBardSpell, isBardSpell, toggleBardSpell } from "./bard-spellbook";
@@ -2391,5 +2393,30 @@ describe("PHB 2024 healing spell data", () => {
   it("includes Paladin in Cure Wounds availability", () => {
     const spell = SRD_CONTENT.spells.find((entry) => entry.id === "cure-wounds");
     expect(spell?.classIds).toEqual(["bard", "cleric", "druid", "paladin"]);
+  });
+});
+
+
+describe("PHB 2024 detailed spell descriptions", () => {
+  it("explains the complete mechanics of core SRD spells", () => {
+    const descriptions = new Map(SRD_CONTENT.spells.map((spell) => [spell.id, spell.description]));
+    expect(descriptions.get("aid")).toContain("aktuális és maximális ÉP-je 5-tel nő");
+    expect(descriptions.get("animate-dead")).toContain("legfeljebb 60 lábra");
+    expect(descriptions.get("antimagic-field")).toContain("Teleportáció és síkok közötti utazás");
+    expect(descriptions.get("arcane-eye")).toContain("legalább 1 hüvelyk átmérőjű nyíláson");
+  });
+
+  it("explains targeting, duration, and upcasting for Bard spells", () => {
+    const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell.description]));
+    expect(spells.get("animal-friendship")).toContain("az 1. szint feletti minden további szint");
+    expect(spells.get("animal-messenger")).toContain("legfeljebb 25 szóból álló üzenetet");
+    expect(spells.get("animate-objects")).toContain("Közepes vagy kisebb tárgynál +1d4");
+    expect(spells.get("awaken")).toContain("30 napig Bűvölt állapotban");
+  });
+
+  it("explains the full area, save, and scaling of Acid Splash", () => {
+    const spell = druidPhbContent.spells.find((entry) => entry.id === "acid-splash");
+    expect(spell?.description).toContain("5 láb sugarú gömbben");
+    expect(spell?.description).toContain("17. szinten 4d6");
   });
 });
