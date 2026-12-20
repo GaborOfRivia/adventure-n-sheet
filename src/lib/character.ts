@@ -341,6 +341,8 @@ export interface Character {
   druidNatureSanctuaryLocation?: string;
   druidWrathOfSeaActive?: boolean;
   druidWrathOfSeaRemainingSeconds?: number;
+  druidWrathOfSeaManifestMode?: "self" | "ally" | "both";
+  druidWrathOfSeaCenterName?: string;
   spellIds?: string[];
   /** Prepared leveled spells; spellIds still stores selected/known spells. */
   preparedSpellIds?: string[];
