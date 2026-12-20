@@ -1371,3 +1371,51 @@ body {
 .ddb-app[data-character-page="spells"] {
   overflow-x: hidden;
 }
+
+
+/* Spell damage action and centered saving-throw result dialog. */
+.ddb-app .ddb-spell-damage-launcher {
+  position: fixed; z-index: 1200;
+  right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 12px;
+  width: min(440px, calc(100vw - 32px)); box-sizing: border-box;
+  padding: 12px 14px; border: 1px solid #71869b; border-radius: 12px;
+  background: #172432; color: #f4f7fa; box-shadow: 0 12px 36px rgba(0,0,0,.45);
+}
+.ddb-app .ddb-spell-damage-launcher > div { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.ddb-app .ddb-spell-damage-launcher strong { overflow-wrap: anywhere; font-size: 13px; }
+.ddb-app .ddb-spell-damage-launcher span { color: #bdc9d5; font-size: 11px; overflow-wrap: anywhere; }
+.ddb-app .ddb-spell-damage-launcher > button:not(.ddb-spell-damage-dismiss) {
+  min-height: 44px; padding: 9px 14px; border: 1px solid #d2a85c; border-radius: 8px;
+  background: #8b5e1b; color: #fff; font-weight: 800; white-space: nowrap;
+}
+.ddb-app .ddb-spell-damage-dismiss { align-self: flex-start; min-width: 28px; min-height: 28px; padding: 0; border: 0; background: transparent; color: #d7e0e8; font-size: 22px; }
+.ddb-app .ddb-spell-save-overlay {
+  position: fixed; z-index: 1300; inset: 0; display: grid; place-items: center; box-sizing: border-box;
+  padding: max(18px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: rgba(3,8,14,.78); backdrop-filter: blur(5px);
+}
+.ddb-app .ddb-spell-save-dialog {
+  width: min(560px, 100%); box-sizing: border-box; padding: clamp(22px,5vw,36px);
+  border: 1px solid #9a7a48; border-radius: 18px; background: linear-gradient(145deg,#263748,#111b27 72%);
+  color: #f7f3e9; box-shadow: 0 24px 80px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.04); text-align: center;
+}
+.ddb-app .ddb-spell-save-eyebrow { color: #e2bd78; font-size: 11px; font-weight: 900; letter-spacing: .18em; }
+.ddb-app .ddb-spell-save-dialog h2 { margin: 12px 0 8px; font-size: clamp(22px,5vw,30px); }
+.ddb-app .ddb-spell-save-raw { margin: 0; color: #f1d49b; font-size: clamp(18px,4vw,24px); font-weight: 800; }
+.ddb-app .ddb-spell-save-instruction { margin: 18px 0; color: #d1dce5; line-height: 1.5; }
+.ddb-app .ddb-spell-save-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.ddb-app .ddb-spell-save-actions button {
+  display: grid; align-content: center; justify-items: center; gap: 8px; min-height: 104px; padding: 16px 10px;
+  border: 1px solid #72879b; border-radius: 12px; color: #fff; cursor: pointer;
+}
+.ddb-app .ddb-spell-save-actions button strong { font-size: clamp(12px,2.8vw,15px); }
+.ddb-app .ddb-spell-save-actions button span { color: #f0e8da; font-size: 13px; }
+.ddb-app .ddb-spell-save-success { background: #285d4a; }
+.ddb-app .ddb-spell-save-failure { background: #7a3434; }
+@media (max-width: 520px) {
+  .ddb-app .ddb-spell-damage-launcher { right: max(10px,env(safe-area-inset-right)); bottom: max(10px,env(safe-area-inset-bottom)); width: calc(100vw - 20px); gap: 8px; padding: 10px; }
+  .ddb-app .ddb-spell-damage-launcher > button:not(.ddb-spell-damage-dismiss) { padding: 8px 10px; font-size: 12px; }
+  .ddb-app .ddb-spell-save-actions { grid-template-columns: 1fr; }
+  .ddb-app .ddb-spell-save-actions button { min-height: 82px; }
+}
