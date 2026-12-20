@@ -2567,6 +2567,18 @@ function Index() {
     ) {
       formula = potentSpellcastingDamageFormula(formula, derived.abilities.wis.modifier);
     }
+    if (option.damageType && !isHealing) {
+      setPendingSpellDamage({
+        spellName: `${spellDisplayName(spell)} · ${option.label}`,
+        formula,
+        damageType: option.damageType,
+        ...(spell.saveOrAttack?.type === "save" && spell.saveSuccess
+          ? { saveSuccess: spell.saveSuccess }
+          : {}),
+      });
+      setPendingSpellDamageRoll(null);
+      return;
+    }
     const result = await performRoll(
       formula,
       `${spellDisplayName(spell)} · ${option.label} (${option.damageType ?? "hatás"})`,
