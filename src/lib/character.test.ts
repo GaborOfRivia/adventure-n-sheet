@@ -815,6 +815,10 @@ describe("Fighter PHB 2024 class progression data", () => {
     const indomitable = fighter?.features.find((feature) => feature.id === "indomitable");
     expect(indomitable?.uses?.scaling?.values).toEqual([{ level: 13, value: "2" }, { level: 17, value: "3" }]);
     expect(SRD_CONTENT.classes.find((entry) => entry.id === "fighter")?.source).toBe("PHB2024");
+    const interception = SRD_CONTENT.feats.find((feat) => feat.id === "interception")?.features[0]?.description ?? "";
+    const protection = SRD_CONTENT.feats.find((feat) => feat.id === "protection")?.features[0]?.description ?? "";
+    expect(interception).toContain("tőled legfeljebb 5 lábra lévő");
+    expect(protection).toContain("pajzsot tartasz");
   });
 });
 
