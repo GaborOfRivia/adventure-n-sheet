@@ -112,6 +112,13 @@ const srd = contentPackSchema.parse({
   ],
   subclasses: [
     {
+      id: "eldritch-knight",
+      name: "Misztikus lovag",
+      source: "SRD5.2",
+      classId: "fighter",
+      features: [],
+    },
+    {
       id: "champion",
       name: "Bajnok",
       source: "SRD5.2",
