@@ -919,6 +919,9 @@ export function deriveSheet(
   if (isCircleOfTheStars && starsDruidLevel >= 14 && starryFormActive) {
     damageResistances.push("bludgeoning", "piercing", "slashing");
   }
+  if (activeWildShapeForm?.damageResistances) {
+    damageResistances.push(...activeWildShapeForm.damageResistances);
+  }
 
   if (
     character.barbarianZealotRageOfTheGodsActive === true &&
