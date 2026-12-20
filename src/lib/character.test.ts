@@ -3,6 +3,7 @@ import {
   defaultCharacter,
   BARBARIAN_WEAPON_MASTERY_WEAPONS,
   barbarianWeaponMasteryCount,
+  fighterWeaponMasteryCount,
   batteringRootsMasteryOptions,
   abilityScoreImprovementLevels,
   grantsAbilityScoreImprovement,
@@ -90,7 +91,7 @@ describe("Fighter Weapon Mastery progression", () => {
   it("normalizes Fighter choices to the class limit and valid unique PHB weapons", () => {
     const character = defaultCharacter();
     character.classLevels = [{ classId: "fighter", level: 4 }];
-    character.fighterWeaponMasteryChoices = ["longsword", "longsword", "longbow", "invalid", "rapier"];
+    character.fighterWeaponMasteryChoices = ["longsword", "longsword", "longbow", "rapier", "invalid"];
     const normalized = normalizeCharacter(character, [SRD_CONTENT]);
     expect(normalized?.fighterWeaponMasteryChoices).toEqual(["longsword", "", "longbow", "rapier"]);
   });
