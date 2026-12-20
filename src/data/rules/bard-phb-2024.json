@@ -1015,7 +1015,7 @@
       "englishName": "Shatter",
       "source": "PHB2024",
       "features": [],
-      "description": "Éles, fájdalmas hangrobbanást keltesz egy pont körül. A területen lévő lények Állóképesség-mentőt dobnak; sikertelenség esetén mennydörgéssebzést szenvednek, a szervetlen anyagok pedig különösen sérülékenyek.",
+      "description": "Éles, fájdalmas hangrobbanást keltesz egy pont körül. A területen lévő lények Állóképesség-mentőt dobnak; sikertelenség esetén 3d8 mennydörgéssebzést szenvednek, siker esetén ennek felét. A kőből, kristályból vagy fémből készült, nem mágikus tárgyak és szerkezetek is sérülnek. Magasabb szintű varázslathely használatakor a sebzés minden helyszinttel 1d8-cal nő.",
       "school": "Evocation",
       "level": 2,
       "castingTime": "1 akció",
@@ -1034,7 +1034,18 @@
       ],
       "classIds": [
         "bard"
-      ]
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "damageFormula": "3d8",
+      "damageType": "mennydörgés",
+      "saveSuccess": "half",
+      "upcast": {
+        "formulaPerLevel": "1d8",
+        "startsAtLevel": 3
+      }
     },
     {
       "id": "suggestion",
