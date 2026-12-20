@@ -988,7 +988,7 @@
       "englishName": "Phantasmal Force",
       "source": "PHB2024",
       "features": [],
-      "description": "Egy lény elméjében olyan illúziót keltesz, amelyet valóságosnak érzékel. A célpont az illúzióval összefüggő hatásokat valósnak hiszi, és a varázslat pszichikus sebzést is okozhat.",
+      "description": "Egy általad látott lény elméjében legfeljebb 10 lábnyi kockába zárt illúziót hozol létre; a célpont Intelligencia-mentődobást tesz. Sikertelen mentő esetén az illúziót valóságosnak érzékeli, és a hatás tartama alatt a veszélyes illúzió körödönként 2d8 pszichikus sebzést okozhat neki, ha a célpont az illúzió területén vagy attól legfeljebb 5 lábra van. A célpont Tanulmányozás-akcióval és sikeres Intelligencia (Vizsgálódás) próbával felismerheti az illúziót, ekkor a varázslat véget ér.",
       "school": "Illusion",
       "level": 2,
       "castingTime": "1 akció",
@@ -1007,6 +1007,20 @@
       ],
       "classIds": [
         "bard"
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "int"
+      },
+      "damageFormula": "2d8",
+      "damageType": "pszichikus",
+      "rollOptions": [
+        {
+          "id": "phantasmal-force-turn",
+          "label": "Fantomerő – körönkénti sebzés",
+          "formula": "2d8",
+          "damageType": "pszichikus"
+        }
       ]
     },
     {
