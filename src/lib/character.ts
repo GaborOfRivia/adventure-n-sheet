@@ -217,6 +217,9 @@ export interface Character {
   fighterWeaponMasteryChoices?: string[];
   fighterWeaponMasteryChangedSinceLongRest?: boolean;
   fighterFightingStyleFeatIds?: string[];
+  fighterActionSurgeUsedThisTurn?: boolean;
+  fighterActionSurgeActive?: boolean;
+  fighterTacticalShiftAvailable?: boolean;
   /** Whether the character wears heavy armor; undefined preserves legacy armor behavior. */
   wearingHeavyArmor?: boolean;
   /** Whether Instinctive Pounce movement is still available for the current Rage. */
@@ -1100,6 +1103,9 @@ export function normalizeCharacter(
           content.some((pack) => pack.feats.some((feat) => feat.id === id && feat.category === "fighting-style"))
         ))].slice(0, 1)
       : [],
+    fighterActionSurgeUsedThisTurn: r.fighterActionSurgeUsedThisTurn === true,
+    fighterActionSurgeActive: r.fighterActionSurgeActive === true,
+    fighterTacticalShiftAvailable: r.fighterTacticalShiftAvailable === true,
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
     hp: {
       ...d.hp,
