@@ -187,6 +187,13 @@
       },
       "damageFormula": "1d10",
       "damageType": "szúró",
+      "secondaryDamage": {
+        "formula": "2d6",
+        "damageType": "hideg",
+        "saveAbility": "dex",
+        "saveSuccess": "half",
+        "upcast": { "formulaPerLevel": "1d6", "startsAtLevel": 1 }
+      },
       "features": [],
       "classes": [
         "druid",
