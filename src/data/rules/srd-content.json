@@ -5352,7 +5352,7 @@
         "material": false,
         "materialDescription": ""
       },
-      "damageFormula": "3d8+@wis.mod",
+      "damageFormula": "5d8+@spell.mod",
       "damageType": "gyógyítás",
       "upcast": {
         "formulaPerLevel": "1d8",
@@ -5360,12 +5360,14 @@
       },
       "englishName": "Mass Cure Wounds",
       "classes": [
-        "druid",
-        "cleric"
+        "bard",
+        "cleric",
+        "druid"
       ],
       "classIds": [
-        "druid",
-        "cleric"
+        "bard",
+        "cleric",
+        "druid"
       ]
     },
     {
