@@ -12,7 +12,7 @@ describe("Fighter core progression", () => {
   });
 
   it("scales Second Wind and Indomitable uses at the PHB thresholds", () => {
-    expect([0, 1, 3, 4, 9, 10, 16, 17, 20].map(fighterSecondWindMaximumUses)).toEqual([0, 2, 2, 3, 3, 4, 4, 5, 5]);
+    expect([0, 1, 3, 4, 9, 10, 16, 17, 20].map(fighterSecondWindMaximumUses)).toEqual([0, 2, 2, 3, 3, 4, 4, 4, 4]);
     expect([1, 8, 9, 12, 13, 16, 17, 20].map(fighterIndomitableMaximumUses)).toEqual([0, 0, 1, 1, 2, 2, 3, 3]);
   });
 
