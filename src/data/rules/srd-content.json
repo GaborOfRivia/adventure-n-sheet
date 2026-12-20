@@ -6299,7 +6299,10 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Power Word Heal"
+      "englishName": "Power Word Heal",
+      "healingMode": "full",
+      "classes": ["bard", "cleric"],
+      "classIds": ["bard", "cleric"]
     },
     {
       "source": "PHB2024",
