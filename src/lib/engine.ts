@@ -422,7 +422,7 @@ export function spellDamageFormulaAtLevel(spell: SpellRule, slotLevel: number): 
 }
 
 export function scaleCantripDamageFormula(formula: string, characterLevel: number): string {
-  const match = formula.trim().match(/^(\\d+)d(\\d+)$/i);
+  const match = formula.trim().match(/^(\d+)d(\d+)$/i);
   if (!match) return formula;
   const baseDice = Number(match[1]);
   const dieSize = match[2];
