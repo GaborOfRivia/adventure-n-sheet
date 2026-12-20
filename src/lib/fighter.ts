@@ -11,5 +11,5 @@ export function fighterIndomitableMaximumUses(level: number): number {
 }
 
 export function fighterTacticalShiftDistance(speed: number): number {
-  return Math.max(0, Math.floor(speed / 2));
+  return Math.max(0, speed / 2);
 }
