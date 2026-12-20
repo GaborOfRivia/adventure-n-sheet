@@ -216,6 +216,7 @@ export interface Character {
   barbarianWeaponMasteryChangedSinceLongRest?: boolean;
   fighterWeaponMasteryChoices?: string[];
   fighterWeaponMasteryChangedSinceLongRest?: boolean;
+  fighterFightingStyleFeatIds?: string[];
   /** Whether the character wears heavy armor; undefined preserves legacy armor behavior. */
   wearingHeavyArmor?: boolean;
   /** Whether Instinctive Pounce movement is still available for the current Rage. */
@@ -1093,6 +1094,12 @@ export function normalizeCharacter(
           typeof choice === "string" && WEAPON_CATALOG.some((weapon) => weapon.id === choice) && all.indexOf(choice) === index ? choice : "")
       : [],
     fighterWeaponMasteryChangedSinceLongRest: r.fighterWeaponMasteryChangedSinceLongRest === true,
+    fighterFightingStyleFeatIds: Array.isArray(r.fighterFightingStyleFeatIds)
+      ? [...new Set(r.fighterFightingStyleFeatIds.filter((id): id is string =>
+          typeof id === "string" &&
+          content.some((pack) => pack.feats.some((feat) => feat.id === id && feat.category === "fighting-style"))
+        ))].slice(0, 1)
+      : [],
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
     hp: {
       ...d.hp,
