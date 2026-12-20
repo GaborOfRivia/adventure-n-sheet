@@ -183,6 +183,7 @@ export const spellSchema = z.object({
       ability: abilitySchema.optional(),
     })
     .optional(),
+  saveSuccess: z.enum(["half", "none"]).optional(),
   damageFormula: formulaSchema.optional(),
   damageType: z.string().trim().optional(),
   targetUpcast: z.object({
