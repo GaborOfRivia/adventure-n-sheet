@@ -3686,7 +3686,7 @@
       "name": "Segítség",
       "level": 2,
       "school": "Abjuráció",
-      "description": "Legfeljebb három lény maximális és aktuális életerejét megnöveled a varázslat időtartamára. A célpontok ugyanennyi életerőt vissza is nyernek. Minden, a 2. szint feletti varázslathelyszint után további 5-tel növeled a célpontok maximális és aktuális életerejét.",
+      "description": "Legfeljebb három, a hatótávon belül lévő lényt választasz. Mindegyik célpont aktuális és maximális ÉP-je 5-tel nő a varázslat 8 órás időtartamára. A célpontok azonnal vissza is nyernek 5 ÉP-t. Magasabb szintű varázslathely használatakor a 2. szint feletti minden további szint után célpontonként további 5 ÉP-vel nő az aktuális és maximális ÉP.",
       "castingTime": "1 akció",
       "range": "30 láb",
       "duration": "8 óra",
@@ -3721,7 +3721,7 @@
       "name": "Jóslat",
       "level": 2,
       "school": "Jóslás",
-      "description": "Rituális jelekkel egy meghatározott cselekvés várható eredményéről kérdezed a túlvilági erőket, ha azt a következő 30 percen belül végrehajtanád. A válasz kedvező, kedvezőtlen, vegyes vagy semleges előjelű lehet; ugyanazt a kérdést ismételve a jóslat megbízhatatlanná válhat.",
+      "description": "Rituális jóslással egy túlvilági hatalomtól kérsz előjelet egy olyan cselekvés várható eredményéről, amelyet a következő 30 percen belül tervezel végrehajtani. A KM az előjelek táblázata alapján ad választ: kedvező, kedvezőtlen, kedvező és kedvezőtlen egyszerre, vagy semleges eredményt. A varázslat nem tárja fel a cselekvés minden részletét, hanem annak várható kimenetelére ad útmutatást.",
       "castingTime": "1 perc",
       "range": "Önmagad",
       "duration": "Azonnali",
@@ -4204,7 +4204,7 @@
       "name": "Holttest megelevenítése",
       "level": 3,
       "school": "Nekromancia",
-      "description": "Egy hatótávon belüli, közepes vagy kisebb Humanoid csontkupacát vagy holttestét választod. A csontkupacból Csontváz, a holttestből Zombi lesz, amely a parancsaidnak engedelmeskedik. Bónuszakcióként mentálisan parancsot adhatsz az általad ezzel a varázslattal létrehozott élőhalottaknak, ha legfeljebb 60 lábra vannak tőled. Az élőhalottak 24 órán át állnak az irányításod alatt; ennek meghosszabbításához a határidő lejárta előtt újra el kell varázsolnod a varázslatot rájuk. Magasabb szintű varázslathelyenként, a 3. szint felett, további két élőhalottat hozhatsz létre vagy tarthatsz irányításod alatt. Minden további lényhez külön csontkupac vagy holttest szükséges.",
+      "description": "Egy 10 lábon belül lévő, Közepes vagy Kicsi Humanoid csontkupacát vagy holttestét választod. A csontokból Csontváz, a holttestből Zombi lesz. A létrehozott élőhalott a te irányításod alatt áll 24 órán át. A köreidben bónuszakcióval mentálisan parancsot adhatsz bármely általad ezzel a varázslattal létrehozott élőhalottnak, ha legfeljebb 60 lábra van tőled; egyszerre többnek is kiadhatod ugyanazt a parancsot. Meghatározod, milyen cselekvést hajtson végre és hová mozogjon a következő körében, vagy általános feladatot adhatsz neki. Parancs nélkül a Dodge akciót használja, és csak a veszély elkerülése érdekében mozog. A kapott parancsot a feladat teljesítéséig követi. A 24 óra letelte után megszűnik az irányításod. Ha a lejárat előtt újra elmondod rajta a varázslatot, további 24 órára fenntarthatod az irányítást; ilyenkor legfeljebb négy, ezzel a varázslattal létrehozott élőhalott feletti irányítást erősíthetsz meg új lény létrehozása helyett. A 3. szint feletti minden további varázslathelyszint két további élőhalott létrehozását vagy irányításának megerősítését teszi lehetővé; mindegyikhez külön holttest vagy csontkupac szükséges.",
       "castingTime": "1 perc",
       "range": "10 láb",
       "duration": "Azonnali",
@@ -6102,7 +6102,7 @@
       "name": "Mágiaellenes mező",
       "level": 8,
       "school": "Abjuráció",
-      "description": "Láthatatlan, mozdulatlan mező vesz körül 10 láb sugarú térben, amely elnyomja a mágikus hatásokat. A mezőn belül a varázslatok és mágikus tulajdonságok nem működnek, és a kívülről érkező varázslatok sem hatnak a bent lévőkre.",
+      "description": "Mágiaellenes aura vesz körül 10 láb sugarú Emanációban, és a varázslat legfeljebb 1 órán át, összpontosítással tart. Az aurán belül nem lehet varázslatot elmondani, Mágia akciót végrehajtani vagy más mágikus hatást létrehozni; ezek a hatások nem célozhatják és más módon sem befolyásolhatják az aurán belüli dolgokat. A mágikus tárgyak mágikus tulajdonságai az aurán belül nem működnek. A varázslatok és más mágia hatásterületei nem terjedhetnek be az aurába. Teleportáció és síkok közötti utazás nem lehetséges az aurán belülre vagy onnan kifelé, a portálok pedig ideiglenesen bezáródnak, ha az aura érinti őket. A már aktív varázslatok hatása – ereklyék vagy istenségek által létrehozott hatások kivételével – elnyomódik az aurán belül; az elnyomás ideje beleszámít a varázslat időtartamába. A Mágia szétoszlatása nem szünteti meg ezt az aurát, és két Antimágia mező nem oltja ki egymást.",
       "castingTime": "1 akció",
       "range": "Önmagad (10 láb aura)",
       "duration": "Összpontosítás, legfeljebb 1 óra",
@@ -6302,8 +6302,12 @@
       },
       "healingMode": "pool",
       "englishName": "Mass Heal",
-      "classes": ["cleric"],
-      "classIds": ["cleric"]
+      "classes": [
+        "cleric"
+      ],
+      "classIds": [
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -6326,8 +6330,14 @@
       },
       "englishName": "Power Word Heal",
       "healingMode": "full",
-      "classes": ["bard", "cleric"],
-      "classIds": ["bard", "cleric"]
+      "classes": [
+        "bard",
+        "cleric"
+      ],
+      "classIds": [
+        "bard",
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -6486,7 +6496,7 @@
       "source": "PHB2024",
       "level": 4,
       "school": "Jóslás",
-      "description": "Létrehozol egy láthatatlan, sebezhetetlen szemet a hatótávon belül. Mentálisan kapod a szem által látott képeket, amely minden irányba képes nézni, és 30 láb hatótávú sötétlátással rendelkezik. Bónuszakcióként legfeljebb 30 lábbal mozgathatod bármely irányba. Szilárd akadály nem engedi át, de legalább 1 hüvelyk átmérőjű nyíláson átfér.",
+      "description": "Létrehozol egy láthatatlan, sebezhetetlen mágikus szemet a hatótávon belül, amely a varázslat legfeljebb 1 órás, összpontosítást igénylő időtartama alatt lebeg. Mentálisan megkapod a szem által érzékelt képeket; minden irányba képes látni, és 30 láb hatótávolságú sötétlátással rendelkezik. Bónuszakcióként legfeljebb 30 lábbal mozgathatod bármely irányba. Szilárd akadályon nem tud áthaladni, de legalább 1 hüvelyk átmérőjű nyíláson keresztül tud jutni.",
       "castingTime": "1 akció",
       "range": "30 láb",
       "duration": "Összpontosítás, legfeljebb 1 óra",
