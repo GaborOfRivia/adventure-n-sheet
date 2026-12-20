@@ -341,3 +341,9 @@ export function isWildShapeFormKnown(
 export function shouldEndDruidFormsOnZeroHitPoints(currentHitPoints: number): boolean {
   return currentHitPoints <= 0;
 }
+
+
+/** Wild Shape ends when the Druid gains the Incapacitated condition. */
+export function shouldEndWildShapeOnCondition(conditions: readonly string[]): boolean {
+  return conditions.some((condition) => ["incapacitated", "paralyzed", "petrified", "stunned", "unconscious"].includes(condition));
+}
