@@ -4233,6 +4233,14 @@
       "classIds": [
         "druid",
         "cleric"
+      ],
+      "rollOptions": [
+        {
+          "id": "aura-of-vitality-heal",
+          "label": "Életerő aurája – gyógyítás",
+          "formula": "2d6",
+          "damageType": "gyógyítás"
+        }
       ]
     },
     {
