@@ -3033,12 +3033,14 @@
       "classes": [
         "bard",
         "cleric",
-        "druid"
+        "druid",
+        "paladin"
       ],
       "classIds": [
         "bard",
         "cleric",
-        "druid"
+        "druid",
+        "paladin"
       ]
     },
     {
@@ -6288,13 +6290,13 @@
       "name": "Tömeges gyógyítás",
       "level": 9,
       "school": "Abjuráció",
-      "description": "Gyógyító energia árad belőled, amely legfeljebb 700 ÉP-t oszthatsz szét tetszőleges számú, általad látott, 60 lábon belüli lény között. A varázslat megszüntet a Megvakult, Megsüketült és Mérgezett állapotot is.",
+      "description": "Gyógyító energia árad belőled. Legfeljebb 700 ÉP-t oszthatsz szét tetszőleges számú, általad látott, 50 lábon belüli lény között. A varázslattal meggyógyított lényekről a Megvakult, Megsüketült és Mérgezett állapot is lekerül.",
       "castingTime": "1 akció",
-      "range": "60 láb",
+      "range": "50 láb",
       "duration": "Azonnali",
       "components": {
         "verbal": true,
-        "somatic": false,
+        "somatic": true,
         "material": false,
         "materialDescription": ""
       },

@@ -2378,4 +2378,18 @@ describe("PHB 2024 healing spell data", () => {
     expect(spell?.upcast).toEqual({ formulaPerLevel: "1d8", startsAtLevel: 5 });
     expect(spell?.classIds).toEqual(["bard", "cleric", "druid"]);
   });
+
+  it("uses the PHB range and pool wording for Mass Heal", () => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "mass-heal");
+    expect(spell?.range).toBe("50 láb");
+    expect(spell?.healingMode).toBe("pool");
+    expect(spell?.components.somatic).toBe(true);
+    expect(spell?.description).toContain("Legfeljebb 700 ÉP-t oszthatsz szét");
+    expect(spell?.description).toContain("50 lábon belüli");
+  });
+
+  it("includes Paladin in Cure Wounds availability", () => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "cure-wounds");
+    expect(spell?.classIds).toEqual(["bard", "cleric", "druid", "paladin"]);
+  });
 });
