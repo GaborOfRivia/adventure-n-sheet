@@ -340,6 +340,7 @@ function Index() {
   const [searUndeadEnabled, setSearUndeadEnabled] = useState(true);
   const [lastResourceUse, setLastResourceUse] = useState<{ id: string; name: string; max: number } | null>(null);
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
+  const [fighterTacticalMindDc, setFighterTacticalMindDc] = useState("10");
   const [peerlessTargetDraft, setPeerlessTargetDraft] = useState<{ result: RollResult; targetNumber: string } | null>(null);
   const [peerlessSkillMessage, setPeerlessSkillMessage] = useState<string | null>(null);
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
@@ -5986,6 +5987,63 @@ function Index() {
                               Ösztönös rávetődés · mozgás felhasználása
                             </button>
                             <small>A tényleges mozgást és a token elhelyezését az Owlbear térképen te intézed.</small>
+                          </div>
+                        )}
+                        {entry.feature.id === "tactical-mind" && (
+                          <div className="ddb-feature-controls">
+                            <small>Sikertelen képességpróba után dobhatsz 1d10-et, és hozzáadhatod az eredeti próbához. Ha így sikerül, elköltöd az Új lendület egyik használatát; ha továbbra is sikertelen, a használat megmarad.</small>
+                            <label className="ddb-inline-edit">
+                              A próba célszáma
+                              <input
+                                type="number"
+                                min="1"
+                                max="100"
+                                value={fighterTacticalMindDc}
+                                onChange={(event) => setFighterTacticalMindDc(event.target.value)}
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              className="ddb-secondary-button"
+                              disabled={
+                                !derived.resources.some((item) => item.id === "fighter.second-wind" && item.current > 0) ||
+                                !(rollLog[0]?.kind === "skill" || (rollLog[0]?.kind === "check" && rollLog[0]?.natural !== undefined)) ||
+                                rollLog[0]?.label.toLowerCase().includes("taktikus elme") === true ||
+                                !Number.isFinite(Number(fighterTacticalMindDc)) ||
+                                Number(fighterTacticalMindDc) < 1 ||
+                                Number(fighterTacticalMindDc) > 100 ||
+                                Number(fighterTacticalMindDc) <= (rollLog[0]?.total ?? 0) ||
+                                !rollReady
+                              }
+                              onClick={async () => {
+                                const priorCheck = rollLog[0];
+                                const dc = Number(fighterTacticalMindDc);
+                                const secondWind = derived.resources.find((item) => item.id === "fighter.second-wind");
+                                if (
+                                  !priorCheck ||
+                                  !(priorCheck.kind === "skill" || (priorCheck.kind === "check" && priorCheck.natural !== undefined)) ||
+                                  priorCheck.total >= dc ||
+                                  !secondWind ||
+                                  secondWind.current <= 0 ||
+                                  !reserveResource(secondWind.id)
+                                ) return;
+                                try {
+                                  const bonusRoll = await performRoll("1d10", "Taktikus elme · d10 bónusz", "check", false, "check", "normal");
+                                  if (!bonusRoll) return;
+                                  const newTotal = priorCheck.total + bonusRoll.total;
+                                  if (newTotal >= dc) {
+                                    spendFeatureResource(secondWind);
+                                    setSpellCastNotice(`A Taktikus elme sikeressé tette a próbát: ${priorCheck.total} + ${bonusRoll.total} = ${newTotal} (DC ${dc}). Az Új lendület használat elköltve.`);
+                                  } else {
+                                    setSpellCastNotice(`A Taktikus elme után is sikertelen: ${priorCheck.total} + ${bonusRoll.total} = ${newTotal} (DC ${dc}). Az Új lendület használat megmaradt.`);
+                                  }
+                                } finally {
+                                  releaseResource(secondWind.id);
+                                }
+                              }}
+                            >
+                              Taktikus elme használata
+                            </button>
                           </div>
                         )}
                         {entry.feature.id === "fighting-style" && (
