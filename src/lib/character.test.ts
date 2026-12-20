@@ -84,8 +84,8 @@ describe("Barbarian Weapon Mastery progression", () => {
 
 describe("Fighter Weapon Mastery progression", () => {
   it("grants 3 choices at level 1, then 4, 5, and 6 at the PHB thresholds", () => {
-    expect([0, 1, 3, 4, 8, 9, 15, 16, 20].map(fighterWeaponMasteryCount)).toEqual([
-      0, 3, 3, 4, 4, 5, 5, 6, 6,
+    expect([0, 1, 3, 4, 8, 9, 10, 15, 16, 20].map(fighterWeaponMasteryCount)).toEqual([
+      0, 3, 3, 4, 4, 4, 5, 5, 6, 6,
     ]);
   });
 

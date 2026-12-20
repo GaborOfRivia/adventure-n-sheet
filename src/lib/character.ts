@@ -67,9 +67,9 @@ export function barbarianWeaponMasteryCount(level: number): number {
   return level >= 10 ? 4 : level >= 4 ? 3 : level >= 1 ? 2 : 0;
 }
 
-/** 2024 PHB Fighter Weapon Mastery choices: 3, then +1 at levels 4, 9, and 16. */
+/** 2024 PHB Fighter Weapon Mastery choices: 3, then +1 at levels 4, 10, and 16. */
 export function fighterWeaponMasteryCount(level: number): number {
-  return level >= 16 ? 6 : level >= 9 ? 5 : level >= 4 ? 4 : level >= 1 ? 3 : 0;
+  return level >= 16 ? 6 : level >= 10 ? 5 : level >= 4 ? 4 : level >= 1 ? 3 : 0;
 }
 
 export interface Attack {

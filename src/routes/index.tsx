@@ -7970,7 +7970,7 @@ function Index() {
               return (
                 <section className="ddb-feature-controls">
                   <strong>Fegyvermesteri jártasság (Weapon Mastery) · {choices.filter(Boolean).length}/{choiceCount}</strong>
-                  <small>Három egyszerű vagy hadi fegyvertípus közül választhatsz, közelharci és távolsági fegyvereket is beleértve. A választási keret a 4., 9. és 16. Harcos-szinten nő eggyel. Hosszú pihenőnként egy korábbi választást cserélhetsz le.</small>
+                  <small>Három egyszerű vagy hadi fegyvertípus közül választhatsz, közelharci és távolsági fegyvereket is beleértve. A választási keret a 4., 10. és 16. Harcos-szinten nő eggyel. Hosszú pihenőnként egy korábbi választást cserélhetsz le.</small>
                   {Array.from({ length: choiceCount }, (_, index) => (
                     <label className="ddb-inline-edit" key={index}>
                       Fegyverválasztás {index + 1}
