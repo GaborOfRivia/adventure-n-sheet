@@ -1878,7 +1878,8 @@
       "classIds": [
         "druid"
       ],
-      "features": []
+      "features": [],
+      "saveSuccess": "half"
     },
     {
       "id": "foresight",
