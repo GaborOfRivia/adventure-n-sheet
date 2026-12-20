@@ -73,9 +73,9 @@ describe("Equipment and Wild Shape character data", () => {
 });
 
 describe("Barbarian Weapon Mastery progression", () => {
-  it("grants the correct number of weapon mastery choices at each level threshold", () => {
-    expect([0, 1, 3, 4, 7, 8, 11, 12, 15, 16, 18, 19, 20].map(barbarianWeaponMasteryCount)).toEqual([
-      0, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7,
+  it("grants the PHB 2024 number of weapon mastery choices at each level threshold", () => {
+    expect([0, 1, 3, 4, 7, 8, 9, 10, 11, 15, 16, 19, 20].map(barbarianWeaponMasteryCount)).toEqual([
+      0, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4,
     ]);
   });
 });

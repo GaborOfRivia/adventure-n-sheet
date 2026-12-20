@@ -63,7 +63,7 @@ export const BARBARIAN_WEAPON_MASTERY_WEAPONS = [
 { id: "warhammer", label: "Harci pöröly (Warhammer)" }, { id: "whip", label: "Ostor (Whip)" },
 ] as const;
 export function barbarianWeaponMasteryCount(level: number): number {
-  return level >= 19 ? 7 : level >= 16 ? 6 : level >= 12 ? 5 : level >= 8 ? 4 : level >= 4 ? 3 : level >= 1 ? 2 : 0;
+  return level >= 10 ? 4 : level >= 4 ? 3 : level >= 1 ? 2 : 0;
 }
 
 export interface Attack {
