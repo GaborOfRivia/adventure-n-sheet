@@ -80,6 +80,22 @@ describe("Barbarian Weapon Mastery progression", () => {
   });
 });
 
+describe("Fighter Weapon Mastery progression", () => {
+  it("grants 3 choices at level 1, then 4, 5, and 6 at the PHB thresholds", () => {
+    expect([0, 1, 3, 4, 8, 9, 15, 16, 20].map(fighterWeaponMasteryCount)).toEqual([
+      0, 3, 3, 4, 4, 5, 5, 6, 6,
+    ]);
+  });
+
+  it("normalizes Fighter choices to the class limit and valid unique PHB weapons", () => {
+    const character = defaultCharacter();
+    character.classLevels = [{ classId: "fighter", level: 4 }];
+    character.fighterWeaponMasteryChoices = ["longsword", "longsword", "longbow", "invalid", "rapier"];
+    const normalized = normalizeCharacter(character, [SRD_CONTENT]);
+    expect(normalized?.fighterWeaponMasteryChoices).toEqual(["longsword", "", "longbow", "rapier"]);
+  });
+});
+
 describe("World Tree Battering Roots mastery options", () => {
   it("offers only a different mastery property from Push or Topple", () => {
     expect(batteringRootsMasteryOptions("push")).toEqual(["topple"]);
