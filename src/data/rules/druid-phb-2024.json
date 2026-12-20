@@ -192,7 +192,10 @@
         "damageType": "hideg",
         "saveAbility": "dex",
         "saveSuccess": "none",
-        "upcast": { "formulaPerLevel": "1d6", "startsAtLevel": 1 }
+        "upcast": {
+          "formulaPerLevel": "1d6",
+          "startsAtLevel": 1
+        }
       },
       "features": [],
       "classes": [
@@ -552,7 +555,19 @@
         "wizard"
       ],
       "features": [],
-      "saveSuccess": "half"
+      "saveSuccess": "half",
+      "rollOptions": [
+        {
+          "id": "sphere-damage",
+          "label": "Lánggömb sebzése",
+          "formula": "2d6",
+          "damageType": "tűz",
+          "upcast": {
+            "formulaPerLevel": "1d6",
+            "startsAtLevel": 2
+          }
+        }
+      ]
     },
     {
       "id": "gust-of-wind",
@@ -627,7 +642,19 @@
         "druid"
       ],
       "features": [],
-      "saveSuccess": "half"
+      "saveSuccess": "half",
+      "rollOptions": [
+        {
+          "id": "moonbeam-damage",
+          "label": "Holdfénysugár sebzése",
+          "formula": "2d10",
+          "damageType": "sugárzó",
+          "upcast": {
+            "formulaPerLevel": "1d10",
+            "startsAtLevel": 2
+          }
+        }
+      ]
     },
     {
       "id": "spike-growth",
@@ -658,7 +685,15 @@
         "druid",
         "ranger"
       ],
-      "features": []
+      "features": [],
+      "rollOptions": [
+        {
+          "id": "spike-growth-damage",
+          "label": "Tövismező sebzése (minden megtett 5 láb után)",
+          "formula": "2d4",
+          "damageType": "szúró"
+        }
+      ]
     },
     {
       "id": "summon-beast",
@@ -725,7 +760,29 @@
         "formulaPerLevel": "1d10",
         "startsAtLevel": 3
       },
-      "saveSuccess": "half"
+      "saveSuccess": "half",
+      "rollOptions": [
+        {
+          "id": "lightning-damage",
+          "label": "Villámhívás sebzése",
+          "formula": "3d10",
+          "damageType": "villám",
+          "upcast": {
+            "formulaPerLevel": "1d10",
+            "startsAtLevel": 3
+          }
+        },
+        {
+          "id": "storm-lightning-damage",
+          "label": "Villámhívás sebzése (kinti viharban)",
+          "formula": "4d10",
+          "damageType": "villám",
+          "upcast": {
+            "formulaPerLevel": "1d10",
+            "startsAtLevel": 3
+          }
+        }
+      ]
     },
     {
       "id": "conjure-animals",
@@ -1026,7 +1083,19 @@
         "formulaPerLevel": "1d8",
         "startsAtLevel": 5
       },
-      "saveSuccess": "half"
+      "saveSuccess": "half",
+      "rollOptions": [
+        {
+          "id": "woodland-beings-damage",
+          "label": "Erdei lények megidézése · ismétlődő sebzés",
+          "formula": "5d8",
+          "damageType": "erő",
+          "upcast": {
+            "formulaPerLevel": "1d8",
+            "startsAtLevel": 5
+          }
+        }
+      ]
     },
     {
       "id": "dominate-beast",
@@ -1845,7 +1914,15 @@
         "wizard"
       ],
       "features": [],
-      "saveSuccess": "half"
+      "saveSuccess": "half",
+      "rollOptions": [
+        {
+          "id": "incendiary-cloud-damage",
+          "label": "Gyújtófelhő sebzése",
+          "formula": "10d8",
+          "damageType": "tűz"
+        }
+      ]
     },
     {
       "id": "tsunami",
