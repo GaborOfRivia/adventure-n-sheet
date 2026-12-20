@@ -43,7 +43,7 @@
         },
         {
           "id": "second-wind",
-          "name": "Második szél",
+          "name": "Új lendület",
           "level": 1,
           "description": "Bónuszakcióként visszanyersz 1d10 + Harcos-szinted mennyiségű ÉP-t. Két használatod van; rövid pihenő végén egyet, hosszú pihenő végén mindet visszanyered. 4. szinten 3, 10. szinten 4 használatod lesz.",
           "activation": "bonus",
@@ -68,7 +68,7 @@
           "effects": [
             {
               "type": "roll",
-              "label": "Második szél · gyógyítás",
+              "label": "Új lendület · gyógyítás",
               "formula": "1d10+@class.fighter.level"
             }
           ]
@@ -106,7 +106,7 @@
           "id": "tactical-mind",
           "name": "Taktikus elme",
           "level": 2,
-          "description": "Ha egy képességpróbád sikertelen, elkölthetsz egy Második szél-használatot, hogy 1d10-et adj a próbához. Ha így sikerül a próba, a használat elköltöttnek számít; ha továbbra is sikertelen, nem fogyasztja el a használatot.",
+          "description": "Ha egy képességpróbád sikertelen, elkölthetsz egy Új lendület-használatot, hogy 1d10-et adj a próbához. Ha így sikerül a próba, a használat elköltöttnek számít; ha továbbra is sikertelen, nem fogyasztja el a használatot.",
           "activation": "passive",
           "effects": []
         },
@@ -138,7 +138,7 @@
           "id": "tactical-shift",
           "name": "Taktikus helyezkedés",
           "level": 5,
-          "description": "Amikor bónuszakcióként aktiválod a Második szelet, a sebességed felével mozoghatsz anélkül, hogy lehetőség szerinti támadást váltanál ki.",
+          "description": "Amikor bónuszakcióként aktiválod a Új lendületet, a sebességed felével mozoghatsz anélkül, hogy lehetőség szerinti támadást váltanál ki.",
           "activation": "passive",
           "effects": []
         },
