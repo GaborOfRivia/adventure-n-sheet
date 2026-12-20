@@ -2266,7 +2266,7 @@
       "englishName": "Power Word Kill",
       "source": "PHB2024",
       "features": [],
-      "description": "Egyetlen szóval megpróbálsz végezni egy általad látott lénnyel. Ha a célpontnak legfeljebb 100 Életerőpontja van, meghal; különben pszichikus sebzést szenved.",
+      "description": "Egyetlen szóval megpróbálsz végezni egy általad látott lénnyel. Ha a célpontnak legfeljebb 100 Életerőpontja van, meghal. Ha több mint 100 Életerőpontja van, 12d12 pszichikus sebzést szenved. A varázslat nem enged mentődobást.",
       "school": "Enchantment",
       "level": 9,
       "castingTime": "Action",
@@ -2285,7 +2285,9 @@
       ],
       "classIds": [
         "bard"
-      ]
+      ],
+      "damageFormula": "12d12",
+      "damageType": "pszichikus"
     },
     {
       "id": "prismatic-wall",
