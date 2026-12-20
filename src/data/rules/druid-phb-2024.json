@@ -1956,7 +1956,45 @@
         "druid"
       ],
       "features": [],
-      "saveSuccess": "half"
+      "saveSuccess": "half",
+      "rollOptions": [
+        {
+          "id": "tsunami-appearance",
+          "label": "Cunami megjelenése · 6d10",
+          "formula": "6d10",
+          "damageType": "zúzó"
+        },
+        {
+          "id": "tsunami-round-1",
+          "label": "Cunami · első későbbi kör · 5d10",
+          "formula": "5d10",
+          "damageType": "zúzó"
+        },
+        {
+          "id": "tsunami-round-2",
+          "label": "Cunami · második későbbi kör · 4d10",
+          "formula": "4d10",
+          "damageType": "zúzó"
+        },
+        {
+          "id": "tsunami-round-3",
+          "label": "Cunami · harmadik későbbi kör · 3d10",
+          "formula": "3d10",
+          "damageType": "zúzó"
+        },
+        {
+          "id": "tsunami-round-4",
+          "label": "Cunami · negyedik későbbi kör · 2d10",
+          "formula": "2d10",
+          "damageType": "zúzó"
+        },
+        {
+          "id": "tsunami-round-5",
+          "label": "Cunami · ötödik későbbi kör · 1d10",
+          "formula": "1d10",
+          "damageType": "zúzó"
+        }
+      ]
     },
     {
       "id": "foresight",
