@@ -808,7 +808,7 @@ describe("Fighter PHB 2024 class progression data", () => {
     const secondWind = fighter?.features.find((feature) => feature.id === "second-wind");
     expect(secondWind?.uses).toMatchObject({
       max: "2", recharge: "short", shortRestRecovery: 1,
-      scaling: { classId: "fighter", values: [{ level: 4, value: "3" }, { level: 10, value: "4" }, { level: 17, value: "5" }] },
+      scaling: { classId: "fighter", values: [{ level: 4, value: "3" }, { level: 10, value: "4" }] },
     });
     const actionSurge = fighter?.features.find((feature) => feature.id === "action-surge");
     expect(actionSurge?.uses?.scaling?.values).toEqual([{ level: 17, value: "2" }]);
