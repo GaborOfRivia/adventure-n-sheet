@@ -184,6 +184,13 @@ export const spellSchema = z.object({
     })
     .optional(),
   saveSuccess: z.enum(["half", "none"]).optional(),
+  secondaryDamage: z.object({
+    formula: formulaSchema,
+    damageType: z.string().trim().min(1),
+    saveAbility: abilitySchema,
+    saveSuccess: z.enum(["half", "none"]),
+    upcast: z.object({ formulaPerLevel: formulaSchema, startsAtLevel: z.number().int().min(1).max(9) }).optional(),
+  }).optional(),
   damageFormula: formulaSchema.optional(),
   damageType: z.string().trim().optional(),
   targetUpcast: z.object({
