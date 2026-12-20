@@ -5342,9 +5342,9 @@
       "name": "Tömeges sebek gyógyítása",
       "level": 5,
       "school": "Abjuráció",
-      "description": "Gyógyító energia árad egy 30 láb sugarú pontból. Legfeljebb hat, általad választott lény életerőt nyer vissza; a varázslat nem hat élőhalottakra vagy szerkezetekre.",
+      "description": "Gyógyító energia árad egy általad látott, hatótávon belüli pontból. Válassz legfeljebb hat lényt a pont körüli 50 láb sugarú gömbben; mindegyikük 5d8 + a varázslási képességmódosítód értékű életerőt nyer vissza. A varázslat nem hat élőhalottakra vagy szerkezetekre.",
       "castingTime": "1 akció",
-      "range": "60 láb (30 láb sugarú gömb)",
+      "range": "60 láb (50 láb sugarú gömb)",
       "duration": "Azonnali",
       "components": {
         "verbal": true,
