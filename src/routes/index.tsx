@@ -2391,7 +2391,7 @@ function Index() {
         )
         .find((rule) => rule?.spellcasting?.casterType !== "none");
       const isWildHeartRitualSpell = ["speak-with-animals", "beast-sense", "commune-with-nature"].includes(spell.id) && hasWildHeartRitualSpells;
-      const ability = isWildHeartRitualSpell ? "wis" : casterClass?.spellcasting?.ability;
+      const ability = isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
       const abilityModifier =
         ability && ABILITY_IDS.includes(ability as AbilityId)
           ? derived.abilities[ability as AbilityId].modifier
