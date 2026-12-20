@@ -1606,7 +1606,7 @@
           "id": "natures-sanctuary",
           "name": "A természet menedéke",
           "level": 14,
-          "description": "Mágikus cselekvésként elköltheted az Alakváltásod egy használatát, és egy 15 láb oldalhosszúságú kockában kísérteties fákat és indákat idézhetsz meg egy általad látott, 120 lábon belüli talajon lévő pont körül. A terület 1 percig marad meg, vagy amíg Cselekvőképtelen állapotba nem kerülsz vagy meg nem halsz. Te és szövetségeseid félfedezéket kaptok a területen belül; szövetségeseid emellett megkapják a Természet oltalma képességed aktuális ellenállását. Bónuszakcióként a kockát legfeljebb 60 lábbal arrébb helyezheted, egy olyan talajon lévő pontra, amely legfeljebb 120 lábra van tőled.",
+          "description": "Mágikus cselekvésként elköltheted az Alakváltásod egy használatát, és egy 15 láb oldalhosszúságú kockában kísérteties fákat és indákat idézhetsz meg egy 120 lábon belüli talajon lévő pont körül. A terület 1 percig marad meg, vagy amíg Cselekvőképtelen állapotba nem kerülsz vagy meg nem halsz. Te és szövetségeseid félfedezéket kaptok a területen belül; szövetségeseid emellett megkapják a Természet oltalma képességed aktuális ellenállását. Bónuszakcióként a kockát legfeljebb 60 lábbal arrébb helyezheted, egy olyan talajon lévő pontra, amely legfeljebb 120 lábra van tőled.",
           "activation": "action",
           "effects": []
         }
