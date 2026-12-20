@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceDruidNatureSanctuaryDuration, advanceDruidStarryFormDuration, advanceDruidWrathOfSeaDuration, advanceWildShapeDuration, endsDruidNatureSanctuaryOnDeath, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canManifestDruidStarryForm, canManifestDruidWrathOfSea, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseDruidWrathOfSea, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidCosmicOmenMaximumUses, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidStarryArcherDamageFormula, druidStarryChaliceHealingFormula, druidWildShapeLimits, druidWrathOfSeaDamageDice, endsDruidNatureSanctuaryOnCondition, isStarryDragonEligibleRoll, isWildShapeFormKnown, moonlightStepMaximumUses, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, resolveDruidCosmicOmen, starryDragonMinimumD20, shouldEndDruidFormsOnZeroHitPoints, validateWildShapeForm, wildShapeDurationSeconds } from "@/lib/wild-shape";
+import { advanceDruidNatureSanctuaryDuration, advanceDruidStarryFormDuration, advanceDruidWrathOfSeaDuration, advanceWildShapeDuration, endsDruidNatureSanctuaryOnDeath, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canManifestDruidStarryForm, canManifestDruidWrathOfSea, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseDruidWrathOfSea, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidCosmicOmenMaximumUses, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidStarryArcherDamageFormula, druidStarryChaliceHealingFormula, druidWildShapeLimits, druidWrathOfSeaDamageDice, endsDruidNatureSanctuaryOnCondition, isStarryDragonEligibleRoll, isWildShapeFormKnown, moonlightStepMaximumUses, parseChallengeRating, parseWildShapeAttacks, replaceKnownWildShapeForm, resolveDruidCosmicOmen, starryDragonMinimumD20, shouldEndDruidFormsOnZeroHitPoints, validateWildShapeForm, wildShapeAfterLongRest, wildShapeDurationSeconds } from "@/lib/wild-shape";
 
 describe("Druid Wild Shape limits (2024 PHB)", () => {
   it("tracks known form counts, CR limits, and flight progression", () => {
@@ -323,5 +323,37 @@ describe("Druid form ending conditions", () => {
     expect(shouldEndDruidFormsOnZeroHitPoints(0)).toBe(true);
     expect(shouldEndDruidFormsOnZeroHitPoints(-1)).toBe(true);
     expect(shouldEndDruidFormsOnZeroHitPoints(1)).toBe(false);
+  });
+});
+
+
+describe("Wild Shape duration during a Long Rest", () => {
+  it("keeps a level 18–20 form active only for the time remaining after an eight-hour rest", () => {
+    expect(wildShapeAfterLongRest("form-18", 9 * 3600)).toEqual({
+      activeWildShapeFormId: "form-18",
+      wildShapeRemainingSeconds: 3600,
+    });
+    expect(wildShapeAfterLongRest("form-20", 10 * 3600)).toEqual({
+      activeWildShapeFormId: "form-20",
+      wildShapeRemainingSeconds: 2 * 3600,
+    });
+  });
+
+  it("ends a form whose duration expires during the rest", () => {
+    expect(wildShapeAfterLongRest("form-16", 8 * 3600)).toEqual({
+      activeWildShapeFormId: undefined,
+      wildShapeRemainingSeconds: undefined,
+    });
+    expect(wildShapeAfterLongRest("form-10", 5 * 3600)).toEqual({
+      activeWildShapeFormId: undefined,
+      wildShapeRemainingSeconds: undefined,
+    });
+  });
+
+  it("does not preserve an old form when its remaining duration is unknown", () => {
+    expect(wildShapeAfterLongRest("legacy-form", undefined)).toEqual({
+      activeWildShapeFormId: undefined,
+      wildShapeRemainingSeconds: undefined,
+    });
   });
 });
