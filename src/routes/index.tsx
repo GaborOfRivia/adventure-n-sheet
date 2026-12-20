@@ -51,6 +51,7 @@ import {
   ABILITY_IDS,
   CHARACTER_OPTIONS,
   CLASSES,
+  FEATS,
   SKILLS,
   toBackgroundDef,
   toClassDef,
@@ -5977,6 +5978,29 @@ function Index() {
                               Ösztönös rávetődés · mozgás felhasználása
                             </button>
                             <small>A tényleges mozgást és a token elhelyezését az Owlbear térképen te intézed.</small>
+                          </div>
+                        )}
+                        {entry.feature.id === "fighting-style" && (
+                          <div className="ddb-feature-controls">
+                            <label className="ddb-inline-edit">
+                              Választott Harcstílus főadottság
+                              <select
+                                value={character.fighterFightingStyleFeatIds?.[0] ?? ""}
+                                onChange={(event) => setCharacter((current) => ({
+                                  ...current,
+                                  fighterFightingStyleFeatIds: event.target.value ? [event.target.value] : [],
+                                }))}
+                              >
+                                <option value="">Válassz harcstílust…</option>
+                                {FEATS.filter((feat) => feat.category === "fighting-style").map((feat) => (
+                                  <option key={feat.id} value={feat.id}>{feat.name}</option>
+                                ))}
+                              </select>
+                            </label>
+                            {character.fighterFightingStyleFeatIds?.[0] && (
+                              <small>{FEATS.find((feat) => feat.id === character.fighterFightingStyleFeatIds?.[0])?.features[0]?.description}</small>
+                            )}
+                            <small>A Harcos szintlépésekor lecserélheted ezt a választást egy másik Harcstílus főadottságra.</small>
                           </div>
                         )}
                         {entry.feature.id === "primal-knowledge" && (
