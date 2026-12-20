@@ -380,6 +380,15 @@ function Index() {
     primaryDamageTotal?: number;
   } | null>(null);
   const [pendingSpellDamageRoll, setPendingSpellDamageRoll] = useState<RollResult | null>(null);
+  const [steelWindStrike, setSteelWindStrike] = useState<{
+    spellName: string;
+    formula: string;
+    attackBonus: number;
+    beam: number;
+    totalDamage: number;
+    phase: "attack" | "result" | "damage";
+    critical?: boolean;
+  } | null>(null);
   const [countercharmTriggerConfirmed, setCountercharmTriggerConfirmed] = useState(false);
   const [beguilingMagicPendingSpell, setBeguilingMagicPendingSpell] = useState<string | null>(null);
   const [beguilingMagicTarget, setBeguilingMagicTarget] = useState("");
@@ -2486,6 +2495,15 @@ function Index() {
         for (const effect of spellRollFeatures) {
           await executeRollEffect(effect, `${spellDisplayName(spell)} · `, spellContext);
         }
+      } else if (spell.id === "steel-wind-strike" && formula && spell.damageType) {
+        setSteelWindStrike({
+          spellName: spellDisplayName(spell),
+          formula: resolveFormula(formula, spellContext),
+          attackBonus: derived.proficiencyBonus + abilityModifier,
+          beam: 1,
+          totalDamage: 0,
+          phase: "attack",
+        });
       } else if (formula && spell.damageType && !isHealingSpell) {
         const attackResult = spell.saveOrAttack?.type === "attack"
           ? await performRoll(`1d20${signed(derived.proficiencyBonus + abilityModifier)}`, `${spellDisplayName(spell)} · Támadás`, "attack", false, "attack")
@@ -2545,6 +2563,63 @@ function Index() {
       if (useFreeGuidingBolt && starMapResource) releaseResource(starMapResource.id);
       if (viaDivineIntervention && interventionResource) releaseResource(interventionResource.id);
     }
+  }
+
+
+  async function rollSteelWindStrikeAttack() {
+    const pending = steelWindStrike;
+    if (!pending || pending.phase !== "attack" || !rollReady) return;
+    const result = await performRoll(
+      `1d20${signed(pending.attackBonus)}`,
+      `${pending.spellName} · ${pending.beam}. célpont támadása`,
+      "attack",
+      false,
+      "attack",
+    );
+    if (!result) return;
+    setSteelWindStrike({ ...pending, phase: "result", critical: result.natural === 20 });
+  }
+
+  function resolveSteelWindStrikeAttack(hit: boolean) {
+    if (!steelWindStrike || steelWindStrike.phase !== "result") return;
+    if (hit) {
+      setSteelWindStrike({ ...steelWindStrike, phase: "damage" });
+      return;
+    }
+    const nextBeam = steelWindStrike.beam + 1;
+    if (nextBeam > 5) {
+      setSpellCastNotice(`${steelWindStrike.spellName}: ${steelWindStrike.totalDamage} összes erősebzés ${steelWindStrike.beam} célpont ellen.`);
+      setSteelWindStrike(null);
+      return;
+    }
+    setSteelWindStrike({ ...steelWindStrike, beam: nextBeam, phase: "attack", critical: false });
+  }
+
+  async function rollSteelWindStrikeDamage() {
+    const pending = steelWindStrike;
+    if (!pending || pending.phase !== "damage" || !rollReady) return;
+    const result = await performRoll(
+      pending.formula,
+      `${pending.spellName} · ${pending.beam}. célpont sebzése (erő)`,
+      "damage",
+      pending.critical === true,
+    );
+    if (!result) return;
+    const totalDamage = pending.totalDamage + result.total;
+    const nextBeam = pending.beam + 1;
+    if (nextBeam > 5) {
+      setSpellCastNotice(`${pending.spellName}: ${totalDamage} összes erősebzés 5 célpont ellen.`);
+      setSteelWindStrike(null);
+      return;
+    }
+    setSteelWindStrike({ ...pending, beam: nextBeam, totalDamage, phase: "attack", critical: false });
+    setSpellCastNotice(`${pending.beam}. célpont: ${result.total} erősebzés. Következik a ${nextBeam}. célpont.`);
+  }
+
+  function finishSteelWindStrike() {
+    if (!steelWindStrike) return;
+    setSpellCastNotice(`${steelWindStrike.spellName}: ${steelWindStrike.totalDamage} összes erősebzés ${steelWindStrike.beam} célpont feldolgozása után.`);
+    setSteelWindStrike(null);
   }
 
   async function rollPendingSpellDamage() {
@@ -9531,6 +9606,37 @@ function Index() {
             </footer>
           </form>
         </section>
+      )}
+
+      {steelWindStrike && (
+        <aside className="ddb-spell-damage-launcher" aria-live="polite">
+          <div>
+            <strong>{steelWindStrike.spellName}</strong>
+            <span>
+              {steelWindStrike.phase === "attack"
+                ? `${steelWindStrike.beam}. célpont / legfeljebb 5 · külön varázslattámadás · bónusz: ${steelWindStrike.attackBonus >= 0 ? "+" : ""}${steelWindStrike.attackBonus}`
+                : steelWindStrike.phase === "result"
+                  ? `${steelWindStrike.beam}. célpont támadása: a KM visszajelzése szükséges`
+                  : `${steelWindStrike.beam}. célpont · ${steelWindStrike.formula} erősebzés${steelWindStrike.critical ? " · kritikus találat" : ""}`}
+            </span>
+            <span>Összes eddigi sebzés: {steelWindStrike.totalDamage}</span>
+          </div>
+          {steelWindStrike.phase === "attack" ? (
+            <button type="button" onClick={() => void rollSteelWindStrikeAttack()} disabled={!rollReady}>
+              {steelWindStrike.beam}. támadás dobása
+            </button>
+          ) : steelWindStrike.phase === "result" ? (
+            <div className="ddb-ice-knife-hit-actions">
+              <button type="button" onClick={() => resolveSteelWindStrikeAttack(true)}>Találat</button>
+              <button type="button" onClick={() => resolveSteelWindStrikeAttack(false)}>Elhibázta</button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => void rollSteelWindStrikeDamage()} disabled={!rollReady}>
+              Sebzés dobása
+            </button>
+          )}
+          <button type="button" className="ddb-spell-damage-dismiss" aria-label="Acél szélcsapás lezárása" onClick={finishSteelWindStrike}>×</button>
+        </aside>
       )}
       {pendingSpellDamage && (
         <aside className="ddb-spell-damage-launcher" aria-live="polite">
