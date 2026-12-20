@@ -3001,7 +3001,8 @@
         "startsAtLevel": 1
       },
       "features": [],
-      "englishName": "Burning Hands"
+      "englishName": "Burning Hands",
+      "saveSuccess": "half"
     },
     {
       "id": "cure-wounds",
@@ -3179,7 +3180,8 @@
       "damageFormula": "1d8",
       "damageType": "sugárzó",
       "features": [],
-      "englishName": "Sacred Flame"
+      "englishName": "Sacred Flame",
+      "saveSuccess": "none"
     },
     {
       "id": "spare-the-dying",
@@ -3250,7 +3252,8 @@
       "damageFormula": "1d8",
       "damageType": "nekrotikus",
       "features": [],
-      "englishName": "Toll The Dead"
+      "englishName": "Toll The Dead",
+      "saveSuccess": "none"
     },
     {
       "id": "word-of-radiance",
@@ -3275,7 +3278,8 @@
       "damageFormula": "1d6",
       "damageType": "sugárzó",
       "features": [],
-      "englishName": "Word Of Radiance"
+      "englishName": "Word Of Radiance",
+      "saveSuccess": "none"
     },
     {
       "id": "bane",
@@ -3560,8 +3564,12 @@
         "startsAtLevel": 1
       },
       "englishName": "Inflict Wounds",
-      "classes": ["cleric"],
-      "classIds": ["cleric"]
+      "classes": [
+        "cleric"
+      ],
+      "classIds": [
+        "cleric"
+      ]
     },
     {
       "source": "PHB2024",
@@ -5093,7 +5101,8 @@
       "upcast": {
         "formulaPerLevel": "1d6+1d6",
         "startsAtLevel": 5
-      }
+      },
+      "saveSuccess": "half"
     },
     {
       "source": "PHB2024",
@@ -5223,7 +5232,8 @@
       "classIds": [
         "druid",
         "cleric"
-      ]
+      ],
+      "saveSuccess": "half"
     },
     {
       "source": "PHB2024",
@@ -5422,7 +5432,8 @@
           "formula": "6d10",
           "damageType": "erő"
         }
-      ]
+      ],
+      "saveSuccess": "half"
     },
     {
       "source": "PHB2024",
@@ -5522,7 +5533,8 @@
       },
       "damageFormula": "14d6",
       "damageType": "nekrotikus",
-      "englishName": "Harm"
+      "englishName": "Harm",
+      "saveSuccess": "half"
     },
     {
       "source": "PHB2024",
@@ -5656,7 +5668,8 @@
         "druid",
         "sorcerer",
         "wizard"
-      ]
+      ],
+      "saveSuccess": "half"
     },
     {
       "source": "PHB2024",
@@ -5818,7 +5831,8 @@
       "classIds": [
         "druid",
         "cleric"
-      ]
+      ],
+      "saveSuccess": "half"
     },
     {
       "source": "PHB2024",
@@ -6096,7 +6110,8 @@
         "sorcerer",
         "wizard",
         "cleric"
-      ]
+      ],
+      "saveSuccess": "half"
     },
     {
       "source": "PHB2024",
@@ -6331,7 +6346,8 @@
         "sorcerer",
         "wizard"
       ],
-      "features": []
+      "features": [],
+      "saveSuccess": "half"
     },
     {
       "id": "arcane-eye",
@@ -6683,7 +6699,8 @@
       "upcast": {
         "formulaPerLevel": "1d8",
         "startsAtLevel": 4
-      }
+      },
+      "saveSuccess": "half"
     },
     {
       "id": "magic-weapon",
