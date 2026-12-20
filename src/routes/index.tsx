@@ -557,6 +557,7 @@ function Index() {
   const clericLevel = getClericClassLevel(character);
   const bardLevel = bardClassLevel(character);
   const fighterLevel = eldritchKnightLevel(character);
+  const wizardLevel = character.classLevels.find((entry) => entry.classId === "wizard")?.level ?? (character.classId === "wizard" ? character.level : 0);
   const isEldritchKnight = character.subclasses?.fighter === "eldritch-knight" && fighterLevel >= 3;
   const bardLoreDiscoveryIds = loreMagicalDiscoverySpellIds(character, contentSpells);
   const bardSpellList = contentSpells.filter((spell) => canChooseBardSpell(spell, bardLevel, character.subclasses?.bard, bardLoreDiscoveryIds)).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, "hu"));
@@ -2185,7 +2186,7 @@ function Index() {
       setRollError("Ezt a varázslatot nem lehet rituáléként elmondani.");
       return;
     }
-    if (!viaDivineIntervention && isEldritchKnight && isWizardSpell(spell)) {
+    if (!viaDivineIntervention && isEldritchKnight && wizardLevel === 0 && isWizardSpell(spell)) {
       const selectedForEldritchKnight = spell.level === 0
         ? selectedEldritchKnightCantrips(character, contentSpells).includes(spell.id)
         : manuallyPreparedEldritchKnightSpells(character, contentSpells).includes(spell.id);
