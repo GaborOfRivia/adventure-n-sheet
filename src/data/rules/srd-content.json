@@ -1986,7 +1986,8 @@
                   "value": "12"
                 }
               ]
-            }
+            },
+            "shortRestRecovery": 1
           }
         },
         {
