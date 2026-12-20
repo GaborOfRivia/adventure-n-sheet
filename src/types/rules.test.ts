@@ -106,6 +106,28 @@ describe("rules content schema", () => {
     ).toBe(true);
   });
 
+  it("accepts full-restoration healing metadata for Power Word Heal", () => {
+    const result = validateContentPack({
+      schemaVersion: 1,
+      id: "healing-example",
+      name: "Gyógyító példa",
+      source: "custom",
+      spells: [{
+        id: "power-word-heal",
+        name: "Hatalomszó: gyógyítás",
+        source: "custom",
+        level: 9,
+        castingTime: "1 akció",
+        range: "Érintés",
+        components: { verbal: true, somatic: false, material: false },
+        healingMode: "full",
+      }],
+    });
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.spells[0]?.healingMode).toBe("full");
+  });
+
   it("reports invalid effect fields in Hungarian with a useful JSON path", () => {
     const result = validateContentPack({
       schemaVersion: 1,
