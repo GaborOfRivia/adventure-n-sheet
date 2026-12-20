@@ -3538,7 +3538,7 @@
       "name": "Sebek okozása",
       "level": 1,
       "school": "Nekromancia",
-      "description": "Nekrotikus energia árad az érintésedből. Végezz közelharci varázslattámadást a célpont ellen; találat esetén nekrotikus sebzést okozol.",
+      "description": "Megérintesz egy lényt. A célpont Állóképesség mentődobást tesz. Sikertelen mentődobás esetén 2d10 nekrotikus sebzést szenved el, sikeres mentődobás esetén pedig ennek a felét.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Azonnali",
@@ -3549,7 +3549,8 @@
         "materialDescription": ""
       },
       "saveOrAttack": {
-        "type": "attack"
+        "type": "save",
+        "ability": "con"
       },
       "damageFormula": "2d10",
       "damageType": "nekrotikus",
@@ -3557,7 +3558,9 @@
         "formulaPerLevel": "1d10",
         "startsAtLevel": 1
       },
-      "englishName": "Inflict Wounds"
+      "englishName": "Inflict Wounds",
+      "classes": ["cleric"],
+      "classIds": ["cleric"]
     },
     {
       "source": "PHB2024",
