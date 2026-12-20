@@ -370,6 +370,7 @@ function Index() {
     saveAbility?: string;
     saveSuccess?: "half" | "none";
     blessedTempHp?: number;
+    critical?: boolean;
   } | null>(null);
   const [pendingSpellDamageRoll, setPendingSpellDamageRoll] = useState<RollResult | null>(null);
   const [countercharmTriggerConfirmed, setCountercharmTriggerConfirmed] = useState(false);
@@ -2479,9 +2480,10 @@ function Index() {
           await executeRollEffect(effect, `${spellDisplayName(spell)} · `, spellContext);
         }
       } else if (formula && spell.damageType && !isHealingSpell) {
-        if (spell.saveOrAttack?.type === "attack") {
-          await performRoll(`1d20${signed(derived.proficiencyBonus + abilityModifier)}`, `${spellDisplayName(spell)} · Támadás`, "attack", false, "attack");
-        }
+        const attackResult = spell.saveOrAttack?.type === "attack"
+          ? await performRoll(`1d20${signed(derived.proficiencyBonus + abilityModifier)}`, `${spellDisplayName(spell)} · Támadás`, "attack", false, "attack")
+          : null;
+        if (spell.saveOrAttack?.type === "attack" && !attackResult) return;
         setPendingSpellDamage({
           spellName: spellDisplayName(spell),
           formula,
@@ -2493,11 +2495,13 @@ function Index() {
                 ...(spell.saveSuccess ? { saveSuccess: spell.saveSuccess } : {}),
               }
             : {}),
+          ...(attackResult?.natural === 20 ? { critical: true } : {}),
           ...(canGrantBlessedTempHp ? { blessedTempHp } : {}),
         });
         setPendingSpellDamageRoll(null);
       } else if (formula) {
         const damage = await performRoll(
+          formula,
           `${spellDisplayName(spell)}${saveLabel}${spell.damageType ? ` · ${spell.damageType}` : ""}${spell.id === "toll-the-dead" ? tollTheDeadTargetWasMissingHp ? " · a célpontnak hiányzik ÉP-je (d12)" : " · a célpont teljes ÉP-n van (d8)" : ""}`,
           spell.damageType ? "damage" : "check",
           false,
@@ -2518,7 +2522,7 @@ function Index() {
   async function rollPendingSpellDamage() {
     const pending = pendingSpellDamage;
     if (!pending || !rollReady || pendingSpellDamageRoll) return;
-    const result = await performRoll(pending.formula, `${pending.spellName} · Sebzés (${pending.damageType})`, "damage");
+    const result = await performRoll(pending.formula, `${pending.spellName} · Sebzés (${pending.damageType})`, "damage", pending.critical === true);
     if (!result) return;
     if (pending.saveSuccess) {
       setPendingSpellDamageRoll(result);
@@ -2532,8 +2536,8 @@ function Index() {
   function resolvePendingSpellDamage(successfulSave: boolean) {
     if (!pendingSpellDamage || !pendingSpellDamageRoll) return;
     const rawDamage = pendingSpellDamageRoll.total;
-    const finalDamage = successfulSave ? Math.floor(rawDamage / 2) : rawDamage;
-    const outcomeLabel = successfulSave ? "sikeres mentő · fél sebzés" : "sikertelen mentő · teljes sebzés";
+    const finalDamage = successfulSave ? (pendingSpellDamage.saveSuccess === "half" ? Math.floor(rawDamage / 2) : 0) : rawDamage;
+    const outcomeLabel = successfulSave ? (pendingSpellDamage.saveSuccess === "half" ? "sikeres mentő · fél sebzés" : "sikeres mentő · nincs sebzés") : "sikertelen mentő · teljes sebzés";
     setSpellCastNotice(`${pendingSpellDamage.spellName}: ${finalDamage} ${pendingSpellDamage.damageType} sebzés (${outcomeLabel}).`);
     if (pendingSpellDamage.blessedTempHp !== undefined) setPendingBlessedTempHp(pendingSpellDamage.blessedTempHp);
     setPendingSpellDamage(null);
@@ -9446,11 +9450,11 @@ function Index() {
             <span className="ddb-spell-save-eyebrow">MENTŐDOBÁS EREDMÉNYE</span>
             <h2 id="ddb-spell-save-title">{pendingSpellDamage.spellName}</h2>
             <p className="ddb-spell-save-raw">{pendingSpellDamageRoll.total} {pendingSpellDamage.damageType} sebzés dobva</p>
-            <p className="ddb-spell-save-instruction">Mit mondott a KM a célpont mentődobásáról?</p>
+            <p className="ddb-spell-save-instruction">{pendingSpellDamage.saveDC ? `Mentő DC ${pendingSpellDamage.saveDC}. ` : ""}Mit mondott a KM a célpont mentődobásáról?</p>
             <div className="ddb-spell-save-actions">
               <button type="button" className="ddb-spell-save-success" onClick={() => resolvePendingSpellDamage(true)}>
                 <strong>SIKERES MENTŐ</strong>
-                <span>Fél sebzés · {Math.floor(pendingSpellDamageRoll.total / 2)}</span>
+                <span>{pendingSpellDamage.saveSuccess === "half" ? `Fél sebzés · ${Math.floor(pendingSpellDamageRoll.total / 2)}` : "Nincs sebzés"}</span>
               </button>
               <button type="button" className="ddb-spell-save-failure" onClick={() => resolvePendingSpellDamage(false)}>
                 <strong>SIKERTELEN MENTŐ</strong>
