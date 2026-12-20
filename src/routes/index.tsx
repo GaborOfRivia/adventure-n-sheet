@@ -2117,6 +2117,10 @@ function Index() {
             bonusAction: true,
           },
         }));
+        const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
+        if (fighterLevel >= 5) {
+          setSpellCastNotice("Taktikus helyezkedés: az Új lendület aktiválásakor a sebességed felével mozoghatsz anélkül, hogy lehetőség szerinti támadást váltanál ki. A mozgást külön vezesd a játékban.");
+        }
       }
     } finally {
       if (resource) releaseResource(resource.id);
