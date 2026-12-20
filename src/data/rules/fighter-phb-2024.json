@@ -144,7 +144,7 @@
         },
         {
           "id": "indomitable",
-          "name": "Legyőzhetetlen",
+          "name": "Hajthatatlan",
           "level": 9,
           "description": "Ha elbuksz egy mentődobást, újradobhatod, és hozzáadhatod a Harcos-szintedet. Az új eredményt kell használnod. Hosszú pihenőnként egyszer használhatod; 13. szinten kétszer, 17. szinten háromszor.",
           "activation": "passive",
