@@ -2510,6 +2510,14 @@ describe("PHB 2024 detailed spell descriptions", () => {
   });
 
   
+  it("documents full targeting and outcomes for Locate Animals and Plants and Sleep", () => {
+    const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
+    expect(spells.get("locate-animals-or-plants")?.description).toContain("5 mérföldön belül");
+    expect(spells.get("sleep")?.description).toContain("5 láb sugarú gömbben");
+    expect(spells.get("sleep")?.description).toContain("Eszméletlen");
+    expect(spells.get("sleep")?.description).toContain("Kimerültség állapottal szemben immunis");
+  });
+
   it("expands five PHB 2024 Bard utility and control spells", () => {
     const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
     expect(spells.get("enthrall")?.description).toContain("−10 büntetést");
