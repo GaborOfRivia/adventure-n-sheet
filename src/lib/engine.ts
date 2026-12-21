@@ -772,6 +772,7 @@ export function deriveSheet(
   const proficiencyBonus = 2 + Math.floor((level - 1) / 4);
   const classLevelMap = Object.fromEntries(classLevels.map((item) => [item.classId, item.level]));
   const barbarianLevel = classLevelMap.barbarian ?? 0;
+  const fighterLevel = classLevelMap.fighter ?? 0;
   const bardLevel = classLevelMap.bard ?? 0;
   const classRules: Array<{ classLevel: ClassLevel; rule: ClassRule }> = classLevels.map(
     (item) => ({
@@ -963,6 +964,13 @@ export function deriveSheet(
       damageResistances.push("acid", "cold", "fire", "lightning", "poison", "thunder");
     }
   }
+  if (fighterLevel >= 3 && character.subclasses?.fighter === "champion") {
+    rollAdjustments.push(
+      { type: "advantage", on: "initiative", source: "Kivételes atléta" },
+      { type: "advantage", on: "skill.athletics", source: "Kivételes atléta" },
+    );
+  }
+
   const isIncapacitated = hasIncapacitatingCondition(character.conditions ?? []);
   if (barbarianLevel >= 2 && !isIncapacitated) {
     rollAdjustments.push({ type: "advantage", on: "save.dex", source: "Veszélyérzék" });
