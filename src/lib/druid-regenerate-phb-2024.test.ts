@@ -16,7 +16,7 @@ describe("PHB 2024 – Regenerate", () => {
       verbal: true,
       somatic: true,
       material: true,
-      materialDescription: "egy imamalom",
+      materialDescription: "egy imakerék",
     });
     expect(spell?.classes).toEqual(["bard", "cleric", "druid"]);
     expect(spell?.classIds).toEqual(["bard", "cleric", "druid"]);
