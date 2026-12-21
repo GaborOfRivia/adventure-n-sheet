@@ -1121,7 +1121,7 @@ export function normalizeCharacter(
       ? [...new Set(r.fighterFightingStyleFeatIds.filter((id): id is string =>
           typeof id === "string" &&
           contentPacks.some((pack) => pack.feats.some((feat) => feat.id === id && feat.category === "fighting-style"))
-        ))].slice(0, 1)
+        ))].slice(0, (classLevels.find((entry) => entry.classId === "fighter")?.level ?? 0) >= 7 ? 2 : 1)
       : [],
     speed: speciesRules.find((item) => item.id === speciesId)?.speed ?? d.speed,
     hp: {
