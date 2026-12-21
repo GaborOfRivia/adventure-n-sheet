@@ -1802,7 +1802,7 @@
       "source": "PHB2024",
       "level": 8,
       "school": "Transzmutáció",
-      "description": "Válassz tetszőleges számú, általad látott, készséges lényt a hatótávon belül. Mindegyik célpont egy általad választott, Nagy vagy kisebb, legfeljebb 4-es Kihívási Értékű Bestia alakját ölti. Célpontonként eltérő alakot is választhatsz. Későbbi köreidben Mágia akcióval újra átalakíthatod a célpontokat. A célpont játékstatisztikái a választott Bestia értékeire cserélődnek, de megtartja lénytípusát, életerőpontjait, Életerőkockáit, beállítottságát, kommunikációs képességét, valamint Intelligencia, Bölcsesség és Karizma értékét. A célpont nem varázsolhat, felszerelése beleolvad az új alakba. A célpont a Bestia életerőpontjaival megegyező ideiglenes életerőpontot kap. Az átalakulás 24 óráig tart, vagy amíg a célpontnak elfogy az ideiglenes életerőpontja, illetve bónuszakcióval vissza nem tér eredeti alakjába.",
+      "description": "Válassz tetszőleges számú, általad látott, készséges lényt a hatótávon belül. Mindegyik célpont egy általad választott, Nagy vagy kisebb, legfeljebb 4-es Kihívási Értékű Bestia alakját ölti. Célpontonként eltérő alakot is választhatsz. Későbbi köreidben Mágia akcióval ismét átalakíthatod a célpontokat.\n\nA célpont játékstatisztikáit a választott Bestia statisztikablokkja váltja fel, de megtartja lénytípusát, Életerőpontjait, Életerőkockáit, igazodását, kommunikációs képességét, valamint Intelligencia-, Bölcsesség- és Karizma-értékét. A célpont cselekvéseit az új alak anatómiája korlátozza, és nem tud varázslatokat elmondani. Felszerelése beleolvad az új alakba, és ebben a formában egyik felszerelési tárgyát sem tudja használni.\n\nA célpont az elsőként felvett alak Életerőpontjaival megegyező mennyiségű ideiglenes Életerőpontot kap. Ha a varázslat véget ér, az esetleg megmaradt ideiglenes Életerőpontok eltűnnek. Az átalakulás 24 óráig tart, vagy amíg a célpont Bónuszakcióval meg nem szünteti.",
       "castingTime": "1 akció",
       "range": "30 láb",
       "duration": "24 óra",
@@ -1950,7 +1950,7 @@
       "source": "PHB2024",
       "level": 8,
       "school": "Idézés",
-      "description": "Hatalmas vízfal tör elő egy általad választott, 1 mérföldön belüli ponton. A fal legfeljebb 500 láb hosszú, 500 láb magas és 50 láb vastag lehet. Megjelenésekor a területén lévő minden lény Erő mentődobást tesz; sikertelenség esetén 6d10 zúzó sebzést szenved, siker esetén feleannyit. Minden későbbi köröd elején a fal és a benne lévő lények 50 lábbal távolodnak tőled. A falban lévő vagy az útjába kerülő Nagy vagy kisebb lény Erő mentőt tesz; sikertelenség esetén 5d10 zúzó sebzést szenved, körönként legfeljebb egyszer. A fal magassága minden kör végén 50 lábbal, későbbi sebzése pedig 1d10-zel csökken. A falban rekedt lény úszással mozoghat, de a mozgáshoz Erő (Atlétika) próbát kell tennie a varázslat mentődobásának nehézségi foka ellen; sikertelenség esetén nem tud mozogni. A falból kilépő lény a földre zuhan.",
+      "description": "Hatalmas vízfal tör elő egy általad választott, hatótávon belüli ponton. A fal legfeljebb 300 láb hosszú, 300 láb magas és 50 láb vastag lehet. A varázslat időtartama alatt fennmarad.\n\nAmikor a fal megjelenik, a területén lévő minden lény Erő mentődobást tesz. Sikertelenség esetén 6d10 zúzó sebzést szenved, siker esetén ennek felét.\n\nA fal megjelenése utáni minden köröd elején a fal – a benne lévő lényekkel együtt – 50 lábbal távolodik tőled. Minden Nagy vagy kisebb lény, amely a falban tartózkodik, vagy amelynek terébe a fal a mozgása során belép, Erő mentődobást tesz. Sikertelenség esetén 5d10 zúzó sebzést szenved. Egy lény ezt a sebzést körönként csak egyszer szenvedheti el. A kör végén a fal magassága 50 lábbal csökken, és a későbbi körökben okozott sebzése 1d10-zel csökken. Amikor a fal magassága 0 láb lesz, a varázslat véget ér.\n\nA falba került lény úszással mozoghat, de a hullám ereje miatt minden mozgáshoz sikeres Erő (Atlétika) próbát kell tennie a varázslat mentődobásának nehézségi foka ellen. Sikertelenség esetén nem tud mozogni. A falból kilépő lény a földre zuhan.",
       "castingTime": "1 perc",
       "range": "1 mérföld",
       "duration": "Összpontosítás, legfeljebb 6 kör",
@@ -2055,7 +2055,7 @@
       "source": "PHB2024",
       "level": 9,
       "school": "Transzmutáció",
-      "description": "A varázslat időtartamára másik lénnyé változol, vagy egy Mágia akcióval új, jogosult alakot ölthetsz. Csak olyan lény alakját választhatod, amelynek Kihívási Értéke nem haladja meg a szintedet vagy a saját Kihívási Értékedet; korábban látnod kellett az adott lénytípust, és Konstrukció vagy Élőholt nem lehet. Alakváltáskor az új forma életerőpontjaival megegyező ideiglenes életerőpontot kapsz; a varázslat véget ér, ha ezek elfogynak. Játékstatisztikáidat az új forma statisztikái váltják fel, de megtartod a lénytípusodat, igazodásodat, személyiségedet, Intelligencia-, Bölcsesség- és Karizma-értékedet, tényleges életerőpontjaidat, Életerőkockáidat, jártasságaidat, kommunikációs képességedet és a Varázslás tulajdonságodat. Felszerelésedet a földre ejtheted, vagy az új alakodhoz igazíthatod.",
+      "description": "A varázslat időtartamára másik lénnyé változol. A varázslat alatt Mágia akcióval egy másik jogosult alakot is felölthetsz. A választott forma olyan lényé lehet, amelynek Kihívási Értéke nem haladja meg a szintedet vagy a saját Kihívási Értékedet. Korábban látnod kellett az adott fajta lényt, és a forma nem lehet Konstrukció vagy Élőholt.\n\nA varázslat elmondásakor az elsőként felvett alak Életerőpontjainak megfelelő mennyiségű ideiglenes Életerőpontot kapsz. Ha a varázslat véget ér, az esetleg megmaradt ideiglenes Életerőpontok eltűnnek.\n\nJátékstatisztikáidat a választott forma statisztikablokkja váltja fel, de megtartod a lénytípusodat, igazodásodat, személyiségedet, Intelligencia-, Bölcsesség- és Karizma-értékedet, Életerőpontjaidat, Életerőkockáidat, jártasságaidat és kommunikációs képességedet. Ha rendelkezel a Varázslás tulajdonsággal, azt is megtartod.\n\nAlakváltáskor eldöntheted, hogy felszerelésed a földre hullik, vagy a veled együtt méretet és alakot vált, hogy illeszkedjen az új formádhoz. Az utóbbi esetben a felszerelés rajtad marad, amíg ebben az alakban vagy.",
       "castingTime": "1 akció",
       "range": "Önmagad",
       "duration": "Összpontosítás, legfeljebb 1 óra",
@@ -2610,6 +2610,452 @@
         "startsAtLevel": 5
       },
       "saveSuccess": "half"
+    },
+    {
+      "id": "regenerate",
+      "name": "Regeneráció",
+      "englishName": "Regenerate",
+      "source": "PHB2024",
+      "level": 7,
+      "school": "Transzmutáció",
+      "description": "Megérintesz egy lényt, amely visszanyer 4d8 + 15 életerőpontot. A varázslat időtartama alatt a célpont minden saját körének kezdetén további 1 életerőpontot nyer vissza. Ha valamelyik testrészét levágták, az a testrész 2 perc elteltével visszanő.",
+      "castingTime": "1 perc",
+      "range": "Érintés",
+      "duration": "1 óra",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy imakerék"
+      },
+      "classes": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "symbol",
+      "name": "Szimbólum",
+      "englishName": "Symbol",
+      "source": "PHB2024",
+      "level": 7,
+      "school": "Abjuráció",
+      "description": "Egy ártó mágikus jelet vésel egy felületre – például padlóra vagy falra – vagy egy lezárható tárgy belsejébe, például könyvbe vagy ládába. A jel legfeljebb 10 láb átmérőjű területet fedhet le. Ha tárgyba vésed, annak a helyén kell maradnia: ha a varázslás helyétől több mint 10 lábnyira elmozdítják, a jel megszakad, és a varázslat aktiválódás nélkül véget ér. A jel alig észrevehető; felismeréséhez sikeres Bölcsesség (Észlelés) próba szükséges a varázslat mentődobásának nehézségi foka ellen.\n\nA felíráskor meghatározod a kiváltó feltételt, és kiválasztod a hatást: Halál, Viszály, Félelem, Fájdalom, Alvás vagy Kábulat. Felületre írt jel esetén kiváltó ok lehet például a jel megérintése vagy átlépése, az azt takaró tárgy eltávolítása, illetve egy lény meghatározott távolságon belüli közeledése. Tárgyba írt jelnél például a tárgy kinyitása vagy a jel meglátása válthatja ki. A feltételt tovább szűkítheted bizonyos lénytípusokra, illetve kizárhatsz lényeket – például egy jelszót ismerőket.\n\nAktiváláskor a jel felragyog, és 60 láb sugarú gömbben félhomályt áraszt 10 percig; ezután a varázslat véget ér. A gömbben tartózkodó minden lényt éri a kiválasztott hatás, továbbá azt a lényt is, amely egy körben először belép a gömbbe, vagy ott fejezi be a körét. Egy lény körönként legfeljebb egyszer válik célponttá.\n\n**Halál:** Minden célpont Állóképesség mentődobást tesz; sikertelenség esetén 10d10 nekrotikus sebzést szenved, siker esetén ennek felét.\n\n**Viszály:** Minden célpont Bölcsesség mentődobást tesz. Sikertelenség esetén 1 percig vitatkozik a többi lénnyel, képtelen érdemi kommunikációra, és hátrányt kap a támadódobásaira és képességpróbáira.\n\n**Félelem:** Minden célpont Bölcsesség mentődobást tesz. Sikertelenség esetén 1 percig Rémült állapotba kerül, és minden körében legalább 30 lábnyira el kell távolodnia a jeltől, ha erre képes.\n\n**Fájdalom:** Minden célpont Állóképesség mentődobást tesz. Sikertelenség esetén 1 percig Cselekvőképtelen állapotba kerül.\n\n**Alvás:** Minden célpont Bölcsesség mentődobást tesz. Sikertelenség esetén 10 percre Eszméletlen állapotba kerül. Felébred, ha sebzést szenved, vagy valaki egy akcióval felrázza.\n\n**Kábulat:** Minden célpont Bölcsesség mentődobást tesz. Sikertelenség esetén 1 percig Kábult állapotba kerül.",
+      "castingTime": "1 perc",
+      "range": "Érintés (60 láb)",
+      "duration": "Eloszlatásig vagy aktiválásig",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "legalább 1000 arany értékű, elporított gyémánt, amelyet a varázslat felemészt"
+      },
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "control-weather",
+      "name": "Időjárás irányítása",
+      "englishName": "Control Weather",
+      "source": "PHB2024",
+      "level": 8,
+      "school": "Transzmutáció",
+      "description": "A varázslat időtartama alatt átveszed az irányítást a tőled számított 5 mérföldes körzet időjárása felett. A varázslatot csak a szabadban tudod elmondani; ha beltérbe mész, a varázslat idő előtt véget ér.\n\nA varázslat elmondásakor megváltoztatod az aktuális időjárási viszonyokat, amelyeket a Mesélő határoz meg. A csapadékot, a hőmérsékletet és a szelet módosíthatod. Az új viszonyok kialakulásához 1d4 × 10 perc szükséges. Miután az új időjárás életbe lépett, ismét módosíthatod a körülményeket. A varázslat végén az időjárás fokozatosan visszatér a normális állapotába.\n\nMinden időjárási tényezőnél keresd meg a táblázatban az aktuális állapotot, majd annak fokozatát egy lépéssel növeld vagy csökkentsd. A szél irányát is megváltoztathatod.\n\n**Csapadék:** 1 – derült; 2 – enyhén felhős; 3 – borult vagy talajködös; 4 – eső, jégeső vagy havazás; 5 – szakadó eső, heves jégeső vagy hóvihar.\n\n**Hőmérséklet:** 1 – hőhullám; 2 – forró; 3 – meleg; 4 – hűvös; 5 – hideg; 6 – fagyos.\n\n**Szél:** 1 – szélcsend; 2 – mérsékelt szél; 3 – erős szél; 4 – viharos szél; 5 – szélvihar.",
+      "castingTime": "10 perc",
+      "range": "Önmaga (5 mérföld)",
+      "duration": "Koncentráció, legfeljebb 8 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "égő tömjén"
+      },
+      "classes": [
+        "cleric",
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "earthquake",
+      "name": "Földrengés",
+      "englishName": "Earthquake",
+      "source": "PHB2024",
+      "level": 8,
+      "school": "Transzmutáció",
+      "description": "Egy általad látott, hatótávon belüli talajpontot jelölsz ki. A pont körül 100 láb sugarú körben heves földrengés rázza a talajt a varázslat időtartama alatt; a terület nehéz terep.\n\nAmikor elmondod a varázslatot, majd minden saját köröd végén, a területen a talajon álló minden lény Ügyesség mentődobást tesz. Sikertelen mentő esetén a lény Földre kerül, és megszakad az összpontosítása.\n\n**Hasadékok:** A varázslat elmondásakor a köröd végén összesen 1d6 hasadék nyílik a területen. Te választod ki a helyüket, de építmény alatt nem nyílhatnak. Mindegyik hasadék 10 láb széles, 1d10 × 10 láb mély, és a varázslat területének egyik szélétől a másikig húzódik. Az a lény, amely a hasadék megnyílásakor annak helyén tartózkodik, Ügyesség mentődobást tesz; sikertelenség esetén beleesik. Sikeres mentő esetén a lény a hasadék szélével együtt mozdul el.\n\n**Építmények:** A földrengés a varázslat elmondásakor, majd minden saját köröd végén 50 zúzó sebzést okoz a területen lévő, talajjal érintkező minden építménynek. Ha egy építmény 0 életerőpontra csökken, összeomlik. Az összeomló építménytől az építmény magasságának felénél nem nagyobb távolságra lévő minden lény Ügyesség mentődobást tesz. Sikertelenség esetén 12d6 zúzó sebzést szenved, Földre kerül, és a romok alá temetődik; a kiszabaduláshoz akcióként DC 20 Erő (Atlétika) próbát kell teljesítenie. Sikeres mentő esetén a lény csak a sebzés felét szenvedi el.",
+      "castingTime": "1 akció",
+      "range": "500 láb",
+      "duration": "Koncentráció, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy repedt kődarab"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "classes": [
+        "cleric",
+        "druid",
+        "sorcerer"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "sorcerer"
+      ],
+      "features": []
+    },
+    {
+      "id": "sunburst",
+      "name": "Naprobbanás",
+      "englishName": "Sunburst",
+      "source": "PHB2024",
+      "level": 8,
+      "school": "Evokáció",
+      "description": "Ragyogó napfény villan fel egy általad választott, hatótávon belüli pont körül, 60 láb sugarú gömbben. A területen tartózkodó minden lény Állóképesség mentődobást tesz. Sikertelen mentő esetén 12d6 sugárzó sebzést szenved, és 1 percre Megvakult állapotba kerül. Sikeres mentő esetén csak a sebzés felét szenvedi el.\n\nA varázslat által megvakított lény minden saját körének végén újabb Állóképesség mentődobást tehet; siker esetén önmagán véget ér a Megvakult állapot.\n\nA varázslat a területén megszüntet minden olyan Sötétség hatást, amelyet valamely varázslat hozott létre.",
+      "castingTime": "1 akció",
+      "range": "150 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy napkődarab"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "damageFormula": "12d6",
+      "damageType": "sugárzó",
+      "saveSuccess": "half",
+      "classes": [
+        "cleric",
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "fire-storm",
+      "name": "Tűzvihar",
+      "englishName": "Fire Storm",
+      "source": "PHB2024",
+      "level": 7,
+      "school": "Evokáció",
+      "description": "A hatótávon belül lángvihar jelenik meg. A vihar területe legfeljebb tíz, egyenként 10 láb oldalhosszúságú Kockából áll, amelyeket tetszésed szerint helyezhetsz el. Minden Kockának legalább egy másik Kockával szomszédosnak kell lennie. A területen lévő minden lény Ügyesség mentődobást tesz; sikertelenség esetén 7d10 tűzsebzést szenved, siker esetén ennek felét. A területen lévő, nem viselt és nem hordozott gyúlékony tárgyak lángra kapnak.",
+      "castingTime": "1 akció",
+      "range": "150 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "7d10",
+      "damageType": "tűz",
+      "saveSuccess": "half",
+      "classes": [
+        "cleric",
+        "druid",
+        "sorcerer"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "sorcerer"
+      ],
+      "features": []
+    },
+    {
+      "id": "plane-shift",
+      "name": "Síkeltolás",
+      "englishName": "Plane Shift",
+      "source": "PHB2024",
+      "level": 7,
+      "school": "Idézés",
+      "description": "Te és legfeljebb nyolc készséges lény, akik kört alkotva kézen fogják egymást, egy másik létsíkra kerültök. Általánosságban megadhatod az úti célt, például a Tűz Elemi Síkján található Rézvárost vagy a Kilenc Pokol második rétegén Dispater palotáját; a Mesélő határozza meg, hogy pontosan a célhelyen vagy annak közelében jelentek meg.\\n\\nMásik lehetőségként, ha ismered egy másik síkon található teleportációs kör szigil-sorozatát, a varázslat oda juttat benneteket. Ha a teleportációs kör nem elég nagy ahhoz, hogy minden érkezőt befogadjon, a lények a kör melletti legközelebbi szabad helyeken jelennek meg.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy legalább 250 arany értékű, elágazó fémrúd, amelyet egy létsíkhoz hangoltak"
+      },
+      "classes": [
+        "cleric",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "true-resurrection",
+      "name": "Valódi feltámasztás",
+      "englishName": "True Resurrection",
+      "source": "PHB2024",
+      "level": 9,
+      "school": "Nekromancia",
+      "description": "Megérintesz egy legfeljebb 200 éve halott lényt, amely nem öregkor következtében halt meg. A lény teljes Életerőponttal tér vissza az életbe.\\n\\nA varázslat bezár minden sebet, semlegesít minden mérget, meggyógyít minden mágikus fertőzést, és megszüntet minden átkot, amely a lényt a halálakor sújtotta. A sérült vagy hiányzó szerveket és végtagokat is helyreállítja. Ha a célpont Élőholt volt, nem Élőholt formájában tér vissza.\\n\\nHa az eredeti test már nem létezik, a varázslat új testet biztosít. Ebben az esetben ki kell mondanod a lény nevét; ekkor a célpont az általad választott, tőled legfeljebb 10 lábra lévő szabad helyen jelenik meg.",
+      "castingTime": "1 óra",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "legalább 25 000 arany értékű gyémántok, amelyeket a varázslat felemészt"
+      },
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "cleric",
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "commune-with-nature",
+      "name": "Kommuna a természettel",
+      "englishName": "Commune with Nature",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Jóslás",
+      "description": "A természet szellemeivel lépsz kapcsolatba, és ismereteket szerzel a környező vidékről. A szabadban a varázslat a körülötted lévő 5 mérföldes területről ad információt. Barlangokban és más természetes föld alatti környezetben a hatótáv 300 lábra korlátozódik. A varázslat nem működik olyan helyen, ahol a természetet építmények váltották fel, például várakban és településeken.\\n\\nVálassz az alábbiak közül három tényt; ezekről szerzel tudomást a varázslat területén:\\n\\n• Települések elhelyezkedése.\\n• Más létsíkokra vezető portálok elhelyezkedése.\\n• Egy legalább 10-es Kihívási Értékű Égi, Elemi, Tündér, Ördögi vagy Élőholt lény helye; a lényt a Mesélő választja ki.\\n• Az általad választott növény-, ásvány- vagy Bestiafajta, amely a legelterjedtebb a területen.\\n• Vízfelületek elhelyezkedése.",
+      "castingTime": "1 perc vagy rituálé",
+      "range": "Önmagad",
+      "duration": "Azonnali",
+      "ritual": true,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "classIds": [
+        "druid",
+        "ranger"
+      ],
+      "features": []
+    },
+    {
+      "id": "contagion",
+      "name": "Fertőzés",
+      "englishName": "Contagion",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Nekromancia",
+      "description": "Érintéseddel mágikus fertőzést idézel elő a célpontban. A célpontnak Sikeres Állóképesség mentődobást kell tennie; sikertelenség esetén 11d8 nekrotikus sebzést szenved, és megkapja a Mérgezett állapotot. A varázslat elmondásakor válassz egy Tulajdonságot. Amíg a célpont Mérgezett, hátrányt kap az ezzel a Tulajdonsággal végzett mentődobásaira.\\n\\nA célpont minden saját körének végén megismétli az Állóképesség mentődobást, amíg összesen három sikert vagy három kudarcot nem ér el. Ha három mentődobást sikeresen teljesít, a varázslat hatása megszűnik rajta. Ha háromszor elbukja a mentődobást, a varázslat még 7 napig hat rá.\\n\\nHa a Mérgezett célpont olyan hatást kap, amely megszüntetné a Mérgezett állapotot, Állóképesség mentődobást kell tennie. Sikertelenség esetén a Mérgezett állapot nem szűnik meg rajta.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "7 nap",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "damageFormula": "11d8",
+      "damageType": "nekrotikus",
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "cleric",
+        "druid"
+      ],
+      "features": []
+    },
+    {
+      "id": "geas",
+      "name": "Parancs",
+      "englishName": "Geas",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Bűbáj",
+      "description": "Mágikus paranccsal ruházol fel egy általad látható, hatótávon belüli lényt. A parancsodban arra utasítod, hogy egy általad meghatározott szolgálatot teljesítsen, vagy tartózkodjon egy cselekvéstől, illetve tevékenységtől. A célpontnak Sikeres Bölcsesség mentődobást kell tennie; sikertelenség esetén a varázslat időtartamára Megbűvölt állapotba kerül. A célpont automatikusan sikerrel jár, ha nem érti a parancsodat.\\n\\nAmíg Megbűvölt állapotban van, a lény 5d10 pszichikus sebzést szenved, ha közvetlenül a parancsoddal ellentétesen cselekszik. Ezt a sebzést legfeljebb naponta egyszer szenvedheti el.\\n\\nBármilyen parancsot adhatsz, kivéve olyat, amely biztos halálhoz vezető tevékenységet követelne. Ha öngyilkosságra utasítod a célpontot, a varázslat véget ér.\\n\\nAz Átok eltávolítása, a Nagyobb helyreállítás vagy a Kívánság varázslat megszünteti ezt a varázslatot.\\n\\nMagasabb szintű varázslathely használata: 7. vagy 8. szintű varázslathely esetén az időtartam 365 nap. 9. szintű varázslathely esetén a varázslat addig tart, amíg a fent felsorolt varázslatok valamelyike meg nem szünteti.",
+      "castingTime": "1 perc",
+      "range": "60 láb",
+      "duration": "30 nap",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "damageFormula": "5d10",
+      "damageType": "pszichikus",
+      "saveSuccess": "none",
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "wizard"
+      ],
+      "features": []
+    },
+    {
+      "id": "greater-restoration",
+      "name": "Nagyobb helyreállítás",
+      "englishName": "Greater Restoration",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Abjuráció",
+      "description": "Megérintesz egy lényt, és mágikusan megszünteted rajta az alábbi hatások egyikét: egy Kimerültség-szint; a Megbűvölt vagy Megkövült állapot; egy átok, beleértve az elátkozott mágikus tárggyal fennálló Ráhangolódást is; valamely Tulajdonságának bármilyen csökkenése; vagy az Életerőpont-maximumának bármilyen csökkenése.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Legalább 100 arany értékű gyémántpor, amelyet a varázslat felhasznál."
+      },
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger",
+        "artificer"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger",
+        "artificer"
+      ],
+      "features": []
+    },
+    {
+      "id": "mass-cure-wounds",
+      "name": "Tömeges sebgyógyítás",
+      "englishName": "Mass Cure Wounds",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Abjuráció",
+      "description": "Gyógyító energia hullámát bocsátod ki egy általad látott, hatótávon belüli pontból. Válassz legfeljebb hat lényt a pont körüli 30 láb sugarú gömbben. Minden célpont 5d8 + a varázslási képességed módosítójának megfelelő Életerőpontot nyer vissza. Magasabb szintű varázslathely használatakor a gyógyítás 1d8-cal nő minden 5. szint feletti varázslathelyszint után.",
+      "castingTime": "1 akció",
+      "range": "60 láb (30 láb sugarú gömb)",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "features": []
     }
   ]
 }
