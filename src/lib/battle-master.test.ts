@@ -4,7 +4,8 @@ import {
   battleMasterManeuverCount,
   battleMasterSaveDc,
   battleMasterSuperiorityDiceCount,
-  battleMasterSuperiorityDieSides,\n  resolveBattleMasterAmbush,
+  battleMasterSuperiorityDieSides,
+  resolveBattleMasterAmbush,
 } from "@/lib/battle-master";
 
 describe("PHB 2024 Battle Master progression", () => {
