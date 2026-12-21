@@ -2662,6 +2662,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
   it("documents complete Bard high-level enchantment, protection, and prismatic spells", () => {
     const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
     const eyebite = spells.get("eyebite");
+    expect(eyebite?.name).toBe("Átoktekintet");
     expect(eyebite?.classIds).toEqual(["bard", "sorcerer", "warlock", "wizard"]);
     expect(eyebite?.saveOrAttack).toEqual({ type: "save", ability: "wis" });
     expect(eyebite?.description).toContain("legalább 60 lábra");
