@@ -1822,7 +1822,7 @@
       "englishName": "Mass Suggestion",
       "source": "PHB2024",
       "features": [],
-      "description": "Legfeljebb tizenkét általad látott lénynek olyan tevékenységet javasolsz, amely ésszerűnek hangzik. A célpontok Bölcsesség-mentődobást tesznek.",
+      "description": "Legfeljebb tizenkét, általad látott, téged hallani és megérteni képes lénynek javasolsz egy legfeljebb 25 szóból álló tevékenységet. A javaslatnak megvalósíthatónak és ésszerűnek kell hangzania, és nem irányulhat olyan cselekedetre, amely nyilvánvalóan kárt okozna a célpontnak vagy szövetségeseinek. Minden célpont Bölcsesség-mentődobást tesz; sikertelenség esetén Bűvölt állapotba kerül 24 órára, vagy amíg te vagy szövetségeseid sebzést nem okoztok neki. A célpont a lehető legjobb képességei szerint követi a javaslatot. Ha a feladat a 24 óra letelte előtt befejeződik, a varázslat az adott célponton korábban véget ér. 7. szintű varázslathely használatakor az időtartam 10 nap, 8. szintűnél 30 nap, 9. szintűnél 366 nap.",
       "school": "Enchantment",
       "level": 6,
       "castingTime": "Action",
