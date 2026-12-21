@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   battleMasterBaitAndSwitchAcBonus,
+  battleMasterAvailableManeuverReplacementLevel,
   battleMasterCanApplyManeuverToAttack,
   battleMasterCanBaitAndSwitch,
   battleMasterCanCommandersStrike,
@@ -123,5 +124,15 @@ describe("Battle Master maneuver-specific triggers", () => {
     expect(battleMasterCanChooseAllyForManeuver(true, true)).toBe(true);
     expect(battleMasterCanChooseAllyForManeuver(false, true)).toBe(false);
     expect(battleMasterCanChooseAllyForManeuver(true, false)).toBe(false);
+  });
+});
+
+describe("Battle Master maneuver replacement progression", () => {
+  it("allows one replacement at each new-maneuver milestone", () => {
+    expect(battleMasterAvailableManeuverReplacementLevel(6, [])).toBeNull();
+    expect(battleMasterAvailableManeuverReplacementLevel(7, [])).toBe(7);
+    expect(battleMasterAvailableManeuverReplacementLevel(10, [7])).toBe(10);
+    expect(battleMasterAvailableManeuverReplacementLevel(15, [7, 10])).toBe(15);
+    expect(battleMasterAvailableManeuverReplacementLevel(20, [7, 10, 15])).toBeNull();
   });
 });
