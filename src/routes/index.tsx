@@ -8751,11 +8751,21 @@ function Index() {
                         setCharacter((current) => {
                           const nextSkills = { ...current.skills };
                           const previousSkill = current.fighterBattleMasterStudentOfWarSkill;
-                          if (previousSkill && previousSkill !== nextSkill && nextSkills[previousSkill] === 1 && !current.classSkills.includes(previousSkill)) {
-                            nextSkills[previousSkill] = 0;
+                          if (previousSkill) {
+                            nextSkills[previousSkill] = current.fighterBattleMasterStudentOfWarPreviousSkillLevel ?? 0;
                           }
+                          const originalSkillLevel = nextSkill
+                            ? (previousSkill === nextSkill
+                              ? current.fighterBattleMasterStudentOfWarPreviousSkillLevel ?? 0
+                              : nextSkills[nextSkill] ?? 0)
+                            : undefined;
                           if (nextSkill) nextSkills[nextSkill] = 1;
-                          return { ...current, skills: nextSkills, fighterBattleMasterStudentOfWarSkill: nextSkill };
+                          return {
+                            ...current,
+                            skills: nextSkills,
+                            fighterBattleMasterStudentOfWarSkill: nextSkill,
+                            fighterBattleMasterStudentOfWarPreviousSkillLevel: nextSkill ? originalSkillLevel as 0 | 1 | 2 : undefined,
+                          };
                         });
                       }}
                     >
