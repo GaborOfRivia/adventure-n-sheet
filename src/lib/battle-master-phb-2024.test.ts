@@ -26,8 +26,8 @@ describe("PHB 2024 Battle Master progression", () => {
       scaling: { classId: "fighter", values: [{ level: 7, value: "5" }, { level: 15, value: "6" }] },
     });
     expect(superiority?.description).toContain("mindegyik d8");
-    expect(superiority?.description).toContain("10. Harcos-szinten d10-es");
-    expect(superiority?.description).toContain("18. Harcos-szinten d12-es");
+    expect(superiority?.description).toContain("10. Harcos-szinten d10-re");
+    expect(superiority?.description).toContain("18. Harcos-szinten d12-re");
     expect(superiority?.description).toContain("8 + az általad választott Erő- vagy Ügyesség-módosító + jártassági bónusz");
   });
 
