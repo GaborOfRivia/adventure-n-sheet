@@ -2583,6 +2583,18 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(spells.get("protection-from-energy")?.description).toContain("sav, hideg, tűz, villám vagy mennydörgés");
   });
   
+  it("documents complete Bard spell effects for Cloud of Daggers, Fount of Moonlight, Hallucinatory Terrain, and Mordenkainen's Sword", () => {
+    const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
+    expect(spells.get("cloud-of-daggers")?.description).toContain("5 láb élű kockát");
+    expect(spells.get("cloud-of-daggers")?.description).toContain("2d4-gyel nő");
+    expect(spells.get("fount-of-moonlight")?.description).toContain("2d6 sugárzó sebzést");
+    expect(spells.get("fount-of-moonlight")?.classIds).toEqual(["bard", "druid"]);
+    expect(spells.get("hallucinatory-terrain")?.description).toContain("1 mérföld oldalhosszúságú");
+    expect(spells.get("hallucinatory-terrain")?.duration).toBe("10 nap");
+    expect(spells.get("mordenkainens-sword")?.description).toContain("4d12 erősebzést");
+    expect(spells.get("mordenkainens-sword")?.classIds).toEqual(["bard", "wizard"]);
+  });
+
   it("details Mass Suggestion and Rary's Telepathic Bond from the 2024 Bard list", () => {
     const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
     expect(spells.get("mass-suggestion")?.description).toContain("legfeljebb 25 szóból álló");
