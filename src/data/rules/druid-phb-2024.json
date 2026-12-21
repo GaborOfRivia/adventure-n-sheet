@@ -2740,6 +2740,46 @@
         "sorcerer"
       ],
       "features": []
+    },
+    {
+      "id": "sunburst",
+      "name": "Naprobbanás",
+      "englishName": "Sunburst",
+      "source": "PHB2024",
+      "level": 8,
+      "school": "Evokáció",
+      "description": "Ragyogó napfény villan fel egy általad választott, hatótávon belüli pont körül, 60 láb sugarú gömbben. A területen tartózkodó minden lény Állóképesség mentődobást tesz. Sikertelen mentő esetén 12d6 sugárzó sebzést szenved, és 1 percre Megvakult állapotba kerül. Sikeres mentő esetén csak a sebzés felét szenvedi el.\n\nA varázslat által megvakított lény minden saját körének végén újabb Állóképesség mentődobást tehet; siker esetén önmagán véget ér a Megvakult állapot.\n\nA varázslat a területén megszüntet minden olyan Sötétség hatást, amelyet valamely varázslat hozott létre.",
+      "castingTime": "1 akció",
+      "range": "150 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy napkődarab"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "damageFormula": "12d6",
+      "damageType": "sugárzó",
+      "saveSuccess": "half",
+      "classes": [
+        "cleric",
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "features": []
     }
   ]
 }
