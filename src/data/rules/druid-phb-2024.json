@@ -2554,6 +2554,48 @@
         "druid"
       ],
       "features": []
+    },
+    {
+      "id": "insect-plague",
+      "name": "Rovarfelhő",
+      "englishName": "Insect Plague",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Idézés",
+      "description": "Sáskaraj tölti meg a hatótávon belül általad választott pont körüli, 20 láb sugarú Gömböt. A raj a varázslat teljes időtartama alatt megmarad; a terület Enyhén homályosított és nehéz terep. Amikor a raj megjelenik, minden benne lévő lény Állóképesség mentődobást tesz: sikertelen mentő esetén 4d10 szúró sebzést szenved, sikeres mentő esetén ennek felét. A lény akkor is mentőt dob, amikor a varázslat területére először belép egy körben, vagy ott fejezi be a körét. Egy lény körönként csak egyszer dobhatja ezt a mentőt. Összpontosítást igényel, legfeljebb 10 percig tart. Magasabb szintű varázslathely használatakor a sebzés minden 5. szint feletti varázslathelyszint után további 1d10-zel nő.",
+      "castingTime": "1 akció",
+      "range": "300 láb",
+      "duration": "Összpontosítás, legfeljebb 10 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy sáska"
+      },
+      "classes": [
+        "cleric",
+        "druid",
+        "sorcerer"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "sorcerer"
+      ],
+      "features": [],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "damageFormula": "4d10",
+      "damageType": "szúró",
+      "upcast": {
+        "formulaPerLevel": "1d10",
+        "startsAtLevel": 5
+      },
+      "saveSuccess": "half"
     }
   ]
 }
