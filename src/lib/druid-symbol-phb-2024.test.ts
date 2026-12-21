@@ -22,7 +22,7 @@ describe("PHB 2024 – Symbol", () => {
     expect(spell?.description).toContain("Bölcsesség (Észlelés)");
     expect(spell?.description).toContain("60 láb sugarú gömbben");
     expect(spell?.description).toContain("10d10 nekrotikus");
-    expect(spell?.description).toContain("Hátrányt");
+    expect(spell?.description).toContain("hátrányt kap");
     expect(spell?.description).toContain("Rémült");
     expect(spell?.description).toContain("Cselekvőképtelen");
     expect(spell?.description).toContain("Eszméletlen");
