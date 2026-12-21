@@ -74,6 +74,24 @@ describe("Champion turn state persistence", () => {
   });
 });
 
+describe("Battle Master character state", () => {
+  it("preserves selected maneuvers, save ability, and expended Superiority Dice", () => {
+    const character = defaultCharacter();
+    const normalized = normalizeCharacter({
+      ...character,
+      subclasses: { ...character.subclasses, fighter: "battle-master" },
+      fighterBattleMasterManeuverIds: ["ambush", "rally", "trip-attack"],
+      fighterBattleMasterSaveAbility: "dex",
+      fighterBattleMasterSuperiorityDiceUsed: 2,
+    }, [SRD_CONTENT]);
+    expect(normalized).toMatchObject({
+      fighterBattleMasterManeuverIds: ["ambush", "rally", "trip-attack"],
+      fighterBattleMasterSaveAbility: "dex",
+      fighterBattleMasterSuperiorityDiceUsed: 2,
+    });
+  });
+});
+
 describe("Equipment and Wild Shape character data", () => {
   it("initializes empty inventory and saved-form collections", () => {
     const character = defaultCharacter();
