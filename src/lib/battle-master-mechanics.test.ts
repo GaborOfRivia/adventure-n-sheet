@@ -41,6 +41,8 @@ describe("Battle Master maneuver execution rules", () => {
   it("blocks maneuver use while incapacitated and prevents two maneuvers on one attack", () => {
     expect(battleMasterCanUseManeuver(state, { maneuverId: "disarming-attack", activation: "attack-hit", isIncapacitated: true })).toBe(false);
     expect(battleMasterCanUseManeuver(state, { maneuverId: "disarming-attack", activation: "attack-hit", attackAlreadyUsedManeuver: true })).toBe(false);
+    expect(battleMasterCanUseManeuver({ ...state, usedAttackIdsThisTurn: ["attack-1"] }, { maneuverId: "disarming-attack", activation: "attack-hit", attackId: "attack-1" })).toBe(false);
+    expect(battleMasterCanUseManeuver({ ...state, usedAttackIdsThisTurn: ["attack-1"] }, { maneuverId: "disarming-attack", activation: "attack-hit", attackId: "attack-2" })).toBe(true);
   });
 
   it("requires a weapon or Unarmed Strike for the maneuvers that specify one", () => {
