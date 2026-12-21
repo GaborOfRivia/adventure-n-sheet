@@ -331,7 +331,7 @@ export const BATTLE_MASTER_MANEUVER_DESCRIPTIONS: Record<BattleMasterManeuverId,
   rally: "Bónuszakcióként egy látó vagy halló társad ideiglenes ÉP-t kap: a Fölénykocka dobása + a Harcos-szinted fele, lefelé kerekítve.",
   riposte: "Reakcióként, amikor egy lény közelharci támadódobással elhibáz, fegyverrel vagy fegyvertelen csapással visszatámadhatsz; találatkor a Fölénykocka hozzáadódik a sebzéshez.",
   "sweeping-attack": "Közelharci fegyverrel vagy fegyvertelen csapással elért találatkor egy másik, az eredeti célponttól 5 lábon belüli és az eléréseden belüli lényt is megcélozhatsz; ha az eredeti dobás eltalálná, a Fölénykocka értékének megfelelő, azonos típusú sebzést kap.",
-  "tactical-assessment": "Intelligencia (Történelem vagy Nyomozás) vagy Bölcsesség (Észlelés helyett Belátás / Insight) próbához adhatod a Fölénykockát.",
+  "tactical-assessment": "Intelligencia (Történelem vagy Nyomozás) vagy Bölcsesség (Belátás) próbához adhatod a Fölénykockát.",
   "trip-attack": "Fegyverrel vagy fegyvertelen csapással elért találatkor a Fölénykocka hozzáadódik a sebzéshez; Nagy vagy kisebb célpont Erő mentődobást tesz, sikertelenség esetén Földre kerül.",
 };
 
