@@ -2510,6 +2510,17 @@ describe("PHB 2024 detailed spell descriptions", () => {
   });
 
   
+  it("documents Summon Celestial forms, scaling, and full combat rules", () => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "summon-celestial");
+    expect(spell?.classes).toEqual(["cleric", "paladin"]);
+    expect(spell?.classIds).toEqual(["cleric", "paladin"]);
+    expect(spell?.description).toContain("Bosszúálló (Avenger) vagy Védelmező (Defender)");
+    expect(spell?.description).toContain("2d6 + 2 + a varázslat szintje");
+    expect(spell?.description).toContain("1d10 + 3 + a varázslat szintje");
+    expect(spell?.description).toContain("2d8 + a varázslat szintjének megfelelő");
+    expect(spell?.description).toContain("közvetlenül utánad cselekszik");
+  });
+
   it("details Control Weather, Gate, Tongues, and Protection from Energy", () => {
     const spells = new Map(SRD_CONTENT.spells.map((spell) => [spell.id, spell]));
     expect(spells.get("control-weather")?.description).toContain("5 mérföldes körzetben");
