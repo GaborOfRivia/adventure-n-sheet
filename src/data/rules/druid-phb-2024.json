@@ -1340,7 +1340,7 @@
       "source": "PHB2024",
       "level": 5,
       "school": "Transzmutáció",
-      "description": "A varázslás 8 órája alatt mágikus ösvényeket rajzolsz egy értékes drágakőbe, majd megérintesz egy célpontot. A célpont legfeljebb 5-ös Intelligenciájú Bestia vagy Növény lény, illetve nem lénynek számító természetes növény lehet. A célpont Intelligenciája 10-re nő, és képessé válik egy általad ismert nyelven beszélni. A természetes növény Növény lénnyé válik, mozgatni tudja részeit, és az emberéhez hasonló érzékeket kap. A célpont 30 napig Bűvölt állapotú, vagy addig, amíg te vagy szövetségeseid sebzést nem okoztok neki; ezután maga választja meg a hozzáállását.",
+      "description": "A varázslás 8 órája alatt mágikus ösvényeket rajzolsz egy legalább 1000 arany értékű achátba, amelyet a varázslat elfogyaszt, majd megérinted a célpontot. A célpont vagy legfeljebb 5-ös Intelligenciájú Bestia vagy Növény lény, vagy olyan természetes növény lehet, amely nem számít lénynek. A célpont Intelligenciája 10-re nő, és képessé válik egy általad ismert nyelven beszélni. Ha a célpont természetes növény volt, Növény lénnyé válik, képessé válik végtagjai, gyökerei, indái és kúszónövényei mozgatására, valamint az emberéhez hasonló érzékeket kap. Az így felébresztett növény statisztikáit a Mesélő határozza meg, például az Ébredt cserje vagy az Ébredt fa statisztikái alapján. A felébresztett célpont 30 napig Bűvölt állapotban van, vagy addig, amíg te vagy szövetségeseid sebzést nem okoztok neki. Amikor ez az állapot véget ér, a felébresztett lény maga választja meg, milyen hozzáállást tanúsít irántad.",
       "castingTime": "8 óra",
       "range": "Érintés",
       "duration": "Azonnali",
@@ -1350,12 +1350,14 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": "legalább 10 arany értékű achát, amelyet a varázslat elfogyaszt"
+        "materialDescription": "legalább 1000 arany értékű achát, amelyet a varázslat elfogyaszt"
       },
       "classes": [
+        "bard",
         "druid"
       ],
       "classIds": [
+        "bard",
         "druid"
       ],
       "features": []
