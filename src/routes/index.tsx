@@ -4,7 +4,7 @@ import { EldritchKnightSpellbook } from "@/components/EldritchKnightSpellbook";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
 import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
 import { championHeroicRallyHealing } from "@/lib/champion-survivor";
-import { BATTLE_MASTER_MANEUVER_OPTIONS, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides, battleMasterRelentlessAvailable } from "@/lib/battle-master";
+import { BATTLE_MASTER_MANEUVER_OPTIONS, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides, battleMasterRelentlessAvailable, resolveBattleMasterAmbush } from "@/lib/battle-master";
 import { WildShapeBeastCatalog } from "@/components/WildShapeBeastCatalog";
 import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
@@ -303,6 +303,7 @@ function Index() {
   const [entityName, setEntityName] = useState("");
   const [entityClassId, setEntityClassId] = useState("fighter");
   const [rollMode, setRollMode] = useState<RollMode>("normal");
+  const [battleMasterAmbushArmed, setBattleMasterAmbushArmed] = useState(false);
   const [diceStatus, setDiceStatus] = useState<DiceStatus>(getDiceStatus);
   const [pendingRolls, setPendingRolls] = useState(0);
   const [rollError, setRollError] = useState("");
@@ -2974,6 +2975,26 @@ function Index() {
     isConcentrationSave = false,
   ): Promise<RollResult | null> {
     if (!rollReady) return null;
+    const fighterLevelForAmbush = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
+    const ambushRollType = kind === "initiative" ? "initiative" : target === "skill.stealth" ? "stealth-check" : "other";
+    const ambushResolution = battleMasterAmbushArmed
+      ? resolveBattleMasterAmbush({
+          rollType: ambushRollType,
+          maneuverKnown: character.subclasses?.fighter === "battle-master" && (character.fighterBattleMasterManeuverIds ?? []).includes("ambush") && fighterLevelForAmbush >= 3,
+          incapacitated: (character.conditions ?? []).includes("incapacitated"),
+          superiorityDiceAvailable: Math.max(0, battleMasterSuperiorityDiceCount(fighterLevelForAmbush) - (character.fighterBattleMasterSuperiorityDiceUsed ?? 0)),
+          superiorityDieResult: 1,
+          superiorityDieSides: battleMasterSuperiorityDieSides(fighterLevelForAmbush),
+        })
+      : null;
+    const rollFormula = ambushResolution
+      ? formula + "+1d" + battleMasterSuperiorityDieSides(fighterLevelForAmbush)
+      : formula;
+    if (battleMasterAmbushArmed && ambushRollType !== "other" && !ambushResolution) {
+      setRollError("A Rajtaütés most nem használható: ellenőrizd a manővert, a Cselekvőképtelen állapotot és a Fölénykockákat.");
+      setBattleMasterAmbushArmed(false);
+      return null;
+    }
     if (kind === "save" && automaticallyFailsSavingThrow(character.conditions ?? [], target)) {
       setRollError(`${label}: a jelenlegi állapotod miatt ezt a mentődobást automatikusan elbukod.`);
       return null;
@@ -2988,7 +3009,14 @@ function Index() {
         ? [...derived.rollAdjustments, { type: "advantage" as const, on: "attack", source: "Holdfénylépés" }]
         : derived.rollAdjustments;
       const mode = kind === "damage" ? "normal" : resolveRollMode(rollAdjustments, target, modeOverride ?? rollMode);
-      const rolledResult = await roll(formula, label, { kind, mode, critical });
+      const rolledResult = await roll(rollFormula, ambushResolution ? label + " · Rajtaütés" : label, { kind, mode, critical });
+      if (ambushResolution) {
+        setCharacter((current) => ({
+          ...current,
+          fighterBattleMasterSuperiorityDiceUsed: (current.fighterBattleMasterSuperiorityDiceUsed ?? 0) + 1,
+        }));
+        setBattleMasterAmbushArmed(false);
+      }
       if (kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true) {
         setCharacter((current) => ({ ...current, druidMoonlightStepAdvantageUntilTurnEnd: false }));
       }
@@ -3089,7 +3117,7 @@ function Index() {
       if (obr) {
         const [who, rollerId, color] = await Promise.all([getPlayerName(obr), obr.player.getConnectionId(), obr.player.getColor()]);
         result = { ...result, playerName: who, label: `${who} · ${rawResult.label}` };
-        const parsed = parseFormula(formula);
+        const parsed = parseFormula(rollFormula);
         if (!parsed) throw new Error("Érvénytelen dobásképlet.");
         const sharedRequest: RollRequest = {
           id: globalThis.crypto.randomUUID(),
@@ -8759,6 +8787,17 @@ function Index() {
                       </select>
                     </label>
                   ))}
+                  {maneuverIds.includes("ambush") && (
+                    <button
+                      type="button"
+                      className={battleMasterAmbushArmed ? "ddb-primary-button" : "ddb-secondary-button"}
+                      disabled={!rollReady || (character.conditions ?? []).includes("incapacitated") || superiorityDiceUsed >= superiorityDiceMax}
+                      aria-pressed={battleMasterAmbushArmed}
+                      onClick={() => setBattleMasterAmbushArmed((armed) => !armed)}
+                    >
+                      {battleMasterAmbushArmed ? "Rajtaütés aktiválva · következő Lopakodás/kezdeményezésdobásra" : "Rajtaütés előkészítése"}
+                    </button>
+                  )}
                   <label className="ddb-inline-edit">
                     Manőverek mentési képessége
                     <select
