@@ -12,6 +12,8 @@ import {
   resolveBattleMasterDisarmingAttack,
   resolveBattleMasterDistractingStrike,
   battleMasterDistractingStrikeGrantsAdvantage,
+  resolveBattleMasterFeintingAttack,
+  battleMasterFeintingAttackApplies,
 } from "@/lib/battle-master";
 
 describe("PHB 2024 Battle Master progression", () => {
