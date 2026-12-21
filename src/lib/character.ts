@@ -226,6 +226,8 @@ export interface Character {
   fighterBattleMasterManeuverIds?: string[];
   /** Ability used to calculate Battle Master maneuver saving throw DC. */
   fighterBattleMasterSaveAbility?: "str" | "dex";
+  /** Number of Battle Master Superiority Dice expended since the last rest. */
+  fighterBattleMasterSuperiorityDiceUsed?: number;
   fighterFightingStyleFeatIds?: string[];
   /** Whether Action Surge has already been used on the current turn. */
   fighterActionSurgeUsedThisTurn?: boolean;
