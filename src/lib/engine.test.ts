@@ -2435,7 +2435,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
     const druid = new Map(druidPhbContent.spells.map((spell) => [spell.id, spell.description]));
     expect(druid.get("blight")).toContain("nem mágikus növényt is megcélozhatsz");
     expect(druid.get("blur")).toContain("Vaklátással");
-    expect(druid.get("barkskin")).toContain("Védettsége (AC) 17");
+    expect(druid.get("barkskin")).toContain("Védettsége (AC) 17 alá nem csökken");
     const bard = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell.description]));
     expect(bard.get("blade-ward")).toContain("ellenállást kapsz az ütő, szúró és vágó sebzéssel szemben");
   });
