@@ -480,3 +480,43 @@ export function battleMasterGoadingAttackAppliesDisadvantage(input: {
     && input.attackerTargetId !== input.battleMasterId
     && input.beforeEndOfBattleMastersNextTurn;
 }
+
+
+export interface BattleMasterLungingAttackResolution {
+  damageBonus: number;
+  expendsSuperiorityDie: true;
+  takesBonusActionDash: true;
+}
+
+/**
+ * PHB 2024 Lunging Attack: as a Bonus Action, expend a Superiority Die
+ * and take the Dash action. If you move at least 5 feet in a straight
+ * line immediately before hitting with a melee attack as part of the
+ * Attack action on this turn, add the die to that attack's damage.
+ */
+export function resolveBattleMasterLungingAttack(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  bonusActionAvailable: boolean;
+  attackIsPartOfAttackAction: boolean;
+  attackIsMelee: boolean;
+  attackHit: boolean;
+  movedAtLeastFiveFeetStraightImmediatelyBeforeHit: boolean;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): BattleMasterLungingAttackResolution | null {
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !input.bonusActionAvailable
+    || !input.attackIsPartOfAttackAction || !input.attackIsMelee || !input.attackHit
+    || !input.movedAtLeastFiveFeetStraightImmediatelyBeforeHit
+    || input.superiorityDiceAvailable < 1 || !validDie) return null;
+
+  return {
+    damageBonus: input.superiorityDieResult,
+    expendsSuperiorityDie: true,
+    takesBonusActionDash: true,
+  };
+}
