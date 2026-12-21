@@ -3127,6 +3127,37 @@ function Index() {
           await new Promise((resolve) => setTimeout(resolve, 3700));
         }).catch((error) => console.error("A saját dobás megjelenítése nem sikerült.", error));
         await localOwlbearModalQueue;
+      } else if (character.heroicInspiration === true && rawResult.dice.some((die) => die.values.length > 0)) {
+        const parsed = parseFormula(formula);
+        if (parsed) {
+          const standaloneResult: DiceRollResult = {
+            id: globalThis.crypto.randomUUID(),
+            rollerId: "standalone",
+            who: character.name || "Játékos",
+            color: "",
+            label,
+            kind: kind === "attack" || kind === "damage" ? kind : "check",
+            mode: mode === "advantage" ? "adv" : mode === "disadvantage" ? "dis" : "normal",
+            crit: rawResult.critical,
+            dice: rawResult.dice.map(({ qty, sides }) => ({ qty, sides })),
+            modifier: parsed.modifier,
+            values: rawResult.dice.map((die) => die.values),
+            ...(rawResult.natural === undefined ? {} : { natural: rawResult.natural }),
+            total: rawResult.total,
+            formula: rawResult.formula,
+            time: rawResult.time,
+          };
+          setHeroicRerollDraft({
+            result: standaloneResult,
+            adjustments: {
+              starryDragonApplies,
+              applyIndomitable: kind === "check" || kind === "skill" || kind === "save",
+              barbarianLevel,
+              indomitableTarget,
+              strengthScore: derived.abilities.str.score,
+            },
+          });
+        }
       }
       setRollLog((previous) => [result, ...previous].slice(0, 20));
       return result;
