@@ -9,6 +9,7 @@ import {
   resolveBattleMasterBaitAndSwitch,
   resolveBattleMasterCommandersStrike,
   resolveBattleMasterCommandingPresence,
+  resolveBattleMasterDisarmingAttack,
 } from "@/lib/battle-master";
 
 describe("PHB 2024 Battle Master progression", () => {
@@ -174,5 +175,37 @@ describe("Battle Master Commanding Presence", () => {
     { superiorityDieResult: 0 },
   ])("rejects an invalid use: %o", (overrides) => {
     expect(resolveBattleMasterCommandingPresence({ ...base, ...overrides })).toBeNull();
+  });
+});
+
+
+describe("Battle Master Disarming Attack", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    attackRollHit: true,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 6,
+    superiorityDieSides: 8,
+  };
+
+  it("adds the Superiority Die to damage and calls for a Strength save", () => {
+    expect(resolveBattleMasterDisarmingAttack(base)).toEqual({
+      damageBonus: 6,
+      targetMustMakeStrengthSave: true,
+      droppedObjectLandsInTargetSpace: true,
+      expendsSuperiorityDie: true,
+    });
+  });
+
+  it.each([
+    { fighterLevel: 2 },
+    { maneuverKnown: false },
+    { attackRollHit: false },
+    { superiorityDiceAvailable: 0 },
+    { superiorityDieResult: 9 },
+    { superiorityDieResult: 0 },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterDisarmingAttack({ ...base, ...overrides })).toBeNull();
   });
 });
