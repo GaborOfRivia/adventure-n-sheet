@@ -23,6 +23,7 @@ describe("Druid PHB 2024 detailed spell descriptions — batch 3", () => {
   it("documents Summon Fey's stat block, moods, Fey Step, and upcast", () => {
     const spell = spells.get("summon-fey");
     expect(spell?.description).toContain("Tündérszellem statisztikablokkját");
+    expect(spell?.description).toContain("kis méretű tündérlény");
     expect(spell?.description).toContain("Dühöngő, Vidám vagy Csintalan");
     expect(spell?.description).toContain("2d6 + 3 + a varázslat szintje erősebzést");
     expect(spell?.description).toContain("Bölcsesség mentőt tesz");
