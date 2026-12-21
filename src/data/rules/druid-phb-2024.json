@@ -2911,6 +2911,41 @@
         "ranger"
       ],
       "features": []
+    },
+    {
+      "id": "contagion",
+      "name": "Fertőzés",
+      "englishName": "Contagion",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Nekromancia",
+      "description": "Érintéseddel mágikus fertőzést idézel elő a célpontban. A célpontnak Sikeres Állóképesség mentődobást kell tennie; sikertelenség esetén 11d8 nekrotikus sebzést szenved, és megkapja a Mérgezett állapotot. A varázslat elmondásakor válassz egy Tulajdonságot. Amíg a célpont Mérgezett, hátrányt kap az ezzel a Tulajdonsággal végzett mentődobásaira.\\n\\nA célpont minden saját körének végén megismétli az Állóképesség mentődobást, amíg összesen három sikert vagy három kudarcot nem ér el. Ha három mentődobást sikeresen teljesít, a varázslat hatása megszűnik rajta. Ha háromszor elbukja a mentődobást, a varázslat még 7 napig hat rá.\\n\\nHa a Mérgezett célpont olyan hatást kap, amely megszüntetné a Mérgezett állapotot, Állóképesség mentődobást kell tennie. Sikertelenség esetén a Mérgezett állapot nem szűnik meg rajta.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "7 nap",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "con"
+      },
+      "damageFormula": "11d8",
+      "damageType": "nekrotikus",
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "cleric",
+        "druid"
+      ],
+      "features": []
     }
   ]
 }
