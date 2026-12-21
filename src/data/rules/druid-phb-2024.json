@@ -2818,6 +2818,41 @@
         "sorcerer"
       ],
       "features": []
+    },
+    {
+      "id": "plane-shift",
+      "name": "Síkeltolás",
+      "englishName": "Plane Shift",
+      "source": "PHB2024",
+      "level": 7,
+      "school": "Idézés",
+      "description": "Te és legfeljebb nyolc készséges lény, akik kört alkotva kézen fogják egymást, egy másik létsíkra kerültök. Általánosságban megadhatod az úti célt, például a Tűz Elemi Síkján található Rézvárost vagy a Kilenc Pokol második rétegén Dispater palotáját; a Mesélő határozza meg, hogy pontosan a célhelyen vagy annak közelében jelentek meg.\\n\\nMásik lehetőségként, ha ismered egy másik síkon található teleportációs kör szigil-sorozatát, a varázslat oda juttat benneteket. Ha a teleportációs kör nem elég nagy ahhoz, hogy minden érkezőt befogadjon, a lények a kör melletti legközelebbi szabad helyeken jelennek meg.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy legalább 250 arany értékű, elágazó fémrúd, amelyet egy létsíkhoz hangoltak"
+      },
+      "classes": [
+        "cleric",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "features": []
     }
   ]
 }
