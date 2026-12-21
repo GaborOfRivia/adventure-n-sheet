@@ -216,7 +216,7 @@
       "source": "PHB2024",
       "level": 1,
       "school": "Transzmutáció",
-      "description": "Megérintesz egy készséges lényt. A varázslat 1 perces időtartama alatt a célpont minden saját körében egyszer legfeljebb 30 lábnyit ugorhat úgy, hogy ehhez mindössze 10 láb mozgást használ fel. Ez az ugrás lehet helyből vagy nekifutásból végrehajtott ugrás; a varázslat nem növeli meg a célpont sebességét, és az ugrás továbbra is a rendelkezésre álló mozgás részét képezi. **Magasabb szintű varázslathely használata:** minden 1. szint feletti varázslathelyszint után egy további készséges lényt célozhatsz meg.",
+      "description": "Megérintesz egy készséges lényt. A varázslat 1 perces időtartama alatt a célpont minden saját körében egyszer legfeljebb 30 lábnyit ugorhat úgy, hogy ehhez mindössze 10 láb mozgást használ fel. **Magasabb szintű varázslathely használata:** minden 1. szint feletti varázslathelyszint után egy további készséges lényt célozhatsz meg.",
       "castingTime": "1 bónuszakció",
       "range": "Érintés",
       "duration": "1 perc",
