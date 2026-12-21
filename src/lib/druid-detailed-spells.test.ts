@@ -100,3 +100,17 @@ describe("PHB 2024 – részletes druida varázslatok", () => {
     expect(description("blight")).toContain("4. szint feletti minden");
   });
 });
+
+import sharedSpellPack from "@/data/rules/srd-content.json";
+
+describe("PHB 2024 – Locate Creature", () => {
+  const spell = sharedSpellPack.spells.find((entry) => entry.id === "locate-creature");
+
+  it("uses the PHB 2024 search limits and class list", () => {
+    expect(spell?.description).toContain("1000 lábon belül");
+    expect(spell?.description).toContain("30 lábon belül");
+    expect(spell?.description).toContain("bármilyen vastagságú ólom");
+    expect(spell?.description).toContain("más alakban van");
+    expect(spell?.classes).toEqual(["bard", "cleric", "druid", "paladin", "ranger", "wizard"]);
+  });
+});
