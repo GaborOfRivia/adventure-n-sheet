@@ -8731,7 +8731,7 @@ function Index() {
               const relentlessAvailable = battleMasterRelentlessAvailable(fighterLevel, character.subclasses?.fighter, character.fighterBattleMasterRelentlessUsedThisTurn === true);
               return (
                 <section className="ddb-feature-controls">
-                  <strong>Harci mester (Battle Master)</strong>
+                  <strong>Harcmester (Battle Master)</strong>
                   <small>Válassz {maneuverLimit} ismert manővert. A 7., 10. és 15. Harcos-szinten két új manővert tanulsz; minden ilyen alkalommal egy ismert manővert másikra is cserélhetsz.</small>
                   <strong>Ismert manőverek · {maneuverIds.filter(Boolean).length}/{maneuverLimit}</strong>
                   {Array.from({ length: maneuverLimit }, (_, index) => (
@@ -8809,7 +8809,7 @@ function Index() {
                       Könyörtelen d8 felhasználásának jelölése
                     </button>
                   </div>
-                  <small>{fighterLevel >= 15 ? "A Könyörtelen manőverhasználatkor körönként egyszer d8-cal helyettesíti az Előnykocka elköltését; ez a jelölő nem fogyaszt Előnykockát." : "A Könyörtelen képesség a 15. Harcos-szinttől érhető el."}</small>
+                  <small>{fighterLevel >= 15 ? "A Könyörtelen manőverhasználatkor körönként egyszer d8-cal helyettesíti az Fölénykocka elköltését; ez a jelölő nem fogyaszt Előnykockát." : "A Könyörtelen képesség a 15. Harcos-szinttől érhető el."}</small>
                   <small>A Fölénykockák rövid vagy hosszú pihenő végén automatikusan visszatöltődnek.</small>
                 </section>
               );
