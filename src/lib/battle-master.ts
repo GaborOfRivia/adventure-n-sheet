@@ -72,3 +72,19 @@ export function battleMasterSaveDc(
   if (fighterLevel < 3) return null;
   return 8 + (ability === "str" ? strengthModifier : dexterityModifier) + proficiencyBonus;
 }
+
+export function battleMasterRelentlessAvailable(
+  fighterLevel: number,
+  subclass: string | undefined,
+  usedThisTurn: boolean,
+): boolean {
+  return fighterLevel >= 15 && subclass === "battle-master" && !usedThisTurn;
+}
+
+export function battleMasterRelentlessDieSides(
+  fighterLevel: number,
+  subclass: string | undefined,
+  usedThisTurn: boolean,
+): number | null {
+  return battleMasterRelentlessAvailable(fighterLevel, subclass, usedThisTurn) ? 8 : null;
+}
