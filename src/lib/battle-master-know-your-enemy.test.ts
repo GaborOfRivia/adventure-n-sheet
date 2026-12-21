@@ -22,3 +22,15 @@ describe("Battle Master Know Your Enemy · PHB 2024", () => {
     expect(battleMasterKnowYourEnemyRequiresSuperiorityDie(true)).toBe(true);
   });
 });
+
+describe("Battle Master Know Your Enemy target requirements · PHB 2024", () => {
+  it("requires a visible target within 30 feet and Battle Master level 7", async () => {
+    const { battleMasterKnowYourEnemyTargetEligible } = await import("./battle-master");
+    expect(battleMasterKnowYourEnemyTargetEligible(7, "battle-master", true, 30)).toBe(true);
+    expect(battleMasterKnowYourEnemyTargetEligible(7, "battle-master", true, 30.1)).toBe(false);
+    expect(battleMasterKnowYourEnemyTargetEligible(7, "battle-master", false, 10)).toBe(false);
+    expect(battleMasterKnowYourEnemyTargetEligible(6, "battle-master", true, 10)).toBe(false);
+    expect(battleMasterKnowYourEnemyTargetEligible(7, "champion", true, 10)).toBe(false);
+    expect(battleMasterKnowYourEnemyTargetEligible(7, "battle-master", true, -1)).toBe(false);
+  });
+});
