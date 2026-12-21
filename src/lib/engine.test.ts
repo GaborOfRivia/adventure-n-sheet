@@ -2526,6 +2526,15 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(spells.get("sleep")?.description).toContain("Kimerültség állapottal szemben immunis");
   });
 
+  it("documents complete Bard combat cantrip effects and scaling", () => {
+    const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
+    expect(spells.get("blade-ward")?.description).toContain("ellenállást kapsz");
+    expect(spells.get("starry-wisp")?.description).toContain("Láthatatlan állapot");
+    expect(spells.get("thunderclap")?.description).toContain("100 láb távolságra");
+    expect(spells.get("thunderclap")?.description).toContain("4d6-ra");
+    expect(spells.get("vicious-mockery")?.description).toContain("hátrányt kap");
+  });
+
   it("expands five PHB 2024 Bard utility and control spells", () => {
     const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
     expect(spells.get("enthrall")?.description).toContain("−10 büntetést");
