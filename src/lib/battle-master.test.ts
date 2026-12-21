@@ -7,6 +7,7 @@ import {
   battleMasterSuperiorityDieSides,
   resolveBattleMasterAmbush,
   resolveBattleMasterBaitAndSwitch,
+  resolveBattleMasterCommandersStrike,
 } from "@/lib/battle-master";
 
 describe("PHB 2024 Battle Master progression", () => {
@@ -105,5 +106,41 @@ describe("Battle Master Bait and Switch", () => {
     { superiorityDieResult: 9 }, { superiorityDieResult: 0 },
   ])("rejects an invalid use: %o", (overrides) => {
     expect(resolveBattleMasterBaitAndSwitch({ ...base, ...overrides })).toBeNull();
+  });
+});
+
+
+describe("Battle Master Commander's Strike", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    onOwnTurn: true,
+    takingAttackAction: true,
+    attackAvailableToReplace: true,
+    companionWilling: true,
+    companionCanSeeOrHear: true,
+    companionReactionAvailable: true,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 6,
+    superiorityDieSides: 8,
+  };
+
+  it("replaces one attack and lets the companion use a Reaction, adding the die to damage on a hit", () => {
+    expect(resolveBattleMasterCommandersStrike(base)).toEqual({
+      companionUsesReaction: true,
+      damageBonusOnHit: 6,
+      expendsSuperiorityDie: true,
+      replacesOneAttack: true,
+    });
+  });
+
+  it.each([
+    { fighterLevel: 2 }, { maneuverKnown: false }, { onOwnTurn: false },
+    { takingAttackAction: false }, { attackAvailableToReplace: false },
+    { companionWilling: false }, { companionCanSeeOrHear: false },
+    { companionReactionAvailable: false }, { superiorityDiceAvailable: 0 },
+    { superiorityDieResult: 9 }, { superiorityDieResult: 0 },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterCommandersStrike({ ...base, ...overrides })).toBeNull();
   });
 });
