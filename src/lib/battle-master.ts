@@ -311,3 +311,27 @@ export function battleMasterCanChooseAllyForManeuver(
   return allyWilling && allyCanSeeOrHear;
 }
 
+/** Concise Hungarian summaries, checked against the uploaded 2024 Player's Handbook. */
+export const BATTLE_MASTER_MANEUVER_DESCRIPTIONS: Record<BattleMasterManeuverId, string> = {
+  ambush: "Ügyesség (Lopakodás) próbához vagy kezdeményezéshez adhatod a Fölénykockát; cselekvőképtelenül nem használható.",
+  "bait-and-switch": "Saját körödben, 5 lábon belüli, készséges társaddal helyet cserélhetsz legalább 5 láb mozgásért; a mozgás nem vált ki lehetőség szerinti támadást. A dobott értékig AC-bónuszt kap egyikőtök a következő köröd kezdetéig.",
+  "commanders-strike": "A Támadás akció egyik támadását feladva egy látó vagy halló, készséges társad reakcióból fegyverrel vagy fegyvertelen csapással támadhat; találatkor a Fölénykocka hozzáadódik a sebzéshez.",
+  commanding-presence: "Karizma (Megfélemlítés, Előadás vagy Meggyőzés) próbához adhatod a Fölénykockát.",
+  "disarming-attack": "Találatkor a Fölénykocka hozzáadódik a sebzéshez; a célpont Erő mentődobást tesz, sikertelenség esetén elejt egy általad választott tárgyat.",
+  "distracting-strike": "Találatkor a Fölénykocka hozzáadódik a sebzéshez; a célpont elleni következő támadás egy másik támadótól előnnyel történik, ha a következő köröd kezdete előtt jön.",
+  "evasive-footwork": "Bónuszakcióként Disengage-et hajtasz végre, és a dobott Fölénykocka értékével növeled az AC-det a következő köröd kezdetéig.",
+  "feinting-attack": "Bónuszakcióként egy 5 lábon belüli célpont ellen előnyt kapsz a következő támadásodra ebben a körben; találatkor a Fölénykocka hozzáadódik a sebzéshez.",
+  "goading-attack": "Találatkor a Fölénykocka hozzáadódik a sebzéshez; a célpont Bölcsesség mentődobást tesz, sikertelenség esetén hátránya van a másokra irányuló támadásokra a következő köröd végéig.",
+  "lunging-attack": "Bónuszakcióként Fölénykockát költesz és Dash akciót hajtasz végre; ha a körödben legalább 5 lábat haladsz egyenes vonalban közvetlenül egy közelharci támadás előtt, a kocka hozzáadódik a sebzéshez.",
+  "maneuvering-attack": "Találatkor a Fölénykocka hozzáadódik a sebzéshez; egy látó vagy halló, készséges társad reakcióból legfeljebb fél sebességgel mozoghat anélkül, hogy a célpont lehetőség szerinti támadást kapna.",
+  "menacing-attack": "Találatkor a Fölénykocka hozzáadódik a sebzéshez; a célpont Bölcsesség mentődobást tesz, sikertelenség esetén a következő köröd végéig Rettegett lesz.",
+  parry: "Reakcióként, amikor egy másik lény közelharci támadódobással megsebez, a sebzést a Fölénykocka + Erő vagy Ügyesség módosítóddal csökkented.",
+  "precision-attack": "Sikertelen támadódobás után a Fölénykockát a támadódobáshoz adhatod, és ezzel találatot érhetsz el.",
+  "pushing-attack": "Fegyverrel vagy fegyvertelen csapással elért találatkor a Fölénykocka hozzáadódik a sebzéshez; Nagy vagy kisebb célpont Erő mentődobást tesz, sikertelenség esetén legfeljebb 15 lábbal hátralököd.",
+  rally: "Bónuszakcióként egy látó vagy halló társad ideiglenes ÉP-t kap: a Fölénykocka dobása + a Harcos-szinted fele, lefelé kerekítve.",
+  riposte: "Reakcióként, amikor egy lény közelharci támadódobással elhibáz, fegyverrel vagy fegyvertelen csapással visszatámadhatsz; találatkor a Fölénykocka hozzáadódik a sebzéshez.",
+  "sweeping-attack": "Közelharci fegyverrel vagy fegyvertelen csapással elért találatkor egy másik, az eredeti célponttól 5 lábon belüli és az eléréseden belüli lényt is megcélozhatsz; ha az eredeti dobás eltalálná, a Fölénykocka értékének megfelelő, azonos típusú sebzést kap.",
+  "tactical-assessment": "Intelligencia (Történelem vagy Nyomozás) vagy Bölcsesség (Észlelés helyett Belátás / Insight) próbához adhatod a Fölénykockát.",
+  "trip-attack": "Fegyverrel vagy fegyvertelen csapással elért találatkor a Fölénykocka hozzáadódik a sebzéshez; Nagy vagy kisebb célpont Erő mentődobást tesz, sikertelenség esetén Földre kerül.",
+};
+
