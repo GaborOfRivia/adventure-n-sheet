@@ -20,12 +20,13 @@ describe("Druid PHB 2024 detailed spell descriptions — batch 3", () => {
     expect(spell?.description).toContain("további egy lényt tarthat fogva");
   });
 
-  it("documents Summon Fey's attack, fear, teleport, and upcast", () => {
+  it("documents Summon Fey's stat block, moods, Fey Step, and upcast", () => {
     const spell = spells.get("summon-fey");
-    expect(spell?.description).toContain("3d12");
-    expect(spell?.description).toContain("Megrémült állapotba");
-    expect(spell?.description).toContain("30 lábra lévő");
-    expect(spell?.description).toContain("további 2d12-vel");
+    expect(spell?.description).toContain("Tündérszellem statisztikablokkját");
+    expect(spell?.description).toContain("Dühöngő, Vidám vagy Csintalan");
+    expect(spell?.description).toContain("2d6 + 3 + a varázslat szintje erősebzést");
+    expect(spell?.description).toContain("Bölcsesség mentőt tesz");
+    expect(spell?.description).toContain("varázslathely szintjét kell alkalmazni");
   });
 
   it("documents Conjure Woodland Beings' emanation, save, damage, and Disengage", () => {
@@ -34,5 +35,6 @@ describe("Druid PHB 2024 detailed spell descriptions — batch 3", () => {
     expect(spell?.description).toContain("Ügyesség mentődobásra");
     expect(spell?.description).toContain("5d8 erősebzést");
     expect(spell?.description).toContain("Kivonulás akciót");
+    expect(spell?.saveOrAttack).toEqual({ type: "save", ability: "dex" });
   });
 });
