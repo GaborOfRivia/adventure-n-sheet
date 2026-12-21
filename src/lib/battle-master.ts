@@ -341,3 +341,56 @@ export function battleMasterDistractingStrikeGrantsAdvantage(input: {
 }): boolean {
   return input.effectActive && !input.attackerIsYou && input.beforeStartOfYourNextTurn;
 }
+
+
+export interface BattleMasterFeintingAttackResolution {
+  attackAdvantage: true;
+  damageBonusIfHit: number;
+  expendsSuperiorityDie: true;
+  targetId: string;
+  expires: "end-of-current-turn";
+}
+
+/**
+ * PHB 2024 Feinting Attack: as a Bonus Action, expend a Superiority Die
+ * and choose a creature within 5 feet. Gain Advantage on the next attack
+ * roll against that target this turn; add the die to damage if it hits.
+ * The caller tracks the target-specific attack benefit for this turn.
+ */
+export function resolveBattleMasterFeintingAttack(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  bonusActionAvailable: boolean;
+  targetId: string;
+  targetWithinFiveFeet: boolean;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): BattleMasterFeintingAttackResolution | null {
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !input.bonusActionAvailable
+    || !input.targetId || !input.targetWithinFiveFeet
+    || input.superiorityDiceAvailable < 1 || !validDie) return null;
+
+  return {
+    attackAdvantage: true,
+    damageBonusIfHit: input.superiorityDieResult,
+    expendsSuperiorityDie: true,
+    targetId: input.targetId,
+    expires: "end-of-current-turn",
+  };
+}
+
+/** The feint applies only to the chosen target and only to the next attack this turn. */
+export function battleMasterFeintingAttackApplies(input: {
+  effectActive: boolean;
+  attackTargetId: string;
+  feintedTargetId: string;
+  beforeEndOfCurrentTurn: boolean;
+}): boolean {
+  return input.effectActive
+    && input.attackTargetId === input.feintedTargetId
+    && input.beforeEndOfCurrentTurn;
+}
