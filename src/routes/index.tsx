@@ -1539,6 +1539,7 @@ function Index() {
       turnActionUsage: { action: false, bonusAction: false, reaction: false },
       fighterActionSurgeUsedThisTurn: false,
       fighterBattleMasterRelentlessUsedThisTurn: false,
+      fighterBattleMasterManeuverAttackIdsUsedThisTurn: [],
       hp: { ...current.hp, current: Math.min(current.hp.max, current.hp.current + rallyHealing) },
       ...(gainsInspiration ? { heroicInspiration: true } : {}),
     }));
@@ -8731,8 +8732,39 @@ function Index() {
               const relentlessAvailable = battleMasterRelentlessAvailable(fighterLevel, character.subclasses?.fighter, character.fighterBattleMasterRelentlessUsedThisTurn === true);
               return (
                 <section className="ddb-feature-controls">
-                  <strong>Harci mester (Battle Master)</strong>
+                  <strong>Harcmester (Battle Master)</strong>
                   <small>Válassz {maneuverLimit} ismert manővert. A 7., 10. és 15. Harcos-szinten két új manővert tanulsz; minden ilyen alkalommal egy ismert manővert másikra is cserélhetsz.</small>
+                  <label className="ddb-inline-edit">
+                    Kézműves szerszám jártasság (Tanult harcos)
+                    <input
+                      value={character.fighterBattleMasterArtisanTool ?? ""}
+                      onChange={(event) => setCharacter((current) => ({ ...current, fighterBattleMasterArtisanTool: event.target.value }))}
+                      placeholder="Válassz egy kézműves szerszámot"
+                    />
+                  </label>
+                  <label className="ddb-inline-edit">
+                    Harcos jártassági készség (Tanult harcos)
+                    <select
+                      value={character.fighterBattleMasterStudentOfWarSkill ?? ""}
+                      onChange={(event) => {
+                        const nextSkill = event.target.value;
+                        setCharacter((current) => {
+                          const nextSkills = { ...current.skills };
+                          const previousSkill = current.fighterBattleMasterStudentOfWarSkill;
+                          if (previousSkill && previousSkill !== nextSkill && nextSkills[previousSkill] === 1 && !current.classSkills.includes(previousSkill)) {
+                            nextSkills[previousSkill] = 0;
+                          }
+                          if (nextSkill) nextSkills[nextSkill] = 1;
+                          return { ...current, skills: nextSkills, fighterBattleMasterStudentOfWarSkill: nextSkill };
+                        });
+                      }}
+                    >
+                      <option value="">Válassz készséget</option>
+                      {(CLASSES.find((item) => item.id === "fighter")?.skillOptions ?? []).map((skillId) => (
+                        <option key={skillId} value={skillId}>{SKILLS.find((skill) => skill.id === skillId)?.name ?? skillId}</option>
+                      ))}
+                    </select>
+                  </label>
                   <strong>Ismert manőverek · {maneuverIds.filter(Boolean).length}/{maneuverLimit}</strong>
                   {Array.from({ length: maneuverLimit }, (_, index) => (
                     <label className="ddb-inline-edit" key={index}>
