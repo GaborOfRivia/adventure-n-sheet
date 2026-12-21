@@ -31,5 +31,3 @@ describe("PHB 2024 – druida részletes varázslatai, 7. csomag", () => {
     expect(foresight?.concentration).toBe(false);
   });
 });
-
-});
