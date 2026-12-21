@@ -2465,7 +2465,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(spells.get("friends")).toContain("Bölcsesség mentődobást");
     expect(bardPhbContent.spells.find((spell) => spell.id === "friends")?.saveOrAttack).toEqual({ type: "save", ability: "wis" });
     expect(spells.get("message")).toContain("legalább 1 láb kő, fém vagy fa");
-    expect(spells.get("minor-illusion")).toContain("Intelligencia (Vizsgálódás) próbát");
+    expect(spells.get("minor-illusion")).toContain("Intelligencia (Vizsgálódás) próbával");
     expect(spells.get("prestidigitation")).toContain("legfeljebb három");
     expect(spells.get("color-spray")).toContain("Állóképesség mentődobást");
     expect(bardPhbContent.spells.find((spell) => spell.id === "color-spray")?.saveOrAttack).toEqual({ type: "save", ability: "con" });
@@ -2548,7 +2548,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
   it("provides expanded rules text for four core utility cantrips", () => {
     const spells = new Map(SRD_CONTENT.spells.map((spell) => [spell.id, spell]));
     expect(spells.get("guidance")?.description).toContain("kiválasztott készséget");
-    expect(spells.get("resistance")?.description).toContain("körönként egyszer");
+    expect(spells.get("resistance")?.description).toContain("körönként csak egyszer");
     expect(spells.get("spare-the-dying")?.description).toContain("stabilizálódik");
     expect(spells.get("thaumaturgy")?.description).toContain("legfeljebb három");
   });
