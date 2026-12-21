@@ -4,6 +4,7 @@ import { EldritchKnightSpellbook } from "@/components/EldritchKnightSpellbook";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
 import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
 import { championHeroicRallyHealing } from "@/lib/champion-survivor";
+import { BATTLE_MASTER_MANEUVER_OPTIONS, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides } from "@/lib/battle-master";
 import { WildShapeBeastCatalog } from "@/components/WildShapeBeastCatalog";
 import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
@@ -8713,6 +8714,89 @@ function Index() {
                     </label>
                   ))}
                   <small>{character.fighterWeaponMasteryChangedSinceLongRest ? "A hosszú pihenő utáni fegyvercsere már felhasználva." : "Hosszú pihenőnként egy már kiválasztott fegyvertípust lecserélhetsz."}</small>
+                </section>
+              );
+            })()}
+            {character.subclasses?.fighter === "battle-master" && (() => {
+              const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
+              const maneuverLimit = battleMasterManeuverCount(fighterLevel);
+              const maneuverIds = (character.fighterBattleMasterManeuverIds ?? []).slice(0, maneuverLimit);
+              const superiorityDiceMax = battleMasterSuperiorityDiceCount(fighterLevel);
+              const superiorityDieSides = battleMasterSuperiorityDieSides(fighterLevel);
+              const superiorityDiceUsed = Math.min(superiorityDiceMax, Math.max(0, character.fighterBattleMasterSuperiorityDiceUsed ?? 0));
+              const saveAbility = character.fighterBattleMasterSaveAbility ?? "str";
+              const saveDc = battleMasterSaveDc(fighterLevel, derived.proficiencyBonus, derived.abilities.str.modifier, derived.abilities.dex.modifier, saveAbility);
+              return (
+                <section className="ddb-feature-controls">
+                  <strong>Harci mester (Battle Master)</strong>
+                  <small>Válassz {maneuverLimit} ismert manővert. A 7., 10. és 15. Harcos-szinten két új manővert tanulsz; minden ilyen alkalommal egy ismert manővert másikra is cserélhetsz.</small>
+                  <strong>Ismert manőverek · {maneuverIds.filter(Boolean).length}/{maneuverLimit}</strong>
+                  {Array.from({ length: maneuverLimit }, (_, index) => (
+                    <label className="ddb-inline-edit" key={index}>
+                      Manőver {index + 1}
+                      <select
+                        value={maneuverIds[index] ?? ""}
+                        onChange={(event) => {
+                          const nextId = event.target.value;
+                          setCharacter((current) => {
+                            const currentIds = current.fighterBattleMasterManeuverIds ?? [];
+                            if (!nextId || currentIds.some((id, idIndex) => id === nextId && idIndex !== index)) return current;
+                            const nextIds = [...currentIds];
+                            nextIds[index] = nextId;
+                            return { ...current, fighterBattleMasterManeuverIds: nextIds };
+                          });
+                        }}
+                      >
+                        <option value="" disabled>Válassz manővert</option>
+                        {BATTLE_MASTER_MANEUVER_OPTIONS.map(([id, name, englishName]) => (
+                          <option key={id} value={id} disabled={maneuverIds.some((selected, selectedIndex) => selected === id && selectedIndex !== index)}>
+                            {name} ({englishName})
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                  <label className="ddb-inline-edit">
+                    Manőverek mentési képessége
+                    <select
+                      value={saveAbility}
+                      onChange={(event) => setCharacter((current) => ({ ...current, fighterBattleMasterSaveAbility: event.target.value as "str" | "dex" }))}
+                    >
+                      <option value="str">Erő</option>
+                      <option value="dex">Ügyesség</option>
+                    </select>
+                  </label>
+                  <strong>Manőver mentési DC: {saveDc ?? "—"}</strong>
+                  <small>8 + választott képesség módosítója + jártassági bónusz.</small>
+                  <strong>Fölénykockák · {superiorityDiceMax - superiorityDiceUsed}/{superiorityDiceMax} · d{superiorityDieSides}</strong>
+                  <div className="ddb-button-row">
+                    <button
+                      type="button"
+                      className="ddb-secondary-button"
+                      disabled={superiorityDiceUsed >= superiorityDiceMax}
+                      onClick={() => setCharacter((current) => ({
+                        ...current,
+                        fighterBattleMasterSuperiorityDiceUsed: Math.min(
+                          battleMasterSuperiorityDiceCount(current.classLevels.find((item) => item.classId === "fighter")?.level ?? 0),
+                          (current.fighterBattleMasterSuperiorityDiceUsed ?? 0) + 1,
+                        ),
+                      }))}
+                    >
+                      Egy Fölénykocka elköltésének jelölése
+                    </button>
+                    <button
+                      type="button"
+                      className="ddb-secondary-button"
+                      disabled={superiorityDiceUsed <= 0}
+                      onClick={() => setCharacter((current) => ({
+                        ...current,
+                        fighterBattleMasterSuperiorityDiceUsed: Math.max(0, (current.fighterBattleMasterSuperiorityDiceUsed ?? 0) - 1),
+                      }))}
+                    >
+                      Felhasználás visszavonása
+                    </button>
+                  </div>
+                  <small>A Fölénykockák rövid vagy hosszú pihenő végén automatikusan visszatöltődnek.</small>
                 </section>
               );
             })()}
