@@ -239,6 +239,31 @@ describe("Druid · Vad alak statisztikái", () => {
   });
 });
 
+describe("Fighter · Champion Remarkable Athlete", () => {
+  it("grants advantage on initiative and Strength (Athletics) checks from Fighter level 3", () => {
+    const below = characterWithClass("fighter", 2);
+    below.subclasses = { fighter: "champion" };
+    const atLevel = characterWithClass("fighter", 3);
+    atLevel.subclasses = { fighter: "champion" };
+    const belowSheet = deriveSheet(below, SRD_CONTENT);
+    const atLevelSheet = deriveSheet(atLevel, SRD_CONTENT);
+
+    expect(resolveRollMode(belowSheet.rollAdjustments, "initiative", "normal")).toBe("normal");
+    expect(resolveRollMode(belowSheet.rollAdjustments, "skill.athletics", "normal")).toBe("normal");
+    expect(resolveRollMode(atLevelSheet.rollAdjustments, "initiative", "normal")).toBe("advantage");
+    expect(resolveRollMode(atLevelSheet.rollAdjustments, "skill.athletics", "normal")).toBe("advantage");
+    expect(resolveRollMode(atLevelSheet.rollAdjustments, "skill.acrobatics", "normal")).toBe("normal");
+  });
+
+  it("does not grant the benefits to another Fighter subclass", () => {
+    const character = characterWithClass("fighter", 3);
+    character.subclasses = { fighter: "battle-master" };
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(resolveRollMode(sheet.rollAdjustments, "initiative", "normal")).toBe("normal");
+    expect(resolveRollMode(sheet.rollAdjustments, "skill.athletics", "normal")).toBe("normal");
+  });
+});
+
 describe("Barbarian · Vakmerő támadás", () => {
   it("can only be chosen before the first attack roll of the turn", () => {
     expect(canChooseRecklessAttack(false)).toBe(true);
