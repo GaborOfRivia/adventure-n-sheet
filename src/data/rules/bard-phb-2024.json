@@ -672,7 +672,7 @@
       "englishName": "Cloud of Daggers",
       "source": "PHB2024",
       "features": [],
-      "description": "Forgó tőrdarabokkal teli hengert hozol létre. A területre belépő vagy ott a körét kezdő lény vágó sebzést szenved.",
+      "description": "Egy általad választott, hatótávon belüli pont körül egy 5 láb élű kockát töltesz meg forgó tőrökkel. Minden lény, amely a varázslat létrejöttekor a területen van, 4d4 vágó sebzést szenved. Egy lény akkor is elszenvedi ezt a sebzést, amikor először belép a kockába, ott fejezi be a körét, vagy a kockát az ő területére mozgatod. Egy lény körönként legfeljebb egyszer szenvedheti el a sebzést. A varázslat fenntartása közben a későbbi köreidben Mágia-akcióval legfeljebb 30 lábbal arrébb teleportálhatod a kockát. Magasabb szintű varázslathely használatakor a sebzés 2d4-gyel nő minden 2. szint feletti helyszint után.",
       "school": "Conjuration",
       "level": 2,
       "castingTime": "1 akció",
@@ -1359,7 +1359,7 @@
       "englishName": "Fount of Moonlight",
       "source": "PHB2024",
       "features": [],
-      "description": "Holdfény ragyog körülötted. A varázslat fényt bocsát ki, ellenállóbbá tesz a sugárzó sebzéssel szemben, és a támadásaidat további sugárzó sebzéssel erősíti.",
+      "description": "Hűvös holdfény ölel körül, amely 20 láb sugarú körben Erős fényt, további 20 láb sugarú körben Félhomályt áraszt. Amíg a varázslat tart, ellenállásod van a sugárzó sebzéssel szemben, és közelharci támadásaid találatkor további 2d6 sugárzó sebzést okoznak. Ezenfelül közvetlenül azután, hogy egy általad 60 lábon belül látott lénytől sebzést szenvedsz, Reakcióval arra kényszerítheted, hogy Állóképesség-mentődobást tegyen. Sikertelenség esetén a lény a következő köröd végéig Vak állapotba kerül. A varázslat legfeljebb 10 percig tart, és összpontosítást igényel.",
       "school": "Evocation",
       "level": 4,
       "castingTime": "1 action",
@@ -1370,14 +1370,15 @@
       "components": {
         "verbal": true,
         "somatic": true,
-        "material": true,
-        "materialDescription": "egy holdkő"
+        "material": false
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid"
       ]
     },
     {
@@ -1413,19 +1414,18 @@
       "englishName": "Hallucinatory Terrain",
       "source": "PHB2024",
       "features": [],
-      "description": "Egy nagy kiterjedésű természetes terep látványát, hangját és egyéb érzékelhető jellemzőit illúzióval megváltoztatod, így a terület másféle terepnek tűnik.",
+      "description": "Legfeljebb 1 mérföld oldalhosszúságú terület természetes terepét változtatod meg illúzióval: a terület úgy nézhet ki, hangozhat, illatozhat és tapintásra is olyan lehet, mint egy másik tereptípus. Például síkságot mocsárnak, dombnak, szakadéknak vagy járhatatlan területnek tüntethetsz fel; tavat füves mezőnek, meredélyt lankás lejtőnek, sziklás vízmosást sima útnak álcázhatsz. Építmények megjelenését is megváltoztathatod, vagy újakat illeszthetsz a látványba, de lényeket nem rejthetsz el, nem álcázhatsz és nem hozhatsz létre. Az illúzió tapintható és szagokat is utánoz, ezért a valódi terep járhatóságát is megváltoztathatja: nehéz terepet kelthet, vagy éppen annak tűnhet, hogy a terület könnyen járható. Ha az illúzió egy darabját – például egy követ vagy botot – eltávolítják a területről, az azonnal eltűnik. Igazlátással a lények felismerik a valódi terepet, de az illúzió többi eleme továbbra is jelen marad, és fizikailag kölcsönhatásba léphetnek vele. A varázslat 10 perc alatt jön létre, látótávolságon belüli területre hat, és 10 napig tart.",
       "school": "Illusion",
       "level": 4,
       "castingTime": "10 minutes",
-      "range": "300 feet",
-      "duration": "24 hours",
+      "range": "Látótávolság",
+      "duration": "10 nap",
       "ritual": false,
       "concentration": false,
       "components": {
         "verbal": true,
         "somatic": true,
-        "material": true,
-        "materialDescription": "egy kő, egy gally és egy zöld növény"
+        "material": false
       },
       "classes": [
         "bard",
@@ -1984,7 +1984,7 @@
       "englishName": "Mordenkainen's Sword",
       "source": "PHB2024",
       "features": [],
-      "description": "Egy lebegő, mágikus erőből álló kardot idézel meg, amelyet bónuszakcióval irányítva megtámadhatsz vele egy célpontot.",
+      "description": "Egy lebegő, spektrális kard jelenik meg a hatótávon belül, és a varázslat végéig ott marad. Amikor megjelenik, közelharci varázslattámadást teszel egy, a kard 5 lábán belül lévő célpont ellen. Találat esetén a célpont 4d12 erősebzést szenved, amelyhez hozzáadódik a varázslásra használt képességmódosítód. A későbbi köreidben Bónuszakcióval legfeljebb 30 lábbal arrébb mozgathatod a kardot egy általad látott helyre, majd ugyanazt vagy egy másik célpontot ismét megtámadhatsz vele. A varázslat legfeljebb 1 percig tart, és összpontosítást igényel.",
       "school": "Evocation",
       "level": 7,
       "castingTime": "Action",
@@ -1996,13 +1996,15 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": ""
+        "materialDescription": "Egy legalább 250 arany értékű miniatűr kard"
       },
       "classes": [
-        "bard"
+        "bard",
+        "wizard"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "wizard"
       ]
     },
     {
