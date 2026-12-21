@@ -17,6 +17,7 @@ import {
   battleMasterFeintingAttackApplies,
   resolveBattleMasterGoadingAttack,
   battleMasterGoadingAttackAppliesDisadvantage,
+  resolveBattleMasterLungingAttack,
 } from "@/lib/battle-master";
 
 describe("PHB 2024 Battle Master progression", () => {
