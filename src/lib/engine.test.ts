@@ -2693,6 +2693,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(antipathy?.saveOrAttack).toEqual({ type: "save", ability: "wis" });
     expect(antipathy?.components.materialDescription).toContain("ecet és méz");
     expect(antipathy?.description).toContain("120 láb");
+    expect(antipathy?.description).toContain("Bármely sikeres mentődobás");
     expect(antipathy?.description).toContain("1 percig immunis");
 
     const dominate = spells.get("dominate-monster");
