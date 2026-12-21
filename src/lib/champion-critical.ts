@@ -13,10 +13,11 @@ export function isChampionCriticalEligibleAttack(attack: {
   attackType?: "melee" | "ranged";
   name: string;
 }): boolean {
+  // A melee/ranged attack type alone is not enough: spell attacks can also
+  // be melee or ranged. Require weapon metadata or an Unarmed Strike name.
   return Boolean(
     attack.weaponId ||
     attack.weaponType ||
-    attack.attackType ||
-    /^(unarmed strike|fegyvertelen csapás)(?:\\s|$)/i.test(attack.name.trim()),
+    /^(unarmed strike|fegyvertelen csapás)(?:\s|$)/i.test(attack.name.trim()),
   );
 }
