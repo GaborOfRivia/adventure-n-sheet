@@ -2946,6 +2946,48 @@
         "druid"
       ],
       "features": []
+    },
+    {
+      "id": "geas",
+      "name": "Parancs",
+      "englishName": "Geas",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Bűbáj",
+      "description": "Mágikus paranccsal ruházol fel egy általad látható, hatótávon belüli lényt. A parancsodban arra utasítod, hogy egy általad meghatározott szolgálatot teljesítsen, vagy tartózkodjon egy cselekvéstől, illetve tevékenységtől. A célpontnak Sikeres Bölcsesség mentődobást kell tennie; sikertelenség esetén a varázslat időtartamára Megbűvölt állapotba kerül. A célpont automatikusan sikerrel jár, ha nem érti a parancsodat.\\n\\nAmíg Megbűvölt állapotban van, a lény 5d10 pszichikus sebzést szenved, ha közvetlenül a parancsoddal ellentétesen cselekszik. Ezt a sebzést legfeljebb naponta egyszer szenvedheti el.\\n\\nBármilyen parancsot adhatsz, kivéve olyat, amely biztos halálhoz vezető tevékenységet követelne. Ha öngyilkosságra utasítod a célpontot, a varázslat véget ér.\\n\\nAz Átok eltávolítása, a Nagyobb helyreállítás vagy a Kívánság varázslat megszünteti ezt a varázslatot.\\n\\nMagasabb szintű varázslathely használata: 7. vagy 8. szintű varázslathely esetén az időtartam 365 nap. 9. szintű varázslathely esetén a varázslat addig tart, amíg a fent felsorolt varázslatok valamelyike meg nem szünteti.",
+      "castingTime": "1 perc",
+      "range": "60 láb",
+      "duration": "30 nap",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "damageFormula": "5d10",
+      "damageType": "pszichikus",
+      "saveSuccess": "none",
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "wizard"
+      ],
+      "features": []
     }
   ]
 }
