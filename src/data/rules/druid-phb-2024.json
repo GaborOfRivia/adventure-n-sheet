@@ -2610,6 +2610,37 @@
         "startsAtLevel": 5
       },
       "saveSuccess": "half"
+    },
+    {
+      "id": "regenerate",
+      "name": "Regeneráció",
+      "englishName": "Regenerate",
+      "source": "PHB2024",
+      "level": 7,
+      "school": "Transzmutáció",
+      "description": "Megérintesz egy lényt, amely visszanyer 4d8 + 15 életerőpontot. A varázslat időtartama alatt a célpont minden saját körének kezdetén további 1 életerőpontot nyer vissza. Ha valamelyik testrészét levágták, az a testrész 2 perc elteltével visszanő.",
+      "castingTime": "1 perc",
+      "range": "Érintés",
+      "duration": "1 óra",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy imamalom"
+      },
+      "classes": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "features": []
     }
   ]
 }
