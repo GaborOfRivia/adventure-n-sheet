@@ -520,3 +520,48 @@ export function resolveBattleMasterLungingAttack(input: {
     takesBonusActionDash: true,
   };
 }
+
+
+export interface BattleMasterManeuveringAttackResolution {
+  damageBonus: number;
+  allyUsesReaction: true;
+  allyMovementMaxFeet: number;
+  doesNotProvokeOpportunityAttacksFromTarget: true;
+  expendsSuperiorityDie: true;
+}
+
+/**
+ * PHB 2024 Maneuvering Attack: after hitting with an attack, expend a
+ * Superiority Die and add it to damage. Choose a willing ally who can see
+ * or hear you; that ally can use its Reaction to move up to half its Speed
+ * without provoking Opportunity Attacks from the target.
+ * The caller tracks the Reaction, movement, and resource expenditure.
+ */
+export function resolveBattleMasterManeuveringAttack(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  attackHit: boolean;
+  allyWilling: boolean;
+  allyCanSeeOrHear: boolean;
+  allyReactionAvailable: boolean;
+  allySpeedFeet: number;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): BattleMasterManeuveringAttackResolution | null {
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !input.attackHit
+    || !input.allyWilling || !input.allyCanSeeOrHear || !input.allyReactionAvailable
+    || !Number.isFinite(input.allySpeedFeet) || input.allySpeedFeet < 0
+    || input.superiorityDiceAvailable < 1 || !validDie) return null;
+
+  return {
+    damageBonus: input.superiorityDieResult,
+    allyUsesReaction: true,
+    allyMovementMaxFeet: input.allySpeedFeet / 2,
+    doesNotProvokeOpportunityAttacksFromTarget: true,
+    expendsSuperiorityDie: true,
+  };
+}
