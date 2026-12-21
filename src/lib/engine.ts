@@ -1315,6 +1315,7 @@ export function applyRest(
 
   return {
     ...character,
+    fighterBattleMasterSuperiorityDiceUsed: 0,
     unbreakableMajestyActive: false,
     unbreakableMajestyTriggeredThisTurn: false,
     tricksterBlessingActive: rest === "long" ? false : character.tricksterBlessingActive,
