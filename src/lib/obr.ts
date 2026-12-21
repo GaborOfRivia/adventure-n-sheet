@@ -67,5 +67,9 @@ export async function getPlayerName(OBR: OBR): Promise<string> {
 export async function appendRoomLog(OBR: OBR, result: RollResult) {
   const meta = await OBR.room.getMetadata();
   const prev = Array.isArray(meta[LOG_KEY]) ? (meta[LOG_KEY] as RollResult[]) : [];
-  await OBR.room.setMetadata({ [LOG_KEY]: [result, ...prev].slice(0, LOG_LIMIT) });
+  const existingIndex = prev.findIndex((entry) => entry && typeof entry === "object" && "id" in entry && entry.id === result.id);
+  const next = existingIndex < 0
+    ? [result, ...prev]
+    : prev.map((entry, index) => index === existingIndex ? result : entry);
+  await OBR.room.setMetadata({ [LOG_KEY]: next.slice(0, LOG_LIMIT) });
 }
