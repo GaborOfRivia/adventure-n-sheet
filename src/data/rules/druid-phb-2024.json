@@ -2610,6 +2610,41 @@
         "startsAtLevel": 5
       },
       "saveSuccess": "half"
+    },
+    {
+      "id": "plane-shift",
+      "name": "Síkutazás",
+      "englishName": "Plane Shift",
+      "source": "PHB2024",
+      "level": 7,
+      "school": "Idézés",
+      "description": "Te és legfeljebb nyolc készséges lény, akik kört alkotva kézen fogják egymást, egy másik létsíkra kerültök. Általánosan megadhatod az úti célt – például a Tűz Elemi Síkján található Rézvárost vagy a Kilenc Pokol második szintjén Dispater palotáját –, és a Mesélő döntése szerint a célpontban vagy annak közelében jelentek meg. Másik lehetőségként, ha ismered egy másik létsíkon található teleportációs kör szimbólumsorozatát, közvetlenül oda utazhattok. Ha a teleportációs kör nem elég nagy az összes érkező lény befogadására, a kör melletti legközelebbi szabad helyeken jelentek meg.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy elágazó, legalább 250 arany értékű fémpálca, amelyet egy létsíkhoz hangoltak"
+      },
+      "classes": [
+        "cleric",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "features": []
     }
   ]
 }
