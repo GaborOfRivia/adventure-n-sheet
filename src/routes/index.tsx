@@ -3234,6 +3234,7 @@ function Index() {
   }
 
   async function performAttackRoll(attack: Character["attacks"][number]) {
+    setRemarkableAthleteMovement(null);
     const attackActionType = attackActionTypes[attack.id] ?? "action";
     const isReactionAttack = attackActionType === "reaction";
     const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
@@ -9050,7 +9051,7 @@ function Index() {
               <strong>Bajnok · Figyelemre méltó sportoló</strong>
               <p>
                 Kritikus találat után legfeljebb {remarkableAthleteMovement.distance.toLocaleString("hu-HU")} lábat mozoghatsz
-                alkalmi támadás kiváltása nélkül ({remarkableAthleteMovement.attackName}).
+                alkalmi támadás kiváltása nélkül ({remarkableAthleteMovement.attackName}). A token mozgatását a térképen végezd.
               </p>
               <button
                 type="button"
