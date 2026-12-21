@@ -10,6 +10,8 @@ import {
   resolveBattleMasterCommandersStrike,
   resolveBattleMasterCommandingPresence,
   resolveBattleMasterDisarmingAttack,
+  resolveBattleMasterDistractingStrike,
+  battleMasterDistractingStrikeGrantsAdvantage,
 } from "@/lib/battle-master";
 
 describe("PHB 2024 Battle Master progression", () => {
@@ -207,5 +209,52 @@ describe("Battle Master Disarming Attack", () => {
     { superiorityDieResult: 0 },
   ])("rejects an invalid use: %o", (overrides) => {
     expect(resolveBattleMasterDisarmingAttack({ ...base, ...overrides })).toBeNull();
+  });
+});
+
+
+describe("Battle Master Distracting Strike", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    attackRollHit: true,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 6,
+    superiorityDieSides: 8,
+  };
+
+  it("adds the Superiority Die to damage and grants advantage to another attacker's next attack", () => {
+    expect(resolveBattleMasterDistractingStrike(base)).toEqual({
+      damageBonus: 6,
+      grantsAdvantageToNextAttackByAnotherAttacker: true,
+      advantageExpiresAt: "start-of-your-next-turn",
+      expendsSuperiorityDie: true,
+    });
+  });
+
+  it("grants advantage only to another attacker before the start of your next turn", () => {
+    expect(battleMasterDistractingStrikeGrantsAdvantage({
+      effectActive: true, attackerIsYou: false, beforeStartOfYourNextTurn: true,
+    })).toBe(true);
+    expect(battleMasterDistractingStrikeGrantsAdvantage({
+      effectActive: true, attackerIsYou: true, beforeStartOfYourNextTurn: true,
+    })).toBe(false);
+    expect(battleMasterDistractingStrikeGrantsAdvantage({
+      effectActive: true, attackerIsYou: false, beforeStartOfYourNextTurn: false,
+    })).toBe(false);
+    expect(battleMasterDistractingStrikeGrantsAdvantage({
+      effectActive: false, attackerIsYou: false, beforeStartOfYourNextTurn: true,
+    })).toBe(false);
+  });
+
+  it.each([
+    { fighterLevel: 2 },
+    { maneuverKnown: false },
+    { attackRollHit: false },
+    { superiorityDiceAvailable: 0 },
+    { superiorityDieResult: 9 },
+    { superiorityDieResult: 0 },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterDistractingStrike({ ...base, ...overrides })).toBeNull();
   });
 });
