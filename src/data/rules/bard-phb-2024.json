@@ -2138,7 +2138,7 @@
       "englishName": "Antipathy/Sympathy",
       "source": "PHB2024",
       "features": [],
-      "description": "A varázslat elmondásakor válaszd ki, hogy ellenszenvet vagy szimpátiát keltesz, majd jelölj ki egy Hatalmas vagy kisebb lényt vagy tárgyat, valamint egy lényfajtát. A választott fajtához tartozó lényeknek Bölcsesség mentődobást kell tenniük, amikor 120 lábon belül kerülnek a célponttól. Sikertelenség esetén ellenszenvnél Megrémült, szimpátiánál Bűvölt állapotba kerülnek. A Megrémült lény a lehető legbiztonságosabb útvonalon távolodik a célponttól; a Bűvölt lény a lehető legbiztonságosabb útvonalon közeledik hozzá, és 5 lábon belül nem távolodhat el tőle önként. Ha a célpont sebzést okoz a Bűvölt lénynek, az újabb Bölcsesség mentődobást tehet a hatás megszüntetésére. Ha az érintett lény a köre végén 120 lábnál távolabb van a célponttól, újabb Bölcsesség mentődobást tesz; siker esetén a hatás megszűnik, és 1 percig immunis lesz erre a varázslatra. A hatás 10 napig tart.",
+      "description": "A varázslat elmondásakor válassz az ellenszenv és a szimpátia között, majd jelölj ki egy Hatalmas vagy kisebb lényt vagy tárgyat, továbbá egy lényfajtát (például vörös sárkányokat, goblinokat vagy vámpírokat). A kijelölt fajtához tartozó lény minden alkalommal Bölcsesség-mentődobást tesz, amikor a célpont 120 lábán belülre kerül. Sikertelen mentő esetén az ellenszenv vagy a szimpátia hatása érvényesül. Bármely sikeres mentődobás megszünteti a hatást, és a lény 1 percig immunis lesz erre a varázslatra; ezután ismét érintheti. Ellenszenv: a lény Megrémült állapotba kerül, és a körein a lehető legbiztonságosabb útvonalon a lehető legtávolabb kell távolodnia a célponttól. Szimpátia: a lény Bűvölt állapotba kerül, és a körein a lehető legbiztonságosabb útvonalon a célpont felé kell közelednie; ha 5 lábon belülre ér, önként nem távolodhat el. Ha a célpont megsebzi a Bűvölt lényt, az újabb Bölcsesség-mentődobást tehet a hatás megszüntetésére. Ha az érintett lény a köre végén 120 lábnál távolabb van a célponttól, újabb Bölcsesség-mentődobást tesz: siker esetén a hatás véget ér, és 1 percig immunis lesz erre a varázslatra, utána ismét érintheti. A varázslat 10 napig tart; nem igényel Koncentrációt. Hatótáv: 60 láb; elmondási idő: 1 óra; összetevők: V, S, M (ecet és méz keveréke).",
       "school": "Enchantment",
       "level": 8,
       "castingTime": "1 hour",
@@ -2150,14 +2150,18 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": ""
+        "materialDescription": "ecet és méz keveréke"
       },
       "classes": [
         "bard"
       ],
       "classIds": [
         "bard"
-      ]
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      }
     },
     {
       "id": "befuddlement",
@@ -2199,11 +2203,11 @@
       "englishName": "Dominate Monster",
       "source": "PHB2024",
       "features": [],
-      "description": "Egy lényre Bűvölt hatást gyakorolsz, és telepatikus paranccsal irányíthatod. A célpont Bölcsesség-mentődobást tehet.",
+      "description": "Egy általad látott, hatótávon belüli lény Bölcsesség-mentődobást tesz. Sikertelenség esetén Bűvölt állapotba kerül a varázslat időtartamára. Ha te vagy valamelyik szövetségesed harcol vele, előnnyel teszi meg a kezdeti mentődobást. Valahányszor a célpont sebzést szenved, megismételheti a mentődobást; siker esetén a varázslat véget ér rajta. Amíg ugyanazon a létsíkon vagytok, telepatikus kapcsolatban állsz vele. A saját körödben ezen keresztül – külön akció felhasználása nélkül – parancsokat adhatsz neki, például támadásra, mozgásra vagy egy tárgy elhozására. A célpont a következő körében igyekszik végrehajtani az utasítást. Ha befejezte, és nem kap újabb parancsot, saját belátása szerint cselekszik és mozog, elsősorban önmagát védve. Reakció végrehajtására is utasíthatod, de ehhez neked is el kell használnod a saját Reakciódat. Alap időtartam: Koncentráció, legfeljebb 1 óra; 9. szintű varázslathely felhasználásával legfeljebb 8 órára növelhető. Elmondási idő: Akció; hatótáv: 50 láb; összetevők: V, S.",
       "school": "Enchantment",
       "level": 8,
       "castingTime": "Action",
-      "range": "60 feet",
+      "range": "50 feet",
       "duration": "Concentration, up to 1 hour",
       "ritual": false,
       "concentration": true,
@@ -2218,7 +2222,11 @@
       ],
       "classIds": [
         "bard"
-      ]
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      }
     },
     {
       "id": "glibness",
@@ -2315,7 +2323,7 @@
       "englishName": "Foresight",
       "source": "PHB2024",
       "features": [],
-      "description": "Megérintesz egy készséges lényt, és megáldod a közeli jövőbe való betekintéssel. A célpont előnyt kap a D20-próbáira, mások pedig hátrányt a támadásaira.",
+      "description": "Megérintesz egy készséges lényt, és képessé teszed arra, hogy korlátozottan bepillantson a közvetlen jövőbe. A varázslat 8 órás időtartama alatt a célpont előnnyel hajt végre minden D20-próbát, továbbá más lények hátránnyal támadnak ellene. A varázslat idő előtt véget ér, ha újra elmondod. Nem igényel Koncentrációt. Elmondási idő: 1 perc; hatótáv: érintés; összetevők: V, S, M (egy kolibri tolla).",
       "school": "Divination",
       "level": 9,
       "castingTime": "1 minute",
@@ -2327,7 +2335,7 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": ""
+        "materialDescription": "egy kolibri tolla"
       },
       "classes": [
         "bard"
@@ -2371,7 +2379,7 @@
       "englishName": "Prismatic Wall",
       "source": "PHB2024",
       "features": [],
-      "description": "Színes, réteges mágikus falat hozol létre. Minden réteg saját védelmi és támadó hatással rendelkezik, és meghatározott módon semmisíthető meg.",
+      "description": "Egy függőleges, átlátszatlan, hét színrétegből álló fénysíkot hozol létre, legfeljebb 90 láb hosszúságban, 30 láb magasságban és 1 hüvelyk vastagságban; vagy 30 láb átmérőjű gömbbé formálod. A fal egy általad választott, hatótávon belüli pont körül jelenik meg. Ha a létrejöttekor lény terét foglalná el, a varázslat hatás nélkül azonnal véget ér. A fal 100 lábon belül ragyogó, további 100 lábon belül halvány fényt ad. Te és az elmondáskor általad kijelölt lények sérülés nélkül áthaladhattok rajta és a közelében tartózkodhattok. Más, a falat látó lény, amely 20 lábon belülre lép, vagy ott kezdi a körét, Állóképesség-mentődobást tesz; sikertelenség esetén 1 percig Vakult állapotba kerül. A fal hét rétegből áll: a rajta átnyúló vagy áthaladó lény minden rétegen egymás után halad át, és mindegyiknél Ügyesség-mentődobást tesz. Piros: sikertelen mentőnél 12d6 tűzsebzés, sikeresnél fele; a nem mágikus távolsági támadások nem haladnak át rajta, és legalább 25 hidegsebzés elpusztítja. Narancs: 12d6 savsebzés, siker esetén fele; a mágikus távolsági támadások nem haladnak át rajta, és erős szél (például Széllökés) pusztítja el. Sárga: 12d6 villámsebzés, siker esetén fele; legalább 60 erősebzés pusztítja el. Zöld: 12d6 méregsebzés, siker esetén fele; a Passwall vagy egy azonos vagy magasabb szintű, szilárd felületen átjárót nyitó varázslat pusztítja el. Kék: 12d6 hidegsebzés, siker esetén fele; legalább 25 tűzsebzés pusztítja el. Indigó: sikertelen mentőnél a lény Korlátozott állapotba kerül, és minden köre végén Állóképesség-mentőt tesz. Három sikerrel megszűnik a Korlátozott állapot; három sikertelenség esetén Megkövült állapotba kerül, amelyet például Nagyobb helyreállítás szüntethet meg. A sikereknek és sikertelenségeknek nem kell egymást követniük. Varázslatok nem haladhatnak át ezen a rétegen; a Nappali fény elpusztítja. Ibolya: sikertelen mentőnél a lény Vakult állapotba kerül, majd a következő köröd kezdetén Bölcsesség-mentőt tesz. Siker esetén a vakság megszűnik; sikertelenség esetén a vakság megszűnik, de a lény egy másik létsíkra teleportálódik (a KM választja ki a síkot). A Mágia eloszlatása elpusztítja ezt a réteget. A fal AC-je 10; a rétegek csak pirosból ibolya felé haladva, egyenként pusztíthatók el, és az elpusztított réteg a varázslat hátralévő idejére eltűnik. Mágiaellenes mező nincs hatással a falra, a Mágia eloszlatása pedig kizárólag az ibolya réteget érintheti. Időtartam: 10 perc; elmondási idő: Akció; hatótáv: 60 láb; összetevők: V, S.",
       "school": "Abjuration",
       "level": 9,
       "castingTime": "Action",
@@ -2398,7 +2406,7 @@
       "englishName": "True Polymorph",
       "source": "PHB2024",
       "features": [],
-      "description": "Egy lényt vagy tárgyat másik lénnyé vagy tárggyá változtatsz. A célpont Bölcsesség-mentődobással ellenállhat, ha nem készséges.",
+      "description": "Válassz egy általad látott lényt vagy nem mágikus tárgyat a hatótávon belül. A lényt másfajta lénnyé vagy nem mágikus tárggyá alakíthatod, a tárgyat pedig lénnyé (a tárgy nem lehet viselt vagy hordozott). Egy nem készséges lény Bölcsesség-mentődobást tehet; siker esetén a varázslat nem hat rá. A Koncentráció legfeljebb 1 óráig tarthat; ha a teljes időtartam alatt fenntartod, az átalakulás a varázslat eloszlatásáig megmarad. Az átalakulás a célpont halálakor vagy megsemmisülésekor is véget ér. Lényből másik lény: az új forma Kihívási értéke nem lehet nagyobb a célpont eredeti Kihívási értékénél vagy szintjénél. A célpont játékstatisztikái az új forma statisztikáira cserélődnek, de megtartja Életerőpontjait, Életerőkockáit, beállítottságát és személyiségét. Az új forma Életerőpontjaival megegyező ideiglenes Életerőpontot kap; ha ezek elfogynak, a varázslat idő előtt véget ér rajta. Az új test anatómiája korlátozza a végrehajtható cselekvéseit, és nem tud beszélni vagy varázslatot elmondani. Felszerelése beolvad az új formába, ezért nem használhatja és nem részesülhet annak előnyeiből. Tárgyból lény: a létrehozott lény mérete nem lehet nagyobb az eredeti tárgyénál, Kihívási értéke legfeljebb 9 lehet. Barátságos veled és szövetségeseiddel, a harcban közvetlenül utánad kerül sorra, és engedelmeskedik a parancsaidnak. Ha a varázslat 1 óránál tovább tart, elveszíted felette az irányítást; barátságos maradhat, attól függően, hogyan bántál vele. Lényből tárgy: a lény az általa viselt és hordozott felszereléssel együtt tárggyá alakulhat, ha a tárgy mérete nem nagyobb a lényénél. A lény statisztikái a tárgy statisztikáivá válnak, és a varázslat végén nem emlékszik az átalakulás ideje alatt történtekre. Elmondási idő: Akció; hatótáv: 30 láb; összetevők: V, S, M (egy csepp higany, egy adag gumiarábikum és egy füstfoszlány).",
       "school": "Transmutation",
       "level": 9,
       "castingTime": "Action",
@@ -2410,14 +2418,18 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": ""
+        "materialDescription": "egy csepp higany, egy adag gumiarábikum és egy füstfoszlány"
       },
       "classes": [
         "bard"
       ],
       "classIds": [
         "bard"
-      ]
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      }
     }
   ]
 }
