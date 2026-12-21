@@ -31,7 +31,7 @@ describe("Druid PHB 2024 detailed spell descriptions — batch 3", () => {
   it("documents Conjure Woodland Beings' emanation, save, damage, and Disengage", () => {
     const spell = spells.get("conjure-woodland-beings");
     expect(spell?.description).toContain("10 láb sugarú kisugárzásban");
-    expect(spell?.description).toContain("Bölcsesség mentődobásra");
+    expect(spell?.description).toContain("Ügyesség mentődobásra");
     expect(spell?.description).toContain("5d8 erősebzést");
     expect(spell?.description).toContain("Kivonulás akciót");
   });
