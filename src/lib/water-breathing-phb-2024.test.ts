@@ -10,7 +10,7 @@ describe("PHB 2024 – Water Breathing", () => {
     expect(spell?.castingTime).toBe("1 akció vagy rituálé");
     expect(spell?.range).toBe("30 láb");
     expect(spell?.duration).toBe("24 óra");
-    expect(spell?.description).toContain("legfeljebb tíz");
+    expect(spell?.description).toContain("Legfeljebb tíz");
     expect(spell?.description).toContain("megszokott módon, levegőn is");
   });
 });
