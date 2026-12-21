@@ -375,3 +375,56 @@ export function resolveBattleMasterEvasiveFootwork(input: {
     acBonusExpiresAt: "start-of-your-next-turn",
   };
 }
+
+
+export interface BattleMasterFeintingAttackResolution {
+  attackAdvantage: true;
+  damageBonusIfHit: number;
+  expendsSuperiorityDie: true;
+  targetId: string;
+  expires: "end-of-current-turn";
+}
+
+/**
+ * PHB 2024 Feinting Attack: as a Bonus Action, expend a Superiority Die
+ * and choose a creature within 5 feet. Gain Advantage on the next attack
+ * roll against that target this turn; add the die to damage if it hits.
+ */
+export function resolveBattleMasterFeintingAttack(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  bonusActionAvailable: boolean;
+  targetId: string;
+  targetWithinFiveFeet: boolean;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): BattleMasterFeintingAttackResolution | null {
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !input.bonusActionAvailable
+    || !input.targetId || !input.targetWithinFiveFeet
+    || input.superiorityDiceAvailable < 1 || !validDie) return null;
+
+  return {
+    attackAdvantage: true,
+    damageBonusIfHit: input.superiorityDieResult,
+    expendsSuperiorityDie: true,
+    targetId: input.targetId,
+    expires: "end-of-current-turn",
+  };
+}
+
+/** The benefit applies to the next attack against the selected target only. */
+export function battleMasterFeintingAttackApplies(input: {
+  effectActive: boolean;
+  alreadyConsumed: boolean;
+  attackTargetId: string;
+  feintedTargetId: string;
+  beforeEndOfCurrentTurn: boolean;
+}): boolean {
+  return input.effectActive && !input.alreadyConsumed
+    && input.attackTargetId === input.feintedTargetId
+    && input.beforeEndOfCurrentTurn;
+}

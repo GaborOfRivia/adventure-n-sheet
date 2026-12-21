@@ -13,6 +13,8 @@ import {
   resolveBattleMasterDistractingStrike,
   battleMasterDistractingStrikeGrantsAdvantage,
   resolveBattleMasterEvasiveFootwork,
+  resolveBattleMasterFeintingAttack,
+  battleMasterFeintingAttackApplies,
 } from "@/lib/battle-master";
 
 describe("PHB 2024 Battle Master progression", () => {
@@ -289,5 +291,48 @@ describe("Battle Master Evasive Footwork", () => {
     { superiorityDieResult: 0 },
   ])("rejects an invalid use: %o", (overrides) => {
     expect(resolveBattleMasterEvasiveFootwork({ ...base, ...overrides })).toBeNull();
+  });
+});
+
+
+describe("Battle Master Feinting Attack", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    bonusActionAvailable: true,
+    targetId: "target-1",
+    targetWithinFiveFeet: true,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 6,
+    superiorityDieSides: 8,
+  };
+
+  it("grants Advantage against the chosen target and adds the die to damage on a hit", () => {
+    expect(resolveBattleMasterFeintingAttack(base)).toEqual({
+      attackAdvantage: true,
+      damageBonusIfHit: 6,
+      expendsSuperiorityDie: true,
+      targetId: "target-1",
+      expires: "end-of-current-turn",
+    });
+  });
+
+  it("applies only to the next attack against the chosen target before turn end", () => {
+    const eligible = {
+      effectActive: true, alreadyConsumed: false, attackTargetId: "target-1",
+      feintedTargetId: "target-1", beforeEndOfCurrentTurn: true,
+    };
+    expect(battleMasterFeintingAttackApplies(eligible)).toBe(true);
+    expect(battleMasterFeintingAttackApplies({ ...eligible, alreadyConsumed: true })).toBe(false);
+    expect(battleMasterFeintingAttackApplies({ ...eligible, attackTargetId: "target-2" })).toBe(false);
+    expect(battleMasterFeintingAttackApplies({ ...eligible, beforeEndOfCurrentTurn: false })).toBe(false);
+  });
+
+  it.each([
+    { fighterLevel: 2 }, { maneuverKnown: false }, { bonusActionAvailable: false },
+    { targetId: "" }, { targetWithinFiveFeet: false }, { superiorityDiceAvailable: 0 },
+    { superiorityDieResult: 9 }, { superiorityDieResult: 0 },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterFeintingAttack({ ...base, ...overrides })).toBeNull();
   });
 });
