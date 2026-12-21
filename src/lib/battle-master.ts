@@ -169,6 +169,7 @@ export interface BattleMasterUseState {
   knownManeuvers: readonly string[];
   superiorityDiceAvailable: number;
   relentlessUsedThisTurn: boolean;
+  usedAttackIdsThisTurn?: readonly string[];
 }
 
 export interface BattleMasterUseRequest {
@@ -192,6 +193,7 @@ export function battleMasterCanUseManeuver(
   if (!rule || (rule.activation !== request.activation && rule.alsoActivation !== request.activation)) return false;
   if (rule.requiresWeaponOrUnarmedStrike && !request.weaponOrUnarmedStrike) return false;
   if (request.attackAlreadyUsedManeuver) return false;
+  if (request.attackId && !battleMasterCanApplyManeuverToAttack(state.usedAttackIdsThisTurn ?? [], request.attackId)) return false;
   const hasDie = state.superiorityDiceAvailable > 0;
   const canUseRelentless = state.fighterLevel >= 15 && !state.relentlessUsedThisTurn;
   return hasDie || canUseRelentless;
