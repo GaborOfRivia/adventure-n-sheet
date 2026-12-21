@@ -2510,6 +2510,14 @@ describe("PHB 2024 detailed spell descriptions", () => {
   });
 
   
+  it("provides expanded rules text for four core utility cantrips", () => {
+    const spells = new Map(SRD_CONTENT.spells.map((spell) => [spell.id, spell]));
+    expect(spells.get("guidance")?.description).toContain("a dobás után");
+    expect(spells.get("resistance")?.description).toContain("körönként egyszer");
+    expect(spells.get("spare-the-dying")?.description).toContain("stabilizálódik");
+    expect(spells.get("thaumaturgy")?.description).toContain("legfeljebb három");
+  });
+
   it("documents Summon Celestial forms, scaling, and full combat rules", () => {
     const spell = SRD_CONTENT.spells.find((entry) => entry.id === "summon-celestial");
     expect(spell?.classes).toEqual(["cleric", "paladin"]);
