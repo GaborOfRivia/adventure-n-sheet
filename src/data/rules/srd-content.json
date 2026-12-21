@@ -3066,7 +3066,7 @@
       "source": "PHB2024",
       "level": 0,
       "school": "Jóslás",
-      "description": "Megérintesz egy készséges lényt. A varázslat végéig a célpont egyszer hozzáadhat 1d4-et egy általa választott képességpróbához; a dobás után, de az eredmény véglegesítése előtt dönthet a használatról.",
+      "description": "Megérintesz egy készséges lényt. A varázslat időtartama alatt a célpont egyszer hozzáadhat 1d4-et egy képességpróbájához. A célpont a dobás után, de még az eredmény megállapítása előtt dönthet úgy, hogy felhasználja a bónuszt. A varázslat nem ad bónuszt támadódobáshoz vagy mentődobáshoz.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -3140,7 +3140,7 @@
       "source": "PHB2024",
       "level": 0,
       "school": "Abjuráció",
-      "description": "Megérintesz egy készséges lényt, és kiválasztasz egy sebzéstípust. A varázslat végéig, amikor a célpont ilyen típusú sebzést szenved, a teljes sebzés 1d4-gyel csökken. Egy lény körönként csak egyszer részesülhet a varázslat előnyéből.",
+      "description": "Megérintesz egy készséges lényt, és kiválasztasz egy sebzéstípust: sav, hideg, tűz, erő, villám, nekrotikus, méreg, pszichikus, sugárzó vagy mennydörgés. A varázslat időtartama alatt, amikor a célpont a kiválasztott típusú sebzést szenvedne, 1d4-gyel csökkentheti az adott sebzés mennyiségét. Ezt a csökkentést körönként egyszer alkalmazhatja.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -3194,7 +3194,7 @@
       "source": "PHB2024",
       "level": 0,
       "school": "Nekromancia",
-      "description": "Megérintesz egy élőlényt, amelynek 0 életereje van. A célpont stabilizálódik, így nem kell tovább halálmentő dobásokat tennie, amíg újra sebzést nem szenved vagy más módon életre nem kel.",
+      "description": "Megérintesz egy élőlényt, amelynek 0 Életerőpontja van. A célpont stabilizálódik, ezért nem kell tovább Halálmentő dobásokat tennie. A stabilizálás véget ér, ha a lény ismét sebzést szenved, vagy más módon Életerőpontot szerez.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Azonnali",
@@ -3221,7 +3221,7 @@
       "source": "PHB2024",
       "level": 0,
       "school": "Transzmutáció",
-      "description": "Apró, csodás jelenséget idézel elő a hatótávon belül: például felerősíted a hangod, megremegteted a talajt, megváltoztatod a lángok megjelenését, vagy rövid, ártalmatlan hangot keltesz. Egyidejűleg legfeljebb három, 1 percig tartó hatást tarthatsz fenn.",
+      "description": "Apró, természetfeletti jelenséget hozol létre a hatótávon belül. Legfeljebb 1 percig felerősítheted a hangod, megremegtetheted a talajt, megváltoztathatod a lángok megjelenését, kinyithatsz vagy becsukhatsz egy nem zárt ajtót vagy ablakot, illetve rövid, ártalmatlan hangot vagy érzékelhető jelenséget idézhetsz elő. Egyszerre legfeljebb három, 1 percig tartó hatást tarthatsz fenn; egy hatás ismételt létrehozása megszüntetheti annak korábbi példányát.",
       "castingTime": "1 akció",
       "range": "30 láb",
       "duration": "Legfeljebb 1 perc",
@@ -5500,8 +5500,14 @@
         "startsAtLevel": 5
       },
       "englishName": "Summon Celestial",
-      "classes": ["cleric", "paladin"],
-      "classIds": ["cleric", "paladin"]
+      "classes": [
+        "cleric",
+        "paladin"
+      ],
+      "classIds": [
+        "cleric",
+        "paladin"
+      ]
     },
     {
       "source": "PHB2024",
