@@ -258,3 +258,55 @@ describe("Battle Master Distracting Strike", () => {
     expect(resolveBattleMasterDistractingStrike({ ...base, ...overrides })).toBeNull();
   });
 });
+
+
+describe("Battle Master Feinting Attack", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    bonusActionAvailable: true,
+    targetId: "target-1",
+    targetWithinFiveFeet: true,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 6,
+    superiorityDieSides: 8,
+  };
+
+  it("grants Advantage against the chosen target and adds the die to damage on a hit", () => {
+    expect(resolveBattleMasterFeintingAttack(base)).toEqual({
+      attackAdvantage: true,
+      damageBonusIfHit: 6,
+      expendsSuperiorityDie: true,
+      targetId: "target-1",
+      expires: "end-of-current-turn",
+    });
+  });
+
+  it("applies only to the chosen target before the end of the current turn", () => {
+    expect(battleMasterFeintingAttackApplies({
+      effectActive: true, attackTargetId: "target-1", feintedTargetId: "target-1",
+      beforeEndOfCurrentTurn: true,
+    })).toBe(true);
+    expect(battleMasterFeintingAttackApplies({
+      effectActive: true, attackTargetId: "target-2", feintedTargetId: "target-1",
+      beforeEndOfCurrentTurn: true,
+    })).toBe(false);
+    expect(battleMasterFeintingAttackApplies({
+      effectActive: true, attackTargetId: "target-1", feintedTargetId: "target-1",
+      beforeEndOfCurrentTurn: false,
+    })).toBe(false);
+  });
+
+  it.each([
+    { fighterLevel: 2 },
+    { maneuverKnown: false },
+    { bonusActionAvailable: false },
+    { targetId: "" },
+    { targetWithinFiveFeet: false },
+    { superiorityDiceAvailable: 0 },
+    { superiorityDieResult: 9 },
+    { superiorityDieResult: 0 },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterFeintingAttack({ ...base, ...overrides })).toBeNull();
+  });
+});
