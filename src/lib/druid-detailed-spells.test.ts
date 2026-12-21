@@ -81,6 +81,19 @@ describe("PHB 2024 – részletes druida varázslatok", () => {
     expect(spell?.upcast?.startsAtLevel).toBe(5);
   });
 
+
+  it("documents Wall of Thorns damage triggers, movement cost, and upcasting", () => {
+    const spell = druidPack.spells.find((entry) => entry.id === "wall-of-thorns");
+    expect(spell?.classes).toEqual(["druid"]);
+    expect(description("wall-of-thorns")).toContain("60 láb hosszú, 10 láb magas és 5 láb vastag");
+    expect(description("wall-of-thorns")).toContain("7d8 szúró sebzést");
+    expect(description("wall-of-thorns")).toContain("4 láb mozgásba kerül");
+    expect(description("wall-of-thorns")).toContain("minden körben legfeljebb egyszer");
+    expect(description("wall-of-thorns")).toContain("7d8 vágó sebzést");
+    expect(spell?.upcast?.formulaPerLevel).toBe("1d8");
+    expect(spell?.upcast?.startsAtLevel).toBe(6);
+  });
+
   it("details Blight's save, plant interaction, and upcasting", () => {
     expect(description("blight")).toContain("8d8 nekrotikus sebzést");
     expect(description("blight")).toContain("Növény típusú lények");
