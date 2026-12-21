@@ -2509,4 +2509,15 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(spells.get("mass-healing-word")?.description).toContain("minden, a 3. szint feletti");
   });
 
+  
+  it("details Control Weather, Gate, Tongues, and Protection from Energy", () => {
+    const spells = new Map(SRD_CONTENT.spells.map((spell) => [spell.id, spell]));
+    expect(spells.get("control-weather")?.description).toContain("5 mérföldes körzetben");
+    expect(spells.get("control-weather")?.description).toContain("1d4 × 10 perc");
+    expect(spells.get("gate")?.description).toContain("5–20 láb átmérőjű");
+    expect(spells.get("gate")?.description).toContain("másik létsík pontosan meghatározott helyére");
+    expect(spells.get("tongues")?.description).toContain("az írott szövegek olvasását");
+    expect(spells.get("protection-from-energy")?.description).toContain("sav, hideg, tűz, villám vagy mennydörgés");
+  });
+  
 });
