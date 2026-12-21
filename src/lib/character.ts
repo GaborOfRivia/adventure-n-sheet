@@ -222,6 +222,10 @@ export interface Character {
   barbarianWeaponMasteryChangedSinceLongRest?: boolean;
   fighterWeaponMasteryChoices?: string[];
   fighterWeaponMasteryChangedSinceLongRest?: boolean;
+  /** Maneuvers learned by the Battle Master; selected from the PHB 2024 list. */
+  fighterBattleMasterManeuverIds?: string[];
+  /** Ability used to calculate Battle Master maneuver saving throw DC. */
+  fighterBattleMasterSaveAbility?: "str" | "dex";
   fighterFightingStyleFeatIds?: string[];
   /** Whether Action Surge has already been used on the current turn. */
   fighterActionSurgeUsedThisTurn?: boolean;
