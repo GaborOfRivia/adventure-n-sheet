@@ -120,7 +120,13 @@ export function replaceRolledDie(
           ? Math.min(...d20s)
           : d20s[0];
     }
-    total = (natural ?? d20s[0] ?? 0) + result.modifier;
+    const diceTotal = values.reduce((sum, termValues, index) => {
+      if (index === 0 && result.dice[index]?.sides === 20 && result.mode !== "normal") {
+        return sum + (result.mode === "adv" ? Math.max(...termValues) : Math.min(...termValues));
+      }
+      return sum + termValues.reduce((termSum, value) => termSum + value, 0);
+    }, 0);
+    total = diceTotal + result.modifier;
   } else {
     total = Math.max(0, values.flat().reduce((sum, value) => sum + value, 0) + result.modifier);
   }
