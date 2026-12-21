@@ -5435,7 +5435,7 @@
       "name": "Feltámasztás",
       "level": 5,
       "school": "Nekromancia",
-      "description": "Visszahozol az életbe egy halott lényt, amely legfeljebb 10 napja halt meg. A célpont 1 életerővel tér vissza, és a varázslat nem távolítja el a mágikus átkokat vagy betegségeket.",
+      "description": "Érintéssel visszahozol az életbe egy legfeljebb 10 napja halott, halálakor nem élőhalott lényt. A célpont 1 életerőponttal tér vissza, és a halálakor rá ható mérgek semlegesítődnek. A varázslat begyógyítja a halálos sebeket, de nem állítja helyre a hiányzó testrészeket. Ha a lényből az életben maradásához nélkülözhetetlen testrész vagy szerv hiányzik – például a feje –, a varázslat automatikusan sikertelen. A feltámadás megpróbáltatást jelent: a célpont D20-próbáira kezdetben −4 büntetés vonatkozik. Minden hosszú pihenő befejezésekor ez a büntetés 1-gyel csökken, amíg el nem éri a 0-t.",
       "castingTime": "1 óra",
       "range": "Érintés",
       "duration": "Azonnali",
