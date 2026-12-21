@@ -2490,7 +2490,8 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(spells.get("conjure-minor-elementals")?.description).toContain("2d8-cal nő");
     expect(spells.get("ice-storm")?.description).toContain("2d10 zúzó és 4d6 hideg");
     expect(spells.get("stoneskin")?.description).toContain("összpontosítást igényel");
-    expect(spells.get("foresight")?.description).toContain("nem érheti meglepetés");
+    expect(spells.get("foresight")?.description).toContain("minden D20-próbáját előnnyel");
+    expect(spells.get("foresight")?.description).not.toContain("nem érheti meglepetés");
   });
 
 
