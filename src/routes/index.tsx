@@ -9,7 +9,7 @@ import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
 import { Heart, Skull } from "lucide-react";
 import { getClassTheme } from "@/lib/class-themes";
-import { championCriticalThreshold, isChampionCriticalEligibleAttack } from "@/lib/champion-critical";
+import { championCriticalThreshold, championRemarkableAthleteMovementDistance, isChampionCriticalEligibleAttack } from "@/lib/champion-critical";
 import {
   ClassAmbientLayer,
   ClassBannerOrnaments,
@@ -345,6 +345,7 @@ function Index() {
   const [searUndeadEnabled, setSearUndeadEnabled] = useState(true);
   const [lastResourceUse, setLastResourceUse] = useState<{ id: string; name: string; max: number } | null>(null);
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
+  const [remarkableAthleteMovement, setRemarkableAthleteMovement] = useState<{ attackName: string; distance: number; rollTime: number } | null>(null);
   const [heroicRerollDraft, setHeroicRerollDraft] = useState<{ result: DiceRollResult; adjustments: { starryDragonApplies: boolean; applyIndomitable: boolean; barbarianLevel: number; indomitableTarget: string; strengthScore: number } } | null>(null);
   const [heroicRerollMessage, setHeroicRerollMessage] = useState<string | null>(null);
   const [selectedHeroicRerollDie, setSelectedHeroicRerollDie] = useState<{ dieIndex: number; valueIndex: number } | null>(null);
@@ -3233,6 +3234,7 @@ function Index() {
   }
 
   async function performAttackRoll(attack: Character["attacks"][number]) {
+    setRemarkableAthleteMovement(null);
     const attackActionType = attackActionTypes[attack.id] ?? "action";
     const isReactionAttack = attackActionType === "reaction";
     const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
@@ -3270,11 +3272,25 @@ function Index() {
       isOnOwnTurn,
     );
     if (result) {
+      const scoredCriticalHit = result.natural !== undefined &&
+        result.natural >= (criticalThreshold ?? 20);
       setPendingCritical((previous) => ({
         ...previous,
-        [attack.id]: result.natural !== undefined &&
-          result.natural >= (criticalThreshold ?? 20),
+        [attack.id]: scoredCriticalHit,
       }));
+      const movementDistance = championRemarkableAthleteMovementDistance(
+        fighterLevel,
+        character.subclasses?.fighter,
+        scoredCriticalHit,
+        derived.speed,
+      );
+      if (movementDistance !== undefined) {
+        setRemarkableAthleteMovement({
+          attackName: attack.name,
+          distance: movementDistance,
+          rollTime: result.time,
+        });
+      }
       setPendingAttackContexts((previous) => ({
         ...previous,
         [attack.id]: {
@@ -9030,6 +9046,22 @@ function Index() {
               </div>
             )}
           </article>
+          {remarkableAthleteMovement && (
+            <article className="ddb-panel ddb-feature-controls" aria-live="polite">
+              <strong>Bajnok · Figyelemre méltó sportoló</strong>
+              <p>
+                Kritikus találat után legfeljebb {remarkableAthleteMovement.distance.toLocaleString("hu-HU")} lábat mozoghatsz
+                alkalmi támadás kiváltása nélkül ({remarkableAthleteMovement.attackName}). A token mozgatását a térképen végezd.
+              </p>
+              <button
+                type="button"
+                className="ddb-secondary-button"
+                onClick={() => setRemarkableAthleteMovement(null)}
+              >
+                Mozgás felhasználva
+              </button>
+            </article>
+          )}
           <article className="ddb-panel ddb-roll-log">
             <div className="ddb-panel-heading">
               <div>
