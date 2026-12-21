@@ -19,7 +19,7 @@ describe("PHB 2024 – druida hasznos varázslatok részletes leírásai", () =>
   });
 
   it("explains Barkskin's minimum AC and lack of concentration", () => {
-    expect(description("barkskin")).toContain("legalább 17");
+    expect(description("barkskin")).toContain("17 alá nem csökken");
     expect(description("barkskin")).toContain("nem igényel összpontosítást");
   });
 
