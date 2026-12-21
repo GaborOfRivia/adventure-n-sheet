@@ -117,3 +117,145 @@ export function battleMasterKnowYourEnemyTargetEligible(
 ): boolean {
   return fighterLevel >= 7 && subclass === "battle-master" && targetVisible && distanceFeet >= 0 && distanceFeet <= 30;
 }
+
+export type BattleMasterManeuverActivation =
+  | "attack-hit"
+  | "attack-miss"
+  | "attack-action"
+  | "bonus-action"
+  | "reaction-damage"
+  | "reaction-miss"
+  | "ability-check"
+  | "initiative"
+  | "movement";
+
+export interface BattleMasterManeuverRule {
+  id: BattleMasterManeuverId;
+  activation: BattleMasterManeuverActivation;
+  usesSuperiorityDie: true;
+  requiresAttackRoll?: boolean;
+  requiresWeaponOrUnarmedStrike?: boolean;
+  saveAbility?: "str" | "wis";
+}
+
+/** PHB 2024 maneuver trigger/action reference used by the character sheet. */
+export const BATTLE_MASTER_MANEUVER_RULES: readonly BattleMasterManeuverRule[] = [
+  { id: "ambush", activation: "ability-check", usesSuperiorityDie: true },
+  { id: "bait-and-switch", activation: "movement", usesSuperiorityDie: true },
+  { id: "commanders-strike", activation: "attack-action", usesSuperiorityDie: true },
+  { id: "commanding-presence", activation: "ability-check", usesSuperiorityDie: true },
+  { id: "disarming-attack", activation: "attack-hit", usesSuperiorityDie: true, requiresAttackRoll: true, saveAbility: "str" },
+  { id: "distracting-strike", activation: "attack-hit", usesSuperiorityDie: true, requiresAttackRoll: true },
+  { id: "evasive-footwork", activation: "bonus-action", usesSuperiorityDie: true },
+  { id: "feinting-attack", activation: "bonus-action", usesSuperiorityDie: true },
+  { id: "goading-attack", activation: "attack-hit", usesSuperiorityDie: true, requiresAttackRoll: true, saveAbility: "wis" },
+  { id: "lunging-attack", activation: "bonus-action", usesSuperiorityDie: true, requiresWeaponOrUnarmedStrike: true },
+  { id: "maneuvering-attack", activation: "attack-hit", usesSuperiorityDie: true, requiresAttackRoll: true },
+  { id: "menacing-attack", activation: "attack-hit", usesSuperiorityDie: true, requiresAttackRoll: true, saveAbility: "wis" },
+  { id: "parry", activation: "reaction-damage", usesSuperiorityDie: true },
+  { id: "precision-attack", activation: "attack-miss", usesSuperiorityDie: true, requiresAttackRoll: true },
+  { id: "pushing-attack", activation: "attack-hit", usesSuperiorityDie: true, requiresAttackRoll: true, requiresWeaponOrUnarmedStrike: true, saveAbility: "str" },
+  { id: "rally", activation: "bonus-action", usesSuperiorityDie: true },
+  { id: "riposte", activation: "reaction-miss", usesSuperiorityDie: true, requiresWeaponOrUnarmedStrike: true },
+  { id: "sweeping-attack", activation: "attack-hit", usesSuperiorityDie: true, requiresAttackRoll: true, requiresWeaponOrUnarmedStrike: true },
+  { id: "tactical-assessment", activation: "ability-check", usesSuperiorityDie: true },
+  { id: "trip-attack", activation: "attack-hit", usesSuperiorityDie: true, requiresAttackRoll: true, requiresWeaponOrUnarmedStrike: true, saveAbility: "str" },
+] as const;
+
+export interface BattleMasterUseState {
+  fighterLevel: number;
+  subclass: string | undefined;
+  knownManeuvers: readonly string[];
+  superiorityDiceAvailable: number;
+  relentlessUsedThisTurn: boolean;
+}
+
+export interface BattleMasterUseRequest {
+  maneuverId: BattleMasterManeuverId;
+  activation: BattleMasterManeuverActivation;
+  isIncapacitated?: boolean;
+  attackId?: string;
+  attackAlreadyUsedManeuver?: boolean;
+  weaponOrUnarmedStrike?: boolean;
+}
+
+/** A maneuver can be used only if known, triggered correctly, and paid for by a die or Relentless. */
+export function battleMasterCanUseManeuver(
+  state: BattleMasterUseState,
+  request: BattleMasterUseRequest,
+): boolean {
+  if (state.fighterLevel < 3 || state.subclass !== "battle-master") return false;
+  if (!state.knownManeuvers.includes(request.maneuverId)) return false;
+  if (request.isIncapacitated) return false;
+  const rule = BATTLE_MASTER_MANEUVER_RULES.find((item) => item.id === request.maneuverId);
+  if (!rule || rule.activation !== request.activation) return false;
+  if (rule.requiresWeaponOrUnarmedStrike && !request.weaponOrUnarmedStrike) return false;
+  if (request.attackAlreadyUsedManeuver) return false;
+  const hasDie = state.superiorityDiceAvailable > 0;
+  const canUseRelentless = state.fighterLevel >= 15 && !state.relentlessUsedThisTurn;
+  return hasDie || canUseRelentless;
+}
+
+/** Relentless substitutes a d8 for a Superiority Die once per turn from Fighter level 15. */
+export function battleMasterManeuverPayment(
+  fighterLevel: number,
+  subclass: string | undefined,
+  superiorityDiceAvailable: number,
+  relentlessUsedThisTurn: boolean,
+  chooseRelentless: boolean,
+): "superiority-die" | "relentless-d8" | null {
+  if (fighterLevel < 3 || subclass !== "battle-master") return null;
+  if (chooseRelentless) {
+    return fighterLevel >= 15 && !relentlessUsedThisTurn ? "relentless-d8" : null;
+  }
+  return superiorityDiceAvailable > 0 ? "superiority-die" : null;
+}
+
+export function battleMasterRallyTemporaryHitPoints(
+  superiorityDieRoll: number,
+  fighterLevel: number,
+): number {
+  if (!Number.isInteger(superiorityDieRoll) || superiorityDieRoll < 1 || fighterLevel < 3) return 0;
+  return superiorityDieRoll + Math.floor(fighterLevel / 2);
+}
+
+export function battleMasterParryDamageReduction(
+  superiorityDieRoll: number,
+  abilityModifier: number,
+): number {
+  if (!Number.isInteger(superiorityDieRoll) || superiorityDieRoll < 1) return 0;
+  return Math.max(0, superiorityDieRoll + abilityModifier);
+}
+
+export function battleMasterBaitAndSwitchAcBonus(superiorityDieRoll: number): number {
+  return Number.isInteger(superiorityDieRoll) && superiorityDieRoll > 0 ? superiorityDieRoll : 0;
+}
+
+export function battleMasterCanPushOrTripTarget(targetSize: string): boolean {
+  return ["tiny", "small", "medium", "large"].includes(targetSize.toLowerCase());
+}
+
+export function battleMasterCanSweepTarget(
+  originalAttackWouldHitSecondTarget: boolean,
+  secondTargetWithin5Feet: boolean,
+  secondTargetWithinReach: boolean,
+): boolean {
+  return originalAttackWouldHitSecondTarget && secondTargetWithin5Feet && secondTargetWithinReach;
+}
+
+export function battleMasterLungingAttackApplies(
+  movedStraightFeetImmediatelyBeforeAttack: number,
+  isMeleeAttack: boolean,
+  partOfAttackAction: boolean,
+): boolean {
+  return movedStraightFeetImmediatelyBeforeAttack >= 5 && isMeleeAttack && partOfAttackAction;
+}
+
+/** A maneuver can be applied only once to a given attack roll. */
+export function battleMasterCanApplyManeuverToAttack(
+  usedAttackIdsThisTurn: readonly string[],
+  attackId: string,
+): boolean {
+  return attackId.length > 0 && !usedAttackIdsThisTurn.includes(attackId);
+}
+
