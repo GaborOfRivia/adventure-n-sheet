@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { DRUID_PHB_2024 } from "@/data/rules/druid-phb-2024";
+import druidPack from "@/data/rules/druid-phb-2024.json";
 
 describe("PHB 2024 – részletes druida varázslatok", () => {
-  const description = (id: string) => DRUID_PHB_2024.spells.find((entry) => entry.id === id)?.description ?? "";
+  const description = (id: string) => druidPack.spells.find((entry) => entry.id === id)?.description ?? "";
 
   it("details Druidcraft's harmless nature effects", () => {
     expect(description("druidcraft")).toContain("következő 24 óra");
