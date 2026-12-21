@@ -3,6 +3,7 @@ import { BardSpellbook } from "@/components/BardSpellbook";
 import { EldritchKnightSpellbook } from "@/components/EldritchKnightSpellbook";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
 import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
+import { championHeroicRallyHealing } from "@/lib/champion-survivor";
 import { WildShapeBeastCatalog } from "@/components/WildShapeBeastCatalog";
 import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
@@ -1504,6 +1505,41 @@ function Index() {
           : {}),
       };
     });
+  }
+
+  function startCharacterTurn() {
+    if (character.fighterChampionTurnStarted === true) {
+      setSpellCastNotice("Ezt a körkezdetet már rögzítetted. Előbb zárd le az előző körödet.");
+      return;
+    }
+    const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
+    const isChampion = character.subclasses?.fighter === "champion";
+    const rallyHealing = championHeroicRallyHealing(
+      character.hp.current,
+      character.hp.max,
+      derived.abilities.con.modifier,
+      fighterLevel,
+      character.subclasses?.fighter,
+    );
+    const gainsInspiration = isChampion && fighterLevel >= 10 && character.combatActive === true && character.heroicInspiration !== true;
+    setCharacter((current) => ({
+      ...current,
+      fighterChampionTurnStarted: true,
+      turnActionUsage: { action: false, bonusAction: false, reaction: false },
+      fighterActionSurgeUsedThisTurn: false,
+      hp: { ...current.hp, current: Math.min(current.hp.max, current.hp.current + rallyHealing) },
+      ...(gainsInspiration ? { heroicInspiration: true } : {}),
+    }));
+    const notices = [];
+    if (rallyHealing > 0) notices.push(`Hősies talpra állás: ${rallyHealing} ÉP visszanyerve.`);
+    if (gainsInspiration) notices.push("Hősies harcos: Hősi ihletet kaptál.");
+    setSpellCastNotice(notices.length > 0 ? notices.join(" ") : "A köröd elkezdődött; az akciójelölők visszaálltak.");
+  }
+
+  function endCharacterTurn() {
+    if (character.fighterChampionTurnStarted !== true) return;
+    setCharacter((current) => ({ ...current, fighterChampionTurnStarted: false }));
+    setSpellCastNotice("A kör lezárva. A következő kör kezdetét most már rögzítheted.");
   }
 
   async function rollDeathSavingThrow() {
@@ -4335,6 +4371,27 @@ function Index() {
             <div className="ddb-panel-heading">
               <h3>ERŐFORRÁSOK ÉS ÁLLAPOTOK</h3>
               <span>✦</span>
+            </div>
+            <div className="ddb-feature-controls" aria-label="Körkezelés">
+              <strong>Körkezelés</strong>
+              <label>
+                <input type="checkbox" checked={character.combatActive === true} onChange={(event) => setCharacter((current) => ({ ...current, combatActive: event.target.checked }))} />
+                Harc aktív
+              </label>
+              <div className="ddb-choice-row">
+                <button type="button" className="ddb-primary-button" onClick={startCharacterTurn} disabled={character.fighterChampionTurnStarted === true}>
+                  Köröm kezdete
+                </button>
+                <button type="button" className="ddb-secondary-button" onClick={endCharacterTurn} disabled={character.fighterChampionTurnStarted !== true}>
+                  Köröm lezárása
+                </button>
+              </div>
+              <small>A körkezdet egyszer rögzíthető, és visszaállítja az akciójelölőket. A Hősies talpra állás a feltételek teljesülésekor automatikusan gyógyít; a Hősies harcos harcban Hősi ihletet ad, ha még nincs.</small>
+              {character.heroicInspiration === true && (
+                <button type="button" className="ddb-secondary-button" onClick={() => setCharacter((current) => ({ ...current, heroicInspiration: false }))}>
+                  Hősi ihlet felhasználva
+                </button>
+              )}
             </div>
             <div className="ddb-feature-controls" aria-label="Körön belüli akciók">
               <strong>Körön belüli akciók</strong>

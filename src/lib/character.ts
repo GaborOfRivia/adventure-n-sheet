@@ -171,6 +171,10 @@ export interface WildShapeForm {
 }
 
 export interface Character {
+  /** Manual combat/turn tracking for turn-start class features. */
+  combatActive?: boolean;
+  fighterChampionTurnStarted?: boolean;
+  heroicInspiration?: boolean;
   /** Per-round action economy markers; manually adjustable and reset at the start of a new turn. */
   turnActionUsage?: { action: boolean; bonusAction: boolean; reaction: boolean };
   /** Action Surge can be used only once per turn, even when two uses are available. */
@@ -440,6 +444,9 @@ export function defaultCharacter(): Character {
     preparedSpellIds: [],
     conditions: [],
     activeDefenses: [],
+    combatActive: false,
+    fighterChampionTurnStarted: false,
+    heroicInspiration: false,
     turnActionUsage: { action: false, bonusAction: false, reaction: false },
     resources: {
       hitDice: { [characterClass.id]: 1 },
