@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import druidPack from "@/data/rules/druid-phb-2024.json";
+
+describe("PHB 2024 – részletes druida varázslatok", () => {
+  const description = (id: string) => druidPack.spells.find((entry) => entry.id === id)?.description ?? "";
+
+  it("details Druidcraft's harmless nature effects", () => {
+    expect(description("druidcraft")).toContain("következő 24 óra");
+    expect(description("druidcraft")).toContain("nem okozhat közvetlen sebzést");
+  });
+
+  it("documents Goodberry's healing, nourishment, and expiration", () => {
+    expect(description("goodberry")).toContain("Tíz mágikus bogyó");
+    expect(description("goodberry")).toContain("1 életerőpontot");
+    expect(description("goodberry")).toContain("24 óráig");
+  });
+
+  it("explains Entangle's area, restrained condition, and escape", () => {
+    expect(description("entangle")).toContain("20 láb oldalhosszúságú négyzetet");
+    expect(description("entangle")).toContain("Megkötözött állapotba");
+    expect(description("entangle")).toContain("Erő (Atlétika) próbát");
+  });
+
+  it("documents Gust of Wind's forced movement and movement cost", () => {
+    expect(description("gust-of-wind")).toContain("15 lábbal");
+    expect(description("gust-of-wind")).toContain("2 láb mozgásba");
+  });
+
+  it("details Moonbeam's trigger, save, and shapeshifter effect", () => {
+    expect(description("moonbeam")).toContain("2d10 sugárzó sebzést");
+    expect(description("moonbeam")).toContain("visszaváltozik eredeti alakjába");
+  });
+
+  it("explains Spike Growth's movement damage", () => {
+    expect(description("spike-growth")).toContain("minden megtett 5 láb után 2d4");
+    expect(description("spike-growth")).toContain("nehéz tereppé");
+  });
+
+  it("documents Sleet Storm's obscured area and prone save", () => {
+    expect(description("sleet-storm")).toContain("erősen homályosított");
+    expect(description("sleet-storm")).toContain("Elterült állapotba");
+  });
+
+  it("details Blight's save, plant interaction, and upcasting", () => {
+    expect(description("blight")).toContain("8d8 nekrotikus sebzést");
+    expect(description("blight")).toContain("növénylények");
+    expect(description("blight")).toContain("minden 4. szint feletti");
+  });
+});
