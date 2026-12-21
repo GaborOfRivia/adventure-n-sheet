@@ -16,7 +16,7 @@ describe("Druid PHB 2024 cantrip descriptions", () => {
     expect(spell?.description).toContain("20 láb sugarú fényes");
     expect(spell?.description).toContain("Magic akcióval");
     expect(spell?.description).toContain("60 lábon belüli");
-    expect(spell?.description).toContain("17. szinten 4d8-re");
+    expect(spell?.description).toContain("17. szinten 4d8-ra");
   });
 
   it("documents Shillelagh's weapon changes and cantrip scaling", () => {
@@ -32,6 +32,6 @@ describe("Druid PHB 2024 cantrip descriptions", () => {
     expect(spell?.description).toContain("közelharci varázslattámadást");
     expect(spell?.description).toContain("Nagy vagy kisebb");
     expect(spell?.description).toContain("10 lábbal közelebb");
-    expect(spell?.description).toContain("17. szinten 4d6-re");
+    expect(spell?.description).toContain("17. szinten 4d6-ra");
   });
 });
