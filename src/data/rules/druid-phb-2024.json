@@ -1382,10 +1382,14 @@
         "materialDescription": "egy kis kristály vagy üvegkúp"
       },
       "classes": [
-        "druid"
+        "druid",
+        "sorcerer",
+        "wizard"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "sorcerer",
+        "wizard"
       ],
       "features": [],
       "damageFormula": "8d8",
