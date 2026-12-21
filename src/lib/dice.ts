@@ -87,6 +87,59 @@ export function computeResult(req: RollRequest, values: number[][]): RollResult 
   return { ...req, values, total: Math.max(0, sum + req.modifier), formula, time: Date.now() };
 }
 
+
+/** Replaces exactly one rolled die and recalculates the result using the new value. */
+export function replaceRolledDie(
+  result: RollResult,
+  dieIndex: number,
+  valueIndex: number,
+  newValue: number,
+): RollResult | null {
+  const die = result.dice[dieIndex];
+  if (
+    !die ||
+    !Number.isInteger(valueIndex) ||
+    valueIndex < 0 ||
+    valueIndex >= (result.values[dieIndex]?.length ?? 0) ||
+    !Number.isInteger(newValue) ||
+    newValue < 1 ||
+    newValue > die.sides
+  ) return null;
+
+  const values = result.values.map((term) => [...term]);
+  values[dieIndex]![valueIndex] = newValue;
+  let natural = result.natural;
+  let total: number;
+
+  if (result.kind !== "damage") {
+    const d20s = values[0] ?? [];
+    if (dieIndex === 0 && die.sides === 20) {
+      natural = result.mode === "adv"
+        ? Math.max(...d20s)
+        : result.mode === "dis"
+          ? Math.min(...d20s)
+          : d20s[0];
+    }
+    const diceTotal = values.reduce((sum, termValues, index) => {
+      if (index === 0 && result.dice[index]?.sides === 20 && result.mode !== "normal") {
+        return sum + (result.mode === "adv" ? Math.max(...termValues) : Math.min(...termValues));
+      }
+      return sum + termValues.reduce((termSum, value) => termSum + value, 0);
+    }, 0);
+    total = diceTotal + result.modifier;
+  } else {
+    total = Math.max(0, values.flat().reduce((sum, value) => sum + value, 0) + result.modifier);
+  }
+
+  return {
+    ...result,
+    values,
+    ...(natural === undefined ? {} : { natural }),
+    total,
+    time: Date.now(),
+  };
+}
+
 export function randomValues(dice: DiceTerm[]): number[][] {
   return dice.map((d) => {
     const buf = new Uint32Array(d.qty);
