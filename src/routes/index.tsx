@@ -4,7 +4,7 @@ import { EldritchKnightSpellbook } from "@/components/EldritchKnightSpellbook";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
 import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
 import { championHeroicRallyHealing } from "@/lib/champion-survivor";
-import { BATTLE_MASTER_MANEUVER_OPTIONS, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides, battleMasterRelentlessAvailable } from "@/lib/battle-master";
+import { BATTLE_MASTER_MANEUVER_OPTIONS, BATTLE_MASTER_MANEUVER_DESCRIPTIONS, battleMasterAvailableManeuverReplacementLevel, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides, battleMasterRelentlessAvailable } from "@/lib/battle-master";
 import { WildShapeBeastCatalog } from "@/components/WildShapeBeastCatalog";
 import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
@@ -1539,6 +1539,7 @@ function Index() {
       turnActionUsage: { action: false, bonusAction: false, reaction: false },
       fighterActionSurgeUsedThisTurn: false,
       fighterBattleMasterRelentlessUsedThisTurn: false,
+      fighterBattleMasterManeuverAttackIdsUsedThisTurn: [],
       hp: { ...current.hp, current: Math.min(current.hp.max, current.hp.current + rallyHealing) },
       ...(gainsInspiration ? { heroicInspiration: true } : {}),
     }));
@@ -8723,6 +8724,10 @@ function Index() {
               const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
               const maneuverLimit = battleMasterManeuverCount(fighterLevel);
               const maneuverIds = (character.fighterBattleMasterManeuverIds ?? []).slice(0, maneuverLimit);
+              const replacementLevel = battleMasterAvailableManeuverReplacementLevel(
+                fighterLevel,
+                character.fighterBattleMasterManeuverReplacementLevelsUsed ?? [],
+              );
               const superiorityDiceMax = battleMasterSuperiorityDiceCount(fighterLevel);
               const superiorityDieSides = battleMasterSuperiorityDieSides(fighterLevel);
               const superiorityDiceUsed = Math.min(superiorityDiceMax, Math.max(0, character.fighterBattleMasterSuperiorityDiceUsed ?? 0));
@@ -8731,22 +8736,75 @@ function Index() {
               const relentlessAvailable = battleMasterRelentlessAvailable(fighterLevel, character.subclasses?.fighter, character.fighterBattleMasterRelentlessUsedThisTurn === true);
               return (
                 <section className="ddb-feature-controls">
-                  <strong>Harci mester (Battle Master)</strong>
+                  <strong>Harcmester (Battle Master)</strong>
                   <small>Válassz {maneuverLimit} ismert manővert. A 7., 10. és 15. Harcos-szinten két új manővert tanulsz; minden ilyen alkalommal egy ismert manővert másikra is cserélhetsz.</small>
+                  <label className="ddb-inline-edit">
+                    Kézműves szerszám jártasság (Tanult harcos)
+                    <input
+                      value={character.fighterBattleMasterArtisanTool ?? ""}
+                      onChange={(event) => setCharacter((current) => ({ ...current, fighterBattleMasterArtisanTool: event.target.value }))}
+                      placeholder="Válassz egy kézműves szerszámot"
+                    />
+                  </label>
+                  <label className="ddb-inline-edit">
+                    Harcos jártassági készség (Tanult harcos)
+                    <select
+                      value={character.fighterBattleMasterStudentOfWarSkill ?? ""}
+                      onChange={(event) => {
+                        const nextSkill = event.target.value;
+                        setCharacter((current) => {
+                          const nextSkills = { ...current.skills };
+                          const previousSkill = current.fighterBattleMasterStudentOfWarSkill;
+                          if (previousSkill) {
+                            nextSkills[previousSkill] = current.fighterBattleMasterStudentOfWarPreviousSkillLevel ?? 0;
+                          }
+                          const originalSkillLevel = nextSkill
+                            ? (previousSkill === nextSkill
+                              ? current.fighterBattleMasterStudentOfWarPreviousSkillLevel ?? 0
+                              : nextSkills[nextSkill] ?? 0)
+                            : undefined;
+                          if (nextSkill) nextSkills[nextSkill] = 1;
+                          return {
+                            ...current,
+                            skills: nextSkills,
+                            fighterBattleMasterStudentOfWarSkill: nextSkill,
+                            fighterBattleMasterStudentOfWarPreviousSkillLevel: nextSkill ? originalSkillLevel as 0 | 1 | 2 : undefined,
+                          };
+                        });
+                      }}
+                    >
+                      <option value="">Válassz készséget</option>
+                      {selectedClassSkills({ ...character, classId: "fighter" }).map((skillId) => (
+                        <option key={skillId} value={skillId} disabled={(character.skills[skillId] ?? 0) > 0 && character.fighterBattleMasterStudentOfWarSkill !== skillId}>{SKILLS.find((skill) => skill.id === skillId)?.name ?? skillId}</option>
+                      ))}
+                    </select>
+                  </label>
                   <strong>Ismert manőverek · {maneuverIds.filter(Boolean).length}/{maneuverLimit}</strong>
+                  <small>{replacementLevel !== null ? "A(z) " + replacementLevel + ". Harcos-szinthez tartozó egy manővercsere még elérhető." : "A korábbi manővercsere-lehetőségeket már felhasználtad."}</small>
                   {Array.from({ length: maneuverLimit }, (_, index) => (
                     <label className="ddb-inline-edit" key={index}>
                       Manőver {index + 1}
                       <select
                         value={maneuverIds[index] ?? ""}
+                        disabled={Boolean(maneuverIds[index]) && replacementLevel === null}
                         onChange={(event) => {
                           const nextId = event.target.value;
                           setCharacter((current) => {
                             const currentIds = current.fighterBattleMasterManeuverIds ?? [];
                             if (!nextId || currentIds.some((id, idIndex) => id === nextId && idIndex !== index)) return current;
+                            if (currentIds[index] === nextId) return current;
                             const nextIds = [...currentIds];
+                            const usedLevels = current.fighterBattleMasterManeuverReplacementLevelsUsed ?? [];
+                            const nextReplacementLevel = battleMasterAvailableManeuverReplacementLevel(fighterLevel, usedLevels);
+                            if (currentIds[index] && nextReplacementLevel === null) return current;
                             nextIds[index] = nextId;
-                            return { ...current, fighterBattleMasterManeuverIds: nextIds };
+                            return {
+                              ...current,
+                              fighterBattleMasterManeuverIds: nextIds,
+                              ...(currentIds[index] && nextReplacementLevel !== null
+                                ? { fighterBattleMasterManeuverReplacementLevelsUsed: [...usedLevels, nextReplacementLevel] }
+                                : {}),
+                            };
                           });
                         }}
                       >
@@ -8759,6 +8817,17 @@ function Index() {
                       </select>
                     </label>
                   ))}
+                  <div className="ddb-feature-controls">
+                    {maneuverIds.filter((id): id is keyof typeof BATTLE_MASTER_MANEUVER_DESCRIPTIONS => Boolean(id)).map((id) => {
+                      const option = BATTLE_MASTER_MANEUVER_OPTIONS.find(([optionId]) => optionId === id);
+                      return (
+                        <div key={id}>
+                          <strong>{option?.[1]} ({option?.[2]})</strong>
+                          <small>{BATTLE_MASTER_MANEUVER_DESCRIPTIONS[id]}</small>
+                        </div>
+                      );
+                    })}
+                  </div>
                   <label className="ddb-inline-edit">
                     Manőverek mentési képessége
                     <select

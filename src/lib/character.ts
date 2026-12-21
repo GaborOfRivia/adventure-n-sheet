@@ -224,6 +224,14 @@ export interface Character {
   fighterWeaponMasteryChangedSinceLongRest?: boolean;
   /** Maneuvers learned by the Battle Master; selected from the PHB 2024 list. */
   fighterBattleMasterManeuverIds?: string[];
+  /** Fighter levels at which the Battle Master has used the one-maneuver replacement. */
+  fighterBattleMasterManeuverReplacementLevelsUsed?: number[];
+  /** One maneuver may be applied to each attack roll at most once per turn. */
+  fighterBattleMasterManeuverAttackIdsUsedThisTurn?: string[];
+  /** Student of War selections; the tool is free text because artisan tool lists vary by source pack. */
+  fighterBattleMasterArtisanTool?: string;
+  fighterBattleMasterStudentOfWarSkill?: string;
+  fighterBattleMasterStudentOfWarPreviousSkillLevel?: ProfLevel;
   /** Ability used to calculate Battle Master maneuver saving throw DC. */
   fighterBattleMasterSaveAbility?: "str" | "dex";
   /** Number of Battle Master Superiority Dice expended since the last rest. */
