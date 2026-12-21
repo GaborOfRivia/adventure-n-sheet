@@ -792,7 +792,7 @@
       "source": "PHB2024",
       "level": 3,
       "school": "Idézés",
-      "description": "Természeti szellemeket idézel meg, amelyek egy nagy méretű, spektrális, testetlen állatfalkaként jelennek meg egy általad látott üres helyen. Te választod meg az állatok formáját. Amíg a falka 5 lábon belül van tőled, előnyt kapsz az Erő mentődobásokra; amikor a körödben mozogsz, a falkát is legfeljebb 50 lábbal mozgathatod egy általad látott üres helyre. Amikor a falka 10 lábon belülre kerül egy általad látott lénytől, vagy egy lény belép a falka 10 lábas körzetébe, illetve ott fejezi be a körét, Ügyesség mentőt kényszeríthetsz rá. Sikertelenség esetén 3d10 vágó sebzést szenved. Egy lény körönként csak egyszer szenvedheti el ezt a hatást. Magasabb szintű varázslathely esetén a sebzés minden 3. szint feletti szint után 1d10-zel nő.",
+      "description": "Természeti szellemeket idézel meg, amelyek egy általad látott, hatótávon belüli üres helyen nagy méretű, spektrális és testetlen állatfalkaként jelennek meg. A falka a varázslat teljes időtartama alatt megmarad; te választod ki az állatok formáját, például farkasokét, kígyókét vagy madarakét. Amíg 5 lábon belül vagy a falkától, előnyt kapsz az Erő mentődobásokra. Amikor a körödben mozogsz, a falkát is legfeljebb 50 lábbal áthelyezheted egy általad látott, üres helyre. Amikor a falka egy általad látott lény 10 lábas körzetébe mozog, illetve amikor egy általad látott lény belép a falka 10 lábas körzetébe vagy ott fejezi be a körét, Ügyesség mentődobásra kényszerítheted. Sikertelen mentő esetén a lény 3d10 vágó sebzést szenved. Egy lény körönként csak egyszer dobhat e hatás ellen. **Magasabb szintű varázslathely:** a sebzés minden 3. szint feletti varázslathelyszint után további 1d10-zel nő.",
       "castingTime": "1 akció",
       "range": "60 láb",
       "duration": "Összpontosítás, legfeljebb 10 perc",
@@ -805,10 +805,12 @@
         "materialDescription": ""
       },
       "classes": [
-        "druid"
+        "druid",
+        "ranger"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "ranger"
       ],
       "features": [],
       "saveOrAttack": {
