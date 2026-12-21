@@ -114,7 +114,7 @@
           "id": "fighter-subclass",
           "name": "Harcos alosztály",
           "level": 3,
-          "description": "Válassz Harcos alosztályt: Harci mester, Bajnok, Misztikus lovag vagy Pszí-harcos.",
+          "description": "Válassz Harcos alosztályt: Harcmester, Bajnok, Boszorkánylovag vagy Pszí-harcos.",
           "activation": "passive",
           "effects": []
         },
@@ -213,7 +213,7 @@
   "subclasses": [
     {
       "id": "battle-master",
-      "name": "Harci mester",
+      "name": "Harcmester",
       "source": "PHB2024",
       "classId": "fighter",
       "features": [
@@ -346,7 +346,7 @@
     },
     {
       "id": "eldritch-knight",
-      "name": "Misztikus lovag",
+      "name": "Boszorkánylovag",
       "source": "PHB2024",
       "classId": "fighter",
       "features": [
