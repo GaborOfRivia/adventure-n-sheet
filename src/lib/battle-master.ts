@@ -335,3 +335,13 @@ export const BATTLE_MASTER_MANEUVER_DESCRIPTIONS: Record<BattleMasterManeuverId,
   "trip-attack": "Fegyverrel vagy fegyvertelen csapással elért találatkor a Fölénykocka hozzáadódik a sebzéshez; Nagy vagy kisebb célpont Erő mentődobást tesz, sikertelenség esetén Földre kerül.",
 };
 
+/** One known maneuver may be replaced each time the Battle Master learns two more. */
+export function battleMasterAvailableManeuverReplacementLevel(
+  fighterLevel: number,
+  replacementLevelsUsed: readonly number[] = [],
+): 7 | 10 | 15 | null {
+  return ([7, 10, 15] as const).find((level) =>
+    fighterLevel >= level && !replacementLevelsUsed.includes(level),
+  ) ?? null;
+}
+
