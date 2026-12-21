@@ -1851,7 +1851,7 @@
       "englishName": "Otto's Irresistible Dance",
       "source": "PHB2024",
       "features": [],
-      "description": "Egy lény kényszerű táncba kezd. Amíg a hatás tart, hátrányt szenved a támadásaira és Ügyesség-mentődobásaira, valamint a mozgása korlátozott.",
+      "description": "Egy általad látott, hatótávon belüli lénynek Bölcsesség-mentődobást kell tennie. Siker esetén a célpont komikusan táncol a következő köre végéig; ezalatt minden mozgását helyben táncolással kell töltenie. Sikertelen mentő esetén Bűvölt állapotba kerül a varázslat időtartamára. Amíg így táncol, minden mozgását helyben táncolással kell töltenie, hátrányt szenved a támadásaira és Ügyesség-mentődobásaira, a többi lény pedig előnnyel támadja.\n\nA sikertelen mentőt dobó célpont minden körében végrehajthat egy Akciót, hogy összeszedje magát, és megismételje a Bölcsesség-mentődobást; siker esetén a varázslat rá vonatkozó hatása véget ér. Összpontosítást igényel, legfeljebb 1 percig tart.",
       "school": "Enchantment",
       "level": 6,
       "castingTime": "Action",
@@ -1866,11 +1866,17 @@
         "materialDescription": ""
       },
       "classes": [
-        "bard"
+        "bard",
+        "wizard"
       ],
       "classIds": [
-        "bard"
-      ]
+        "bard",
+        "wizard"
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      }
     },
     {
       "id": "programmed-illusion",
@@ -1907,7 +1913,7 @@
       "englishName": "Forcecage",
       "source": "PHB2024",
       "features": [],
-      "description": "Mágikus, mozdíthatatlan erőteret hozol létre, amely egy területet vagy egy lényt zárhat körül. A kalitkából hagyományos fizikai eszközökkel nem lehet kijutni.",
+      "description": "Láthatatlan, mozdíthatatlan, kocka alakú mágikus erőbörtönt hozol létre a hatótávon belül kijelölt terület körül. A börtön formája lehet rács vagy tömör doboz. A rács legfeljebb 20 láb oldalhosszúságú; 1/2 hüvelyk átmérőjű rudakból áll, amelyek között 1/2 hüvelyk rés van. A doboz legfeljebb 10 láb oldalhosszúságú, teljesen tömör akadályt alkot: semmilyen anyag nem haladhat át rajta, és a falon keresztül sem befelé, sem kifelé nem lehet varázslatot elmondani.\n\nA varázslat létrejöttekor minden teljes egészében a rács területén belül tartózkodó lény csapdába esik. A részben a területen lévő, illetve a börtönbe be nem férő lényeket a középponttól kifelé tolja, amíg teljesen kívülre nem kerülnek. A rácsban lévő lény nem távozhat nem mágikus módon. Teleportációval vagy síkok közötti utazással csak akkor juthat ki, ha előtte sikeres Karizma-mentődobást tesz; sikertelenség esetén a mágikus hatás elvész, és a lény bent marad. Az erőtér az Éteri Síkra is kiterjed, ezért az éteri utazást is blokkolja. Az Eloszlatás mágiája nem szüntetheti meg. A varázslat összpontosítást igényel, legfeljebb 1 órán át tart.",
       "school": "Evocation",
       "level": 7,
       "castingTime": "Action",
@@ -1919,13 +1925,17 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": ""
+        "materialDescription": "Legalább 1500 arany értékű rubinpor, amelyet a varázslat elfogyaszt"
       },
       "classes": [
-        "bard"
+        "bard",
+        "warlock",
+        "wizard"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "warlock",
+        "wizard"
       ]
     },
     {
@@ -2077,7 +2087,7 @@
       "englishName": "Teleport",
       "source": "PHB2024",
       "features": [],
-      "description": "Téged és legfeljebb nyolc készséges lényt, illetve tárgyakat azonnal egy általad ismert célhelyre szállítasz.",
+      "description": "Azonnal elteleportálod magadat és legfeljebb nyolc, általad látott készséges lényt a hatótávon belül, vagy egy általad látott tárgyat a kiválasztott célhelyre. Ha tárgyat célzol, annak legfeljebb Nagy méretűnek kell lennie, és nem tarthatja vagy viselheti olyan lény, aki nem hajlandó erre.\n\nA célhelynek ismertnek kell lennie számodra, és ugyanazon a létsíkon kell lennie, mint ahol tartózkodsz. Az érkezés sikerességét a célhely ismerőssége határozza meg; a KM dobja a teleportációs kimenetel táblázat kockáját a Játékosok kézikönyve szerint. A lehetséges eredmények: pontos érkezés; hasonló, de nem a kívánt helyre történő érkezés; a célponttól véletlenszerű irányban 2d12 mérföldre történő érkezés; vagy mágikus baleset. Baleset esetén minden teleportáló lény, illetve a célzott tárgy 3d10 Erő sebzést szenved, majd a KM újradobja a táblázatot; több baleset is bekövetkezhet.\n\nA célhely ismerősségi kategóriái: állandó teleportációs kör, amelynek jelsorozatát ismered; a helyről az elmúlt hat hónapban elhozott tárgy; nagyon jól ismert vagy éppen látott hely; többször látott, de nem jól ismert hely; egyszer látott vagy más leírásából ismert hely; illetve nem létező vagy hamis célhely. A pontos százalékos kimenetelt a PHB Teleportációs kimenetel táblázata határozza meg.",
       "school": "Conjuration",
       "level": 7,
       "castingTime": "Action",
@@ -2092,10 +2102,14 @@
         "materialDescription": ""
       },
       "classes": [
-        "bard"
+        "bard",
+        "sorcerer",
+        "wizard"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "sorcerer",
+        "wizard"
       ]
     },
     {

@@ -2638,4 +2638,24 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(mirage?.description).toContain("10 napig tart");
   });
 
+
+  it("documents complete Bard teleportation, forcecage, and dance mechanics", () => {
+    const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
+    const dance = spells.get("ottos-irresistible-dance");
+    expect(dance?.classIds).toEqual(["bard", "wizard"]);
+    expect(dance?.saveOrAttack).toEqual({ type: "save", ability: "wis" });
+    expect(dance?.description).toContain("a többi lény pedig előnnyel támadja");
+    expect(dance?.description).toContain("összeszedje magát");
+    const cage = spells.get("forcecage");
+    expect(cage?.classIds).toEqual(["bard", "warlock", "wizard"]);
+    expect(cage?.components.materialDescription).toContain("1500 arany");
+    expect(cage?.description).toContain("az Éteri Síkra is kiterjed");
+    expect(cage?.description).toContain("nem szüntetheti meg");
+    const teleport = spells.get("teleport");
+    expect(teleport?.classIds).toEqual(["bard", "sorcerer", "wizard"]);
+    expect(teleport?.description).toContain("legfeljebb nyolc");
+    expect(teleport?.description).toContain("3d10 Erő sebzést");
+    expect(teleport?.description).toContain("2d12 mérföldre");
+  });
+
 });
