@@ -2641,6 +2641,39 @@
         "druid"
       ],
       "features": []
+    },
+    {
+      "id": "symbol",
+      "name": "Szimbólum",
+      "englishName": "Symbol",
+      "source": "PHB2024",
+      "level": 7,
+      "school": "Abjuráció",
+      "description": "Egy ártó mágikus jelet vésel egy felületre – például padlóra vagy falra – vagy egy lezárható tárgy belsejébe, például könyvbe vagy ládába. A jel legfeljebb 10 láb átmérőjű területet fedhet le. Ha tárgyba vésed, annak a helyén kell maradnia: ha a varázslás helyétől több mint 10 lábnyira elmozdítják, a jel megszakad, és a varázslat aktiválódás nélkül véget ér. A jel alig észrevehető; felismeréséhez sikeres Bölcsesség (Észlelés) próba szükséges a varázslat mentődobásának nehézségi foka ellen.\n\nA felíráskor meghatározod a kiváltó feltételt, és kiválasztod a hatást: Halál, Viszály, Félelem, Fájdalom, Alvás vagy Kábulat. Felületre írt jel esetén kiváltó ok lehet például a jel megérintése vagy átlépése, az azt takaró tárgy eltávolítása, illetve egy lény meghatározott távolságon belüli közeledése. Tárgyba írt jelnél például a tárgy kinyitása vagy a jel meglátása válthatja ki. A feltételt tovább szűkítheted bizonyos lénytípusokra, illetve kizárhatsz lényeket – például egy jelszót ismerőket.\n\nAktiváláskor a jel felragyog, és 60 láb sugarú gömbben félhomályt áraszt 10 percig; ezután a varázslat véget ér. A gömbben tartózkodó minden lényt éri a kiválasztott hatás, továbbá azt a lényt is, amely egy körben először belép a gömbbe, vagy ott fejezi be a körét. Egy lény körönként legfeljebb egyszer válik célponttá.\n\n**Halál:** Minden célpont Állóképesség mentődobást tesz; sikertelenség esetén 10d10 nekrotikus sebzést szenved, siker esetén ennek felét.\n\n**Viszály:** Minden célpont Bölcsesség mentődobást tesz. Sikertelenség esetén 1 percig vitatkozik a többi lénnyel, képtelen érdemi kommunikációra, és hátrányt kap a támadódobásaira és képességpróbáira.\n\n**Félelem:** Minden célpont Bölcsesség mentődobást tesz. Sikertelenség esetén 1 percig Rémült állapotba kerül, és minden körében legalább 30 lábnyira el kell távolodnia a jeltől, ha erre képes.\n\n**Fájdalom:** Minden célpont Állóképesség mentődobást tesz. Sikertelenség esetén 1 percig Cselekvőképtelen állapotba kerül.\n\n**Alvás:** Minden célpont Bölcsesség mentődobást tesz. Sikertelenség esetén 10 percre Eszméletlen állapotba kerül. Felébred, ha sebzést szenved, vagy valaki egy akcióval felrázza.\n\n**Kábulat:** Minden célpont Bölcsesség mentődobást tesz. Sikertelenség esetén 1 percig Kábult állapotba kerül.",
+      "castingTime": "1 perc",
+      "range": "Érintés (60 láb)",
+      "duration": "Eloszlatásig vagy aktiválásig",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "legalább 1000 arany értékű, elporított gyémánt, amelyet a varázslat felemészt"
+      },
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "wizard"
+      ],
+      "features": []
     }
   ]
 }
