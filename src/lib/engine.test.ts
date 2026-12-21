@@ -2510,6 +2510,15 @@ describe("PHB 2024 detailed spell descriptions", () => {
   });
 
   
+  it("expands five PHB 2024 Bard utility and control spells", () => {
+    const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
+    expect(spells.get("enthrall")?.description).toContain("−10 büntetést");
+    expect(spells.get("minor-illusion")?.description).toContain("5 láb élű kockába");
+    expect(spells.get("magic-mouth")?.description).toContain("25 szóból");
+    expect(spells.get("plant-growth")?.description).toContain("fél mérföldes körzet");
+    expect(spells.get("knock")?.description).toContain("300 láb távolságra");
+  });
+
   it("expands five more PHB 2024 utility and support spells", () => {
     const srd = new Map(SRD_CONTENT.spells.map((spell) => [spell.id, spell]));
     const druid = new Map(druidPhbContent.spells.map((spell) => [spell.id, spell]));
