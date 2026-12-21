@@ -6,6 +6,7 @@ import {
   battleMasterSuperiorityDiceCount,
   battleMasterSuperiorityDieSides,
   resolveBattleMasterAmbush,
+  resolveBattleMasterBaitAndSwitch,
 } from "@/lib/battle-master";
 
 describe("PHB 2024 Battle Master progression", () => {
@@ -70,5 +71,39 @@ describe("Battle Master Ambush", () => {
   it("rejects a die result outside the character's Superiority Die", () => {
     expect(resolveBattleMasterAmbush({ ...base, rollType: "initiative", superiorityDieResult: 9 })).toBeNull();
     expect(resolveBattleMasterAmbush({ ...base, rollType: "initiative", superiorityDieResult: 0 })).toBeNull();
+  });
+});
+
+
+describe("Battle Master Bait and Switch", () => {
+  const base = {
+    maneuverKnown: true,
+    fighterLevel: 3,
+    incapacitated: false,
+    targetWilling: true,
+    targetIncapacitated: false,
+    targetWithinFiveFeet: true,
+    movementAvailableFeet: 5,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 7,
+    superiorityDieSides: 8,
+    acBonusRecipient: "self" as const,
+  };
+
+  it("swaps with an eligible creature and grants the chosen creature the die result as AC", () => {
+    expect(resolveBattleMasterBaitAndSwitch(base)).toEqual({
+      acBonus: 7, acBonusRecipient: "self", expendsSuperiorityDie: true,
+      movementRequiredFeet: 5, provokesOpportunityAttacks: false,
+    });
+    expect(resolveBattleMasterBaitAndSwitch({ ...base, acBonusRecipient: "other" })?.acBonusRecipient).toBe("other");
+  });
+
+  it.each([
+    { fighterLevel: 2 }, { maneuverKnown: false }, { incapacitated: true },
+    { targetWilling: false }, { targetIncapacitated: true }, { targetWithinFiveFeet: false },
+    { movementAvailableFeet: 4 }, { superiorityDiceAvailable: 0 },
+    { superiorityDieResult: 9 }, { superiorityDieResult: 0 },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterBaitAndSwitch({ ...base, ...overrides })).toBeNull();
   });
 });

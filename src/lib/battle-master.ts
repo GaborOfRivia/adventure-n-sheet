@@ -154,3 +154,41 @@ export function resolveBattleMasterAmbush(input: {
 
   return { bonus: input.superiorityDieResult, expendsSuperiorityDie: true };
 }
+
+
+export interface BattleMasterBaitAndSwitchResolution {
+  acBonus: number;
+  acBonusRecipient: "self" | "other";
+  expendsSuperiorityDie: true;
+  movementRequiredFeet: 5;
+  provokesOpportunityAttacks: false;
+}
+
+/** PHB 2024 Bait and Switch: validates the swap and resolves its AC benefit. */
+export function resolveBattleMasterBaitAndSwitch(input: {
+  maneuverKnown: boolean;
+  fighterLevel: number;
+  incapacitated: boolean;
+  targetWilling: boolean;
+  targetIncapacitated: boolean;
+  targetWithinFiveFeet: boolean;
+  movementAvailableFeet: number;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+  acBonusRecipient: "self" | "other";
+}): BattleMasterBaitAndSwitchResolution | null {
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (input.fighterLevel < 3 || !input.maneuverKnown || input.incapacitated
+    || !input.targetWilling || input.targetIncapacitated || !input.targetWithinFiveFeet
+    || input.movementAvailableFeet < 5 || input.superiorityDiceAvailable < 1 || !validDie) return null;
+  return {
+    acBonus: input.superiorityDieResult,
+    acBonusRecipient: input.acBonusRecipient,
+    expendsSuperiorityDie: true,
+    movementRequiredFeet: 5,
+    provokesOpportunityAttacks: false,
+  };
+}
