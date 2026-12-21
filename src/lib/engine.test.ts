@@ -2588,7 +2588,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(spells.get("mass-suggestion")?.description).toContain("legfeljebb 25 szóból álló");
     expect(spells.get("mass-suggestion")?.description).toContain("366 nap");
     expect(spells.get("rarys-telepathic-bond")?.description).toContain("nyolc általad választott, készséges");
-    expect(spells.get("rarys-telepathic-bond")?.description).toContain("másik létsíkra");
+    expect(spells.get("rarys-telepathic-bond")?.description).toContain("ugyanazon a létsíkon");
   });
 
   it("documents full Bard divination, illusion, and control spell effects", () => {
