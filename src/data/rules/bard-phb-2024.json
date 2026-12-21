@@ -1768,7 +1768,7 @@
       "englishName": "Eyebite",
       "source": "PHB2024",
       "features": [],
-      "description": "Egy lényt a hatótávon belül mágikus tekinteteddel sújtasz; Bölcsesség-mentődobásra kényszeríted, és sikertelenség esetén a választott hatás – Álmosítás, Pánik vagy Betegítés – érvényesül.",
+      "description": "A szemed tintafekete üressé válik. Válassz egy általad látott lényt 60 lábon belül; a célpont Bölcsesség-mentődobást tesz. Sikertelenség esetén válassz rá egy hatást:\n\n**Álmosítás:** a célpont Eszméletlen állapotba kerül. Felébred, ha bármennyi sebzést szenved, vagy egy másik lény Akcióként felrázza.\n\n**Pánik:** a célpont Megrémült állapotba kerül. Minden körében a Dash akciót kell végrehajtania, és a lehető legbiztonságosabb, legrövidebb útvonalon el kell távolodnia tőled. A hatás véget ér, ha legalább 60 lábra jut tőled, és már nem lát téged.\n\n**Betegítés:** a célpont Mérgezett állapotba kerül.\n\nA varázslat fennállása alatt minden körödben Mágia-akcióval újabb általad látott lényt célozhatsz meg 60 lábon belül. Ugyanazt a lényt ezzel az elmondással nem célozhatod újra, ha már sikeres mentődobást tett ellene. A varázslat összpontosítást igényel, legfeljebb 1 percig tart.",
       "school": "Necromancy",
       "level": 6,
       "castingTime": "Action",
@@ -1783,11 +1783,21 @@
         "materialDescription": ""
       },
       "classes": [
-        "bard"
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
       ],
       "classIds": [
-        "bard"
-      ]
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      }
     },
     {
       "id": "guards-and-wards",
@@ -1975,7 +1985,7 @@
       "englishName": "Mordenkainen's Magnificent Mansion",
       "source": "PHB2024",
       "features": [],
-      "description": "Egy extradimenzionális lakóhely bejáratát hozod létre, amely fényűző termekkel, élelemmel és kiszolgáló személyzettel várja a belépőket.",
+      "description": "Egy csillámló ajtót idézel meg a hatótávon belül. Az ajtó 5 láb széles és 10 láb magas, és egy extradimenzionális lakóhelyre nyílik. Te és az általad a varázslat elmondásakor kijelölt lények léphetnek be, amíg az ajtó nyitva van. Ha legfeljebb 50 lábra vagy tőle, akció nélkül kinyithatod vagy becsukhatod; becsukva az ajtó észrevehetetlenné válik.\n\nOdabent fényűző előcsarnok és további helyiségek találhatók. Az alaprajzot szabadon alakíthatod, de legfeljebb ötven, egymással összefüggő, 10 láb élű kockányi területet foglalhat el. A helyiségek berendezését és díszítését te választod meg. A kastély elegendő ételt tartalmaz egy legfeljebb 100 fős, kilencfogásos lakomához. A varázslat által létrehozott bútorok és tárgyak füstté oszlanak, ha kiviszik őket.\n\nA varázslat 24 órán át tart. Az ajtó megszűnésekor a bent tartózkodók a bejárat közelében, a külső síkon jelennek meg.",
       "school": "Conjuration",
       "level": 7,
       "castingTime": "1 minute",
@@ -1987,13 +1997,15 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": ""
+        "materialDescription": "Egy legalább 15 arany értékű miniatűr ajtó"
       },
       "classes": [
-        "bard"
+        "bard",
+        "wizard"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "wizard"
       ]
     },
     {
@@ -2031,7 +2043,7 @@
       "englishName": "Prismatic Spray",
       "source": "PHB2024",
       "features": [],
-      "description": "Kúpos területen szivárványszínű fénysugarakat bocsátasz ki. Minden érintett lényre véletlenszerű szín hat, eltérő mágikus következménnyel.",
+      "description": "Nyolc fénysugár villan elő belőled egy 60 láb hosszú Kúpban. A területen lévő minden lény Ügyesség-mentődobást tesz. Minden célpontra külön dobj 1d8-at a sugár színének meghatározásához:\n\n1. **Vörös:** sikertelen mentőnél 12d6 tűzsebzés, sikeresnél ennek fele.\n2. **Narancs:** sikertelen mentőnél 12d6 savsebzés, sikeresnél ennek fele.\n3. **Sárga:** sikertelen mentőnél 12d6 villámsebzés, sikeresnél ennek fele.\n4. **Zöld:** sikertelen mentőnél 12d6 méregsebzés, sikeresnél ennek fele.\n5. **Kék:** sikertelen mentőnél 12d6 hidegsebzés, sikeresnél ennek fele.\n6. **Indigó:** sikertelen mentőnél a célpont Megkötözött állapotba kerül. Minden köre végén Állóképesség-mentőt tesz. Három sikerrel megszűnik a Megkötözött állapot; három sikertelenséggel Megkövült állapotba kerül, amely csak például Nagyobb helyreállítás varázslattal szüntethető meg. A sikerek és sikertelenségek nem szükséges, hogy egymást kövessék; mindkettőt külön számold.\n7. **Ibolya:** sikertelen mentőnél a célpont Vak állapotba kerül. A következő köröd kezdetén Bölcsesség-mentőt tesz: siker esetén a vakság véget ér; sikertelenség esetén szintén véget ér, de a célpont egy másik létsíkra teleportálódik (a KM választása szerint).\n8. **Különleges:** két sugár találja el; dobj kétszer, és minden 8-as eredményt dobj újra.\n\nA mentődobás eredményétől függetlenül a dobott szín határozza meg, melyik hatás érvényesül. A sebzéses sugaraknál a sikeres Ügyesség-mentő felezi a sebzést.",
       "school": "Evocation",
       "level": 7,
       "castingTime": "Action",
@@ -2046,11 +2058,19 @@
         "materialDescription": ""
       },
       "classes": [
-        "bard"
+        "bard",
+        "sorcerer",
+        "wizard"
       ],
       "classIds": [
-        "bard"
-      ]
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      }
     },
     {
       "id": "project-image",
@@ -2233,7 +2253,7 @@
       "englishName": "Mind Blank",
       "source": "PHB2024",
       "features": [],
-      "description": "Egy készséges lény elméjét megvéded a pszichikus sebzéstől, a gondolatolvasástól, a jövendölő varázslatoktól és a Bűvölt állapottól.",
+      "description": "Megérintesz egy készséges lényt. A varázslat időtartama alatt a célpont immunis a pszichikus sebzésre és a Bűvölt állapotra. Emellett semmi nem érzékelheti az érzelmeit vagy beállítottságát, nem olvashatja a gondolatait, és mágikusan nem észlelheti a helyzetét. Egyetlen varázslat sem – még a Kívánság (Wish) sem – képes információt szerezni a célpontról, távolról megfigyelni vagy az elméjét irányítani.\n\nA hatás 24 órán át tart.",
       "school": "Abjuration",
       "level": 8,
       "castingTime": "Action",
@@ -2248,10 +2268,12 @@
         "materialDescription": ""
       },
       "classes": [
-        "bard"
+        "bard",
+        "wizard"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "wizard"
       ]
     },
     {
@@ -2260,7 +2282,7 @@
       "englishName": "Power Word Stun",
       "source": "PHB2024",
       "features": [],
-      "description": "Egyetlen szóval elárasztod egy lény elméjét. Ha legfeljebb 150 Életerőpontja van, Kábult állapotba kerül.",
+      "description": "Egyetlen hatalomszóval elárasztod egy általad látott lény elméjét a hatótávon belül. Ha a célpontnak legfeljebb 150 Életerőpontja van, Kábult állapotba kerül. A Kábult célpont minden köre végén Állóképesség-mentődobást tesz; siker esetén a Kábult állapot véget ér rajta. Ha a célpontnak több mint 150 Életerőpontja van, a Sebessége 0-ra csökken a következő köröd kezdetéig.\n\nA varázslat azonnali, nem igényel összpontosítást és nem enged kezdeti mentődobást.",
       "school": "Enchantment",
       "level": 8,
       "castingTime": "Action",
@@ -2275,10 +2297,16 @@
         "materialDescription": ""
       },
       "classes": [
-        "bard"
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
       ]
     },
     {
