@@ -3008,9 +3008,6 @@
         "material": true,
         "materialDescription": "Legalább 100 arany értékű gyémántpor, amelyet a varázslat felhasznál."
       },
-      "saveOrAttack": null,
-      "damageFormula": null,
-      "damageType": null,
       "classes": [
         "bard",
         "cleric",
