@@ -2510,6 +2510,14 @@ describe("PHB 2024 detailed spell descriptions", () => {
   });
 
   
+  it("documents True Strike scaling and Mirror Image duplicate rules", () => {
+    const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
+    expect(spells.get("true-strike")?.description).toContain("varázslásra használt képességmódosítódat");
+    expect(spells.get("true-strike")?.description).toContain("17. szintjén 3d6");
+    expect(spells.get("mirror-image")?.description).toContain("legalább 3");
+    expect(spells.get("mirror-image")?.description).toContain("Igazlátással");
+  });
+
   it("documents full targeting and outcomes for Locate Animals and Plants and Sleep", () => {
     const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
     expect(spells.get("locate-animals-or-plants")?.description).toContain("5 mérföldön belül");
