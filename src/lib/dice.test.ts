@@ -16,6 +16,21 @@ describe("Heroic Inspiration single-die replacement", () => {
     expect(base.values).toEqual([[4, 17]]);
   });
 
+  it("retains other dice terms in a check formula", () => {
+    const mixed: RollResult = {
+      ...base,
+      dice: [{ qty: 2, sides: 20 }, { qty: 1, sides: 4 }],
+      values: [[4, 17], [3]],
+      total: 25,
+      formula: "2d20kh1+1d4+5",
+    };
+    expect(replaceRolledDie(mixed, 0, 0, 19)).toMatchObject({
+      values: [[19, 17], [3]],
+      natural: 19,
+      total: 27,
+    });
+  });
+
   it("recalculates disadvantage using the lower d20", () => {
     const result = replaceRolledDie({ ...base, mode: "dis", natural: 4, total: 9 }, 0, 1, 2);
     expect(result).toMatchObject({ natural: 2, total: 7 });
