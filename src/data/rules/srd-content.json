@@ -5031,7 +5031,7 @@
       "name": "Lény megkeresése",
       "level": 4,
       "school": "Jóslás",
-      "description": "Leírsz vagy megnevezel egy általad ismert lényt. Ha 1000 lábon belül van, érzékeled az irányát és a távolságát. A varázslat nem találja meg, ha folyó víz legalább 10 láb széles akadályozza, vagy ha más módon el van rejtve a jósló mágia elől.",
+      "description": "Leírsz vagy megnevezel egy számodra ismerős lényt. Ha a lény 1000 lábon belül van, érzékeled a tartózkodási helye felé mutató irányt. Ha mozog, a mozgásának irányát is érzékeled. A varázslat egy konkrét, általad ismert lényt is megtalálhat, vagy egy meghatározott fajtájú lény közül a hozzád legközelebbit, ha legalább egyszer már láttál ilyen lényt közelről, 30 lábon belül. Ha a keresett lény más alakban van, például a Hússá változtatás vagy a Kővé változtatás hatása alatt, a varázslat nem találja meg. A varázslat nem képes megtalálni a lényt, ha bármilyen vastagságú ólom akadályozza a köztetek húzódó közvetlen útvonalat.",
       "castingTime": "1 akció",
       "range": "Önmagad",
       "duration": "Összpontosítás, legfeljebb 1 óra",
@@ -5043,12 +5043,20 @@
       },
       "englishName": "Locate Creature",
       "classes": [
+        "bard",
+        "cleric",
         "druid",
-        "cleric"
+        "paladin",
+        "ranger",
+        "wizard"
       ],
       "classIds": [
+        "bard",
+        "cleric",
         "druid",
-        "cleric"
+        "paladin",
+        "ranger",
+        "wizard"
       ]
     },
     {
