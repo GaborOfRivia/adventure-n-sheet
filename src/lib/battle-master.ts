@@ -120,3 +120,37 @@ export function battleMasterKnowYourEnemyTargetEligible(
 ): boolean {
   return fighterLevel >= 7 && subclass === "battle-master" && targetVisible && distanceFeet >= 0 && distanceFeet <= 30;
 }
+
+
+export type BattleMasterAmbushRollType = "stealth-check" | "initiative" | "other";
+
+export interface BattleMasterAmbushResolution {
+  /** The Superiority Die result added to the eligible roll. */
+  bonus: number;
+  /** True when the maneuver can be applied and one die must be expended. */
+  expendsSuperiorityDie: true;
+}
+
+/**
+ * PHB 2024 Ambush: add one Superiority Die to a Dexterity (Stealth) check
+ * or Initiative roll. The maneuver cannot be used while Incapacitated.
+ * This function only resolves eligibility and the bonus; the caller owns
+ * resource persistence and the actual roll update.
+ */
+export function resolveBattleMasterAmbush(input: {
+  rollType: BattleMasterAmbushRollType;
+  maneuverKnown: boolean;
+  incapacitated: boolean;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): BattleMasterAmbushResolution | null {
+  const eligibleRoll = input.rollType === "stealth-check" || input.rollType === "initiative";
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (!eligibleRoll || !input.maneuverKnown || input.incapacitated
+    || input.superiorityDiceAvailable < 1 || !validDie) return null;
+
+  return { bonus: input.superiorityDieResult, expendsSuperiorityDie: true };
+}
