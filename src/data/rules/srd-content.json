@@ -3403,7 +3403,7 @@
       "name": "Gonosz és jó érzékelése",
       "level": 1,
       "school": "Jóslás",
-      "description": "A varázslat időtartama alatt 50 lábon belül érzékeled az Abberációk, Égi lények, Elemi lények, Tündérek, Alvilági lények és Élőholtak helyét. Azt is érzékeled, hogy a területen aktív-e a Felszentelés (Hallow) varázslat, és ha igen, hol. Az érzékelést 1 láb kő, föld vagy fa, 1 hüvelyk fém, illetve vékony ólomlemez blokkolja.",
+      "description": "A varázslat időtartama alatt 50 lábon belül érzékeled az Aberrációk, Égi lények, Elemi lények, Tündérek, Alvilági lények és Élőholtak helyét. Azt is érzékeled, hogy a területen aktív-e a Felszentelés (Hallow) varázslat, és ha igen, hol. Az érzékelést 1 láb kő, föld vagy fa, 1 hüvelyk fém, illetve vékony ólomlemez blokkolja.",
       "castingTime": "1 akció",
       "range": "Önmagad",
       "duration": "Összpontosítás, legfeljebb 10 perc",
