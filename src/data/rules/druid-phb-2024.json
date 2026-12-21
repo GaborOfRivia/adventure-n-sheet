@@ -423,7 +423,7 @@
       "source": "PHB2024",
       "level": 2,
       "school": "Transzmutáció",
-      "description": "Megérintesz egy készséges lényt. A célpont bőre fakéregszerűvé válik, és a Védettsége (AC) 17 alá nem csökken: ha az aktuális AC-je 17-nél alacsonyabb, 17-re változik, ha magasabb, változatlan marad. A hatás 1 órán át tart, és nem igényel összpontosítást. A varázslat nem ad külön ideiglenes életerőt, és nem módosítja az AC-t 17 fölött.",
+      "description": "Megérintesz egy készséges lényt. A varázslat végéig a célpont bőre fakéregszerűvé válik, és a Védettsége (AC) 17, ha az aktuális AC-je ennél alacsonyabb; ha már 17 vagy magasabb, az AC-je nem változik. A hatás 1 órán át tart, és nem igényel összpontosítást.",
       "castingTime": "1 bónuszakció",
       "range": "Érintés",
       "duration": "1 óra",
@@ -452,7 +452,7 @@
       "source": "PHB2024",
       "level": 2,
       "school": "Transzmutáció",
-      "description": "Megérintesz egy készséges lényt. A célpont 150 láb hatótávolságú Sötétlátást kap, amellyel gyenge fényben úgy lát, mintha erős fény lenne, sötétségben pedig úgy, mintha gyenge fény lenne. A sötétségben csak szürkeárnyalatosan lát. A varázslat 8 órán át tart.",
+      "description": "Megérintesz egy készséges lényt. A varázslat 8 órás időtartamára a célpont 150 láb hatótávolságú Sötétlátást kap. A sötétségben gyenge fényként, gyenge fényben erős fényként lát; sötétségben csak szürkeárnyalatosan érzékeli a színeket. Ez a varázslat nem igényel összpontosítást.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "8 óra",
@@ -830,7 +830,7 @@
       "source": "PHB2024",
       "level": 3,
       "school": "Transzmutáció",
-      "description": "Megérintesz egy nem mágikus fegyvert. A varázslat végéig mágikussá válik, és választásod szerint sav-, hideg-, tűz-, villám- vagy mennydörgéssebzést okoz. A fegyverrel végzett támadódobások +1 bónuszt kapnak, és találatkor további 1d4 választott elemi sebzést okoz. Magasabb szintű varázslathely esetén a fegyver támadás- és sebzésbónusza 5. szinten +2-re, 7. szinten +3-ra nő.",
+      "description": "Megérintesz egy nem mágikus fegyvert, amely a varázslat végéig mágikussá válik. Válassz sav-, hideg-, tűz-, villám- vagy mennydörgéssebzést. A fegyverrel végzett támadódobások +1 bónuszt kapnak, és minden találatkor további 1d4 sebzést okoz a választott típusból. Ha 5. vagy 6. szintű varázslathelyet használsz, a támadódobás bónusza +2-re, a további sebzés 2d4-re nő; 7. vagy magasabb szintű varázslathely esetén ezek +3-ra és 3d4-re nőnek. A varázslat összpontosítást igényel, legfeljebb 1 órán át tart.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Összpontosítás, legfeljebb 1 óra",
@@ -843,10 +843,14 @@
         "materialDescription": ""
       },
       "classes": [
-        "druid"
+        "druid",
+        "paladin",
+        "ranger"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "paladin",
+        "ranger"
       ],
       "features": []
     },
@@ -915,8 +919,8 @@
       "source": "PHB2024",
       "level": 3,
       "school": "Transzmutáció",
-      "description": "Legfeljebb tíz készséges, hatótávon belüli lényt választasz. A varázslat lehetővé teszi számukra, hogy a teljes időtartam alatt víz alatt is lélegezzenek; a levegőn való légzés képességüket nem veszik el. A hatás 24 órán át tart, nem igényel összpontosítást, és rituáléként is elmondható.",
-      "castingTime": "1 akció",
+      "description": "Legfeljebb tíz, hatótávon belüli, általad választott készséges lénynek víz alatti légzés képességét adod a varázslat 24 órás időtartamára. A célpontok a megszokott módon, levegőn is képesek tovább lélegezni. A varázslat 30 láb hatótávú, és rituáléként is elmondható; nem igényel összpontosítást.",
+      "castingTime": "1 akció vagy rituálé",
       "range": "30 láb",
       "duration": "24 óra",
       "ritual": true,
@@ -1243,7 +1247,7 @@
       "source": "PHB2024",
       "level": 4,
       "school": "Transzmutáció",
-      "description": "Megérintesz egy készséges lényt. A célpont ellenállást kap az ütő, szúró és vágó sebzéssel szemben, így az ilyen típusú sebzésből csak a felét szenvedi el. A varázslat összpontosítást igényel, legfeljebb 1 óráig tart. Az anyagi összetevő legalább 100 arany értékű gyémántpor, amelyet a varázslat elfogyaszt.",
+      "description": "Megérintesz egy készséges lényt. A célpont a varázslat végéig ellenállást kap az ütő, szúró és vágó sebzéssel szemben, így ezekből a sebzéstípusokból csak a felét szenvedi el. A varázslat összpontosítást igényel, legfeljebb 1 órán át tart. Anyagi összetevője legalább 100 arany értékű gyémántpor, amelyet a varázslat elfogyaszt.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Összpontosítás, legfeljebb 1 óra",
