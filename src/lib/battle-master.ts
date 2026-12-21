@@ -260,3 +260,39 @@ export function resolveBattleMasterCommandingPresence(input: {
     || input.superiorityDiceAvailable < 1 || !validDie) return null;
   return { bonus: input.superiorityDieResult, expendsSuperiorityDie: true };
 }
+
+
+export interface BattleMasterDisarmingAttackResolution {
+  damageBonus: number;
+  targetMustMakeStrengthSave: true;
+  droppedObjectLandsInTargetSpace: true;
+  expendsSuperiorityDie: true;
+}
+
+/**
+ * PHB 2024 Disarming Attack: after hitting with an attack roll, expend
+ * a Superiority Die, add it to damage, and force a Strength save. On a
+ * failed save, the chosen held object is dropped in the target's space.
+ * The caller resolves the save and applies the dropped-object state.
+ */
+export function resolveBattleMasterDisarmingAttack(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  attackRollHit: boolean;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): BattleMasterDisarmingAttackResolution | null {
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !input.attackRollHit
+    || input.superiorityDiceAvailable < 1 || !validDie) return null;
+
+  return {
+    damageBonus: input.superiorityDieResult,
+    targetMustMakeStrengthSave: true,
+    droppedObjectLandsInTargetSpace: true,
+    expendsSuperiorityDie: true,
+  };
+}
