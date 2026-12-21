@@ -6,9 +6,10 @@ describe("PHB 2024 – Polymorph", () => {
 
   it("records the correct range and complete transformation limits", () => {
     expect(spell).toBeDefined();
-    expect(spell?.range).toBe("50 láb");
+    expect(spell?.range).toBe("60 láb");
     expect(spell?.saveOrAttack).toEqual({ type: "save", ability: "wis" });
     expect(spell?.duration).toContain("1 óra");
+    expect(spell?.classes).toEqual(["bard", "druid", "sorcerer", "wizard"]);
     expect(spell?.description).toContain("Kihívási Értéke nem haladhatja meg");
     expect(spell?.description).toContain("megtartja beállítottságát, személyiségét, lénytípusát");
     expect(spell?.description).toContain("ideiglenes Életerőpontot kap");
