@@ -423,7 +423,7 @@
       "source": "PHB2024",
       "level": 2,
       "school": "Transzmutáció",
-      "description": "Megérintesz egy készséges lényt. A célpont bőre fakéregszerűvé válik, és a Védettsége (AC) legalább 17 lesz: ha az aktuális AC-je 17-nél alacsonyabb, 17-re változik, ha magasabb, változatlan marad. A hatás 1 órán át tart, és nem igényel összpontosítást. A varázslat nem ad külön ideiglenes életerőt, és nem módosítja az AC-t 17 fölött.",
+      "description": "Megérintesz egy készséges lényt. A célpont bőre fakéregszerűvé válik, és a Védettsége (AC) 17 alá nem csökken: ha az aktuális AC-je 17-nél alacsonyabb, 17-re változik, ha magasabb, változatlan marad. A hatás 1 órán át tart, és nem igényel összpontosítást. A varázslat nem ad külön ideiglenes életerőt, és nem módosítja az AC-t 17 fölött.",
       "castingTime": "1 bónuszakció",
       "range": "Érintés",
       "duration": "1 óra",
