@@ -2493,4 +2493,20 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(spells.get("foresight")?.description).toContain("nem érheti meglepetés");
   });
 
+
+  it("documents complete utility, cantrip damage, and healing mechanics in the SRD", () => {
+    const spells = new Map(SRD_CONTENT.spells.map((spell) => [spell.id, spell]));
+    expect(spells.get("light")?.description).toContain("20 láb sugarú körben Erős fényt");
+    expect(spells.get("mending")?.description).toContain("legfeljebb 1 láb");
+    expect(spells.get("sacred-flame")?.description).toContain("5. szinten 2d8");
+    expect(spells.get("word-of-radiance")?.description).toContain("Állóképesség mentődobást");
+    expect(spells.get("inflict-wounds")?.description).toContain("minden, az 1. szint feletti");
+    expect(spells.get("purify-food-and-drink")?.description).toContain("5 láb sugarú gömbben");
+    expect(spells.get("shield-of-faith")?.description).toContain("Bónuszakcióként");
+    expect(spells.get("aura-of-vitality")?.description).toContain("2d6 Életerőpontot");
+    expect(spells.get("create-food-and-water")?.description).toContain("45 font");
+    expect(spells.get("mass-healing-word")?.description).toContain("legfeljebb hat");
+    expect(spells.get("mass-healing-word")?.description).toContain("minden, a 3. szint feletti");
+  });
+
 });
