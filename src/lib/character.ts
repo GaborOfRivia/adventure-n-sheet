@@ -229,6 +229,7 @@ export interface Character {
   /** Student of War selections; the tool is free text because artisan tool lists vary by source pack. */
   fighterBattleMasterArtisanTool?: string;
   fighterBattleMasterStudentOfWarSkill?: string;
+  fighterBattleMasterStudentOfWarPreviousSkillLevel?: ProfLevel;
   /** Ability used to calculate Battle Master maneuver saving throw DC. */
   fighterBattleMasterSaveAbility?: "str" | "dex";
   /** Number of Battle Master Superiority Dice expended since the last rest. */
