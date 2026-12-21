@@ -4,7 +4,7 @@ import {
   battleMasterManeuverCount,
   battleMasterSaveDc,
   battleMasterSuperiorityDiceCount,
-  battleMasterSuperiorityDieSides,
+  battleMasterSuperiorityDieSides,\n  resolveBattleMasterAmbush,
 } from "@/lib/battle-master";
 
 describe("PHB 2024 Battle Master progression", () => {
@@ -30,5 +30,44 @@ describe("PHB 2024 Battle Master progression", () => {
     expect(battleMasterSaveDc(3, 2, 4, 1, "str")).toBe(14);
     expect(battleMasterSaveDc(3, 2, 4, 1, "dex")).toBe(11);
     expect(battleMasterSaveDc(2, 2, 4, 1, "str")).toBeNull();
+  });
+});
+
+
+describe("Battle Master Ambush", () => {
+  const base = {
+    maneuverKnown: true,
+    incapacitated: false,
+    superiorityDiceAvailable: 2,
+    superiorityDieResult: 6,
+    superiorityDieSides: 8,
+  };
+
+  it("adds the Superiority Die to a Dexterity (Stealth) check", () => {
+    expect(resolveBattleMasterAmbush({ ...base, rollType: "stealth-check" }))
+      .toEqual({ bonus: 6, expendsSuperiorityDie: true });
+  });
+
+  it("adds the Superiority Die to an Initiative roll", () => {
+    expect(resolveBattleMasterAmbush({ ...base, rollType: "initiative" }))
+      .toEqual({ bonus: 6, expendsSuperiorityDie: true });
+  });
+
+  it("does not apply to other roll types", () => {
+    expect(resolveBattleMasterAmbush({ ...base, rollType: "other" })).toBeNull();
+  });
+
+  it("cannot be used while Incapacitated", () => {
+    expect(resolveBattleMasterAmbush({ ...base, rollType: "initiative", incapacitated: true })).toBeNull();
+  });
+
+  it("requires the maneuver to be known and an available Superiority Die", () => {
+    expect(resolveBattleMasterAmbush({ ...base, rollType: "initiative", maneuverKnown: false })).toBeNull();
+    expect(resolveBattleMasterAmbush({ ...base, rollType: "initiative", superiorityDiceAvailable: 0 })).toBeNull();
+  });
+
+  it("rejects a die result outside the character's Superiority Die", () => {
+    expect(resolveBattleMasterAmbush({ ...base, rollType: "initiative", superiorityDieResult: 9 })).toBeNull();
+    expect(resolveBattleMasterAmbush({ ...base, rollType: "initiative", superiorityDieResult: 0 })).toBeNull();
   });
 });
