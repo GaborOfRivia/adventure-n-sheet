@@ -41,6 +41,17 @@ describe("PHB 2024 – részletes druida varázslatok", () => {
     expect(description("sleet-storm")).toContain("Elterült állapotba");
   });
 
+  it("documents Wall of Stone's panels, enclosure escape, and object durability", () => {
+    const spell = druidPack.spells.find((entry) => entry.id === "wall-of-stone");
+    expect(spell?.classes).toEqual(["druid", "sorcerer", "wizard"]);
+    expect(description("wall-of-stone")).toContain("tíz, egyenként 10×10 lábas");
+    expect(description("wall-of-stone")).toContain("Ügyesség mentődobást tehet");
+    expect(description("wall-of-stone")).toContain("Reakcióját felhasználva");
+    expect(description("wall-of-stone")).toContain("AC-je 15");
+    expect(description("wall-of-stone")).toContain("180");
+    expect(description("wall-of-stone")).toContain("nem lehet eloszlatni");
+  });
+
   it("details Blight's save, plant interaction, and upcasting", () => {
     expect(description("blight")).toContain("8d8 nekrotikus sebzést");
     expect(description("blight")).toContain("Növény típusú lények");
