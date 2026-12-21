@@ -47,7 +47,7 @@ import {
 import { advanceDruidNatureSanctuaryDuration, advanceDruidStarryFormDuration, advanceDruidWrathOfSeaDuration, advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canManifestDruidStarryForm, canManifestDruidWrathOfSea, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseDruidWrathOfSea, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidCosmicOmenMaximumUses, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidStarryArcherDamageFormula, druidStarryChaliceHealingFormula, druidWildShapeLimits, druidWrathOfSeaDamageDice, endsDruidNatureSanctuaryOnCondition, endsDruidNatureSanctuaryOnDeath, isStarryDragonEligibleRoll, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, resolveDruidCosmicOmen, starryDragonMinimumD20, shouldEndDruidFormsOnZeroHitPoints, shouldEndWildShapeOnCondition, validateWildShapeForm, wildShapeAfterLongRest, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
-import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
+import { parseFormula, replaceRolledDie, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
 import { appendRoomLog, getOBR, getPlayerName, loadPlayerCharacter, openDiceModal, ROLL_CHANNEL, savePlayerCharacter, type OBR } from "@/lib/obr";
 import {
   ABILITIES,
@@ -345,6 +345,9 @@ function Index() {
   const [searUndeadEnabled, setSearUndeadEnabled] = useState(true);
   const [lastResourceUse, setLastResourceUse] = useState<{ id: string; name: string; max: number } | null>(null);
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
+  const [heroicRerollDraft, setHeroicRerollDraft] = useState<{ result: DiceRollResult; adjustments: { starryDragonApplies: boolean; applyIndomitable: boolean; barbarianLevel: number; indomitableTarget: string; strengthScore: number } } | null>(null);
+  const [heroicRerollMessage, setHeroicRerollMessage] = useState<string | null>(null);
+  const [selectedHeroicRerollDie, setSelectedHeroicRerollDie] = useState<{ dieIndex: number; valueIndex: number } | null>(null);
   const [fighterTacticalMindDc, setFighterTacticalMindDc] = useState("10");
   const [fighterIndomitableDc, setFighterIndomitableDc] = useState("10");
   const [peerlessTargetDraft, setPeerlessTargetDraft] = useState<{ result: RollResult; targetNumber: string } | null>(null);
@@ -489,7 +492,12 @@ function Index() {
           ...(shared.natural === undefined ? {} : { natural: shared.natural }),
           time: shared.time,
         };
-        setRollLog((previous) => [incoming, ...previous].slice(0, 20));
+        setRollLog((previous) => {
+          const existingIndex = previous.findIndex((entry) => (entry as RollResult & { sharedRollId?: string }).sharedRollId === shared.id);
+          const withId = { ...incoming, sharedRollId: shared.id } as RollResult;
+          if (existingIndex < 0) return [withId, ...previous].slice(0, 20);
+          return previous.map((entry, index) => index === existingIndex ? withId : entry);
+        });
       });
     }).catch((error) => console.error("Közös dobások figyelése nem sikerült.", error));
     return () => { cancelled = true; off?.(); };
@@ -2966,6 +2974,9 @@ function Index() {
       setRollError(`${label}: a jelenlegi állapotod miatt ezt a mentődobást automatikusan elbukod.`);
       return null;
     }
+    setHeroicRerollDraft(null);
+    setHeroicRerollMessage(null);
+    setSelectedHeroicRerollDie(null);
     setPendingRolls((count) => count + 1);
     setRollError("");
     try {
@@ -3097,6 +3108,18 @@ function Index() {
           formula: rawResult.formula,
           time: rawResult.time,
         };
+        if (character.heroicInspiration === true && rawResult.dice.some((die) => die.values.length > 0)) {
+          setHeroicRerollDraft({
+            result: sharedResult,
+            adjustments: {
+              starryDragonApplies,
+              applyIndomitable: kind === "check" || kind === "skill" || kind === "save",
+              barbarianLevel,
+              indomitableTarget,
+              strengthScore: derived.abilities.str.score,
+            },
+          });
+        }
         await obr.broadcast.sendMessage(ROLL_CHANNEL, sharedResult, { destination: "ALL" });
         await appendRoomLog(obr, sharedResult).catch((error) =>
           console.warn("A közös dobás naplózása nem sikerült.", error),
@@ -3106,6 +3129,37 @@ function Index() {
           await new Promise((resolve) => setTimeout(resolve, 3700));
         }).catch((error) => console.error("A saját dobás megjelenítése nem sikerült.", error));
         await localOwlbearModalQueue;
+      } else if (character.heroicInspiration === true && rawResult.dice.some((die) => die.values.length > 0)) {
+        const parsed = parseFormula(formula);
+        if (parsed) {
+          const standaloneResult: DiceRollResult = {
+            id: globalThis.crypto.randomUUID(),
+            rollerId: "standalone",
+            who: character.name || "Játékos",
+            color: "",
+            label,
+            kind: kind === "attack" || kind === "damage" ? kind : "check",
+            mode: mode === "advantage" ? "adv" : mode === "disadvantage" ? "dis" : "normal",
+            crit: rawResult.critical,
+            dice: rawResult.dice.map(({ qty, sides }) => ({ qty, sides })),
+            modifier: parsed.modifier,
+            values: rawResult.dice.map((die) => die.values),
+            ...(rawResult.natural === undefined ? {} : { natural: rawResult.natural }),
+            total: rawResult.total,
+            formula: rawResult.formula,
+            time: rawResult.time,
+          };
+          setHeroicRerollDraft({
+            result: standaloneResult,
+            adjustments: {
+              starryDragonApplies,
+              applyIndomitable: kind === "check" || kind === "skill" || kind === "save",
+              barbarianLevel,
+              indomitableTarget,
+              strengthScore: derived.abilities.str.score,
+            },
+          });
+        }
       }
       setRollLog((previous) => [result, ...previous].slice(0, 20));
       return result;
@@ -3113,6 +3167,66 @@ function Index() {
       console.error("A dobás nem sikerült.", error);
       setRollError(error instanceof Error ? error.message : "A dobás nem sikerült.");
       return null;
+    } finally {
+      setPendingRolls((count) => Math.max(0, count - 1));
+    }
+  }
+
+  async function rerollWithHeroicInspiration(dieIndex: number, valueIndex: number) {
+    const currentDraft = heroicRerollDraft;
+    if (!currentDraft || character.heroicInspiration !== true || pendingRolls > 0) return;
+    const die = currentDraft.result.dice[dieIndex];
+    if (!die || currentDraft.result.values[dieIndex]?.[valueIndex] === undefined) return;
+    setPendingRolls((count) => count + 1);
+    setHeroicRerollMessage("Hősi ihlet · újradobás folyamatban…");
+    try {
+      const replacementRoll = await roll("1d" + die.sides, "Hősi ihlet · egyetlen kocka újradobása", { kind: "check" });
+      const replaced = replaceRolledDie(currentDraft.result, dieIndex, valueIndex, replacementRoll.dice[0]?.values[0] ?? 1);
+      if (!replaced) throw new Error("A kiválasztott kocka nem cserélhető.");
+      let total = replaced.total;
+      let natural = replaced.natural;
+      if (currentDraft.adjustments.starryDragonApplies && natural !== undefined) {
+        const adjustedNatural = starryDragonMinimumD20(natural);
+        total += adjustedNatural - natural;
+        natural = adjustedNatural;
+      }
+      if (currentDraft.adjustments.applyIndomitable && natural !== undefined) {
+        total = indomitableMightTotal(total, currentDraft.adjustments.strengthScore, currentDraft.adjustments.barbarianLevel, currentDraft.adjustments.indomitableTarget);
+      }
+      const updated: DiceRollResult = {
+        ...replaced,
+        total,
+        ...(natural === undefined ? {} : { natural }),
+        formula: currentDraft.result.formula,
+        time: Date.now(),
+      };
+      if (obr) {
+        await obr.broadcast.sendMessage(ROLL_CHANNEL, updated, { destination: "ALL" });
+        await appendRoomLog(obr, updated).catch((error) => console.warn("A módosított dobás naplózása nem sikerült.", error));
+        localOwlbearModalQueue = localOwlbearModalQueue.then(async () => {
+          await openDiceModal(obr, "show", updated);
+          await new Promise((resolve) => setTimeout(resolve, 3700));
+        }).catch((error) => console.error("Az újradobás megjelenítése nem sikerült.", error));
+        await localOwlbearModalQueue;
+      }
+      setRollLog((previous) => previous.map((entry) => {
+        if (entry.time !== currentDraft.result.time) return entry;
+        return {
+          ...entry,
+          dice: updated.dice.map((term, index) => ({ ...term, values: updated.values[index] ?? [] })),
+          total: updated.total,
+          ...(updated.natural === undefined ? {} : { natural: updated.natural }),
+          formula: updated.formula,
+          time: updated.time,
+        };
+      }));
+      setCharacter((current) => ({ ...current, heroicInspiration: false }));
+      setHeroicRerollDraft(null);
+      setSelectedHeroicRerollDie(null);
+      setHeroicRerollMessage("Hősi ihlet felhasználva. Az új eredményt kell használnod.");
+    } catch (error) {
+      console.error("A Hősi ihlet újradobása nem sikerült.", error);
+      setHeroicRerollMessage(error instanceof Error ? error.message : "Az újradobás nem sikerült.");
     } finally {
       setPendingRolls((count) => Math.max(0, count - 1));
     }
@@ -4388,9 +4502,7 @@ function Index() {
               </div>
               <small>A körkezdet egyszer rögzíthető, és visszaállítja az akciójelölőket. A Hősies talpra állás a feltételek teljesülésekor automatikusan gyógyít; a Hősies harcos harcban Hősi ihletet ad, ha még nincs.</small>
               {character.heroicInspiration === true && (
-                <button type="button" className="ddb-secondary-button" onClick={() => setCharacter((current) => ({ ...current, heroicInspiration: false }))}>
-                  Hősi ihlet felhasználva
-                </button>
+                <small>Hősi ihlet rendelkezésre áll. Egy dobás után a Dobásnaplóban választhatsz ki egyetlen kockát újradobásra.</small>
               )}
             </div>
             <div className="ddb-feature-controls" aria-label="Körön belüli akciók">
@@ -8935,6 +9047,33 @@ function Index() {
                     <div className="ddb-roll-entry">
                       <strong>{entry.playerName ? `${entry.playerName} · ${entry.label.replace(`${entry.playerName} · `, "")}` : entry.label}</strong>
                       <small>{entry.formula}</small>
+                      {heroicRerollDraft && heroicRerollDraft.result.time === entry.time && character.heroicInspiration === true && (
+                        <div className="ddb-feature-controls">
+                          <strong>Hősi ihlet · válassz egyetlen kockát az újradobáshoz</strong>
+                          {heroicRerollDraft.result.dice.map((die, dieIndex) => (
+                            <div className="ddb-choice-row" key={die.sides + "-" + dieIndex}>
+                              {heroicRerollDraft.result.values[dieIndex]?.map((value, valueIndex) => {
+                                const selected = selectedHeroicRerollDie?.dieIndex === dieIndex && selectedHeroicRerollDie?.valueIndex === valueIndex;
+                                return (
+                                  <button key={dieIndex + "-" + valueIndex} type="button"
+                                    className={selected ? "ddb-primary-button" : "ddb-secondary-button"}
+                                    aria-pressed={selected}
+                                    disabled={pendingRolls > 0}
+                                    onClick={() => setSelectedHeroicRerollDie({ dieIndex, valueIndex })}>
+                                    {die.sides} oldalú kocka: {value}{selected ? " · kiválasztva" : " · kiválasztás"}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          ))}
+                          <button type="button" className="ddb-primary-button"
+                            disabled={!selectedHeroicRerollDie || pendingRolls > 0}
+                            onClick={() => selectedHeroicRerollDie && void rerollWithHeroicInspiration(selectedHeroicRerollDie.dieIndex, selectedHeroicRerollDie.valueIndex)}>
+                            Kiválasztott kocka újradobása
+                          </button>
+                          {heroicRerollMessage && <small role="status">{heroicRerollMessage}</small>}
+                        </div>
+                      )}
                       {bardClassLevel(character) >= 14 && character.subclasses?.bard === "college-of-lore" &&
                         ["check", "skill", "initiative", "attack"].includes(entry.kind) &&
                         !(entry.kind === "attack" && entry.natural === 20) && (
