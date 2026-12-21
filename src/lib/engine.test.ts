@@ -2481,7 +2481,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
   it("documents complete Druid spell mechanics and correct save/upcast metadata", () => {
     const spells = new Map(druidPhbContent.spells.map((spell) => [spell.id, spell]));
     expect(spells.get("fog-cloud")?.description).toContain("20 láb sugarú");
-    expect(spells.get("jump")?.description).toContain("ugrástávolsága megháromszorozódik");
+    expect(spells.get("jump")?.description).toContain("legfeljebb 30 lábnyit ugorhat");
     expect(spells.get("poison-spray")?.description).toContain("Állóképesség mentődobást");
     expect(spells.get("poison-spray")?.saveOrAttack).toEqual({ type: "save", ability: "con" });
     expect(spells.get("barkskin")?.description).toContain("nem igényel összpontosítást");
@@ -2522,7 +2522,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
 
   it("provides expanded rules text for four core utility cantrips", () => {
     const spells = new Map(SRD_CONTENT.spells.map((spell) => [spell.id, spell]));
-    expect(spells.get("guidance")?.description).toContain("a dobás után");
+    expect(spells.get("guidance")?.description).toContain("kiválasztott készséget");
     expect(spells.get("resistance")?.description).toContain("körönként egyszer");
     expect(spells.get("spare-the-dying")?.description).toContain("stabilizálódik");
     expect(spells.get("thaumaturgy")?.description).toContain("legfeljebb három");
