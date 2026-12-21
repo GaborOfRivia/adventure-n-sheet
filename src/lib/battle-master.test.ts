@@ -380,3 +380,42 @@ describe("Battle Master Goading Attack", () => {
     expect(resolveBattleMasterGoadingAttack({ ...base, ...overrides })).toBeNull();
   });
 });
+
+
+describe("Battle Master Lunging Attack", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    bonusActionAvailable: true,
+    attackIsPartOfAttackAction: true,
+    attackIsMelee: true,
+    attackHit: true,
+    movedAtLeastFiveFeetStraightImmediatelyBeforeHit: true,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 6,
+    superiorityDieSides: 8,
+  };
+
+  it("uses a Bonus Action for Dash and adds the Superiority Die to a qualifying melee hit", () => {
+    expect(resolveBattleMasterLungingAttack(base)).toEqual({
+      damageBonus: 6,
+      expendsSuperiorityDie: true,
+      takesBonusActionDash: true,
+    });
+  });
+
+  it.each([
+    { fighterLevel: 2 },
+    { maneuverKnown: false },
+    { bonusActionAvailable: false },
+    { attackIsPartOfAttackAction: false },
+    { attackIsMelee: false },
+    { attackHit: false },
+    { movedAtLeastFiveFeetStraightImmediatelyBeforeHit: false },
+    { superiorityDiceAvailable: 0 },
+    { superiorityDieResult: 9 },
+    { superiorityDieResult: 0 },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterLungingAttack({ ...base, ...overrides })).toBeNull();
+  });
+});
