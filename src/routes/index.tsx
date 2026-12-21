@@ -4468,9 +4468,7 @@ function Index() {
               </div>
               <small>A körkezdet egyszer rögzíthető, és visszaállítja az akciójelölőket. A Hősies talpra állás a feltételek teljesülésekor automatikusan gyógyít; a Hősies harcos harcban Hősi ihletet ad, ha még nincs.</small>
               {character.heroicInspiration === true && (
-                <button type="button" className="ddb-secondary-button" onClick={() => setCharacter((current) => ({ ...current, heroicInspiration: false }))}>
-                  Hősi ihlet felhasználva
-                </button>
+                <small>Hősi ihlet rendelkezésre áll. Egy dobás után a Dobásnaplóban választhatsz ki egyetlen kockát újradobásra.</small>
               )}
             </div>
             <div className="ddb-feature-controls" aria-label="Körön belüli akciók">
