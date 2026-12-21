@@ -5,6 +5,7 @@ import srdContentData from "@/data/rules/srd-content.json";
 import bardPhbContentData from "@/data/rules/bard-phb-2024.json";
 import druidPhbContentData from "@/data/rules/druid-phb-2024.json";
 import fighterPhbContentData from "@/data/rules/fighter-phb-2024.json";
+import utilityPhbContentData from "@/data/rules/utility-phb-2024.json";
 import {
   contentPackSchema,
   type BackgroundRule,
@@ -74,6 +75,7 @@ export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
 });
 const BARD_PHB_CONTENT: ContentPack = contentPackSchema.parse(bardPhbContentData);
 const DRUID_PHB_CONTENT: ContentPack = contentPackSchema.parse(druidPhbContentData);
+const UTILITY_PHB_CONTENT: ContentPack = contentPackSchema.parse(utilityPhbContentData);
 export const SKILLS = skillsData as SkillDef[];
 export function toClassDef(rule: ClassRule): ClassDef {
   return {
@@ -124,6 +126,7 @@ const spellContentPacks: ContentPack["spells"][] = [
   SRD_CONTENT.spells,
   BARD_PHB_CONTENT.spells,
   DRUID_PHB_CONTENT.spells,
+  UTILITY_PHB_CONTENT.spells,
 ];
 
 export const SPELLS = (() => {

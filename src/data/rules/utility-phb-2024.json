@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "utility-phb-2024",
+  "name": "PHB 2024 varázslatok – kiegészítő",
+  "source": "PHB2024",
+  "classes": [],
+  "subclasses": [],
+  "species": [],
+  "backgrounds": [],
+  "feats": [],
+  "items": [],
+  "spells": [
+    {
+      "id": "locate-creature",
+      "name": "Lény megkeresése",
+      "englishName": "Locate Creature",
+      "source": "PHB2024",
+      "level": 4,
+      "school": "Jóslás",
+      "description": "Leírsz vagy megnevezel egy általad ismert lényt. Amíg a varázslat tart, érzékeled a lény irányát, ha legfeljebb 1000 lábnyira van tőled; ha mozog, az irányváltozását is érzékeled. A varázslat egy általad ismert konkrét lényt kereshet, vagy a legközelebbi, általad megnevezett fajtájú lényt, ha legalább egyszer közelről, 30 lábon belül láttad. A varázslat nem érzékeli a lényt, ha az más alakban van, például Kővé változtatás vagy Átváltoztatás hatása alatt áll, illetve ha bármilyen vastagságú ólom akadályozza a közvetlen útvonalat közted és a lény között.",
+      "castingTime": "1 akció",
+      "range": "Önmagad",
+      "duration": "Összpontosítás, legfeljebb 1 óra",
+      "concentration": true,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy véreb szőre"
+      },
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger",
+        "wizard"
+      ],
+      "features": []
+    }
+  ]
+}
