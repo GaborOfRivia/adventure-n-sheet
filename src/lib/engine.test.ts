@@ -2465,7 +2465,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(spells.get("friends")).toContain("Bölcsesség mentődobást");
     expect(bardPhbContent.spells.find((spell) => spell.id === "friends")?.saveOrAttack).toEqual({ type: "save", ability: "wis" });
     expect(spells.get("message")).toContain("legalább 1 láb kő, fém vagy fa");
-    expect(spells.get("minor-illusion")).toContain("Intelligencia (Vizsgálódás) próbát");
+    expect(spells.get("minor-illusion")).toContain("Intelligencia (Vizsgálódás) próbával");
     expect(spells.get("prestidigitation")).toContain("legfeljebb három");
     expect(spells.get("color-spray")).toContain("Állóképesség mentődobást");
     expect(bardPhbContent.spells.find((spell) => spell.id === "color-spray")?.saveOrAttack).toEqual({ type: "save", ability: "con" });
@@ -2481,7 +2481,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
   it("documents complete Druid spell mechanics and correct save/upcast metadata", () => {
     const spells = new Map(druidPhbContent.spells.map((spell) => [spell.id, spell]));
     expect(spells.get("fog-cloud")?.description).toContain("20 láb sugarú");
-    expect(spells.get("jump")?.description).toContain("ugrástávolsága megháromszorozódik");
+    expect(spells.get("jump")?.description).toContain("legfeljebb 30 lábnyit ugorhat");
     expect(spells.get("poison-spray")?.description).toContain("Állóképesség mentődobást");
     expect(spells.get("poison-spray")?.saveOrAttack).toEqual({ type: "save", ability: "con" });
     expect(spells.get("barkskin")?.description).toContain("nem igényel összpontosítást");
@@ -2510,6 +2510,69 @@ describe("PHB 2024 detailed spell descriptions", () => {
   });
 
   
+  it("documents True Strike scaling and Mirror Image duplicate rules", () => {
+    const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
+    expect(spells.get("true-strike")?.description).toContain("varázslásra használt képességmódosítódat");
+    expect(spells.get("true-strike")?.description).toContain("17. szintjén 3d6");
+    expect(spells.get("mirror-image")?.description).toContain("legalább 3");
+    expect(spells.get("mirror-image")?.description).toContain("Igazlátással");
+  });
+
+  it("documents full targeting and outcomes for Locate Animals and Plants and Sleep", () => {
+    const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
+    expect(spells.get("locate-animals-or-plants")?.description).toContain("5 mérföldön belül");
+    expect(spells.get("sleep")?.description).toContain("5 láb sugarú gömbben");
+    expect(spells.get("sleep")?.description).toContain("Eszméletlen");
+    expect(spells.get("sleep")?.description).toContain("Kimerültség állapottal szemben immunis");
+  });
+
+  it("documents complete Bard combat cantrip effects and scaling", () => {
+    const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
+    expect(spells.get("blade-ward")?.description).toContain("ellenállást kapsz");
+    expect(spells.get("starry-wisp")?.description).toContain("Láthatatlan állapot");
+    expect(spells.get("thunderclap")?.description).toContain("100 láb távolságra");
+    expect(spells.get("thunderclap")?.description).toContain("4d6-ra");
+    expect(spells.get("vicious-mockery")?.description).toContain("hátrányt kap");
+  });
+
+  it("expands five PHB 2024 Bard utility and control spells", () => {
+    const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
+    expect(spells.get("enthrall")?.description).toContain("−10 büntetést");
+    expect(spells.get("minor-illusion")?.description).toContain("5 láb élű kockába");
+    expect(spells.get("magic-mouth")?.description).toContain("25 szóból");
+    expect(spells.get("plant-growth")?.description).toContain("fél mérföldes körzet");
+    expect(spells.get("knock")?.description).toContain("300 láb távolságra");
+  });
+
+  it("expands five more PHB 2024 utility and support spells", () => {
+    const srd = new Map(SRD_CONTENT.spells.map((spell) => [spell.id, spell]));
+    const druid = new Map(druidPhbContent.spells.map((spell) => [spell.id, spell]));
+    expect(srd.get("gentle-repose")?.description).toContain("nem válhat élőholttá");
+    expect(srd.get("freedom-of-movement")?.description).toContain("úszási sebességet");
+    expect(srd.get("guidance")?.description).toContain("kiválasztott készséget");
+    expect(srd.get("resistance")?.description).toContain("ütő");
+    expect(druid.get("jump")?.description).toContain("30 lábnyit ugorhat");
+  });
+
+  it("provides expanded rules text for four core utility cantrips", () => {
+    const spells = new Map(SRD_CONTENT.spells.map((spell) => [spell.id, spell]));
+    expect(spells.get("guidance")?.description).toContain("kiválasztott készséget");
+    expect(spells.get("resistance")?.description).toContain("körönként csak egyszer");
+    expect(spells.get("spare-the-dying")?.description).toContain("stabilizálódik");
+    expect(spells.get("thaumaturgy")?.description).toContain("legfeljebb három");
+  });
+
+  it("documents Summon Celestial forms, scaling, and full combat rules", () => {
+    const spell = SRD_CONTENT.spells.find((entry) => entry.id === "summon-celestial");
+    expect(spell?.classes).toEqual(["cleric", "paladin"]);
+    expect(spell?.classIds).toEqual(["cleric", "paladin"]);
+    expect(spell?.description).toContain("Bosszúálló (Avenger) vagy Védelmező (Defender)");
+    expect(spell?.description).toContain("2d6 + 2 + a varázslat szintje");
+    expect(spell?.description).toContain("1d10 + 3 + a varázslat szintje");
+    expect(spell?.description).toContain("2d8 + a varázslat szintjének megfelelő");
+    expect(spell?.description).toContain("közvetlenül utánad cselekszik");
+  });
+
   it("details Control Weather, Gate, Tongues, and Protection from Energy", () => {
     const spells = new Map(SRD_CONTENT.spells.map((spell) => [spell.id, spell]));
     expect(spells.get("control-weather")?.description).toContain("5 mérföldes körzetben");

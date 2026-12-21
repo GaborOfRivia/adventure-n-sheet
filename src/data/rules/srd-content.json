@@ -3066,7 +3066,7 @@
       "source": "PHB2024",
       "level": 0,
       "school": "Jóslás",
-      "description": "Megérintesz egy készséges lényt. A varázslat végéig a célpont egyszer hozzáadhat 1d4-et egy általa választott képességpróbához; a dobás után, de az eredmény véglegesítése előtt dönthet a használatról.",
+      "description": "Megérintesz egy készséges lényt, és kiválasztasz egy készséget. A varázslat időtartama alatt a célpont 1d4-et adhat hozzá minden olyan képességpróbájához, amely a kiválasztott készséget használja. A bónusz nem vonatkozik más készségekre, támadódobásokra vagy mentődobásokra.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -3140,7 +3140,7 @@
       "source": "PHB2024",
       "level": 0,
       "school": "Abjuráció",
-      "description": "Megérintesz egy készséges lényt, és kiválasztasz egy sebzéstípust. A varázslat végéig, amikor a célpont ilyen típusú sebzést szenved, a teljes sebzés 1d4-gyel csökken. Egy lény körönként csak egyszer részesülhet a varázslat előnyéből.",
+      "description": "Megérintesz egy készséges lényt, és kiválasztasz egy sebzéstípust: sav, ütő, hideg, tűz, villám, nekrotikus, szúró, méreg, sugárzó, vágó vagy mennydörgés. Amikor a célpont a varázslat vége előtt a kiválasztott típusú sebzést szenved, a teljes elszenvedett sebzés 1d4-gyel csökken. Egy lény körönként csak egyszer részesülhet a varázslat előnyéből.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -3194,7 +3194,7 @@
       "source": "PHB2024",
       "level": 0,
       "school": "Nekromancia",
-      "description": "Megérintesz egy élőlényt, amelynek 0 életereje van. A célpont stabilizálódik, így nem kell tovább halálmentő dobásokat tennie, amíg újra sebzést nem szenved vagy más módon életre nem kel.",
+      "description": "Megérintesz egy élőlényt, amelynek 0 Életerőpontja van. A célpont stabilizálódik, ezért nem kell tovább Halálmentő dobásokat tennie. A stabilizálás véget ér, ha a lény ismét sebzést szenved, vagy más módon Életerőpontot szerez.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Azonnali",
@@ -3221,7 +3221,7 @@
       "source": "PHB2024",
       "level": 0,
       "school": "Transzmutáció",
-      "description": "Apró, csodás jelenséget idézel elő a hatótávon belül: például felerősíted a hangod, megremegteted a talajt, megváltoztatod a lángok megjelenését, vagy rövid, ártalmatlan hangot keltesz. Egyidejűleg legfeljebb három, 1 percig tartó hatást tarthatsz fenn.",
+      "description": "Apró, természetfeletti jelenséget hozol létre a hatótávon belül. Legfeljebb 1 percig felerősítheted a hangod, megremegtetheted a talajt, megváltoztathatod a lángok megjelenését, kinyithatsz vagy becsukhatsz egy nem zárt ajtót vagy ablakot, illetve rövid, ártalmatlan hangot vagy érzékelhető jelenséget idézhetsz elő. Egyszerre legfeljebb három, 1 percig tartó hatást tarthatsz fenn; egy hatás ismételt létrehozása megszüntetheti annak korábbi példányát.",
       "castingTime": "1 akció",
       "range": "30 láb",
       "duration": "Legfeljebb 1 perc",
@@ -3906,7 +3906,7 @@
       "name": "Kíméletes nyugalom",
       "level": 2,
       "school": "Nekromancia",
-      "description": "Megérintesz egy holttestet vagy maradványokat. A célpont védelmet kap az idő múlásával és az élőholttá változtatással szemben; a varázslat meghosszabbítja azt az időt, amelyen belül a holttest feltámasztásra alkalmas marad.",
+      "description": "Megérintesz egy holttestet vagy más maradványt. A varázslat időtartama alatt a célpont nem bomlik fel, és nem válhat élőholttá. A varázslat alatt eltöltött napok nem számítanak bele azokba az időkorlátokba, amelyek más varázslatok – például a Feltámasztás (Raise Dead) – esetén meghatározzák, meddig lehet a célpontot visszahozni az életbe.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "10 nap",
@@ -4956,7 +4956,7 @@
       "name": "Mozgás szabadsága",
       "level": 4,
       "school": "Abjuráció",
-      "description": "Megérintesz egy készséges lényt. A célpont mozgását a nehéz terep nem lassítja, a mágikus hatások nem csökkenthetik a sebességét vagy béníthatják meg, és könnyebben kiszabadul a nem mágikus kötöttségekből.",
+      "description": "Megérintesz egy készséges lényt. A célpont mozgását nem befolyásolja a nehéz terep, és sem varázslatok, sem más mágikus hatások nem csökkenthetik a sebességét, illetve nem okozhatják rajta a Bénult vagy Megkötözött állapotot. A célpont a saját sebességével megegyező úszási sebességet is kap. Emellett 5 láb mozgás felhasználásával automatikusan kiszabadulhat nem mágikus kötöttségekből, például bilincsből vagy egy lény által rá kényszerített Megragadott állapotból. Magasabb szintű varázslathely használatakor minden 4. szint feletti szint után egy további lényt célozhatsz meg.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "1 óra",
@@ -5485,7 +5485,7 @@
       "name": "Égi lény megidézése",
       "level": 5,
       "school": "Megidézés",
-      "description": "Egy égi szellemet idézel meg, amely a varázslat idejére szövetségesként harcol melletted. A lény a te kezdeményezésed után cselekszik, és követi a szóbeli parancsaidat.",
+      "description": "Egy égi szellemet idézel meg egy általad látott, hatótávon belüli üres helyre. Megjelenése angyali; megidézéskor válaszd ki, hogy Bosszúálló (Avenger) vagy Védelmező (Defender) alakot öltsön. A lény nagy méretű égi lény, semleges beállítottságú, 30 láb sebességgel és 40 láb repülési sebességgel. Alap AC-je 11 + a varázslat szintje; Védelmező alakban további +2 AC-t kap. Életereje 40 + 10 minden 5. szint feletti varázslatszint után. Erő 16 (+3), Ügyesség 14 (+2), Állóképesség 16 (+3), Intelligencia 10 (+0), Bölcsesség 14 (+2), Karizma 16 (+3). Ellenáll a sugárzó sebzésnek, immunis a Bűvölt és Rettegett állapotra, 60 láb sötétlátással rendelkezik, és beszéli az Égi nyelvet, továbbá megérti az általad ismert nyelveket. A te és szövetségeseid szövetségese; a te kezdeményezéseddel azonos kezdeményezési értéken szerepel, de közvetlenül utánad cselekszik. Szóbeli parancsaidat külön akcióráfordítás nélkül követi. Ha nem adsz neki parancsot, Kitérés akciót használ, és úgy mozog, hogy elkerülje a veszélyt. A Multiattack során a varázslat szintjének felével megegyező számú támadást hajt végre (lefelé kerekítve). Bosszúálló alakban a Sugárzó íjjal 600 láb távolságra támad, a támadás bónusza megegyezik a varázslatod támadási módosítójával, találatkor pedig 2d6 + 2 + a varázslat szintje sugárzó sebzést okoz. Védelmező alakban a Sugárzó buzogánnyal 5 láb reach mellett támad, ugyanezzel a támadásbónusszal; találatkor 1d10 + 3 + a varázslat szintje sugárzó sebzést okoz, majd a szellem saját magát vagy a célponttól legfeljebb 10 lábra lévő, általa látott másik lényt választhat: a kiválasztott 1d10 ideiglenes Életerőpontot kap. Naponta egyszer a Gyógyító érintéssel megérinthet egy másik lényt, amely 2d8 + a varázslat szintjének megfelelő Életerőpontot nyer vissza. A szellem eltűnik, ha 0 Életerőpontra csökken, vagy ha a varázslat véget ér. Magasabb szintű varázslathely használatakor a varázslathely szintje határozza meg a szellem statisztikáiban és támadásaiban használt varázslatszintet.",
       "castingTime": "1 akció",
       "range": "90 láb",
       "duration": "Összpontosítás, legfeljebb 1 óra",
@@ -5499,7 +5499,15 @@
         "formulaPerLevel": "1",
         "startsAtLevel": 5
       },
-      "englishName": "Summon Celestial"
+      "englishName": "Summon Celestial",
+      "classes": [
+        "cleric",
+        "paladin"
+      ],
+      "classIds": [
+        "cleric",
+        "paladin"
+      ]
     },
     {
       "source": "PHB2024",
