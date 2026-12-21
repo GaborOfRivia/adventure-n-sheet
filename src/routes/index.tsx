@@ -47,7 +47,7 @@ import {
 import { advanceDruidNatureSanctuaryDuration, advanceDruidStarryFormDuration, advanceDruidWrathOfSeaDuration, advanceWildShapeDuration, archdruidNatureMagicianSlotLevel, canArchdruidEvergreenWildShape, canManifestDruidNatureSanctuary, canManifestDruidStarryForm, canManifestDruidWrathOfSea, canMoveDruidNatureSanctuary, canRecoverDruidNaturalRecoverySlot, canRestoreMoonlightStepUse, canSummonWildCompanion, canUseArchdruidNatureMagician, canUseDruidPrimalStrike, canUseDruidWrathOfSea, canUseLunarForm, canUseMoonlightStep, canWildResurgenceRestoreShape, canWildResurgenceRestoreSpellSlot, druidCosmicOmenMaximumUses, druidLandsAidDamageDice, druidNaturalRecoveryBudget, druidNatureWardPoisonedImmunity, druidNatureWardResistance, druidPrimalStrikeDamageDice, druidStarryArcherDamageFormula, druidStarryChaliceHealingFormula, druidWildShapeLimits, druidWrathOfSeaDamageDice, endsDruidNatureSanctuaryOnCondition, endsDruidNatureSanctuaryOnDeath, isStarryDragonEligibleRoll, moonlightStepMaximumUses, parseWildShapeAttacks, replaceKnownWildShapeForm, resolveDruidCosmicOmen, starryDragonMinimumD20, shouldEndDruidFormsOnZeroHitPoints, shouldEndWildShapeOnCondition, validateWildShapeForm, wildShapeAfterLongRest, wildShapeDurationSeconds } from "@/lib/wild-shape";
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
-import { parseFormula, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
+import { parseFormula, replaceRolledDie, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
 import { appendRoomLog, getOBR, getPlayerName, loadPlayerCharacter, openDiceModal, ROLL_CHANNEL, savePlayerCharacter, type OBR } from "@/lib/obr";
 import {
   ABILITIES,
@@ -345,6 +345,8 @@ function Index() {
   const [searUndeadEnabled, setSearUndeadEnabled] = useState(true);
   const [lastResourceUse, setLastResourceUse] = useState<{ id: string; name: string; max: number } | null>(null);
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
+  const [heroicRerollDraft, setHeroicRerollDraft] = useState<{ result: DiceRollResult; adjustments: { starryDragonApplies: boolean; barbarianLevel: number; indomitableTarget: string; strengthScore: number } } | null>(null);
+  const [heroicRerollMessage, setHeroicRerollMessage] = useState<string | null>(null);
   const [fighterTacticalMindDc, setFighterTacticalMindDc] = useState("10");
   const [fighterIndomitableDc, setFighterIndomitableDc] = useState("10");
   const [peerlessTargetDraft, setPeerlessTargetDraft] = useState<{ result: RollResult; targetNumber: string } | null>(null);
@@ -489,7 +491,12 @@ function Index() {
           ...(shared.natural === undefined ? {} : { natural: shared.natural }),
           time: shared.time,
         };
-        setRollLog((previous) => [incoming, ...previous].slice(0, 20));
+        setRollLog((previous) => {
+          const existingIndex = previous.findIndex((entry) => (entry as RollResult & { sharedRollId?: string }).sharedRollId === shared.id);
+          const withId = { ...incoming, sharedRollId: shared.id } as RollResult;
+          if (existingIndex < 0) return [withId, ...previous].slice(0, 20);
+          return previous.map((entry, index) => index === existingIndex ? withId : entry);
+        });
       });
     }).catch((error) => console.error("Közös dobások figyelése nem sikerült.", error));
     return () => { cancelled = true; off?.(); };
@@ -2966,6 +2973,8 @@ function Index() {
       setRollError(`${label}: a jelenlegi állapotod miatt ezt a mentődobást automatikusan elbukod.`);
       return null;
     }
+    setHeroicRerollDraft(null);
+    setHeroicRerollMessage(null);
     setPendingRolls((count) => count + 1);
     setRollError("");
     try {
@@ -3097,6 +3106,12 @@ function Index() {
           formula: rawResult.formula,
           time: rawResult.time,
         };
+        if (character.heroicInspiration === true && rawResult.dice.some((die) => die.values.length > 0)) {
+          setHeroicRerollDraft({
+            result: sharedResult,
+            adjustments: { starryDragonApplies, barbarianLevel, indomitableTarget, strengthScore: derived.abilities.str.score },
+          });
+        }
         await obr.broadcast.sendMessage(ROLL_CHANNEL, sharedResult, { destination: "ALL" });
         await appendRoomLog(obr, sharedResult).catch((error) =>
           console.warn("A közös dobás naplózása nem sikerült.", error),
@@ -8935,6 +8950,22 @@ function Index() {
                     <div className="ddb-roll-entry">
                       <strong>{entry.playerName ? `${entry.playerName} · ${entry.label.replace(`${entry.playerName} · `, "")}` : entry.label}</strong>
                       <small>{entry.formula}</small>
+                      {heroicRerollDraft && heroicRerollDraft.result.time === entry.time && character.heroicInspiration === true && (
+                        <div className="ddb-feature-controls">
+                          <strong>Hősi ihlet · válassz egyetlen kockát az újradobáshoz</strong>
+                          {heroicRerollDraft.result.dice.map((die, dieIndex) => (
+                            <div className="ddb-choice-row" key={die.sides + "-" + dieIndex}>
+                              {heroicRerollDraft.result.values[dieIndex]?.map((value, valueIndex) => (
+                                <button key={dieIndex + "-" + valueIndex} type="button" className="ddb-secondary-button"
+                                  disabled={pendingRolls > 0} onClick={() => void rerollWithHeroicInspiration(dieIndex, valueIndex)}>
+                                  {die.sides} oldalú kocka: {value} · újradobás
+                                </button>
+                              ))}
+                            </div>
+                          ))}
+                          {heroicRerollMessage && <small role="status">{heroicRerollMessage}</small>}
+                        </div>
+                      )}
                       {bardClassLevel(character) >= 14 && character.subclasses?.bard === "college-of-lore" &&
                         ["check", "skill", "initiative", "attack"].includes(entry.kind) &&
                         !(entry.kind === "attack" && entry.natural === 20) && (
