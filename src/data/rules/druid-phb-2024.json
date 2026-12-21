@@ -2705,6 +2705,41 @@
         "wizard"
       ],
       "features": []
+    },
+    {
+      "id": "earthquake",
+      "name": "Földrengés",
+      "englishName": "Earthquake",
+      "source": "PHB2024",
+      "level": 8,
+      "school": "Transzmutáció",
+      "description": "Egy általad látott, hatótávon belüli talajpontot jelölsz ki. A pont körül 100 láb sugarú körben heves földrengés rázza a talajt a varázslat időtartama alatt; a terület nehéz terep.\n\nAmikor elmondod a varázslatot, majd minden saját köröd végén, a területen a talajon álló minden lény Ügyesség mentődobást tesz. Sikertelen mentő esetén a lény Földre kerül, és megszakad az összpontosítása.\n\n**Hasadékok:** A varázslat elmondásakor a köröd végén összesen 1d6 hasadék nyílik a területen. Te választod ki a helyüket, de építmény alatt nem nyílhatnak. Mindegyik hasadék 10 láb széles, 1d10 × 10 láb mély, és a varázslat területének egyik szélétől a másikig húzódik. Az a lény, amely a hasadék megnyílásakor annak helyén tartózkodik, Ügyesség mentődobást tesz; sikertelenség esetén beleesik. Sikeres mentő esetén a lény a hasadék szélével együtt mozdul el.\n\n**Építmények:** A földrengés a varázslat elmondásakor, majd minden saját köröd végén 50 zúzó sebzést okoz a területen lévő, talajjal érintkező minden építménynek. Ha egy építmény 0 életerőpontra csökken, összeomlik. Az összeomló építménytől az építmény magasságának felénél nem nagyobb távolságra lévő minden lény Ügyesség mentődobást tesz. Sikertelenség esetén 12d6 zúzó sebzést szenved, Földre kerül, és a romok alá temetődik; a kiszabaduláshoz akcióként DC 20 Erő (Atlétika) próbát kell teljesítenie. Sikeres mentő esetén a lény csak a sebzés felét szenvedi el.",
+      "castingTime": "1 akció",
+      "range": "500 láb",
+      "duration": "Koncentráció, legfeljebb 1 perc",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy repedt kődarab"
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "classes": [
+        "cleric",
+        "druid",
+        "sorcerer"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "sorcerer"
+      ],
+      "features": []
     }
   ]
 }
