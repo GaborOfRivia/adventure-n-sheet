@@ -1053,7 +1053,7 @@
       "source": "PHB2024",
       "level": 4,
       "school": "Idézés",
-      "description": "Természeti szellemeket idézel meg, amelyek 10 láb sugarú kisugárzásban keringenek körülötted a varázslat teljes időtartama alatt. Amikor a kisugárzás belép egy általad látott lény terébe, illetve amikor egy általad látott lény belép a kisugárzásba vagy ott fejezi be a körét, a lényt Bölcsesség mentődobásra kényszerítheted. Sikertelen mentő esetén 5d8 erősebzést szenved, sikeres mentő esetén a sebzés felét kapja; egy lény körönként csak egyszer szenvedheti el ezt a hatást. A varázslat időtartama alatt bónuszakcióként használhatod a Kivonulás akciót. Magasabb szintű varázslathely esetén a sebzés minden 5. szint feletti varázslathelyszint után további 1d8-cal nő.",
+      "description": "Természeti szellemeket idézel meg, amelyek 10 láb sugarú kisugárzásban keringenek körülötted a varázslat végéig. Amikor a kisugárzás belép egy általad látott lény terébe, illetve amikor egy általad látott lény belép a kisugárzásba vagy ott fejezi be a körét, Ügyesség mentődobásra kényszerítheted. Sikertelen mentő esetén 5d8 erősebzést szenved, sikeres mentő esetén a sebzés felét kapja. Egy lény körönként csak egyszer lehet ennek a varázslatnak a célpontja. A varázslat időtartama alatt bónuszakcióként használhatod a Kivonulás akciót. Összpontosítást igényel, legfeljebb 10 percig tart. Magasabb szintű varázslathely esetén a sebzés minden 5. szint feletti szint után további 1d8-cal nő.",
       "castingTime": "1 akció",
       "range": "Önmagad (10 láb sugarú kisugárzás)",
       "duration": "Összpontosítás, legfeljebb 10 perc",
