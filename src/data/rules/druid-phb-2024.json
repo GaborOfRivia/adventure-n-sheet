@@ -3025,6 +3025,37 @@
         "artificer"
       ],
       "features": []
+    },
+    {
+      "id": "mass-cure-wounds",
+      "name": "Tömeges sebgyógyítás",
+      "englishName": "Mass Cure Wounds",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Abjuráció",
+      "description": "Gyógyító energia hullámát bocsátod ki egy általad látott, hatótávon belüli pontból. Válassz legfeljebb hat lényt a pont körüli 30 láb sugarú gömbben. Minden célpont 5d8 + a varázslási képességed módosítójának megfelelő Életerőpontot nyer vissza. Magasabb szintű varázslathely használatakor a gyógyítás 1d8-cal nő minden 5. szint feletti varázslathelyszint után.",
+      "castingTime": "1 akció",
+      "range": "60 láb (30 láb sugarú gömb)",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "features": []
     }
   ]
 }
