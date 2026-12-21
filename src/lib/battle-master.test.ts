@@ -8,6 +8,7 @@ import {
   resolveBattleMasterAmbush,
   resolveBattleMasterBaitAndSwitch,
   resolveBattleMasterCommandersStrike,
+  resolveBattleMasterCommandingPresence,
 } from "@/lib/battle-master";
 
 describe("PHB 2024 Battle Master progression", () => {
@@ -142,5 +143,36 @@ describe("Battle Master Commander's Strike", () => {
     { superiorityDieResult: 9 }, { superiorityDieResult: 0 },
   ])("rejects an invalid use: %o", (overrides) => {
     expect(resolveBattleMasterCommandersStrike({ ...base, ...overrides })).toBeNull();
+  });
+});
+
+
+describe("Battle Master Commanding Presence", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    check: "intimidation" as const,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 5,
+    superiorityDieSides: 8,
+  };
+
+  it.each(["intimidation", "performance", "persuasion"] as const)(
+    "adds the Superiority Die to a Charisma (%s) check",
+    (check) => {
+      expect(resolveBattleMasterCommandingPresence({ ...base, check }))
+        .toEqual({ bonus: 5, expendsSuperiorityDie: true });
+    },
+  );
+
+  it.each([
+    { fighterLevel: 2 },
+    { maneuverKnown: false },
+    { check: "insight" as never },
+    { superiorityDiceAvailable: 0 },
+    { superiorityDieResult: 9 },
+    { superiorityDieResult: 0 },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterCommandingPresence({ ...base, ...overrides })).toBeNull();
   });
 });

@@ -237,3 +237,26 @@ export function resolveBattleMasterCommandersStrike(input: {
     replacesOneAttack: true,
   };
 }
+
+
+export type BattleMasterCommandingPresenceCheck = "intimidation" | "performance" | "persuasion";
+
+/** PHB 2024 Commanding Presence: add a Superiority Die to a qualifying Charisma check. */
+export function resolveBattleMasterCommandingPresence(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  check: BattleMasterCommandingPresenceCheck;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): { bonus: number; expendsSuperiorityDie: true } | null {
+  const validCheck = input.check === "intimidation"
+    || input.check === "performance"
+    || input.check === "persuasion";
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !validCheck
+    || input.superiorityDiceAvailable < 1 || !validDie) return null;
+  return { bonus: input.superiorityDieResult, expendsSuperiorityDie: true };
+}
