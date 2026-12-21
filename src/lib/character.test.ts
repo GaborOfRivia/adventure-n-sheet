@@ -22,6 +22,58 @@ import { contentPackSchema } from "@/types/rules";
 import { WEAPON_CATALOG, WEAPON_BY_ID } from "./weapons";
 import { deriveSheet } from "./engine";
 
+describe("Champion turn state persistence", () => {
+  it("preserves combat, turn, Inspiration, and action-use markers across normalization", () => {
+    const character = defaultCharacter();
+    const saved = {
+      ...character,
+      combatActive: true,
+      fighterChampionTurnStarted: true,
+      heroicInspiration: true,
+      turnActionUsage: { action: true, bonusAction: false, reaction: true },
+      fighterActionSurgeUsedThisTurn: true,
+    };
+
+    const normalized = normalizeCharacter(saved, [SRD_CONTENT]);
+    expect(normalized).toMatchObject({
+      combatActive: true,
+      fighterChampionTurnStarted: true,
+      heroicInspiration: true,
+      turnActionUsage: { action: true, bonusAction: false, reaction: true },
+      fighterActionSurgeUsedThisTurn: true,
+    });
+
+    const reloaded = normalizeCharacter(normalized, [SRD_CONTENT]);
+    expect(reloaded).toMatchObject({
+      combatActive: true,
+      fighterChampionTurnStarted: true,
+      heroicInspiration: true,
+      turnActionUsage: { action: true, bonusAction: false, reaction: true },
+      fighterActionSurgeUsedThisTurn: true,
+    });
+  });
+
+  it("keeps explicitly cleared turn markers cleared", () => {
+    const character = defaultCharacter();
+    const normalized = normalizeCharacter({
+      ...character,
+      combatActive: false,
+      fighterChampionTurnStarted: false,
+      heroicInspiration: false,
+      turnActionUsage: { action: false, bonusAction: false, reaction: false },
+      fighterActionSurgeUsedThisTurn: false,
+    }, [SRD_CONTENT]);
+
+    expect(normalized).toMatchObject({
+      combatActive: false,
+      fighterChampionTurnStarted: false,
+      heroicInspiration: false,
+      turnActionUsage: { action: false, bonusAction: false, reaction: false },
+      fighterActionSurgeUsedThisTurn: false,
+    });
+  });
+});
+
 describe("Equipment and Wild Shape character data", () => {
   it("initializes empty inventory and saved-form collections", () => {
     const character = defaultCharacter();
