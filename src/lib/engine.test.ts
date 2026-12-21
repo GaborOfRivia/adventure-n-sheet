@@ -2433,7 +2433,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(core.get("beast-sense")).toContain("saját környezetedben vak és süket vagy");
     expect(core.get("burning-hands")).toContain("15 láb hosszú kúpban");
     const druid = new Map(druidPhbContent.spells.map((spell) => [spell.id, spell.description]));
-    expect(druid.get("blight")).toContain("Növénylény automatikusan elbukja");
+    expect(druid.get("blight")).toContain("nem mágikus növényt is megcélozhatsz");
     expect(druid.get("blur")).toContain("Vaklátással");
     expect(druid.get("barkskin")).toContain("Védettsége (AC) 17");
     const bard = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell.description]));
