@@ -2,6 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   battleMasterBaitAndSwitchAcBonus,
   battleMasterCanApplyManeuverToAttack,
+  battleMasterCanBaitAndSwitch,
+  battleMasterCanCommandersStrike,
+  battleMasterCanChooseAllyForManeuver,
+  battleMasterCanParry,
+  battleMasterCanRiposte,
+  battleMasterCanUseBonusActionManeuver,
+  BATTLE_MASTER_MANEUVER_RULES,
+  BATTLE_MASTER_MANEUVER_IDS,
   battleMasterCanPushOrTripTarget,
   battleMasterCanSweepTarget,
   battleMasterCanUseManeuver,
@@ -78,5 +86,42 @@ describe("Battle Master maneuver execution rules", () => {
     expect(battleMasterCanApplyManeuverToAttack([], "attack-1")).toBe(true);
     expect(battleMasterCanApplyManeuverToAttack(["attack-1"], "attack-1")).toBe(false);
     expect(battleMasterCanApplyManeuverToAttack([], "")).toBe(false);
+  });
+});
+
+describe("Battle Master maneuver-specific triggers", () => {
+  it("defines an execution rule for every PHB maneuver", () => {
+    expect(BATTLE_MASTER_MANEUVER_RULES.map((rule) => rule.id).sort())
+      .toEqual([...BATTLE_MASTER_MANEUVER_IDS].sort());
+  });
+
+  it("validates Bait and Switch positioning, willingness, and movement", () => {
+    expect(battleMasterCanBaitAndSwitch(true, true, true, false, 5)).toBe(true);
+    expect(battleMasterCanBaitAndSwitch(false, true, true, false, 5)).toBe(false);
+    expect(battleMasterCanBaitAndSwitch(true, true, false, false, 5)).toBe(false);
+    expect(battleMasterCanBaitAndSwitch(true, true, true, true, 5)).toBe(false);
+    expect(battleMasterCanBaitAndSwitch(true, true, true, false, 4)).toBe(false);
+  });
+
+  it("validates Commander's Strike and ally reaction requirements", () => {
+    expect(battleMasterCanCommandersStrike(true, true, true, true, true)).toBe(true);
+    expect(battleMasterCanCommandersStrike(false, true, true, true, true)).toBe(false);
+    expect(battleMasterCanCommandersStrike(true, false, true, true, true)).toBe(false);
+    expect(battleMasterCanCommandersStrike(true, true, true, true, false)).toBe(false);
+  });
+
+  it("validates Bonus Action and Reaction maneuver timing", () => {
+    expect(battleMasterCanUseBonusActionManeuver(true)).toBe(true);
+    expect(battleMasterCanUseBonusActionManeuver(false)).toBe(false);
+    expect(battleMasterCanParry(true, true, true, true)).toBe(true);
+    expect(battleMasterCanParry(false, true, true, true)).toBe(false);
+    expect(battleMasterCanRiposte(true, true)).toBe(true);
+    expect(battleMasterCanRiposte(false, true)).toBe(false);
+  });
+
+  it("requires a willing ally who can see or hear the Battle Master", () => {
+    expect(battleMasterCanChooseAllyForManeuver(true, true)).toBe(true);
+    expect(battleMasterCanChooseAllyForManeuver(false, true)).toBe(false);
+    expect(battleMasterCanChooseAllyForManeuver(true, false)).toBe(false);
   });
 });
