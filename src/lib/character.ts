@@ -228,6 +228,8 @@ export interface Character {
   fighterBattleMasterSaveAbility?: "str" | "dex";
   /** Number of Battle Master Superiority Dice expended since the last rest. */
   fighterBattleMasterSuperiorityDiceUsed?: number;
+  /** Whether Relentless replaced a Superiority Die this turn. */
+  fighterBattleMasterRelentlessUsedThisTurn?: boolean;
   fighterFightingStyleFeatIds?: string[];
   /** Whether Action Surge has already been used on the current turn. */
   fighterActionSurgeUsedThisTurn?: boolean;

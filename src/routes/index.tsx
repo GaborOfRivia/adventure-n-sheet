@@ -4,7 +4,7 @@ import { EldritchKnightSpellbook } from "@/components/EldritchKnightSpellbook";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
 import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
 import { championHeroicRallyHealing } from "@/lib/champion-survivor";
-import { BATTLE_MASTER_MANEUVER_OPTIONS, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides } from "@/lib/battle-master";
+import { BATTLE_MASTER_MANEUVER_OPTIONS, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides, battleMasterRelentlessAvailable } from "@/lib/battle-master";
 import { WildShapeBeastCatalog } from "@/components/WildShapeBeastCatalog";
 import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
@@ -1442,6 +1442,7 @@ function Index() {
       barbarianRageActive: false,
       barbarianRageExtensionDue: false,
       fighterActionSurgeUsedThisTurn: false,
+      fighterBattleMasterRelentlessUsedThisTurn: false,
       barbarianRageExtendedThisTurn: false,
       barbarianWorldTreeFreeTeleportAvailable: false,
       barbarianWorldTreeTeleportUsedThisTurn: false,
@@ -1537,6 +1538,7 @@ function Index() {
       fighterChampionTurnStarted: true,
       turnActionUsage: { action: false, bonusAction: false, reaction: false },
       fighterActionSurgeUsedThisTurn: false,
+      fighterBattleMasterRelentlessUsedThisTurn: false,
       hp: { ...current.hp, current: Math.min(current.hp.max, current.hp.current + rallyHealing) },
       ...(gainsInspiration ? { heroicInspiration: true } : {}),
     }));
@@ -8726,6 +8728,7 @@ function Index() {
               const superiorityDiceUsed = Math.min(superiorityDiceMax, Math.max(0, character.fighterBattleMasterSuperiorityDiceUsed ?? 0));
               const saveAbility = character.fighterBattleMasterSaveAbility ?? "str";
               const saveDc = battleMasterSaveDc(fighterLevel, derived.proficiencyBonus, derived.abilities.str.modifier, derived.abilities.dex.modifier, saveAbility);
+              const relentlessAvailable = battleMasterRelentlessAvailable(fighterLevel, character.subclasses?.fighter, character.fighterBattleMasterRelentlessUsedThisTurn === true);
               return (
                 <section className="ddb-feature-controls">
                   <strong>Harci mester (Battle Master)</strong>
@@ -8796,6 +8799,17 @@ function Index() {
                       Felhasználás visszavonása
                     </button>
                   </div>
+                  <div className="ddb-button-row">
+                    <button
+                      type="button"
+                      className="ddb-secondary-button"
+                      disabled={!relentlessAvailable}
+                      onClick={() => setCharacter((current) => ({ ...current, fighterBattleMasterRelentlessUsedThisTurn: true }))}
+                    >
+                      Könyörtelen d8 felhasználásának jelölése
+                    </button>
+                  </div>
+                  <small>{fighterLevel >= 15 ? "A Könyörtelen manőverhasználatkor körönként egyszer d8-cal helyettesíti az Előnykocka elköltését; ez a jelölő nem fogyaszt Előnykockát." : "A Könyörtelen képesség a 15. Harcos-szinttől érhető el."}</small>
                   <small>A Fölénykockák rövid vagy hosszú pihenő végén automatikusan visszatöltődnek.</small>
                 </section>
               );
