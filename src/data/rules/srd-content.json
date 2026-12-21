@@ -3403,7 +3403,7 @@
       "name": "Gonosz és jó érzékelése",
       "level": 1,
       "school": "Jóslás",
-      "description": "A varázslat végéig érzékeled a közeledben lévő Abberációk, Égi lények, Elemi lények, Tündérek, Alvilági lények és Élőholtak jelenlétét, valamint a hozzájuk kapcsolódó mágikus helyeket vagy tárgyakat.",
+      "description": "A varázslat időtartama alatt 50 lábon belül érzékeled az Abberációk, Égi lények, Elemi lények, Tündérek, Alvilági lények és Élőholtak helyét. Azt is érzékeled, hogy a területen aktív-e a Felszentelés (Hallow) varázslat, és ha igen, hol. Az érzékelést 1 láb kő, föld vagy fa, 1 hüvelyk fém, illetve vékony ólomlemez blokkolja.",
       "castingTime": "1 akció",
       "range": "Önmagad",
       "duration": "Összpontosítás, legfeljebb 10 perc",
@@ -3413,7 +3413,15 @@
         "material": false,
         "materialDescription": ""
       },
-      "englishName": "Detect Evil And Good"
+      "englishName": "Detect Evil And Good",
+      "classes": [
+        "cleric",
+        "paladin"
+      ],
+      "classIds": [
+        "cleric",
+        "paladin"
+      ]
     },
     {
       "source": "PHB2024",
@@ -3453,7 +3461,7 @@
       "name": "Méreg és betegség érzékelése",
       "level": 1,
       "school": "Jóslás",
-      "description": "A varázslat végéig érzékeled a mérgek, mérgező lények és betegségek jelenlétét 30 lábon belül, és megállapíthatod a méreg, illetve betegség típusát. A legtöbb akadály elzárja az érzékelést.",
+      "description": "A varázslat időtartama alatt 30 lábon belül érzékeled a mérgek, a mérgező vagy maró lények, valamint a mágikus fertőzések helyét. Mindegyik esetben felismered a méreg, a lény vagy a fertőzés típusát. Az érzékelést 1 láb kő, föld vagy fa, 1 hüvelyk fém, illetve vékony ólomlemez blokkolja.",
       "castingTime": "1 akció",
       "range": "Önmagad (30 láb)",
       "duration": "Összpontosítás, legfeljebb 10 perc",
@@ -3465,12 +3473,16 @@
       },
       "englishName": "Detect Poison And Disease",
       "classes": [
+        "cleric",
         "druid",
-        "cleric"
+        "paladin",
+        "ranger"
       ],
       "classIds": [
+        "cleric",
         "druid",
-        "cleric"
+        "paladin",
+        "ranger"
       ]
     },
     {
@@ -4003,7 +4015,7 @@
       "name": "Tárgy megkeresése",
       "level": 2,
       "school": "Jóslás",
-      "description": "Megnevezel vagy részletesen leírsz egy számodra ismerős tárgyat. Ha az 1000 lábon belül van, érzékeled az irányát. Ha a tárgy mozog, a mozgását is követheted. A varázslatot elzárja az ólom és a legtöbb vastag akadály.",
+      "description": "Megnevezel vagy leírsz egy számodra ismerős tárgyat. Ha az 1000 lábon belül van, érzékeled a helye felé mutató irányt; ha mozog, a mozgásának irányát is. Konkrét tárgyat akkor kereshetsz meg, ha korábban legalább 30 láb távolságból láttad. Alternatívaként egy tárgyfajta legközelebbi példányát is megkeresheted, például egy meghatározott ruhadarabot, ékszert, bútort, szerszámot vagy fegyvert. A varázslat nem találja meg a tárgyat, ha ólom bármilyen vastagságban megszakítja a közted és közte húzódó közvetlen útvonalat.",
       "castingTime": "1 akció",
       "range": "Önmagad",
       "duration": "Összpontosítás, legfeljebb 10 perc",
@@ -4040,7 +4052,7 @@
       "name": "Gyógyító ima",
       "level": 2,
       "school": "Abjuráció",
-      "description": "Legfeljebb öt, a teljes varázslási idő alatt a hatótávon belül maradó, általad választott lény megkapja egy rövid pihenő előnyeit, és 2d8 ÉP-t gyógyul. Egy lényre a varázslat csak egyszer hathat, amíg hosszú pihenőt nem fejez be.",
+      "description": "A 10 perces varázslás végén legfeljebb öt, általad választott, a teljes varázslási idő alatt 30 lábon belül maradó lény részesül egy rövid pihenő előnyeiben, és visszanyer 2d8 ÉP-t. Egy lény a varázslat hatására csak egyszer részesülhet a rövid pihenő előnyeiben, amíg hosszú pihenőt nem fejez be. A varázslat magasabb szintű varázslathely felhasználásakor a gyógyítás 1d8-cal nő minden 2. szint feletti szint után.",
       "castingTime": "10 perc",
       "range": "30 láb",
       "duration": "Azonnali",
@@ -4075,7 +4087,7 @@
       "name": "Védelem a méregtől",
       "level": 2,
       "school": "Abjuráció",
-      "description": "Megérintesz egy lényt, és megszünteted rajta a Mérgezett állapotot. A varázslat időtartama alatt a célpont előnyt kap a mérgezett állapot elkerülésére vagy megszüntetésére irányuló mentődobásokra, és ellenállást szerez a méregsebzéssel szemben.",
+      "description": "Megérintesz egy lényt, és megszünteted rajta a Mérgezett állapotot. A varázslat 1 órás időtartama alatt a célpont előnyt kap minden olyan mentődobásra, amely a Mérgezett állapot elkerülésére vagy megszüntetésére szolgál, továbbá ellenállást szerez a méregsebzéssel szemben.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "1 óra",
