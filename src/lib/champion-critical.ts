@@ -21,3 +21,23 @@ export function isChampionCriticalEligibleAttack(attack: {
     /^(unarmed strike|fegyvertelen csapás)(?:\s|$)/i.test(attack.name.trim()),
   );
 }
+
+
+/** Champion Remarkable Athlete: after scoring a Critical Hit, move up to half Speed without provoking Opportunity Attacks. */
+export function championRemarkableAthleteMovementDistance(
+  fighterLevel: number,
+  subclass: string | undefined,
+  scoredCriticalHit: boolean,
+  speed: number,
+): number | undefined {
+  if (
+    subclass !== "champion" ||
+    fighterLevel < 3 ||
+    !scoredCriticalHit ||
+    !Number.isFinite(speed) ||
+    speed <= 0
+  ) {
+    return undefined;
+  }
+  return speed / 2;
+}
