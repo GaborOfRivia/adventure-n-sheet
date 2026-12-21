@@ -861,7 +861,7 @@
       "source": "PHB2024",
       "level": 3,
       "school": "Idézés",
-      "description": "Ónos esőt és jégesőt idézel egy 40 láb magas, 20 láb sugarú hengerben, amelynek középpontját a hatótávon belül jelölöd ki. A terület erősen homályosított, és a benne lévő fedetlen lángok kialszanak. A talaj nehéz tereppé válik. Amikor egy lény először lép a területre egy körben, vagy ott kezdi a körét, Ügyesség mentődobást tesz; sikertelenség esetén Elterült állapotba kerül. A területen összpontosító lényeknek a varázslat leírása szerinti mentődobást is teljesíteniük kell az összpontosítás fenntartásához. A vihar összpontosítást igényel, legfeljebb 1 percig tart.",
+      "description": "A hatótávon belül kijelölsz egy pontot, amely körül 20 láb sugarú, 40 láb magas hengerben ónos eső és jégeső hullik. A terület erősen homályosított, ezért a lények és tárgyak nem láthatók benne; a területen lévő fedetlen lángok kialszanak, a talaj pedig nehéz tereppé válik. Amikor egy lény először lép be a hengerbe egy körben, vagy ott kezdi a körét, Ügyesség mentődobást tesz. Sikertelen mentő esetén Elterült állapotba kerül, és elveszíti az összpontosítását. A varázslat összpontosítást igényel, legfeljebb 1 percig tart.",
       "castingTime": "1 akció",
       "range": "150 láb",
       "duration": "Összpontosítás, legfeljebb 1 perc",
