@@ -1795,10 +1795,10 @@
       "englishName": "Guards and Wards",
       "source": "PHB2024",
       "features": [],
-      "description": "Egy legfeljebb 2500 négyzetlábnyi területet mágikusan védelmezel. A területen ajtókat, lépcsőket és folyosókat zavaró mágikus hatásokkal látsz el.",
+      "description": "Egy legfeljebb 2500 négyzetláb alapterületű, legfeljebb 20 láb magas területet védelmezel. A védett terület lehet egy 50×50 lábas négyzet, száz egymással szomszédos 5×5 lábas négyzet, vagy huszonöt egymással szomszédos 10×10 lábas négyzet. Előre kijelölhetsz lényeket, akikre a hatások nem vonatkoznak, és megadhatsz egy jelszót is: aki a védett területtől 5 lábon belül hangosan kimondja, immunissá válik a hatásokra.\n\nA folyosókat sűrű köd tölti meg, ezért azok erősen homályosítottak; az elágazásoknál és útkereszteződéseknél a nem általad irányított lények 50% eséllyel azt hiszik, hogy a választott iránnyal ellentétesen haladnak. A területen lévő ajtók mágikusan zárttá válnak, mintha az Arkán zár (Arcane Lock) hatna rájuk; legfeljebb tíz ajtót illúzióval egyszerű falfelületnek álcázhatsz. A lépcsőket felülről lefelé pókháló tölti ki, a megsemmisített háló 10 perc alatt újranő.\n\nEzenfelül válassz egy további mágikus hatást: Táncoló fények négy folyosón, egyszerűen ismétlődő fénymintával; Mágikus száj két helyen; Bűzfelhő két helyen (az eloszlatott gőz 10 perc alatt visszatér); Széllökés egy folyosón vagy helyiségben; vagy Sugallat egy 5 lábas négyzetben, amelybe belépő lény mentálisan megkapja a javaslatot. A varázslat egészét nem szünteti meg az Eloszlatás mágiája, de a felsorolt négy fő védelmi elem külön-külön eloszlatható; ha mind a négy megszűnik, a varázslat véget ér. Ha 365 egymást követő napon ugyanazon a területen mondod el, a hatás ezután addig tart, amíg minden eleme el nem oszlik.",
       "school": "Abjuration",
       "level": 6,
-      "castingTime": "10 minutes",
+      "castingTime": "1 hour",
       "range": "Touch",
       "duration": "24 hours",
       "ritual": false,
@@ -1807,13 +1807,15 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": ""
+        "materialDescription": "Egy legalább 10 arany értékű ezüstrúd"
       },
       "classes": [
-        "bard"
+        "bard",
+        "wizard"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "wizard"
       ]
     },
     {
@@ -1876,7 +1878,7 @@
       "englishName": "Programmed Illusion",
       "source": "PHB2024",
       "features": [],
-      "description": "Olyan illúziót hozol létre, amely egy általad meghatározott esemény bekövetkezésekor aktiválódik, majd legfeljebb öt percig működik.",
+      "description": "Egy általad választott tárgy, lény vagy más látható jelenség illúzióját hozod létre a hatótávon belül, legfeljebb 50 láb élű kockán belül. Az illúzió a kiváltó esemény bekövetkezéséig észrevehetetlen marad. Előre meghatározod, hogyan viselkedjen és milyen hangokat adjon ki; az előadás legfeljebb 5 percig tarthat.\n\nA kiváltó eseménynek a területtől legfeljebb 50 lábra bekövetkező, látással vagy hallással érzékelhető jelenségen kell alapulnia. Aktiváláskor az illúzió végrehajtja az előre megadott előadást, majd eltűnik és 10 percig inaktív marad; ezután ismét aktiválódhat, ha a kiváltó feltétel újra teljesül. A fizikai érintkezés felfedi, hogy a kép illúzió, mert a tárgyak áthaladnak rajta. Aki Tanulmányozás akcióval vizsgálja, sikeres, varázslatmentő DC-d elleni Intelligencia (Vizsgálódás) próbával felismerheti; aki átlát rajta, annak az illúzió áttetszővé válik, és a hangjai üregesen szólnak. A varázslat eloszlatásig tart.",
       "school": "Illusion",
       "level": 6,
       "castingTime": "Action",
@@ -1888,13 +1890,15 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": ""
+        "materialDescription": "Legalább 25 arany értékű jádepor"
       },
       "classes": [
-        "bard"
+        "bard",
+        "wizard"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "wizard"
       ]
     },
     {
@@ -1930,7 +1934,7 @@
       "englishName": "Mirage Arcane",
       "source": "PHB2024",
       "features": [],
-      "description": "Egy mérföldnyi terület terepének látványát, hangjait, szagait és tapintását illúzióval megváltoztatod; az illúzió a fizikai kölcsönhatásokat is képes befolyásolni.",
+      "description": "Legfeljebb 1 mérföld oldalhosszúságú terület terepét másfajta terepnek láttatod, hallatod, szagoltatod és tapinthatóvá teszed. Nyílt mezőt mocsárnak, dombnak, szakadéknak vagy járhatatlan terepnek tüntethetsz fel; tavat füves mezőnek, szakadékot lankás lejtőnek, sziklás vízmosást széles, sima útnak álcázhatsz. Építmények megjelenését is megváltoztathatod, vagy új építményeket jeleníthetsz meg, de lényeket nem rejthetsz el, nem álcázhatsz és nem hozhatsz létre.\n\nAz illúzió hang-, látvány-, tapintás- és szaghatásokat is tartalmaz, ezért a mozgást ténylegesen befolyásolhatja: nehéz terepet hozhat létre, vagy megszüntetheti annak látszatát, illetve más módon akadályozhatja a területen való áthaladást. Ha az illuzórikus terep egy darabját – például egy követ vagy botot – eltávolítják a területről, azonnal eltűnik. Igazlátással a lények meglátják a valódi terepet, de az illúzió többi eleme megmarad, és azokkal továbbra is fizikailag kölcsönhatásba léphetnek. A varázslat elmondása 10 percet vesz igénybe, látótávolságon belüli területre hat, és 10 napig tart.",
       "school": "Illusion",
       "level": 7,
       "castingTime": "10 minutes",
@@ -1945,10 +1949,14 @@
         "materialDescription": ""
       },
       "classes": [
-        "bard"
+        "bard",
+        "druid",
+        "wizard"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "druid",
+        "wizard"
       ]
     },
     {
@@ -2040,7 +2048,7 @@
       "englishName": "Project Image",
       "source": "PHB2024",
       "features": [],
-      "description": "Egy illuzórikus másolatot hozol létre magadról, amelyet távolról irányíthatsz, és amelyen keresztül beszélhetsz és érzékelhetsz.",
+      "description": "Egy illuzórikus másolatot hozol létre magadról egy olyan helyen, amelyet korábban már láttál, legfeljebb 500 mérföldre tőled; az akadályok nem korlátozzák a megjelenés helyét. A másolat külsőre és hangra teljesen téged utánoz, de testetlen: a tárgyak áthaladnak rajta. Ha bármilyen sebzést szenved, azonnal eltűnik, és a varázslat véget ér.\n\nA másolat szemén és fülén keresztül láthatsz és hallhatsz, mintha a saját helyén lennél. Mágikus akcióval legfeljebb 60 lábbal mozgathatod, gesztikulálásra, beszédre és tetszőleges viselkedésre utasíthatod. A fizikai kölcsönhatás felfedi az illúziót; a másolatot Tanulmányozás akcióval vizsgáló lény sikeres, varázslatmentő DC-d elleni Intelligencia (Vizsgálódás) próbával ismerheti fel. Aki felismeri, átlát a képen, és a másolat hangját üregesnek hallja. Összpontosítást igényel, legfeljebb 1 napig tart.",
       "school": "Illusion",
       "level": 7,
       "castingTime": "Action",
@@ -2052,13 +2060,15 @@
         "verbal": true,
         "somatic": true,
         "material": true,
-        "materialDescription": ""
+        "materialDescription": "Legalább 5 arany értékű, téged ábrázoló szobrocska"
       },
       "classes": [
-        "bard"
+        "bard",
+        "wizard"
       ],
       "classIds": [
-        "bard"
+        "bard",
+        "wizard"
       ]
     },
     {

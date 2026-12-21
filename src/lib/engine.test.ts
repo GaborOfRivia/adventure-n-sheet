@@ -2615,4 +2615,27 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(spells.get("teleportation-circle")?.description).toContain("állandó teleportációs körhöz");
   });
   
+
+  it("documents complete Bard ward and illusion spell mechanics", () => {
+    const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
+    const wards = spells.get("guards-and-wards");
+    expect(wards?.castingTime).toBe("1 hour");
+    expect(wards?.classIds).toEqual(["bard", "wizard"]);
+    expect(wards?.description).toContain("50×50 lábas négyzet");
+    expect(wards?.description).toContain("10 perc alatt újranő");
+    expect(wards?.description).toContain("365 egymást követő napon");
+    const programmed = spells.get("programmed-illusion");
+    expect(programmed?.classIds).toEqual(["bard", "wizard"]);
+    expect(programmed?.description).toContain("50 láb élű kockán belül");
+    expect(programmed?.description).toContain("10 percig inaktív");
+    const projected = spells.get("project-image");
+    expect(projected?.classIds).toEqual(["bard", "wizard"]);
+    expect(projected?.description).toContain("legfeljebb 500 mérföldre");
+    expect(projected?.description).toContain("legfeljebb 60 lábbal");
+    const mirage = spells.get("mirage-arcane");
+    expect(mirage?.classIds).toEqual(["bard", "druid", "wizard"]);
+    expect(mirage?.description).toContain("1 mérföld oldalhosszúságú");
+    expect(mirage?.description).toContain("10 napig tart");
+  });
+
 });
