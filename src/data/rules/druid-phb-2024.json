@@ -2674,6 +2674,37 @@
         "wizard"
       ],
       "features": []
+    },
+    {
+      "id": "control-weather",
+      "name": "Időjárás irányítása",
+      "englishName": "Control Weather",
+      "source": "PHB2024",
+      "level": 8,
+      "school": "Transzmutáció",
+      "description": "A varázslat időtartama alatt átveszed az irányítást a tőled számított 5 mérföldes körzet időjárása felett. A varázslatot csak a szabadban tudod elmondani; ha beltérbe mész, a varázslat idő előtt véget ér.\n\nA varázslat elmondásakor megváltoztatod az aktuális időjárási viszonyokat, amelyeket a Mesélő határoz meg. A csapadékot, a hőmérsékletet és a szelet módosíthatod. Az új viszonyok kialakulásához 1d4 × 10 perc szükséges. Miután az új időjárás életbe lépett, ismét módosíthatod a körülményeket. A varázslat végén az időjárás fokozatosan visszatér a normális állapotába.\n\nMinden időjárási tényezőnél keresd meg a táblázatban az aktuális állapotot, majd annak fokozatát egy lépéssel növeld vagy csökkentsd. A szél irányát is megváltoztathatod.\n\n**Csapadék:** 1 – derült; 2 – enyhén felhős; 3 – borult vagy talajködös; 4 – eső, jégeső vagy havazás; 5 – szakadó eső, heves jégeső vagy hóvihar.\n\n**Hőmérséklet:** 1 – hőhullám; 2 – forró; 3 – meleg; 4 – hűvös; 5 – hideg; 6 – fagyos.\n\n**Szél:** 1 – szélcsend; 2 – mérsékelt szél; 3 – erős szél; 4 – viharos szél; 5 – szélvihar.",
+      "castingTime": "10 perc",
+      "range": "Önmaga (5 mérföld)",
+      "duration": "Koncentráció, legfeljebb 8 óra",
+      "ritual": false,
+      "concentration": true,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "égő tömjén"
+      },
+      "classes": [
+        "cleric",
+        "druid",
+        "wizard"
+      ],
+      "classIds": [
+        "cleric",
+        "druid",
+        "wizard"
+      ],
+      "features": []
     }
   ]
 }
