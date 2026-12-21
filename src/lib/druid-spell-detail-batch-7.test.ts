@@ -31,3 +31,27 @@ describe("PHB 2024 – druida részletes varázslatai, 7. csomag", () => {
     expect(foresight?.concentration).toBe(false);
   });
 });
+
+  it("uses the PHB 2024 Foresight benefits without adding immunity to surprise", () => {
+    const foresight = spell("foresight");
+    expect(foresight?.description).toContain("minden D20-próbáját előnnyel");
+    expect(foresight?.description).not.toContain("nem érheti meglepetés");
+    expect(foresight?.concentration).toBe(false);
+  });
+
+  it("details Transport via Plants' linked inanimate plants and movement cost", () => {
+    const transport = spell("transport-via-plants");
+    expect(transport?.description).toContain("legalább Nagy méretű, élettelen növény");
+    expect(transport?.description).toContain("5 láb mozgás");
+    expect(transport?.duration).toBe("1 perc");
+    expect(transport?.concentration).toBe(false);
+  });
+
+  it("details Reverse Gravity's cylinder, anchoring save, collisions, and falling", () => {
+    const reverse = spell("reverse-gravity");
+    expect(reverse?.description).toContain("50 láb sugarú és 100 láb magas Henger");
+    expect(reverse?.description).toContain("Ügyesség mentődobást");
+    expect(reverse?.description).toContain("lefelé zuhant volna");
+    expect(reverse?.description).toContain("lefelé zuhannak");
+    expect(reverse?.concentration).toBe(true);
+  });
