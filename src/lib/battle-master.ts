@@ -132,6 +132,7 @@ export type BattleMasterManeuverActivation =
 export interface BattleMasterManeuverRule {
   id: BattleMasterManeuverId;
   activation: BattleMasterManeuverActivation;
+  alsoActivation?: BattleMasterManeuverActivation;
   usesSuperiorityDie: true;
   requiresAttackRoll?: boolean;
   requiresWeaponOrUnarmedStrike?: boolean;
@@ -140,7 +141,7 @@ export interface BattleMasterManeuverRule {
 
 /** PHB 2024 maneuver trigger/action reference used by the character sheet. */
 export const BATTLE_MASTER_MANEUVER_RULES: readonly BattleMasterManeuverRule[] = [
-  { id: "ambush", activation: "ability-check", usesSuperiorityDie: true },
+  { id: "ambush", activation: "ability-check", alsoActivation: "initiative", usesSuperiorityDie: true },
   { id: "bait-and-switch", activation: "movement", usesSuperiorityDie: true },
   { id: "commanders-strike", activation: "attack-action", usesSuperiorityDie: true },
   { id: "commanding-presence", activation: "ability-check", usesSuperiorityDie: true },
@@ -188,7 +189,7 @@ export function battleMasterCanUseManeuver(
   if (!state.knownManeuvers.includes(request.maneuverId)) return false;
   if (request.isIncapacitated) return false;
   const rule = BATTLE_MASTER_MANEUVER_RULES.find((item) => item.id === request.maneuverId);
-  if (!rule || rule.activation !== request.activation) return false;
+  if (!rule || (rule.activation !== request.activation && rule.alsoActivation !== request.activation)) return false;
   if (rule.requiresWeaponOrUnarmedStrike && !request.weaponOrUnarmedStrike) return false;
   if (request.attackAlreadyUsedManeuver) return false;
   const hasDie = state.superiorityDiceAvailable > 0;
