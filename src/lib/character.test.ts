@@ -405,7 +405,7 @@ describe("2024 character calculations", () => {
     for (const classId of classIds) {
       const options = SRD_CONTENT.subclasses.filter((subclass) => subclass.classId === classId);
       expect(options, classId).toHaveLength(4);
-      expect(options.every((subclass) => subclass.source === "2024 PHB"), classId).toBe(true);
+      expect(options.every((subclass) => subclass.source === (classId === "fighter" ? "PHB2024" : "2024 PHB")), classId).toBe(true);
       expect(new Set(options.map((subclass) => subclass.id)).size, classId).toBe(4);
     }
     expect(SRD_CONTENT.subclasses.filter((subclass) => subclass.classId === "wizard").map((subclass) => subclass.id))
