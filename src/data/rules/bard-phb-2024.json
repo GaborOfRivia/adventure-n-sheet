@@ -1619,7 +1619,7 @@
       "englishName": "Rary's Telepathic Bond",
       "source": "PHB2024",
       "features": [],
-      "description": "Telepatikus kapcsolatot hozol létre legfeljebb nyolc készséges lény között. A résztvevők távolságtól és közös nyelvtől függetlenül kommunikálhatnak egymással, ha ugyanazon a létsíkon tartózkodnak.",
+      "description": "Mágikus, telepatikus kapcsolatot hozol létre legfeljebb nyolc általad választott, készséges, hatótávon belüli lény között. A kapcsolat minden résztvevőt a többiekkel összeköt a varázslat időtartama alatt. Azok a lények, amelyek egyetlen nyelven sem képesek kommunikálni, nem részesülnek a hatásból. A résztvevők telepatikusan kommunikálhatnak egymással akkor is, ha nem beszélnek közös nyelvet, és a kommunikáció távolságtól függetlenül működik, amíg mindenki ugyanazon a létsíkon tartózkodik. A kapcsolat 1 órán át tart. A varázslat rituáléként is elmondható.",
       "school": "Divination",
       "level": 5,
       "castingTime": "1 action or Ritual",
