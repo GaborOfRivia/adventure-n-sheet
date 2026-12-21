@@ -4,7 +4,7 @@ import { EldritchKnightSpellbook } from "@/components/EldritchKnightSpellbook";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
 import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
 import { championHeroicRallyHealing } from "@/lib/champion-survivor";
-import { BATTLE_MASTER_MANEUVER_OPTIONS, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides, battleMasterRelentlessAvailable } from "@/lib/battle-master";
+import { BATTLE_MASTER_MANEUVER_OPTIONS, BATTLE_MASTER_MANEUVER_DESCRIPTIONS, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides, battleMasterRelentlessAvailable } from "@/lib/battle-master";
 import { WildShapeBeastCatalog } from "@/components/WildShapeBeastCatalog";
 import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
@@ -8801,6 +8801,17 @@ function Index() {
                       </select>
                     </label>
                   ))}
+                  <div className="ddb-feature-controls">
+                    {maneuverIds.filter((id): id is keyof typeof BATTLE_MASTER_MANEUVER_DESCRIPTIONS => Boolean(id)).map((id) => {
+                      const option = BATTLE_MASTER_MANEUVER_OPTIONS.find(([optionId]) => optionId === id);
+                      return (
+                        <div key={id}>
+                          <strong>{option?.[1]} ({option?.[2]})</strong>
+                          <small>{BATTLE_MASTER_MANEUVER_DESCRIPTIONS[id]}</small>
+                        </div>
+                      );
+                    })}
+                  </div>
                   <label className="ddb-inline-edit">
                     Manőverek mentési képessége
                     <select
