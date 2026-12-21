@@ -1026,7 +1026,7 @@
       "source": "PHB2024",
       "level": 4,
       "school": "Idézés",
-      "description": "15 láb sugarú Elemi kisugárzást idézel meg magad körül. Amíg a varázslat tart, a kisugárzásban lévő általad választott lények ellen intézett támadásaid találatkor további 2d8 sebzést okoznak, amelyet sav-, hideg-, tűz- vagy villámsebzésként választasz ki a varázslat elmondásakor. A kisugárzás területe nehéz terep az ellenségeid számára. Összpontosítást igényel, legfeljebb 10 percig tart. Magasabb szintű varázslathely esetén a 4. szint feletti minden szint után a további sebzés 2d8-cal nő.",
+      "description": "Elementálszellemeket idézel meg, amelyek 15 láb sugarú kisugárzásban keringenek körülötted a varázslat végéig. Amíg a varázslat tart, minden támadásod, amellyel eltalálsz egy, a kisugárzásban lévő lényt, további 2d8 sebzést okoz. Ezt a többletsebzést sav-, hideg-, tűz- vagy villámsebzésként választhatod ki az adott támadáskor. A kisugárzás talaja nehéz terep az ellenségeid számára. Összpontosítást igényel, legfeljebb 10 percig tart. **Magasabb szintű varázslathely:** a 4. szint feletti minden varázslathelyszint további 2d8 többletsebzést ad.",
       "castingTime": "1 akció",
       "range": "Önmagad (15 láb sugarú kisugárzás)",
       "duration": "Összpontosítás, legfeljebb 10 perc",
