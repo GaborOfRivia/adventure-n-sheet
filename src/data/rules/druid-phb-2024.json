@@ -934,10 +934,16 @@
         "materialDescription": "egy rövid nád"
       },
       "classes": [
-        "druid"
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
       ],
       "features": []
     },
