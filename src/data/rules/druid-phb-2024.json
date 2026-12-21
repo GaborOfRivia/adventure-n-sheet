@@ -2882,6 +2882,35 @@
         "druid"
       ],
       "features": []
+    },
+    {
+      "id": "commune-with-nature",
+      "name": "Kommuna a természettel",
+      "englishName": "Commune with Nature",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Jóslás",
+      "description": "A természet szellemeivel lépsz kapcsolatba, és ismereteket szerzel a környező vidékről. A szabadban a varázslat a körülötted lévő 5 mérföldes területről ad információt. Barlangokban és más természetes föld alatti környezetben a hatótáv 300 lábra korlátozódik. A varázslat nem működik olyan helyen, ahol a természetet építmények váltották fel, például várakban és településeken.\\n\\nVálassz az alábbiak közül három tényt; ezekről szerzel tudomást a varázslat területén:\\n\\n• Települések elhelyezkedése.\\n• Más létsíkokra vezető portálok elhelyezkedése.\\n• Egy legalább 10-es Kihívási Értékű Égi, Elemi, Tündér, Ördögi vagy Élőholt lény helye; a lényt a Mesélő választja ki.\\n• Az általad választott növény-, ásvány- vagy Bestiafajta, amely a legelterjedtebb a területen.\\n• Vízfelületek elhelyezkedése.",
+      "castingTime": "1 perc vagy rituálé",
+      "range": "Önmagad",
+      "duration": "Azonnali",
+      "ritual": true,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "classIds": [
+        "druid",
+        "ranger"
+      ],
+      "features": []
     }
   ]
 }
