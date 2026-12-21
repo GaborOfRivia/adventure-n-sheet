@@ -192,3 +192,48 @@ export function resolveBattleMasterBaitAndSwitch(input: {
     provokesOpportunityAttacks: false,
   };
 }
+
+
+export interface BattleMasterCommandersStrikeResolution {
+  companionUsesReaction: true;
+  damageBonusOnHit: number;
+  expendsSuperiorityDie: true;
+  replacesOneAttack: true;
+}
+
+/**
+ * PHB 2024 Commander's Strike: replace one attack from the Attack action
+ * on your turn. A willing companion who can see or hear you can immediately
+ * spend a Reaction to make a weapon or Unarmed Strike attack. The die is
+ * added to damage only if that attack hits. The caller handles the attack,
+ * Reaction state, and Superiority Die persistence.
+ */
+export function resolveBattleMasterCommandersStrike(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  onOwnTurn: boolean;
+  takingAttackAction: boolean;
+  attackAvailableToReplace: boolean;
+  companionWilling: boolean;
+  companionCanSeeOrHear: boolean;
+  companionReactionAvailable: boolean;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): BattleMasterCommandersStrikeResolution | null {
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !input.onOwnTurn
+    || !input.takingAttackAction || !input.attackAvailableToReplace
+    || !input.companionWilling || !input.companionCanSeeOrHear
+    || !input.companionReactionAvailable || input.superiorityDiceAvailable < 1
+    || !validDie) return null;
+
+  return {
+    companionUsesReaction: true,
+    damageBonusOnHit: input.superiorityDieResult,
+    expendsSuperiorityDie: true,
+    replacesOneAttack: true,
+  };
+}
