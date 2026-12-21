@@ -21,5 +21,7 @@ describe("Champion critical threshold · PHB 2024", () => {
     expect(isChampionCriticalEligibleAttack({ name: "Kézi támadás", attackType: "melee" })).toBe(true);
     expect(isChampionCriticalEligibleAttack({ name: "Fegyvertelen csapás" })).toBe(true);
     expect(isChampionCriticalEligibleAttack({ name: "Fire Bolt" })).toBe(false);
+    expect(isChampionCriticalEligibleAttack({ name: "Fire Bolt", attackType: "ranged" })).toBe(false);
+    expect(isChampionCriticalEligibleAttack({ name: "Shocking Grasp", attackType: "melee" })).toBe(false);
   });
 });
