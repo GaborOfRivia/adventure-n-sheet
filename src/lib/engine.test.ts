@@ -2583,4 +2583,16 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(spells.get("protection-from-energy")?.description).toContain("sav, hideg, tűz, villám vagy mennydörgés");
   });
   
+  it("documents full Bard divination, illusion, and control spell effects", () => {
+    const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
+    expect(spells.get("detect-thoughts")?.description).toContain("felszínes gondolataiba");
+    expect(spells.get("leomunds-tiny-hut")?.description).toContain("10 láb sugarú");
+    expect(spells.get("stinking-cloud")?.description).toContain("Állóképesség mentődobást");
+    expect(spells.get("polymorph")?.description).toContain("választott Bestia alakjává");
+    expect(spells.get("dream")?.description).toContain("álomküldöttként");
+    expect(spells.get("mislead")?.description).toContain("illuzórikus másolatod");
+    expect(spells.get("seeming")?.description).toContain("legfeljebb kilenc");
+    expect(spells.get("teleportation-circle")?.description).toContain("állandó teleportációs körhöz");
+  });
+  
 });
