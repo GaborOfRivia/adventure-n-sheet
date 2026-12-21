@@ -1316,6 +1316,8 @@ export function applyRest(
   return {
     ...character,
     fighterBattleMasterSuperiorityDiceUsed: 0,
+    fighterBattleMasterKnowYourEnemyUsedSinceLongRest:
+      rest === "long" ? false : character.fighterBattleMasterKnowYourEnemyUsedSinceLongRest,
     unbreakableMajestyActive: false,
     unbreakableMajestyTriggeredThisTurn: false,
     tricksterBlessingActive: rest === "long" ? false : character.tricksterBlessingActive,
