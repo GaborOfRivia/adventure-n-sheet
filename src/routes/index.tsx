@@ -347,6 +347,7 @@ function Index() {
   const [rollLog, setRollLog] = useState<RollResult[]>([]);
   const [heroicRerollDraft, setHeroicRerollDraft] = useState<{ result: DiceRollResult; adjustments: { starryDragonApplies: boolean; applyIndomitable: boolean; barbarianLevel: number; indomitableTarget: string; strengthScore: number } } | null>(null);
   const [heroicRerollMessage, setHeroicRerollMessage] = useState<string | null>(null);
+  const [selectedHeroicRerollDie, setSelectedHeroicRerollDie] = useState<{ dieIndex: number; valueIndex: number } | null>(null);
   const [fighterTacticalMindDc, setFighterTacticalMindDc] = useState("10");
   const [fighterIndomitableDc, setFighterIndomitableDc] = useState("10");
   const [peerlessTargetDraft, setPeerlessTargetDraft] = useState<{ result: RollResult; targetNumber: string } | null>(null);
@@ -2975,6 +2976,7 @@ function Index() {
     }
     setHeroicRerollDraft(null);
     setHeroicRerollMessage(null);
+    setSelectedHeroicRerollDie(null);
     setPendingRolls((count) => count + 1);
     setRollError("");
     try {
@@ -3220,6 +3222,7 @@ function Index() {
       }));
       setCharacter((current) => ({ ...current, heroicInspiration: false }));
       setHeroicRerollDraft(null);
+      setSelectedHeroicRerollDie(null);
       setHeroicRerollMessage("Hősi ihlet felhasználva. Az új eredményt kell használnod.");
     } catch (error) {
       console.error("A Hősi ihlet újradobása nem sikerült.", error);
@@ -9049,14 +9052,25 @@ function Index() {
                           <strong>Hősi ihlet · válassz egyetlen kockát az újradobáshoz</strong>
                           {heroicRerollDraft.result.dice.map((die, dieIndex) => (
                             <div className="ddb-choice-row" key={die.sides + "-" + dieIndex}>
-                              {heroicRerollDraft.result.values[dieIndex]?.map((value, valueIndex) => (
-                                <button key={dieIndex + "-" + valueIndex} type="button" className="ddb-secondary-button"
-                                  disabled={pendingRolls > 0} onClick={() => void rerollWithHeroicInspiration(dieIndex, valueIndex)}>
-                                  {die.sides} oldalú kocka: {value} · újradobás
-                                </button>
-                              ))}
+                              {heroicRerollDraft.result.values[dieIndex]?.map((value, valueIndex) => {
+                                const selected = selectedHeroicRerollDie?.dieIndex === dieIndex && selectedHeroicRerollDie?.valueIndex === valueIndex;
+                                return (
+                                  <button key={dieIndex + "-" + valueIndex} type="button"
+                                    className={selected ? "ddb-primary-button" : "ddb-secondary-button"}
+                                    aria-pressed={selected}
+                                    disabled={pendingRolls > 0}
+                                    onClick={() => setSelectedHeroicRerollDie({ dieIndex, valueIndex })}>
+                                    {die.sides} oldalú kocka: {value}{selected ? " · kiválasztva" : " · kiválasztás"}
+                                  </button>
+                                );
+                              })}
                             </div>
                           ))}
+                          <button type="button" className="ddb-primary-button"
+                            disabled={!selectedHeroicRerollDie || pendingRolls > 0}
+                            onClick={() => selectedHeroicRerollDie && void rerollWithHeroicInspiration(selectedHeroicRerollDie.dieIndex, selectedHeroicRerollDie.valueIndex)}>
+                            Kiválasztott kocka újradobása
+                          </button>
                           {heroicRerollMessage && <small role="status">{heroicRerollMessage}</small>}
                         </div>
                       )}
