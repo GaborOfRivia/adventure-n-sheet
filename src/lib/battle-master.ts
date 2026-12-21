@@ -21,6 +21,29 @@ export const BATTLE_MASTER_MANEUVER_IDS = [
   "trip-attack",
 ] as const;
 
+export const BATTLE_MASTER_MANEUVER_OPTIONS = [
+  ["ambush", "Rajtaütés", "Ambush"],
+  ["bait-and-switch", "Helycsere", "Bait and Switch"],
+  ["commanders-strike", "Parancsnoki csapás", "Commander's Strike"],
+  ["commanding-presence", "Parancsoló jelenlét", "Commanding Presence"],
+  ["disarming-attack", "Lefegyverző támadás", "Disarming Attack"],
+  ["distracting-strike", "Figyelemelterelő csapás", "Distracting Strike"],
+  ["evasive-footwork", "Kitérő lábmunka", "Evasive Footwork"],
+  ["feinting-attack", "Cseles támadás", "Feinting Attack"],
+  ["goading-attack", "Provokáló támadás", "Goading Attack"],
+  ["lunging-attack", "Kitörő támadás", "Lunging Attack"],
+  ["maneuvering-attack", "Helyezkedő csapás", "Maneuvering Attack"],
+  ["menacing-attack", "Fenyegető támadás", "Menacing Attack"],
+  ["parry", "Hárítás", "Parry"],
+  ["precision-attack", "Pontos támadás", "Precision Attack"],
+  ["pushing-attack", "Lökő támadás", "Pushing Attack"],
+  ["rally", "Bátorítás", "Rally"],
+  ["riposte", "Visszavágás", "Riposte"],
+  ["sweeping-attack", "Kaszáló támadás", "Sweeping Attack"],
+  ["tactical-assessment", "Taktikai értékelés", "Tactical Assessment"],
+  ["trip-attack", "Buktató támadás", "Trip Attack"],
+] as const;
+
 export type BattleMasterManeuverId = (typeof BATTLE_MASTER_MANEUVER_IDS)[number];
 export type BattleMasterSaveAbility = "str" | "dex";
 
