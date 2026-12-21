@@ -1076,7 +1076,7 @@
       "features": [],
       "saveOrAttack": {
         "type": "save",
-        "ability": "wis"
+        "ability": "dex"
       },
       "damageFormula": "5d8",
       "damageType": "erő",
