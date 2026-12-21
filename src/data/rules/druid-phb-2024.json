@@ -982,7 +982,7 @@
       "source": "PHB2024",
       "level": 4,
       "school": "Nekromancia",
-      "description": "Elszívod egy általad látott, hatótávon belüli lény életerejét. A célpont Állóképesség mentődobást tesz; sikertelenség esetén 8d8 nekrotikus sebzést szenved, siker esetén feleannyit. A növénylények a mentődobást hátránnyal teszik. A varázslat nem hat az élőhalottakra és a szerkezetekre. A célpont helyett egy nem mágikus növényt is megcélozhatsz, amely nem lény: az automatikusan elhervad és elpusztul, mentődobás nélkül. Magasabb szintű varázslathely esetén a sebzés minden 4. szint feletti szint után 1d8-cal nő.",
+      "description": "Egy általad látott, hatótávon belüli lénynek nekrotikus energiát küldesz. A célpont Állóképesség mentődobást tesz; sikertelen mentő esetén 8d8 nekrotikus sebzést szenved, sikeres mentő esetén ennek felét. A Növény típusú lények automatikusan elbukják ezt a mentődobást. Alternatívaként egy nem mágikus, nem lénynek számító növényt is megcélozhatsz, például egy fát vagy bokrot: nem dob mentőt, hanem egyszerűen elhervad és elpusztul. **Magasabb szintű varázslathely:** a 4. szint feletti minden varázslathelyszint további 1d8 sebzést ad.",
       "castingTime": "1 akció",
       "range": "30 láb",
       "duration": "Azonnali",
