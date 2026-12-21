@@ -8770,8 +8770,8 @@ function Index() {
                       }}
                     >
                       <option value="">Válassz készséget</option>
-                      {(CLASSES.find((item) => item.id === "fighter")?.skillOptions ?? []).map((skillId) => (
-                        <option key={skillId} value={skillId}>{SKILLS.find((skill) => skill.id === skillId)?.name ?? skillId}</option>
+                      {selectedClassSkills({ ...character, classId: "fighter" }).map((skillId) => (
+                        <option key={skillId} value={skillId} disabled={(character.skills[skillId] ?? 0) > 0 && character.fighterBattleMasterStudentOfWarSkill !== skillId}>{SKILLS.find((skill) => skill.id === skillId)?.name ?? skillId}</option>
                       ))}
                     </select>
                   </label>
