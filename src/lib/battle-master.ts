@@ -296,3 +296,48 @@ export function resolveBattleMasterDisarmingAttack(input: {
     expendsSuperiorityDie: true,
   };
 }
+
+
+export interface BattleMasterDistractingStrikeResolution {
+  damageBonus: number;
+  grantsAdvantageToNextAttackByAnotherAttacker: true;
+  advantageExpiresAt: "start-of-your-next-turn";
+  expendsSuperiorityDie: true;
+}
+
+/**
+ * PHB 2024 Distracting Strike: after hitting with an attack roll, expend
+ * a Superiority Die, add it to damage, and make the target vulnerable to
+ * the next attack roll by another attacker before the start of your next turn.
+ * The caller tracks and consumes this one-attack effect.
+ */
+export function resolveBattleMasterDistractingStrike(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  attackRollHit: boolean;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): BattleMasterDistractingStrikeResolution | null {
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !input.attackRollHit
+    || input.superiorityDiceAvailable < 1 || !validDie) return null;
+
+  return {
+    damageBonus: input.superiorityDieResult,
+    grantsAdvantageToNextAttackByAnotherAttacker: true,
+    advantageExpiresAt: "start-of-your-next-turn",
+    expendsSuperiorityDie: true,
+  };
+}
+
+/** The mark benefits only another attacker, only before expiry, and only once. */
+export function battleMasterDistractingStrikeGrantsAdvantage(input: {
+  effectActive: boolean;
+  attackerIsYou: boolean;
+  beforeStartOfYourNextTurn: boolean;
+}): boolean {
+  return input.effectActive && !input.attackerIsYou && input.beforeStartOfYourNextTurn;
+}
