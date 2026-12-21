@@ -1497,7 +1497,7 @@
       "source": "PHB2024",
       "level": 5,
       "school": "Evokáció",
-      "description": "Nem mágikus, tömör kőfalat hozol létre a hatótávon belül. A fal 6 hüvelyk vastag, tíz, egyenként 10×10 lábas panelből áll, vagy 10×20 lábas, 5 hüvelyk vastag panelekből. A paneleknek össze kell érniük. A fal tetszőleges alakú lehet, de szilárdan meglévő kőhöz kell kapcsolódnia; hídként vagy rámpaként is kialakítható. A fal megsérthető és áttörhető. Ha a teljes időtartamon át fenntartod az összpontosítást, a fal állandóvá válik; máskülönben a varázslat végén eltűnik.",
+      "description": "Nem mágikus, tömör kőfalat hozol létre a hatótávon belül egy általad választott ponton. A fal 6 hüvelyk vastag, és tíz, egyenként 10×10 lábas, egymással összefüggő panelből áll. Alternatívaként 10×20 lábas paneleket is létrehozhatsz, amelyek 5 hüvelyk vastagok; minden panelnek legalább egy másik panelhez kell csatlakoznia. Ha a fal megjelenésekor keresztülhalad egy lény terén, a fal egyik oldalára tolod (te választod ki, melyik oldalra). Ha egy lény a fallal – vagy a fallal és egy másik szilárd felülettel – minden oldalról körül lenne zárva, Ügyesség mentődobást tehet. Siker esetén a Reakcióját felhasználva legfeljebb a Sebességének megfelelő távolságra mozoghat úgy, hogy többé ne legyen körbezárva. A fal tetszőleges alakú lehet, de nem foglalhatja el lény vagy tárgy helyét. Nem szükséges függőlegesnek lennie vagy szilárd alapzaton állnia, viszont egyesülnie kell meglévő kővel, amely szilárdan megtámasztja. Így szakadék fölött hídként vagy rámpaként is kialakítható. Ha 20 lábnál hosszabb áthidalást hozol létre, a panelek méretét felére kell csökkentened, hogy támasztékokat alakíts ki. A falat durván bástyákkal és hasonló formákkal is megmunkálhatod. A fal sérülést elszenvedő és áttörhető kőtárgy: minden panel AC-je 15, és hüvelykenként 30 életerőponttal rendelkezik (a 6 hüvelyk vastag panel tehát 180, az 5 hüvelyk vastag 150 életerőponttal). A fal immunis a méreg- és pszichikus sebzésre. Ha egy panel életerőpontja 0-ra csökken, megsemmisül; a hozzá kapcsolódó panelek is összeomolhatnak a Mesélő döntése szerint. Ha a teljes időtartamon át fenntartod az Összpontosítást, a fal állandóvá válik, és nem lehet eloszlatni. Máskülönben a varázslat végén eltűnik.",
       "castingTime": "1 akció",
       "range": "120 láb",
       "duration": "Összpontosítás, legfeljebb 10 perc",
@@ -1510,10 +1510,14 @@
         "materialDescription": "egy gránitkocka"
       },
       "classes": [
-        "druid"
+        "druid",
+        "sorcerer",
+        "wizard"
       ],
       "classIds": [
-        "druid"
+        "druid",
+        "sorcerer",
+        "wizard"
       ],
       "features": []
     },
