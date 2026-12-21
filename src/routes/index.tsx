@@ -8,6 +8,7 @@ import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
 import { Heart, Skull } from "lucide-react";
 import { getClassTheme } from "@/lib/class-themes";
+import { championCriticalThreshold, isChampionCriticalEligibleAttack } from "@/lib/champion-critical";
 import {
   ClassAmbientLayer,
   ClassBannerOrnaments,
@@ -3047,6 +3048,12 @@ function Index() {
     const isOnOwnTurn = !isReactionAttack || reactionAttacksOnOwnTurn[attack.id] === true;
     const usesBrutalStrike = brutalStrikeAttackId === attack.id && isOnOwnTurn;
     const target = `attack.${attack.ability}`;
+    const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
+    const criticalThreshold = championCriticalThreshold(
+      fighterLevel,
+      character.subclasses?.fighter,
+      isChampionCriticalEligibleAttack(attack),
+    );
     if (usesBrutalStrike) {
       if (brutalStrikeUsedThisTurn) {
         setRollError("Ebben a körben már kiválasztottad a Brutális csapást.");
@@ -3072,7 +3079,11 @@ function Index() {
       isOnOwnTurn,
     );
     if (result) {
-      setPendingCritical((previous) => ({ ...previous, [attack.id]: result.natural === 20 }));
+      setPendingCritical((previous) => ({
+        ...previous,
+        [attack.id]: result.natural !== undefined &&
+          result.natural >= (criticalThreshold ?? 20),
+      }));
       setPendingAttackContexts((previous) => ({
         ...previous,
         [attack.id]: {
