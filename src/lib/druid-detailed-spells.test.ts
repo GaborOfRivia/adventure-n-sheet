@@ -43,7 +43,7 @@ describe("PHB 2024 – részletes druida varázslatok", () => {
 
   it("details Blight's save, plant interaction, and upcasting", () => {
     expect(description("blight")).toContain("8d8 nekrotikus sebzést");
-    expect(description("blight")).toContain("növénylények");
-    expect(description("blight")).toContain("minden 4. szint feletti");
+    expect(description("blight")).toContain("Növény típusú lények");
+    expect(description("blight")).toContain("4. szint feletti minden");
   });
 });
