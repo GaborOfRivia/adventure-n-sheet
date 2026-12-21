@@ -71,6 +71,10 @@ export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
   classes: BASE_SRD_CONTENT.classes.map((rule) =>
     rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule,
   ),
+  subclasses: [
+    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.classId !== "fighter"),
+    ...FIGHTER_PHB_CONTENT.subclasses,
+  ],
   feats: [...BASE_SRD_CONTENT.feats, ...FIGHTER_PHB_CONTENT.feats],
 });
 const BARD_PHB_CONTENT: ContentPack = contentPackSchema.parse(bardPhbContentData);
