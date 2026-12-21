@@ -39,6 +39,16 @@ describe("PHB 2024 – druida varázslatok részletes leírása, 4. csomag", () 
     expect(spell?.ritual).toBe(true);
   });
 
+  it("documents Wind Wall's shape, damage, save, and projectile protection", () => {
+    const spell = spells.get("wind-wall");
+    expect(spell?.description).toContain("4d8 ütő sebzést");
+    expect(spell?.description).toContain("siker esetén ennek felét");
+    expect(spell?.description).toContain("automatikusan célt tévesztenek");
+    expect(spell?.description).not.toContain("hátralökődik");
+    expect(spell?.damageFormula).toBe("4d8");
+    expect(spell?.saveSuccess).toBe("half");
+  });
+
   it("documents Stoneskin's three damage resistances and consumed component", () => {
     const spell = spells.get("stoneskin");
     expect(spell?.description).toContain("ütő, szúró és vágó sebzéssel");
