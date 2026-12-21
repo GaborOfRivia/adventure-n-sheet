@@ -2583,6 +2583,14 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(spells.get("protection-from-energy")?.description).toContain("sav, hideg, tűz, villám vagy mennydörgés");
   });
   
+  it("details Mass Suggestion and Rary's Telepathic Bond from the 2024 Bard list", () => {
+    const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
+    expect(spells.get("mass-suggestion")?.description).toContain("legfeljebb 25 szóból álló");
+    expect(spells.get("mass-suggestion")?.description).toContain("366 nap");
+    expect(spells.get("rarys-telepathic-bond")?.description).toContain("nyolc általad választott, készséges");
+    expect(spells.get("rarys-telepathic-bond")?.description).toContain("ugyanazon a létsíkon");
+  });
+
   it("documents full Bard divination, illusion, and control spell effects", () => {
     const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
     expect(spells.get("detect-thoughts")?.description).toContain("felszínes gondolataiba");
