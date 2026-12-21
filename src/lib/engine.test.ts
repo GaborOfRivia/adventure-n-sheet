@@ -2658,4 +2658,32 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(teleport?.description).toContain("2d12 mérföldre");
   });
 
+
+  it("documents complete Bard high-level enchantment, protection, and prismatic spells", () => {
+    const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
+    const eyebite = spells.get("eyebite");
+    expect(eyebite?.name).toBe("Átoktekintet");
+    expect(eyebite?.classIds).toEqual(["bard", "sorcerer", "warlock", "wizard"]);
+    expect(eyebite?.saveOrAttack).toEqual({ type: "save", ability: "wis" });
+    expect(eyebite?.description).toContain("legalább 60 lábra");
+    expect(eyebite?.description).toContain("nem célozhatod újra");
+    const mansion = spells.get("mordenkainens-magnificent-mansion");
+    expect(mansion?.classIds).toEqual(["bard", "wizard"]);
+    expect(mansion?.components.materialDescription).toContain("15 arany");
+    expect(mansion?.description).toContain("ötven");
+    expect(mansion?.description).toContain("100 fős");
+    const spray = spells.get("prismatic-spray");
+    expect(spray?.classIds).toEqual(["bard", "sorcerer", "wizard"]);
+    expect(spray?.saveOrAttack).toEqual({ type: "save", ability: "dex" });
+    expect(spray?.description).toContain("12d6 tűzsebzés");
+    expect(spray?.description).toContain("három sikertelenséggel");
+    const blank = spells.get("mind-blank");
+    expect(blank?.classIds).toEqual(["bard", "wizard"]);
+    expect(blank?.description).toContain("még a Kívánság (Wish) sem");
+    const stun = spells.get("power-word-stun");
+    expect(stun?.classIds).toEqual(["bard", "sorcerer", "warlock", "wizard"]);
+    expect(stun?.description).toContain("Sebessége 0-ra csökken");
+    expect(stun?.description).toContain("Állóképesség-mentődobást");
+  });
+
 });
