@@ -423,7 +423,7 @@
       "source": "PHB2024",
       "level": 2,
       "school": "Transzmutáció",
-      "description": "Megérintesz egy készséges lényt. A varázslat végéig a célpont bőre fakéregszerűvé válik, és a Védettsége (AC) 17, ha az aktuális AC-je ennél alacsonyabb; ha már 17 vagy magasabb, az AC-je nem változik. A hatás 1 órán át tart, és nem igényel összpontosítást.",
+      "description": "Megérintesz egy készséges lényt. A varázslat végéig a célpont bőre fakéregszerűvé válik, és a Védettsége (AC) 17 alá nem csökken: ha az aktuális AC-je 17-nél alacsonyabb, 17-re változik, ha magasabb, változatlan marad. A hatás 1 órán át tart, és nem igényel összpontosítást.",
       "castingTime": "1 bónuszakció",
       "range": "Érintés",
       "duration": "1 óra",
@@ -919,7 +919,7 @@
       "source": "PHB2024",
       "level": 3,
       "school": "Transzmutáció",
-      "description": "Legfeljebb tíz, hatótávon belüli, általad választott készséges lénynek víz alatti légzés képességét adod a varázslat 24 órás időtartamára. A célpontok a megszokott módon, levegőn is képesek tovább lélegezni. A varázslat 30 láb hatótávú, és rituáléként is elmondható; nem igényel összpontosítást.",
+      "description": "Legfeljebb tíz, hatótávon belüli, általad választott készséges lénynek víz alatti légzés képességét adod. A célpontok a megszokott módon, levegőn is képesek tovább lélegezni. A hatás 24 órán át tart. A varázslat 30 láb hatótávú, és rituáléként is elmondható; nem igényel összpontosítást.",
       "castingTime": "1 akció vagy rituálé",
       "range": "30 láb",
       "duration": "24 óra",
@@ -946,7 +946,7 @@
       "source": "PHB2024",
       "level": 3,
       "school": "Evokáció",
-      "description": "Erős szélből álló falat hozol létre a hatótávon belül. A fal legfeljebb 50 láb hosszú, 15 láb magas és 1 láb vastag. A távolsági fegyvertámadások, amelyek áthaladnak rajta, automatikusan célt tévesztenek; a falon áthaladó lényeknek Erő mentőt kell tenniük, sikertelenség esetén 3d8 ütő sebzést szenvednek és 15 lábbal eltávolodnak tőle. A fal szétszórja a ködöt, a gázt és a kisebb repülő tárgyakat.",
+      "description": "Erős szélből álló falat emelsz a talajról egy általad választott ponton, a hatótávon belül. A fal legfeljebb 50 láb hosszú, 15 láb magas és 1 láb vastag lehet, és egyetlen összefüggő vonalat kell alkotnia a talaj mentén. Amikor megjelenik, a területén lévő minden lény Erő mentődobást tesz; sikertelenség esetén 4d8 ütő sebzést szenved, siker esetén ennek felét. A szél távol tartja a ködöt, füstöt és más gázokat. Apró vagy kisebb repülő lények és tárgyak nem haladhatnak át rajta, a könnyű, rögzítetlen anyagokat felfelé sodorja. A falon keresztül célzott nyilak, számszeríjvesszők és más közönséges lövedékek automatikusan célt tévesztenek; az óriások által hajított sziklákra és az ostromgépek lövedékeire ez nem vonatkozik. Gáz alakú lények sem haladhatnak át rajta. A varázslat összpontosítást igényel, legfeljebb 1 percig tart.",
       "castingTime": "1 akció",
       "range": "120 láb",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -969,9 +969,9 @@
         "type": "save",
         "ability": "str"
       },
-      "damageFormula": "3d8",
+      "damageFormula": "4d8",
       "damageType": "ütő",
-      "saveSuccess": "none"
+      "saveSuccess": "half"
     },
     {
       "id": "blight",
