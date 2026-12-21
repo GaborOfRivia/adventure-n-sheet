@@ -41,6 +41,15 @@ describe("PHB 2024 – részletes druida varázslatok", () => {
     expect(description("sleet-storm")).toContain("Elterült állapotba");
   });
 
+  it("documents Conjure Elemental's class list and exact restraint trigger", () => {
+    const spell = druidPack.spells.find((entry) => entry.id === "conjure-elemental");
+    expect(spell?.classes).toEqual(["druid", "wizard"]);
+    expect(description("conjure-elemental")).toContain("egyetlen lényt sem tart Megkötözött állapotban");
+    expect(description("conjure-elemental")).toContain("a szellem helyére");
+    expect(description("conjure-elemental")).toContain("5 lábán belül kezdi a körét");
+    expect(description("conjure-elemental")).toContain("további 4d8");
+  });
+
   it("details Blight's save, plant interaction, and upcasting", () => {
     expect(description("blight")).toContain("8d8 nekrotikus sebzést");
     expect(description("blight")).toContain("Növény típusú lények");
