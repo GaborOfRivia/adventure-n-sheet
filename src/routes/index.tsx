@@ -1506,6 +1506,47 @@ function Index() {
     });
   }
 
+  async function rollDeathSavingThrow() {
+    if (character.hp.current > 0 || deathSaves.successes >= 3 || deathSaves.failures >= 3) return;
+    const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
+    const isChampionSurvivor = character.subclasses?.fighter === "champion" && fighterLevel >= 18;
+    const result = await performRoll(
+      "1d20",
+      "Halálmentő",
+      "save",
+      false,
+      "death-save",
+      isChampionSurvivor ? "advantage" : "normal",
+    );
+    if (!result || result.natural === undefined) return;
+    const countsAsTwenty = result.natural === 20 || (isChampionSurvivor && result.natural >= 18);
+    if (countsAsTwenty) {
+      setCharacter((current) => ({
+        ...current,
+        hp: { ...current.hp, current: Math.min(current.hp.max, current.hp.current + 1) },
+        resources: {
+          ...current.resources,
+          deathSaves: { successes: 0, failures: 0 },
+        },
+      }));
+      setSpellCastNotice(
+        isChampionSurvivor && result.natural < 20
+          ? "Túlélő: a halálmentő 20-as eredménynek számít. 1 ÉP-t visszanyertél."
+          : "Természetes 20-as halálmentő: 1 ÉP-t visszanyertél.",
+      );
+      return;
+    }
+    if (result.natural === 1) {
+      updateDeathSave("failures", Math.min(3, deathSaves.failures + 2));
+      return;
+    }
+    if (result.natural >= 10) {
+      updateDeathSave("successes", deathSaves.successes + 1);
+      return;
+    }
+    updateDeathSave("failures", deathSaves.failures + 1);
+  }
+
   function updateDeathSave(type: "successes" | "failures", value: number) {
     setCharacter((current) => {
       const deathSaves = current.resources?.deathSaves ?? { successes: 0, failures: 0 };
@@ -4338,6 +4379,14 @@ function Index() {
             <div className="ddb-resource-grid">
               <section>
                 <h4>Halálmentők</h4>
+                <button
+                  type="button"
+                  className="ddb-secondary-button"
+                  onClick={() => void rollDeathSavingThrow()}
+                  disabled={character.hp.current > 0 || deathSaves.successes >= 3 || deathSaves.failures >= 3 || pendingRolls > 0}
+                >
+                  Halálmentő dobása
+                </button>
                 <div className="ddb-death-save-counters">
                   <div className="ddb-death-save-track">
                     <span>Sikeres · {deathSaves.successes}/3</span>
