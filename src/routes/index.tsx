@@ -4,7 +4,7 @@ import { EldritchKnightSpellbook } from "@/components/EldritchKnightSpellbook";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
 import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
 import { championHeroicRallyHealing } from "@/lib/champion-survivor";
-import { BATTLE_MASTER_MANEUVER_OPTIONS, BATTLE_MASTER_MANEUVER_DESCRIPTIONS, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides, battleMasterRelentlessAvailable } from "@/lib/battle-master";
+import { BATTLE_MASTER_MANEUVER_OPTIONS, BATTLE_MASTER_MANEUVER_DESCRIPTIONS, battleMasterAvailableManeuverReplacementLevel, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides, battleMasterRelentlessAvailable } from "@/lib/battle-master";
 import { WildShapeBeastCatalog } from "@/components/WildShapeBeastCatalog";
 import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
@@ -8724,6 +8724,10 @@ function Index() {
               const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
               const maneuverLimit = battleMasterManeuverCount(fighterLevel);
               const maneuverIds = (character.fighterBattleMasterManeuverIds ?? []).slice(0, maneuverLimit);
+              const replacementLevel = battleMasterAvailableManeuverReplacementLevel(
+                fighterLevel,
+                character.fighterBattleMasterManeuverReplacementLevelsUsed ?? [],
+              );
               const superiorityDiceMax = battleMasterSuperiorityDiceCount(fighterLevel);
               const superiorityDieSides = battleMasterSuperiorityDieSides(fighterLevel);
               const superiorityDiceUsed = Math.min(superiorityDiceMax, Math.max(0, character.fighterBattleMasterSuperiorityDiceUsed ?? 0));
@@ -8776,19 +8780,31 @@ function Index() {
                     </select>
                   </label>
                   <strong>Ismert manőverek · {maneuverIds.filter(Boolean).length}/{maneuverLimit}</strong>
+                  <small>{replacementLevel !== null ? "A(z) " + replacementLevel + ". Harcos-szinthez tartozó egy manővercsere még elérhető." : "A korábbi manővercsere-lehetőségeket már felhasználtad."}</small>
                   {Array.from({ length: maneuverLimit }, (_, index) => (
                     <label className="ddb-inline-edit" key={index}>
                       Manőver {index + 1}
                       <select
                         value={maneuverIds[index] ?? ""}
+                        disabled={Boolean(maneuverIds[index]) && replacementLevel === null}
                         onChange={(event) => {
                           const nextId = event.target.value;
                           setCharacter((current) => {
                             const currentIds = current.fighterBattleMasterManeuverIds ?? [];
                             if (!nextId || currentIds.some((id, idIndex) => id === nextId && idIndex !== index)) return current;
+                            if (currentIds[index] === nextId) return current;
                             const nextIds = [...currentIds];
+                            const usedLevels = current.fighterBattleMasterManeuverReplacementLevelsUsed ?? [];
+                            const nextReplacementLevel = battleMasterAvailableManeuverReplacementLevel(fighterLevel, usedLevels);
+                            if (currentIds[index] && nextReplacementLevel === null) return current;
                             nextIds[index] = nextId;
-                            return { ...current, fighterBattleMasterManeuverIds: nextIds };
+                            return {
+                              ...current,
+                              fighterBattleMasterManeuverIds: nextIds,
+                              ...(currentIds[index] && nextReplacementLevel !== null
+                                ? { fighterBattleMasterManeuverReplacementLevelsUsed: [...usedLevels, nextReplacementLevel] }
+                                : {}),
+                            };
                           });
                         }}
                       >
