@@ -25,7 +25,7 @@ describe("PHB 2024 – részletes papi támogató varázslatok", () => {
   });
 
   it("explains Contagion's disease progression and recovery saves", () => {
-    expect(description("contagion")).toContain("Három sikeres mentődobás");
+    expect(description("contagion")).toContain("három sikeres mentődobás");
     expect(description("contagion")).toContain("7 napig");
   });
 
