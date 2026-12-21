@@ -242,7 +242,6 @@ describe("Druid · Vad alak statisztikái", () => {
 describe("Fighter · Champion Remarkable Athlete", () => {
   it("grants advantage on initiative and Strength (Athletics) checks from Fighter level 3", () => {
     const below = characterWithClass("fighter", 2);
-    below.subclasses = { fighter: "champion" };
     const atLevel = characterWithClass("fighter", 3);
     atLevel.subclasses = { fighter: "champion" };
     const belowSheet = deriveSheet(below, SRD_CONTENT);
