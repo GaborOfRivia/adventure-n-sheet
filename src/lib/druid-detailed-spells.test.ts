@@ -12,7 +12,7 @@ describe("PHB 2024 – részletes druida varázslatok", () => {
   it("documents Goodberry's healing, nourishment, and expiration", () => {
     expect(description("goodberry")).toContain("Tíz mágikus bogyó");
     expect(description("goodberry")).toContain("1 életerőpontot");
-    expect(description("goodberry")).toContain("24 óráig");
+    expect(description("goodberry")).toContain("24 órás időtartama");
   });
 
   it("explains Entangle's area, restrained condition, and escape", () => {
