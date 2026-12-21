@@ -341,3 +341,37 @@ export function battleMasterDistractingStrikeGrantsAdvantage(input: {
 }): boolean {
   return input.effectActive && !input.attackerIsYou && input.beforeStartOfYourNextTurn;
 }
+
+
+export interface BattleMasterEvasiveFootworkResolution {
+  acBonus: number;
+  expendsSuperiorityDie: true;
+  takesDisengageAction: true;
+  acBonusExpiresAt: "start-of-your-next-turn";
+}
+
+/**
+ * PHB 2024 Evasive Footwork: use a Bonus Action and expend a Superiority
+ * Die to Disengage; add the die result to AC until the start of your next turn.
+ */
+export function resolveBattleMasterEvasiveFootwork(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  bonusActionAvailable: boolean;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): BattleMasterEvasiveFootworkResolution | null {
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !input.bonusActionAvailable
+    || input.superiorityDiceAvailable < 1 || !validDie) return null;
+
+  return {
+    acBonus: input.superiorityDieResult,
+    expendsSuperiorityDie: true,
+    takesDisengageAction: true,
+    acBonusExpiresAt: "start-of-your-next-turn",
+  };
+}

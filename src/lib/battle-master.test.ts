@@ -12,6 +12,7 @@ import {
   resolveBattleMasterDisarmingAttack,
   resolveBattleMasterDistractingStrike,
   battleMasterDistractingStrikeGrantsAdvantage,
+  resolveBattleMasterEvasiveFootwork,
 } from "@/lib/battle-master";
 
 describe("PHB 2024 Battle Master progression", () => {
@@ -256,5 +257,37 @@ describe("Battle Master Distracting Strike", () => {
     { superiorityDieResult: 0 },
   ])("rejects an invalid use: %o", (overrides) => {
     expect(resolveBattleMasterDistractingStrike({ ...base, ...overrides })).toBeNull();
+  });
+});
+
+
+describe("Battle Master Evasive Footwork", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    bonusActionAvailable: true,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 5,
+    superiorityDieSides: 8,
+  };
+
+  it("uses a Bonus Action to Disengage and adds the die to AC until the next turn", () => {
+    expect(resolveBattleMasterEvasiveFootwork(base)).toEqual({
+      acBonus: 5,
+      expendsSuperiorityDie: true,
+      takesDisengageAction: true,
+      acBonusExpiresAt: "start-of-your-next-turn",
+    });
+  });
+
+  it.each([
+    { fighterLevel: 2 },
+    { maneuverKnown: false },
+    { bonusActionAvailable: false },
+    { superiorityDiceAvailable: 0 },
+    { superiorityDieResult: 9 },
+    { superiorityDieResult: 0 },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterEvasiveFootwork({ ...base, ...overrides })).toBeNull();
   });
 });
