@@ -216,7 +216,7 @@
       "source": "PHB2024",
       "level": 1,
       "school": "Transzmutáció",
-      "description": "Megérintesz egy készséges lényt. A varázslat időtartama alatt a célpont ugrástávolsága megháromszorozódik. Minden ugrásnál 10 láb mozgást kell felhasználnia. Bónuszakcióként mondod el; 1 percig tart.",
+      "description": "Megérintesz egy készséges lényt. A varázslat időtartama alatt a célpont minden körében egyszer legfeljebb 30 lábnyit ugorhat úgy, hogy ehhez 10 láb mozgást használ fel. Magasabb szintű varázslathely használatakor minden 1. szint feletti szint után egy további lényt célozhatsz meg.",
       "castingTime": "1 bónuszakció",
       "range": "Érintés",
       "duration": "1 perc",
