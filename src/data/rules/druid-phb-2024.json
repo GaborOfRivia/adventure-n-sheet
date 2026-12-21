@@ -2610,6 +2610,40 @@
         "startsAtLevel": 5
       },
       "saveSuccess": "half"
+    },
+    {
+      "id": "fire-storm",
+      "name": "Tűzvihar",
+      "englishName": "Fire Storm",
+      "source": "PHB2024",
+      "level": 7,
+      "school": "Evokáció",
+      "description": "A hatótávon belül megjelenő tűzvihart legfeljebb tíz, egyenként 10 láb oldalhosszúságú kockából álló területként alakítod ki. A kockákat tetszőlegesen helyezheted el, de mindegyiknek legalább egy másik kockával közvetlenül érintkeznie kell. A területen lévő minden lény Ügyesség mentődobást tesz; sikertelenség esetén 7d10 tűzsebzést szenved, siker esetén ennek felét. A területen lévő, nem viselt és nem hordozott gyúlékony tárgyak lángra kapnak.",
+      "castingTime": "1 akció",
+      "range": "150 láb",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "dex"
+      },
+      "damageFormula": "7d10",
+      "damageType": "tűz",
+      "classes": [
+        "druid"
+      ],
+      "classIds": [
+        "druid"
+      ],
+      "features": [],
+      "saveSuccess": "half"
     }
   ]
 }
