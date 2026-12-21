@@ -732,7 +732,7 @@
       "source": "PHB2024",
       "level": 3,
       "school": "Idézés",
-      "description": "Viharos felhőt idézel egy általad látott pont fölé. A felhő 10 láb magas, 60 láb sugarú henger. A varázslat létrejöttekor válassz egy pontot a felhő alatt: villám csap oda, és a pont 5 láb sugarú körében minden lény Ügyesség mentőt tesz; sikertelenség esetén 3d10 villámsebzést szenved, siker esetén feleannyit. A varázslat tartama alatt akcióként újabb villámot hívhatsz ugyanoda vagy másik pontra. Kültéri viharban a varázslat a meglévő vihart irányítja, és a sebzés 1d10-zel nő. Magasabb szintű varázslathely esetén a sebzés minden 3. szint feletti szint után 1d10-zel nő.",
+      "description": "A hatótávon belül kijelölsz egy általad látott pontot fölötted, ahol viharos felhő jelenik meg. A felhő 10 láb magas, 60 láb sugarú henger. A varázslat elmondásakor válassz egy általad látott pontot a felhő alatt: villám csap oda, és a ponttól 5 láb távolságon belül minden lény Ügyesség mentődobást tesz. Sikertelenség esetén 3d10 villámsebzést szenvednek, siker esetén feleannyit. Amíg a varázslat tart, Magic akcióval újabb villámot hívhatsz le ugyanoda vagy egy másik pontra. Ha kültéren, viharban mondod el, a varázslat új felhő létrehozása helyett a meglévő vihart irányítja, és a villám sebzése 1d10-zel nő. 6. vagy magasabb szintű varázslathely használatakor a sebzés minden 5. szint feletti szint után további 1d10-zel nő.",
       "castingTime": "1 akció",
       "range": "120 láb",
       "duration": "Összpontosítás, legfeljebb 10 perc",
@@ -759,7 +759,7 @@
       "damageType": "villám",
       "upcast": {
         "formulaPerLevel": "1d10",
-        "startsAtLevel": 3
+        "startsAtLevel": 5
       },
       "saveSuccess": "half",
       "rollOptions": [
@@ -770,7 +770,7 @@
           "damageType": "villám",
           "upcast": {
             "formulaPerLevel": "1d10",
-            "startsAtLevel": 3
+            "startsAtLevel": 5
           }
         },
         {
@@ -780,7 +780,7 @@
           "damageType": "villám",
           "upcast": {
             "formulaPerLevel": "1d10",
-            "startsAtLevel": 3
+            "startsAtLevel": 5
           }
         }
       ]
