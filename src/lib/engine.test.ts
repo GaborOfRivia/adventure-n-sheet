@@ -2587,7 +2587,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
     const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
     expect(spells.get("mass-suggestion")?.description).toContain("legfeljebb 25 szóból álló");
     expect(spells.get("mass-suggestion")?.description).toContain("366 nap");
-    expect(spells.get("rarys-telepathic-bond")?.description).toContain("legfeljebb nyolc készséges lény");
+    expect(spells.get("rarys-telepathic-bond")?.description).toContain("nyolc általad választott, készséges");
     expect(spells.get("rarys-telepathic-bond")?.description).toContain("másik létsíkra");
   });
 
