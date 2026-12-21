@@ -2686,4 +2686,37 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(stun?.description).toContain("Állóképesség-mentődobást");
   });
 
+
+  it("documents complete Bard 8th- and 9th-level spell rules", () => {
+    const spells = new Map(bardPhbContent.spells.map((spell) => [spell.id, spell]));
+    const antipathy = spells.get("antipathy-sympathy");
+    expect(antipathy?.saveOrAttack).toEqual({ type: "save", ability: "wis" });
+    expect(antipathy?.components.materialDescription).toContain("ecet és méz");
+    expect(antipathy?.description).toContain("120 láb");
+    expect(antipathy?.description).toContain("1 percig immunis");
+
+    const dominate = spells.get("dominate-monster");
+    expect(dominate?.range).toBe("50 feet");
+    expect(dominate?.saveOrAttack).toEqual({ type: "save", ability: "wis" });
+    expect(dominate?.description).toContain("előnnyel teszi meg a kezdeti mentődobást");
+    expect(dominate?.description).toContain("9. szintű varázslathely");
+
+    const foresight = spells.get("foresight");
+    expect(foresight?.components.materialDescription).toContain("kolibri tolla");
+    expect(foresight?.description).toContain("minden D20-próbát");
+    expect(foresight?.description).toContain("nem igényel Koncentrációt");
+
+    const wall = spells.get("prismatic-wall");
+    expect(wall?.description).toContain("90 láb hosszúságban");
+    expect(wall?.description).toContain("12d6 tűzsebzés");
+    expect(wall?.description).toContain("három sikertelenség");
+    expect(wall?.description).toContain("Mágiaellenes mező nincs hatással");
+
+    const polymorph = spells.get("true-polymorph");
+    expect(polymorph?.saveOrAttack).toEqual({ type: "save", ability: "wis" });
+    expect(polymorph?.components.materialDescription).toContain("gumiarábikum");
+    expect(polymorph?.description).toContain("Kihívási értéke legfeljebb 9");
+    expect(polymorph?.description).toContain("nem emlékszik az átalakulás ideje alatt történtekre");
+  });
+
 });
