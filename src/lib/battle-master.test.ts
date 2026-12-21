@@ -15,6 +15,8 @@ import {
   resolveBattleMasterEvasiveFootwork,
   resolveBattleMasterFeintingAttack,
   battleMasterFeintingAttackApplies,
+  resolveBattleMasterGoadingAttack,
+  battleMasterGoadingAttackAppliesDisadvantage,
 } from "@/lib/battle-master";
 
 describe("PHB 2024 Battle Master progression", () => {
@@ -334,5 +336,47 @@ describe("Battle Master Feinting Attack", () => {
     { superiorityDieResult: 9 }, { superiorityDieResult: 0 },
   ])("rejects an invalid use: %o", (overrides) => {
     expect(resolveBattleMasterFeintingAttack({ ...base, ...overrides })).toBeNull();
+  });
+});
+
+
+describe("Battle Master Goading Attack", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    attackRollHit: true,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 6,
+    superiorityDieSides: 8,
+    maneuverSaveDc: 14,
+  };
+
+  it("adds the Superiority Die to damage and requires a Wisdom save", () => {
+    expect(resolveBattleMasterGoadingAttack(base)).toEqual({
+      damageBonus: 6,
+      wisdomSaveRequired: true,
+      wisdomSaveDc: 14,
+      expendsSuperiorityDie: true,
+    });
+  });
+
+  it("imposes Disadvantage only against targets other than the Battle Master until turn end", () => {
+    const eligible = {
+      effectActive: true, wisdomSaveFailed: true, attackerTargetId: "ally",
+      battleMasterId: "fighter", beforeEndOfBattleMastersNextTurn: true,
+    };
+    expect(battleMasterGoadingAttackAppliesDisadvantage(eligible)).toBe(true);
+    expect(battleMasterGoadingAttackAppliesDisadvantage({ ...eligible, attackerTargetId: "fighter" })).toBe(false);
+    expect(battleMasterGoadingAttackAppliesDisadvantage({ ...eligible, wisdomSaveFailed: false })).toBe(false);
+    expect(battleMasterGoadingAttackAppliesDisadvantage({ ...eligible, beforeEndOfBattleMastersNextTurn: false })).toBe(false);
+    expect(battleMasterGoadingAttackAppliesDisadvantage({ ...eligible, effectActive: false })).toBe(false);
+  });
+
+  it.each([
+    { fighterLevel: 2 }, { maneuverKnown: false }, { attackRollHit: false },
+    { superiorityDiceAvailable: 0 }, { superiorityDieResult: 9 },
+    { superiorityDieResult: 0 }, { maneuverSaveDc: 0 },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterGoadingAttack({ ...base, ...overrides })).toBeNull();
   });
 });

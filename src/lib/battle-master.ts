@@ -428,3 +428,55 @@ export function battleMasterFeintingAttackApplies(input: {
     && input.attackTargetId === input.feintedTargetId
     && input.beforeEndOfCurrentTurn;
 }
+
+
+export interface BattleMasterGoadingAttackResolution {
+  damageBonus: number;
+  wisdomSaveRequired: true;
+  wisdomSaveDc: number;
+  expendsSuperiorityDie: true;
+}
+
+/**
+ * PHB 2024 Goading Attack: when an attack roll hits, expend a Superiority
+ * Die, add it to the attack's damage, and require the target to make a
+ * Wisdom saving throw. On a failed save, the target has Disadvantage on
+ * attack rolls against creatures other than the Battle Master until the
+ * end of the Battle Master's next turn.
+ */
+export function resolveBattleMasterGoadingAttack(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  attackRollHit: boolean;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+  maneuverSaveDc: number;
+}): BattleMasterGoadingAttackResolution | null {
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !input.attackRollHit
+    || input.superiorityDiceAvailable < 1 || !validDie
+    || !Number.isFinite(input.maneuverSaveDc) || input.maneuverSaveDc < 1) return null;
+
+  return {
+    damageBonus: input.superiorityDieResult,
+    wisdomSaveRequired: true,
+    wisdomSaveDc: input.maneuverSaveDc,
+    expendsSuperiorityDie: true,
+  };
+}
+
+/** Failed Wisdom save imposes Disadvantage only against targets other than the Battle Master. */
+export function battleMasterGoadingAttackAppliesDisadvantage(input: {
+  effectActive: boolean;
+  wisdomSaveFailed: boolean;
+  attackerTargetId: string;
+  battleMasterId: string;
+  beforeEndOfBattleMastersNextTurn: boolean;
+}): boolean {
+  return input.effectActive && input.wisdomSaveFailed
+    && input.attackerTargetId !== input.battleMasterId
+    && input.beforeEndOfBattleMastersNextTurn;
+}
