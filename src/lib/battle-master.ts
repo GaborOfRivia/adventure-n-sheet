@@ -260,3 +260,54 @@ export function battleMasterCanApplyManeuverToAttack(
   return attackId.length > 0 && !usedAttackIdsThisTurn.includes(attackId);
 }
 
+export function battleMasterCanBaitAndSwitch(
+  onOwnTurn: boolean,
+  within5Feet: boolean,
+  willingCreature: boolean,
+  creatureIncapacitated: boolean,
+  movementAvailableFeet: number,
+): boolean {
+  return onOwnTurn && within5Feet && willingCreature && !creatureIncapacitated && movementAvailableFeet >= 5;
+}
+
+export function battleMasterCanCommandersStrike(
+  takingAttackAction: boolean,
+  hasAttackToReplace: boolean,
+  companionWilling: boolean,
+  companionCanSeeOrHear: boolean,
+  companionReactionAvailable: boolean,
+): boolean {
+  return takingAttackAction && hasAttackToReplace && companionWilling &&
+    companionCanSeeOrHear && companionReactionAvailable;
+}
+
+export function battleMasterCanUseBonusActionManeuver(
+  bonusActionAvailable: boolean,
+  targetWithin5Feet = true,
+): boolean {
+  return bonusActionAvailable && targetWithin5Feet;
+}
+
+export function battleMasterCanParry(
+  anotherCreatureAttack: boolean,
+  meleeAttackRoll: boolean,
+  damageTaken: boolean,
+  reactionAvailable: boolean,
+): boolean {
+  return anotherCreatureAttack && meleeAttackRoll && damageTaken && reactionAvailable;
+}
+
+export function battleMasterCanRiposte(
+  creatureMissedWithMeleeAttack: boolean,
+  reactionAvailable: boolean,
+): boolean {
+  return creatureMissedWithMeleeAttack && reactionAvailable;
+}
+
+export function battleMasterCanChooseAllyForManeuver(
+  allyWilling: boolean,
+  allyCanSeeOrHear: boolean,
+): boolean {
+  return allyWilling && allyCanSeeOrHear;
+}
+
