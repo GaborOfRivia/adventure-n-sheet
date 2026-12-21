@@ -47,6 +47,9 @@ export const BATTLE_MASTER_MANEUVER_OPTIONS = [
 export type BattleMasterManeuverId = (typeof BATTLE_MASTER_MANEUVER_IDS)[number];
 export type BattleMasterSaveAbility = "str" | "dex";
 
+/** PHB 2024 text supplied by the user: Rally targets an ally within 30 feet. */
+export const BATTLE_MASTER_RALLY_RANGE_FEET = 30;
+
 export function battleMasterManeuverCount(fighterLevel: number): number {
   if (fighterLevel < 3) return 0;
   return 3 + (fighterLevel >= 7 ? 2 : 0) + (fighterLevel >= 10 ? 2 : 0) + (fighterLevel >= 15 ? 2 : 0);
