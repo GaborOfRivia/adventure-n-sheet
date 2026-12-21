@@ -88,3 +88,22 @@ export function battleMasterRelentlessDieSides(
 ): number | null {
   return battleMasterRelentlessAvailable(fighterLevel, subclass, usedThisTurn) ? 8 : null;
 }
+
+
+/** Know Your Enemy is available from Battle Master Fighter level 7. */
+export function battleMasterKnowYourEnemyAvailable(
+  fighterLevel: number,
+  subclass: string | undefined,
+  usedSinceLongRest: boolean,
+  superiorityDiceAvailable: number,
+): boolean {
+  if (fighterLevel < 7 || subclass !== "battle-master") return false;
+  return !usedSinceLongRest || superiorityDiceAvailable > 0;
+}
+
+/** The first use after a Long Rest is free; later uses expend one Superiority Die. */
+export function battleMasterKnowYourEnemyRequiresSuperiorityDie(
+  usedSinceLongRest: boolean,
+): boolean {
+  return usedSinceLongRest;
+}
