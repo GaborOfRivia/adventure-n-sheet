@@ -2470,7 +2470,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(spells.get("color-spray")).toContain("Állóképesség mentődobást");
     expect(bardPhbContent.spells.find((spell) => spell.id === "color-spray")?.saveOrAttack).toEqual({ type: "save", ability: "con" });
     expect(spells.get("color-spray")).not.toContain("6d10");
-    expect(spells.get("comprehend-languages")).toContain("Rituáléként");
+    expect(spells.get("comprehend-languages")).toContain("rituáléként");
     expect(spells.get("feather-fall")).toContain("legfeljebb öt");
     expect(spells.get("heroism")).toContain("ideiglenes Életerőpontot");
     expect(spells.get("identify")).toContain("ráhangolódás");
