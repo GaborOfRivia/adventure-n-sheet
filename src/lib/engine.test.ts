@@ -2705,7 +2705,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
     const foresight = spells.get("foresight");
     expect(foresight?.components.materialDescription).toContain("kolibri tolla");
     expect(foresight?.description).toContain("minden D20-próbát");
-    expect(foresight?.description).toContain("nem igényel Koncentrációt");
+    expect(foresight?.description).toContain("Nem igényel Koncentrációt");
 
     const wall = spells.get("prismatic-wall");
     expect(wall?.description).toContain("90 láb hosszúságban");
