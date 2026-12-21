@@ -1538,6 +1538,7 @@ function Index() {
       fighterChampionTurnStarted: true,
       turnActionUsage: { action: false, bonusAction: false, reaction: false },
       fighterActionSurgeUsedThisTurn: false,
+      fighterBattleMasterRelentlessUsedThisTurn: false,
       hp: { ...current.hp, current: Math.min(current.hp.max, current.hp.current + rallyHealing) },
       ...(gainsInspiration ? { heroicInspiration: true } : {}),
     }));
