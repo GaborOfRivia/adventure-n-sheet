@@ -69,6 +69,18 @@ describe("PHB 2024 – részletes druida varázslatok", () => {
     expect(description("awaken")).toContain("30 napig Bűvölt állapotban");
   });
 
+
+  it("documents Cone of Cold's PHB 2024 classes, cone, save, damage, and upcasting", () => {
+    const spell = druidPack.spells.find((entry) => entry.id === "cone-of-cold");
+    expect(spell?.classes).toEqual(["druid", "sorcerer", "wizard"]);
+    expect(spell?.range).toContain("60 láb hosszú kúp");
+    expect(spell?.saveOrAttack).toEqual({ type: "save", ability: "con" });
+    expect(spell?.damageFormula).toBe("8d8");
+    expect(description("cone-of-cold")).toContain("megfagyott szoborrá válik");
+    expect(spell?.upcast?.formulaPerLevel).toBe("1d8");
+    expect(spell?.upcast?.startsAtLevel).toBe(5);
+  });
+
   it("details Blight's save, plant interaction, and upcasting", () => {
     expect(description("blight")).toContain("8d8 nekrotikus sebzést");
     expect(description("blight")).toContain("Növény típusú lények");
