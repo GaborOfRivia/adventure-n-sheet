@@ -2853,6 +2853,35 @@
         "wizard"
       ],
       "features": []
+    },
+    {
+      "id": "true-resurrection",
+      "name": "Valódi feltámasztás",
+      "englishName": "True Resurrection",
+      "source": "PHB2024",
+      "level": 9,
+      "school": "Nekromancia",
+      "description": "Megérintesz egy legfeljebb 200 éve halott lényt, amely nem öregkor következtében halt meg. A lény teljes Életerőponttal tér vissza az életbe.\\n\\nA varázslat bezár minden sebet, semlegesít minden mérget, meggyógyít minden mágikus fertőzést, és megszüntet minden átkot, amely a lényt a halálakor sújtotta. A sérült vagy hiányzó szerveket és végtagokat is helyreállítja. Ha a célpont Élőholt volt, nem Élőholt formájában tér vissza.\\n\\nHa az eredeti test már nem létezik, a varázslat új testet biztosít. Ebben az esetben ki kell mondanod a lény nevét; ekkor a célpont az általad választott, tőled legfeljebb 10 lábra lévő szabad helyen jelenik meg.",
+      "castingTime": "1 óra",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "legalább 25 000 arany értékű gyémántok, amelyeket a varázslat felemészt"
+      },
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "classIds": [
+        "cleric",
+        "druid"
+      ],
+      "features": []
     }
   ]
 }
