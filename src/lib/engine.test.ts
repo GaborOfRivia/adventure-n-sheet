@@ -2487,7 +2487,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(spells.get("barkskin")?.description).toContain("nem igényel összpontosítást");
     expect(spells.get("darkvision")?.description).toContain("150 láb hatótávolságú Sötétlátást");
     expect(spells.get("water-breathing")?.description).toContain("rituáléként");
-    expect(spells.get("conjure-minor-elementals")?.description).toContain("2d8-cal nő");
+    expect(spells.get("conjure-minor-elementals")?.description).toContain("további 2d8 többletsebzést ad");
     expect(spells.get("ice-storm")?.description).toContain("2d10 zúzó és 4d6 hideg");
     expect(spells.get("stoneskin")?.description).toContain("összpontosítást igényel");
     expect(spells.get("foresight")?.description).toContain("minden D20-próbáját előnnyel");
