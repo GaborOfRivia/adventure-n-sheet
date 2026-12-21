@@ -2510,6 +2510,16 @@ describe("PHB 2024 detailed spell descriptions", () => {
   });
 
   
+  it("expands five more PHB 2024 utility and support spells", () => {
+    const srd = new Map(SRD_CONTENT.spells.map((spell) => [spell.id, spell]));
+    const druid = new Map(DRUID_PHB_2024.spells.map((spell) => [spell.id, spell]));
+    expect(srd.get("gentle-repose")?.description).toContain("nem válhat élőholttá");
+    expect(srd.get("freedom-of-movement")?.description).toContain("úszási sebességet");
+    expect(srd.get("guidance")?.description).toContain("kiválasztott készséget");
+    expect(srd.get("resistance")?.description).toContain("ütő");
+    expect(druid.get("jump")?.description).toContain("30 lábnyit ugorhat");
+  });
+
   it("provides expanded rules text for four core utility cantrips", () => {
     const spells = new Map(SRD_CONTENT.spells.map((spell) => [spell.id, spell]));
     expect(spells.get("guidance")?.description).toContain("a dobás után");
