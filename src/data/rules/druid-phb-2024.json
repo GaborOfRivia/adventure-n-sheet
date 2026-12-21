@@ -2988,6 +2988,46 @@
         "wizard"
       ],
       "features": []
+    },
+    {
+      "id": "greater-restoration",
+      "name": "Nagyobb helyreállítás",
+      "englishName": "Greater Restoration",
+      "source": "PHB2024",
+      "level": 5,
+      "school": "Abjuráció",
+      "description": "Megérintesz egy lényt, és mágikusan megszünteted rajta az alábbi hatások egyikét: egy Kimerültség-szint; a Megbűvölt vagy Megkövült állapot; egy átok, beleértve az elátkozott mágikus tárggyal fennálló Ráhangolódást is; valamely Tulajdonságának bármilyen csökkenése; vagy az Életerőpont-maximumának bármilyen csökkenése.",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "Azonnali",
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "Legalább 100 arany értékű gyémántpor, amelyet a varázslat felhasznál."
+      },
+      "saveOrAttack": null,
+      "damageFormula": null,
+      "damageType": null,
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger",
+        "artificer"
+      ],
+      "classIds": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger",
+        "artificer"
+      ],
+      "features": []
     }
   ]
 }
