@@ -107,3 +107,13 @@ export function battleMasterKnowYourEnemyRequiresSuperiorityDie(
 ): boolean {
   return usedSinceLongRest;
 }
+
+/** PHB 2024: the target must be visible and within 30 feet. */
+export function battleMasterKnowYourEnemyTargetEligible(
+  fighterLevel: number,
+  subclass: string | undefined,
+  targetVisible: boolean,
+  distanceFeet: number,
+): boolean {
+  return fighterLevel >= 7 && subclass === "battle-master" && targetVisible && distanceFeet >= 0 && distanceFeet <= 30;
+}
