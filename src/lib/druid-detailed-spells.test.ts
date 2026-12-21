@@ -41,6 +41,14 @@ describe("PHB 2024 – részletes druida varázslatok", () => {
     expect(description("sleet-storm")).toContain("Elterült állapotba");
   });
 
+  it("documents Awaken's eligible classes and consumed 1,000 GP agate", () => {
+    const spell = druidPack.spells.find((entry) => entry.id === "awaken");
+    expect(spell?.classes).toEqual(["bard", "druid"]);
+    expect(spell?.components.materialDescription).toContain("1000 arany");
+    expect(description("awaken")).toContain("legalább 1000 arany értékű achátba");
+    expect(description("awaken")).toContain("30 napig Bűvölt állapotban");
+  });
+
   it("details Blight's save, plant interaction, and upcasting", () => {
     expect(description("blight")).toContain("8d8 nekrotikus sebzést");
     expect(description("blight")).toContain("Növény típusú lények");
