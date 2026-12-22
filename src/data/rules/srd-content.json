@@ -1016,7 +1016,7 @@
           "id": "berserker-intimidating-presence",
           "name": "Félelmetes jelenlét",
           "level": 14,
-          "description": "Bónuszakcióként 50 láb sugarú kisugárzást hozol létre. Az általad választott lények Bölcsesség-mentőt dobnak (DC = 8 + Erő módosító + jártassági bónusz). Sikertelen mentés esetén 1 percig Rémültek; minden érintett lény a saját köre végén megismétli a mentőt, siker esetén megszüntetve a hatást. Hosszú pihenő után töltődik vissza; egy Dühöngés-használat elköltésével akció nélkül is visszaállíthatod.",
+          "description": "Bónuszakcióként 30 láb sugarú kisugárzást hozol létre. Az általad választott lények Bölcsesség-mentőt dobnak (DC = 8 + Erő módosító + jártassági bónusz). Sikertelen mentés esetén 1 percig Rémültek; minden érintett lény a saját köre végén megismétli a mentőt, siker esetén megszüntetve a hatást. Hosszú pihenő után töltődik vissza; egy Dühöngés-használat elköltésével akció nélkül is visszaállíthatod.",
           "activation": "bonus",
           "uses": {
             "max": "1",
@@ -1170,7 +1170,7 @@
           "id": "zealot-rage-of-the-gods",
           "name": "Az istenek dühe",
           "level": 14,
-          "description": "Dühöngésed aktiválásakor isteni harcos alakját öltheted 1 percre, vagy amíg 0 életerőre nem csökkensz. Repülési sebességed megegyezik a sebességeddel, és lebeghetsz; ellenállást szerzel a nekrotikus, pszichikus és sugárzó sebzéssel szemben. Amikor egy 50 lábon belüli lény 0 életerőre csökkenne, reakcióként elkölthetsz egy Dühöngés-használatot, hogy a lény életerejét a barbárszinteddel megegyező értékre állítsd. Hosszú pihenő után használhatod újra.",
+          "description": "Dühöngésed aktiválásakor isteni harcos alakját öltheted 1 percre, vagy amíg 0 életerőre nem csökkensz. Repülési sebességed megegyezik a sebességeddel, és lebeghetsz; ellenállást szerzel a nekrotikus, pszichikus és sugárzó sebzéssel szemben. Amikor egy 30 lábon belüli lény 0 életerőre csökkenne, reakcióként elkölthetsz egy Dühöngés-használatot, hogy a lény életerejét a barbárszinteddel megegyező értékre állítsd. Hosszú pihenő után használhatod újra.",
           "activation": "reaction",
           "effects": []
         }
@@ -1194,7 +1194,7 @@
           "id": "inspiring-movement",
           "name": "Inspiráló mozgás",
           "level": 6,
-          "description": "Ha egy általad látott ellenség 5 lábon belül fejezi be a körét, reakcióként és egy Bárdi inspiráció használat elköltésével legfeljebb fél sebességeddel mozoghatsz. Egy általad választott, 50 lábon belüli szövetségesed a reakciójával szintén legfeljebb fél sebességgel mozoghat. Ez a mozgás egyikőtöknél sem vált ki lehetőség támadást.",
+          "description": "Ha egy általad látott ellenség 5 lábon belül fejezi be a körét, reakcióként és egy Bárdi inspiráció használat elköltésével legfeljebb fél sebességeddel mozoghatsz. Egy általad választott, 30 lábon belüli szövetségesed a reakciójával szintén legfeljebb fél sebességgel mozoghat. Ez a mozgás egyikőtöknél sem vált ki lehetőség támadást.",
           "activation": "passive",
           "effects": []
         },
@@ -1472,7 +1472,7 @@
           "id": "invoke-duplicity",
           "name": "Kettőzés megidézése",
           "level": 3,
-          "description": "Bónuszakcióként felhasználsz egy Isteni Energia töltetet, és létrehozod önmagad tökéletes, látható illúzióját egy általad látott, 30 lábon belüli szabad helyen. Az illúzió megfoghatatlan, nem foglal helyet, 1 percig tart, és megszűnik, ha elbocsátod vagy Cselekvőképtelenné válsz. Amíg fennáll, úgy varázsolhatsz, mintha az illúzió terében lennél, de a saját érzékeidet használod. Ha te és az illúzió is 5 lábon belül vagytok egy, az illúziót látó lénytől, előnyöd van az ellene irányuló támadódobásokon. Bónuszakcióként az illúziót legfeljebb 50 lábbal mozgathatod egy általad látott, szabad helyre, amely legfeljebb 120 lábra van tőled. 6. szinttől, amikor létrehozod vagy mozgatod az illúziót, helyet cserélhetsz vele.",
+          "description": "Bónuszakcióként felhasználsz egy Isteni Energia töltetet, és létrehozod önmagad tökéletes, látható illúzióját egy általad látott, 30 lábon belüli szabad helyen. Az illúzió megfoghatatlan, nem foglal helyet, 1 percig tart, és megszűnik, ha elbocsátod vagy Cselekvőképtelenné válsz. Amíg fennáll, úgy varázsolhatsz, mintha az illúzió terében lennél, de a saját érzékeidet használod. Ha te és az illúzió is 5 lábon belül vagytok egy, az illúziót látó lénytől, előnyöd van az ellene irányuló támadódobásokon. Bónuszakcióként az illúziót legfeljebb 30 lábbal mozgathatod egy általad látott, szabad helyre, amely legfeljebb 120 lábra van tőled. 6. szinttől, amikor létrehozod vagy mozgatod az illúziót, helyet cserélhetsz vele.",
           "activation": "bonus",
           "effects": []
         },
@@ -1733,7 +1733,7 @@
           "level": 3,
           "activation": "bonus",
           "effects": [],
-          "description": "Bónuszakcióként elköltheted az Alakváltásod egy használatát, hogy állatalak helyett csillagformát ölts. Megőrzöd a játékstatisztikáidat, tested fénylővé válik, és 10 percig 10 láb sugarú erős fényt, valamint további 10 láb sugarú félhomályt árasztasz. A forma idő előtt véget ér, ha külön akció nélkül megszünteted, Cselekvőképtelen állapotba kerülsz, vagy ismét használod ezt a képességet. A forma felvételekor válassz egy csillagképet: Íjász, Kehely vagy Sárkány. Íjász: a forma felvételekor, majd a további köreidben bónuszakcióként távolsági varázslattámadást végezhetsz egy 60 lábon belüli lény ellen; találatkor 1d8 + Bölcsesség-módosító sugárzó sebzést okozol. Kehely: amikor varázshely felhasználásával olyan varázslatot mondasz el, amely életerőt állít vissza, te vagy egy 50 lábon belüli lény 1d8 + Bölcsesség-módosító életerőt gyógyul. Sárkány: amikor Intelligencia- vagy Bölcsesség-próbát végzel, vagy Koncentráció fenntartásához Állóképesség-mentődobást teszel, a d20-on elért 9-es vagy kisebb eredményt 10-ként kezelheted."
+          "description": "Bónuszakcióként elköltheted az Alakváltásod egy használatát, hogy állatalak helyett csillagformát ölts. Megőrzöd a játékstatisztikáidat, tested fénylővé válik, és 10 percig 10 láb sugarú erős fényt, valamint további 10 láb sugarú félhomályt árasztasz. A forma idő előtt véget ér, ha külön akció nélkül megszünteted, Cselekvőképtelen állapotba kerülsz, vagy ismét használod ezt a képességet. A forma felvételekor válassz egy csillagképet: Íjász, Kehely vagy Sárkány. Íjász: a forma felvételekor, majd a további köreidben bónuszakcióként távolsági varázslattámadást végezhetsz egy 60 lábon belüli lény ellen; találatkor 1d8 + Bölcsesség-módosító sugárzó sebzést okozol. Kehely: amikor varázshely felhasználásával olyan varázslatot mondasz el, amely életerőt állít vissza, te vagy egy 30 lábon belüli lény 1d8 + Bölcsesség-módosító életerőt gyógyul. Sárkány: amikor Intelligencia- vagy Bölcsesség-próbát végzel, vagy Koncentráció fenntartásához Állóképesség-mentődobást teszel, a d20-on elért 9-es vagy kisebb eredményt 10-ként kezelheted."
         },
         {
           "id": "cosmic-omen",
@@ -1741,7 +1741,7 @@
           "level": 6,
           "activation": "reaction",
           "effects": [],
-          "description": "Hosszú pihenő végén a Csillagtérképed segítségével előjeleket olvasol, és dobsz egy kockával. Páros eredmény esetén Jószerencse, páratlan eredmény esetén Baljós jel hatást kapsz a következő hosszú pihenőd végéig. Jószerencse: amikor egy általad látott, 30 lábon belüli lény d20-as próbát készül dobni, reakcióként dobhatsz 1d6-ot, és hozzáadhatod az eredményhez. Baljós jel: amikor egy általad látott, 50 lábon belüli lény d20-as próbát készül dobni, reakcióként dobhatsz 1d6-ot, és levonhatod az eredményből. A reakciót a Bölcsesség-módosítóddal megegyező alkalommal használhatod (legalább egyszer); minden használatát hosszú pihenő végén visszanyered."
+          "description": "Hosszú pihenő végén a Csillagtérképed segítségével előjeleket olvasol, és dobsz egy kockával. Páros eredmény esetén Jószerencse, páratlan eredmény esetén Baljós jel hatást kapsz a következő hosszú pihenőd végéig. Jószerencse: amikor egy általad látott, 30 lábon belüli lény d20-as próbát készül dobni, reakcióként dobhatsz 1d6-ot, és hozzáadhatod az eredményhez. Baljós jel: amikor egy általad látott, 30 lábon belüli lény d20-as próbát készül dobni, reakcióként dobhatsz 1d6-ot, és levonhatod az eredményből. A reakciót a Bölcsesség-módosítóddal megegyező alkalommal használhatod (legalább egyszer); minden használatát hosszú pihenő végén visszanyered."
         },
         {
           "id": "twinkling-constellations",
@@ -1771,7 +1771,7 @@
           "id": "combat-superiority",
           "name": "Harci fölény (Combat Superiority)",
           "level": 3,
-          "description": "Három általad választott manővert tanulsz. Egy támadáshoz csak egy manővert használhatsz. A 7., 10. és 15. Harcos-szinten további két-két manővert tanulsz; minden új manőver tanulásakor egy ismert manővert másikra cserélhetsz. Négy Fölénykockád van, mindegyik d8; minden elköltött kockát visszanyersz rövid vagy hosszú pihenő végén. A kockák száma 7. szinten 5-re, 15. szinten 6-ra nő. A manőverek mentő DC-je 8 + az általad választott Erő- vagy Ügyesség-módosító + jártassági bónusz. Egy manővert csak akkor használhatsz, ha rendelkezel elérhető Fölénykockával.\n\nManőverek:\n• Rajtaütés (Ambush): amikor Ügyesség (Lopakodás) próbát vagy Kezdeményezés-dobást végzel, elkölthetsz egy Fölénykockát, és hozzáadhatod az eredményt; Cselekvőképtelen állapotban nem használhatod.\n• Helycsere (Bait and Switch): a körödben, ha 5 lábon belül vagy egy lénytől, elkölthetsz egy kockát és legalább 5 láb mozgással helyet cserélhetsz vele, ha készséges és nem Cselekvőképtelen. Ez a mozgás nem vált ki lehetőség szerinti támadást. Dobj a kockával: a következő köröd kezdetéig te vagy a másik lény (választásod szerint) a dobott értékkel megegyező AC-bónuszt kap.\n• Parancsnoki csapás (Commander's Strike): a Támadás akciód során az egyik támadásod helyett irányíthatsz egy társadat csapásra. Válassz egy látó- vagy hallótávolságban lévő készséges lényt, és költs el egy kockát; a társad reakcióként fegyveres vagy fegyvertelen támadást hajthat végre, és találatkor hozzáadja a kockát a sebzéshez.\n• Parancsoló jelenlét (Commanding Presence): Karizma (Megfélemlítés, Előadás vagy Meggyőzés) próbához elkölthetsz egy kockát, és hozzáadhatod a dobott értéket.\n• Lefegyverző támadás (Disarming Attack): támadódobással elért találatkor elkölthetsz egy kockát, hozzáadod a sebzéshez, és a célpont Erő-mentőt tesz; sikertelenség esetén elejti az általad választott, kezében tartott tárgyat, amely a saját területére esik.\n• Figyelemelterelő csapás (Distracting Strike): találatkor elkölthetsz egy kockát és hozzáadod a sebzéshez; a célpont elleni következő támadódobás előnyt kap, ha azt nem te hajtod végre és a következő köröd kezdete előtt történik.\n• Kitérő lábmunka (Evasive Footwork): bónuszakcióként elkölthetsz egy kockát és Visszavonulás akciót hajthatsz végre; dobd el a kockát, és a dobott értékkel nő az AC-d a következő köröd kezdetéig.\n• Cseles támadás (Feinting Attack): bónuszakcióként elkölthetsz egy kockát, és kiválasztasz egy 5 lábon belüli lényt. Előnyt kapsz a következő ellene végrehajtott támadódobásodra ebben a körben; találatkor hozzáadod a kockát a sebzéshez.\n• Provokáló támadás (Goading Attack): találatkor elkölthetsz egy kockát és hozzáadod a sebzéshez; a célpont Bölcsesség-mentőt tesz, sikertelenség esetén a következő köröd végéig hátrányt kap a rajtad kívüli célpontok elleni támadásaira.\n• Kitörő támadás (Lunging Attack): bónuszakcióként elkölthetsz egy kockát és Roham akciót hajthatsz végre. Ha a Támadás akciód egyik közelharci találata előtt közvetlenül legalább 5 lábat mozogtál egyenes vonalban, hozzáadod a kockát a sebzéshez.\n• Helyezkedő csapás (Maneuvering Attack): találatkor elkölthetsz egy kockát és hozzáadod a sebzéshez; válassz egy látó- vagy hallótávolságban lévő készséges társadat, aki reakcióként legfeljebb fél sebességgel mozoghat anélkül, hogy a célpontod lehetőség szerinti támadást válthatna ki ellene.\n• Fenyegető támadás (Menacing Attack): találatkor elkölthetsz egy kockát és hozzáadod a sebzéshez; a célpont Bölcsesség-mentőt tesz, sikertelenség esetén a következő köröd végéig Rémült állapotba kerül.\n• Hárítás (Parry): amikor egy másik lény közelharci támadódobással megsebez, reakcióként elkölthetsz egy kockát, és a sebzést a kocka eredményével + Erő- vagy Ügyesség-módosítóddal csökkented.\n• Pontos támadás (Precision Attack): amikor elhibázol egy támadódobást, elkölthetsz egy kockát, és hozzáadhatod az eredményt a támadódobáshoz, ami így találattá válhat.\n• Lökő támadás (Pushing Attack): fegyveres vagy fegyvertelen találatkor elkölthetsz egy kockát és hozzáadod a sebzéshez; ha a célpont Nagy vagy kisebb, Erő-mentőt tesz, sikertelenség esetén legfeljebb 15 lábbal közvetlenül eltávolodik tőled.\n• Bátorítás (Rally): bónuszakcióként elkölthetsz egy kockát, és kiválaszthatsz egy 50 lábon belüli, látó- vagy hallótávolságban lévő szövetségest. A lény a kocka eredményével + Harcos-szinted felével (lefelé kerekítve) megegyező ideiglenes ÉP-t kap.\n• Visszavágás (Riposte): amikor egy lény közelharci támadódobással elhibáz téged, reakcióként elkölthetsz egy kockát és fegyveres vagy fegyvertelen közelharci támadást végezhetsz ellene; találatkor hozzáadod a kockát a sebzéshez.\n• Kaszáló támadás (Sweeping Attack): közelharci támadódobással eltalálsz egy lényt fegyverrel vagy fegyvertelen csapással; elkölthetsz egy kockát, és választhatsz egy másik, az eredeti célponttól 5 lábon belüli, elérhető lényt. Ha az eredeti támadódobás a másik lényt is eltalálná, az a kocka eredményével megegyező, az eredeti támadással azonos típusú sebzést szenved.\n• Taktikai értékelés (Tactical Assessment): Intelligencia (Történelem vagy Nyomozás) vagy Bölcsesség (Megérzés) próbához elkölthetsz egy kockát, és hozzáadhatod az eredményt.\n• Buktató támadás (Trip Attack): fegyveres vagy fegyvertelen találatkor elkölthetsz egy kockát és hozzáadod a sebzéshez; ha a célpont Nagy vagy kisebb, Erő-mentőt tesz, sikertelenség esetén Földre döntött állapotba kerül.",
+          "description": "Három általad választott manővert tanulsz. Egy támadáshoz csak egy manővert használhatsz. A 7., 10. és 15. Harcos-szinten további két-két manővert tanulsz; minden új manőver tanulásakor egy ismert manővert másikra cserélhetsz. Négy Fölénykockád van, mindegyik d8; minden elköltött kockát visszanyersz rövid vagy hosszú pihenő végén. A kockák száma 7. szinten 5-re, 15. szinten 6-ra nő. A manőverek mentő DC-je 8 + az általad választott Erő- vagy Ügyesség-módosító + jártassági bónusz. Egy manővert csak akkor használhatsz, ha rendelkezel elérhető Fölénykockával.\n\nManőverek:\n• Rajtaütés (Ambush): amikor Ügyesség (Lopakodás) próbát vagy Kezdeményezés-dobást végzel, elkölthetsz egy Fölénykockát, és hozzáadhatod az eredményt; Cselekvőképtelen állapotban nem használhatod.\n• Helycsere (Bait and Switch): a körödben, ha 5 lábon belül vagy egy lénytől, elkölthetsz egy kockát és legalább 5 láb mozgással helyet cserélhetsz vele, ha készséges és nem Cselekvőképtelen. Ez a mozgás nem vált ki lehetőség szerinti támadást. Dobj a kockával: a következő köröd kezdetéig te vagy a másik lény (választásod szerint) a dobott értékkel megegyező AC-bónuszt kap.\n• Parancsnoki csapás (Commander's Strike): a Támadás akciód során az egyik támadásod helyett irányíthatsz egy társadat csapásra. Válassz egy látó- vagy hallótávolságban lévő készséges lényt, és költs el egy kockát; a társad reakcióként fegyveres vagy fegyvertelen támadást hajthat végre, és találatkor hozzáadja a kockát a sebzéshez.\n• Parancsoló jelenlét (Commanding Presence): Karizma (Megfélemlítés, Előadás vagy Meggyőzés) próbához elkölthetsz egy kockát, és hozzáadhatod a dobott értéket.\n• Lefegyverző támadás (Disarming Attack): támadódobással elért találatkor elkölthetsz egy kockát, hozzáadod a sebzéshez, és a célpont Erő-mentőt tesz; sikertelenség esetén elejti az általad választott, kezében tartott tárgyat, amely a saját területére esik.\n• Figyelemelterelő csapás (Distracting Strike): találatkor elkölthetsz egy kockát és hozzáadod a sebzéshez; a célpont elleni következő támadódobás előnyt kap, ha azt nem te hajtod végre és a következő köröd kezdete előtt történik.\n• Kitérő lábmunka (Evasive Footwork): bónuszakcióként elkölthetsz egy kockát és Visszavonulás akciót hajthatsz végre; dobd el a kockát, és a dobott értékkel nő az AC-d a következő köröd kezdetéig.\n• Cseles támadás (Feinting Attack): bónuszakcióként elkölthetsz egy kockát, és kiválasztasz egy 5 lábon belüli lényt. Előnyt kapsz a következő ellene végrehajtott támadódobásodra ebben a körben; találatkor hozzáadod a kockát a sebzéshez.\n• Provokáló támadás (Goading Attack): találatkor elkölthetsz egy kockát és hozzáadod a sebzéshez; a célpont Bölcsesség-mentőt tesz, sikertelenség esetén a következő köröd végéig hátrányt kap a rajtad kívüli célpontok elleni támadásaira.\n• Kitörő támadás (Lunging Attack): bónuszakcióként elkölthetsz egy kockát és Roham akciót hajthatsz végre. Ha a Támadás akciód egyik közelharci találata előtt közvetlenül legalább 5 lábat mozogtál egyenes vonalban, hozzáadod a kockát a sebzéshez.\n• Helyezkedő csapás (Maneuvering Attack): találatkor elkölthetsz egy kockát és hozzáadod a sebzéshez; válassz egy látó- vagy hallótávolságban lévő készséges társadat, aki reakcióként legfeljebb fél sebességgel mozoghat anélkül, hogy a célpontod lehetőség szerinti támadást válthatna ki ellene.\n• Fenyegető támadás (Menacing Attack): találatkor elkölthetsz egy kockát és hozzáadod a sebzéshez; a célpont Bölcsesség-mentőt tesz, sikertelenség esetén a következő köröd végéig Rémült állapotba kerül.\n• Hárítás (Parry): amikor egy másik lény közelharci támadódobással megsebez, reakcióként elkölthetsz egy kockát, és a sebzést a kocka eredményével + Erő- vagy Ügyesség-módosítóddal csökkented.\n• Pontos támadás (Precision Attack): amikor elhibázol egy támadódobást, elkölthetsz egy kockát, és hozzáadhatod az eredményt a támadódobáshoz, ami így találattá válhat.\n• Lökő támadás (Pushing Attack): fegyveres vagy fegyvertelen találatkor elkölthetsz egy kockát és hozzáadod a sebzéshez; ha a célpont Nagy vagy kisebb, Erő-mentőt tesz, sikertelenség esetén legfeljebb 15 lábbal közvetlenül eltávolodik tőled.\n• Bátorítás (Rally): bónuszakcióként elkölthetsz egy kockát, és kiválaszthatsz egy 30 lábon belüli, látó- vagy hallótávolságban lévő szövetségest. A lény a kocka eredményével + Harcos-szinted felével (lefelé kerekítve) megegyező ideiglenes ÉP-t kap.\n• Visszavágás (Riposte): amikor egy lény közelharci támadódobással elhibáz téged, reakcióként elkölthetsz egy kockát és fegyveres vagy fegyvertelen közelharci támadást végezhetsz ellene; találatkor hozzáadod a kockát a sebzéshez.\n• Kaszáló támadás (Sweeping Attack): közelharci támadódobással eltalálsz egy lényt fegyverrel vagy fegyvertelen csapással; elkölthetsz egy kockát, és választhatsz egy másik, az eredeti célponttól 5 lábon belüli, elérhető lényt. Ha az eredeti támadódobás a másik lényt is eltalálná, az a kocka eredményével megegyező, az eredeti támadással azonos típusú sebzést szenved.\n• Taktikai értékelés (Tactical Assessment): Intelligencia (Történelem vagy Nyomozás) vagy Bölcsesség (Megérzés) próbához elkölthetsz egy kockát, és hozzáadhatod az eredményt.\n• Buktató támadás (Trip Attack): fegyveres vagy fegyvertelen találatkor elkölthetsz egy kockát és hozzáadod a sebzéshez; ha a célpont Nagy vagy kisebb, Erő-mentőt tesz, sikertelenség esetén Földre döntött állapotba kerül.",
           "activation": "passive",
           "effects": [],
           "uses": {
@@ -1960,7 +1960,7 @@
           "id": "psionic-power",
           "name": "Pszionikus erő (Psionic Power)",
           "level": 3,
-          "description": "Pszionikus energia-kockáid száma és mérete: 3. Harcos-szint: 4d6; 5. szint: 6d8; 9. szint: 8d8; 11. szint: 8d10; 13. szint: 10d10; 17. szint: 12d12. Egy elköltött kockát rövid pihenő végén, az összeset hosszú pihenő végén visszanyered. A képességeid csak e kockákat használják. Védőmező: amikor te vagy egy általad látott, 30 lábon belüli lény sebzést szenved, reakcióként elkölthetsz egy kockát, és a dobott értékkel + Intelligencia-módosítóddal (legalább 1) csökkentheted a sebzést. Pszionikus csapás: körönként egyszer, közvetlenül azután, hogy fegyveres támadással eltalálsz egy 30 lábon belüli célpontot és sebzést okozol neki, elkölthetsz egy kockát; a célpont a dobott érték + Intelligencia-módosítód értékű erősebzést szenved. Telekinetikus mozgatás: mágikus cselekvésként válassz egy általad látott, 30 lábon belüli tárgyat vagy lényt. A tárgy legfeljebb Nagy méretű és szabadon mozgatható lehet; a lény rajtad kívül készséges lehet. A célpontot legfeljebb 50 lábra egy általad látott, szabad helyre mozgatod. Apró tárgyat a kezedbe idézhetsz vagy onnan elmozdíthatsz. Használat után rövid vagy hosszú pihenőig nem használhatod újra, kivéve, ha elköltesz egy Pszionikus energia-kockát a használat visszaállítására.",
+          "description": "Pszionikus energia-kockáid száma és mérete: 3. Harcos-szint: 4d6; 5. szint: 6d8; 9. szint: 8d8; 11. szint: 8d10; 13. szint: 10d10; 17. szint: 12d12. Egy elköltött kockát rövid pihenő végén, az összeset hosszú pihenő végén visszanyered. A képességeid csak e kockákat használják. Védőmező: amikor te vagy egy általad látott, 30 lábon belüli lény sebzést szenved, reakcióként elkölthetsz egy kockát, és a dobott értékkel + Intelligencia-módosítóddal (legalább 1) csökkentheted a sebzést. Pszionikus csapás: körönként egyszer, közvetlenül azután, hogy fegyveres támadással eltalálsz egy 30 lábon belüli célpontot és sebzést okozol neki, elkölthetsz egy kockát; a célpont a dobott érték + Intelligencia-módosítód értékű erősebzést szenved. Telekinetikus mozgatás: mágikus cselekvésként válassz egy általad látott, 30 lábon belüli tárgyat vagy lényt. A tárgy legfeljebb Nagy méretű és szabadon mozgatható lehet; a lény rajtad kívül készséges lehet. A célpontot legfeljebb 30 lábra egy általad látott, szabad helyre mozgatod. Apró tárgyat a kezedbe idézhetsz vagy onnan elmozdíthatsz. Használat után rövid vagy hosszú pihenőig nem használhatod újra, kivéve, ha elköltesz egy Pszionikus energia-kockát a használat visszaállítására.",
           "activation": "passive",
           "effects": [],
           "uses": {
@@ -2959,12 +2959,12 @@
     {
       "id": "fire-bolt",
       "name": "Tűznyaláb",
-      "source": "SRD5.2",
+      "source": "PHB2024",
       "level": 0,
       "castingTime": "1 akció",
       "range": "120 láb",
       "components": {
-        "verbal": false,
+        "verbal": true,
         "somatic": true,
         "material": false,
         "materialDescription": ""
@@ -2975,7 +2975,18 @@
       "damageFormula": "1d10",
       "damageType": "tűz",
       "features": [],
-      "englishName": "Fire Bolt"
+      "englishName": "Fire Bolt",
+      "school": "Evokáció",
+      "duration": "Azonnali",
+      "description": "Tűzlövedéket küldesz egy hatótávon belüli lényre vagy tárgyra. Távolsági varázslattámadással találat esetén 1d10 tűzsebzést okozol. A viselés vagy hordozás alatt nem álló gyúlékony tárgy kigyullad, ha eltalálod. A sebzés teljes karakterszint szerint 5. szinten 2d10, 11. szinten 3d10, 17. szinten 4d10.",
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "wizard"
+      ]
     },
     {
       "id": "burning-hands",
@@ -3047,7 +3058,7 @@
     {
       "id": "mage-hand",
       "name": "Máguskezek",
-      "source": "SRD5.2",
+      "source": "PHB2024",
       "level": 0,
       "castingTime": "1 akció",
       "range": "30 láb",
@@ -3058,7 +3069,22 @@
         "materialDescription": ""
       },
       "features": [],
-      "englishName": "Mage Hand"
+      "englishName": "Mage Hand",
+      "school": "Konjuráció",
+      "duration": "1 perc",
+      "description": "A hatótávon belül választott ponton lebegő szellemkéz jelenik meg egy percre. Eltűnik, ha 30 lábnál távolabb kerül tőled vagy ismét elmondod a varázslatot. Elmondáskor tárgyat mozgathatsz, nyitott tárolóba pakolhatsz vagy kivehetsz belőle, záratlan ajtót vagy tárolót nyithatsz, illetve kiönthetsz egy fiolát. Későbbi köreidben Mágia akcióval ismét irányíthatod, és közben legfeljebb 30 lábbal mozgathatod. Nem támadhat, nem aktivál mágikus tárgyakat, és legfeljebb 10 fontot emelhet.",
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ]
     },
     {
       "id": "guidance",
@@ -3374,7 +3400,7 @@
       "name": "Víz létrehozása vagy eltüntetése",
       "level": 1,
       "school": "Transzmutáció",
-      "description": "Vizet teremtesz vagy semmisítesz meg a hatótávon belül. Teremtéskor legfeljebb 10 gallon tiszta vizet hozhatsz létre egy nyitott edényben, vagy esőt idézhetsz egy 50 láb oldalhosszúságú kockában, amely eloltja a szabad lángokat. Elpusztításkor legfeljebb 10 gallon vizet semmisíthetsz meg egy nyitott edényben, vagy ködöt oszlathatsz fel egy 5 láb oldalhosszúságú kockában. Minden, az 1. szint feletti varázslathelyszint után további 10 gallonnal növelheted a létrehozott vagy elpusztított víz mennyiségét, illetve 5 lábbal a kocka oldalhosszúságát.",
+      "description": "Vizet teremtesz vagy semmisítesz meg a hatótávon belül. Teremtéskor legfeljebb 10 gallon tiszta vizet hozhatsz létre egy nyitott edényben, vagy esőt idézhetsz egy 30 láb oldalhosszúságú kockában, amely eloltja a szabad lángokat. Elpusztításkor legfeljebb 10 gallon vizet semmisíthetsz meg egy nyitott edényben, vagy ködöt oszlathatsz fel egy 30 láb oldalhosszúságú kockában. Minden, az 1. szint feletti varázslathelyszint után további 10 gallonnal növelheted a létrehozott vagy elpusztított víz mennyiségét, illetve 5 lábbal a kocka oldalhosszúságát.",
       "castingTime": "1 akció",
       "range": "30 láb",
       "duration": "Azonnali",
@@ -3403,7 +3429,7 @@
       "name": "Gonosz és jó érzékelése",
       "level": 1,
       "school": "Jóslás",
-      "description": "A varázslat időtartama alatt 50 lábon belül érzékeled az Aberrációk, Égi lények, Elemi lények, Tündérek, Alvilági lények és Élőholtak helyét. Azt is érzékeled, hogy a területen aktív-e a Felszentelés (Hallow) varázslat, és ha igen, hol. Az érzékelést 1 láb kő, föld vagy fa, 1 hüvelyk fém, illetve vékony ólomlemez blokkolja.",
+      "description": "A varázslat időtartama alatt 30 lábon belül érzékeled az Aberrációk, Égi lények, Elemi lények, Tündérek, Alvilági lények és Élőholtak helyét. Azt is érzékeled, hogy a területen aktív-e a Felszentelés (Hallow) varázslat, és ha igen, hol. Az érzékelést 1 láb kő, föld vagy fa, 1 hüvelyk fém, illetve vékony ólomlemez blokkolja.",
       "castingTime": "1 akció",
       "range": "Önmagad",
       "duration": "Összpontosítás, legfeljebb 10 perc",
@@ -3432,7 +3458,7 @@
       "name": "Mágia érzékelése",
       "level": 1,
       "school": "Jóslás",
-      "description": "A varázslat időtartama alatt 50 lábon belül érzékeled a mágikus hatások jelenlétét. Ha mágiát észlelsz, Mágia akcióként megvizsgálhatod a területen általad látott, mágiát hordozó lény vagy tárgy halvány auráját; ha a hatást varázslat hozta létre, megismered annak mágiaiskoláját. Az érzékelést 1 láb kő, föld vagy fa, 1 hüvelyk fém, illetve vékony ólomlemez blokkolja.",
+      "description": "A varázslat időtartama alatt 30 lábon belül érzékeled a mágikus hatások jelenlétét. Ha mágiát észlelsz, Mágia akcióként megvizsgálhatod a területen általad látott, mágiát hordozó lény vagy tárgy halvány auráját; ha a hatást varázslat hozta létre, megismered annak mágiaiskoláját. Az érzékelést 1 láb kő, föld vagy fa, 1 hüvelyk fém, illetve vékony ólomlemez blokkolja.",
       "castingTime": "1 akció",
       "range": "Önmagad (30 láb)",
       "duration": "Összpontosítás, legfeljebb 10 perc",
@@ -4535,7 +4561,7 @@
       "school": "Abjuráció",
       "description": "Egy gyógyító szót szólsz, amely legfeljebb hat általad választott, hatótávon belüli lényhez jut el. Minden célpont visszanyer 2d4 + a varázslásodhoz használt képességmódosítóddal megegyező Életerőpontot. A varázslat nem hat élőhalottakra és szerkezetekre. Magasabb szintű varázslathely használatakor a gyógyítás minden, a 3. szint feletti varázslathelyszint után további 1d4-gyel nő.",
       "castingTime": "1 bónuszakció",
-      "range": "50 láb",
+      "range": "60 láb",
       "duration": "Azonnali",
       "components": {
         "verbal": true,
@@ -5377,9 +5403,9 @@
       "name": "Tömeges sebek gyógyítása",
       "level": 5,
       "school": "Abjuráció",
-      "description": "Gyógyító energia árad egy általad látott, hatótávon belüli pontból. Válassz legfeljebb hat lényt a pont körüli 50 láb sugarú gömbben; mindegyikük 5d8 + a varázslási képességmódosítód értékű életerőt nyer vissza. A varázslat nem hat élőhalottakra vagy szerkezetekre.",
+      "description": "Gyógyító energia árad egy általad látott, hatótávon belüli pontból. Válassz legfeljebb hat lényt a pont körüli 30 láb sugarú gömbben; mindegyikük 5d8 + a varázslási képességmódosítód értékű életerőt nyer vissza. A varázslat nem hat élőhalottakra vagy szerkezetekre.",
       "castingTime": "1 akció",
-      "range": "60 láb (50 láb sugarú gömb)",
+      "range": "60 láb (30 láb sugarú gömb)",
       "duration": "Azonnali",
       "components": {
         "verbal": true,
@@ -5618,7 +5644,7 @@
       "name": "Tiltott terület",
       "level": 6,
       "school": "Abjuráció",
-      "description": "Mágikus védőzónát hozol létre, amely legfeljebb 40 000 négyzetláb alapterületet és 50 láb magasságot fed le. A területre nem lehet teleportálni vagy portálon át belépni, és a zóna megakadályozza a síkok közötti utazást is. A varázslat létrehozásakor válassz egy vagy több lénytípust az aberrációk, égi lények, elementálok, tündérek, démonok és élőholtak közül, valamint sugárzó vagy nekrotikus sebzést. A kiválasztott típusú lények 5d10 sebzést szenvednek, ha a saját fordulójukban először belépnek a területre, vagy ott fejezik be a fordulójukat. Jelszóval kivételt adhatsz. A zóna nem fedheti át másik Tiltott terület zónáját. Ha ugyanott 50 egymást követő napon elvarázsolod, a hatás eloszlatásig tart.",
+      "description": "Mágikus védőzónát hozol létre, amely legfeljebb 40 000 négyzetláb alapterületet és 30 láb magasságot fed le. A területre nem lehet teleportálni vagy portálon át belépni, és a zóna megakadályozza a síkok közötti utazást is. A varázslat létrehozásakor válassz egy vagy több lénytípust az aberrációk, égi lények, elementálok, tündérek, démonok és élőholtak közül, valamint sugárzó vagy nekrotikus sebzést. A kiválasztott típusú lények 5d10 sebzést szenvednek, ha a saját fordulójukban először belépnek a területre, vagy ott fejezik be a fordulójukat. Jelszóval kivételt adhatsz. A zóna nem fedheti át másik Tiltott terület zónáját. Ha ugyanott 30 egymást követő napon elvarázsolod, a hatás eloszlatásig tart.",
       "castingTime": "10 perc",
       "range": "Érintés",
       "duration": "1 nap",
@@ -5768,7 +5794,7 @@
       "name": "Napsugár",
       "level": 6,
       "school": "Evokáció",
-      "description": "Egy 5 láb széles és 60 láb hosszú fénysugarat bocsátasz ki magadból. A vonalban lévő minden lény Állóképesség mentődobást tesz; sikertelenség esetén 6d8 sugárzó sebzést szenved, és a következő köröd kezdetéig Vak állapotba kerül. Siker esetén csak feleannyi sebzést szenved. A varázslat végéig Mágikus akcióként újabb fénysugarat hozhatsz létre. Az időtartam alatt ragyogó fénygömb lebeg feletted: 50 láb sugarú fényes és további 50 láb sugarú halvány fényt ad. Ez a fény napfénynek számít.",
+      "description": "Egy 5 láb széles és 60 láb hosszú fénysugarat bocsátasz ki magadból. A vonalban lévő minden lény Állóképesség mentődobást tesz; sikertelenség esetén 6d8 sugárzó sebzést szenved, és a következő köröd kezdetéig Vak állapotba kerül. Siker esetén csak feleannyi sebzést szenved. A varázslat végéig Mágikus akcióként újabb fénysugarat hozhatsz létre. Az időtartam alatt ragyogó fénygömb lebeg feletted: 30 láb sugarú fényes és további 30 láb sugarú halvány fényt ad. Ez a fény napfénynek számít.",
       "castingTime": "1 akció",
       "range": "Önmagad (60 láb hosszú, 5 láb széles vonal)",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -6311,9 +6337,9 @@
       "name": "Tömeges gyógyítás",
       "level": 9,
       "school": "Abjuráció",
-      "description": "Gyógyító energia árad belőled. Legfeljebb 700 ÉP-t oszthatsz szét tetszőleges számú, általad látott, 50 lábon belüli lény között. A varázslattal meggyógyított lényekről a Megvakult, Megsüketült és Mérgezett állapot is lekerül.",
+      "description": "Gyógyító energia árad belőled. Legfeljebb 700 ÉP-t oszthatsz szét tetszőleges számú, általad látott, 60 lábon belüli lény között. A varázslattal meggyógyított lényekről a Megvakult, Megsüketült és Mérgezett állapot is lekerül.",
       "castingTime": "1 akció",
-      "range": "50 láb",
+      "range": "60 láb",
       "duration": "Azonnali",
       "components": {
         "verbal": true,
@@ -7124,6 +7150,93 @@
         "barbarian",
         "druid"
       ]
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "level": 1,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "wizard"
+      ],
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "id": "shield",
+      "name": "Pajzs",
+      "englishName": "Shield",
+      "school": "Abjuráció",
+      "castingTime": "1 reakció (ha támadódobással eltalálnak vagy a Mágikus lövedék célpontja leszel)",
+      "range": "Önmagad",
+      "duration": "1 kör",
+      "description": "Láthatatlan mágikus erőfal vesz körül. A következő köröd kezdetéig +5 Páncélosztályt kapsz, a kiváltó támadás ellen is. A Mágikus lövedék (Magic Missile) nem okozhat sebzést neked ezalatt."
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "level": 1,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "wizard"
+      ],
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy darab cserzett bőr"
+      },
+      "id": "mage-armor",
+      "name": "Máguspáncél",
+      "englishName": "Mage Armor",
+      "school": "Abjuráció",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "8 óra",
+      "description": "Érints meg egy beleegyező, páncélt nem viselő lényt. A hatás idején alap Páncélosztálya 13 + Ügyesség-módosító lesz. A varázslat megszűnik, ha a célpont páncélt vesz fel."
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "level": 1,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "wizard"
+      ],
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "id": "magic-missile",
+      "name": "Mágikus lövedék",
+      "englishName": "Magic Missile",
+      "school": "Evokáció",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Azonnali",
+      "description": "Három mágikus erőlövedéket hozol létre. Mindegyik automatikusan eltalál egy általad látott, hatótávon belüli lényt, és 1d4 + 1 erősebzést okoz. A lövedékek egyszerre érnek célba, és egy vagy több lényre oszthatók szét. Az 1. szint feletti minden varázslathelyszint további egy lövedéket ad. A célpontok közötti elosztást és sebzést külön vezesd."
     }
   ]
 }

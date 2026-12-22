@@ -1,3 +1,5 @@
+import { isBardSpell } from "./bard-spellbook";
+import { isDruidSpell } from "./druid-spellbook";
 import skillsData from "@/data/rules/skills.json";
 import abilitiesData from "@/data/rules/abilities.json";
 import characterOptionsData from "@/data/rules/character-options.json";
@@ -126,6 +128,20 @@ export const BACKGROUNDS: BackgroundDef[] = SRD_CONTENT.backgrounds.map((rule) =
 export const SUBCLASSES = SRD_CONTENT.subclasses;
 export const FEATS = SRD_CONTENT.feats;
 export const ITEMS = SRD_CONTENT.items;
+/** 2024 PHB Wizard list, levels 0–4; shared by the Eldritch Knight.
+ * A spell is only exposed when its record exists in the catalogue. */
+export const PHB_WIZARD_SPELL_IDS_BY_LEVEL = [
+  ["acid-splash","blade-ward","chill-touch","dancing-lights","elementalism","fire-bolt","friends","light","mage-hand","mending","message","mind-sliver","minor-illusion","poison-spray","prestidigitation","ray-of-frost","shocking-grasp","thunderclap","toll-the-dead","true-strike"],
+  ["alarm","burning-hands","charm-person","chromatic-orb","color-spray","comprehend-languages","detect-magic","disguise-self","expeditious-retreat","false-life","feather-fall","find-familiar","fog-cloud","grease","ice-knife","identify","illusory-script","jump","longstrider","mage-armor","magic-missile","protection-from-evil-and-good","ray-of-sickness","shield","silent-image","sleep","tashas-hideous-laughter","tensers-floating-disk","thunderwave","unseen-servant","witch-bolt"],
+  ["alter-self","arcane-lock","arcane-vigor","augury","blindness-deafness","blur","cloud-of-daggers","continual-flame","crown-of-madness","darkness","darkvision","detect-thoughts","dragons-breath","enhance-ability","enlarge-reduce","flaming-sphere","gentle-repose","gust-of-wind","hold-person","invisibility","knock","levitate","locate-object","magic-mouth","magic-weapon","melfs-acid-arrow","mind-spike","mirror-image","misty-step","nystuls-magic-aura","phantasmal-force","ray-of-enfeeblement","rope-trick","scorching-ray","see-invisibility","shatter","spider-climb","suggestion","web"],
+  ["animate-dead","bestow-curse","blink","clairvoyance","counterspell","dispel-magic","fear","feign-death","fireball","fly","gaseous-form","glyph-of-warding","haste","hypnotic-pattern","leomunds-tiny-hut","lightning-bolt","magic-circle","major-image","nondetection","phantom-steed","protection-from-energy","remove-curse","sending","sleet-storm","slow","speak-with-dead","stinking-cloud","summon-fey","summon-undead","tongues","vampiric-touch","water-breathing"],
+  ["arcane-eye","banishment","blight","charm-monster","confusion","conjure-minor-elementals","control-water","dimension-door","divination","evards-black-tentacles","fabricate","fire-shield","greater-invisibility","hallucinatory-terrain","ice-storm","leomunds-secret-chest","locate-creature","mordenkainens-faithful-hound","mordenkainens-private-sanctum","otilukes-resilient-sphere","phantasmal-killer","polymorph","stone-shape","stoneskin","summon-aberration","summon-construct","summon-elemental","vitriolic-sphere","wall-of-fire"],
+] as const;
+// 2024 PHB Cleric list; preserve shared spells when the merged catalogue is loaded.
+const phbClericSpellIds = new Set(["guidance","light","mending","resistance","sacred-flame","spare-the-dying","thaumaturgy","toll-the-dead","word-of-radiance","bane","bless","command","create-or-destroy-water","cure-wounds","detect-evil-and-good","detect-magic","detect-poison-and-disease","guiding-bolt","healing-word","inflict-wounds","protection-from-evil-and-good","purify-food-and-drink","sanctuary","shield-of-faith","aid","augury","blindness-deafness","calm-emotions","continual-flame","enhance-ability","find-traps","gentle-repose","hold-person","lesser-restoration","locate-object","prayer-of-healing","protection-from-poison","silence","spiritual-weapon","warding-bond","zone-of-truth","animate-dead","aura-of-vitality","beacon-of-hope","bestow-curse","clairvoyance","create-food-and-water","daylight","dispel-magic","feign-death","glyph-of-warding","magic-circle","mass-healing-word","meld-into-stone","protection-from-energy","remove-curse","revivify","sending","speak-with-dead","spirit-guardians","tongues","water-walk","aura-of-life","aura-of-purity","banishment","control-water","death-ward","divination","freedom-of-movement","guardian-of-faith","locate-creature","stone-shape","circle-of-power","commune","contagion","dispel-evil-and-good","flame-strike","geas","greater-restoration","hallow","insect-plague","legend-lore","mass-cure-wounds","planar-binding","raise-dead","scrying","summon-celestial","blade-barrier","create-undead","find-the-path","forbiddance","harm","heal","heroes-feast","planar-ally","sunbeam","true-seeing","word-of-recall","conjure-celestial","divine-word","etherealness","fire-storm","plane-shift","power-word-fortify","regenerate","resurrection","symbol","antimagic-field","control-weather","earthquake","holy-aura","sunburst","astral-projection","gate","mass-heal","power-word-heal","true-resurrection"]);
+const phbWizardSpellLevels = new Map<string, number>();
+PHB_WIZARD_SPELL_IDS_BY_LEVEL.forEach((ids, level) => ids.forEach(id => phbWizardSpellLevels.set(id, level)));
+
 const spellContentPacks: ContentPack["spells"][] = [
   SRD_CONTENT.spells,
   BARD_PHB_CONTENT.spells,
@@ -151,7 +167,16 @@ export const SPELLS = (() => {
     });
   }
 
-  return [...catalogue.values()];
+  return [...catalogue.values()].map(spell => {
+    const classes = [...new Set([
+      ...(spell.classes ?? []), ...(spell.classIds ?? []),
+      ...(phbWizardSpellLevels.get(spell.id) === spell.level ? ["wizard"] : []),
+      ...(phbClericSpellIds.has(spell.id) ? ["cleric"] : []),
+      ...(isBardSpell(spell) ? ["bard"] : []),
+      ...(isDruidSpell(spell) ? ["druid"] : []),
+    ])];
+    return classes.length ? { ...spell, classes, classIds: classes } : spell;
+  });
 })();
 
 /** Display a localized spell name together with its original English title. */

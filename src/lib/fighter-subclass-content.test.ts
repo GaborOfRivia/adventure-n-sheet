@@ -64,7 +64,9 @@ describe("2024 PHB Fighter subclasses", () => {
     const subclass = fighterSubclass("psi-warrior");
     expect(subclass?.features.map(({ id, level }) => [id, level])).toEqual([
       ["psionic-power", 3],
+      ["telekinetic-movement", 3],
       ["telekinetic-adept", 7],
+      ["psi-powered-leap", 7],
       ["guarded-mind", 10],
       ["bulwark-of-force", 15],
       ["telekinetic-master", 18],
@@ -81,6 +83,11 @@ describe("2024 PHB Fighter subclasses", () => {
         { level: 17, value: "12" },
       ] },
     });
+    expect(subclass?.features.find(({ id }) => id === "telekinetic-movement")?.uses).toMatchObject({ max: "1", recharge: "short" });
+    expect(subclass?.features.find(({ id }) => id === "psi-powered-leap")?.uses).toMatchObject({ max: "1", recharge: "short" });
+    expect(subclass?.features.find(({ id }) => id === "telekinetic-master")?.activation).toBe("action");
+    expect(power?.description).toContain("legfeljebb 30 lábra");
+    expect(power?.description).not.toContain("50 lábra");
     expect(power?.description).toContain("4d6");
     expect(power?.description).toContain("12d12");
     expect(subclass?.features.find(({ id }) => id === "telekinetic-master")?.description).toContain("Telekinesis");

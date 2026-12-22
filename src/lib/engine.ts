@@ -920,6 +920,7 @@ export function deriveSheet(
   const starryFormActive = isCircleOfTheStars && starsDruidLevel >= 3 && character.druidStarryFormActive === true;
   const starryConstellation = character.druidStarryFormConstellation ?? "archer";
   const damageResistances: string[] = [];
+  if (fighterLevel >= 10 && character.subclasses?.fighter === "psi-warrior") damageResistances.push("psychic");
   const featureResources: DerivedResource[] = [];
   const landWardResistance = druidNatureWardResistance(
     classLevelMap.druid ?? 0,
@@ -1111,10 +1112,11 @@ export function deriveSheet(
     : equipmentState.usingShield
       ? equipmentState.shieldBonus
       : character.usingShield === true ? 2 : 0;
+  const psiBulwarkSelf = fighterLevel >= 15 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorBulwarkSelf === true && (character.psiWarriorBulwarkRounds ?? 0) > 0 && !isIncapacitated && character.hp.current > 0;
   const armorClass = Math.max(
     baseArmorClass + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
     barkskinOnSelf ? 17 : 0,
-  );
+  ) + (psiBulwarkSelf ? 2 : 0);
   const initiative =
     setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0);
   const fastMovementBonus = barbarianLevel >= 5 && !wearingHeavyArmor ? 10 : 0;
@@ -1130,7 +1132,8 @@ export function deriveSheet(
     : Math.max(isCircleOfTheSea && seaDruidLevel >= 10 && wrathOfSeaActive ? speed : 0, starryDragonFlySpeed);
   const canHover = starryDragonFlySpeed > 0;
   const swimSpeed = swimSpeedValue > 0 ? swimSpeedValue : undefined;
-  const flySpeed = flySpeedValue > 0 ? flySpeedValue : undefined;
+  const psiFlySpeed = fighterLevel >= 7 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorLeapActive === true ? speed * 2 : 0;
+  const flySpeed = Math.max(flySpeedValue, psiFlySpeed) || undefined;
   const hitPointsMax =
     setValues["hp.max"] ??
     calculateHitPoints(classRules, baseAbilities.con.modifier, character.hitPointGains) + (modifiers["hp.max"] ?? 0);
@@ -1152,7 +1155,7 @@ export function deriveSheet(
         ability,
         {
           proficiency,
-          bonus: beastBonus === undefined ? characterBonus : Math.max(characterBonus, beastBonus),
+          bonus: (beastBonus === undefined ? characterBonus : Math.max(characterBonus, beastBonus)) + (ability === "dex" && psiBulwarkSelf ? 2 : 0),
         },
       ];
     }),
@@ -1320,6 +1323,15 @@ export function applyRest(
   return {
     ...character,
     fighterBattleMasterSuperiorityDiceUsed: 0,
+    fighterEldritchKnightAttackActions: {},
+    ...(character.subclasses?.fighter === "eldritch-knight" ? { fighterChampionTurnStarted: false, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, turnActionUsage: { action: false, bonusAction: false, reaction: false } } : {}),
+    psiWarriorStrikeUsedThisTurn: false,
+    psiWarriorGuardedMindAvailable: false,
+    psiWarriorLeapActive: false,
+    psiWarriorBulwarkRounds: 0,
+    psiWarriorBulwarkSelf: false,
+    psiWarriorBulwarkTargets: [],
+    ...(character.subclasses?.fighter === "psi-warrior" && character.concentrationSpell?.spellId === "telekinesis" ? { concentrationSpell: undefined } : {}),
     fighterBattleMasterKnowYourEnemyUsedSinceLongRest:
       rest === "long" ? false : character.fighterBattleMasterKnowYourEnemyUsedSinceLongRest,
     unbreakableMajestyActive: false,

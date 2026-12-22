@@ -175,6 +175,9 @@ export interface WildShapeForm {
   notes?: string;
 }
 
+export type EldritchKnightAttackSource = "normal" | "surge";
+export interface EldritchKnightAttackAction { used: number; warMagicUsed: boolean; improvedWarMagicUsed?: boolean }
+
 export interface Character {
   portraitId?: string;
   /** Manual combat/turn tracking for turn-start class features. */
@@ -236,8 +239,17 @@ export interface Character {
   fighterBattleMasterSuperiorityDiceUsed?: number;
   /** Whether Relentless replaced a Superiority Die this turn. */
   fighterBattleMasterRelentlessUsedThisTurn?: boolean;
+  fighterBattleMasterLungingDieSides?: number;
   /** Whether Know Your Enemy's free use has been expended since the last Long Rest. */
   fighterBattleMasterKnowYourEnemyUsedSinceLongRest?: boolean;
+  /** Temporary Psi Warrior effects, independent of the shared energy-die resource pool. */
+  psiWarriorStrikeUsedThisTurn?: boolean;
+  psiWarriorGuardedMindAvailable?: boolean;
+  psiWarriorLeapActive?: boolean;
+  psiWarriorBulwarkRounds?: number;
+  psiWarriorBulwarkSelf?: boolean;
+  psiWarriorBulwarkTargets?: string[];
+
   fighterFightingStyleFeatIds?: string[];
   /** Whether Action Surge has already been used on the current turn. */
   fighterActionSurgeUsedThisTurn?: boolean;
@@ -267,6 +279,12 @@ export interface Character {
   bardSpellReplacementLastChangedAtLevel?: number;
   /** Bard level at which a cantrip was last replaced. */
   bardCantripReplacementLastChangedAtLevel?: number;
+  /** Inventory IDs of the two bonded weapons; no reset on rests. */
+  fighterEldritchKnightBondedWeaponIds?: string[];
+  fighterEldritchKnightArcaneChargeUsedThisTurn?: boolean;
+  fighterEldritchStrikeTargets?: Array<{ name: string; turnStartsRemaining: number }>;
+  /** Attacks spent within each distinct Attack action in the current turn. */
+  fighterEldritchKnightAttackActions?: Partial<Record<EldritchKnightAttackSource, EldritchKnightAttackAction>>;
   /** Fighter level at which the Eldritch Knight last replaced a Wizard cantrip. */
   fighterEldritchKnightCantripReplacementLastChangedAtLevel?: number;
   /** Fighter level at which the Eldritch Knight last replaced a prepared Wizard spell. */
@@ -948,7 +966,7 @@ export function normalizeCharacter(
           .filter((defense, index, defenses) => defenses.findIndex((candidate) => candidate.id === defense.id) === index)
       : [],
     turnActionUsage: {
-      action: r.turnActionUsage?.action === true,
+      action: r.turnActionUsage?.action === true || (subclasses.fighter === "eldritch-knight" && r.fighterChampionTurnStarted === true && Number.isInteger(r.fighterEldritchKnightAttackActions?.normal?.used) && (r.fighterEldritchKnightAttackActions?.normal?.used ?? 0) > 0),
       bonusAction: r.turnActionUsage?.bonusAction === true,
       reaction: r.turnActionUsage?.reaction === true,
     },
@@ -1145,7 +1163,30 @@ export function normalizeCharacter(
           typeof choice === "string" && WEAPON_CATALOG.some((weapon) => weapon.id === choice) && all.indexOf(choice) === index ? choice : "")
       : [],
     fighterWeaponMasteryChangedSinceLongRest: r.fighterWeaponMasteryChangedSinceLongRest === true,
+    psiWarriorStrikeUsedThisTurn: r.psiWarriorStrikeUsedThisTurn === true,
+    psiWarriorGuardedMindAvailable: r.psiWarriorGuardedMindAvailable === true,
+    psiWarriorLeapActive: r.psiWarriorLeapActive === true,
+    psiWarriorBulwarkRounds: typeof r.psiWarriorBulwarkRounds === "number" && Number.isFinite(r.psiWarriorBulwarkRounds) ? Math.min(10, Math.max(0, Math.floor(r.psiWarriorBulwarkRounds))) : 0,
+    psiWarriorBulwarkSelf: r.psiWarriorBulwarkSelf === true,
+    psiWarriorBulwarkTargets: Array.isArray(r.psiWarriorBulwarkTargets) ? r.psiWarriorBulwarkTargets.filter((name: unknown): name is string => typeof name === "string" && name.trim().length > 0).slice(0, 20) : [],
+
     fighterActionSurgeUsedThisTurn: r.fighterActionSurgeUsedThisTurn === true,
+    fighterEldritchKnightBondedWeaponIds: Array.isArray(r.fighterEldritchKnightBondedWeaponIds) ? [...new Set(r.fighterEldritchKnightBondedWeaponIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0))].slice(0, 2) : [],
+    fighterEldritchKnightArcaneChargeUsedThisTurn: r.fighterEldritchKnightArcaneChargeUsedThisTurn === true && r.fighterActionSurgeUsedThisTurn === true,
+    fighterEldritchStrikeTargets: Array.isArray(r.fighterEldritchStrikeTargets) ? r.fighterEldritchStrikeTargets.filter(mark => mark && typeof mark.name === "string" && mark.name.trim() && (mark.turnStartsRemaining === 1 || mark.turnStartsRemaining === 2)).map(mark => ({ name: mark.name.trim(), turnStartsRemaining: mark.turnStartsRemaining })) : [],
+    fighterEldritchKnightAttackActions: (() => {
+      const level = classLevels.find(entry => entry.classId === "fighter")?.level ?? 0;
+      if (subclasses.fighter !== "eldritch-knight" || level < 7 || r.fighterChampionTurnStarted !== true) return {};
+      const maximum = level >= 20 ? 4 : level >= 11 ? 3 : 2;
+      const result: Partial<Record<EldritchKnightAttackSource, EldritchKnightAttackAction>> = {};
+      for (const source of ["normal", "surge"] as const) {
+        if (source === "surge" && r.fighterActionSurgeUsedThisTurn !== true) continue;
+        const state = r.fighterEldritchKnightAttackActions?.[source];
+        if (!state || !Number.isInteger(state.used) || state.used < 1) continue;
+        result[source] = { used: Math.min(maximum, state.used), warMagicUsed: state.warMagicUsed === true, improvedWarMagicUsed: state.improvedWarMagicUsed === true };
+      }
+      return result;
+    })(),
     fighterFightingStyleFeatIds: Array.isArray(r.fighterFightingStyleFeatIds)
       ? [...new Set(r.fighterFightingStyleFeatIds.filter((id): id is string =>
           typeof id === "string" &&

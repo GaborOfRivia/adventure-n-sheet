@@ -1,0 +1,5 @@
+import { describe, expect, it } from "vitest";
+import { defaultCharacter, type Character } from "./character";
+import { advanceEldritchStrikeTurn, consumeEldritchStrikeTarget, hasEldritchStrikeTarget, markEldritchStrikeTarget } from "./eldritch-strike";
+const pc=(extra:Partial<Character>={}):Character=>({...defaultCharacter(),classId:"fighter",level:10,classLevels:[{classId:"fighter",level:10}],subclasses:{fighter:"eldritch-knight"},...extra});
+describe("Eldritch Strike",()=>{it("marks and consumes case-insensitively",()=>{const c=markEldritchStrikeTarget(pc(),"Goblin");expect(hasEldritchStrikeTarget(c,"goblin")).toBe(true);expect(hasEldritchStrikeTarget(consumeEldritchStrikeTarget(c,"GOBLIN"),"Goblin")).toBe(false)});it("expires after the next turn ends",()=>{const c=markEldritchStrikeTarget(pc(),"Ogre");expect(hasEldritchStrikeTarget(advanceEldritchStrikeTurn(c),"Ogre")).toBe(true);expect(hasEldritchStrikeTarget(advanceEldritchStrikeTurn(advanceEldritchStrikeTurn(c)),"Ogre")).toBe(false)});it("requires the subclass",()=>{expect(markEldritchStrikeTarget(pc({subclasses:{fighter:"champion"}}),"Goblin").fighterEldritchStrikeTargets).toBeUndefined()})});

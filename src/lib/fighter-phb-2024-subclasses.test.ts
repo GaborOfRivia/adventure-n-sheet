@@ -18,7 +18,7 @@ describe("PHB 2024 Fighter subclass pack", () => {
       "battle-master": [["combat-superiority", 3], ["student-of-war", 3], ["know-your-enemy", 7], ["improved-combat-superiority", 10], ["relentless", 15], ["ultimate-combat-superiority", 18]],
       champion: [["improved-critical", 3], ["remarkable-athlete", 3], ["additional-fighting-style", 7], ["heroic-warrior", 10], ["superior-critical", 15], ["survivor", 18]],
       "eldritch-knight": [["spellcasting", 3], ["war-bond", 3], ["war-magic", 7], ["eldritch-strike", 10], ["arcane-charge", 15], ["improved-war-magic", 18]],
-      "psi-warrior": [["psionic-power", 3], ["telekinetic-adept", 7], ["guarded-mind", 10], ["bulwark-of-force", 15], ["telekinetic-master", 18]],
+      "psi-warrior": [["psionic-power", 3], ["telekinetic-movement", 3], ["telekinetic-adept", 7], ["psi-powered-leap", 7], ["guarded-mind", 10], ["bulwark-of-force", 15], ["telekinetic-master", 18]],
     } as const;
 
     for (const [id, features] of Object.entries(expected)) {

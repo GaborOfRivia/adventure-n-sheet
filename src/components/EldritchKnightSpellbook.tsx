@@ -60,11 +60,12 @@ export function EldritchKnightSpellbook({ character, spells, onCharacterChange, 
     const query = search.trim().toLocaleLowerCase("hu-HU");
     const matches = !query || [spellDisplayName(spell), spell.englishName, spell.description, spell.school]
       .some((value) => value?.toLocaleLowerCase("hu-HU").includes(query));
-    return matches && (levelFilter === "all" || spell.level === Number(levelFilter));
+    return matches && (levelFilter === "all" || spell.level === Number(levelFilter)) &&
+      (!replacementTarget || (replacementTarget.isCantrip ? spell.level === 0 : spell.level > 0));
   });
   const selected = wizardSpells.find((spell) => spell.id === selectedId);
   const selectedIds = new Set([...cantrips, ...prepared]);
-  const displayName = (spell: SpellRule) => spell.englishName ? `${spellDisplayName(spell)} (${spell.englishName})` : spellDisplayName(spell);
+  const displayName = spellDisplayName;
   const change = (spell: SpellRule) => {
     if (replacementTarget) {
       onCharacterChange(replaceEldritchKnightSpell(character, replacementTarget.spellId, spell, spells, replacementTarget.isCantrip));
@@ -102,13 +103,13 @@ export function EldritchKnightSpellbook({ character, spells, onCharacterChange, 
           <div className="ddb-prepared-spell" key={spell.id}>
             <div className="ddb-prepared-spell-main"><strong>{displayName(spell)}</strong><small>Varázstrükk · {spell.school ?? "Iskola nincs megadva"}</small>
               <button type="button" className="ddb-spellbook-detail-button" onClick={() => setExpandedId(expandedId === spell.id ? null : spell.id)}>{expandedId === spell.id ? "Leírás elrejtése" : "Részletes leírás"}</button>
-            </div><div className="ddb-prepared-spell-actions"><button type="button" onClick={() => onCast(spell)}>Elmondás</button>{canReplaceEldritchKnightSelection(character, true) && <button type="button" onClick={() => setReplacementTarget({ spellId: spell.id, isCantrip: true })}>Csere</button>}</div>
+            </div><div className="ddb-prepared-spell-actions"><button type="button" onClick={() => onCast(spell)}>Elmondás</button>{canReplaceEldritchKnightSelection(character, true) && <button type="button" onClick={() => { setReplacementTarget({ spellId: spell.id, isCantrip: true }); setSelectedId(""); setLevelFilter("all"); }}>Csere</button>}</div>
             {expandedId === spell.id && <Details spell={spell} />}
           </div>
         ))}
         {!cantrips.length && <p className="ddb-muted">Még nincs kiválasztott varázstrükk.</p>}
       </section>
-      <section className="ddb-prepared-spells" aria-label="Előkészített misztikus lovag varázslatok">
+      <section className="ddb-prepared-spells" aria-label="Előkészített boszorkánylovag-varázslatok">
         <h4>Előkészített varázslatok</h4>
         {wizardSpells.filter((spell) => spell.level > 0 && prepared.includes(spell.id)).map((spell) => {
           const slots = availableSlots(spell);
@@ -122,7 +123,7 @@ export function EldritchKnightSpellbook({ character, spells, onCharacterChange, 
                 {slots.map((slot) => <option key={slot} value={slot}>{slot}. szint</option>)}
               </select>
             </label>}
-            <div className="ddb-prepared-spell-actions"><button type="button" disabled={!slots.length} onClick={() => cast(spell)}>Elmondás</button>{canReplaceEldritchKnightSelection(character, false) && <button type="button" onClick={() => setReplacementTarget({ spellId: spell.id, isCantrip: false })}>Csere</button>}</div>
+            <div className="ddb-prepared-spell-actions"><button type="button" disabled={!slots.length} onClick={() => cast(spell)}>Elmondás</button>{canReplaceEldritchKnightSelection(character, false) && <button type="button" onClick={() => { setReplacementTarget({ spellId: spell.id, isCantrip: false }); setSelectedId(""); setLevelFilter("all"); }}>Csere</button>}</div>
             {expandedId === spell.id && <Details spell={spell} />}
           </div>;
         })}

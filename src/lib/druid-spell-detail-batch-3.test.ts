@@ -15,7 +15,7 @@ describe("Druid PHB 2024 detailed spell descriptions — batch 3", () => {
   it("documents Grasping Vine's attack, pull, grapple, release, and upcast", () => {
     const spell = spells.get("grasping-vine");
     expect(spell?.description).toContain("4d8 zúzó sebzést");
-    expect(spell?.description).toContain("50 lábbal az inda felé húzza");
+    expect(spell?.description).toContain("30 lábbal az inda felé húzza");
     expect(spell?.description).toContain("egyszerre legfeljebb egy lényt");
     expect(spell?.description).toContain("további egy lényt tarthat fogva");
   });

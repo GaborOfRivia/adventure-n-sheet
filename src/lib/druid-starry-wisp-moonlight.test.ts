@@ -6,7 +6,7 @@ describe("PHB 2024 – Starry Wisp and Fount of Moonlight", () => {
 
   it("details Starry Wisp's attack, light, invisibility interaction, and cantrip scaling", () => {
     const starry = spell("starry-wisp");
-    expect(starry?.range).toBe("50 láb");
+    expect(starry?.range).toBe("60 láb");
     expect(starry?.description).toContain("távolsági varázslattámadást");
     expect(starry?.description).toContain("1d8 sugárzó sebzést");
     expect(starry?.description).toContain("10 láb sugarú halvány fényt");

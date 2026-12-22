@@ -6,7 +6,7 @@ describe("PHB 2024 – részletes érzékelő és közüzemi varázslatok", () =
 
   it("uses the PHB range and magical-aura examination for Detect Magic", () => {
     const detectMagic = spell("detect-magic");
-    expect(detectMagic?.description).toContain("50 lábon belül");
+    expect(detectMagic?.description).toContain("30 lábon belül");
     expect(detectMagic?.description).toContain("Mágia akcióként");
     expect(detectMagic?.description).toContain("mágiaiskoláját");
     expect(detectMagic?.description).toContain("ólomlemez");

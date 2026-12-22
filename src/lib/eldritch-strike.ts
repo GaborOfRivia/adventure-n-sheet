@@ -1,0 +1,5 @@
+import type { Character } from "./character";
+export function markEldritchStrikeTarget(c: Character, name: string): Character { const n=name.trim(); if(!n||c.subclasses?.fighter!=="eldritch-knight"||(c.classLevels.find(x=>x.classId==="fighter")?.level??0)<10)return c; return {...c,fighterEldritchStrikeTargets:[...(c.fighterEldritchStrikeTargets??[]).filter(x=>x.name.toLowerCase()!==n.toLowerCase()),{name:n,turnStartsRemaining:2}]}; }
+export function advanceEldritchStrikeTurn(c: Character): Character { return {...c,fighterEldritchStrikeTargets:(c.fighterEldritchStrikeTargets??[]).map(x=>({...x,turnStartsRemaining:x.turnStartsRemaining-1})).filter(x=>x.turnStartsRemaining>0)}; }
+export function hasEldritchStrikeTarget(c: Character,n?:string): boolean { return !!n?.trim()&&(c.fighterEldritchStrikeTargets??[]).some(x=>x.name.toLowerCase()===n.trim().toLowerCase()); }
+export function consumeEldritchStrikeTarget(c: Character,n?:string): Character { return hasEldritchStrikeTarget(c,n)?{...c,fighterEldritchStrikeTargets:(c.fighterEldritchStrikeTargets??[]).filter(x=>x.name.toLowerCase()!==n!.trim().toLowerCase())}:c; }

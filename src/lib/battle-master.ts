@@ -506,6 +506,43 @@ export function battleMasterGoadingAttackAppliesDisadvantage(input: {
 }
 
 
+export interface BattleMasterLungingActivation {
+  superiorityDieResult: number;
+  expendsSuperiorityDie: true;
+  takesBonusActionDash: true;
+}
+
+/** Activate Dash independently of any later qualifying attack. */
+export function activateBattleMasterLungingAttack(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  bonusActionAvailable: boolean;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): BattleMasterLungingActivation | null {
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !input.bonusActionAvailable
+    || input.superiorityDiceAvailable < 1 || !Number.isInteger(input.superiorityDieResult)
+    || input.superiorityDieResult < 1 || input.superiorityDieResult > input.superiorityDieSides) return null;
+  return { superiorityDieResult: input.superiorityDieResult, expendsSuperiorityDie: true, takesBonusActionDash: true };
+}
+
+/** Resolve the later benefit without spending another die or Bonus Action. */
+export function battleMasterLungingDamageBonus(input: {
+  activation: BattleMasterLungingActivation | null;
+  beforeEndOfCurrentTurn: boolean;
+  alreadyConsumed: boolean;
+  attackIsPartOfAttackAction: boolean;
+  attackIsMelee: boolean;
+  attackHit: boolean;
+  movedAtLeastFiveFeetStraightImmediatelyBeforeHit: boolean;
+}): number {
+  return input.activation && input.beforeEndOfCurrentTurn && !input.alreadyConsumed
+    && input.attackIsPartOfAttackAction && input.attackIsMelee && input.attackHit
+    && input.movedAtLeastFiveFeetStraightImmediatelyBeforeHit
+    ? input.activation.superiorityDieResult : 0;
+}
+
 export interface BattleMasterLungingAttackResolution {
   damageBonus: number;
   expendsSuperiorityDie: true;
@@ -740,6 +777,28 @@ export function resolveBattleMasterPrecisionAttack(input: {
 }
 
 
+/** Precision Attack uses a DM-confirmed miss, without knowing enemy AC. */
+export function resolveBattleMasterPlayerPrecisionAttack(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  playerConfirmedMiss: boolean;
+  attackRollTotal: number;
+  naturalD20Result: number;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): { superiorityDieBonus: number; adjustedAttackTotal: number; expendsSuperiorityDie: true } | null {
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !input.playerConfirmedMiss
+    || !Number.isFinite(input.attackRollTotal)
+    || !Number.isInteger(input.naturalD20Result) || input.naturalD20Result < 1 || input.naturalD20Result >= 20
+    || input.superiorityDiceAvailable < 1
+    || !Number.isInteger(input.superiorityDieResult) || input.superiorityDieResult < 1
+    || input.superiorityDieResult > input.superiorityDieSides) return null;
+  return { superiorityDieBonus: input.superiorityDieResult,
+    adjustedAttackTotal: input.attackRollTotal + input.superiorityDieResult,
+    expendsSuperiorityDie: true };
+}
+
 export type BattleMasterPushingAttackTargetSize =
   | "tiny" | "small" | "medium" | "large" | "huge" | "gargantuan";
 
@@ -865,16 +924,32 @@ export function resolveBattleMasterRiposte(input: {
     || !input.triggeringAttackWasMelee || !input.triggeringAttackMissed
     || !input.reactionAvailable
     || (input.riposteAttackType !== "melee-weapon" && input.riposteAttackType !== "unarmed-strike")
-    || !input.riposteAttackHit || input.superiorityDiceAvailable < 1
+    || input.superiorityDiceAvailable < 1
     || !validDie) return null;
 
   return {
-    damageBonus: input.superiorityDieResult,
+    damageBonus: input.riposteAttackHit ? input.superiorityDieResult : 0,
     usesReaction: true,
     expendsSuperiorityDie: true,
   };
 }
 
+
+/** Player confirms the incoming miss; no target AC is required. */
+export function activateBattleMasterRiposte(input: Omit<Parameters<typeof resolveBattleMasterRiposte>[0], "riposteAttackHit">): { damageDieResult: number; usesReaction: true; expendsSuperiorityDie: true } | null {
+  const activation = resolveBattleMasterRiposte({ ...input, riposteAttackHit: false });
+  return activation ? { damageDieResult: input.superiorityDieResult, usesReaction: true, expendsSuperiorityDie: true } : null;
+}
+
+/** The player confirms the counterattack result after the DM adjudicates it. */
+export function battleMasterRiposteDamageBonus(input: {
+  activation: ReturnType<typeof activateBattleMasterRiposte>;
+  playerConfirmedHit: boolean;
+  alreadyConsumed: boolean;
+}): number {
+  return input.activation && input.playerConfirmedHit && !input.alreadyConsumed
+    ? input.activation.damageDieResult : 0;
+}
 
 export interface BattleMasterSweepingAttackResolution {
   secondaryTargetHit: boolean;

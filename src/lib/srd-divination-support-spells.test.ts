@@ -11,7 +11,7 @@ describe("PHB 2024 – részletes érzékelő és támogató varázslatok", () =
       range: "Önmagad",
       concentration: true,
     });
-    expect(spell("detect-evil-and-good")?.description).toContain("50 lábon belül");
+    expect(spell("detect-evil-and-good")?.description).toContain("30 lábon belül");
     expect(spell("detect-evil-and-good")?.description).toContain("Felszentelés (Hallow)");
     expect(spell("detect-evil-and-good")?.description).toContain("ólomlemez");
   });

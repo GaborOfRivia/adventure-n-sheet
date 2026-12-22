@@ -41,3 +41,33 @@ export function psiWarriorSavingThrowDc(
 export function psiWarriorBulwarkTargetCount(intelligenceModifier: number): number {
   return Math.max(1, intelligenceModifier);
 }
+
+export const PSI_ENERGY_RESOURCE = "psi-warrior.psionic-power";
+export const PSI_RESTORABLE_POWERS = {
+  "telekinetic-movement": { level: 3, recharge: "short" },
+  "psi-powered-leap": { level: 7, recharge: "short" },
+  "bulwark-of-force": { level: 15, recharge: "long" },
+  "telekinetic-master": { level: 18, recharge: "long" },
+} as const;
+export type PsiRestorablePower = keyof typeof PSI_RESTORABLE_POWERS;
+
+export function psiWarriorResourceTransition(
+  level: number, subclass: string | undefined, uses: Record<string, number>,
+  operation: "spend-die" | "use-power" | "restore-power", power?: PsiRestorablePower,
+): Record<string, number> | null {
+  if (subclass !== "psi-warrior" || level < 3) return null;
+  const max = psiWarriorEnergyDiceCount(level);
+  const energy = Math.min(max, Math.max(0, uses[PSI_ENERGY_RESOURCE] ?? max));
+  if (operation === "spend-die") return energy >= 1 ? { ...uses, [PSI_ENERGY_RESOURCE]: energy - 1 } : null;
+  if (!power || level < PSI_RESTORABLE_POWERS[power].level) return null;
+  const id = "psi-warrior." + power;
+  const available = (uses[id] ?? 1) > 0;
+  if (operation === "use-power") return available ? { ...uses, [id]: 0 } : null;
+  return !available && energy >= 1 ? { ...uses, [id]: 1, [PSI_ENERGY_RESOURCE]: energy - 1 } : null;
+}
+
+/** Telekinetic Movement: initial target range and ordinary transport are each 30 feet. */
+export function psiWarriorMovementDistancesValid(targetDistance: number, transportDistance: number, tinyObjectHandTransfer = false): boolean {
+  const valid = (distance: number) => Number.isFinite(distance) && distance >= 0 && distance <= 30;
+  return valid(targetDistance) && (tinyObjectHandTransfer || valid(transportDistance));
+}

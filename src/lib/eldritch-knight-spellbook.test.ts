@@ -36,6 +36,20 @@ const spell = (id: string, level: number, classes: string[] = ["wizard"]): Spell
     description: "" }) as SpellRule;
 
 describe("Eldritch Knight spellbook", () => {
+  it("matches the PHB 2024 table for every Fighter level", () => {
+    const rows = [
+      [1,0,0,0,0,0,0], [2,0,0,0,0,0,0], [3,2,3,2,0,0,0], [4,2,4,3,0,0,0],
+      [5,2,4,3,0,0,0], [6,2,4,3,0,0,0], [7,2,5,4,2,0,0], [8,2,6,4,2,0,0],
+      [9,2,6,4,2,0,0], [10,3,7,4,3,0,0], [11,3,8,4,3,0,0], [12,3,8,4,3,0,0],
+      [13,3,9,4,3,2,0], [14,3,10,4,3,2,0], [15,3,10,4,3,2,0], [16,3,11,4,3,3,0],
+      [17,3,11,4,3,3,0], [18,3,11,4,3,3,0], [19,3,12,4,3,3,1], [20,3,13,4,3,3,1],
+    ];
+    for (const [level, cantrips, prepared, ...slots] of rows) {
+      expect(eldritchKnightCantripLimit(level)).toBe(cantrips);
+      expect(eldritchKnightPreparationLimit(level)).toBe(prepared);
+      expect(eldritchKnightSpellSlots(level)).toEqual([0, ...slots]);
+    }
+  });
   it("uses Fighter class level for multiclass characters", () => {
     expect(eldritchKnightSpellSlots(3)).toEqual([0, 2, 0, 0, 0]);
     expect(eldritchKnightSpellSlots(7)).toEqual([0, 4, 2, 0, 0]);

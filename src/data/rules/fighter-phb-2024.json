@@ -408,7 +408,7 @@
       "features": [
         {
           "id": "psionic-power",
-          "name": "Pszionikus erő (Psionic Power)",
+          "name": "Pszionikus erő · energiakockák (Psionic Power)",
           "level": 3,
           "description": "Pszionikus energia-kockáid száma és mérete: 3. Harcos-szint: 4d6; 5. szint: 6d8; 9. szint: 8d8; 11. szint: 8d10; 13. szint: 10d10; 17. szint: 12d12. Egy elköltött kockát rövid pihenő végén, az összeset hosszú pihenő végén visszanyered. A képességeid csak e kockákat használják. Védőmező: amikor te vagy egy általad látott, 30 lábon belüli lény sebzést szenved, reakcióként elkölthetsz egy kockát, és a dobott értékkel + Intelligencia-módosítóddal (legalább 1) csökkentheted a sebzést. Pszionikus csapás: körönként egyszer, közvetlenül azután, hogy fegyveres támadással eltalálsz egy 30 lábon belüli célpontot és sebzést okozol neki, elkölthetsz egy kockát; a célpont a dobott érték + Intelligencia-módosítód értékű erősebzést szenved. Telekinetikus mozgatás: mágikus cselekvésként válassz egy általad látott, 30 lábon belüli tárgyat vagy lényt. A tárgy legfeljebb Nagy méretű és szabadon mozgatható lehet; a lény rajtad kívül készséges lehet. A célpontot legfeljebb 30 lábra egy általad látott, szabad helyre mozgatod. Apró tárgyat a kezedbe idézhetsz vagy onnan elmozdíthatsz. Használat után rövid vagy hosszú pihenőig nem használhatod újra, kivéve, ha elköltesz egy Pszionikus energia-kockát a használat visszaállítására.",
           "activation": "passive",
@@ -441,12 +441,36 @@
           }
         },
         {
+          "id": "telekinetic-movement",
+          "name": "Telekinetikus mozgatás",
+          "level": 3,
+          "description": "A Pszionikus erőhöz tartozó külön használat. A képesség rövid vagy hosszú pihenővel, illetve egy energiakocka elköltésével állítható vissza.",
+          "activation": "action",
+          "effects": [],
+          "uses": {
+            "max": "1",
+            "recharge": "short"
+          }
+        },
+        {
           "id": "telekinetic-adept",
           "name": "Telekinetikus mester (Telekinetic Adept)",
           "level": 7,
           "description": "Pszionikus ugrás: bónuszakcióként a köröd végéig a sebességed kétszeresének megfelelő repülési sebességet kapsz. Rövid vagy hosszú pihenőig egyszer használhatod újra, kivéve, ha egy Pszionikus energia-kockát költesz el a használat visszaállítására. Telekinetikus lökés: amikor Pszionikus csapással sebzést okozol, a célpont Erő-mentőt tesz (DC 8 + Intelligencia-módosító + jártassági bónusz); sikertelenség esetén Földre döntheted vagy vízszintesen legfeljebb 10 lábbal elmozdíthatod.",
           "activation": "passive",
           "effects": []
+        },
+        {
+          "id": "psi-powered-leap",
+          "name": "Pszionikus ugrás",
+          "level": 7,
+          "description": "A Telekinetikus mester képesség külön használata. Rövid vagy hosszú pihenő után visszatöltődik, illetve egy energiakockával helyreállítható.",
+          "activation": "bonus",
+          "effects": [],
+          "uses": {
+            "max": "1",
+            "recharge": "short"
+          }
         },
         {
           "id": "guarded-mind",
@@ -473,7 +497,7 @@
           "name": "Telekinetikus főmester (Telekinetic Master)",
           "level": 18,
           "description": "A Telekinézis (Telekinesis) varázslat mindig elő van készítve számodra. Varázshely és varázskomponensek nélkül elmondhatod; a varázslási képességed az Intelligencia. Minden körödben, amíg fenntartod az összpontosítást a varázslaton – beleértve az elmondás körét is –, bónuszakcióként egy fegyveres támadást hajthatsz végre. Ezt a varázslatot hosszú pihenőnként egyszer mondhatod el így, kivéve, ha egy Pszionikus energia-kockát költesz el a használat visszaállítására.",
-          "activation": "bonus",
+          "activation": "action",
           "effects": [],
           "uses": {
             "max": "1",
