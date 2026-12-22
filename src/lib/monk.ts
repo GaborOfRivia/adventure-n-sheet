@@ -84,3 +84,15 @@ export function monkDeflectRedirectDamage(rolledDamage: number, savingThrowSucce
   if (!Number.isFinite(rolledDamage) || rolledDamage < 0) return 0;
   return savingThrowSucceeded ? 0 : Math.trunc(rolledDamage);
 }
+
+/** A Deflect Attacks redirection target must be visible and in the original attack's permitted range. */
+export function monkCanRedirectDeflectedAttack(
+  attackKind: "melee" | "ranged" | null,
+  distanceFeet: number,
+  visible: boolean,
+  behindTotalCover: boolean,
+): boolean {
+  if (!attackKind || !visible || !Number.isFinite(distanceFeet) || distanceFeet < 0) return false;
+  if (attackKind === "melee") return distanceFeet <= 5;
+  return distanceFeet <= 60 && !behindTotalCover;
+}
