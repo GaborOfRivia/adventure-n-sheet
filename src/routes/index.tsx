@@ -10,7 +10,7 @@ import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
 import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
 import { championHeroicRallyHealing } from "@/lib/champion-survivor";
 import { knownBattleMasterManeuvers } from "@/lib/battle-master-activation";
-import { BATTLE_MASTER_MANEUVER_OPTIONS, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides, battleMasterRelentlessAvailable, resolveBattleMasterAmbush, resolveBattleMasterManeuverResource } from "@/lib/battle-master";
+import { BATTLE_MASTER_MANEUVER_OPTIONS, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides, battleMasterRelentlessAvailable, resolveBattleMasterAmbush, resolveBattleMasterManeuverResource, resolveBattleMasterRally, resolveBattleMasterParry, resolveBattleMasterBaitAndSwitch, resolveBattleMasterEvasiveFootwork } from "@/lib/battle-master";
 import { WildShapeBeastCatalog } from "@/components/WildShapeBeastCatalog";
 import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
@@ -175,6 +175,8 @@ const HIT_MANEUVER_EFFECTS = {
   "trip-attack": "Nagy vagy kisebb célpont: Erő mentő; sikertelenség esetén a célpont Földre került állapotba kerül.",
 } as const;
 type HitManeuver = keyof typeof HIT_MANEUVER_EFFECTS;
+const SUPPORT_MANEUVER_IDS = ["rally", "parry", "bait-and-switch", "evasive-footwork"] as const;
+type SupportManeuver = typeof SUPPORT_MANEUVER_IDS[number];
 const HIT_MANEUVER_IDS = Object.keys(HIT_MANEUVER_EFFECTS) as HitManeuver[];
 function hitManeuverName(id: HitManeuver) {
   return BATTLE_MASTER_MANEUVER_OPTIONS.find(option => option[0] === id)?.[1] ?? id;
@@ -389,6 +391,14 @@ function Index() {
   const [fighterIndomitableDc, setFighterIndomitableDc] = useState("10");
   const [peerlessTargetDraft, setPeerlessTargetDraft] = useState<{ result: RollResult; targetNumber: string } | null>(null);
   const [peerlessSkillMessage, setPeerlessSkillMessage] = useState<string | null>(null);
+  const [supportManeuver, setSupportManeuver] = useState<SupportManeuver | "">("");
+  const [supportTarget, setSupportTarget] = useState("");
+  const [supportConfirmed, setSupportConfirmed] = useState(false);
+  const [parryDamage, setParryDamage] = useState("");
+  const [parryAbility, setParryAbility] = useState<"str" | "dex">("str");
+  const [baitRecipient, setBaitRecipient] = useState<"self" | "other">("self");
+  const [battleMasterAcBonuses, setBattleMasterAcBonuses] = useState<{ bait: number; evasive: number }>({ bait: 0, evasive: 0 });
+  const [supportNotice, setSupportNotice] = useState("");
   const [hitManeuverSelections, setHitManeuverSelections] = useState<Record<string, HitManeuver | "">>({});
   const [hitManeuverNotice, setHitManeuverNotice] = useState("");
   const [precisionRolls, setPrecisionRolls] = useState<Record<string, { total: number; natural: number; adjusted?: number }>>({});
@@ -725,7 +735,7 @@ function Index() {
             ((character.experiencePoints - currentLevelXp) / (nextLevelXp - currentLevelXp)) * 100,
           ),
         );
-  const armorClass = derived.armorClass;
+  const armorClass = derived.armorClass + (character.subclasses?.fighter === "battle-master" ? battleMasterAcBonuses.bait + battleMasterAcBonuses.evasive : 0);
   const activeWildShapeForm = derived.activeWildShapeForm;
   const druidLevel = character.classLevels.find((entry) => entry.classId === "druid")?.level ?? 0;
   const isCircleOfTheMoon = character.subclasses?.druid === "circle-of-the-moon";
@@ -1442,6 +1452,9 @@ function Index() {
   }
 
   function takeRest(rest: "short" | "long") {
+    setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
+    setSupportNotice("");
+    setSupportConfirmed(false);
     setLastResourceUse(null);
     setCharacter((current) => ({
       ...applyRest(current, deriveSheet(current, loadedContent), rest),
@@ -1567,6 +1580,9 @@ function Index() {
       setSpellCastNotice("Ezt a körkezdetet már rögzítetted. Előbb zárd le az előző körödet.");
       return;
     }
+    setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
+    setSupportNotice("");
+    setSupportConfirmed(false);
     const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
     const isChampion = character.subclasses?.fighter === "champion";
     const rallyHealing = championHeroicRallyHealing(
@@ -3454,6 +3470,57 @@ function Index() {
     }
   }
 
+  async function useBattleMasterSupportManeuver(id: SupportManeuver, payment: "die" | "relentless") {
+    const level = character.classLevels.find(item => item.classId === "fighter")?.level ?? 0;
+    const known = knownBattleMasterManeuvers(level, character.subclasses?.fighter, character.fighterBattleMasterManeuverIds ?? []).includes(id);
+    const bonus = id === "rally" || id === "evasive-footwork";
+    const reaction = id === "parry";
+    const damage = Number(parryDamage);
+    if (!known || pendingRolls > 0 || !rollReady || !supportConfirmed || hasIncapacitatingCondition(character.conditions)
+      || (bonus && character.turnActionUsage?.bonusAction) || (reaction && character.turnActionUsage?.reaction)
+      || ((id === "rally" || id === "bait-and-switch") && !supportTarget.trim())
+      || (reaction && (!Number.isSafeInteger(damage) || damage <= 0))) return;
+    const resource = resolveBattleMasterManeuverResource({
+      fighterLevel: level, subclass: character.subclasses?.fighter,
+      superiorityDiceAvailable: Math.max(0, battleMasterSuperiorityDiceCount(level) - (character.fighterBattleMasterSuperiorityDiceUsed ?? 0)),
+      relentlessUsedThisTurn: character.fighterBattleMasterRelentlessUsedThisTurn === true,
+      useRelentless: payment === "relentless", superiorityDieSides: battleMasterSuperiorityDieSides(level),
+    });
+    if (!resource || !reserveResource("battle-master-ambush")) return;
+    try {
+      const name = BATTLE_MASTER_MANEUVER_OPTIONS.find(option => option[0] === id)?.[1] ?? id;
+      const result = await performRoll("1d" + resource.dieSides, name + (id === "rally" || id === "bait-and-switch" ? " · " + supportTarget.trim() : ""), "check", false, "battle-master.support", "normal");
+      if (!result) return;
+      const base = { fighterLevel: level, maneuverKnown: known, superiorityDiceAvailable: 1, superiorityDieResult: result.total, superiorityDieSides: resource.dieSides };
+      const rally = id === "rally" ? resolveBattleMasterRally({ ...base, bonusActionAvailable: true, allyWithinRange: true, allyCanSeeOrHear: true }) : null;
+      const parry = id === "parry" ? resolveBattleMasterParry({ ...base, damageFromAnotherCreature: true, damageFromMeleeAttackRoll: true, reactionAvailable: true, ability: parryAbility, strengthModifier: derived.abilities.str.modifier, dexterityModifier: derived.abilities.dex.modifier, incomingDamage: damage }) : null;
+      const bait = id === "bait-and-switch" ? resolveBattleMasterBaitAndSwitch({ ...base, incapacitated: false, targetWilling: true, targetIncapacitated: false, targetWithinFiveFeet: true, movementAvailableFeet: 5, acBonusRecipient: baitRecipient }) : null;
+      const evasive = id === "evasive-footwork" ? resolveBattleMasterEvasiveFootwork({ ...base, bonusActionAvailable: true }) : null;
+      if (!rally && !parry && !bait && !evasive) return;
+      setCharacter(current => {
+        const updated = {
+          ...current,
+          ...(resource.expendsSuperiorityDie ? { fighterBattleMasterSuperiorityDiceUsed: Math.min(battleMasterSuperiorityDiceCount(level), (current.fighterBattleMasterSuperiorityDiceUsed ?? 0) + 1) } : {}),
+          ...(resource.expendsRelentless ? { fighterBattleMasterRelentlessUsedThisTurn: true } : {}),
+          turnActionUsage: { action: current.turnActionUsage?.action ?? false, bonusAction: bonus || (current.turnActionUsage?.bonusAction ?? false), reaction: reaction || (current.turnActionUsage?.reaction ?? false) },
+        };
+        return parry && parry.damageAfterReduction > 0 ? adjustHitPoints(updated, maxHp, "damage", parry.damageAfterReduction) : updated;
+      });
+      if (rally) setSupportNotice(supportTarget.trim() + ": " + rally.temporaryHitPoints + " ideiglenes ÉP. A társ karakterlapján jelöld.");
+      if (parry) setSupportNotice("Hárítás: " + parry.damageReduction + " sebzés kivédve, " + parry.damageAfterReduction + " sebzés alkalmazva.");
+      if (bait) {
+        if (bait.acBonusRecipient === "self") setBattleMasterAcBonuses(previous => ({ ...previous, bait: Math.max(previous.bait, bait.acBonus) }));
+        setSupportNotice("Helycsere: 5 láb mozgás felhasználva, alkalmi támadás nélkül. " + (bait.acBonusRecipient === "self" ? "Saját" : supportTarget.trim() + " karakterének") + " AC +" + bait.acBonus + " a következő köröd kezdetéig. A helycserét a térképen végezd.");
+      }
+      if (evasive) {
+        setBattleMasterAcBonuses(previous => ({ ...previous, evasive: Math.max(previous.evasive, evasive.acBonus) }));
+        setSupportNotice("Kitérő lábmunka: Elszakadás (Disengage), AC +" + evasive.acBonus + " a következő köröd kezdetéig.");
+      }
+      setSupportConfirmed(false);
+      if (parry) setParryDamage("");
+    } finally { releaseResource("battle-master-ambush"); }
+  }
+
   async function performPrecisionAttack(attack: Character["attacks"][number], payment: "die" | "relentless") {
     const draft = precisionRolls[attack.id];
     const level = character.classLevels.find(item => item.classId === "fighter")?.level ?? 0;
@@ -3643,6 +3710,9 @@ function Index() {
       portraitRevision.current++;
       setPortraitError("");
       setDraft(null);
+      setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
+      setSupportNotice("");
+      setSupportConfirmed(false);
       setCharacter(imported);
       setImportMessage(message);
     } catch (error) {
@@ -8824,6 +8894,9 @@ function Index() {
                   setPendingAttackContexts({});
                   setBattleMasterAttackOutcome({});
                   setPrecisionRolls({});
+                  setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
+                  setSupportNotice("");
+                  setSupportConfirmed(false);
                   setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined }));
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});
@@ -8961,6 +9034,51 @@ function Index() {
                       </select>
                     </label>
                   ))}
+                  {SUPPORT_MANEUVER_IDS.some(id => maneuverIds.includes(id)) && (
+                    <div className="ddb-feature-controls">
+                      <label className="ddb-inline-edit">Védekező és támogató manőverek
+                        <select value={supportManeuver} onChange={event => { setSupportManeuver(event.target.value as SupportManeuver | ""); setSupportConfirmed(false); setSupportTarget(""); }}>
+                          <option value="">Válassz manővert</option>
+                          {SUPPORT_MANEUVER_IDS.filter(id => maneuverIds.includes(id)).map(id => <option key={id} value={id}>{BATTLE_MASTER_MANEUVER_OPTIONS.find(option => option[0] === id)?.[1]}</option>)}
+                        </select>
+                      </label>
+                      {supportManeuver && maneuverIds.includes(supportManeuver) && <>
+                        {(supportManeuver === "rally" || supportManeuver === "bait-and-switch") && <label className="ddb-inline-edit">Társ neve
+                          <input value={supportTarget} onChange={event => { setSupportTarget(event.target.value); setSupportConfirmed(false); }} />
+                        </label>}
+                        {supportManeuver === "bait-and-switch" && <label className="ddb-inline-edit">AC-bónusz címzettje
+                          <select value={baitRecipient} onChange={event => setBaitRecipient(event.target.value as "self" | "other")}><option value="self">Saját karakter</option><option value="other">A társ</option></select>
+                        </label>}
+                        {supportManeuver === "parry" && <>
+                          <label className="ddb-inline-edit">Beérkező közelharci sebzés
+                            <input type="number" min="1" step="1" value={parryDamage} onChange={event => { setParryDamage(event.target.value); setSupportConfirmed(false); }} />
+                          </label>
+                          <label className="ddb-inline-edit">Hárítás módosítója
+                            <select value={parryAbility} onChange={event => setParryAbility(event.target.value as "str" | "dex")}><option value="str">Erő</option><option value="dex">Ügyesség</option></select>
+                          </label>
+                          <small>A többi módosítás után fennmaradó, még le nem vont sebzést add meg; a Hárítás utáni értéket a karakterlap automatikusan alkalmazza.</small>
+                        </>}
+                        <label className="ddb-inline-edit">
+                          <input type="checkbox" checked={supportConfirmed} onChange={event => setSupportConfirmed(event.target.checked)} />
+                          {supportManeuver === "rally" ? "A társ 30 lábon belül van, lát vagy hall engem." : supportManeuver === "parry" ? "Másik lény közelharci támadása megsebzett; a sebzést még nem vontam le." : supportManeuver === "bait-and-switch" ? "Saját körömben vagyok, van 5 láb mozgásom; a társ 5 lábon belül van, beleegyezik és nem Cselekvőképtelen." : "Bónuszakcióként Elszakadást hajtok végre."}
+                        </label>
+                        <div className="ddb-button-row">
+                          {(["die", "relentless"] as const).filter(payment => payment === "die" || fighterLevel >= 15).map(payment => (
+                            <button key={payment} type="button" disabled={!supportConfirmed || !rollReady || pendingRolls > 0 || hasIncapacitatingCondition(character.conditions)
+                              || ((supportManeuver === "rally" || supportManeuver === "evasive-footwork") && character.turnActionUsage?.bonusAction === true)
+                              || (supportManeuver === "parry" && (character.turnActionUsage?.reaction === true || !Number.isSafeInteger(Number(parryDamage)) || Number(parryDamage) <= 0))
+                              || ((supportManeuver === "rally" || supportManeuver === "bait-and-switch") && !supportTarget.trim())
+                              || (payment === "die" ? superiorityDiceUsed >= superiorityDiceMax : !relentlessAvailable)}
+                              onClick={() => void useBattleMasterSupportManeuver(supportManeuver, payment)}>
+                              {supportManeuver === "parry" ? "Hárítás és sebzés alkalmazása" : "Manőver használata"} · {payment === "die" ? "Fölénykocka" : "Könyörtelen d8"}
+                            </button>
+                          ))}
+                        </div>
+                      </>}
+                      {battleMasterAcBonuses.bait + battleMasterAcBonuses.evasive > 0 && <small>Aktív manőver AC-bónusz: +{battleMasterAcBonuses.bait + battleMasterAcBonuses.evasive} a következő kör kezdetéig.</small>}
+                      {supportNotice && <small role="status">{supportNotice}</small>}
+                    </div>
+                  )}
                   {maneuverIds.includes("lunging-attack") && (
                     <div className="ddb-button-row">
                       {(["die", "relentless"] as const).map((payment) => {
@@ -8968,7 +9086,7 @@ function Index() {
                         const available = payment === "die" ? superiorityDiceUsed < superiorityDiceMax : relentlessAvailable;
                         return (
                           <button key={payment} type="button" className="ddb-secondary-button"
-                            disabled={!available || character.turnActionUsage?.bonusAction === true || hasIncapacitatingCondition(character.conditions)}
+                            disabled={!available || pendingRolls > 0 || character.turnActionUsage?.bonusAction === true || hasIncapacitatingCondition(character.conditions)}
                             onClick={() => {
                               setCharacter((current) => {
                               if (current.turnActionUsage?.bonusAction || hasIncapacitatingCondition(current.conditions) || !knownBattleMasterManeuvers(current.classLevels.find((item) => item.classId === "fighter")?.level ?? 0, current.subclasses?.fighter, current.fighterBattleMasterManeuverIds ?? []).includes("lunging-attack")) return current;
@@ -9047,7 +9165,7 @@ function Index() {
                     <button
                       type="button"
                       className="ddb-secondary-button"
-                      disabled={superiorityDiceUsed >= superiorityDiceMax}
+                      disabled={pendingRolls > 0 || superiorityDiceUsed >= superiorityDiceMax}
                       onClick={() => setCharacter((current) => ({
                         ...current,
                         fighterBattleMasterSuperiorityDiceUsed: Math.min(
@@ -9061,7 +9179,7 @@ function Index() {
                     <button
                       type="button"
                       className="ddb-secondary-button"
-                      disabled={superiorityDiceUsed <= 0}
+                      disabled={pendingRolls > 0 || superiorityDiceUsed <= 0}
                       onClick={() => setCharacter((current) => ({
                         ...current,
                         fighterBattleMasterSuperiorityDiceUsed: Math.max(0, (current.fighterBattleMasterSuperiorityDiceUsed ?? 0) - 1),
