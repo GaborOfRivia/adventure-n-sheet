@@ -5,6 +5,9 @@ export interface RollRequest {
   id: string;
   rollerId: string;
   who: string;
+  characterName?: string;
+  sheetKind?: import("./roller").RollKind;
+  criticalThreshold?: number;
   color: string;
   label: string;
   kind: "check" | "attack" | "damage";
