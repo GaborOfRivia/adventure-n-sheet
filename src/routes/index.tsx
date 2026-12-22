@@ -3739,7 +3739,6 @@ function Index() {
           <div><Footprints size={17} aria-hidden="true" /><span>Sebesség</span><strong>{derived.speed} láb</strong></div>
         </div>}
       </div>
-      </header>
 
       {!editing && (
         <>
