@@ -1,4 +1,4 @@
-import { monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
+import { monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -450,6 +450,9 @@ function Index() {
   const [selectedClericSpellId, setSelectedClericSpellId] = useState("");
   const [spellCastNotice, setSpellCastNotice] = useState<string | null>(null);
   const [monkUncannyMetabolismOffered, setMonkUncannyMetabolismOffered] = useState(false);
+  const [monkDeflectIncomingDamage, setMonkDeflectIncomingDamage] = useState(0);
+  const [monkDeflectDamageType, setMonkDeflectDamageType] = useState("bludgeoning");
+  const [monkDeflectCanRedirect, setMonkDeflectCanRedirect] = useState(false);
   const [pendingSpellDamage, setPendingSpellDamage] = useState<{
     spellName: string;
     formula: string;
@@ -4825,6 +4828,52 @@ function Index() {
                   <small>Szél lépte · 1 fókuszpont: Rohanás és Kihátrálás, valamint kétszeres ugrástávolság a köröd végéig.</small>
                   {monkLevel >= 10 && <small>Fokozott fókusz: a fizetős Szél lépte használatakor egy beleegyező, legfeljebb Nagy méretű, 5 lábon belüli lényt is magaddal vihetsz a köröd végéig. A lény mozgása nem vált ki alkalmi támadást.</small>}
                 </div>
+                {monkLevel >= 3 && <div className="ddb-inline-edit" aria-label="Támadások eltérítése">
+                  <strong>Támadások eltérítése · reakció</strong>
+                  <label>Beérkező sebzés
+                    <input type="number" min={0} step={1} value={monkDeflectIncomingDamage} onChange={(event) => { setMonkDeflectIncomingDamage(Math.max(0, Number(event.currentTarget.value) || 0)); setMonkDeflectCanRedirect(false); }} />
+                  </label>
+                  <label>Sebzéstípus
+                    <select value={monkDeflectDamageType} onChange={(event) => { setMonkDeflectDamageType(event.currentTarget.value); setMonkDeflectCanRedirect(false); }}>
+                      {DAMAGE_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
+                    </select>
+                  </label>
+                  <button type="button" className="ddb-secondary-button"
+                    disabled={!rollReady || pendingRolls > 0 || character.turnActionUsage?.reaction === true || hasIncapacitatingCondition(character.conditions) || (monkLevel < 13 && !["bludgeoning", "piercing", "slashing"].includes(monkDeflectDamageType))}
+                    onClick={async () => {
+                      if (character.turnActionUsage?.reaction === true || hasIncapacitatingCondition(character.conditions)) return;
+                      const damageAllowed = monkLevel >= 13 || ["bludgeoning", "piercing", "slashing"].includes(monkDeflectDamageType);
+                      if (!damageAllowed || !rollReady || pendingRolls > 0 || !reserveResource("monk.deflect-attacks")) return;
+                      try {
+                        const result = await performRoll(monkDeflectReductionFormula(monkLevel, derived.abilities.dex.modifier), "Támadások eltérítése · sebzéscsökkentés", "damage", false, "monk.deflect-attacks", "normal");
+                        if (!result) return;
+                        const resolved = monkResolveDeflectAttacks(monkLevel, true, false, damageAllowed, monkDeflectIncomingDamage, result.total);
+                        if (!resolved) return;
+                        setCharacter(current => current.turnActionUsage?.reaction === true || hasIncapacitatingCondition(current.conditions) ? current : {
+                          ...current,
+                          turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), reaction: true },
+                        });
+                        setMonkDeflectCanRedirect(resolved.canRedirect);
+                        setSpellCastNotice(`Támadások eltérítése: ${resolved.damagePrevented} sebzést hárítottál, ${resolved.damageTaken} maradt. ${resolved.canRedirect ? "A teljes sebzést kivédted: 1 Fókuszpontért átirányíthatod a hatást egy megfelelő célpontra." : "Az átirányítás nem használható."} A maradék sebzést külön vezesd át az ÉP-re.`);
+                      } finally { releaseResource("monk.deflect-attacks"); }
+                    }}>Sebzéscsökkentés dobása · reakció</button>
+                  {monkDeflectCanRedirect && <button type="button" className="ddb-secondary-button" disabled={focus.current < 1 || pendingRolls > 0 || !rollReady || reservedResources.current.has(focus.id)}
+                    onClick={async () => {
+                      if (focus.current < 1 || !rollReady || pendingRolls > 0 || !reserveResource(focus.id)) return;
+                      try {
+                        const result = await performRoll(monkDeflectRedirectFormula(monkLevel, derived.abilities.dex.modifier), "Támadások eltérítése · visszacsapás", "damage", false, "monk.deflect-redirect", "normal");
+                        if (!result) return;
+                        setCharacter(current => {
+                          const remaining = current.resources?.featureUses?.[focus.id] ?? focus.max;
+                          if (remaining < 1) return current;
+                          return { ...current, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: remaining - 1 } } };
+                        });
+                        setMonkDeflectCanRedirect(false);
+                        setSpellCastNotice(`Támadások eltérítése: ${result.total} ${monkDeflectDamageType} sebzés; a kiválasztott célpont Ügyesség mentődobást tesz (DC ${8 + derived.proficiencyBonus + derived.abilities.wis.modifier}), siker esetén nincs sebzés. Válassz megfelelő célpontot.`);
+                      } finally { releaseResource(focus.id); }
+                    }}>Visszacsapás · 1 fókuszpont</button>}
+                  <small>3. szinttől zúzó, szúró és vágó sebzés ellen, 13. szinttől minden sebzéstípus ellen. A fennmaradó sebzés és a célpont mentődobása manuális.</small>
+                </div>}
                 <small>A gombok rögzítik a pontköltést és a bónuszakciót. A Türelmes védelem 10. szinttől automatikusan dob ideiglenes ÉP-t; az egyéb hatásokat külön kezeld.</small>
               </section>;
             })()}
