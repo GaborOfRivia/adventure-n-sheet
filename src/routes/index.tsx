@@ -9,6 +9,7 @@ import { EldritchKnightSpellbook } from "@/components/EldritchKnightSpellbook";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
 import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
 import { championHeroicRallyHealing } from "@/lib/champion-survivor";
+import { knownBattleMasterManeuvers } from "@/lib/battle-master-activation";
 import { BATTLE_MASTER_MANEUVER_OPTIONS, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides, battleMasterRelentlessAvailable, resolveBattleMasterAmbush, resolveBattleMasterManeuverResource } from "@/lib/battle-master";
 import { WildShapeBeastCatalog } from "@/components/WildShapeBeastCatalog";
 import { DruidSpellbook } from "@/components/DruidSpellbook";
@@ -3047,7 +3048,7 @@ function Index() {
     const ambushResolution = battleMasterAmbushArmed
       ? resolveBattleMasterAmbush({
           rollType: ambushRollType,
-          maneuverKnown: character.subclasses?.fighter === "battle-master" && (character.fighterBattleMasterManeuverIds ?? []).slice(0, battleMasterManeuverCount(fighterLevelForAmbush)).includes("ambush") && fighterLevelForAmbush >= 3,
+          maneuverKnown: character.subclasses?.fighter === "battle-master" && knownBattleMasterManeuvers(fighterLevelForAmbush, character.subclasses?.fighter, character.fighterBattleMasterManeuverIds ?? []).includes("ambush") && fighterLevelForAmbush >= 3,
           incapacitated: hasIncapacitatingCondition(character.conditions),
           superiorityDiceAvailable: ambushResource ? 1 : 0,
           superiorityDieResult: 1,
@@ -8837,7 +8838,7 @@ function Index() {
             {character.subclasses?.fighter === "battle-master" && (() => {
               const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
               const maneuverLimit = battleMasterManeuverCount(fighterLevel);
-              const maneuverIds = (character.fighterBattleMasterManeuverIds ?? []).slice(0, maneuverLimit);
+              const maneuverIds = knownBattleMasterManeuvers(fighterLevel, character.subclasses?.fighter, character.fighterBattleMasterManeuverIds ?? []);
               const superiorityDiceMax = battleMasterSuperiorityDiceCount(fighterLevel);
               const superiorityDieSides = battleMasterSuperiorityDieSides(fighterLevel);
               const superiorityDiceUsed = Math.min(superiorityDiceMax, Math.max(0, character.fighterBattleMasterSuperiorityDiceUsed ?? 0));
@@ -8858,7 +8859,7 @@ function Index() {
                           const nextId = event.target.value;
                           setAmbushPayment(null);
                           setCharacter((current) => {
-                            const currentIds = current.fighterBattleMasterManeuverIds ?? [];
+                            const currentIds: string[] = knownBattleMasterManeuvers(current.classLevels.find((item) => item.classId === "fighter")?.level ?? 0, current.subclasses?.fighter, current.fighterBattleMasterManeuverIds ?? []);
                             if (!nextId || currentIds.some((id, idIndex) => id === nextId && idIndex !== index)) return current;
                             const nextIds = [...currentIds];
                             nextIds[index] = nextId;
@@ -8885,7 +8886,7 @@ function Index() {
                             disabled={!available || character.turnActionUsage?.bonusAction === true || hasIncapacitatingCondition(character.conditions)}
                             onClick={() => {
                               setCharacter((current) => {
-                              if (current.turnActionUsage?.bonusAction || hasIncapacitatingCondition(current.conditions) || !current.fighterBattleMasterManeuverIds?.includes("lunging-attack")) return current;
+                              if (current.turnActionUsage?.bonusAction || hasIncapacitatingCondition(current.conditions) || !knownBattleMasterManeuvers(current.classLevels.find((item) => item.classId === "fighter")?.level ?? 0, current.subclasses?.fighter, current.fighterBattleMasterManeuverIds ?? []).includes("lunging-attack")) return current;
                               const resource = resolveBattleMasterManeuverResource({
                                 fighterLevel,
                                 subclass: current.subclasses?.fighter,
