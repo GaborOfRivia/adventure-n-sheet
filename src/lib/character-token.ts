@@ -34,12 +34,12 @@ function requireCharacterId(link: LinkedCharacterToken): string {
 export function assignCharacterToken(character: Character, token: MapToken, sceneId: string, characterId?: string): Character {
   if (!sceneId.trim()) throw new Error("Nincs aktív térkép, ezért a token nem rendelhető hozzá.");
   if (characterId !== undefined && !characterId.trim()) throw new Error("Üres karakterazonosító nem használható.");
-  return { ...character, linkedTokenSceneChoice: undefined, linkedToken: { id: token.id, name: token.name, sceneId, ...(characterId ? { characterId } : {}) } };
+  return { ...character, linkedTokenSceneChoices: undefined, linkedToken: { id: token.id, name: token.name, sceneId, ...(characterId ? { characterId } : {}) } };
 }
 
 export function unlinkCharacterToken(character: Character): Character {
-  if (!character.linkedToken && !character.linkedTokenSceneChoice) return character;
-  const { linkedToken: _ignored, linkedTokenSceneChoice: _ignoredChoice, ...remaining } = character;
+  if (!character.linkedToken && !character.linkedTokenSceneChoices) return character;
+  const { linkedToken: _ignored, linkedTokenSceneChoices: _ignoredChoices, ...remaining } = character;
   return remaining as Character;
 }
 
