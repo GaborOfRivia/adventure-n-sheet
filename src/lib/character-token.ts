@@ -94,11 +94,15 @@ export async function findAssignedCharacterTokens(obr: OBR, link: LinkedCharacte
   return items.filter((item) => item.id === link.id && isCharacterToken(item)).map(mapToken);
 }
 
-export async function resolveCharacterToken(obr: OBR, link: LinkedCharacterToken | undefined): Promise<MapToken> {
+export async function resolveCharacterToken(obr: OBR, link: LinkedCharacterToken | undefined, preferredTokenId?: string): Promise<MapToken> {
   if (!link) throw new Error("Először rendelj egy karaktertokent a karakterlaphoz.");
   if (!await obr.scene.isReady()) throw new Error("Nincs elérhető térkép.");
   const matches = await findAssignedCharacterTokens(obr, link);
-  if (matches.length > 1) throw new Error("Több token tartozik ehhez a karakterhez. Válassz egyet a karakterlapon.");
+  if (matches.length > 1) {
+    const selected = matches.find((item) => item.id === preferredTokenId);
+    if (selected) return selected;
+    throw new Error("Több token tartozik ehhez a karakterhez. Válassz egyet a karakterlapon.");
+  }
   if (matches.length === 1) return matches[0];
   throw new Error("A karakterhez tartozó token nem található ezen a térképen. Másold át az eredeti tokent, vagy jelölj ki egy újat.");
 }
