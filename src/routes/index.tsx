@@ -323,6 +323,7 @@ function Index() {
   const [rollMode, setRollMode] = useState<RollMode>("normal");
   const [ambushPayment, setAmbushPayment] = useState<"die" | "relentless" | null>(null);
   const battleMasterAmbushArmed = ambushPayment !== null;
+  const [skillManeuver, setSkillManeuver] = useState<{ id: "commanding-presence" | "tactical-assessment"; payment: "die" | "relentless" } | null>(null);
   const lungingDieSides = character.fighterBattleMasterLungingDieSides ?? null;
   const [diceStatus, setDiceStatus] = useState<DiceStatus>(getDiceStatus);
   const [pendingRolls, setPendingRolls] = useState(0);
@@ -3034,13 +3035,14 @@ function Index() {
     const fighterLevelForAmbush = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
     const strengthStealth = character.barbarianRageActive && barbarianClassLevel >= 3;
     const ambushRollType = kind === "initiative" ? "initiative" : target === "skill.stealth" && !strengthStealth ? "stealth-check" : "other";
-    const ambushResource = battleMasterAmbushArmed
+    const skillManeuverEligible = kind === "check" && skillManeuver !== null && (skillManeuver.id === "commanding-presence" ? ["skill.intimidation", "skill.performance", "skill.persuasion"] : ["skill.history", "skill.investigation", "skill.insight"]).includes(target);
+    const ambushResource = (battleMasterAmbushArmed || skillManeuverEligible)
       ? resolveBattleMasterManeuverResource({
           fighterLevel: fighterLevelForAmbush,
           subclass: character.subclasses?.fighter,
           superiorityDiceAvailable: Math.max(0, battleMasterSuperiorityDiceCount(fighterLevelForAmbush) - (character.fighterBattleMasterSuperiorityDiceUsed ?? 0)),
           relentlessUsedThisTurn: character.fighterBattleMasterRelentlessUsedThisTurn === true,
-          useRelentless: ambushPayment === "relentless",
+          useRelentless: (skillManeuverEligible ? skillManeuver?.payment : ambushPayment) === "relentless",
           superiorityDieSides: battleMasterSuperiorityDieSides(fighterLevelForAmbush),
         })
       : null;
@@ -3055,7 +3057,15 @@ function Index() {
           superiorityDieSides: ambushDieSides,
         })
       : null;
-    const rollFormula = ambushResolution ? formula + "+1d" + ambushDieSides : formula;
+    const skillManeuverResolution = skillManeuverEligible && skillManeuver && ambushResource && !hasIncapacitatingCondition(character.conditions) && knownBattleMasterManeuvers(fighterLevelForAmbush, character.subclasses?.fighter, character.fighterBattleMasterManeuverIds ?? []).includes(skillManeuver.id);
+    if (skillManeuverEligible && !skillManeuverResolution) {
+      setRollError("A kiválasztott manőver most nem használható.");
+      setSkillManeuver(null);
+      return null;
+    }
+    const maneuverApplied = ambushResolution || skillManeuverResolution;
+    const maneuverLabel = skillManeuverResolution ? (skillManeuver?.id === "commanding-presence" ? "Parancsoló jelenlét" : "Taktikai értékelés") : "Rajtaütés";
+    const rollFormula = maneuverApplied ? formula + "+1d" + ambushDieSides : formula;
     if (battleMasterAmbushArmed && ambushRollType !== "other" && !ambushResolution) {
       setRollError("A Rajtaütés most nem használható: ellenőrizd a manővert, a Cselekvőképtelen állapotot és a Fölénykockákat.");
       setAmbushPayment(null);
@@ -3065,7 +3075,7 @@ function Index() {
       setRollError(`${label}: a jelenlegi állapotod miatt ezt a mentődobást automatikusan elbukod.`);
       return null;
     }
-    if (ambushResolution && !reserveResource("battle-master-ambush")) return null;
+    if (maneuverApplied && !reserveResource("battle-master-ambush")) return null;
     setHeroicRerollDraft(null);
     setHeroicRerollMessage(null);
     setSelectedHeroicRerollDie(null);
@@ -3076,8 +3086,8 @@ function Index() {
         ? [...derived.rollAdjustments, { type: "advantage" as const, on: "attack", source: "Holdfénylépés" }]
         : derived.rollAdjustments;
       const mode = kind === "damage" ? "normal" : resolveRollMode(rollAdjustments, target, modeOverride ?? rollMode);
-      const rolledResult = await roll(rollFormula, ambushResolution ? label + " · Rajtaütés" : label, { kind, mode, critical });
-      if (ambushResolution && ambushResource) {
+      const rolledResult = await roll(rollFormula, maneuverApplied ? label + " · " + maneuverLabel : label, { kind, mode, critical });
+      if (maneuverApplied && ambushResource) {
         setCharacter((current) => ({
           ...current,
           ...(ambushResource.expendsSuperiorityDie
@@ -3089,6 +3099,7 @@ function Index() {
           ...(ambushResource.expendsRelentless ? { fighterBattleMasterRelentlessUsedThisTurn: true } : {}),
         }));
         setAmbushPayment(null);
+        setSkillManeuver(null);
       }
       if (kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true) {
         setCharacter((current) => ({ ...current, druidMoonlightStepAdvantageUntilTurnEnd: false }));
@@ -3275,7 +3286,7 @@ function Index() {
       setRollError(error instanceof Error ? error.message : "A dobás nem sikerült.");
       return null;
     } finally {
-      if (ambushResolution) releaseResource("battle-master-ambush");
+      if (maneuverApplied) releaseResource("battle-master-ambush");
       setPendingRolls((count) => Math.max(0, count - 1));
     }
   }
@@ -8858,6 +8869,7 @@ function Index() {
                         onChange={(event) => {
                           const nextId = event.target.value;
                           setAmbushPayment(null);
+                          setSkillManeuver(null);
                           setCharacter((current) => {
                             const currentIds: string[] = knownBattleMasterManeuvers(current.classLevels.find((item) => item.classId === "fighter")?.level ?? 0, current.subclasses?.fighter, current.fighterBattleMasterManeuverIds ?? []);
                             if (!nextId || currentIds.some((id, idIndex) => id === nextId && idIndex !== index)) return current;
@@ -8910,6 +8922,21 @@ function Index() {
                       {lungingDieSides !== null && <small>Kitörő támadás aktív · d{lungingDieSides}. A megfelelő találatnál válaszd a Kitörő sebzést.</small>}
                     </div>
                   )}
+                  {(["commanding-presence", "tactical-assessment"] as const).filter(id => maneuverIds.includes(id)).map(id => (
+                    <div className="ddb-button-row" key={id}>
+                      {(["die", "relentless"] as const).map(payment => {
+                        if (payment === "relentless" && fighterLevel < 15) return null;
+                        const selected = skillManeuver?.id === id && skillManeuver.payment === payment;
+                        const available = payment === "die" ? superiorityDiceUsed < superiorityDiceMax : relentlessAvailable;
+                        return <button key={payment} type="button" className={selected ? "ddb-primary-button" : "ddb-secondary-button"}
+                          aria-pressed={selected} disabled={!selected && (!available || !rollReady || hasIncapacitatingCondition(character.conditions))}
+                          onClick={() => { setAmbushPayment(null); setSkillManeuver(selected ? null : {id, payment}); }}>
+                          {id === "commanding-presence" ? "Parancsoló jelenlét" : "Taktikai értékelés"} · {payment === "die" ? "Fölénykocka" : "Könyörtelen d8"}{selected ? " · aktív" : ""}
+                        </button>;
+                      })}
+                      {skillManeuver?.id === id && <small>A következő megfelelő képességpróbára.</small>}
+                    </div>
+                  ))}
                   {maneuverIds.includes("ambush") && (
                     <div className="ddb-button-row">
                       {(["die", "relentless"] as const).map((payment) => {
@@ -8921,7 +8948,7 @@ function Index() {
                             className={selected ? "ddb-primary-button" : "ddb-secondary-button"}
                             disabled={!selected && (!rollReady || hasIncapacitatingCondition(character.conditions) || !available)}
                             aria-pressed={selected}
-                            onClick={() => setAmbushPayment(selected ? null : payment)}
+                            onClick={() => { setSkillManeuver(null); setAmbushPayment(selected ? null : payment); }}
                           >
                             Rajtaütés · {payment === "die" ? "Fölénykocka" : "Könyörtelen d8"}{selected ? " · visszavonás" : ""}
                           </button>
