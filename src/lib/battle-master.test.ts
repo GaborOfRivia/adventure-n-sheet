@@ -26,6 +26,7 @@ import {
   resolveBattleMasterRally,
   resolveBattleMasterRiposte,
   resolveBattleMasterSweepingAttack,
+  resolveBattleMasterTacticalAssessment,
   battleMasterMenacingAttackAppliesFrightened,
 } from "@/lib/battle-master";
 
