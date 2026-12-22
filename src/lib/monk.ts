@@ -17,3 +17,6 @@ export function monkDeflectRedirectFormula(level: number, dexterityModifier: num
   const sign = dexterityModifier < 0 ? "-" : "+";
   return `2d${monkMartialArtsDieSides(level)}${sign}${Math.abs(dexterityModifier)}`;
 }
+export function monkPatientDefenseTempHpFormula(level: number, cost: number): string | null {
+  return level >= 10 && cost === 1 ? `2d${monkMartialArtsDieSides(level)}` : null;
+}
