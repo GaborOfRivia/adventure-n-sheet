@@ -22,6 +22,7 @@ import {
   resolveBattleMasterMenacingAttack,
   resolveBattleMasterParry,
   resolveBattleMasterPrecisionAttack,
+  resolveBattleMasterPushingAttack,
   battleMasterMenacingAttackAppliesFrightened,
 } from "@/lib/battle-master";
 
@@ -613,5 +614,62 @@ describe("Battle Master Precision Attack", () => {
     { targetArmorClass: Number.NaN },
   ])("rejects an invalid use: %o", (overrides) => {
     expect(resolveBattleMasterPrecisionAttack({ ...base, ...overrides })).toBeNull();
+  });
+});
+
+
+describe("Battle Master Pushing Attack", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    attackHit: true,
+    attackType: "weapon" as const,
+    targetSize: "large" as const,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 6,
+    superiorityDieSides: 8,
+    maneuverSaveDc: 14,
+  };
+
+  it("adds the Superiority Die to damage and requires a Strength save against a Large target", () => {
+    expect(resolveBattleMasterPushingAttack(base)).toEqual({
+      damageBonus: 6,
+      strengthSaveRequired: true,
+      strengthSaveDc: 14,
+      canBePushed: true,
+      pushDistanceMaxFeet: 15,
+      pushDirection: "directly-away-from-you",
+      expendsSuperiorityDie: true,
+    });
+  });
+
+  it("supports Unarmed Strikes and targets smaller than Large", () => {
+    expect(resolveBattleMasterPushingAttack({
+      ...base, attackType: "unarmed-strike", targetSize: "tiny",
+    })?.canBePushed).toBe(true);
+  });
+
+  it("still adds damage against Huge and Gargantuan targets, but they cannot be pushed by this maneuver", () => {
+    for (const targetSize of ["huge", "gargantuan"] as const) {
+      expect(resolveBattleMasterPushingAttack({ ...base, targetSize })).toMatchObject({
+        damageBonus: 6,
+        strengthSaveRequired: false,
+        canBePushed: false,
+        pushDistanceMaxFeet: 15,
+      });
+    }
+  });
+
+  it.each([
+    { fighterLevel: 2 },
+    { maneuverKnown: false },
+    { attackHit: false },
+    { attackType: "other" as const },
+    { superiorityDiceAvailable: 0 },
+    { superiorityDieResult: 9 },
+    { superiorityDieResult: 0 },
+    { maneuverSaveDc: 0 },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterPushingAttack({ ...base, ...overrides })).toBeNull();
   });
 });
