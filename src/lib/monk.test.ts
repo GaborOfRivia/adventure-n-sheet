@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkFlurryStrikeCount, monkFocusPoints, monkFocusSaveDC, monkMartialArtsDieSides, monkSlowFallReduction, monkUnarmoredMovementBonus } from "./monk";
+import { monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkFlurryStrikeCount, monkFocusPoints, monkFocusSaveDC, monkMartialArtsDieSides, monkSlowFallReduction, monkUnarmoredMovementBonus } from "./monk";
 describe("Monk progression helpers", () => {
   it.each([[1, 6], [4, 6], [5, 8], [10, 8], [11, 10], [16, 10], [17, 12], [20, 12]])("Monk %i uses d%i", (level, die) => { expect(monkMartialArtsDieSides(level)).toBe(die); });
   it("scales Focus, save DC, and Flurry", () => { expect(monkFocusPoints(0)).toBe(0); expect(monkFocusPoints(1)).toBe(0); for (let level = 2; level <= 20; level++) expect(monkFocusPoints(level)).toBe(level); expect(monkFocusSaveDC(4, 3)).toBe(15); expect(monkFlurryStrikeCount(9)).toBe(2); expect(monkFlurryStrikeCount(10)).toBe(3); });
@@ -52,5 +52,26 @@ describe("Step of the Wind: basic and heightened effects", () => {
       expect(paid.maxCarriedCreatureSize).toBe(level >= 10 ? "Large" : null);
       expect(paid.carriedCreatureMustBeWithinFeet).toBe(level >= 10 ? 5 : null);
     }
+  });
+});
+
+
+describe("Uncanny Metabolism", () => {
+  it("uses one Martial Arts die plus Monk level at each level", () => {
+    expect(monkUncannyMetabolismFormula(1)).toBeNull();
+    for (let level = 2; level <= 20; level++) {
+      expect(monkUncannyMetabolismFormula(level)).toBe(`1d${monkMartialArtsDieSides(level)}+${level}`);
+    }
+  });
+  it("restores all Focus, heals up to maximum, and spends the use", () => {
+    expect(monkResolveUncannyMetabolism(10, 1, 2, 10, 16, 40, 17)).toEqual({ usesRemaining: 0, focusRemaining: 10, hitPoints: 33, focusRestored: 8 });
+    expect(monkResolveUncannyMetabolism(2, 1, 2, 2, 19, 20, 6)?.hitPoints).toBe(20);
+    expect(monkResolveUncannyMetabolism(10, 1, 10, 10, 40, 40, 17)?.focusRestored).toBe(0);
+  });
+  it("rejects unavailable uses, low level, and cancelled rolls", () => {
+    expect(monkResolveUncannyMetabolism(1, 1, 1, 1, 5, 10, 3)).toBeNull();
+    expect(monkResolveUncannyMetabolism(3, 0, 0, 3, 5, 10, 5)).toBeNull();
+    expect(monkResolveUncannyMetabolism(3, 1, 0, 3, 5, 10, null)).toBeNull();
+    expect(monkResolveUncannyMetabolism(3, 1, 0, 3, 5, 10, NaN)).toBeNull();
   });
 });
