@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   psiWarriorBulwarkTargetCount,
   psiWarriorResourceTransition,
+  psiWarriorMovementDistancesValid,
   PSI_ENERGY_RESOURCE,
   psiWarriorEnergyDiceCount,
   psiWarriorEnergyDieSides,
@@ -59,5 +60,15 @@ describe("Psi Warrior shared pool and power recovery", () => {
     expect(psiWarriorResourceTransition(20, "champion", {}, "spend-die")).toBeNull();
     expect(psiWarriorResourceTransition(20, "psi-warrior", { [PSI_ENERGY_RESOURCE]: 0 }, "spend-die")).toBeNull();
     expect(psiWarriorResourceTransition(20, "psi-warrior", { [PSI_ENERGY_RESOURCE]: 0, "psi-warrior.telekinetic-master": 0 }, "restore-power", "telekinetic-master")).toBeNull();
+  });
+});
+
+describe("Psi Warrior Telekinetic Movement · PHB 2024", () => {
+  it.each([[30, 30, true], [30.1, 10, false], [10, 30.1, false], [10, 50, false], [-1, 10, false], [10, NaN, false]])("target %s feet, transport %s feet: %s", (target, transport, valid) => {
+    expect(psiWarriorMovementDistancesValid(target, transport)).toBe(valid);
+  });
+  it("allows the separate Tiny-object hand option, while retaining the target range", () => {
+    expect(psiWarriorMovementDistancesValid(30, NaN, true)).toBe(true);
+    expect(psiWarriorMovementDistancesValid(31, NaN, true)).toBe(false);
   });
 });

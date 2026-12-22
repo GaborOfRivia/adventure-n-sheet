@@ -65,3 +65,9 @@ export function psiWarriorResourceTransition(
   if (operation === "use-power") return available ? { ...uses, [id]: 0 } : null;
   return !available && energy >= 1 ? { ...uses, [id]: 1, [PSI_ENERGY_RESOURCE]: energy - 1 } : null;
 }
+
+/** Telekinetic Movement: initial target range and ordinary transport are each 30 feet. */
+export function psiWarriorMovementDistancesValid(targetDistance: number, transportDistance: number, tinyObjectHandTransfer = false): boolean {
+  const valid = (distance: number) => Number.isFinite(distance) && distance >= 0 && distance <= 30;
+  return valid(targetDistance) && (tinyObjectHandTransfer || valid(transportDistance));
+}

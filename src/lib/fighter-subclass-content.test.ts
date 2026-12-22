@@ -86,7 +86,8 @@ describe("2024 PHB Fighter subclasses", () => {
     expect(subclass?.features.find(({ id }) => id === "telekinetic-movement")?.uses).toMatchObject({ max: "1", recharge: "short" });
     expect(subclass?.features.find(({ id }) => id === "psi-powered-leap")?.uses).toMatchObject({ max: "1", recharge: "short" });
     expect(subclass?.features.find(({ id }) => id === "telekinetic-master")?.activation).toBe("action");
-    expect(power?.description).toContain("50 lábra");
+    expect(power?.description).toContain("legfeljebb 30 lábra");
+    expect(power?.description).not.toContain("50 lábra");
     expect(power?.description).toContain("4d6");
     expect(power?.description).toContain("12d12");
     expect(subclass?.features.find(({ id }) => id === "telekinetic-master")?.description).toContain("Telekinesis");

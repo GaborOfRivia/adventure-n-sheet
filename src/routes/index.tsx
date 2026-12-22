@@ -8,7 +8,7 @@ import { BardSpellbook } from "@/components/BardSpellbook";
 import { EldritchKnightSpellbook } from "@/components/EldritchKnightSpellbook";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
 import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
-import { PSI_ENERGY_RESOURCE, PSI_RESTORABLE_POWERS, psiWarriorEnergyDieSides, psiWarriorProtectiveFieldReduction, psiWarriorSavingThrowDc, psiWarriorBulwarkTargetCount, psiWarriorResourceTransition, type PsiRestorablePower } from "@/lib/psi-warrior";
+import { PSI_ENERGY_RESOURCE, PSI_RESTORABLE_POWERS, psiWarriorEnergyDieSides, psiWarriorProtectiveFieldReduction, psiWarriorSavingThrowDc, psiWarriorBulwarkTargetCount, psiWarriorResourceTransition, psiWarriorMovementDistancesValid, type PsiRestorablePower } from "@/lib/psi-warrior";
 import { championHeroicRallyHealing } from "@/lib/champion-survivor";
 import { knownBattleMasterManeuvers } from "@/lib/battle-master-activation";
 import { BATTLE_MASTER_MANEUVER_OPTIONS, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides, battleMasterRelentlessAvailable, resolveBattleMasterAmbush, resolveBattleMasterManeuverResource, resolveBattleMasterRally, resolveBattleMasterParry, resolveBattleMasterBaitAndSwitch, resolveBattleMasterEvasiveFootwork, resolveBattleMasterCommandersStrike, resolveBattleMasterSweepingAttack } from "@/lib/battle-master";
@@ -403,6 +403,9 @@ function Index() {
   const [psiTargetConfirmed, setPsiTargetConfirmed] = useState(false);
   const [psiMovementTarget, setPsiMovementTarget] = useState("");
   const [psiMovementConfirmed, setPsiMovementConfirmed] = useState(false);
+  const [psiMovementTargetDistance, setPsiMovementTargetDistance] = useState("");
+  const [psiMovementDistance, setPsiMovementDistance] = useState("");
+  const [psiMovementHand, setPsiMovementHand] = useState<"space" | "to-hand" | "from-hand">("space");
   const [psiBulwarkSelf, setPsiBulwarkSelf] = useState(true);
   const [psiBulwarkTargets, setPsiBulwarkTargets] = useState("");
   const [psiBulwarkConfirmed, setPsiBulwarkConfirmed] = useState(false);
@@ -681,6 +684,8 @@ function Index() {
   const psiTelekinesisActive = isPsiWarrior && fighterLevel >= 18 && character.concentrationSpell?.spellId === "telekinesis" && !hasIncapacitatingCondition(character.conditions) && character.hp.current > 0;
   const psiBulwarkNames = [...new Set(psiBulwarkTargets.split(",").map(name => name.trim()).filter(Boolean))].filter(name => !(psiBulwarkSelf && name.toLocaleLowerCase() === character.name.trim().toLocaleLowerCase()));
   const psiBulwarkLimit = psiWarriorBulwarkTargetCount(derived.abilities.int.modifier);
+  const psiMovementEligible = psiMovementConfirmed && !!psiMovementTarget.trim()
+    && psiWarriorMovementDistancesValid(psiMovementTargetDistance.trim() ? Number(psiMovementTargetDistance) : NaN, psiMovementDistance.trim() ? Number(psiMovementDistance) : NaN, psiMovementHand !== "space");
   const psiPowerAvailable = (power: PsiRestorablePower) => (derived.resources.find(resource => resource.id === "psi-warrior." + power)?.current ?? 0) > 0;
   useEffect(() => {
     if (!isPsiWarrior || character.hp.current <= 0 || hasIncapacitatingCondition(character.conditions)) {
@@ -3560,7 +3565,7 @@ function Index() {
     if (!isPsiWarrior || pendingRolls > 0 || !psiPowerAvailable(power) || hasIncapacitatingCondition(character.conditions) || character.hp.current <= 0) return;
     const bonus = power === "psi-powered-leap" || power === "bulwark-of-force";
     if (bonus ? character.turnActionUsage?.bonusAction : character.turnActionUsage?.action) return;
-    if (power === "telekinetic-movement" && (!psiMovementConfirmed || !psiMovementTarget.trim())) return;
+    if (power === "telekinetic-movement" && !psiMovementEligible) return;
     if (power === "bulwark-of-force" && (!psiBulwarkConfirmed || psiBulwarkNames.length + Number(psiBulwarkSelf) < 1 || psiBulwarkNames.length + Number(psiBulwarkSelf) > psiBulwarkLimit)) return;
     setCharacter(current => {
       const level = current.classLevels.find(item => item.classId === "fighter")?.level ?? 0;
@@ -3575,7 +3580,11 @@ function Index() {
         ...(power === "telekinetic-master" ? { concentrationSpell: { spellId: "telekinesis", name: "Telekinézis", slotLevel: 5, duration: "10 perc", remainingSeconds: 600 }, activeDefenses: current.concentrationSpell ? removeSpellDefenses(current.activeDefenses ?? [], current.concentrationSpell.spellId) : current.activeDefenses } : {}),
       };
     });
-    if (power === "telekinetic-movement") { setPsiNotice(psiMovementTarget.trim() + " legfeljebb 50 lábbal mozgatható a látható, szabad helyre. A térképen jelöld."); setPsiMovementConfirmed(false); }
+    if (power === "telekinetic-movement") {
+      const destination = psiMovementHand === "to-hand" ? "a kezedbe kerül" : psiMovementHand === "from-hand" ? "a kezedből a kiválasztott helyre kerül" : Number(psiMovementDistance) + " lábbal mozgatható a látható, szabad helyre";
+      setPsiNotice(psiMovementTarget.trim() + ": " + destination + ". A térképen jelöld.");
+      setPsiMovementConfirmed(false);
+    }
     if (power === "psi-powered-leap") setPsiNotice("Pszionikus ugrás: repülési sebesség " + derived.speed * 2 + " láb a köröd végéig.");
     if (power === "bulwark-of-force") { setPsiNotice("Erőbástya: félfedezék 1 percig. A társak +2 AC és +2 Ügyesség mentő bónuszát a mesélő kezeli."); setPsiBulwarkConfirmed(false); }
     if (power === "telekinetic-master") setPsiNotice("Telekinézis aktív, összpontosítás legfeljebb 10 percig; körönként egy fegyveres bónusztámadás lehetséges.");
@@ -9245,8 +9254,21 @@ function Index() {
                     <strong>{names[power]} · {available ? "1/1" : "0/1"}</strong>
                     {power === "telekinetic-movement" && <>
                       <label className="ddb-inline-edit">Célpont neve <input value={psiMovementTarget} onChange={event => { setPsiMovementTarget(event.target.value); setPsiMovementConfirmed(false); }}/></label>
-                      <label className="ddb-inline-edit"><input type="checkbox" checked={psiMovementConfirmed} onChange={event => setPsiMovementConfirmed(event.target.checked)} /> Látható, 30 lábon belüli, legfeljebb Nagy laza tárgy vagy másik, készséges lény; a célhely látható és szabad.</label>
-                      <small>Mágia akció · legfeljebb 50 láb mozgatás, apró tárgy kézbe vagy kézből is.</small>
+                      <label className="ddb-inline-edit">Célpont távolsága (láb)
+                        <input type="number" min="0" max="30" step="any" value={psiMovementTargetDistance} onChange={event => { setPsiMovementTargetDistance(event.target.value); setPsiMovementConfirmed(false); }} />
+                      </label>
+                      <label className="ddb-inline-edit">Mozgatás módja
+                        <select value={psiMovementHand} onChange={event => { setPsiMovementHand(event.target.value as "space" | "to-hand" | "from-hand"); setPsiMovementConfirmed(false); }}>
+                          <option value="space">Szabad helyre mozgatás</option>
+                          <option value="to-hand">Apró tárgy kézbe</option>
+                          <option value="from-hand">Apró tárgy kézből</option>
+                        </select>
+                      </label>
+                      {psiMovementHand === "space" && <label className="ddb-inline-edit">Mozgatás távolsága (láb)
+                        <input type="number" min="0" max="30" step="any" value={psiMovementDistance} onChange={event => { setPsiMovementDistance(event.target.value); setPsiMovementConfirmed(false); }} />
+                      </label>}
+                      <label className="ddb-inline-edit"><input type="checkbox" checked={psiMovementConfirmed} onChange={event => setPsiMovementConfirmed(event.target.checked)} /> {psiMovementHand === "space" ? "Látható, legfeljebb Nagy, laza tárgy vagy másik, készséges lény; a célhely látható és szabad." : "A célpont látható, Apró tárgy, a kiválasztott kézbe/kézből mozgatás alkalmazható."}</label>
+                      <small>Mágia akció · legfeljebb 30 lábon belüli célpont és legfeljebb 30 láb mozgatás; Apró tárgy kézbe vagy kézből is.</small>
                     </>}
                     {power === "psi-powered-leap" && <small>Bónuszakció · repülési sebesség {derived.speed * 2} láb a kör végéig. {character.psiWarriorLeapActive ? "Aktív." : ""}</small>}
                     {power === "bulwark-of-force" && <>
@@ -9268,7 +9290,7 @@ function Index() {
                       </>}
                     </>}
                     <div className="ddb-button-row">
-                      <button type="button" disabled={!available || disabled || (power === "telekinetic-movement" && (!psiMovementConfirmed || !psiMovementTarget.trim())) || (power === "bulwark-of-force" && (!psiBulwarkConfirmed || psiBulwarkNames.length + Number(psiBulwarkSelf) < 1 || psiBulwarkNames.length + Number(psiBulwarkSelf) > psiBulwarkLimit))} onClick={() => usePsiPower(power)}>Használat · {bonus ? "bónuszakció" : "akció"}</button>
+                      <button type="button" disabled={!available || disabled || (power === "telekinetic-movement" && !psiMovementEligible) || (power === "bulwark-of-force" && (!psiBulwarkConfirmed || psiBulwarkNames.length + Number(psiBulwarkSelf) < 1 || psiBulwarkNames.length + Number(psiBulwarkSelf) > psiBulwarkLimit))} onClick={() => usePsiPower(power)}>Használat · {bonus ? "bónuszakció" : "akció"}</button>
                       <button type="button" disabled={available || !psiEnergy?.current || pendingRolls > 0} onClick={() => restorePsiPower(power)}>Visszaállítás · 1 energiakocka</button>
                     </div>
                   </div>;
