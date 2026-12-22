@@ -1,7 +1,7 @@
 import { captureSelectedMapToken, readMapTargetDistance, type MapToken } from "@/lib/map-targeting";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
-import { monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
+import { monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -454,6 +454,8 @@ function Index() {
   const [spellCastNotice, setSpellCastNotice] = useState<string | null>(null);
   const [monkUncannyMetabolismOffered, setMonkUncannyMetabolismOffered] = useState(false);
   const [monkDeflectIncomingDamage, setMonkDeflectIncomingDamage] = useState(0);
+  const [monkSlowFallIncomingDamage, setMonkSlowFallIncomingDamage] = useState(0);
+  const [monkSlowFallRemainingDamage, setMonkSlowFallRemainingDamage] = useState<number | null>(null);
   const [monkDeflectDamageType, setMonkDeflectDamageType] = useState("bludgeoning");
   const [monkDeflectAttackKind, setMonkDeflectAttackKind] = useState<"melee" | "ranged">("melee");
   const [characterTokenNotice, setCharacterTokenNotice] = useState<string | null>(null);
@@ -1730,6 +1732,7 @@ function Index() {
       setSpellCastNotice("Ezt a körkezdetet már rögzítetted. Előbb zárd le az előző körödet.");
       return;
     }
+    setMonkSlowFallRemainingDamage(null);
     setPsiStrikeOpportunity(null);
     setPsiThrustPending(false);
     setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
@@ -4981,6 +4984,42 @@ function Index() {
                   <small>Szél lépte · 1 fókuszpont: Rohanás és Kihátrálás, valamint kétszeres ugrástávolság a köröd végéig.</small>
                   {monkLevel >= 10 && <small>Fokozott fókusz: a fizetős Szél lépte használatakor egy beleegyező, legfeljebb Nagy méretű, 5 lábon belüli lényt is magaddal vihetsz a köröd végéig. A lény mozgása nem vált ki alkalmi támadást.</small>}
                 </div>
+                {monkLevel >= 4 && <div className="ddb-inline-edit" aria-label="Lassú zuhanás">
+                  <strong>Lassú zuhanás · reakció</strong>
+                  <small>Esés esetén legfeljebb {monkLevel * 5} sebzést háríthatsz el. A reakciódat használod; az esetleg fennmaradó sebzést külön alkalmazhatod.</small>
+                  <label>Esésből származó sebzés
+                    <input type="number" min={0} step={1} value={monkSlowFallIncomingDamage}
+                      onChange={(event) => {
+                        setMonkSlowFallIncomingDamage(Math.max(0, Math.trunc(Number(event.currentTarget.value) || 0)));
+                        setMonkSlowFallRemainingDamage(null);
+                      }} />
+                  </label>
+                  <button type="button" className="ddb-secondary-button"
+                    disabled={character.turnActionUsage?.reaction === true || hasIncapacitatingCondition(character.conditions) || monkSlowFallRemainingDamage !== null}
+                    onClick={() => {
+                      const resolved = monkResolveSlowFall(monkLevel, monkSlowFallIncomingDamage, character.turnActionUsage?.reaction !== true, hasIncapacitatingCondition(character.conditions));
+                      if (!resolved) return;
+                      setCharacter(current => {
+                        if (current.turnActionUsage?.reaction === true || hasIncapacitatingCondition(current.conditions)) return current;
+                        return {
+                          ...current,
+                          turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), reaction: true },
+                        };
+                      });
+                      setMonkSlowFallRemainingDamage(resolved.damageTaken);
+                      setSpellCastNotice(`Lassú zuhanás: ${resolved.damagePrevented} zuhanási sebzést hárítottál, ${resolved.damageTaken} maradt. A reakció felhasználva.`);
+                    }}>Lassú zuhanás alkalmazása · reakció</button>
+                  {monkSlowFallRemainingDamage !== null && <div className="ddb-inline-edit">
+                    <strong>Fennmaradó zuhanási sebzés: {monkSlowFallRemainingDamage}</strong>
+                    <button type="button" className="ddb-secondary-button" onClick={() => {
+                      const amount = monkSlowFallRemainingDamage;
+                      setCharacter(current => adjustHitPoints(current, derived.hitPoints.max, "damage", amount));
+                      setMonkSlowFallRemainingDamage(null);
+                      setSpellCastNotice(`Lassú zuhanás után ${amount} sebzés ÉP-re átvezetve.`);
+                    }}>Sebzés alkalmazása az ÉP-re</button>
+                    <button type="button" className="ddb-secondary-button" onClick={() => setMonkSlowFallRemainingDamage(null)}>A sebzést már kezeltem</button>
+                  </div>}
+                </div>}
                 {monkLevel >= 3 && <div className="ddb-inline-edit" aria-label="Támadások eltérítése">
                   <strong>Támadások eltérítése · reakció</strong>
                   <label>Beérkező sebzés
