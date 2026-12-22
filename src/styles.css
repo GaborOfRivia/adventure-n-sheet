@@ -1687,3 +1687,47 @@ body {
   .ddb-app .ddb-layout .overview-fold .ddb-skill-row { grid-template-columns:44px minmax(0,1fr) auto; }
   .ddb-app .overview-fold .ddb-proficiency-toggle { width:44px; height:44px; }
 }
+
+/* Shared spellbook */
+.ready-book { display:grid; gap:12px; min-width:0; margin-bottom:18px; }
+.ready-book h3 { margin:6px 0 0; color:var(--ct-text); font:600 19px/1.3 var(--ct-heading-font); }
+.ready-slots { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr)); gap:8px; }
+.ready-slots > div {
+  padding:12px; display:grid; grid-template-columns:1fr auto; gap:9px;
+  background:var(--ct-card); border:1px solid var(--hairline); border-radius:11px; font-size:13px;
+}
+.ready-slots strong { color:var(--shine); }
+.ready-slots > div > div { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:9px; padding:2px; }
+.ready-slots i { width:11px; height:11px; transform:rotate(45deg); border:1px solid var(--ct-border-strong); border-radius:2px; }
+.ready-slots .filled { background:var(--ct-accent); border-color:var(--shine); box-shadow:0 0 9px var(--ct-accent-soft); }
+.ready-search { display:grid; grid-template-columns:minmax(0,1fr) minmax(155px,26%); gap:8px; }
+.ddb-app .ready-book :is(input,select) { background:var(--ink); color:var(--ct-text); min-width:0; border:1px solid var(--ct-border); border-radius:9px; font-size:16px; padding:8px 10px; min-height:44px; }
+.ready-book small { font-size:13px; line-height:1.55; color:var(--ct-muted); }
+.ready-level, .book-management { border-radius:12px; background:var(--ct-surface); border:1px solid var(--hairline); min-width:0; }
+.ready-level > summary, .book-management > summary {
+  padding:14px; cursor:pointer; font:600 17px/1.35 var(--ct-heading-font);
+  color:var(--shine); background:linear-gradient(100deg,var(--ct-accent-soft),transparent); border-radius:inherit;
+}
+.ready-entry { display:flex; align-items:start; gap:12px; padding:14px; border-top:1px solid var(--hairline); }
+.ready-entry details { min-width:0; flex:1; }
+.ready-entry summary { display:flex; align-items:center; gap:10px; cursor:pointer; font-weight:650; font-size:16px; min-height:44px; color:var(--ct-text); overflow-wrap:anywhere; }
+.ready-entry summary::after { content:"+"; margin-left:auto; color:var(--shine); font-size:20px; }
+.ready-entry details[open] summary::after { content:"−"; }
+.ready-entry summary svg { flex:none; }
+.ready-entry summary small { display:block; font-weight:400; margin-top:3px; }
+.ready-entry p { white-space:pre-line; overflow-wrap:anywhere; margin:12px 0 0; font-size:14px; line-height:1.65; }
+.ready-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; max-width:48%; gap:8px; }
+.ddb-app .ready-actions :is(select,button) { max-width:100%; min-height:44px; white-space:normal; margin:0; }
+.ready-actions > small { width:100%; text-align:right; }
+.book-management { margin-top:16px; }
+.book-management[open] { padding-bottom:12px; }
+.book-management > section { margin-inline:10px; }
+@media(max-width:780px) {
+  .ready-entry { display:grid; grid-template-columns:minmax(0,1fr); padding:12px; }
+  .ready-actions { max-width:none; justify-content:start; }
+  .ready-actions :is(select,button) { flex:1 1 124px; }
+  .ready-actions > small { text-align:left; }
+  .ready-search { grid-template-columns:minmax(0,1fr); }
+  .ready-slots { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ready-slots > div { padding:9px; font-size:12px; }
+}
