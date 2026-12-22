@@ -773,6 +773,7 @@ export function deriveSheet(
   const proficiencyBonus = 2 + Math.floor((level - 1) / 4);
   const classLevelMap = Object.fromEntries(classLevels.map((item) => [item.classId, item.level]));
   const barbarianLevel = classLevelMap.barbarian ?? 0;
+  const monkLevel = classLevelMap.monk ?? 0;
   const fighterLevel = classLevelMap.fighter ?? 0;
   const bardLevel = classLevelMap.bard ?? 0;
   const classRules: Array<{ classLevel: ClassLevel; rule: ClassRule }> = classLevels.map(
@@ -1079,6 +1080,7 @@ export function deriveSheet(
     : character.wearingHeavyArmor === true || (character.wearingHeavyArmor === undefined && character.wearingArmor === true);
   const barbarianUsesUnarmoredDefense =
     (classLevelMap.barbarian ?? 0) >= 1 && !wearingArmor;
+  const monkUsesUnarmoredDefense = monkLevel >= 1 && !wearingArmor && !usingShield;
   const bardDanceArmorClass = bardDanceUnarmoredArmorClass(
     classLevelMap.bard ?? 0,
     character.subclasses?.bard,
@@ -1091,8 +1093,12 @@ export function deriveSheet(
     ? equipmentState.armorClass + (modifiers["ac"] ?? 0)
     : bardDanceArmorClass !== undefined
       ? bardDanceArmorClass + (modifiers["ac"] ?? 0)
-      : barbarianUsesUnarmoredDefense
-        ? 10 + abilities.dex.modifier + abilities.con.modifier + (modifiers["ac"] ?? 0)
+      : monkUsesUnarmoredDefense || barbarianUsesUnarmoredDefense
+        ? Math.max(
+            10 + abilities.dex.modifier,
+            barbarianUsesUnarmoredDefense ? 10 + abilities.dex.modifier + abilities.con.modifier : 0,
+            monkUsesUnarmoredDefense ? 10 + abilities.dex.modifier + abilities.wis.modifier : 0,
+          ) + (modifiers["ac"] ?? 0)
         : 10 + abilities.dex.modifier + (modifiers["ac"] ?? 0);
   const moonCircleArmorClass = (classLevelMap.druid ?? 0) >= 3 &&
     character.subclasses?.druid === "circle-of-the-moon"
@@ -1120,9 +1126,11 @@ export function deriveSheet(
   const initiative =
     setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0);
   const fastMovementBonus = barbarianLevel >= 5 && !wearingHeavyArmor ? 10 : 0;
+  const monkUnarmoredMovementBonus = monkLevel >= 18 ? 30 : monkLevel >= 14 ? 25 : monkLevel >= 10 ? 20 : monkLevel >= 6 ? 15 : monkLevel >= 2 ? 10 : 0;
+  const monkMovementBonus = !wearingArmor && !usingShield ? monkUnarmoredMovementBonus : 0;
   const speed = activeWildShapeForm
     ? setValues["speed"] === 0 ? 0 : activeWildShapeForm.speeds.walk ?? species.speed
-    : setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus;
+    : setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus + monkMovementBonus;
   const swimSpeedValue = activeWildShapeForm
     ? Math.max(activeWildShapeForm.speeds.swim ?? 0, isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0)
     : isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0;
