@@ -4394,7 +4394,7 @@ function Index() {
             <details className="overview-help">
               <summary>Hogyan számoljuk a passzív értékeket?</summary>
               <p>Az alap 10 + a képzettség módosítója. A karakterlap által jelzett előny +5, a hátrány −5. A kézi dobásmód ezt nem módosítja.</p>
-              <p>A passzív Észlelés mindig Bölcsességet használ. A Megérzés (Éleslátás) és a Nyomozás kiegészítő érték a játékhoz.</p>
+              <p>A passzív Észlelés mindig Bölcsességet használ. A Megérzés (Insight) és a Nyomozás kiegészítő érték a játékhoz.</p>
             </details>
             <details className="ddb-panel overview-fold" open>
               <summary>Védelmek és sebezhetőségek</summary>
