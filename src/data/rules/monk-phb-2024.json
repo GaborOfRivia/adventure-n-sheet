@@ -73,15 +73,7 @@
           "level": 2,
           "activation": "passive",
           "description": "Fókuszpontjaid száma Szerzetes-szinteddel egyezik; rövid vagy hosszú pihenő után visszatérnek. Mentő-DC: 8 + jártasság + Bölcsességmódosító.",
-          "effects": [
-            {
-              "type": "grantResource",
-              "id": "monk.focus-points",
-              "name": "Fókuszpont",
-              "max": "@class.monk.level",
-              "recharge": "short"
-            }
-          ],
+          "effects": [],
           "uses": {
             "max": "@class.monk.level",
             "recharge": "short"
