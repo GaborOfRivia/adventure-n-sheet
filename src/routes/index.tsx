@@ -4487,18 +4487,26 @@ function Index() {
                   setCharacterTokenBusy(false);
                 }
               }}>{character.linkedToken ? "Kijelölt tokenre cserélés" : "Kijelölt token hozzárendelése"}</button>
-            {character.linkedToken && <button type="button" className="ddb-secondary-button" onClick={() => {
-              if (obr) void unlinkCharacterTokenOnMap(obr, character.linkedToken).catch((error) => console.error("Token metaadat leválasztása sikertelen.", error));
-              setCharacter(current => unlinkCharacterToken(current));
-              setCharacterTokenPreferredId(null);
-              setCharacterTokenMatches([]);
-              setCharacterTokenSceneState("missing");
-              setMonkMapTargetToken(null);
-              setMonkMapDistanceFeet(null);
-              setCharacterTokenNotice("Token hozzárendelése megszüntetve.");
-            }}>Hozzárendelés törlése</button>}
+            {character.linkedToken && <button type="button" className="ddb-secondary-button" disabled={characterTokenBusy}
+              onClick={async () => {
+                setCharacterTokenBusy(true);
+                try {
+                  if (obr) await unlinkCharacterTokenOnMap(obr, character.linkedToken);
+                  setCharacter(current => unlinkCharacterToken(current));
+                  setCharacterTokenPreferredId(null);
+                  setCharacterTokenMatches([]);
+                  setCharacterTokenSceneState("missing");
+                  setMonkMapTargetToken(null);
+                  setMonkMapDistanceFeet(null);
+                  setCharacterTokenNotice("Token hozzárendelése megszüntetve. A jelenlegi térkép egyező tokenjeinek jelölése is törölve.");
+                } catch (error) {
+                  setCharacterTokenNotice(error instanceof Error ? error.message : "A token leválasztása sikertelen, a kapcsolat megmaradt.");
+                } finally {
+                  setCharacterTokenBusy(false);
+                }
+              }}>Hozzárendelés törlése</button>}
             {!obr && <small>A token hozzárendeléséhez az Owlbear Rodeón belül nyisd meg a karakterlapot.</small>}
-            <small>Az állandó karakterazonosító a tokennel együtt másolódhat új térképre. Térképváltáskor a rendszer újra megkeresi a tokent.</small>
+            <small>Az állandó karakterazonosító a tokennel együtt másolódhat új térképre. Térképváltáskor automatikusan megkeressük a tokent. Leválasztáskor csak a megnyitott térkép tokenjeinek jelölése törölhető.</small>
             {character.linkedToken && <button type="button" className="ddb-secondary-button" disabled={!obr || characterTokenBusy} onClick={async () => {
               if (!obr) return;
               setCharacterTokenBusy(true);
