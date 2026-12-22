@@ -153,7 +153,7 @@
           "name": "Támadások eltérítése",
           "level": 3,
           "activation": "reaction",
-          "description": "Találó támadás zúzó, szúró vagy vágó sebzését 1d10 + ÜGY módosító + Szerzetes-szint értékkel csökkented. Nullára csökkentés után 1 Fókuszpontért egy megfelelő közeli célpont ÜGY mentőre bukva 2 Harcművészet-kocka + ÜGY sebzést kap az eredeti típusból.",
+          "description": "Találó támadás zúzó, szúró vagy vágó sebzését 1d10 + ÜGY módosító + Szerzetes-szint értékkel csökkented. Nullára csökkentés után 1 Fókuszpontért Visszairányítás: közelharci támadásnál 5 lábon belüli látható lény; távolsági támadásnál 60 lábon belüli látható lény teljes fedezék nélkül. Sikertelen ÜGY mentőre 2 Harcművészet-kocka + ÜGY módosító sebzés az eredeti típusból.",
           "effects": [
             {
               "type": "roll",
