@@ -96,3 +96,15 @@ export function monkCanRedirectDeflectedAttack(
   if (attackKind === "melee") return distanceFeet <= 5;
   return distanceFeet <= 60 && !behindTotalCover;
 }
+
+/** Slow Fall is a Reaction; its reduction is five times the Monk level. */
+export function monkResolveSlowFall(
+  level: number,
+  incomingFallDamage: number,
+  reactionAvailable: boolean,
+  incapacitated: boolean,
+) {
+  if (level < 4 || !reactionAvailable || incapacitated || !Number.isSafeInteger(incomingFallDamage) || incomingFallDamage < 0) return null;
+  const prevented = Math.min(incomingFallDamage, monkSlowFallReduction(level));
+  return { damagePrevented: prevented, damageTaken: incomingFallDamage - prevented };
+}
