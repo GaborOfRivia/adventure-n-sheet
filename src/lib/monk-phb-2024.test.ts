@@ -25,6 +25,7 @@ describe("PHB 2024 Monk rules data", () => {
   });
   it("defines Monk focus as a short-rest resource scaling with Monk levels", () => {
     const focus = monk?.features.find(feature => feature.id === "monks-focus");
-    expect(focus?.effects).toContainEqual({ type: "grantResource", id: "monk.focus-points", name: "Fókuszpont", max: "@class.monk.level", recharge: "short" });
+    expect(focus?.uses).toEqual({ max: "@class.monk.level", recharge: "short" });
+    expect(focus?.effects.some(effect => effect.type === "grantResource")).toBe(false);
   });
 });
