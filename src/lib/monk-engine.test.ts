@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultCharacter, type Character } from "./character";
-import { deriveSheet } from "./engine";
+import { deriveSheet, applyRest } from "./engine";
 import { BUILTIN_CONTENT } from "./content";
 
 describe("Monk unarmored defenses and movement", () => {
@@ -8,6 +8,19 @@ describe("Monk unarmored defenses and movement", () => {
     ...defaultCharacter(), classId: "monk", level, classLevels: [{ classId: "monk", level }],
     abilities: { ...defaultCharacter().abilities, dex: 16, wis: 18 },
     hp: { current: 20, max: 20, temp: 0 }, ...extra,
+  });
+  it("tracks one focus pool and restores it on either rest", () => {
+    const id = "monk.monks-focus";
+    expect(deriveSheet(monk(1), [BUILTIN_CONTENT]).resources.some(r => r.id === id)).toBe(false);
+    const c = monk(5);
+    const initial = deriveSheet(c, [BUILTIN_CONTENT]);
+    expect(initial.resources.filter(r => r.id === id)).toHaveLength(1);
+    expect(initial.resources.find(r => r.id === id)).toMatchObject({ max: 5, current: 5 });
+    expect(initial.resources.some(r => r.id === "monk.focus-points")).toBe(false);
+    const spent = { ...c, resources: { ...c.resources, featureUses: { ...c.resources?.featureUses, [id]: 2 } } };
+    const derived = deriveSheet(spent, [BUILTIN_CONTENT]);
+    expect(derived.resources.find(r => r.id === id)?.current).toBe(2);
+    for (const rest of ["short", "long"] as const) expect(applyRest(spent, derived, rest).resources?.featureUses?.[id]).toBe(5);
   });
   it("uses Dexterity plus Wisdom for unarmored AC and scales movement", () => {
     const level2 = deriveSheet(monk(2), [BUILTIN_CONTENT]);
