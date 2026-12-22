@@ -453,6 +453,7 @@ function Index() {
   const [monkDeflectIncomingDamage, setMonkDeflectIncomingDamage] = useState(0);
   const [monkDeflectDamageType, setMonkDeflectDamageType] = useState("bludgeoning");
   const [monkDeflectCanRedirect, setMonkDeflectCanRedirect] = useState(false);
+  const [monkDeflectRemainingDamage, setMonkDeflectRemainingDamage] = useState<number | null>(null);
   const [monkDeflectRedirectRoll, setMonkDeflectRedirectRoll] = useState<{ total: number; damageType: string; saveDC: number } | null>(null);
   const [pendingSpellDamage, setPendingSpellDamage] = useState<{
     spellName: string;
@@ -4832,10 +4833,10 @@ function Index() {
                 {monkLevel >= 3 && <div className="ddb-inline-edit" aria-label="Támadások eltérítése">
                   <strong>Támadások eltérítése · reakció</strong>
                   <label>Beérkező sebzés
-                    <input type="number" min={0} step={1} value={monkDeflectIncomingDamage} onChange={(event) => { setMonkDeflectIncomingDamage(Math.max(0, Number(event.currentTarget.value) || 0)); setMonkDeflectCanRedirect(false); setMonkDeflectRedirectRoll(null); }} />
+                    <input type="number" min={0} step={1} value={monkDeflectIncomingDamage} onChange={(event) => { setMonkDeflectIncomingDamage(Math.max(0, Number(event.currentTarget.value) || 0)); setMonkDeflectCanRedirect(false); setMonkDeflectRedirectRoll(null); setMonkDeflectRemainingDamage(null); }} />
                   </label>
                   <label>Sebzéstípus
-                    <select value={monkDeflectDamageType} onChange={(event) => { setMonkDeflectDamageType(event.currentTarget.value); setMonkDeflectCanRedirect(false); setMonkDeflectRedirectRoll(null); }}>
+                    <select value={monkDeflectDamageType} onChange={(event) => { setMonkDeflectDamageType(event.currentTarget.value); setMonkDeflectCanRedirect(false); setMonkDeflectRedirectRoll(null); setMonkDeflectRemainingDamage(null); }}>
                       {DAMAGE_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
                     </select>
                   </label>
@@ -4856,9 +4857,19 @@ function Index() {
                         });
                         setMonkDeflectCanRedirect(resolved.canRedirect);
                         setMonkDeflectRedirectRoll(null);
-                        setSpellCastNotice(`Támadások eltérítése: ${resolved.damagePrevented} sebzést hárítottál, ${resolved.damageTaken} maradt. ${resolved.canRedirect ? "A teljes sebzést kivédted: 1 Fókuszpontért átirányíthatod a hatást egy megfelelő célpontra." : "Az átirányítás nem használható."} A maradék sebzést külön vezesd át az ÉP-re.`);
+                        setMonkDeflectRemainingDamage(resolved.damageTaken);
+                        setSpellCastNotice(`Támadások eltérítése: ${resolved.damagePrevented} sebzést hárítottál, ${resolved.damageTaken} maradt. ${resolved.canRedirect ? "A teljes sebzést kivédted: 1 Fókuszpontért átirányíthatod a hatást egy megfelelő célpontra." : "Az átirányítás nem használható."} A fennmaradó sebzés ÉP-re vezetését külön erősítsd meg.`);
                       } finally { releaseResource("monk.deflect-attacks"); }
                     }}>Sebzéscsökkentés dobása · reakció</button>
+                  {monkDeflectRemainingDamage !== null && <div className="ddb-inline-edit" aria-label="Fennmaradó sebzés alkalmazása">
+                    <strong>Fennmaradó sebzés: {monkDeflectRemainingDamage}</strong>
+                    <button type="button" className="ddb-secondary-button" onClick={() => {
+                      setCharacter(current => adjustHitPoints(current, derived.hitPoints.max, "damage", monkDeflectRemainingDamage));
+                      setSpellCastNotice(`Támadások eltérítése: ${monkDeflectRemainingDamage} fennmaradó sebzés átvezetve az ÉP-re (az ideiglenes ÉP figyelembevételével).`);
+                      setMonkDeflectRemainingDamage(null);
+                    }}>Sebzés alkalmazása az ÉP-re</button>
+                    <button type="button" className="ddb-secondary-button" onClick={() => setMonkDeflectRemainingDamage(null)}>A sebzést már kezeltem</button>
+                  </div>}
                   {monkDeflectCanRedirect && <button type="button" className="ddb-secondary-button" disabled={focus.current < 1 || pendingRolls > 0 || !rollReady || reservedResources.current.has(focus.id)}
                     onClick={async () => {
                       if (focus.current < 1 || !rollReady || pendingRolls > 0 || !reserveResource(focus.id)) return;
