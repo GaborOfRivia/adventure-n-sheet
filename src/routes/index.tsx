@@ -8,7 +8,7 @@ import { BATTLE_MASTER_MANEUVER_OPTIONS, battleMasterManeuverCount, battleMaster
 import { WildShapeBeastCatalog } from "@/components/WildShapeBeastCatalog";
 import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
-import { Heart, Skull } from "lucide-react";
+import { Heart, Skull, UserRound, Swords, BookOpen, Backpack, PawPrint, ScrollText, Dices, Pencil, Shield, Footprints } from "lucide-react";
 import { getClassTheme } from "@/lib/class-themes";
 import { championCriticalThreshold, championRemarkableAthleteMovementDistance, isChampionCriticalEligibleAttack } from "@/lib/champion-critical";
 import {
@@ -274,7 +274,7 @@ function Index() {
   const [druidWrathOfSeaTargetName, setDruidWrathOfSeaTargetName] = useState("");
   const [starryArcherCritical, setStarryArcherCritical] = useState(false);
   const [cosmicOmenTargetName, setCosmicOmenTargetName] = useState("");
-  const [activePage, setActivePage] = useState<"overview" | "combat" | "spells" | "equipment" | "wild-shape" | "other">("overview");
+  const [activePage, setActivePage] = useState<"overview" | "combat" | "spells" | "equipment" | "wild-shape" | "other" | "log">("overview");
   const [levelUpOpen, setLevelUpOpen] = useState(false);
   const [levelUpClassId, setLevelUpClassId] = useState(character.classId);
   const [levelUpHpMethod, setLevelUpHpMethod] = useState<"fixed" | "roll">("fixed");
@@ -3666,13 +3666,32 @@ function Index() {
     }
   }
 
-  const activeClassTheme = getClassTheme(editing && draft ? draft.classId : character.classId);
+  const activeClassTheme = getClassTheme(editing && draft ? draft.classId : character.classId); 
+  const hasWildShapePage = character.classLevels.some((entry) => entry.classId === "druid");
+  const tabs = [
+    { id: "overview", label: "Áttekintés", icon: UserRound },
+    { id: "combat", label: "Harc", icon: Swords },
+    { id: "spells", label: "Varázslatok", icon: BookOpen },
+    { id: "equipment", label: "Felszerelés", icon: Backpack },
+    { id: "wild-shape", label: "Vad alak", icon: PawPrint },
+    { id: "log", label: "Dobásnapló", icon: Dices },
+    { id: "other", label: "Jegyzetek", icon: ScrollText },
+  ] as const;
+  const visibleTabs = tabs.filter(({ id }) =>
+    (id !== "spells" || canUseSpellbook) && (id !== "wild-shape" || hasWildShapePage));
+  const page = visibleTabs.some((tab) => tab.id === activePage) ? activePage : "overview";
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    const current = nav?.querySelector<HTMLButtonElement>('[aria-current="page"]');
+    if (nav && current) nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+  }, [page, editing, canUseSpellbook, hasWildShapePage]);
 
   return (
     <main
       className="ddb-app"
       data-spell-tab={spellTab && !editing ? "true" : "false"}
-      data-character-page={activePage}
+      data-character-page={page}
       data-class-theme={activeClassTheme.id}
     >
       <ClassAmbientLayer theme={activeClassTheme} />
@@ -3685,20 +3704,41 @@ function Index() {
             OWLBEAR <b>KARAKTERLAP</b>
           </span>
         </div>
-        <nav className="ddb-nav ddb-page-nav" aria-label="Karakterlap oldalai">
-          <button type="button" className={!editing && activePage === "overview" ? "active" : ""} aria-current={!editing && activePage === "overview" ? "page" : undefined} onClick={() => { setActivePage("overview"); setSpellTab(false); setEditing(false); }}>ÁTTEKINTÉS</button>
-          <button type="button" className={!editing && activePage === "combat" ? "active" : ""} aria-current={!editing && activePage === "combat" ? "page" : undefined} onClick={() => { setActivePage("combat"); setSpellTab(false); setEditing(false); }}>KÉPESSÉGEK ÉS HARC</button>
-          {canUseSpellbook && <button type="button" className={!editing && activePage === "spells" ? "active" : ""} aria-current={!editing && activePage === "spells" ? "page" : undefined} onClick={() => { setActivePage("spells"); setSpellTab(false); setEditing(false); }}>VARÁZSLATOK</button>}
-          <button type="button" className={!editing && activePage === "equipment" ? "active" : ""} aria-current={!editing && activePage === "equipment" ? "page" : undefined} onClick={() => { setActivePage("equipment"); setSpellTab(false); setEditing(false); }}>FELSZERELÉS</button>
-          {character.classLevels.some((entry) => entry.classId === "druid") && <button type="button" className={!editing && activePage === "wild-shape" ? "active" : ""} aria-current={!editing && activePage === "wild-shape" ? "page" : undefined} onClick={() => { setActivePage("wild-shape"); setSpellTab(false); setEditing(false); }}>VAD ALAK</button>}
-          <button type="button" className={!editing && activePage === "other" ? "active" : ""} aria-current={!editing && activePage === "other" ? "page" : undefined} onClick={() => { setActivePage("other"); setSpellTab(false); setEditing(false); }}>EGYÉB</button>
-          <button type="button" className={editing ? "active" : ""} aria-current={editing ? "page" : undefined} onClick={() => { setSpellTab(false); if (!draft) openEditor(); else setEditing(true); }}>KARAKTERALKOTÓ</button>
-        </nav>
-        <div className="ddb-connection">
-          <i />
-          Önálló mód
-        </div>
+        <div className="ddb-connection"><i />{obr ? "Owlbear Rodeo" : "Önálló mód"}</div>
       </header>
+      <div className="sheet-dock">
+        <nav ref={navRef} className="ddb-nav ddb-page-nav" aria-label="Karakterlap oldalai">
+          {visibleTabs.map(({ id, label, icon: Icon }) => (
+            <button type="button" key={id} className={!editing && page === id ? "active" : ""}
+              aria-current={!editing && page === id ? "page" : undefined}
+              onClick={() => {
+                setActivePage(id);
+                setSpellTab(false);
+                setEditing(false);
+                window.scrollTo(0, 0);
+              }}>
+              <Icon size={18} aria-hidden="true" />{label}
+            </button>
+          ))}
+          <button type="button" aria-current={editing ? "page" : undefined} className={editing ? "active" : ""}
+            onClick={() => { setSpellTab(false); if (!draft) openEditor(); else setEditing(true); window.scrollTo(0, 0); }}>
+            <Pencil size={17} aria-hidden="true" />Karakteralkotó
+          </button>
+        </nav>
+        {!editing && <div className="sheet-vitals" role="group" aria-label="Harci értékek">
+          <div className="sheet-life">
+            <Heart aria-hidden="true" size={17} /><span>Életerő</span>
+            <strong>{Math.min(character.hp.current, maxHp)} / {maxHp}{character.hp.temp > 0 && <em> +{character.hp.temp}</em>}</strong>
+            <progress aria-label="Életerő" max={Math.max(1, maxHp)} value={Math.max(0, Math.min(character.hp.current, maxHp))} />
+          </div>
+          <div><Shield size={17} aria-hidden="true" /><span>Páncél</span><strong>{armorClass}</strong></div>
+          <button type="button" disabled={!rollReady || isRolling} aria-label={`Kezdeményezés dobása ${signed(derived.initiative)}`}
+            onClick={() => void performRoll(`1d20${signed(derived.initiative)}`, "Kezdeményezés", "initiative")}>
+            <Dices size={17} aria-hidden="true" /><span>Kezdeményezés</span><strong>{signed(derived.initiative)}</strong>
+          </button>
+          <div><Footprints size={17} aria-hidden="true" /><span>Sebesség</span><strong>{derived.speed} láb</strong></div>
+        </div>}
+      </div>
 
       {!editing && (
         <>
@@ -3712,7 +3752,7 @@ function Index() {
           </span>
         </div>
         <div className="ddb-character-title">
-          <span className="ddb-eyebrow">KARAKTER ÁTTEKINTÉS</span>
+          <span className="ddb-eyebrow">{characterClass.name} · {character.level}. szint</span>
           <h1>{character.name}</h1>
           <p>
             {character.alignment
@@ -3725,6 +3765,7 @@ function Index() {
             {activeClassTheme.tagline}
           </span>
         </div>
+        <details className="sheet-profile"><summary>{levelUpEligible ? "Szintlépés elérhető" : "Karakteradatok és fejlődés"}</summary>
         <div className="ddb-character-meta">
           <div>
             <small>KASZT ÉS SZINT</small>
@@ -3962,26 +4003,14 @@ function Index() {
             )}
           </div>
         </div>
+        </details>
         <button className="ddb-primary-button" type="button" onClick={openEditor}>
           Karakter szerkesztése
         </button>
       </section>
 
       <div className="ddb-layout">
-        <aside className="ddb-sidebar">
-          <div className="ddb-sidebar-heading">KARAKTER</div>
-          <a className="selected">Áttekintés</a>
-          <a href="#kepessegek">Képességek</a>
-          <a href="#kepzettsegek">Képzettségek</a>
-          <a href="#jegyzetek">Jegyzetek</a>
-          <div className="ddb-sidebar-note">
-            <span>
-              <ClassIcon icon={activeClassTheme.icon} size={14} />
-              {activeClassTheme.glyph}
-            </span>
-            <strong>{activeClassTheme.sidebarTitle}</strong>
-            <p>{activeClassTheme.sidebarNote}</p>
-          </div>
+        {page === "other" && <aside className="sheet-tools">
           <div className="ddb-export-actions">
             <button type="button" onClick={exportCharacter}>
               JSON exportálása
@@ -4008,17 +4037,8 @@ function Index() {
             />
             {importMessage && <small role="status">{importMessage}</small>}
           </div>
-        </aside>
-
-        <section className="ddb-main">
-          <div className="ddb-section-heading" id="kepessegek">
-            <div>
-              <span className="ddb-eyebrow">ALAPADATOK</span>
-              <h2>Képességpontok</h2>
-            </div>
-            <span className="ddb-section-hint">D&D 5. KIADÁS · 2024</span>
-          </div>
-          <div className="ddb-roll-toolbar" aria-label="Dobás módja">
+        </aside>}
+        <div className="ddb-roll-toolbar" aria-label="Dobás módja">
             <span>Dobás módja</span>
             <div>
               {(
@@ -4054,6 +4074,14 @@ function Index() {
               {rollError || diceStatus.error}
             </p>
           )}
+        <section className="ddb-main">
+          <div className="ddb-section-heading" id="kepessegek">
+            <div>
+              <span className="ddb-eyebrow">ALAPADATOK</span>
+              <h2>Képességpontok</h2>
+            </div>
+            <span className="ddb-section-hint">D&D 5. KIADÁS · 2024</span>
+          </div>
           <div className="ddb-ability-grid">
             {ABILITIES.map(({ id, name, short }) => (
               <article className="ddb-ability-card" key={id}>
@@ -4063,6 +4091,7 @@ function Index() {
                 <b>{signed(abilityMod(scores[id]))} MÓDOSÍTÓ</b>
                 <button
                   className="ddb-roll-button"
+                  aria-label={`${name} próba dobása`}
                   type="button"
                   disabled={!rollReady}
                   onClick={() =>

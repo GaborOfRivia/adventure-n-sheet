@@ -1008,14 +1008,10 @@ body {
 .ddb-app[data-character-page] .ddb-layout { display: block; max-width: 1180px; }
 .ddb-app[data-character-page] .ddb-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .ddb-app[data-character-page] .ddb-main > * { min-width: 0; }
-.ddb-app[data-character-page="overview"] .ddb-main > :not(.ddb-section-heading):not(.ddb-roll-toolbar):not(.ddb-ability-grid):not(article:nth-of-type(1)):not(article:nth-of-type(3)) { display: none !important; }
-.ddb-app[data-character-page="combat"] .ddb-main > :not(article:nth-of-type(2)):not(article:nth-of-type(4)):not(article:nth-of-type(6)):not(article:nth-of-type(7)):not(article:nth-of-type(8)) { display: none !important; }
 /* Spell page visibility is controlled by its stable panel class below, never by article order. */
-.ddb-app[data-character-page="other"] .ddb-main > :not(article:nth-of-type(9)) { display: none !important; }
 .ddb-app[data-character-page] .ddb-main > article { margin-top: 0; }
 .ddb-app[data-character-page="overview"] .ddb-main > .ddb-section-heading { margin-bottom: 0; }
 .ddb-app[data-character-page="overview"] .ddb-main > .ddb-roll-toolbar { margin-bottom: 0; }
-.ddb-app[data-character-page="overview"] .ddb-main > article:nth-of-type(3) { order: 10; }
 @media (max-width: 600px) {
   .ddb-app[data-character-page] .ddb-layout { padding-top: 14px; }
   .ddb-app[data-character-page] .ddb-main { gap: 12px; }
@@ -1092,7 +1088,7 @@ body {
 .ddb-app[data-character-page="overview"] .ddb-main > :not(.ddb-section-heading):not(.ddb-roll-toolbar):not(.ddb-roll-error):not(.ddb-ability-grid):not(.ddb-skills-panel):not(.ddb-combat-grid):not(.ddb-rest-panel) {
   display: none !important;
 }
-.ddb-app[data-character-page="combat"] .ddb-main > :not(.ddb-combat-grid):not(.ddb-rest-panel):not(.ddb-features-panel):not(.ddb-attacks-panel):not(.ddb-roll-log):not(.ddb-notes) {
+.ddb-app[data-character-page="combat"] .ddb-main > :not(.ddb-combat-grid):not(.ddb-rest-panel):not(.ddb-features-panel):not(.ddb-attacks-panel):not(.ddb-feature-controls):not(.ddb-roll-log):not(.ddb-notes) {
   display: none !important;
 }
 .ddb-app[data-character-page="spells"] .ddb-main > :not(.ddb-spells-panel) {
@@ -1351,7 +1347,6 @@ body {
 
 /* Keep the dedicated spell page focused and prevent the character banner from
    forcing a wide layout on narrow mobile screens. */
-.ddb-app[data-character-page="spells"] .ddb-character-banner,
 .ddb-app[data-character-page="spells"] .ddb-footer {
   display: none !important;
 }
@@ -1369,7 +1364,7 @@ body {
   min-width: 0;
 }
 .ddb-app[data-character-page="spells"] {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 
@@ -1425,4 +1420,138 @@ body {
   .ddb-app .ddb-spell-damage-launcher > button:not(.ddb-spell-damage-dismiss) { padding: 8px 10px; font-size: 12px; }
   .ddb-app .ddb-spell-save-actions { grid-template-columns: 1fr; }
   .ddb-app .ddb-spell-save-actions button { min-height: 82px; }
+}
+
+/* Character sheet shell. Class tokens come from class-themes.css. */
+.ddb-app[data-class-theme] {
+  --edge: max(16px, (100% - 1140px) / 2);
+  --ink: color-mix(in srgb, var(--ct-bg) 55%, #060910);
+  --hairline: color-mix(in srgb, var(--ct-accent) 24%, #18202b);
+  --shine: color-mix(in srgb, var(--ct-accent) 68%, white);
+  background: radial-gradient(ellipse at 50% 0, var(--ct-accent-soft), transparent 650px), var(--ink);
+  font-size: 14px;
+}
+.ddb-app[data-class-theme] .ddb-topbar {
+  height: auto; min-height: 40px; padding: 8px var(--edge);
+  background: #070a10aa; border-bottom: 1px solid var(--hairline); gap: 8px;
+}
+.ddb-app .ddb-brand { letter-spacing: .14em; font-size: 11px; }
+.ddb-app .ddb-connection { font-size: 11px; }
+.sheet-dock {
+  position: sticky; top: 0; z-index: 20; background: var(--ink);
+  border-bottom: 1px solid var(--hairline); box-shadow: 0 6px 24px #0003;
+}
+.ddb-app .sheet-dock .ddb-page-nav {
+  position: relative; display: flex; margin: auto; width: 100%; max-width: 1140px;
+  height: auto; overflow-x: auto; scrollbar-width: thin; gap: 4px; padding: 0 6px;
+}
+.ddb-app .sheet-dock .ddb-page-nav button {
+  flex: 1 0 auto; justify-content: center; gap: 8px; height: auto; min-height: 48px;
+  padding: 0 12px; color: var(--ct-muted); font: 600 13px/1.3 system-ui; letter-spacing: 0;
+}
+.ddb-app .sheet-dock .ddb-page-nav button:is(.active,:hover) {
+  color: var(--shine); border-bottom-color: var(--ct-accent);
+  background: linear-gradient(transparent, var(--ct-accent-soft));
+}
+.sheet-vitals {
+  display: grid; grid-template-columns: 1.15fr 1fr 1.2fr 1fr; align-items: stretch;
+  border-top: 1px solid var(--hairline); padding: 6px var(--edge); background: #ffffff04;
+}
+.sheet-vitals > * {
+  position: relative; display: flex; justify-content: center; align-items: center;
+  gap: 9px; min-height: 44px; min-width: 0; font-size: 12px; color: var(--ct-muted);
+}
+.sheet-vitals svg { color: var(--shine); }
+.sheet-vitals strong { font: bold 19px/1.2 Georgia,serif; color: var(--ct-text); }
+.sheet-vitals em { color: #87cffa; font-size: 14px; }
+.sheet-vitals button { background: var(--ct-accent-soft); color: var(--shine); border: 1px solid var(--hairline); border-radius: 9px; }
+.sheet-life svg { color: #f88786; }
+.sheet-life progress { position: absolute; bottom: 0; width: 80%; height: 4px; accent-color: #69cfa0; }
+.ddb-app[data-class-theme] .ddb-character-banner {
+  display: flex; gap: 18px; flex-wrap: wrap; padding: 20px var(--edge);
+  background: radial-gradient(ellipse at 15% 50%,var(--ct-accent-soft),transparent 72%),
+    repeating-linear-gradient(120deg,transparent 0 11px,#ffffff03 11px 12px),var(--ct-surface);
+  border-bottom: 1px solid var(--hairline);
+}
+.ddb-app .ddb-character-banner .ddb-character-title { flex: 1 1 215px; min-width: 0; overflow-wrap: anywhere; }
+.ddb-app .ddb-character-title h1 { font: 600 clamp(24px,3vw,34px)/1.15 var(--ct-heading-font); letter-spacing: -.02em; }
+.ddb-app .ddb-character-title p, .ddb-app .ddb-character-title .ddb-class-tagline { font-size: 12px; }
+.ddb-app .ddb-character-banner .ddb-eyebrow { font-size: 11px; color: var(--shine); letter-spacing: .14em; text-transform: uppercase; }
+.sheet-profile { min-width: 0; }
+.sheet-profile summary { padding: 12px; color: var(--shine); cursor: pointer; font-size: 13px; font-weight: 600; }
+.sheet-profile[open] { order: 4; flex: 1 0 100%; }
+.ddb-app .sheet-profile .ddb-character-meta {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr));
+  padding: 16px; gap: 16px; background: var(--ink); border: 1px solid var(--hairline); border-radius: 12px;
+}
+.ddb-app .sheet-profile .ddb-character-meta > div:last-child { grid-column: 1/-1; }
+.ddb-app .sheet-profile :is(select,input,button) { max-width: 100%; min-height: 40px; }
+.ddb-app .sheet-profile small { font-size: 11px; line-height: 1.5; }
+.ddb-app[data-character-page] .ddb-layout { width: 100%; margin: auto; padding: 18px 20px 60px; }
+.ddb-app .ddb-layout .ddb-roll-toolbar { margin: 0 0 16px; gap: 12px; font-size: 13px; }
+.ddb-app .ddb-layout .ddb-roll-toolbar button { min-height: 40px; padding: 6px 16px; font-size: 13px; }
+.ddb-app .ddb-layout .ddb-roll-toolbar button.active { background: var(--ct-accent-soft); color: var(--shine); box-shadow: inset 0 0 0 1px var(--ct-accent); }
+.ddb-app .ddb-layout .ddb-roll-toolbar small { font-size: 11px; }
+.ddb-app .ddb-layout .ddb-panel, .ddb-app .ddb-editor-page {
+  border-radius: 14px; background: var(--ct-panel); border: 1px solid var(--hairline);
+  box-shadow: inset 0 1px #ffffff08,0 8px 26px #0002;
+}
+.ddb-app .ddb-layout .ddb-panel-heading { border-bottom: 1px solid var(--hairline); padding-bottom: 12px; }
+.ddb-app .ddb-layout .ddb-panel-heading h3 { font: 600 17px/1.3 var(--ct-heading-font); color: var(--ct-text); }
+.ddb-app .ddb-layout .ddb-panel-heading h3::before { content:"◆"; color:var(--ct-accent-2); font-size: 11px; margin-right: 10px; }
+.ddb-app .ddb-layout .ddb-ability-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; }
+.ddb-app .ddb-layout .ddb-ability-card {
+  padding: 15px 8px 9px; gap: 6px; min-width: 0; border-radius: 12px;
+  border: 1px solid var(--hairline); border-top: 2px solid var(--ct-accent);
+  background: radial-gradient(ellipse at top,var(--ct-accent-soft),transparent 70%), var(--ct-card);
+}
+.ddb-app .ddb-layout .ddb-ability-card > span { font-size: 11px; color: var(--shine); letter-spacing: .06em; }
+.ddb-app .ddb-layout .ddb-ability-card > strong { font: 600 34px/1.1 Georgia,serif; }
+.ddb-app .ddb-layout .ddb-ability-card > b { font-size: 10px; letter-spacing: .03em; color: var(--ct-text); }
+.ddb-app .ddb-layout .ddb-ability-card > button { width: 100%; min-height: 40px; border-radius: 7px; font-size: 13px; }
+.ddb-app .ddb-layout .ddb-skill-row { min-height: 46px; font-size: 14px; }
+.ddb-app .ddb-layout .ddb-skill-row:hover { background: var(--ct-accent-soft); }
+.ddb-app .ddb-layout .ddb-row-roll { min-height: 36px; min-width: 42px; font-size: 13px; }
+.ddb-app .ddb-layout :is(.ddb-content-row,.ddb-feature-controls,.ddb-notes,.ddb-resource-grid) :is(p,li,label,small) { font-size: 13px; line-height: 1.55; }
+.ddb-app .ddb-layout :is(.ddb-secondary-button,.ddb-primary-button), .ddb-app .ddb-character-banner > button { font-size: 13px; min-height: 40px; white-space: normal; }
+.ddb-app .sheet-tools .ddb-export-actions { display: flex; flex-wrap: wrap; margin: 0 0 16px; }
+.sheet-tools button { min-height: 44px; flex: 1 1 140px; }
+.ddb-app[data-character-page="log"] .ddb-main > :not(.ddb-roll-log) { display:none !important; }
+.ddb-app[data-character-page="combat"] .ddb-attacks-panel { order:-2; }
+.ddb-app[data-character-page="combat"] .ddb-main > .ddb-feature-controls { order:-1; }
+.ddb-app[data-character-page="other"] .ddb-notes { order:-1; }
+.ddb-app[data-character-page="other"] .ddb-roll-log,
+.ddb-app[data-character-page="combat"] .ddb-roll-log { display:none !important; }
+.ddb-app[data-character-page] :is(button,input,summary,textarea,select):focus-visible { outline:2px solid var(--shine); outline-offset:2px; }
+.ddb-app[data-character-page] :focus { scroll-margin-top: 135px; }
+@media(max-width:850px) {
+  .ddb-app .ddb-layout .ddb-ability-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .sheet-vitals > * { flex-wrap:wrap; gap: 3px 6px; align-content:center; }
+  .sheet-vitals strong { width:100%; text-align:center; font-size:17px; }
+  .sheet-life { padding-bottom:5px; }
+  .ddb-app .sheet-dock .ddb-page-nav button { flex-direction:column; gap:4px; padding:7px 10px; font-size:12px; }
+}
+@media(max-width:600px) {
+  .ddb-app[data-class-theme] { --edge:10px; }
+  .ddb-app[data-class-theme] .ddb-character-banner { gap:8px; padding-block:14px; }
+  .ddb-app .ddb-character-banner .ddb-character-title { flex:1 1 65%; }
+  .ddb-app .ddb-character-banner > button { flex:1 1 120px; white-space: normal; }
+  .sheet-profile summary { padding:10px 4px; }
+  .ddb-app .ddb-character-title .ddb-class-tagline { display:none; }
+  .sheet-vitals { grid-template-columns:1.1fr .8fr 1.4fr 1fr; padding:5px 3px; }
+  .sheet-vitals > * { font-size:clamp(10px,2.7vw,12px); min-height:48px; }
+  .sheet-vitals svg { width:13px; height:13px; }
+  .ddb-app[data-character-page] .ddb-layout { padding:12px 10px 42px; }
+  .ddb-app .ddb-layout .ddb-roll-toolbar { gap:6px; justify-content:space-between; }
+  .ddb-app .ddb-layout .ddb-roll-toolbar button { padding:6px 10px; min-height:44px; }
+  .ddb-app .ddb-layout .ddb-ability-card { padding:10px 3px 4px; }
+  .ddb-app .ddb-layout .ddb-ability-card > span { font-size:clamp(9px,2.5vw,11px); letter-spacing:0; }
+  .ddb-app .ddb-layout .ddb-ability-card > b { font-size:9px; letter-spacing:0; }
+  .ddb-app .ddb-layout .ddb-ability-card > button, .ddb-app .ddb-layout .ddb-row-roll { min-height:44px; }
+  .ddb-app .ddb-layout .ddb-skills-grid { grid-template-columns:minmax(0,1fr); }
+  .ddb-app .ddb-layout .ddb-combat-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-height:500px) { .sheet-dock { position:static; } }
+@media(prefers-reduced-motion:reduce) {
+  .ddb-app[data-class-theme] *, .ddb-app[data-class-theme] *::before, .ddb-app[data-class-theme] *::after { transition:none !important; animation:none !important; }
 }
