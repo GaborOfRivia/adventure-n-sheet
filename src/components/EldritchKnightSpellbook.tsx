@@ -80,11 +80,11 @@ export function EldritchKnightSpellbook({ character, spells, onCharacterChange, 
   };
 
   return (
-    <section className="ddb-cleric-spellbook" aria-label="Misztikus lovag varázskönyve">
-      <h3>Misztikus lovag varázskönyve</h3>
+    <section className="ddb-cleric-spellbook" aria-label="Boszorkánylovag varázskönyve">
+      <h3>Boszorkánylovag varázskönyve</h3>
       <p className="ddb-muted">Intelligenciával varázsolsz. Kizárólag a varázsló varázslistájáról választhatsz.</p>
       <div className="ddb-spellbook-toolbar">
-        <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Varázslat keresése név vagy leírás alapján…" aria-label="Misztikus lovag varázslatok keresése" />
+        <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Varázslat keresése név vagy leírás alapján…" aria-label="Boszorkánylovag varázslatok keresése" />
         <select value={levelFilter} onChange={(event) => setLevelFilter(event.target.value)} aria-label="Varázslatszint szűrése">
           <option value="all">Minden szint</option>
           <option value="0">Varázstrükkök</option>
