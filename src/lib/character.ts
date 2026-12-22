@@ -182,6 +182,8 @@ export interface Character {
   portraitId?: string;
   /** Persisted Owlbear Rodeo CHARACTER image token assigned to this sheet. */
   linkedToken?: { id: string; name: string; sceneId: string; characterId?: string };
+  /** Preferred active copy of the character token on a specific Owlbear scene. */
+  linkedTokenSceneChoice?: { sceneId: string; tokenId: string };
   /** Manual combat/turn tracking for turn-start class features. */
   combatActive?: boolean;
   fighterChampionTurnStarted?: boolean;
@@ -870,6 +872,12 @@ export function normalizeCharacter(
       typeof r.linkedToken.name === "string" &&
       typeof r.linkedToken.sceneId === "string" && r.linkedToken.sceneId.trim().length > 0
       ? { id: r.linkedToken.id, name: r.linkedToken.name, sceneId: r.linkedToken.sceneId, ...(typeof r.linkedToken.characterId === "string" && /^[a-f0-9-]{36}$/i.test(r.linkedToken.characterId) ? { characterId: r.linkedToken.characterId } : {}) }
+      : undefined,
+    linkedTokenSceneChoice: r.linkedTokenSceneChoice && typeof r.linkedTokenSceneChoice === "object" &&
+      typeof r.linkedTokenSceneChoice.sceneId === "string" && r.linkedTokenSceneChoice.sceneId.trim() &&
+      typeof r.linkedTokenSceneChoice.tokenId === "string" && r.linkedTokenSceneChoice.tokenId.trim() &&
+      typeof r.linkedToken?.characterId === "string" && /^[a-f0-9-]{36}$/i.test(r.linkedToken.characterId)
+      ? { sceneId: r.linkedTokenSceneChoice.sceneId, tokenId: r.linkedTokenSceneChoice.tokenId }
       : undefined,
     version: 1,
     name: typeof r.name === "string" ? r.name : d.name,
