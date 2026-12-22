@@ -62,17 +62,34 @@ export async function assignCharacterTokenOnMap(
       item.metadata = { ...item.metadata, [CHARACTER_TOKEN_KEY]: characterId };
     }
   });
+  // Replacing a token on the same scene must not leave the previous copy
+  // marked as another valid source for this very same sheet.
+  const previous = character.linkedToken;
+  if (previous?.id !== token.id && previous?.sceneId === sceneId && previous.characterId === characterId) {
+    const old = (await obr.scene.items.getItems([previous.id])).find(item => item.id === previous.id);
+    if (old?.metadata?.[CHARACTER_TOKEN_KEY] === characterId) {
+      await obr.scene.items.updateItems([previous.id], items => {
+        for (const item of items) {
+          if (item.metadata?.[CHARACTER_TOKEN_KEY] !== characterId) continue;
+          const metadata = { ...item.metadata };
+          delete metadata[CHARACTER_TOKEN_KEY];
+          item.metadata = metadata;
+        }
+      });
+    }
+  }
   return assignCharacterToken(character, token, sceneId, characterId);
 }
 
-/** Unlink only this token; previously copied tokens are left untouched to avoid editing another scene. */
+/** Clear matching metadata from all copies on the currently open scene.
+ * Copies on other scenes cannot be edited without opening those scenes.
+ */
 export async function unlinkCharacterTokenOnMap(obr: OBR, link: LinkedCharacterToken | undefined): Promise<void> {
   if (!link?.characterId || !await obr.scene.isReady()) return;
-  const sceneId = await obr.scene.getId();
-  if (sceneId !== link.sceneId) return;
-  const items = await obr.scene.items.getItems([link.id]);
-  if (!items.some((item) => item.id === link.id && item.metadata?.[CHARACTER_TOKEN_KEY] === link.characterId)) return;
-  await obr.scene.items.updateItems([link.id], (found) => {
+  const items = await obr.scene.items.getItems();
+  const ids = items.filter(item => item.metadata?.[CHARACTER_TOKEN_KEY] === link.characterId).map(item => item.id);
+  if (!ids.length) return;
+  await obr.scene.items.updateItems(ids, found => {
     for (const item of found) {
       if (item.metadata?.[CHARACTER_TOKEN_KEY] !== link.characterId) continue;
       const metadata = { ...item.metadata };
