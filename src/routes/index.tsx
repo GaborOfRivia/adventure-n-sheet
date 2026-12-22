@@ -322,6 +322,7 @@ function Index() {
   const [rollMode, setRollMode] = useState<RollMode>("normal");
   const [ambushPayment, setAmbushPayment] = useState<"die" | "relentless" | null>(null);
   const battleMasterAmbushArmed = ambushPayment !== null;
+  const [lungingDieSides, setLungingDieSides] = useState<number | null>(null);
   const [diceStatus, setDiceStatus] = useState<DiceStatus>(getDiceStatus);
   const [pendingRolls, setPendingRolls] = useState(0);
   const [rollError, setRollError] = useState("");
@@ -3420,7 +3421,7 @@ function Index() {
     }
   }
 
-  async function performDamageRoll(attack: Character["attacks"][number]) {
+  async function performDamageRoll(attack: Character["attacks"][number], confirmLunging = false) {
     const attackContext = pendingAttackContexts[attack.id];
     if (!attackContext) {
       setRollError("Előbb dobd el a támadást, utána következhet a sebzés.");
@@ -3439,7 +3440,9 @@ function Index() {
     const usesFrenzy = isOnOwnTurn && barbarianPath === "path-of-the-berserker" && rageLevel >= 3 && character.barbarianRageActive && character.barbarianRecklessAttackActive && attack.ability === "str" && !character.barbarianFrenzyUsedThisTurn;
     const usesDivineFury = isOnOwnTurn && barbarianPath === "path-of-the-zealot" && rageLevel >= 3 && character.barbarianRageActive && isWeaponOrUnarmedStrike(attack) && !character.barbarianDivineFuryUsedThisTurn;
     const usesBrutalStrike = isOnOwnTurn && attackContext.usesBrutalStrike && rageLevel >= 9 && attack.ability === "str" && character.barbarianRecklessAttackActive;
+    const usesLunging = confirmLunging && lungingDieSides !== null && attackContext.actionType === "action" && isOnOwnTurn && attack.attackType === "melee" && character.subclasses?.fighter === "battle-master";
     const reservationKeys: string[] = [];
+    if (usesLunging) reservationKeys.push("battle-master-lunging-damage");
     if (usesFrenzy) reservationKeys.push("barbarian.berserker.frenzy-damage");
     if (usesDivineFury) reservationKeys.push("barbarian.zealot.divine-fury-damage");
     if (usesBrutalStrike) reservationKeys.push("barbarian.brutal-strike-damage");
@@ -3454,6 +3457,7 @@ function Index() {
 
     try {
       const damageParts = [damageFormula(character, attack)];
+      if (usesLunging) damageParts.push(`1d${lungingDieSides}`);
       if (usesBrutalStrike) damageParts.push(rageLevel >= 17 ? "2d10" : "1d10");
       if (rageBonus) damageParts.push(String(rageBonus));
       if (usesFrenzy && rageBonus > 0) damageParts.push(barbarianFrenzyDamageFormula(rageBonus));
@@ -3468,6 +3472,7 @@ function Index() {
         "damage",
         critical,
       );
+      if (result && usesLunging) setLungingDieSides(null);
       if (usesDivineStrike && result) setDivineStrikeUsed(true);
       if (result && usesFrenzy) setCharacter((current) => ({ ...current, barbarianFrenzyUsedThisTurn: true }));
       if (result && usesDivineFury) setCharacter((current) => ({ ...current, barbarianDivineFuryUsedThisTurn: true }));
@@ -8730,6 +8735,7 @@ function Index() {
                   setBrutalStrikeMessage(null);
                   setPendingCritical({});
                   setPendingAttackContexts({});
+                  setLungingDieSides(null);
                   setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterBattleMasterRelentlessUsedThisTurn: false }));
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});
@@ -8874,7 +8880,9 @@ function Index() {
                         return (
                           <button key={payment} type="button" className="ddb-secondary-button"
                             disabled={!available || character.turnActionUsage?.bonusAction === true || hasIncapacitatingCondition(character.conditions)}
-                            onClick={() => setCharacter((current) => {
+                            onClick={() => {
+                              setLungingDieSides(payment === "relentless" ? 8 : superiorityDieSides);
+                              setCharacter((current) => {
                               if (current.turnActionUsage?.bonusAction || hasIncapacitatingCondition(current.conditions)) return current;
                               const resource = resolveBattleMasterManeuverResource({
                                 fighterLevel,
@@ -8891,11 +8899,11 @@ function Index() {
                                 ...(resource.expendsSuperiorityDie ? { fighterBattleMasterSuperiorityDiceUsed: (current.fighterBattleMasterSuperiorityDiceUsed ?? 0) + 1 } : {}),
                                 ...(resource.expendsRelentless ? { fighterBattleMasterRelentlessUsedThisTurn: true } : {}),
                               };
-                            })}
+                            }); }}
                           >Kitörő támadás · Dash · {payment === "die" ? "Fölénykocka" : "Könyörtelen d8"}</button>
                         );
                       })}
-                      <small>A feltételes többletsebzést egyelőre kézzel kell kezelni.</small>
+                      {lungingDieSides !== null && <small>Kitörő támadás aktív · d{lungingDieSides}. A megfelelő találatnál válaszd a Kitörő sebzést.</small>}
                     </div>
                   )}
                   {maneuverIds.includes("ambush") && (
@@ -9289,6 +9297,11 @@ function Index() {
                     >
                       Sebzés{pendingCritical[attack.id] ? " · kritikus" : ""}
                     </button>
+                    {lungingDieSides !== null && attack.attackType === "melee" && pendingAttackContexts[attack.id]?.actionType === "action" && (
+                      <button type="button" disabled={!rollReady} onClick={() => void performDamageRoll(attack, true)}>
+                        Kitörő sebzés · találat és 5 láb egyenes mozgás igazolása
+                      </button>
+                    )}
                     </div>
                   </div>
                 ))}
