@@ -240,8 +240,10 @@ export function DiceAnimationOverlay() {
           <div className="ddb-roll-formula">
             {result.formula} · {result.dice.flatMap((die) => die.values).join(", ")}
           </div>
-          {result.kind === "attack" && result.natural === 20 && (
-            <div className="ddb-roll-critical">Kritikus találat!</div>
+          {result.kind !== "damage" && result.natural === 20 && (
+            <div className="ddb-roll-critical">
+              KRITIKUS SIKER!{result.kind === "attack" ? " · Kritikus találat!" : ""}
+            </div>
           )}
           {result.kind === "attack" && result.natural === 1 && (
             <div className="ddb-roll-critical">Természetes 1</div>
