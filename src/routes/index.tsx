@@ -682,6 +682,7 @@ function Index() {
   const clericLevel = getClericClassLevel(character);
   const bardLevel = bardClassLevel(character);
   const fighterLevel = eldritchKnightLevel(character);
+  const monkLevel = character.classLevels.find((entry) => entry.classId === "monk")?.level ?? (character.classId === "monk" ? character.level : 0);
   const wizardLevel = character.classLevels.find((entry) => entry.classId === "wizard")?.level ?? (character.classId === "wizard" ? character.level : 0);
   const isEldritchKnight = character.subclasses?.fighter === "eldritch-knight" && fighterLevel >= 3;
   const hasWarMagic = hasEldritchKnightWarMagic(character);
@@ -4724,7 +4725,23 @@ function Index() {
                   </div>
                 ))}
               </div>
-            )}
+            )}            {page === "combat" && monkLevel >= 2 && (() => {
+              const focus = derived.resources.find(resource => resource.id === "monk.monks-focus");
+              if (!focus) return null;
+              const adjustFocus = (delta: number) => setCharacter(current => {
+                const spent = current.resources?.featureUses?.[focus.id] ?? focus.max;
+                return { ...current, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: Math.max(0, Math.min(focus.max, spent - delta)) } } };
+              });
+              return <section className="ddb-panel ddb-monk-focus-panel" aria-label="Fókuszpontok">
+                <div className="ddb-panel-heading"><h3>Fókuszpontok</h3><strong>{focus.current} / {focus.max}</strong></div>
+                <progress aria-label="Elérhető fókuszpontok" max={Math.max(1, focus.max)} value={focus.current} />
+                <p>Rövid vagy hosszú pihenő végén minden elköltött pont visszatér.</p>
+                <div className="ddb-inline-edit">
+                  <button type="button" className="ddb-secondary-button" aria-label="Egy fókuszpont elköltése" disabled={focus.current <= 0} onClick={() => adjustFocus(1)}>−</button>
+                  <button type="button" className="ddb-secondary-button" aria-label="Egy fókuszpont visszaállítása" disabled={focus.current >= focus.max} onClick={() => adjustFocus(-1)}>+</button>
+                </div>
+              </section>;
+            })()}
           </section>
         )}
         <div className="ddb-roll-toolbar" aria-label="Dobás módja">
