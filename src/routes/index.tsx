@@ -7,6 +7,7 @@ import { useMemo, useEffect, useRef, useState, type FormEvent } from "react";
 import { BardSpellbook } from "@/components/BardSpellbook";
 import { EldritchKnightSpellbook } from "@/components/EldritchKnightSpellbook";
 import { EldritchKnightCombat } from "@/components/EldritchKnightCombat";
+import { consumeEldritchStrikeTarget, hasEldritchStrikeTarget } from "@/lib/eldritch-strike";
 import { EldritchKnightWarMagic, type EldritchKnightAttackChoice } from "@/components/EldritchKnightWarMagic";
 import { canUseEldritchKnightAttackAction, canUseEldritchKnightWarMagic, consumeEldritchKnightAttack, hasEldritchKnightWarMagic, isOneActionCastingTime } from "@/lib/eldritch-knight-war-magic";
 import type { EldritchKnightAttackSource } from "@/lib/character";
@@ -454,6 +455,7 @@ function Index() {
     saveDC?: number;
     saveAbility?: string;
     saveSuccess?: "half" | "none";
+    saveTargetName?: string;
     blessedTempHp?: number;
     critical?: boolean;
     stage?: "attack-result" | "primary" | "secondary";
@@ -1660,6 +1662,7 @@ function Index() {
     setCharacter((current) => ({
       ...current,
       fighterChampionTurnStarted: true,
+      fighterEldritchStrikeTargets: (current.fighterEldritchStrikeTargets ?? []).map(mark => ({ ...mark, turnStartsRemaining: mark.turnStartsRemaining - 1 })).filter(mark => mark.turnStartsRemaining > 0),
       psiWarriorStrikeUsedThisTurn: false,
       psiWarriorGuardedMindAvailable: isPsiWarrior && fighterLevel >= 10 && current.conditions.some(condition => condition === "charmed" || condition === "frightened"),
       psiWarriorLeapActive: false,
@@ -2950,7 +2953,9 @@ function Index() {
     const primary = pendingSpellDamage.primaryDamageTotal !== undefined
       ? ` A találat szúró sebzése: ${pendingSpellDamage.primaryDamageTotal}.`
       : "";
-    setSpellCastNotice(`${pendingSpellDamage.spellName} robbanása: ${finalDamage} ${damageType} sebzés (${outcomeLabel}).${primary}`);
+    const eldritchStrikeApplied = hasEldritchStrikeTarget(character, pendingSpellDamage.saveTargetName);
+    setSpellCastNotice(`${pendingSpellDamage.spellName} robbanása: ${finalDamage} ${damageType} sebzés (${outcomeLabel}).${primary}${eldritchStrikeApplied ? " Eldritch Strike felhasználva: a célpont mentője hátránnyal történt." : ""}`);
+    if (eldritchStrikeApplied) setCharacter(current => consumeEldritchStrikeTarget(current, pendingSpellDamage.saveTargetName));
     if (pendingSpellDamage.blessedTempHp !== undefined) setPendingBlessedTempHp(pendingSpellDamage.blessedTempHp);
     setPendingSpellDamage(null);
     setPendingSpellDamageRoll(null);
@@ -10896,6 +10901,16 @@ function Index() {
             <h2 id="ddb-spell-save-title">{pendingSpellDamage.spellName}</h2>
             <p className="ddb-spell-save-raw">{pendingSpellDamageRoll.total} {pendingSpellDamage.secondaryDamageType ?? pendingSpellDamage.damageType} sebzés dobva</p>
             <p className="ddb-spell-save-instruction">{(pendingSpellDamage.secondarySaveDC ?? pendingSpellDamage.saveDC) ? `Mentő DC ${pendingSpellDamage.secondarySaveDC ?? pendingSpellDamage.saveDC}. ` : ""}Mit mondott a KM a célpont mentődobásáról?</p>
+            {(character.fighterEldritchStrikeTargets ?? []).length > 0 && <>
+              <label className="ddb-inline-edit">Mentődobás célpontja
+                <select value={pendingSpellDamage.saveTargetName ?? ""} onChange={event => setPendingSpellDamage({ ...pendingSpellDamage, saveTargetName: event.target.value })}>
+                  <option value="">Válassz célpontot…</option>
+                  {(character.fighterEldritchStrikeTargets ?? []).map(mark => <option key={mark.name} value={mark.name}>{mark.name} · hátrány</option>)}
+                  <option value="__other">Más célpont</option>
+                </select>
+              </label>
+              <small>Eldritch Strike esetén a kiválasztott célpont következő mentődobását a KM hátránnyal dobja.</small>
+            </>}
             <div className="ddb-spell-save-actions">
               <button type="button" className="ddb-spell-save-success" onClick={() => resolvePendingSpellDamage(true)}>
                 <strong>SIKERES MENTŐ</strong>

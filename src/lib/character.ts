@@ -282,6 +282,7 @@ export interface Character {
   /** Inventory IDs of the two bonded weapons; no reset on rests. */
   fighterEldritchKnightBondedWeaponIds?: string[];
   fighterEldritchKnightArcaneChargeUsedThisTurn?: boolean;
+  fighterEldritchStrikeTargets?: Array<{ name: string; turnStartsRemaining: number }>;
   /** Attacks spent within each distinct Attack action in the current turn. */
   fighterEldritchKnightAttackActions?: Partial<Record<EldritchKnightAttackSource, EldritchKnightAttackAction>>;
   /** Fighter level at which the Eldritch Knight last replaced a Wizard cantrip. */
@@ -1172,6 +1173,7 @@ export function normalizeCharacter(
     fighterActionSurgeUsedThisTurn: r.fighterActionSurgeUsedThisTurn === true,
     fighterEldritchKnightBondedWeaponIds: Array.isArray(r.fighterEldritchKnightBondedWeaponIds) ? [...new Set(r.fighterEldritchKnightBondedWeaponIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0))].slice(0, 2) : [],
     fighterEldritchKnightArcaneChargeUsedThisTurn: r.fighterEldritchKnightArcaneChargeUsedThisTurn === true && r.fighterActionSurgeUsedThisTurn === true,
+    fighterEldritchStrikeTargets: Array.isArray(r.fighterEldritchStrikeTargets) ? r.fighterEldritchStrikeTargets.filter(mark => mark && typeof mark.name === "string" && mark.name.trim() && (mark.turnStartsRemaining === 1 || mark.turnStartsRemaining === 2)).map(mark => ({ name: mark.name.trim(), turnStartsRemaining: mark.turnStartsRemaining })) : [],
     fighterEldritchKnightAttackActions: (() => {
       const level = classLevels.find(entry => entry.classId === "fighter")?.level ?? 0;
       if (subclasses.fighter !== "eldritch-knight" || level < 7 || r.fighterChampionTurnStarted !== true) return {};

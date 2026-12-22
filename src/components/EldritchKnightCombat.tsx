@@ -1,5 +1,6 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import type { Character } from "@/lib/character";
+import { markEldritchStrikeTarget } from "@/lib/eldritch-strike";
 import { hasIncapacitatingCondition } from "@/lib/engine";
 import { eldritchKnightLevel } from "@/lib/eldritch-knight-spellbook";
 import { bindEldritchKnightWeapon, eldritchKnightArcaneChargeAvailable, eldritchKnightBondedWeapons, eldritchKnightDisarmProtected, summonEldritchKnightWeapon, useEldritchKnightArcaneCharge } from "@/lib/eldritch-knight-combat";
@@ -13,6 +14,7 @@ export function EldritchKnightCombat({ character, setCharacter }: { character: C
   const [destinationConfirmed, setDestinationConfirmed] = useState(false);
   const [timing, setTiming] = useState<"before" | "after">("before");
   const [notice, setNotice] = useState("");
+  const [eldritchTarget, setEldritchTarget] = useState("");
   const level = eldritchKnightLevel(character);
   const bonded = eldritchKnightBondedWeapons(character);
   const choices = (character.equipment ?? []).filter(item => item.kind === "weapon" && item.quantity === 1 && !bonded.some(bond => bond.id === item.id));
@@ -51,6 +53,13 @@ export function EldritchKnightCombat({ character, setCharacter }: { character: C
         setWeaponId(""); setReplaceId(""); setRitualConfirmed(false);
         setNotice("A fegyverkötés rögzítve.");
       }}>Fegyverkötés rögzítése</button>
+    {level >= 10 && <div className="ddb-feature-controls">
+      <strong>Eldritch Strike</strong>
+      <small>Fegyveres találat után jelöld meg a célpontot. A következő, ellene irányuló varázslatmentőjét a KM hátránnyal dobatja; a jelölés a következő saját köröd végéig él.</small>
+      <label className="ddb-inline-edit">Találatot kapott célpont<input value={eldritchTarget} onChange={event => setEldritchTarget(event.target.value)} placeholder="Célpont neve" /></label>
+      <button type="button" disabled={!eldritchTarget.trim() || unable} onClick={() => { setCharacter(current => markEldritchStrikeTarget(current, eldritchTarget)); setNotice(eldritchTarget.trim() + " megjelölve Eldritch Strike-kal."); setEldritchTarget(""); }}>Fegyveres találat rögzítése</button>
+      {(character.fighterEldritchStrikeTargets ?? []).map(mark => <small key={mark.name}>{mark.name} · hátrány a következő varázslat elleni mentőre · {mark.turnStartsRemaining === 2 ? "a jelenlegi és a következő körödben" : "a következő köröd végéig"}</small>)}
+    </div>}
     {level >= 15 && <div className="ddb-feature-controls">
       <strong>Arkán roham</strong>
       <small>{character.fighterEldritchKnightArcaneChargeUsedThisTurn ? "Ebben a körben felhasználtad." : charge ? "Az Akcióhullám után elérhető." : "Az Akcióhullám aktiválása szükséges."} A teleportálás nem fogyaszt további akciót.</small>
