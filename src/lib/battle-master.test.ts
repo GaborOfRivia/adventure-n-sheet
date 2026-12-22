@@ -21,6 +21,7 @@ import {
   resolveBattleMasterManeuveringAttack,
   resolveBattleMasterMenacingAttack,
   resolveBattleMasterParry,
+  resolveBattleMasterPrecisionAttack,
   battleMasterMenacingAttackAppliesFrightened,
 } from "@/lib/battle-master";
 
@@ -556,5 +557,61 @@ describe("Battle Master Parry", () => {
     { strengthModifier: Number.NaN },
   ])("rejects an invalid use: %o", (overrides) => {
     expect(resolveBattleMasterParry({ ...base, ...overrides })).toBeNull();
+  });
+});
+
+
+describe("Battle Master Precision Attack", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    attackRollTotal: 13,
+    targetArmorClass: 18,
+    naturalD20Result: 10,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 6,
+    superiorityDieSides: 8,
+  };
+
+  it("adds the Superiority Die to a missed attack and can turn it into a hit", () => {
+    expect(resolveBattleMasterPrecisionAttack(base)).toEqual({
+      superiorityDieBonus: 6,
+      adjustedAttackTotal: 19,
+      attackHits: true,
+      expendsSuperiorityDie: true,
+    });
+  });
+
+  it("adds the die even when the adjusted attack still misses", () => {
+    expect(resolveBattleMasterPrecisionAttack({
+      ...base, superiorityDieResult: 2,
+    })).toMatchObject({
+      adjustedAttackTotal: 15,
+      attackHits: false,
+      expendsSuperiorityDie: true,
+    });
+  });
+
+  it("does not turn a natural 1 into a hit", () => {
+    expect(resolveBattleMasterPrecisionAttack({
+      ...base, attackRollTotal: 1, naturalD20Result: 1,
+    })).toMatchObject({
+      adjustedAttackTotal: 7,
+      attackHits: false,
+    });
+  });
+
+  it.each([
+    { fighterLevel: 2 },
+    { maneuverKnown: false },
+    { attackRollTotal: 18 },
+    { superiorityDiceAvailable: 0 },
+    { superiorityDieResult: 9 },
+    { superiorityDieResult: 0 },
+    { naturalD20Result: 0 },
+    { naturalD20Result: 21 },
+    { targetArmorClass: Number.NaN },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterPrecisionAttack({ ...base, ...overrides })).toBeNull();
   });
 });
