@@ -473,6 +473,7 @@ export interface DerivedSpellSlot {
 }
 
 export interface DerivedSheet {
+  passiveScores: Record<"perception" | "insight" | "investigation", number>;
   level: number;
   proficiencyBonus: number;
   abilities: Record<AbilityId, { score: number; modifier: number }>;
@@ -949,13 +950,6 @@ export function deriveSheet(
       { type: "advantage", on: "save.str", source: "Dühöngés" },
       { type: "advantage", on: "ability-check.str", source: "Dühöngés" },
       { type: "advantage", on: "skill.athletics", source: "Dühöngés" },
-      ...(barbarianLevel >= 3
-        ? (["acrobatics", "intimidation", "perception", "stealth", "survival"] as const).map((skillId) => ({
-            type: "advantage" as const,
-            on: `skill.${skillId}`,
-            source: "Dühöngés",
-          }))
-        : []),
     );
     damageResistances.push("bludgeoning", "piercing", "slashing");
   }
@@ -1170,23 +1164,32 @@ export function deriveSheet(
       .filter((target) => target.startsWith("skill."))
       .map((target) => target.slice("skill.".length)),
   ]);
+  const primalSkills = new Set(
+    character.barbarianRageActive && barbarianLevel >= 3
+      ? ["acrobatics", "intimidation", "perception", "stealth", "survival"] : [],
+  );
+  function skillValue(skillId: string, ability: AbilityId) {
+    const proficiency = skillProficiencies[skillId] ?? 0;
+    const characterBonus = setValues[`skill.${skillId}`] ??
+      abilities[ability].modifier + proficiency * proficiencyBonus +
+      jackOfAllTradesBonus(bardLevel, proficiencyBonus, proficiency) + (modifiers[`skill.${skillId}`] ?? 0);
+    const beastBonus = activeWildShapeForm?.skillBonuses?.[skillId];
+    return { proficiency, bonus: beastBonus === undefined ? characterBonus : Math.max(characterBonus, beastBonus) };
+  }
+
+  // Passive Perception always uses Wisdom, even when Rage offers a Strength check.
+  const passiveScores = {
+    perception: passiveScore(skillValue("perception", "wis").bonus, resolveRollMode(rollAdjustments, "skill.perception", "normal")),
+    insight: passiveScore(skillValue("insight", "wis").bonus, resolveRollMode(rollAdjustments, "skill.insight", "normal")),
+    investigation: passiveScore(skillValue("investigation", "int").bonus, resolveRollMode(rollAdjustments, "skill.investigation", "normal")),
+  };
+  for (const id of primalSkills) {
+    rollAdjustments.push({ type: "advantage", on: `skill.${id}`, source: "Dühöngés" });
+  }
   const skills = Object.fromEntries(
     [...skillIds].map((skillId) => {
       const definition = SKILLS.find((skill) => skill.id === skillId);
-      const usesPrimalKnowledge = character.barbarianRageActive === true && barbarianLevel >= 3 && ["acrobatics", "intimidation", "perception", "stealth", "survival"].includes(skillId);
-      const ability = usesPrimalKnowledge ? "str" : definition?.ability ?? "str";
-      const proficiency = skillProficiencies[skillId] ?? 0;
-      const characterBonus = setValues[`skill.${skillId}`] ??
-        abilities[ability].modifier + proficiency * proficiencyBonus +
-        jackOfAllTradesBonus(bardLevel, proficiencyBonus, proficiency) + (modifiers[`skill.${skillId}`] ?? 0);
-      const beastBonus = activeWildShapeForm?.skillBonuses?.[skillId];
-      return [
-        skillId,
-        {
-          proficiency,
-          bonus: beastBonus === undefined ? characterBonus : Math.max(characterBonus, beastBonus),
-        },
-      ];
+      return [skillId, skillValue(skillId, primalSkills.has(skillId) ? "str" : definition?.ability ?? "str")];
     }),
   ) as DerivedSheet["skills"];
   const hitDice = classRules.map(({ classLevel, rule }) => ({
@@ -1222,6 +1225,7 @@ export function deriveSheet(
     },
     savingThrows,
     skills,
+    passiveScores,
     otherProficiencies,
     features,
     resources: featureUses,
@@ -1543,4 +1547,8 @@ function applyEffect(
       state.damageResistances.push(...effect.damageTypes);
       break;
   }
+}
+
+export function passiveScore(bonus: number, mode: "advantage" | "normal" | "disadvantage"): number {
+  return 10 + bonus + (mode === "advantage" ? 5 : mode === "disadvantage" ? -5 : 0);
 }
