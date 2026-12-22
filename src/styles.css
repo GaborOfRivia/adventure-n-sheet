@@ -1085,7 +1085,7 @@ body {
 
 
 /* Stable character-page composition: avoid positional nth-of-type selectors. */
-.ddb-app[data-character-page="overview"] .ddb-main > :not(.ddb-section-heading):not(.ddb-roll-toolbar):not(.ddb-roll-error):not(.ddb-ability-grid):not(.ddb-skills-panel):not(.ddb-combat-grid):not(.ddb-rest-panel) {
+.ddb-app[data-character-page="overview"] .ddb-main > :not(.ddb-section-heading):not(.ddb-roll-toolbar):not(.ddb-roll-error):not(.ddb-ability-grid):not(.ddb-skills-panel):not(.ddb-overview-panel):not(.ddb-rest-panel) {
   display: none !important;
 }
 .ddb-app[data-character-page="combat"] .ddb-main > :not(.ddb-combat-grid):not(.ddb-rest-panel):not(.ddb-features-panel):not(.ddb-attacks-panel):not(.ddb-feature-controls):not(.ddb-roll-log):not(.ddb-notes) {
@@ -1101,9 +1101,7 @@ body {
   display: block !important;
   margin-top: 0;
 }
-.ddb-app[data-character-page="overview"] .ddb-main > .ddb-combat-grid {
-  display: grid !important;
-}
+
 .ddb-app[data-character-page="overview"] .ddb-main > .ddb-rest-panel {
   display: block !important;
 }
@@ -1640,4 +1638,52 @@ body {
   .ddb-app .combat-actions .ddb-choice-row button { font-size:12px; letter-spacing:0; }
   .combat-pools { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .combat-pools > div { grid-template-columns:minmax(0,1fr); }
+}
+
+/* Overview: keep the modifier, roll target and proficiency easy to scan. */
+.ddb-app .ddb-layout .ddb-section-heading { flex-wrap:wrap; gap:10px; }
+.overview-prof { display:flex; align-items:center; gap:10px; color:var(--ct-text); font-size:13px; }
+.overview-prof b { background:var(--ct-accent-soft); color:var(--shine); border:1px solid var(--hairline); padding:6px 12px; border-radius:10px; font-size:20px; }
+.ddb-app .ddb-layout .ddb-ability-card > small { width:auto; min-width:62px; padding:2px 6px; border-radius:15px; color:var(--ct-text); background:var(--ink); font-size:12px; }
+.ddb-app .ddb-layout .ddb-ability-card > button { min-height:44px; margin-top:auto; }
+.ddb-overview-panel { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); }
+.overview-passives, .overview-defenses { display:grid; gap:10px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.overview-passives > div {
+  display:grid; grid-template-columns:1fr auto; align-items:center; padding:12px 16px;
+  background:var(--ct-card); border:1px solid var(--hairline); border-radius:12px; gap:3px 8px;
+}
+.overview-passives b { grid-column:2; grid-row:1/3; font:600 28px Georgia,serif; color:var(--shine); }
+.overview-passives span { color:var(--ct-text); font-size:14px; font-weight:600; }
+.overview-passives small, .overview-fold > small, .overview-help { color:var(--ct-muted); font-size:12px; }
+.overview-help p { margin:6px 0; line-height:1.55; }
+.overview-help summary, .overview-fold > summary { cursor:pointer; padding:8px 0; }
+.overview-fold > summary { color:var(--shine); font:600 18px/1.4 var(--ct-heading-font); }
+.overview-fold[open] > summary { border-bottom:1px solid var(--hairline); margin-bottom:12px; }
+.overview-fold > summary::marker { color:var(--ct-accent-2); }
+.overview-defenses { margin-bottom:12px; }
+.overview-defenses > div { background:var(--ink); border-radius:10px; display:flex; align-items:center; gap:6px; padding:12px; flex-wrap:wrap; align-content:start; }
+.overview-defenses strong { font-size:14px; width:100%; color:#91e0c3; }
+.overview-defenses [data-kind=immunity] strong { color:#b5cbff; }
+.overview-defenses [data-kind=vulnerability] strong { color:#ffb1a3; }
+.overview-defenses span { font-size:13px; padding:3px 8px; border-radius:7px; background:var(--ct-accent-soft); }
+.overview-defenses small { color:var(--ct-muted); }
+#sheet-defense-editor { scroll-margin-top:145px; }
+.ddb-app .ddb-layout .overview-fold :is(.ddb-skills-grid,.ddb-saving-grid) {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 20px;
+}
+.ddb-app .ddb-layout .overview-fold .ddb-skill-row { display:grid; grid-template-columns:36px minmax(0,1fr) auto; gap:8px; padding:6px 0; }
+.ddb-app .overview-fold .ddb-skill-row > span { white-space:normal; overflow-wrap:anywhere; }
+.ddb-app .overview-fold .ddb-proficiency-toggle { width:36px; height:36px; font-size:13px; }
+.ddb-app .overview-fold .ddb-row-roll { min-width:50px; min-height:44px; font-weight:700; font-size:16px; }
+@media(max-width:900px) {
+  .ddb-app .ddb-layout .overview-fold :is(.ddb-skills-grid,.ddb-saving-grid) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:640px) {
+  .overview-passives { gap:6px; }
+  .overview-passives > div { display:flex; flex-direction:column; padding:10px 3px; text-align:center; }
+  .overview-passives span { font-size:12px; line-height:1.3; min-height:2.6em; max-width:9ch; overflow-wrap:anywhere; }
+  .overview-defenses, .ddb-app .ddb-layout .overview-fold :is(.ddb-skills-grid,.ddb-saving-grid) { grid-template-columns:minmax(0,1fr); }
+  .overview-defenses strong { width:auto; margin-right:auto; }
+  .ddb-app .ddb-layout .overview-fold .ddb-skill-row { grid-template-columns:44px minmax(0,1fr) auto; }
+  .ddb-app .overview-fold .ddb-proficiency-toggle { width:44px; height:44px; }
 }
