@@ -1,3 +1,4 @@
+import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
 import { adjustHitPoints } from "@/lib/adjust-hit-points";
@@ -506,15 +507,18 @@ function Index() {
           dice: shared.dice.map((die, index) => ({ ...die, values: shared.values[index] ?? [] })),
           modifier: shared.modifier,
           total: shared.total,
-          kind: shared.kind === "check" ? "check" : shared.kind,
+          kind: shared.sheetKind && ["attack","damage","initiative","check","skill","save"].includes(shared.sheetKind) ? shared.sheetKind : shared.kind,
+          characterName: typeof shared.characterName === "string" ? shared.characterName : undefined,
+          criticalThreshold: shared.criticalThreshold === 18 || shared.criticalThreshold === 19 ? shared.criticalThreshold : 20,
           mode: shared.mode === "adv" ? "advantage" : shared.mode === "dis" ? "disadvantage" : "normal",
           critical: shared.crit,
           ...(shared.natural === undefined ? {} : { natural: shared.natural }),
           time: shared.time,
         };
         setRollLog((previous) => {
-          const existingIndex = previous.findIndex((entry) => (entry as RollResult & { sharedRollId?: string }).sharedRollId === shared.id);
-          const withId = { ...incoming, sharedRollId: shared.id } as RollResult;
+          const sharedRollId = event.connectionId + ":" + shared.id;
+          const existingIndex = previous.findIndex(entry => entry.sharedRollId === sharedRollId);
+          const withId = { ...incoming, sharedRollId };
           if (existingIndex < 0) return [withId, ...previous].slice(0, 20);
           return previous.map((entry, index) => index === existingIndex ? withId : entry);
         });
@@ -3022,6 +3026,7 @@ function Index() {
     isReactionAttack = false,
     countsAsOwnTurnAttack = !isReactionAttack,
     isConcentrationSave = false,
+    criticalThreshold = 20,
   ): Promise<RollResult | null> {
     if (!rollReady) return null;
     const fighterLevelForAmbush = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
@@ -3180,13 +3185,15 @@ function Index() {
           }
         : starryAdjustedResult;
       let result: RollResult = kind === "save" ? { ...rawResult, target } : rawResult;
+      const localRollId = globalThis.crypto.randomUUID();
+      result = { ...result, localRollId, characterName: character.name, criticalThreshold };
       if (obr) {
         const [who, rollerId, color] = await Promise.all([getPlayerName(obr), obr.player.getConnectionId(), obr.player.getColor()]);
         result = { ...result, playerName: who, label: `${who} · ${rawResult.label}` };
         const parsed = parseFormula(rollFormula);
         if (!parsed) throw new Error("Érvénytelen dobásképlet.");
         const sharedRequest: RollRequest = {
-          id: globalThis.crypto.randomUUID(),
+          id: localRollId, characterName: character.name, sheetKind: kind, criticalThreshold,
           rollerId,
           who,
           color,
@@ -3231,7 +3238,7 @@ function Index() {
         const parsed = parseFormula(formula);
         if (parsed) {
           const standaloneResult: DiceRollResult = {
-            id: globalThis.crypto.randomUUID(),
+          id: localRollId, characterName: character.name, sheetKind: kind, criticalThreshold,
             rollerId: "standalone",
             who: character.name || "Játékos",
             color: "",
@@ -3309,7 +3316,7 @@ function Index() {
         await localOwlbearModalQueue;
       }
       setRollLog((previous) => previous.map((entry) => {
-        if (entry.time !== currentDraft.result.time) return entry;
+        if (entry.localRollId !== currentDraft.result.id) return entry;
         return {
           ...entry,
           dice: updated.dice.map((term, index) => ({ ...term, values: updated.values[index] ?? [] })),
@@ -3368,6 +3375,8 @@ function Index() {
       usesBrutalStrike ? "normal" : undefined,
       isReactionAttack,
       isOnOwnTurn,
+      false,
+      criticalThreshold ?? 20,
     );
     if (result) {
       const scoredCriticalHit = result.natural !== undefined &&
@@ -9278,16 +9287,8 @@ function Index() {
               </div>
               <span>{rollLog.length}/20</span>
             </div>
-            {rollLog.length === 0 ? (
-              <p className="ddb-muted">A dobások itt jelennek meg.</p>
-            ) : (
-              <ol>
-                {rollLog.map((entry, index) => (
-                  <li key={`${entry.time}-${index}`}>
-                    <div className="ddb-roll-entry">
-                      <strong>{entry.playerName ? `${entry.playerName} · ${entry.label.replace(`${entry.playerName} · `, "")}` : entry.label}</strong>
-                      <small>{entry.formula}</small>
-                      {heroicRerollDraft && heroicRerollDraft.result.time === entry.time && character.heroicInspiration === true && (
+            <RollJournal entries={rollLog} actions={entry => <>
+                      {heroicRerollDraft && heroicRerollDraft.result.id === entry.localRollId && character.heroicInspiration === true && (
                         <div className="ddb-feature-controls">
                           <strong>Hősi ihlet · válassz egyetlen kockát az újradobáshoz</strong>
                           {heroicRerollDraft.result.dice.map((die, dieIndex) => (
@@ -9314,7 +9315,7 @@ function Index() {
                           {heroicRerollMessage && <small role="status">{heroicRerollMessage}</small>}
                         </div>
                       )}
-                      {bardClassLevel(character) >= 14 && character.subclasses?.bard === "college-of-lore" &&
+                      {entry.localRollId && bardClassLevel(character) >= 14 && character.subclasses?.bard === "college-of-lore" &&
                         ["check", "skill", "initiative", "attack"].includes(entry.kind) &&
                         !(entry.kind === "attack" && entry.natural === 20) && (
                         <button type="button" className="ddb-spellbook-detail-button"
@@ -9334,12 +9335,7 @@ function Index() {
                           {peerlessSkillMessage && <small role="status">{peerlessSkillMessage}</small>}
                         </form>
                       )}
-                    </div>
-                    <b>{entry.total}</b>
-                  </li>
-                ))}
-              </ol>
-            )}
+            </>} />
           </article>
           {character.notes && (
             <article className="ddb-panel ddb-notes" id="jegyzetek">
