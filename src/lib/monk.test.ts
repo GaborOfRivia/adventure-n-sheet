@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkFlurryStrikeCount, monkFocusPoints, monkFocusSaveDC, monkMartialArtsDieSides, monkSlowFallReduction, monkUnarmoredMovementBonus } from "./monk";
+import { monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkFlurryStrikeCount, monkFocusPoints, monkFocusSaveDC, monkMartialArtsDieSides, monkSlowFallReduction, monkUnarmoredMovementBonus } from "./monk";
 describe("Monk progression helpers", () => {
   it.each([[1, 6], [4, 6], [5, 8], [10, 8], [11, 10], [16, 10], [17, 12], [20, 12]])("Monk %i uses d%i", (level, die) => { expect(monkMartialArtsDieSides(level)).toBe(die); });
   it("scales Focus, save DC, and Flurry", () => { expect(monkFocusPoints(0)).toBe(0); expect(monkFocusPoints(1)).toBe(0); for (let level = 2; level <= 20; level++) expect(monkFocusPoints(level)).toBe(level); expect(monkFocusSaveDC(4, 3)).toBe(15); expect(monkFlurryStrikeCount(9)).toBe(2); expect(monkFlurryStrikeCount(10)).toBe(3); });
@@ -73,5 +73,16 @@ describe("Uncanny Metabolism", () => {
     expect(monkResolveUncannyMetabolism(3, 0, 0, 3, 5, 10, 5)).toBeNull();
     expect(monkResolveUncannyMetabolism(3, 1, 0, 3, 5, 10, null)).toBeNull();
     expect(monkResolveUncannyMetabolism(3, 1, 0, 3, 5, 10, NaN)).toBeNull();
+  });
+});
+
+
+describe("Uncanny Metabolism initiative offer", () => {
+  it("offers only after initiative at level two or higher while a use remains", () => {
+    for (let level = 1; level <= 20; level++) {
+      expect(monkCanOfferUncannyMetabolism(level, 1, true)).toBe(level >= 2);
+      expect(monkCanOfferUncannyMetabolism(level, 1, false)).toBe(false);
+      expect(monkCanOfferUncannyMetabolism(level, 0, true)).toBe(false);
+    }
   });
 });
