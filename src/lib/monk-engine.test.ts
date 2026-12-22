@@ -18,7 +18,7 @@ describe("Monk unarmored defenses and movement", () => {
   });
   it("does not grant Monk unarmored benefits while using a shield", () => {
     const result = deriveSheet(monk(6, { usingShield: true }), [BUILTIN_CONTENT]);
-    expect(result.armorClass).toBe(13);
+    expect(result.armorClass).toBe(15);
     expect(result.speed).toBe(30);
   });
   it("uses the higher unarmored defense when multiclassed with Barbarian", () => {
