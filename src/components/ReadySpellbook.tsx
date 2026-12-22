@@ -6,7 +6,7 @@ import { Shield, Orbit, Eye, Heart, Flame, Moon, Skull, Sparkles, BookOpen } fro
 
 const schools = [
   { icon: Shield, match: /abjur|védő|elhár/i, color: "#93caff" },
-  { icon: Orbit, match: /conjur|idézés/i, color: "#95e6d9" },
+  { icon: Orbit, match: /conjur|^idézés|^megidézés/i, color: "#95e6d9" },
   { icon: Eye, match: /divin|jósl/i, color: "#ffda85" },
   { icon: Heart, match: /enchant|bűbáj|bájol/i, color: "#ffacd9" },
   { icon: Flame, match: /evoc|evok|felidéz/i, color: "#ffad85" },
@@ -32,10 +32,11 @@ interface Props {
   free: (spell: SpellRule) => boolean;
   ritualOnly: (spell: SpellRule) => boolean;
   available: (spell: SpellRule) => DerivedSpellSlot[];
+  targetCount?: (spell: SpellRule, level: number) => number | undefined;
   cast: (spell: SpellRule, ritual: boolean, level?: number) => void;
 }
 
-export function ReadySpellbook({ spells, slots, ready, free, ritualOnly, available, cast }: Props) {
+export function ReadySpellbook({ spells, slots, ready, free, ritualOnly, available, targetCount, cast }: Props) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("");
   const [levels, setLevels] = useState<Record<string, number>>({});
@@ -80,6 +81,7 @@ export function ReadySpellbook({ spells, slots, ready, free, ritualOnly, availab
           const noSlot = !level || free(spell);
           const options = only || noSlot ? [] : available(spell);
           const chosen = options.find(slot => slot.level === levels[spell.id]) ?? options[0];
+          const count = targetCount?.(spell, chosen?.level ?? level);
           const components = [spell.components.verbal && "V", spell.components.somatic && "S", spell.components.material && "M"].filter(Boolean).join(", ");
           const kind = action(spell);
           return <article className="ready-entry" key={spell.id}>
@@ -91,6 +93,7 @@ export function ReadySpellbook({ spells, slots, ready, free, ritualOnly, availab
               <p>{spell.description || "A leírás még nem érhető el."}</p>
             </details>
             <div className="ready-actions">
+              {count !== undefined && <small>Legfeljebb {count} célpont</small>}
               {options.length > 0 && <select aria-label={spellDisplayName(spell) + " varázslathelye"} value={chosen?.level}
                 onChange={event => { const value = Number(event.target.value); setLevels(old => ({ ...old, [spell.id]: value })); }}>
                 {options.map(slot => <option key={slot.id} value={slot.level}>{slot.level}. szint · {slot.current}/{slot.max}</option>)}
