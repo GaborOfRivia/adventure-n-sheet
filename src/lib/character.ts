@@ -236,6 +236,7 @@ export interface Character {
   fighterBattleMasterSuperiorityDiceUsed?: number;
   /** Whether Relentless replaced a Superiority Die this turn. */
   fighterBattleMasterRelentlessUsedThisTurn?: boolean;
+  fighterBattleMasterLungingDieSides?: number;
   /** Whether Know Your Enemy's free use has been expended since the last Long Rest. */
   fighterBattleMasterKnowYourEnemyUsedSinceLongRest?: boolean;
   fighterFightingStyleFeatIds?: string[];
