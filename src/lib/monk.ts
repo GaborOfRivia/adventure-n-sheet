@@ -25,3 +25,14 @@ export function monkResolveFocusBonusAction(remaining: number, cost: number, bon
   if (remaining < cost || bonusUsed || incapacitated || (requiresRoll && rolledTempHp === null)) return null;
   return { remaining: remaining - cost, bonusAction: true as const, tempHp: Math.max(currentTempHp, rolledTempHp ?? 0) };
 }
+
+export function monkStepOfWindEffects(level: number, cost: 0 | 1) {
+  return {
+    dash: true,
+    disengage: cost === 1,
+    doubleJumpDistance: cost === 1,
+    carryWillingCreature: level >= 10 && cost === 1,
+    maxCarriedCreatureSize: level >= 10 && cost === 1 ? "Large" as const : null,
+    carriedCreatureMustBeWithinFeet: level >= 10 && cost === 1 ? 5 : null,
+  };
+}
