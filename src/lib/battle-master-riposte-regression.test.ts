@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveBattleMasterRiposte } from "./battle-master";
+import { resolveBattleMasterRiposte, activateBattleMasterRiposte, battleMasterRiposteDamageBonus } from "./battle-master";
 
 const valid = {
   fighterLevel: 3, maneuverKnown: true, triggeringAttackWasMelee: true,
@@ -25,5 +25,20 @@ describe("Riposte resource regression", () => {
   });
   it("supports unarmed strikes", () => {
     expect(resolveBattleMasterRiposte({...valid, riposteAttackType: "unarmed-strike"})?.damageBonus).toBe(5);
+  });
+});
+
+describe("Player-confirmed Riposte", () => {
+  it("activates before the counterattack result is known", () => {
+    expect(activateBattleMasterRiposte(base)).toEqual({ damageDieResult: 5, usesReaction: true, expendsSuperiorityDie: true });
+  });
+  it.each([[true,false,5],[false,false,0],[true,true,0]] as const)("resolves confirmed hit %s, consumed %s", (playerConfirmedHit, alreadyConsumed, expected) => {
+    expect(battleMasterRiposteDamageBonus({activation: activateBattleMasterRiposte(base), playerConfirmedHit, alreadyConsumed})).toBe(expected);
+  });
+  it("rejects unavailable reactions", () => {
+    expect(activateBattleMasterRiposte({...base, reactionAvailable:false})).toBeNull();
+  });
+  it("cannot add damage without activation", () => {
+    expect(battleMasterRiposteDamageBonus({activation:null,playerConfirmedHit:true,alreadyConsumed:false})).toBe(0);
   });
 });
