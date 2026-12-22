@@ -4,6 +4,7 @@ import type { ClassRule, ContentPack, FeatureEffect, RuleFeature, SpellRule } fr
 import { clericDomainSpellIds } from "./cleric-spellbook";
 import { druidNatureWardResistance } from "./wild-shape";
 import { eldritchKnightSpellSlots } from "./eldritch-knight-spellbook";
+import { monkUnarmoredMovementBonus } from "./monk";
 
 export interface FormulaContext {
   abilities: Record<AbilityId, number>;
@@ -789,6 +790,12 @@ export function deriveSheet(
     ? character.wildShapeForms?.find((form) => form.id === character.activeWildShapeFormId)
     : undefined;
   const abilities: ReturnType<typeof deriveAbilities> = { ...baseAbilities };
+  if (monkLevel >= 20) {
+    for (const ability of ["dex", "wis"] as const) {
+      const score = Math.min(25, abilities[ability].score + 4);
+      abilities[ability] = { score, modifier: Math.floor((score - 10) / 2) };
+    }
+  }
   for (const ability of ["str", "dex", "con"] as const) {
     const score = activeWildShapeForm?.abilityScores?.[ability];
     if (score !== undefined) abilities[ability] = { score, modifier: Math.floor((score - 10) / 2) };
@@ -1008,6 +1015,9 @@ export function deriveSheet(
       saveProficiencies[key] = Math.max(saveProficiencies[key] ?? 0, 1) as ProfLevel;
     }
   }
+  if (monkLevel >= 14) {
+    for (const ability of ABILITY_IDS) saveProficiencies[ability] = 1;
+  }
   for (const featureEntry of features) {
     const { feature, ownerId } = featureEntry;
     if (feature.uses) {
@@ -1126,8 +1136,7 @@ export function deriveSheet(
   const initiative =
     setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0);
   const fastMovementBonus = barbarianLevel >= 5 && !wearingHeavyArmor ? 10 : 0;
-  const monkUnarmoredMovementBonus = monkLevel >= 18 ? 30 : monkLevel >= 14 ? 25 : monkLevel >= 10 ? 20 : monkLevel >= 6 ? 15 : monkLevel >= 2 ? 10 : 0;
-  const monkMovementBonus = !wearingArmor && !usingShield ? monkUnarmoredMovementBonus : 0;
+  const monkMovementBonus = monkUnarmoredMovementBonus(monkLevel, wearingArmor, usingShield);
   const speed = activeWildShapeForm
     ? setValues["speed"] === 0 ? 0 : activeWildShapeForm.speeds.walk ?? species.speed
     : setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus + monkMovementBonus;

@@ -21,6 +21,13 @@ describe("Monk unarmored defenses and movement", () => {
     expect(result.armorClass).toBe(15);
     expect(result.speed).toBe(30);
   });
+  it("grants all saving throw proficiencies at Monk 14 and improves Dex/Wis at Monk 20", () => {
+    const survivor = deriveSheet(monk(14), [BUILTIN_CONTENT]);
+    expect(Object.values(survivor.savingThrows).every(save => save.proficiency >= 1)).toBe(true);
+    const perfected = deriveSheet(monk(20), [BUILTIN_CONTENT]);
+    expect(perfected.abilities.dex.score).toBe(20);
+    expect(perfected.abilities.wis.score).toBe(22);
+  });
   it("uses the higher unarmored defense when multiclassed with Barbarian", () => {
     const c = { ...monk(6), classLevels: [{ classId: "monk", level: 6 }, { classId: "barbarian", level: 1 }] };
     expect(deriveSheet(c, [BUILTIN_CONTENT]).armorClass).toBe(17);

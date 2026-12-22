@@ -1,0 +1,8 @@
+import { describe, expect, it } from "vitest";
+import { monkDeflectReductionFormula, monkDeflectRedirectFormula, monkFlurryStrikeCount, monkFocusPoints, monkFocusSaveDC, monkMartialArtsDieSides, monkSlowFallReduction, monkUnarmoredMovementBonus } from "./monk";
+describe("Monk progression helpers", () => {
+  it.each([[1, 6], [4, 6], [5, 8], [10, 8], [11, 10], [16, 10], [17, 12], [20, 12]])("Monk %i uses d%i", (level, die) => { expect(monkMartialArtsDieSides(level)).toBe(die); });
+  it("scales Focus, save DC, and Flurry", () => { expect(monkFocusPoints(20)).toBe(20); expect(monkFocusSaveDC(4, 3)).toBe(15); expect(monkFlurryStrikeCount(9)).toBe(2); expect(monkFlurryStrikeCount(10)).toBe(3); });
+  it("applies movement only without armor or shield", () => { expect(monkUnarmoredMovementBonus(18, false, false)).toBe(30); expect(monkUnarmoredMovementBonus(18, true, false)).toBe(0); expect(monkUnarmoredMovementBonus(18, false, true)).toBe(0); });
+  it("calculates falling and Deflect Attacks formulas", () => { expect(monkSlowFallReduction(4)).toBe(20); expect(monkDeflectReductionFormula(3, 4)).toBe("1d10+4+3"); expect(monkDeflectReductionFormula(3, -1)).toBe("1d10-1+3"); expect(monkDeflectRedirectFormula(5, 3)).toBe("16+3"); });
+});

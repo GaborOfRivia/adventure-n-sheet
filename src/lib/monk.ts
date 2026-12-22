@@ -1,0 +1,19 @@
+export function monkMartialArtsDieSides(level: number): 6 | 8 | 10 | 12 {
+  return level >= 17 ? 12 : level >= 11 ? 10 : level >= 5 ? 8 : 6;
+}
+export function monkFocusPoints(level: number): number { return Math.max(0, Math.min(20, Math.trunc(level))); }
+export function monkFocusSaveDC(proficiencyBonus: number, wisdomModifier: number): number { return 8 + proficiencyBonus + wisdomModifier; }
+export function monkUnarmoredMovementBonus(level: number, wearingArmor: boolean, usingShield: boolean): number {
+  if (wearingArmor || usingShield || level < 2) return 0;
+  return level >= 18 ? 30 : level >= 14 ? 25 : level >= 10 ? 20 : level >= 6 ? 15 : 10;
+}
+export function monkFlurryStrikeCount(level: number): 2 | 3 { return level >= 10 ? 3 : 2; }
+export function monkSlowFallReduction(level: number): number { return Math.max(0, Math.trunc(level)) * 5; }
+export function monkDeflectReductionFormula(level: number, dexterityModifier: number): string {
+  const sign = dexterityModifier < 0 ? "-" : "+";
+  return `1d10${sign}${Math.abs(dexterityModifier)}+${Math.max(0, Math.trunc(level))}`;
+}
+export function monkDeflectRedirectFormula(level: number, dexterityModifier: number): string {
+  const sign = dexterityModifier < 0 ? "-" : "+";
+  return `${2 * monkMartialArtsDieSides(level)}+${sign}${Math.abs(dexterityModifier)}`;
+}
