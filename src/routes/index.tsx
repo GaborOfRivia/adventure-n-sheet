@@ -458,6 +458,7 @@ function Index() {
   const [characterTokenNotice, setCharacterTokenNotice] = useState<string | null>(null);
   const [characterTokenBusy, setCharacterTokenBusy] = useState(false);
   const [characterTokenMatches, setCharacterTokenMatches] = useState<MapToken[]>([]);
+  const [characterTokenPreferredId, setCharacterTokenPreferredId] = useState<string | null>(null);
   const [monkMapTargetToken, setMonkMapTargetToken] = useState<MapToken | null>(null);
   const [monkMapDistanceFeet, setMonkMapDistanceFeet] = useState<number | null>(null);
   const [monkMapTargetNotice, setMonkMapTargetNotice] = useState<string | null>(null);
@@ -4410,6 +4411,7 @@ function Index() {
                   const assigned = await assignCharacterTokenOnMap(obr, character, token, character.linkedToken?.characterId ?? crypto.randomUUID());
                   setCharacter(current => ({ ...current, linkedToken: assigned.linkedToken }));
                   setCharacterTokenMatches([]);
+                  setCharacterTokenPreferredId(null);
                   setMonkMapTargetToken(null);
                   setMonkMapDistanceFeet(null);
                   setCharacterTokenNotice(`Hozzárendelve: ${token.name}. A token karakterazonosítója új térképeken is felismerhető.`);
@@ -4422,6 +4424,8 @@ function Index() {
             {character.linkedToken && <button type="button" className="ddb-secondary-button" onClick={() => {
               if (obr) void unlinkCharacterTokenOnMap(obr, character.linkedToken).catch((error) => console.error("Token metaadat leválasztása sikertelen.", error));
               setCharacter(current => unlinkCharacterToken(current));
+              setCharacterTokenPreferredId(null);
+              setCharacterTokenMatches([]);
               setMonkMapTargetToken(null);
               setMonkMapDistanceFeet(null);
               setCharacterTokenNotice("Token hozzárendelése megszüntetve.");
@@ -4434,13 +4438,14 @@ function Index() {
               try {
                 const found = await findAssignedCharacterTokens(obr, character.linkedToken);
                 setCharacterTokenMatches(found);
+                setCharacterTokenPreferredId(found.length === 1 ? found[0].id : null);
                 setCharacterTokenNotice(found.length === 0 ? "A térképen nem található a karakterhez rendelt token." : found.length === 1 ? `Megtalált token: ${found[0].name}.` : `Több egyező token (${found.length}). Válaszd ki, melyiket használod.`);
               } catch (error) { setCharacterTokenNotice(error instanceof Error ? error.message : "A tokenek keresése sikertelen."); }
               finally { setCharacterTokenBusy(false); }
             }}>Tokenek keresése ezen a térképen</button>}
             {characterTokenMatches.length > 1 && <div className="ddb-inline-edit"><strong>Válassz aktív tokent</strong>{characterTokenMatches.map(token => <button key={token.id} type="button" className="ddb-secondary-button" onClick={() => {
-              setCharacterTokenMatches([token]);
-              setCharacterTokenNotice(`Kijelölt token: ${token.name}. A többi másolatot távolítsd el a térképről a kétértelműség megszüntetéséhez.`);
+              setCharacterTokenPreferredId(token.id);
+              setCharacterTokenNotice(`Aktív token kiválasztva: ${token.name}. A választás a jelenlegi karakterlap-munkamenetre érvényes.`);
             }}>{token.name} ({token.id.slice(0, 8)})</button>)}</div>}
             {characterTokenNotice && <small role="status">{characterTokenNotice}</small>}
           </div>
@@ -4946,7 +4951,7 @@ function Index() {
                         setMonkMapTargetBusy(true);
                         try {
                           const token = await captureSelectedMapToken(obr);
-                          const source = await resolveCharacterToken(obr, character.linkedToken);
+                          const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenPreferredId ?? undefined);
                           const pair = await readMapTargetDistance(obr, source.id, token.id);
                           setMonkMapTargetToken(pair.target);
                           setMonkMapDistanceFeet(pair.distanceFeet);
@@ -4973,7 +4978,7 @@ function Index() {
                       setMonkMapTargetBusy(true);
                       try {
                         // Re-read positions and the scene grid immediately before spending a Focus Point.
-                        const source = await resolveCharacterToken(obr, character.linkedToken);
+                        const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenPreferredId ?? undefined);
                         const pair = await readMapTargetDistance(obr, source.id, monkMapTargetToken.id);
                         setMonkMapDistanceFeet(pair.distanceFeet);
                         if (!monkCanRedirectDeflectedAttack(monkDeflectAttackKind, pair.distanceFeet, monkRedirectTargetVisible, monkRedirectTargetTotalCover)) {
