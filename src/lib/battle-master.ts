@@ -900,3 +900,30 @@ export function resolveBattleMasterSweepingAttack(input: {
     expendsSuperiorityDie: true,
   };
 }
+
+export type BattleMasterTacticalAssessmentCheck = "history" | "investigation" | "insight";
+
+/**
+ * PHB 2024 Tactical Assessment: add one Superiority Die to an Intelligence
+ * (History or Investigation) check or a Wisdom (Insight) check.
+ * The caller applies the bonus and persists the expended die.
+ */
+export function resolveBattleMasterTacticalAssessment(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  check: BattleMasterTacticalAssessmentCheck;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): { bonus: number; expendsSuperiorityDie: true } | null {
+  const validCheck = input.check === "history"
+    || input.check === "investigation"
+    || input.check === "insight";
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !validCheck
+    || input.superiorityDiceAvailable < 1 || !validDie) return null;
+  return { bonus: input.superiorityDieResult, expendsSuperiorityDie: true };
+}
+
