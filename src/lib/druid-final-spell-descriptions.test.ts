@@ -8,7 +8,7 @@ describe("Remaining detailed PHB 2024 spell descriptions", () => {
     const spell = spells.get("ray-of-frost");
     expect(spell?.description).toContain("távolsági varázslattámadást");
     expect(spell?.description).toContain("10 lábbal csökken");
-    expect(spell?.description).toContain("17. szinten 4d8");
+    expect(spell?.description).toContain("17. szinten 4d8-ra");
   });
 
   it("documents Misty Step's bonus action teleport", () => {
@@ -23,7 +23,7 @@ describe("Remaining detailed PHB 2024 spell descriptions", () => {
     expect(spell?.description).not.toContain("fémből készült páncélt visel");
     expect(spell?.description).toContain("a saját következő köre kezdetéig");
     expect(spell?.description).toContain("nem hajthat végre alkalmi támadást");
-    expect(spell?.description).toContain("17. szinten 4d8-ra");
+    expect(spell?.description).toContain("17. szinten 4d8");
   });
 
   it("documents Ray of Sickness damage, condition, and upcasting", () => {
