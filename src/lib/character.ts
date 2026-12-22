@@ -276,6 +276,9 @@ export interface Character {
   bardSpellReplacementLastChangedAtLevel?: number;
   /** Bard level at which a cantrip was last replaced. */
   bardCantripReplacementLastChangedAtLevel?: number;
+  /** Inventory IDs of the two bonded weapons; no reset on rests. */
+  fighterEldritchKnightBondedWeaponIds?: string[];
+  fighterEldritchKnightArcaneChargeUsedThisTurn?: boolean;
   /** Fighter level at which the Eldritch Knight last replaced a Wizard cantrip. */
   fighterEldritchKnightCantripReplacementLastChangedAtLevel?: number;
   /** Fighter level at which the Eldritch Knight last replaced a prepared Wizard spell. */
@@ -1162,6 +1165,8 @@ export function normalizeCharacter(
     psiWarriorBulwarkTargets: Array.isArray(r.psiWarriorBulwarkTargets) ? r.psiWarriorBulwarkTargets.filter((name: unknown): name is string => typeof name === "string" && name.trim().length > 0).slice(0, 20) : [],
 
     fighterActionSurgeUsedThisTurn: r.fighterActionSurgeUsedThisTurn === true,
+    fighterEldritchKnightBondedWeaponIds: Array.isArray(r.fighterEldritchKnightBondedWeaponIds) ? [...new Set(r.fighterEldritchKnightBondedWeaponIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0))].slice(0, 2) : [],
+    fighterEldritchKnightArcaneChargeUsedThisTurn: r.fighterEldritchKnightArcaneChargeUsedThisTurn === true && r.fighterActionSurgeUsedThisTurn === true,
     fighterFightingStyleFeatIds: Array.isArray(r.fighterFightingStyleFeatIds)
       ? [...new Set(r.fighterFightingStyleFeatIds.filter((id): id is string =>
           typeof id === "string" &&

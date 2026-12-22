@@ -6,6 +6,7 @@ import { isPortrait, makePortrait, readPortrait, removePortrait, storePortrait }
 import { useMemo, useEffect, useRef, useState, type FormEvent } from "react";
 import { BardSpellbook } from "@/components/BardSpellbook";
 import { EldritchKnightSpellbook } from "@/components/EldritchKnightSpellbook";
+import { EldritchKnightCombat } from "@/components/EldritchKnightCombat";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
 import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
 import { PSI_ENERGY_RESOURCE, PSI_RESTORABLE_POWERS, psiWarriorEnergyDieSides, psiWarriorProtectiveFieldReduction, psiWarriorSavingThrowDc, psiWarriorBulwarkTargetCount, psiWarriorResourceTransition, psiWarriorMovementDistancesValid, type PsiRestorablePower } from "@/lib/psi-warrior";
@@ -1547,7 +1548,7 @@ function Index() {
       // A rest lasts longer than Rage's 10-minute maximum duration.
       barbarianRageActive: false,
       barbarianRageExtensionDue: false,
-      fighterActionSurgeUsedThisTurn: false,
+      fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false,
       fighterBattleMasterRelentlessUsedThisTurn: false,
       barbarianRageExtendedThisTurn: false,
       barbarianWorldTreeFreeTeleportAvailable: false,
@@ -1654,7 +1655,7 @@ function Index() {
       psiWarriorBulwarkRounds: Math.max(0, (current.psiWarriorBulwarkRounds ?? 0) - 1),
       ...(current.subclasses?.fighter === "psi-warrior" && current.concentrationSpell?.spellId === "telekinesis" ? { concentrationSpell: (current.concentrationSpell.remainingSeconds ?? 600) > 6 ? { ...current.concentrationSpell, remainingSeconds: (current.concentrationSpell.remainingSeconds ?? 600) - 6 } : undefined } : {}),
       turnActionUsage: { action: false, bonusAction: false, reaction: false },
-      fighterActionSurgeUsedThisTurn: false,
+      fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false,
       fighterBattleMasterRelentlessUsedThisTurn: false,
       hp: { ...current.hp, current: Math.min(current.hp.max, current.hp.current + rallyHealing) },
       ...(gainsInspiration ? { heroicInspiration: true } : {}),
@@ -9085,7 +9086,7 @@ function Index() {
                         barbarianZealotFanaticalFocusUsedThisRage: false,
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
-                      fighterActionSurgeUsedThisTurn: false,
+                      fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false,
                       druidWildResurgenceUsedThisTurn: false,
                       druidPrimalStrikeUsedThisTurn: false,
                       druidMoonlightStepAdvantageUntilTurnEnd: false,
@@ -9122,7 +9123,7 @@ function Index() {
                   setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
                   setSupportNotice("");
                   setSupportConfirmed(false);
-                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined }));
+                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined }));
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});
                   setReactionAttacksOnOwnTurn({});
@@ -9503,6 +9504,7 @@ function Index() {
                 </section>
               );
             })()}
+            {isEldritchKnight && <EldritchKnightCombat character={character} setCharacter={setCharacter} />}
             {activeAttacks(character).length === 0 ? (
               <p className="ddb-muted">Ehhez a karakterhez még nincs támadás felvéve.</p>
             ) : (
