@@ -64,3 +64,17 @@ export function monkResolveUncannyMetabolism(
 export function monkCanOfferUncannyMetabolism(level: number, usesRemaining: number, initiativeRolled: boolean): boolean {
   return level >= 2 && usesRemaining > 0 && initiativeRolled;
 }
+
+/** Valid reduction result from the level-three Deflect Attacks reaction. */
+export function monkResolveDeflectAttacks(
+  level: number,
+  reactionAvailable: boolean,
+  incapacitated: boolean,
+  damageTypeEligible: boolean,
+  incomingDamage: number,
+  reductionRolled: number | null,
+) {
+  if (level < 3 || !reactionAvailable || incapacitated || !damageTypeEligible || reductionRolled === null || !Number.isFinite(reductionRolled) || !Number.isFinite(incomingDamage) || incomingDamage < 0) return null;
+  const reducedBy = Math.min(incomingDamage, Math.max(0, reductionRolled));
+  return { damageTaken: incomingDamage - reducedBy, damagePrevented: reducedBy, canRedirect: incomingDamage > 0 && reducedBy === incomingDamage };
+}
