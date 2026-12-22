@@ -20,3 +20,8 @@ export function monkDeflectRedirectFormula(level: number, dexterityModifier: num
 export function monkPatientDefenseTempHpFormula(level: number, cost: number): string | null {
   return level >= 10 && cost === 1 ? `2d${monkMartialArtsDieSides(level)}` : null;
 }
+
+export function monkResolveFocusBonusAction(remaining: number, cost: number, bonusUsed: boolean, incapacitated: boolean, currentTempHp: number, rolledTempHp: number | null, requiresRoll: boolean) {
+  if (remaining < cost || bonusUsed || incapacitated || (requiresRoll && rolledTempHp === null)) return null;
+  return { remaining: remaining - cost, bonusAction: true as const, tempHp: Math.max(currentTempHp, rolledTempHp ?? 0) };
+}
