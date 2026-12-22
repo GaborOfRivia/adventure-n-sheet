@@ -4743,10 +4743,10 @@ function Index() {
                 <div className="ddb-inline-edit" aria-label="Fókuszképességek">
                   {([
                     ["Csapások sorozata · " + (monkLevel >= 10 ? 3 : 2) + " csapás", 1],
-                    ["Türelmes védelem · Elszakadás", 0],
-                    ["Türelmes védelem · Elszakadás és Kitérés", 1],
+                    ["Türelmes védelem · Kihátrálás", 0],
+                    ["Türelmes védelem · Kihátrálás és Kitérés", 1],
                     ["Szél lépte · Rohanás", 0],
-                    ["Szél lépte · Rohanás és Elszakadás", 1],
+                    ["Szél lépte · Rohanás és Kihátrálás", 1],
                   ] as const).map(([label, cost]) => (
                     <button key={label} type="button" className="ddb-secondary-button"
                       disabled={focus.current < cost || character.turnActionUsage?.bonusAction === true || hasIncapacitatingCondition(character.conditions)}
