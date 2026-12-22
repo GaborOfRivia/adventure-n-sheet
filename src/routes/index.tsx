@@ -4740,6 +4740,12 @@ function Index() {
                   <button type="button" className="ddb-secondary-button" aria-label="Egy fókuszpont elköltése" disabled={focus.current <= 0} onClick={() => adjustFocus(1)}>−</button>
                   <button type="button" className="ddb-secondary-button" aria-label="Egy fókuszpont visszaállítása" disabled={focus.current >= focus.max} onClick={() => adjustFocus(-1)}>+</button>
                 </div>
+                <div className="ddb-inline-edit" aria-label="Fókuszképességek">
+                  <button type="button" className="ddb-secondary-button" disabled={focus.current < 1} onClick={() => adjustFocus(1)}>Csapások sorozata · {monkLevel >= 10 ? 3 : 2} csapás · 1 pont</button>
+                  <button type="button" className="ddb-secondary-button" disabled={focus.current < 1} onClick={() => adjustFocus(1)}>Türelmes védelem · 1 pont</button>
+                  <button type="button" className="ddb-secondary-button" disabled={focus.current < 1} onClick={() => adjustFocus(1)}>Szél lépte · 1 pont</button>
+                </div>
+                <small>A díjmentes Elszakadás és Rohanás nem fogyaszt fókuszpontot. A gombok csak a pontköltést rögzítik; a bónuszakciót és a hatásokat külön kezeld.</small>
               </section>;
             })()}
           </section>
