@@ -506,6 +506,43 @@ export function battleMasterGoadingAttackAppliesDisadvantage(input: {
 }
 
 
+export interface BattleMasterLungingActivation {
+  superiorityDieResult: number;
+  expendsSuperiorityDie: true;
+  takesBonusActionDash: true;
+}
+
+/** Activate Dash independently of any later qualifying attack. */
+export function activateBattleMasterLungingAttack(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  bonusActionAvailable: boolean;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): BattleMasterLungingActivation | null {
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !input.bonusActionAvailable
+    || input.superiorityDiceAvailable < 1 || !Number.isInteger(input.superiorityDieResult)
+    || input.superiorityDieResult < 1 || input.superiorityDieResult > input.superiorityDieSides) return null;
+  return { superiorityDieResult: input.superiorityDieResult, expendsSuperiorityDie: true, takesBonusActionDash: true };
+}
+
+/** Resolve the later benefit without spending another die or Bonus Action. */
+export function battleMasterLungingDamageBonus(input: {
+  activation: BattleMasterLungingActivation | null;
+  beforeEndOfCurrentTurn: boolean;
+  alreadyConsumed: boolean;
+  attackIsPartOfAttackAction: boolean;
+  attackIsMelee: boolean;
+  attackHit: boolean;
+  movedAtLeastFiveFeetStraightImmediatelyBeforeHit: boolean;
+}): number {
+  return input.activation && input.beforeEndOfCurrentTurn && !input.alreadyConsumed
+    && input.attackIsPartOfAttackAction && input.attackIsMelee && input.attackHit
+    && input.movedAtLeastFiveFeetStraightImmediatelyBeforeHit
+    ? input.activation.superiorityDieResult : 0;
+}
+
 export interface BattleMasterLungingAttackResolution {
   damageBonus: number;
   expendsSuperiorityDie: true;
