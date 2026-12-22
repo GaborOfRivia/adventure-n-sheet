@@ -714,3 +714,56 @@ export function resolveBattleMasterPrecisionAttack(input: {
     expendsSuperiorityDie: true,
   };
 }
+
+
+export type BattleMasterPushingAttackTargetSize =
+  | "tiny" | "small" | "medium" | "large" | "huge" | "gargantuan";
+
+export interface BattleMasterPushingAttackResolution {
+  damageBonus: number;
+  strengthSaveRequired: boolean;
+  strengthSaveDc: number;
+  canBePushed: boolean;
+  pushDistanceMaxFeet: 15;
+  pushDirection: "directly-away-from-you";
+  expendsSuperiorityDie: true;
+}
+
+/**
+ * PHB 2024 Pushing Attack: on a hit with a weapon or Unarmed Strike,
+ * expend a Superiority Die and add it to damage. A Large or smaller
+ * target must succeed on a Strength save or be pushed up to 15 feet
+ * directly away. The caller resolves the save and movement.
+ */
+export function resolveBattleMasterPushingAttack(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  attackHit: boolean;
+  attackType: "weapon" | "unarmed-strike" | "other";
+  targetSize: BattleMasterPushingAttackTargetSize;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+  maneuverSaveDc: number;
+}): BattleMasterPushingAttackResolution | null {
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  const validSize = ["tiny", "small", "medium", "large", "huge", "gargantuan"]
+    .includes(input.targetSize);
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !input.attackHit
+    || (input.attackType !== "weapon" && input.attackType !== "unarmed-strike")
+    || !validSize || input.superiorityDiceAvailable < 1 || !validDie
+    || !Number.isFinite(input.maneuverSaveDc) || input.maneuverSaveDc < 1) return null;
+
+  const canBePushed = ["tiny", "small", "medium", "large"].includes(input.targetSize);
+  return {
+    damageBonus: input.superiorityDieResult,
+    strengthSaveRequired: canBePushed,
+    strengthSaveDc: input.maneuverSaveDc,
+    canBePushed,
+    pushDistanceMaxFeet: 15,
+    pushDirection: "directly-away-from-you",
+    expendsSuperiorityDie: true,
+  };
+}
