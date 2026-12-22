@@ -2,16 +2,14 @@ import type { Character } from "./character";
 import type { MapToken } from "./map-targeting";
 import type { OBR } from "./obr";
 
-/** User choice for one scene, persisted in the sheet rather than only local React state. */
-export type TokenSceneChoice = { sceneId: string; tokenId: string };
-
+/** User choice for each Owlbear scene, persisted in the sheet rather than only local React state. */
 export function choiceForScene(
-  choice: TokenSceneChoice | undefined,
+  choices: Character["linkedTokenSceneChoices"],
   sceneId: string,
   matches: readonly MapToken[],
 ): string | null {
-  if (!choice || choice.sceneId !== sceneId) return null;
-  return matches.some(token => token.id === choice.tokenId) ? choice.tokenId : null;
+  const preferredId = choices?.[sceneId];
+  return preferredId && matches.some(token => token.id === preferredId) ? preferredId : null;
 }
 
 export function selectTokenForScene(
@@ -24,7 +22,10 @@ export function selectTokenForScene(
     throw new Error("Nincs állandó karakterazonosító ehhez a karakterlaphoz.");
   if (!sceneId || !candidates.some(candidate => candidate.id === token.id))
     throw new Error("A kiválasztott token nem szerepel az aktuális térkép megfelelő tokenjei között.");
-  return { ...character, linkedTokenSceneChoice: { sceneId, tokenId: token.id } };
+  return {
+    ...character,
+    linkedTokenSceneChoices: { ...(character.linkedTokenSceneChoices ?? {}), [sceneId]: token.id },
+  };
 }
 
 /** A scene change invalidates every map-specific target and temporarily disables targeting. */
@@ -41,6 +42,6 @@ export async function inspectLinkedTokenScene(
   const sceneId = await obr.scene.getId();
   if (!character.linkedToken) return { sceneId, matches: [] as MapToken[], preferredId: null as string | null };
   const matches = await findTokens(obr, character.linkedToken);
-  const preferredId = choiceForScene(character.linkedTokenSceneChoice, sceneId, matches);
+  const preferredId = choiceForScene(character.linkedTokenSceneChoices, sceneId, matches);
   return { sceneId, matches, preferredId };
 }
