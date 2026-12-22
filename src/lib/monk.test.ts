@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monkResolveDeflectAttacks, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkFlurryStrikeCount, monkFocusPoints, monkFocusSaveDC, monkMartialArtsDieSides, monkSlowFallReduction, monkUnarmoredMovementBonus } from "./monk";
+import { monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkFlurryStrikeCount, monkFocusPoints, monkFocusSaveDC, monkMartialArtsDieSides, monkSlowFallReduction, monkUnarmoredMovementBonus } from "./monk";
 describe("Monk progression helpers", () => {
   it.each([[1, 6], [4, 6], [5, 8], [10, 8], [11, 10], [16, 10], [17, 12], [20, 12]])("Monk %i uses d%i", (level, die) => { expect(monkMartialArtsDieSides(level)).toBe(die); });
   it("scales Focus, save DC, and Flurry", () => { expect(monkFocusPoints(0)).toBe(0); expect(monkFocusPoints(1)).toBe(0); for (let level = 2; level <= 20; level++) expect(monkFocusPoints(level)).toBe(level); expect(monkFocusSaveDC(4, 3)).toBe(15); expect(monkFlurryStrikeCount(9)).toBe(2); expect(monkFlurryStrikeCount(10)).toBe(3); });
@@ -102,5 +102,16 @@ describe("Deflect Attacks reaction", () => {
     expect(monkResolveDeflectAttacks(3, true, false, false, 10, 8)).toBeNull();
     expect(monkResolveDeflectAttacks(3, true, false, true, 10, null)).toBeNull();
     expect(monkResolveDeflectAttacks(3, true, false, true, 10, NaN)).toBeNull();
+  });
+});
+
+
+describe("Deflect Attacks redirected damage", () => {
+  it("deals the rolled damage only when the target fails its save", () => {
+    expect(monkDeflectRedirectDamage(15, false)).toBe(15);
+    expect(monkDeflectRedirectDamage(15, true)).toBe(0);
+    expect(monkDeflectRedirectDamage(0, false)).toBe(0);
+    expect(monkDeflectRedirectDamage(NaN, false)).toBe(0);
+    expect(monkDeflectRedirectDamage(-4, false)).toBe(0);
   });
 });
