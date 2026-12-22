@@ -109,24 +109,6 @@ export function monkResolveSlowFall(
   return { damagePrevented: prevented, damageTaken: incomingFallDamage - prevented };
 }
 
-/** 2024 PHB: once per turn after a Monk-weapon or Unarmed Strike hit. */
-export function monkResolveStunningStrike(
-  level: number,
-  remainingFocus: number,
-  alreadyUsedThisTurn: boolean,
-  landedEligibleHit: boolean,
-) {
-  if (level < 5 || remainingFocus < 1 || alreadyUsedThisTurn || !landedEligibleHit) return null;
-  return { focusRemaining: remainingFocus - 1, usedThisTurn: true as const, saveAbility: "con" as const };
-}
-
-/** A successful save still has an effect; neither outcome deals extra damage. */
-export function monkStunningStrikeOutcome(saveSucceeded: boolean) {
-  return saveSucceeded
-    ? { stunned: false, speedHalved: true, advantageOnNextAttack: true, expires: "start-of-next-turn" as const }
-    : { stunned: true, speedHalved: false, advantageOnNextAttack: false, expires: "start-of-next-turn" as const };
-}
-
 /** Stunning Strike: one Focus Point after a confirmed eligible hit, at most once in a turn. */
 export function monkResolveStunningStrike(
   level: number, focusRemaining: number, alreadyUsedThisTurn: boolean,
