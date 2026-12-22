@@ -23,6 +23,7 @@ import {
   resolveBattleMasterParry,
   resolveBattleMasterPrecisionAttack,
   resolveBattleMasterPushingAttack,
+  resolveBattleMasterRally,
   battleMasterMenacingAttackAppliesFrightened,
 } from "@/lib/battle-master";
 
@@ -671,5 +672,45 @@ describe("Battle Master Pushing Attack", () => {
     { maneuverSaveDc: 0 },
   ])("rejects an invalid use: %o", (overrides) => {
     expect(resolveBattleMasterPushingAttack({ ...base, ...overrides })).toBeNull();
+  });
+});
+
+describe("Battle Master Rally", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    bonusActionAvailable: true,
+    allyWithinRange: true,
+    allyCanSeeOrHear: true,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 6,
+    superiorityDieSides: 8,
+  };
+
+  it("uses a Bonus Action and grants the die roll plus half Fighter level, rounded down", () => {
+    expect(resolveBattleMasterRally(base)).toEqual({
+      temporaryHitPoints: 7,
+      rangeFeet: 30,
+      usesBonusAction: true,
+      expendsSuperiorityDie: true,
+    });
+  });
+
+  it("rounds half the Fighter level down", () => {
+    expect(resolveBattleMasterRally({ ...base, fighterLevel: 7 }))
+      .toMatchObject({ temporaryHitPoints: 9 });
+  });
+
+  it.each([
+    { fighterLevel: 2 },
+    { maneuverKnown: false },
+    { bonusActionAvailable: false },
+    { allyWithinRange: false },
+    { allyCanSeeOrHear: false },
+    { superiorityDiceAvailable: 0 },
+    { superiorityDieResult: 0 },
+    { superiorityDieResult: 9 },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterRally({ ...base, ...overrides })).toBeNull();
   });
 });
