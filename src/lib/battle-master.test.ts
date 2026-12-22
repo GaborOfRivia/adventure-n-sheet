@@ -26,6 +26,7 @@ import {
   resolveBattleMasterRally,
   resolveBattleMasterRiposte,
   resolveBattleMasterSweepingAttack,
+  resolveBattleMasterTacticalAssessment,
   battleMasterMenacingAttackAppliesFrightened,
 } from "@/lib/battle-master";
 
@@ -817,3 +818,36 @@ describe("Battle Master Sweeping Attack", () => {
     expect(resolveBattleMasterSweepingAttack({ ...base, ...overrides })).toBeNull();
   });
 });
+
+describe("Battle Master Tactical Assessment", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    check: "history" as const,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 6,
+    superiorityDieSides: 8,
+  };
+
+  it.each(["history", "investigation", "insight"] as const)(
+    "adds the Superiority Die to a qualifying %s check",
+    (check) => {
+      expect(resolveBattleMasterTacticalAssessment({ ...base, check })).toEqual({
+        bonus: 6,
+        expendsSuperiorityDie: true,
+      });
+    },
+  );
+
+  it.each([
+    { fighterLevel: 2 },
+    { maneuverKnown: false },
+    { check: "perception" as const },
+    { superiorityDiceAvailable: 0 },
+    { superiorityDieResult: 0 },
+    { superiorityDieResult: 9 },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterTacticalAssessment({ ...base, ...overrides })).toBeNull();
+  });
+});
+
