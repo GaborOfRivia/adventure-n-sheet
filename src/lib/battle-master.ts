@@ -565,3 +565,53 @@ export function resolveBattleMasterManeuveringAttack(input: {
     expendsSuperiorityDie: true,
   };
 }
+
+
+export interface BattleMasterMenacingAttackResolution {
+  damageBonus: number;
+  wisdomSaveRequired: true;
+  wisdomSaveDc: number;
+  expendsSuperiorityDie: true;
+  frightenedOnFailedSave: true;
+  frightenedExpiresAt: "end-of-your-next-turn";
+}
+
+/**
+ * PHB 2024 Menacing Attack: when an attack roll hits, expend a Superiority
+ * Die, add it to damage, and require a Wisdom saving throw. On a failed save,
+ * the target has the Frightened condition until the end of your next turn.
+ */
+export function resolveBattleMasterMenacingAttack(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  attackRollHit: boolean;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+  maneuverSaveDc: number;
+}): BattleMasterMenacingAttackResolution | null {
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !input.attackRollHit
+    || input.superiorityDiceAvailable < 1 || !validDie
+    || !Number.isFinite(input.maneuverSaveDc) || input.maneuverSaveDc < 1) return null;
+
+  return {
+    damageBonus: input.superiorityDieResult,
+    wisdomSaveRequired: true,
+    wisdomSaveDc: input.maneuverSaveDc,
+    expendsSuperiorityDie: true,
+    frightenedOnFailedSave: true,
+    frightenedExpiresAt: "end-of-your-next-turn",
+  };
+}
+
+/** Applies the maneuver's Frightened condition only after a failed save and before expiry. */
+export function battleMasterMenacingAttackAppliesFrightened(input: {
+  effectActive: boolean;
+  wisdomSaveFailed: boolean;
+  beforeEndOfYourNextTurn: boolean;
+}): boolean {
+  return input.effectActive && input.wisdomSaveFailed && input.beforeEndOfYourNextTurn;
+}
