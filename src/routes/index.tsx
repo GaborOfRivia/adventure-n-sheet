@@ -1,4 +1,4 @@
-import { monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
+import { monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -4754,6 +4754,7 @@ function Index() {
                       onClick={async () => {
                         const tempHpFormula = label.startsWith("Türelmes védelem") ? monkPatientDefenseTempHpFormula(monkLevel, cost) : null;
                         const grantsTempHp = tempHpFormula !== null;
+                        const stepEffects = label.startsWith("Szél lépte") ? monkStepOfWindEffects(monkLevel, cost) : null;
                         if (grantsTempHp && (!rollReady || pendingRolls > 0 || !reserveResource(focus.id))) return;
                         try {
                           const result = tempHpFormula ? await performRoll(tempHpFormula, "Türelmes védelem · Ideiglenes ÉP", "check", false, "monk.patient-defense", "normal") : null;
@@ -4764,6 +4765,13 @@ function Index() {
                             if (!resolved) return current;
                             return { ...current, hp: { ...current.hp, temp: resolved.tempHp }, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: resolved.remaining } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true } };
                           });
+                          if (stepEffects) {
+                            setSpellCastNotice(stepEffects.carryWillingCreature
+                              ? "Szél lépte: Rohanás, Kihátrálás, kétszeres ugrástáv. Magaddal vihetsz egy beleegyező, legfeljebb Nagy méretű lényt 5 lábon belülről a köröd végéig; a lény mozgása nem vált ki alkalmi támadást. Válaszd ki és mozgasd a lényt a térképen."
+                              : stepEffects.disengage
+                                ? "Szél lépte: Rohanás és Kihátrálás; ugrástávod megduplázódik a köröd végéig."
+                                : "Szél lépte: Rohanás bónuszakcióként.");
+                          }
                         } finally {
                           if (grantsTempHp) releaseResource(focus.id);
                         }
