@@ -777,6 +777,28 @@ export function resolveBattleMasterPrecisionAttack(input: {
 }
 
 
+/** Precision Attack uses a DM-confirmed miss, without knowing enemy AC. */
+export function resolveBattleMasterPlayerPrecisionAttack(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  playerConfirmedMiss: boolean;
+  attackRollTotal: number;
+  naturalD20Result: number;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): { superiorityDieBonus: number; adjustedAttackTotal: number; expendsSuperiorityDie: true } | null {
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !input.playerConfirmedMiss
+    || !Number.isFinite(input.attackRollTotal)
+    || !Number.isInteger(input.naturalD20Result) || input.naturalD20Result < 1 || input.naturalD20Result >= 20
+    || input.superiorityDiceAvailable < 1
+    || !Number.isInteger(input.superiorityDieResult) || input.superiorityDieResult < 1
+    || input.superiorityDieResult > input.superiorityDieSides) return null;
+  return { superiorityDieBonus: input.superiorityDieResult,
+    adjustedAttackTotal: input.attackRollTotal + input.superiorityDieResult,
+    expendsSuperiorityDie: true };
+}
+
 export type BattleMasterPushingAttackTargetSize =
   | "tiny" | "small" | "medium" | "large" | "huge" | "gargantuan";
 
