@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import styles from "../styles.css?raw";
+import { readFileSync } from "node:fs";
+
+const styles = readFileSync("src/styles.css", "utf8");
 
 // Exercise the page selectors independently of Tailwind's build-time directives.
 const rules = Array.from(styles.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g))
@@ -23,6 +25,7 @@ describe("Character sheet panel visibility", () => {
   for (const [page, expected] of Object.entries(visible)) {
     it(`shows only the ${page} panels regardless of article order`, () => {
       const style = document.createElement("style");
+      expect(rules).toContain(`[data-character-page="${page}"]`);
       style.textContent = rules;
       const app = document.createElement("main");
       app.className = "ddb-app";
