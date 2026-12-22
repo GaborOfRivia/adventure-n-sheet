@@ -1288,7 +1288,7 @@ function Index() {
         turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), reaction: true },
       };
     });
-    setSpellCastNotice(`Kozmikus előjel · ${omen === "weal" ? "Áldás" : "Balsors"}: ${targetName} ${omen === "weal" ? "hozzáadja" : "levonja"} a d20-próbájához a ${result.total} eredményt. Hatótáv: ${omen === "weal" ? 30 : 50} láb.`);
+    setSpellCastNotice(`Kozmikus előjel · ${omen === "weal" ? "Áldás" : "Balsors"}: ${targetName} ${omen === "weal" ? "hozzáadja" : "levonja"} a d20-próbájához a ${result.total} eredményt. Hatótáv: 30 láb.`);
   }
 
   async function manifestDruidWrathOfSea() {
@@ -5541,7 +5541,7 @@ function Index() {
                                 )}
                                 {character.druidStarryFormConstellation === "chalice" && (
                                   <>
-                                    <small>Kehely: amikor varázshely felhasználásával ÉP-t visszaadó varázslatot mondasz el, te vagy egy 50 lábon belüli lény {druidStarryChaliceHealingFormula(druidLevel, derived.abilities.wis.modifier)} ÉP-t gyógyulhat.</small>
+                                    <small>Kehely: amikor varázshely felhasználásával ÉP-t visszaadó varázslatot mondasz el, te vagy egy 30 lábon belüli lény {druidStarryChaliceHealingFormula(druidLevel, derived.abilities.wis.modifier)} ÉP-t gyógyulhat.</small>
                                     <button type="button" className="ddb-secondary-button" disabled={!rollReady} onClick={() => void rollStarryChaliceHealing()}>Kehely gyógyítás dobása</button>
                                   </>
                                 )}
@@ -5566,7 +5566,7 @@ function Index() {
                             {!character.druidCosmicOmenResult && <button type="button" className="ddb-secondary-button" disabled={!rollReady} onClick={() => void rollDruidCosmicOmen()}>Kozmikus előjel dobása · 1d6</button>}
                             {character.druidCosmicOmenResult && (
                               <>
-                                <small>{character.druidCosmicOmenResult === "weal" ? "Áldás: +1d6 egy 30 lábon belül látott lény d20-próbájához." : "Balsors: −1d6 egy 50 lábon belül látott lény d20-próbájához."} Hátralévő használat: {character.druidCosmicOmenUses ?? 0}.</small>
+                                <small>{character.druidCosmicOmenResult === "weal" ? "Áldás: +1d6 egy 30 lábon belül látott lény d20-próbájához." : "Balsors: −1d6 egy 30 lábon belül látott lény d20-próbájához."} Hátralévő használat: {character.druidCosmicOmenUses ?? 0}.</small>
                                 <label className="ddb-inline-edit">A célpont neve<input value={cosmicOmenTargetName} onChange={(event) => setCosmicOmenTargetName(event.target.value)} placeholder="A kiválasztott lény" /></label>
                                 <button type="button" className="ddb-secondary-button" disabled={(character.druidCosmicOmenUses ?? 0) <= 0 || character.turnActionUsage?.reaction === true || !rollReady} onClick={() => void useDruidCosmicOmen()}>Kozmikus előjel használata · reakció</button>
                               </>
@@ -6051,7 +6051,7 @@ function Index() {
                               return (
                                 <>
                                   <label className="ddb-inline-edit">
-                                    Szövetséges neve (50 lábon belül)
+                                    Szövetséges neve (30 lábon belül)
                                     <input value={danceInspiringMovementAlly} onChange={(event) => setDanceInspiringMovementAlly(event.target.value)} placeholder="Szövetséges neve" />
                                   </label>
                                   <label className="ddb-inline-edit">
@@ -6810,7 +6810,7 @@ function Index() {
                                       },
                                     };
                                   });
-                                  setSpellCastNotice("Az istenek dühe reakcióját használtad. Csak akkor alkalmazd, amikor egy 50 lábon belüli lény 0 ÉP-re csökkenne; állítsd az ÉP-jét a Barbár-szinteddel megegyező értékre.");
+                                  setSpellCastNotice("Az istenek dühe reakcióját használtad. Csak akkor alkalmazd, amikor egy 30 lábon belüli lény 0 ÉP-re csökkenne; állítsd az ÉP-jét a Barbár-szinteddel megegyező értékre.");
                                 }}
                               >
                                 {character.barbarianZealotRescueReactionUsedThisRound ? "Reakció · már felhasználva ebben a körben" : "Reakció · lény megmentése"}
@@ -7366,7 +7366,7 @@ function Index() {
                                   : {}),
                               }));
                               void activateFeature(entry);
-                              setSpellCastNotice("Félelmetes jelenlét aktiválva: az általad választott lények 50 lábon belül Bölcsesség-mentőt dobnak DC " + (8 + derived.abilities.str.modifier + derived.proficiencyBonus) + " ellen. Sikertelenség esetén 1 percig Rémültek; a mentést minden érintett a saját köre végén megismétli. Hosszú pihenőig nem használhatod újra, kivéve ha egy Dühöngés-használatot költesz el a visszaállítására.");
+                              setSpellCastNotice("Félelmetes jelenlét aktiválva: az általad választott lények 30 lábon belül Bölcsesség-mentőt dobnak DC " + (8 + derived.abilities.str.modifier + derived.proficiencyBonus) + " ellen. Sikertelenség esetén 1 percig Rémültek; a mentést minden érintett a saját köre végén megismétli. Hosszú pihenőig nem használhatod újra, kivéve ha egy Dühöngés-használatot költesz el a visszaállítására.");
                             } else {
                               void activateFeature(entry);
                             }
@@ -7858,7 +7858,7 @@ function Index() {
                           </div>
                           <small>
                             {divineSparkDiceAtLevel(character.classLevels.find((item) => item.classId === "cleric")?.level ?? 1)}
-                            {signed(derived.abilities.wis.modifier)} · Másik, látótávolságban lévő lény 50 lábon belül. Sebzésnél CON mentő a varázslatmentő DC ellen.
+                            {signed(derived.abilities.wis.modifier)} · Másik, látótávolságban lévő lény 30 lábon belül. Sebzésnél CON mentő a varázslatmentő DC ellen.
                           </small>
                         </div>
                       )}
@@ -8023,7 +8023,7 @@ function Index() {
                           )}
                           {character.concentrationSpell.spellId === "aura-of-vitality" && (
                             <p className="ddb-muted">
-                              Életerő aurája (Aura of Vitality): 50 láb sugarú aurát hozol létre magad körül.
+                              Életerő aurája (Aura of Vitality): 30 láb sugarú aurát hozol létre magad körül.
                               Az aura létrehozásakor, majd minden saját köröd kezdetén egy, az aurában lévő
                               lény 2d6 Életerőpontot nyer vissza. A gyógyítás nem igényel külön akciót.
                               Az összpontosítás legfeljebb 1 percig tarthat.
