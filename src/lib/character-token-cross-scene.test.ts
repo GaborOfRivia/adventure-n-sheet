@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { defaultCharacter, normalizeCharacter } from "./character";
 import { SRD_CONTENT } from "./rules";
 import {
-  CHARACTER_TOKEN_KEY, assignCharacterTokenOnMap, findAssignedCharacterTokens,
+  CHARACTER_TOKEN_KEY, assignCharacterToken, assignCharacterTokenOnMap, findAssignedCharacterTokens,
   findCharacterTokenMatches, resolveCharacterToken, unlinkCharacterTokenOnMap,
 } from "./character-token";
 import type { OBR } from "./obr";
@@ -79,4 +79,24 @@ describe("character metadata linking across Owlbear scenes", () => {
     const obr = mapMock("map-one", [valid("token-a", null)]);
     await expect(resolveCharacterToken(obr, { ...token, sceneId: "map-one" })).resolves.toEqual(token);
   });
+  it("replacing a token on the same scene clears the old marker", async () => {
+    const obr = mapMock("map-one", [valid("token-a"), valid("replacement", null)]);
+    const old = assignCharacterToken(defaultCharacter(), token, "map-one", characterId);
+    const next = await assignCharacterTokenOnMap(obr, old, { id: "replacement", name: "Új token" }, characterId);
+    expect(next.linkedToken).toEqual({ id: "replacement", name: "Új token", sceneId: "map-one", characterId });
+    const items = await obr.scene.items.getItems();
+    expect(items.find(item => item.id === "token-a")?.metadata?.[CHARACTER_TOKEN_KEY]).toBeUndefined();
+    expect(items.find(item => item.id === "replacement")?.metadata?.[CHARACTER_TOKEN_KEY]).toBe(characterId);
+    await expect(resolveCharacterToken(obr, next.linkedToken)).resolves.toEqual({ id: "replacement", name: "Kék sárkányszülött" });
+  });
+
+  it("unlinking clears all matching markers on the current scene, including copies", async () => {
+    const obr = mapMock("map-two", [valid("copy-a"), valid("copy-b"), valid("other", "other-character")]);
+    await unlinkCharacterTokenOnMap(obr, { ...token, sceneId: "map-one", characterId });
+    const items = await obr.scene.items.getItems();
+    expect(items.find(item => item.id === "copy-a")?.metadata?.[CHARACTER_TOKEN_KEY]).toBeUndefined();
+    expect(items.find(item => item.id === "copy-b")?.metadata?.[CHARACTER_TOKEN_KEY]).toBeUndefined();
+    expect(items.find(item => item.id === "other")?.metadata?.[CHARACTER_TOKEN_KEY]).toBe("other-character");
+  });
+
 });
