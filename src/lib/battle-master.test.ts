@@ -18,6 +18,7 @@ import {
   resolveBattleMasterGoadingAttack,
   battleMasterGoadingAttackAppliesDisadvantage,
   resolveBattleMasterLungingAttack,
+  resolveBattleMasterManeuveringAttack,
 } from "@/lib/battle-master";
 
 describe("PHB 2024 Battle Master progression", () => {
@@ -418,5 +419,45 @@ describe("Battle Master Lunging Attack", () => {
     { superiorityDieResult: 0 },
   ])("rejects an invalid use: %o", (overrides) => {
     expect(resolveBattleMasterLungingAttack({ ...base, ...overrides })).toBeNull();
+  });
+});
+
+
+describe("Battle Master Maneuvering Attack", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    attackHit: true,
+    allyWilling: true,
+    allyCanSeeOrHear: true,
+    allyReactionAvailable: true,
+    allySpeedFeet: 30,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 6,
+    superiorityDieSides: 8,
+  };
+
+  it("adds the die to damage and lets a willing ally use a Reaction to move up to half Speed", () => {
+    expect(resolveBattleMasterManeuveringAttack(base)).toEqual({
+      damageBonus: 6,
+      allyUsesReaction: true,
+      allyMovementMaxFeet: 15,
+      doesNotProvokeOpportunityAttacksFromTarget: true,
+      expendsSuperiorityDie: true,
+    });
+  });
+
+  it("calculates half of the ally's actual Speed", () => {
+    expect(resolveBattleMasterManeuveringAttack({ ...base, allySpeedFeet: 25 })?.allyMovementMaxFeet).toBe(12.5);
+  });
+
+  it.each([
+    { fighterLevel: 2 }, { maneuverKnown: false }, { attackHit: false },
+    { allyWilling: false }, { allyCanSeeOrHear: false },
+    { allyReactionAvailable: false }, { allySpeedFeet: -1 },
+    { superiorityDiceAvailable: 0 }, { superiorityDieResult: 9 },
+    { superiorityDieResult: 0 },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterManeuveringAttack({ ...base, ...overrides })).toBeNull();
   });
 });
