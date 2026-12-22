@@ -80,6 +80,30 @@
           }
         },
         {
+          "id": "flurry-of-blows",
+          "name": "Csapások sorozata",
+          "level": 2,
+          "activation": "bonus",
+          "description": "1 Fókuszpontért két pusztakezes támadás; 10. szinttől három.",
+          "effects": []
+        },
+        {
+          "id": "patient-defense",
+          "name": "Türelmes védelem",
+          "level": 2,
+          "activation": "bonus",
+          "description": "Díjmentes Elszakadás, vagy 1 Fókuszpontért Elszakadás és Kitérés együtt. A fizetős változat 10. szinttől két Harcművészet-kockányi ideiglenes ÉP-t is ad.",
+          "effects": []
+        },
+        {
+          "id": "step-of-the-wind",
+          "name": "Szél lépte",
+          "level": 2,
+          "activation": "bonus",
+          "description": "Díjmentes Rohanás, vagy 1 Fókuszpontért Rohanás és Elszakadás, kétszeres ugrástávval a kör végéig. 10. szinttől a fizetős változat egy 5 lábon belüli, legfeljebb Nagy, beleegyező lényt is magával vihet a kör végéig, lehetőség szerinti támadás kiváltása nélkül.",
+          "effects": []
+        },
+        {
           "id": "unarmored-movement",
           "name": "Páncél nélküli mozgás",
           "level": 2,
@@ -213,7 +237,7 @@
           "name": "Fokozott fókusz",
           "level": 10,
           "activation": "passive",
-          "description": "A Tomboló csapás három ütést ad 1 Fókuszpontért; a fókuszos Védekező összpontosítás 2 Harcművészet-kocka ideiglenes ÉP-t ad; a fókuszos Szél lépése egy legfeljebb Nagy méretű beleegyező lényt vihet magával.",
+          "description": "A Csapások sorozata három ütést ad 1 Fókuszpontért; a fókuszos Türelmes védelem 2 Harcművészet-kocka ideiglenes ÉP-t ad; a fókuszos Szél lépte egy legfeljebb Nagy méretű beleegyező lényt vihet magával.",
           "effects": []
         },
         {
@@ -296,7 +320,7 @@
           "name": "Gyógyító kéz",
           "level": 3,
           "activation": "action",
-          "description": "Mágikus cselekvésként 1 Fókuszpontért érintéssel Harcművészet-kocka + Bölcsességmódosító ÉP-t gyógyítasz. Tomboló csapáskor annak egyik ütését díjmentes gyógyítással cserélheted ki.",
+          "description": "Mágikus cselekvésként 1 Fókuszpontért érintéssel Harcművészet-kocka + Bölcsességmódosító ÉP-t gyógyítasz. Csapások sorozatakor annak egyik ütését díjmentes gyógyítással cserélheted ki.",
           "effects": []
         },
         {
@@ -329,7 +353,7 @@
           "name": "Gyógyítás és ártás rohama",
           "level": 11,
           "activation": "free",
-          "description": "Tomboló csapás ütéseit díjmentesen Gyógyító kézzé alakíthatod; egy találó ütéshez díjmentes Ártó kezet adhatsz, körönként továbbra is csak egyszer. A két előny napi használatainak száma max(1, Bölcsességmódosító); hosszú pihenőkor visszatér.",
+          "description": "Csapások sorozata ütéseit díjmentesen Gyógyító kézzé alakíthatod; egy találó ütéshez díjmentes Ártó kezet adhatsz, körönként továbbra is csak egyszer. A két előny napi használatainak száma max(1, Bölcsességmódosító); hosszú pihenőkor visszatér.",
           "effects": []
         },
         {
@@ -393,7 +417,7 @@
           "name": "Árnyköpeny",
           "level": 17,
           "activation": "action",
-          "description": "Mágikus cselekvés, sötétség/félhomály és 3 Fókuszpont: 1 perc láthatatlanság; foglalt tereken nehéz terepként haladsz. Cselekvőképtelenség vagy fényes helyen köröd lezárása véget vet. Tomboló csapásod díjmentes.",
+          "description": "Mágikus cselekvés, sötétség/félhomály és 3 Fókuszpont: 1 perc láthatatlanság; foglalt tereken nehéz terepként haladsz. Cselekvőképtelenség vagy fényes helyen köröd lezárása véget vet. Csapások sorozataod díjmentes.",
           "effects": []
         }
       ]
@@ -447,7 +471,7 @@
           "name": "Elemi megtestesülés",
           "level": 17,
           "activation": "passive",
-          "description": "Aktív ráhangolódás alatt választható és körönként váltható ellenállás az öt elemi típus egyikére. Szél lépése +20 láb sebességet ad, és első közeli belépésenként kocka sebzést okoz; körönként egyszer pusztakezes találathoz is járhat azonos típusú kocka.",
+          "description": "Aktív ráhangolódás alatt választható és körönként váltható ellenállás az öt elemi típus egyikére. Szél lépte +20 láb sebességet ad, és első közeli belépésenként kocka sebzést okoz; körönként egyszer pusztakezes találathoz is járhat azonos típusú kocka.",
           "effects": []
         }
       ]
@@ -464,7 +488,7 @@
           "name": "Nyitott tenyér technika",
           "level": 3,
           "activation": "free",
-          "description": "Tomboló csapás találatakor válassz: a célpont nem tehet lehetőség szerinti támadást; ERŐ mentő híján 15 lábbal távolodik; vagy ÜGY mentő híján Földre kerül.",
+          "description": "Csapások sorozata találatakor válassz: a célpont nem tehet lehetőség szerinti támadást; ERŐ mentő híján 15 lábbal távolodik; vagy ÜGY mentő híján Földre kerül.",
           "effects": []
         },
         {
