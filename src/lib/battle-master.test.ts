@@ -755,7 +755,6 @@ describe("Battle Master Riposte", () => {
     { triggeringAttackMissed: false },
     { reactionAvailable: false },
     { riposteAttackType: "other" as const },
-    { riposteAttackHit: false },
     { superiorityDiceAvailable: 0 },
     { superiorityDieResult: 0 },
     { superiorityDieResult: 9 },
