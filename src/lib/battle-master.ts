@@ -902,11 +902,11 @@ export function resolveBattleMasterRiposte(input: {
     || !input.triggeringAttackWasMelee || !input.triggeringAttackMissed
     || !input.reactionAvailable
     || (input.riposteAttackType !== "melee-weapon" && input.riposteAttackType !== "unarmed-strike")
-    || !input.riposteAttackHit || input.superiorityDiceAvailable < 1
+    || input.superiorityDiceAvailable < 1
     || !validDie) return null;
 
   return {
-    damageBonus: input.superiorityDieResult,
+    damageBonus: input.riposteAttackHit ? input.superiorityDieResult : 0,
     usesReaction: true,
     expendsSuperiorityDie: true,
   };
