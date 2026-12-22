@@ -376,6 +376,7 @@ function Index() {
   const [fighterIndomitableDc, setFighterIndomitableDc] = useState("10");
   const [peerlessTargetDraft, setPeerlessTargetDraft] = useState<{ result: RollResult; targetNumber: string } | null>(null);
   const [peerlessSkillMessage, setPeerlessSkillMessage] = useState<string | null>(null);
+  const [precisionRolls, setPrecisionRolls] = useState<Record<string, { total: number; natural: number; adjusted?: number }>>({});
   const [battleMasterAttackOutcome, setBattleMasterAttackOutcome] = useState<Record<string, "hit" | "miss" | undefined>>({});
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
   const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow" }>>({});
@@ -3394,6 +3395,7 @@ function Index() {
     );
     if (result) {
       setBattleMasterAttackOutcome(previous => ({ ...previous, [attack.id]: undefined }));
+      setPrecisionRolls(previous => ({ ...previous, [attack.id]: { total: result.total, natural: result.natural ?? 0 } }));
       const scoredCriticalHit = result.natural !== undefined &&
         result.natural >= (criticalThreshold ?? 20);
       setPendingCritical((previous) => ({
@@ -3433,6 +3435,29 @@ function Index() {
         },
       }));
     }
+  }
+
+  async function performPrecisionAttack(attack: Character["attacks"][number], payment: "die" | "relentless") {
+    const draft = precisionRolls[attack.id];
+    const level = character.classLevels.find(item => item.classId === "fighter")?.level ?? 0;
+    if (!draft || draft.adjusted !== undefined || draft.natural <= 1 || draft.natural >= 20 || battleMasterAttackOutcome[attack.id] !== "miss" || !pendingAttackContexts[attack.id] || hasIncapacitatingCondition(character.conditions) || !knownBattleMasterManeuvers(level, character.subclasses?.fighter, character.fighterBattleMasterManeuverIds ?? []).includes("precision-attack")) return;
+    const resource = resolveBattleMasterManeuverResource({
+      fighterLevel: level, subclass: character.subclasses?.fighter,
+      superiorityDiceAvailable: Math.max(0, battleMasterSuperiorityDiceCount(level) - (character.fighterBattleMasterSuperiorityDiceUsed ?? 0)),
+      relentlessUsedThisTurn: character.fighterBattleMasterRelentlessUsedThisTurn === true,
+      useRelentless: payment === "relentless", superiorityDieSides: battleMasterSuperiorityDieSides(level),
+    });
+    if (!resource || !reserveResource("battle-master-ambush")) return;
+    try {
+      const result = await performRoll("1d" + resource.dieSides, "Pontos támadás · " + attack.name, "check");
+      if (!result) return;
+      setCharacter(current => ({ ...current,
+        ...(resource.expendsSuperiorityDie ? { fighterBattleMasterSuperiorityDiceUsed: (current.fighterBattleMasterSuperiorityDiceUsed ?? 0) + 1 } : {}),
+        ...(resource.expendsRelentless ? { fighterBattleMasterRelentlessUsedThisTurn: true } : {}),
+      }));
+      setPrecisionRolls(previous => previous[attack.id] === draft ? { ...previous, [attack.id]: { ...draft, adjusted: draft.total + result.total } } : previous);
+      setBattleMasterAttackOutcome(previous => ({ ...previous, [attack.id]: undefined }));
+    } finally { releaseResource("battle-master-ambush"); }
   }
 
   async function performDamageRoll(attack: Character["attacks"][number], confirmLunging = false) {
@@ -8754,6 +8779,7 @@ function Index() {
                   setPendingCritical({});
                   setPendingAttackContexts({});
                   setBattleMasterAttackOutcome({});
+                  setPrecisionRolls({});
                   setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined }));
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});
@@ -9342,6 +9368,13 @@ function Index() {
                         ))}
                       </div>
                     )}
+                    {pendingAttackContexts[attack.id] && battleMasterAttackOutcome[attack.id] === "miss" && precisionRolls[attack.id]?.adjusted === undefined && (precisionRolls[attack.id]?.natural ?? 0) > 1 && (precisionRolls[attack.id]?.natural ?? 20) < 20 && knownBattleMasterManeuvers(character.classLevels.find(item => item.classId === "fighter")?.level ?? 0, character.subclasses?.fighter, character.fighterBattleMasterManeuverIds ?? []).includes("precision-attack") && (
+                      <div className="ddb-button-row">
+                        <button type="button" disabled={!rollReady} onClick={() => void performPrecisionAttack(attack, "die")}>Pontos támadás · Fölénykocka</button>
+                        {(character.classLevels.find(item => item.classId === "fighter")?.level ?? 0) >= 15 && <button type="button" disabled={!rollReady} onClick={() => void performPrecisionAttack(attack, "relentless")}>Pontos támadás · Könyörtelen d8</button>}
+                      </div>
+                    )}
+                    {pendingAttackContexts[attack.id] && precisionRolls[attack.id]?.adjusted !== undefined && <small>Javított támadódobás: {precisionRolls[attack.id].adjusted}. A találatot a mesélő dönti el.</small>}
                     {lungingDieSides !== null && attack.attackType === "melee" && pendingAttackContexts[attack.id]?.actionType === "action" && (
                       <button type="button" disabled={!rollReady} onClick={() => void performDamageRoll(attack, true)}>
                         Kitörő sebzés · találat és 5 láb egyenes mozgás igazolása
