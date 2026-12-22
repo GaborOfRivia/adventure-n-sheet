@@ -4749,15 +4749,25 @@ function Index() {
                     ["Szél lépte · Rohanás és Kihátrálás", 1],
                   ] as const).map(([label, cost]) => (
                     <button key={label} type="button" className="ddb-secondary-button"
-                      disabled={focus.current < cost || character.turnActionUsage?.bonusAction === true || hasIncapacitatingCondition(character.conditions)}
-                      onClick={() => setCharacter(current => {
-                        const remaining = current.resources?.featureUses?.[focus.id] ?? focus.max;
-                        if (remaining < cost || current.turnActionUsage?.bonusAction || hasIncapacitatingCondition(current.conditions)) return current;
-                        return { ...current, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: remaining - cost } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true } };
-                      })}>{label} · {cost} pont</button>
+                      disabled={focus.current < cost || reservedResources.current.has(focus.id) || pendingRolls > 0 || (label.startsWith("Türelmes védelem") && cost === 1 && monkLevel >= 10 && !rollReady) || character.turnActionUsage?.bonusAction === true || hasIncapacitatingCondition(character.conditions)}
+                      onClick={async () => {
+                        const grantsTempHp = label.startsWith("Türelmes védelem") && cost === 1 && monkLevel >= 10;
+                        if (grantsTempHp && (!rollReady || pendingRolls > 0 || !reserveResource(focus.id))) return;
+                        try {
+                          const result = grantsTempHp ? await performRoll(`2d${monkLevel >= 17 ? 12 : monkLevel >= 11 ? 10 : 8}`, "Türelmes védelem · Ideiglenes ÉP", "check", false, "monk.patient-defense", "normal") : null;
+                          if (grantsTempHp && !result) return;
+                          setCharacter(current => {
+                            const remaining = current.resources?.featureUses?.[focus.id] ?? focus.max;
+                            if (remaining < cost || current.turnActionUsage?.bonusAction || hasIncapacitatingCondition(current.conditions)) return current;
+                            return { ...current, hp: result ? { ...current.hp, temp: Math.max(current.hp.temp, result.total) } : current.hp, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: remaining - cost } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true } };
+                          });
+                        } finally {
+                          if (grantsTempHp) releaseResource(focus.id);
+                        }
+                      }}>{label} · {cost} pont</button>
                   ))}
                 </div>
-                <small>A gombok a pontköltést és a bónuszakciót rögzítik; a dobásokat és egyéb hatásokat külön kezeld.</small>
+                <small>A gombok rögzítik a pontköltést és a bónuszakciót. A Türelmes védelem 10. szinttől automatikusan dob ideiglenes ÉP-t; az egyéb hatásokat külön kezeld.</small>
               </section>;
             })()}
           </section>
