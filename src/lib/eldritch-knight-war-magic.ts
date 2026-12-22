@@ -3,70 +3,18 @@ import type { SpellRule } from "@/types/rules";
 import { hasIncapacitatingCondition } from "./engine";
 import { eldritchKnightLevel, isWizardSpell } from "./eldritch-knight-spellbook";
 
-export function eldritchKnightAttackCount(fighterLevel: number): number {
-  return fighterLevel >= 20 ? 4 : fighterLevel >= 11 ? 3 : fighterLevel >= 5 ? 2 : 1;
-}
-
-export function hasEldritchKnightWarMagic(character: Character): boolean {
-  return character.subclasses?.fighter === "eldritch-knight" && eldritchKnightLevel(character) >= 7;
-}
-
-/** Exact one-action casting times only; not bonus actions, reactions or rituals. */
-export function isOneActionCastingTime(castingTime: string): boolean {
-  return /^(?:1\s+)?(?:akció|action)(?:\s*\(1\s+(?:akció|action)\))?$/i.test(castingTime.trim());
-}
-
-export function isEldritchKnightWarMagicCantrip(character: Character, spell: SpellRule): boolean {
-  return hasEldritchKnightWarMagic(character) && spell.level === 0 && isWizardSpell(spell) &&
-    isOneActionCastingTime(spell.castingTime) && (character.fighterEldritchKnightCantripIds ?? []).includes(spell.id);
-}
-
-export function eldritchKnightAttackActionState(character: Character, source: EldritchKnightAttackSource): EldritchKnightAttackAction | undefined {
-  return character.fighterEldritchKnightAttackActions?.[source];
-}
-
-export function eldritchKnightAttackActionRemaining(character: Character, source: EldritchKnightAttackSource): number {
-  const count = eldritchKnightAttackCount(eldritchKnightLevel(character));
-  const used = eldritchKnightAttackActionState(character, source)?.used ?? 0;
-  return Math.max(0, count - used);
-}
-
-export function canUseEldritchKnightAttackAction(character: Character, source: EldritchKnightAttackSource): boolean {
-  if (!hasEldritchKnightWarMagic(character) || character.fighterChampionTurnStarted !== true ||
-      character.hp.current <= 0 || hasIncapacitatingCondition(character.conditions)) return false;
-  if (source !== "normal" && source !== "surge") return false;
-  if (source === "surge" && character.fighterActionSurgeUsedThisTurn !== true) return false;
-  if (source === "normal" && character.turnActionUsage?.action === true && !eldritchKnightAttackActionState(character, source)) return false;
-  return eldritchKnightAttackActionRemaining(character, source) > 0;
-}
-
-export function canUseEldritchKnightWarMagic(character: Character, spell: SpellRule, source: EldritchKnightAttackSource): boolean {
-  return canUseEldritchKnightAttackAction(character, source) &&
-    !eldritchKnightAttackActionState(character, source)?.warMagicUsed &&
-    !character.barbarianRageActive && !character.activeWildShapeFormId &&
-    isEldritchKnightWarMagicCantrip(character, spell);
-}
-
-/** Applies exactly one attack to the chosen Attack action, without using a bonus action or reaction.
- * The cantrip replaces the attack, and can be used once per Attack action (not once per turn).
- */
-export function consumeEldritchKnightAttack(character: Character, source: EldritchKnightAttackSource, cantrip?: SpellRule): Character {
-  if (cantrip ? !canUseEldritchKnightWarMagic(character, cantrip, source) : !canUseEldritchKnightAttackAction(character, source)) return character;
-  const previous = eldritchKnightAttackActionState(character, source) ?? { used: 0, warMagicUsed: false };
-  return {
-    ...character,
-    fighterEldritchKnightAttackActions: {
-      ...character.fighterEldritchKnightAttackActions,
-      [source]: { used: previous.used + 1, warMagicUsed: previous.warMagicUsed || !!cantrip },
-    },
-    turnActionUsage: {
-      action: source === "normal" || character.turnActionUsage?.action === true,
-      bonusAction: character.turnActionUsage?.bonusAction === true,
-      reaction: character.turnActionUsage?.reaction === true,
-    },
-  };
-}
-
-export function resetEldritchKnightAttackActions(): Pick<Character, "fighterEldritchKnightAttackActions"> {
-  return { fighterEldritchKnightAttackActions: {} };
-}
+export function eldritchKnightAttackCount(level: number): number { return level >= 20 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1; }
+export function hasEldritchKnightWarMagic(c: Character): boolean { return c.subclasses?.fighter === "eldritch-knight" && eldritchKnightLevel(c) >= 7; }
+export function isOneActionCastingTime(time: string): boolean { return /^(?:1\s+)?(?:akció|action)(?:\s*\(1\s+(?:akció|action)\))?$/i.test(time.trim()); }
+export function isEldritchKnightWarMagicCantrip(c: Character, s: SpellRule): boolean { return hasEldritchKnightWarMagic(c) && s.level === 0 && isWizardSpell(s) && isOneActionCastingTime(s.castingTime) && (c.fighterEldritchKnightCantripIds ?? []).includes(s.id); }
+export function isEldritchKnightImprovedWarMagicSpell(c: Character, s: SpellRule): boolean { return c.subclasses?.fighter === "eldritch-knight" && eldritchKnightLevel(c) >= 18 && (s.level === 1 || s.level === 2) && isWizardSpell(s) && isOneActionCastingTime(s.castingTime) && (c.fighterEldritchKnightPreparedSpellIds ?? []).includes(s.id); }
+export function eldritchKnightAttackActionState(c: Character, src: EldritchKnightAttackSource): EldritchKnightAttackAction | undefined { return c.fighterEldritchKnightAttackActions?.[src]; }
+export function eldritchKnightAttackActionRemaining(c: Character, src: EldritchKnightAttackSource): number { return Math.max(0, eldritchKnightAttackCount(eldritchKnightLevel(c)) - (eldritchKnightAttackActionState(c, src)?.used ?? 0)); }
+export function canUseEldritchKnightAttackAction(c: Character, src: EldritchKnightAttackSource): boolean { if (!hasEldritchKnightWarMagic(c) || c.fighterChampionTurnStarted !== true || c.hp.current <= 0 || hasIncapacitatingCondition(c.conditions)) return false; if (src !== "normal" && src !== "surge") return false; if (src === "surge" && c.fighterActionSurgeUsedThisTurn !== true) return false; if (src === "normal" && c.turnActionUsage?.action === true && !eldritchKnightAttackActionState(c, src)) return false; return eldritchKnightAttackActionRemaining(c, src) > 0; }
+const canCast = (c: Character) => !c.barbarianRageActive && !c.activeWildShapeFormId;
+export function canUseEldritchKnightWarMagic(c: Character, s: SpellRule, src: EldritchKnightAttackSource): boolean { return canUseEldritchKnightAttackAction(c, src) && canCast(c) && !eldritchKnightAttackActionState(c, src)?.warMagicUsed && isEldritchKnightWarMagicCantrip(c, s); }
+export function canUseEldritchKnightImprovedWarMagic(c: Character, s: SpellRule, src: EldritchKnightAttackSource): boolean { return canUseEldritchKnightAttackAction(c, src) && eldritchKnightAttackActionRemaining(c, src) >= 2 && canCast(c) && eldritchKnightAttackActionState(c, src)?.improvedWarMagicUsed !== true && isEldritchKnightImprovedWarMagicSpell(c, s); }
+function apply(c: Character, src: EldritchKnightAttackSource, count: number, patch: Partial<EldritchKnightAttackAction>): Character { const prev = eldritchKnightAttackActionState(c, src) ?? { used: 0, warMagicUsed: false }; return { ...c, fighterEldritchKnightAttackActions: { ...c.fighterEldritchKnightAttackActions, [src]: { ...prev, used: prev.used + count, ...patch } }, turnActionUsage: { action: src === "normal" || c.turnActionUsage?.action === true, bonusAction: c.turnActionUsage?.bonusAction === true, reaction: c.turnActionUsage?.reaction === true } }; }
+export function consumeEldritchKnightAttack(c: Character, src: EldritchKnightAttackSource, spell?: SpellRule): Character { if (spell ? !canUseEldritchKnightWarMagic(c, spell, src) : !canUseEldritchKnightAttackAction(c, src)) return c; return apply(c, src, 1, spell ? { warMagicUsed: true } : {}); }
+export function consumeEldritchKnightImprovedWarMagic(c: Character, src: EldritchKnightAttackSource, spell: SpellRule): Character { return canUseEldritchKnightImprovedWarMagic(c, spell, src) ? apply(c, src, 2, { improvedWarMagicUsed: true }) : c; }
+export function resetEldritchKnightAttackActions(): Pick<Character, "fighterEldritchKnightAttackActions"> { return { fighterEldritchKnightAttackActions: {} }; }

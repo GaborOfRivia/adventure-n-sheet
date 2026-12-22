@@ -3,7 +3,7 @@ import { defaultCharacter, normalizeCharacter, type Character } from "./characte
 import { BUILTIN_CONTENT } from "./content";
 import { applyRest, deriveSheet } from "./engine";
 import type { SpellRule } from "@/types/rules";
-import { canUseEldritchKnightAttackAction, canUseEldritchKnightWarMagic, consumeEldritchKnightAttack, eldritchKnightAttackActionRemaining, eldritchKnightAttackCount, hasEldritchKnightWarMagic, isEldritchKnightWarMagicCantrip, isOneActionCastingTime, resetEldritchKnightAttackActions } from "./eldritch-knight-war-magic";
+import { canUseEldritchKnightAttackAction, canUseEldritchKnightImprovedWarMagic, canUseEldritchKnightWarMagic, consumeEldritchKnightAttack, consumeEldritchKnightImprovedWarMagic, isEldritchKnightImprovedWarMagicSpell, eldritchKnightAttackActionRemaining, eldritchKnightAttackCount, hasEldritchKnightWarMagic, isEldritchKnightWarMagicCantrip, isOneActionCastingTime, resetEldritchKnightAttackActions } from "./eldritch-knight-war-magic";
 
 const spells = BUILTIN_CONTENT.spells;
 const spell = (id: string) => spells.find(entry => entry.id === id)!;
@@ -37,6 +37,31 @@ describe("PHB 2024 Eldritch Knight War Magic", () => {
     expect(isEldritchKnightWarMagicCantrip(pc(7, { fighterEldritchKnightCantripIds: ["healing-word"] }), spell("healing-word"))).toBe(false);
     const nonWizard = { ...fire, classes: ["druid"], classIds: ["druid"] } satisfies SpellRule;
     expect(isEldritchKnightWarMagicCantrip(character, nonWizard)).toBe(false);
+  });
+  it("accepts only prepared one-action Wizard spells of level 1 or 2 from Fighter 18", () => {
+    const mm = spell("magic-missile"); const shield = spell("shield");
+    const c = pc(18, { fighterEldritchKnightPreparedSpellIds: ["magic-missile", "shield"] });
+    expect(isEldritchKnightImprovedWarMagicSpell(c, mm)).toBe(true);
+    expect(isEldritchKnightImprovedWarMagicSpell(c, shield)).toBe(false);
+    expect(isEldritchKnightImprovedWarMagicSpell(pc(17, { fighterEldritchKnightPreparedSpellIds: ["magic-missile"] }), mm)).toBe(false);
+    expect(isEldritchKnightImprovedWarMagicSpell(pc(18), mm)).toBe(false);
+  });
+  it("replaces two attacks once per action and keeps cantrip replacement independent", () => {
+    const mm = spell("magic-missile"); let c = pc(18, { fighterEldritchKnightPreparedSpellIds: ["magic-missile"] });
+    expect(canUseEldritchKnightImprovedWarMagic(c, mm, "normal")).toBe(true);
+    c = consumeEldritchKnightImprovedWarMagic(c, "normal", mm);
+    expect(c.fighterEldritchKnightAttackActions?.normal).toEqual({ used: 2, warMagicUsed: false, improvedWarMagicUsed: true });
+    expect(eldritchKnightAttackActionRemaining(c, "normal")).toBe(1);
+    expect(canUseEldritchKnightImprovedWarMagic(c, mm, "normal")).toBe(false);
+    expect(canUseEldritchKnightWarMagic(c, fire, "normal")).toBe(true);
+    c = consumeEldritchKnightAttack(c, "normal", fire);
+    expect(c.fighterEldritchKnightAttackActions?.normal).toEqual({ used: 3, warMagicUsed: true, improvedWarMagicUsed: true });
+  });
+  it("requires two remaining attacks and blocks while unable to cast", () => {
+    const mm = spell("magic-missile"); const c = pc(18, { fighterEldritchKnightPreparedSpellIds: ["magic-missile"] });
+    const oneRemaining = consumeEldritchKnightAttack(consumeEldritchKnightAttack(c, "normal"), "normal");
+    expect(canUseEldritchKnightImprovedWarMagic(oneRemaining, mm, "normal")).toBe(false);
+    expect(canUseEldritchKnightImprovedWarMagic(pc(18, { fighterEldritchKnightPreparedSpellIds: ["magic-missile"], barbarianRageActive: true }), mm, "normal")).toBe(false);
   });
   it("replaces exactly one attack and does not spend a slot or extra action", () => {
     const character = pc(7, { turnActionUsage: { action: false, bonusAction: true, reaction: true }, resources: { spellSlots: { "spell.1": 3 } } });
@@ -89,7 +114,7 @@ describe("PHB 2024 Eldritch Knight War Magic", () => {
   it("preserves spent attack state on save and restores it on a new turn", () => {
     const character = consumeEldritchKnightAttack(pc(), "normal", fire);
     const normalized = normalizeCharacter(character, [BUILTIN_CONTENT])!;
-    expect(normalized.fighterEldritchKnightAttackActions?.normal).toEqual({ used: 1, warMagicUsed: true });
+    expect(normalized.fighterEldritchKnightAttackActions?.normal).toEqual({ used: 1, warMagicUsed: true, improvedWarMagicUsed: false });
     expect(normalized.turnActionUsage?.action).toBe(true);
     expect(canUseEldritchKnightWarMagic(normalized, fire, "normal")).toBe(false);
     const next = { ...normalized, ...resetEldritchKnightAttackActions(), turnActionUsage: { action: false, bonusAction: false, reaction: false } };

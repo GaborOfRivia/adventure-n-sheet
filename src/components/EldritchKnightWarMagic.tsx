@@ -3,7 +3,7 @@ import type { Character, EldritchKnightAttackSource } from "@/lib/character";
 import type { SpellRule } from "@/types/rules";
 import { spellDisplayName } from "@/lib/rules";
 import { eldritchKnightLevel } from "@/lib/eldritch-knight-spellbook";
-import { canUseEldritchKnightAttackAction, canUseEldritchKnightWarMagic, eldritchKnightAttackActionRemaining, eldritchKnightAttackActionState, eldritchKnightAttackCount, isEldritchKnightWarMagicCantrip } from "@/lib/eldritch-knight-war-magic";
+import { canUseEldritchKnightAttackAction, canUseEldritchKnightImprovedWarMagic, canUseEldritchKnightWarMagic, eldritchKnightAttackActionRemaining, eldritchKnightAttackActionState, eldritchKnightAttackCount, isEldritchKnightImprovedWarMagicSpell, isEldritchKnightWarMagicCantrip } from "@/lib/eldritch-knight-war-magic";
 
 export type EldritchKnightAttackChoice = EldritchKnightAttackSource | "extra";
 
@@ -12,13 +12,16 @@ export function EldritchKnightWarMagic({ character, spells, source, onSourceChan
   spells: SpellRule[];
   source: EldritchKnightAttackChoice;
   onSourceChange: (source: EldritchKnightAttackChoice) => void;
-  onCast: (spell: SpellRule, source: EldritchKnightAttackSource) => void;
+  onCast: (spell: SpellRule, source: EldritchKnightAttackSource, mode: "cantrip" | "improved") => void;
   onManualAttack: (source: EldritchKnightAttackSource) => void;
   busy: boolean;
 }) {
   const [selectedId, setSelectedId] = useState("");
+  const [selectedSpellId, setSelectedSpellId] = useState("");
   const cantrips = spells.filter(spell => isEldritchKnightWarMagicCantrip(character, spell)).sort((a, b) => a.name.localeCompare(b.name, "hu"));
   const selected = cantrips.find(spell => spell.id === selectedId);
+  const improvedSpells = spells.filter(spell => isEldritchKnightImprovedWarMagicSpell(character, spell)).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, "hu"));
+  const selectedSpell = improvedSpells.find(spell => spell.id === selectedSpellId);
   const max = eldritchKnightAttackCount(eldritchKnightLevel(character));
   const sources: EldritchKnightAttackSource[] = character.fighterActionSurgeUsedThisTurn ? ["normal", "surge"] : ["normal"];
   return <section className="ddb-feature-controls" aria-label="Háborús mágia">
@@ -29,7 +32,7 @@ export function EldritchKnightWarMagic({ character, spells, source, onSourceChan
       const remaining = eldritchKnightAttackActionRemaining(character, item);
       return <div key={item} className="ddb-inline-edit">
         <strong>{item === "normal" ? "Támadás akció" : "Akcióhullám · további Támadás akció"}</strong>
-        <span>{max - remaining}/{max} támadás felhasználva · {eldritchKnightAttackActionState(character, item)?.warMagicUsed ? "Háborús mágia felhasználva" : "Varázstrükk még nincs elmondva"}</span>
+        <span>{max - remaining}/{max} támadás felhasználva · {eldritchKnightAttackActionState(character, item)?.warMagicUsed ? "varázstrükk felhasználva" : "varázstrükk elérhető"} · {eldritchKnightAttackActionState(character, item)?.improvedWarMagicUsed ? "Fejlesztett háborús mágia felhasználva" : "fejlesztett varázslat elérhető"}</span>
       </div>;
     })}
     <label className="ddb-inline-edit">A következő támadás forrása
@@ -49,7 +52,19 @@ export function EldritchKnightWarMagic({ character, spells, source, onSourceChan
       {selected && <details><summary>Varázstrükk leírása</summary><p>{selected.description}</p></details>}
       {selected?.id === "true-strike" && <small>Az Igaz csapás saját fegyveres támadását a varázstrükk részeként, Intelligenciával kezeld; nem fogyaszt még egy támadást.</small>}
       {!cantrips.length && <small>Először válassz megfelelő varázstrükköt a Boszorkánylovag varázskönyvében.</small>}
-      <button type="button" disabled={busy || !selected || !canUseEldritchKnightWarMagic(character, selected, source)} onClick={() => { if (selected) onCast(selected, source); }}>Elmondás · 1 támadás helyett</button>
+      <button type="button" disabled={busy || !selected || !canUseEldritchKnightWarMagic(character, selected, source)} onClick={() => { if (selected) onCast(selected, source, "cantrip"); }}>Elmondás · 1 támadás helyett</button>
+      {eldritchKnightLevel(character) >= 18 && <>
+        <small>Fejlesztett háborús mágia: egy ismert 1. vagy 2. szintű, egyakciós Varázsló-varázslattal két támadást helyettesíthetsz; a varázshelyet elköltöd.</small>
+        <label className="ddb-inline-edit">Varázslat két támadás helyett
+          <select value={selectedSpellId} onChange={event => setSelectedSpellId(event.target.value)} disabled={busy}>
+            <option value="">Válassz előkészített varázslatot…</option>
+            {improvedSpells.map(spell => <option key={spell.id} value={spell.id}>{spellDisplayName(spell)} · {spell.level}. szint</option>)}
+          </select>
+        </label>
+        {selectedSpell && <details><summary>Varázslat leírása</summary><p>{selectedSpell.description}</p></details>}
+        {!improvedSpells.length && <small>Nincs kiválasztott, használható 1. vagy 2. szintű Varázsló-varázslat.</small>}
+        <button type="button" disabled={busy || !selectedSpell || !canUseEldritchKnightImprovedWarMagic(character, selectedSpell, source)} onClick={() => { if (selectedSpell) onCast(selectedSpell, source, "improved"); }}>Elmondás · 2 támadás helyett</button>
+      </>}
       <button type="button" className="ddb-secondary-button" disabled={busy || !canUseEldritchKnightAttackAction(character, source)} onClick={() => onManualAttack(source)}>Más, kézzel kezelt támadás jelölése</button>
       <small>A támadáslista normál dobásai automatikusan fogyasztják a kiválasztott akció támadáskeretét.</small>
     </>}

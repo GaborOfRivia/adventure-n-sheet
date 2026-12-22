@@ -176,7 +176,7 @@ export interface WildShapeForm {
 }
 
 export type EldritchKnightAttackSource = "normal" | "surge";
-export interface EldritchKnightAttackAction { used: number; warMagicUsed: boolean }
+export interface EldritchKnightAttackAction { used: number; warMagicUsed: boolean; improvedWarMagicUsed?: boolean }
 
 export interface Character {
   portraitId?: string;
@@ -1183,7 +1183,7 @@ export function normalizeCharacter(
         if (source === "surge" && r.fighterActionSurgeUsedThisTurn !== true) continue;
         const state = r.fighterEldritchKnightAttackActions?.[source];
         if (!state || !Number.isInteger(state.used) || state.used < 1) continue;
-        result[source] = { used: Math.min(maximum, state.used), warMagicUsed: state.warMagicUsed === true };
+        result[source] = { used: Math.min(maximum, state.used), warMagicUsed: state.warMagicUsed === true, improvedWarMagicUsed: state.improvedWarMagicUsed === true };
       }
       return result;
     })(),

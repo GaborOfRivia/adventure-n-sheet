@@ -64,7 +64,7 @@ describe("War Magic combat controls", () => {
     chooseFire(select);
     expect(cast.disabled).toBe(false);
     click(cast);
-    expect(p.onCast).toHaveBeenCalledWith(fire, "normal");
+    expect(p.onCast).toHaveBeenCalledWith(fire, "normal", "cantrip");
   });
   it("disables a second cantrip after the first without disabling the remaining attack", () => {
     const p = props();
@@ -83,7 +83,22 @@ describe("War Magic combat controls", () => {
     expect(option("Akcióhullám · Támadás akció")).toBeTruthy();
     chooseFire();
     click(button("Elmondás · 1 támadás helyett"));
-    expect(p.onCast).toHaveBeenCalledWith(fire, "surge");
+    expect(p.onCast).toHaveBeenCalledWith(fire, "surge", "cantrip");
+  });
+  it("offers the two-attack replacement at Fighter 18 for prepared spell only", () => {
+    const p = props();
+    const character = pc({ level: 18, classLevels: [{ classId: "fighter", level: 18 }], fighterEldritchKnightPreparedSpellIds: ["magic-missile"] });
+    const { rerender } = render(<EldritchKnightWarMagic {...p} character={character} />);
+    const picker = Array.from(host.querySelectorAll("label")).find(label => label.textContent?.startsWith("Varázslat két támadás helyett"))?.querySelector("select");
+    expect(picker).toBeTruthy();
+    expect(Array.from(picker!.options).map(option => option.value)).toEqual(["", "magic-missile"]);
+    act(() => { picker!.value = "magic-missile"; picker!.dispatchEvent(new Event("change", { bubbles: true })); });
+    const cast = button("Elmondás · 2 támadás helyett");
+    expect(cast.disabled).toBe(false);
+    click(cast);
+    expect(p.onCast).toHaveBeenCalledWith(spells.find(spell => spell.id === "magic-missile"), "normal", "improved");
+    rerender(<EldritchKnightWarMagic {...p} character={{ ...character, fighterEldritchKnightAttackActions: { normal: { used: 2, warMagicUsed: false, improvedWarMagicUsed: true } } }} />);
+    expect(button("Elmondás · 2 támadás helyett").disabled).toBe(true);
   });
   it("does not offer spell replacement for exceptional extra attacks or outside the own turn", () => {
     const p = props();

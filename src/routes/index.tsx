@@ -9,7 +9,7 @@ import { EldritchKnightSpellbook } from "@/components/EldritchKnightSpellbook";
 import { EldritchKnightCombat } from "@/components/EldritchKnightCombat";
 import { consumeEldritchStrikeTarget, hasEldritchStrikeTarget } from "@/lib/eldritch-strike";
 import { EldritchKnightWarMagic, type EldritchKnightAttackChoice } from "@/components/EldritchKnightWarMagic";
-import { canUseEldritchKnightAttackAction, canUseEldritchKnightWarMagic, consumeEldritchKnightAttack, hasEldritchKnightWarMagic, isOneActionCastingTime } from "@/lib/eldritch-knight-war-magic";
+import { canUseEldritchKnightAttackAction, canUseEldritchKnightImprovedWarMagic, canUseEldritchKnightWarMagic, consumeEldritchKnightAttack, consumeEldritchKnightImprovedWarMagic, hasEldritchKnightWarMagic, isOneActionCastingTime } from "@/lib/eldritch-knight-war-magic";
 import type { EldritchKnightAttackSource } from "@/lib/character";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
 import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
@@ -2457,12 +2457,17 @@ function Index() {
     }
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved") {
     if (!rollReady) return;
     setRollError("");
     const normalEldritchKnightActionSpell = hasWarMagic && character.fighterChampionTurnStarted === true && !warMagicAttackSource && !asRitual && !viaMantleOfMajesty && isOneActionCastingTime(spell.castingTime);
-    if (warMagicAttackSource && (pendingRolls > 0 || pendingSpellDamage || viaDivineIntervention || asRitual || viaMantleOfMajesty || viaNaturalRecovery || !canUseEldritchKnightWarMagic(character, spell, warMagicAttackSource))) {
-      setRollError("A Háborús mágia csak saját köröd Támadás akciójának szabad támadásával, ismert egyakciós Varázsló-varázstrükkel használható, akciónként egyszer.");
+    const warMagicEligible = warMagicMode === "improved"
+      ? canUseEldritchKnightImprovedWarMagic(character, spell, warMagicAttackSource ?? "normal")
+      : canUseEldritchKnightWarMagic(character, spell, warMagicAttackSource ?? "normal");
+    if (warMagicAttackSource && (pendingRolls > 0 || pendingSpellDamage || viaDivineIntervention || asRitual || viaMantleOfMajesty || viaNaturalRecovery || !warMagicEligible)) {
+      setRollError(warMagicMode === "improved"
+        ? "A Fejlesztett háborús mágia csak saját köröd Támadás akciójából használható: ismert 1. vagy 2. szintű, egyakciós Varázsló-varázslat és legalább két támadás szükséges."
+        : "A Háborús mágia csak saját köröd Támadás akciójának támadása helyett mondott, ismert egyakciós Varázsló-varázstrükkre használható.");
       return;
     }
     if (hasWarMagic && character.combatActive && !character.fighterChampionTurnStarted && !asRitual && isOneActionCastingTime(spell.castingTime)) {
@@ -2592,11 +2597,11 @@ function Index() {
       if (viaDivineIntervention && interventionResource) releaseResource(interventionResource.id);
       return;
     }
-    if (warMagicAttackSource) setCharacter(current => consumeEldritchKnightAttack(current, warMagicAttackSource, spell));
+    if (warMagicAttackSource) setCharacter(current => warMagicMode === "improved" ? consumeEldritchKnightImprovedWarMagic(current, warMagicAttackSource, spell) : consumeEldritchKnightAttack(current, warMagicAttackSource, spell));
     else if (normalEldritchKnightActionSpell) setCharacter(current => ({ ...current, turnActionUsage: { action: true, bonusAction: current.turnActionUsage?.bonusAction ?? false, reaction: current.turnActionUsage?.reaction ?? false } }));
     const targetCount = spellTargetCountForSlot(spell, slot?.level ?? spell.level);
     setSpellCastNotice(
-      warMagicAttackSource ? `${spellDisplayName(spell)}: Háborús mágiával elmondva, 1 támadás helyett; nincs külön akció vagy varázshely.` :
+      warMagicAttackSource ? (warMagicMode === "improved" ? `${spellDisplayName(spell)}: Fejlesztett háborús mágiával elmondva, két támadás helyett; a varázshely felhasználva.` : `${spellDisplayName(spell)}: Háborús mágiával elmondva, egy támadás helyett; nincs külön akció vagy varázshely.`) :
       viaNaturalRecovery
         ? `${spellDisplayName(spell)}: elmondva a Természetes felépüléssel, varázshely felhasználása nélkül.`
         : viaMantleOfMajesty
@@ -9565,7 +9570,7 @@ function Index() {
             {isEldritchKnight && <EldritchKnightCombat character={character} setCharacter={setCharacter} />}
             {hasWarMagic && <EldritchKnightWarMagic character={character} spells={contentSpells} source={warMagicSource} onSourceChange={setWarMagicSourceChoice}
               busy={!rollReady || pendingRolls > 0 || !!pendingSpellDamage}
-              onCast={(spell, source) => void castSpell(spell, false, false, undefined, false, false, source)}
+              onCast={(spell, source, mode) => void castSpell(spell, false, false, undefined, false, false, source, mode)}
               onManualAttack={source => setCharacter(current => consumeEldritchKnightAttack(current, source))} />}
             {activeAttacks(character).length === 0 ? (
               <p className="ddb-muted">Ehhez a karakterhez még nincs támadás felvéve.</p>
