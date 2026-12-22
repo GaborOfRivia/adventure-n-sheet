@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkFlurryStrikeCount, monkFocusPoints, monkFocusSaveDC, monkMartialArtsDieSides, monkSlowFallReduction, monkUnarmoredMovementBonus } from "./monk";
+import { monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkFlurryStrikeCount, monkFocusPoints, monkFocusSaveDC, monkMartialArtsDieSides, monkSlowFallReduction, monkResolveSlowFall, monkUnarmoredMovementBonus } from "./monk";
 describe("Monk progression helpers", () => {
   it.each([[1, 6], [4, 6], [5, 8], [10, 8], [11, 10], [16, 10], [17, 12], [20, 12]])("Monk %i uses d%i", (level, die) => { expect(monkMartialArtsDieSides(level)).toBe(die); });
   it("scales Focus, save DC, and Flurry", () => { expect(monkFocusPoints(0)).toBe(0); expect(monkFocusPoints(1)).toBe(0); for (let level = 2; level <= 20; level++) expect(monkFocusPoints(level)).toBe(level); expect(monkFocusSaveDC(4, 3)).toBe(15); expect(monkFlurryStrikeCount(9)).toBe(2); expect(monkFlurryStrikeCount(10)).toBe(3); });
@@ -132,5 +132,23 @@ describe("Deflect Attacks Visszairányítás PHB target restrictions", () => {
     expect(monkCanRedirectDeflectedAttack(null, 5, true, false)).toBe(false);
     expect(monkCanRedirectDeflectedAttack("melee", -1, true, false)).toBe(false);
     expect(monkCanRedirectDeflectedAttack("ranged", NaN, true, false)).toBe(false);
+  });
+});
+
+
+describe("Slow Fall PHB 2024 level-four reaction", () => {
+  it("uses the reaction and reduces only actual falling damage", () => {
+    expect(monkResolveSlowFall(4, 28, true, false)).toEqual({ damagePrevented: 20, damageTaken: 8 });
+    expect(monkResolveSlowFall(8, 12, true, false)).toEqual({ damagePrevented: 12, damageTaken: 0 });
+    expect(monkResolveSlowFall(20, 105, true, false)).toEqual({ damagePrevented: 100, damageTaken: 5 });
+    expect(monkResolveSlowFall(4, 0, true, false)).toEqual({ damagePrevented: 0, damageTaken: 0 });
+  });
+  it("rejects unavailable reactions, incapacitation and invalid fall damage", () => {
+    expect(monkResolveSlowFall(3, 10, true, false)).toBeNull();
+    expect(monkResolveSlowFall(4, 10, false, false)).toBeNull();
+    expect(monkResolveSlowFall(4, 10, true, true)).toBeNull();
+    expect(monkResolveSlowFall(4, -1, true, false)).toBeNull();
+    expect(monkResolveSlowFall(4, 5.5, true, false)).toBeNull();
+    expect(monkResolveSlowFall(4, Number.NaN, true, false)).toBeNull();
   });
 });
