@@ -78,3 +78,9 @@ export function monkResolveDeflectAttacks(
   const reducedBy = Math.min(incomingDamage, Math.max(0, reductionRolled));
   return { damageTaken: incomingDamage - reducedBy, damagePrevented: reducedBy, canRedirect: incomingDamage > 0 && reducedBy === incomingDamage };
 }
+
+/** Decide the damage of a Deflect Attacks redirect after the target's save. */
+export function monkDeflectRedirectDamage(rolledDamage: number, savingThrowSucceeded: boolean): number {
+  if (!Number.isFinite(rolledDamage) || rolledDamage < 0) return 0;
+  return savingThrowSucceeded ? 0 : Math.trunc(rolledDamage);
+}
