@@ -1,4 +1,4 @@
-import { monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
+import { monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -452,6 +452,11 @@ function Index() {
   const [monkUncannyMetabolismOffered, setMonkUncannyMetabolismOffered] = useState(false);
   const [monkDeflectIncomingDamage, setMonkDeflectIncomingDamage] = useState(0);
   const [monkDeflectDamageType, setMonkDeflectDamageType] = useState("bludgeoning");
+  const [monkDeflectAttackKind, setMonkDeflectAttackKind] = useState<"melee" | "ranged">("melee");
+  const [monkRedirectTargetDistance, setMonkRedirectTargetDistance] = useState(5);
+  const [monkRedirectTargetVisible, setMonkRedirectTargetVisible] = useState(true);
+  const [monkRedirectTargetTotalCover, setMonkRedirectTargetTotalCover] = useState(false);
+  const [monkRedirectTargetName, setMonkRedirectTargetName] = useState("");
   const [monkDeflectCanRedirect, setMonkDeflectCanRedirect] = useState(false);
   const [monkDeflectRemainingDamage, setMonkDeflectRemainingDamage] = useState<number | null>(null);
   const [monkDeflectRedirectRoll, setMonkDeflectRedirectRoll] = useState<{ total: number; damageType: string; saveDC: number } | null>(null);
@@ -4870,11 +4875,29 @@ function Index() {
                     }}>Sebzés alkalmazása az ÉP-re</button>
                     <button type="button" className="ddb-secondary-button" onClick={() => setMonkDeflectRemainingDamage(null)}>A sebzést már kezeltem</button>
                   </div>}
-                  {monkDeflectCanRedirect && <button type="button" className="ddb-secondary-button" disabled={focus.current < 1 || pendingRolls > 0 || !rollReady || reservedResources.current.has(focus.id)}
+                  {monkDeflectCanRedirect && <div className="ddb-inline-edit" aria-label="Visszairányítás célpontjának ellenőrzése">
+                    <strong>Visszairányítás · 1 Fókuszpont</strong>
+                    <label>Az eredeti találat támadástípusa
+                      <select value={monkDeflectAttackKind} onChange={(event) => setMonkDeflectAttackKind(event.currentTarget.value as "melee" | "ranged")}>
+                        <option value="melee">Közelharci támadás</option>
+                        <option value="ranged">Távolsági támadás</option>
+                      </select>
+                    </label>
+                    <label>Célpont neve
+                      <input type="text" value={monkRedirectTargetName} onChange={(event) => setMonkRedirectTargetName(event.currentTarget.value)} placeholder="Célpont" />
+                    </label>
+                    <label>Célpont távolsága (láb)
+                      <input type="number" min={0} step={1} value={monkRedirectTargetDistance} onChange={(event) => setMonkRedirectTargetDistance(Number(event.currentTarget.value))} />
+                    </label>
+                    <label><input type="checkbox" checked={monkRedirectTargetVisible} onChange={(event) => setMonkRedirectTargetVisible(event.currentTarget.checked)} /> Látom a célpontot</label>
+                    {monkDeflectAttackKind === "ranged" && <label><input type="checkbox" checked={monkRedirectTargetTotalCover} onChange={(event) => setMonkRedirectTargetTotalCover(event.currentTarget.checked)} /> A célpont teljes fedezék mögött van</label>}
+                    <small>{monkDeflectAttackKind === "melee" ? "Közelharci támadás: látható célpont legfeljebb 5 lábon belül." : "Távolsági támadás: látható célpont legfeljebb 60 lábon belül, teljes fedezék nélkül."}</small>
+                  </div>}
+                  {monkDeflectCanRedirect && <button type="button" className="ddb-secondary-button" disabled={focus.current < 1 || pendingRolls > 0 || !rollReady || reservedResources.current.has(focus.id) || !monkCanRedirectDeflectedAttack(monkDeflectAttackKind, monkRedirectTargetDistance, monkRedirectTargetVisible, monkRedirectTargetTotalCover)}
                     onClick={async () => {
-                      if (focus.current < 1 || !rollReady || pendingRolls > 0 || !reserveResource(focus.id)) return;
+                      if (focus.current < 1 || !rollReady || pendingRolls > 0 || !monkCanRedirectDeflectedAttack(monkDeflectAttackKind, monkRedirectTargetDistance, monkRedirectTargetVisible, monkRedirectTargetTotalCover) || !reserveResource(focus.id)) return;
                       try {
-                        const result = await performRoll(monkDeflectRedirectFormula(monkLevel, derived.abilities.dex.modifier), "Támadások eltérítése · visszacsapás", "damage", false, "monk.deflect-redirect", "normal");
+                        const result = await performRoll(monkDeflectRedirectFormula(monkLevel, derived.abilities.dex.modifier), "Támadások eltérítése · Visszairányítás", "damage", false, "monk.deflect-redirect", "normal");
                         if (!result) return;
                         setCharacter(current => {
                           const remaining = current.resources?.featureUses?.[focus.id] ?? focus.max;
@@ -4884,18 +4907,18 @@ function Index() {
                         setMonkDeflectCanRedirect(false);
                         const saveDC = 8 + derived.proficiencyBonus + derived.abilities.wis.modifier;
                         setMonkDeflectRedirectRoll({ total: result.total, damageType: monkDeflectDamageType, saveDC });
-                        setSpellCastNotice(`Támadások eltérítése: ${result.total} ${monkDeflectDamageType} sebzés; a kiválasztott célpont Ügyesség mentődobást tesz (DC ${saveDC}). A mentődobás eredményét az alábbi gombokkal rögzítsd.`);
+                        setSpellCastNotice(`Visszairányítás: ${monkRedirectTargetName.trim() || "a célpont"} Ügyesség mentődobást tesz (DC ${saveDC}). A sebzés ${result.total} ${monkDeflectDamageType}, amely csak sikertelen mentődobásnál érvényesül.`);
                       } finally { releaseResource(focus.id); }
-                    }}>Visszacsapás · 1 fókuszpont</button>}
-                  {monkDeflectRedirectRoll && <div className="ddb-inline-edit" aria-label="Visszacsapás mentődobásának eredménye">
-                    <strong>Visszacsapás · Ügyesség mentődobás DC {monkDeflectRedirectRoll.saveDC}</strong>
+                    }}>Visszairányítás · 1 fókuszpont</button>}
+                  {monkDeflectRedirectRoll && <div className="ddb-inline-edit" aria-label="Visszairányítás mentődobásának eredménye">
+                    <strong>Visszairányítás · Ügyesség mentődobás DC {monkDeflectRedirectRoll.saveDC}</strong>
                     <button type="button" className="ddb-secondary-button" onClick={() => {
                       const damage = monkDeflectRedirectDamage(monkDeflectRedirectRoll.total, false);
                       setSpellCastNotice(`Sikertelen mentődobás: a célpont ${damage} ${monkDeflectRedirectRoll.damageType} sebzést szenved el. A célpont ÉP-jét a célpont saját lapján kezeld.`);
                       setMonkDeflectRedirectRoll(null);
                     }}>Elbukta · teljes sebzés</button>
                     <button type="button" className="ddb-secondary-button" onClick={() => {
-                      setSpellCastNotice("Sikeres mentődobás: a célpont nem szenved sebzést a visszacsapástól.");
+                      setSpellCastNotice("Sikeres mentődobás: a célpont nem szenved sebzést a Visszairányítástól.");
                       setMonkDeflectRedirectRoll(null);
                     }}>Sikerült · 0 sebzés</button>
                   </div>}
