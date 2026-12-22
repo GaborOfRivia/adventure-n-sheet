@@ -2959,12 +2959,12 @@
     {
       "id": "fire-bolt",
       "name": "Tűznyaláb",
-      "source": "SRD5.2",
+      "source": "PHB2024",
       "level": 0,
       "castingTime": "1 akció",
       "range": "120 láb",
       "components": {
-        "verbal": false,
+        "verbal": true,
         "somatic": true,
         "material": false,
         "materialDescription": ""
@@ -2975,7 +2975,18 @@
       "damageFormula": "1d10",
       "damageType": "tűz",
       "features": [],
-      "englishName": "Fire Bolt"
+      "englishName": "Fire Bolt",
+      "school": "Evokáció",
+      "duration": "Azonnali",
+      "description": "Tűzlövedéket küldesz egy hatótávon belüli lényre vagy tárgyra. Távolsági varázslattámadással találat esetén 1d10 tűzsebzést okozol. A viselés vagy hordozás alatt nem álló gyúlékony tárgy kigyullad, ha eltalálod. A sebzés teljes karakterszint szerint 5. szinten 2d10, 11. szinten 3d10, 17. szinten 4d10.",
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "wizard"
+      ]
     },
     {
       "id": "burning-hands",
@@ -3047,7 +3058,7 @@
     {
       "id": "mage-hand",
       "name": "Máguskezek",
-      "source": "SRD5.2",
+      "source": "PHB2024",
       "level": 0,
       "castingTime": "1 akció",
       "range": "30 láb",
@@ -3058,7 +3069,22 @@
         "materialDescription": ""
       },
       "features": [],
-      "englishName": "Mage Hand"
+      "englishName": "Mage Hand",
+      "school": "Konjuráció",
+      "duration": "1 perc",
+      "description": "A hatótávon belül választott ponton lebegő szellemkéz jelenik meg egy percre. Eltűnik, ha 30 lábnál távolabb kerül tőled vagy ismét elmondod a varázslatot. Elmondáskor tárgyat mozgathatsz, nyitott tárolóba pakolhatsz vagy kivehetsz belőle, záratlan ajtót vagy tárolót nyithatsz, illetve kiönthetsz egy fiolát. Későbbi köreidben Mágia akcióval ismét irányíthatod, és közben legfeljebb 30 lábbal mozgathatod. Nem támadhat, nem aktivál mágikus tárgyakat, és legfeljebb 10 fontot emelhet.",
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ]
     },
     {
       "id": "guidance",
@@ -7124,6 +7150,93 @@
         "barbarian",
         "druid"
       ]
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "level": 1,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "wizard"
+      ],
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "id": "shield",
+      "name": "Pajzs",
+      "englishName": "Shield",
+      "school": "Abjuráció",
+      "castingTime": "1 reakció (ha támadódobással eltalálnak vagy a Mágikus lövedék célpontja leszel)",
+      "range": "Önmagad",
+      "duration": "1 kör",
+      "description": "Láthatatlan mágikus erőfal vesz körül. A következő köröd kezdetéig +5 Páncélosztályt kapsz, a kiváltó támadás ellen is. A Mágikus lövedék (Magic Missile) nem okozhat sebzést neked ezalatt."
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "level": 1,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "wizard"
+      ],
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "materialDescription": "egy darab cserzett bőr"
+      },
+      "id": "mage-armor",
+      "name": "Máguspáncél",
+      "englishName": "Mage Armor",
+      "school": "Abjuráció",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "8 óra",
+      "description": "Érints meg egy beleegyező, páncélt nem viselő lényt. A hatás idején alap Páncélosztálya 13 + Ügyesség-módosító lesz. A varázslat megszűnik, ha a célpont páncélt vesz fel."
+    },
+    {
+      "source": "PHB2024",
+      "features": [],
+      "level": 1,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "wizard"
+      ],
+      "ritual": false,
+      "concentration": false,
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": false,
+        "materialDescription": ""
+      },
+      "id": "magic-missile",
+      "name": "Mágikus lövedék",
+      "englishName": "Magic Missile",
+      "school": "Evokáció",
+      "castingTime": "1 akció",
+      "range": "120 láb",
+      "duration": "Azonnali",
+      "description": "Három mágikus erőlövedéket hozol létre. Mindegyik automatikusan eltalál egy általad látott, hatótávon belüli lényt, és 1d4 + 1 erősebzést okoz. A lövedékek egyszerre érnek célba, és egy vagy több lényre oszthatók szét. Az 1. szint feletti minden varázslathelyszint további egy lövedéket ad. A célpontok közötti elosztást és sebzést külön vezesd."
     }
   ]
 }

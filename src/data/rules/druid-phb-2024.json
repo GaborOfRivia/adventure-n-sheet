@@ -2275,7 +2275,7 @@
       "source": "PHB2024",
       "level": 0,
       "school": "Evokáció",
-      "description": "Villám csap át rólad egy általad megérinteni próbált lényre. Végezz közelharci varázslattámadást; ha a célpont fémből készült páncélt visel, előnnyel dobhatsz. Találat esetén 1d8 villámsebzést okozol, és a célpont a következő köröd kezdetéig nem hajthat végre alkalmi támadást. A sebzés a karaktered teljes szintje alapján 5. szinten 2d8-ra, 11. szinten 3d8-ra, 17. szinten 4d8-ra nő.",
+      "description": "Érintéssel villámot vezetsz egy lénybe. Végezz közelharci varázslattámadást. Találat esetén 1d8 villámsebzést okozol, és a célpont a saját következő köre kezdetéig nem hajthat végre alkalmi támadást. A sebzés teljes karakterszint szerint 5. szinten 2d8, 11. szinten 3d8, 17. szinten 4d8.",
       "castingTime": "1 akció",
       "range": "Érintés",
       "duration": "Azonnali",
