@@ -24,6 +24,7 @@ import {
   resolveBattleMasterPrecisionAttack,
   resolveBattleMasterPushingAttack,
   resolveBattleMasterRally,
+  resolveBattleMasterRiposte,
   battleMasterMenacingAttackAppliesFrightened,
 } from "@/lib/battle-master";
 
@@ -712,5 +713,49 @@ describe("Battle Master Rally", () => {
     { superiorityDieResult: 9 },
   ])("rejects an invalid use: %o", (overrides) => {
     expect(resolveBattleMasterRally({ ...base, ...overrides })).toBeNull();
+  });
+});
+
+
+describe("Battle Master Riposte", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    triggeringAttackWasMelee: true,
+    triggeringAttackMissed: true,
+    reactionAvailable: true,
+    riposteAttackType: "melee-weapon" as const,
+    riposteAttackHit: true,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 5,
+    superiorityDieSides: 8,
+  };
+
+  it("uses a Reaction and adds the Superiority Die to damage on a hit", () => {
+    expect(resolveBattleMasterRiposte(base)).toEqual({
+      damageBonus: 5,
+      usesReaction: true,
+      expendsSuperiorityDie: true,
+    });
+  });
+
+  it("supports an Unarmed Strike", () => {
+    expect(resolveBattleMasterRiposte({ ...base, riposteAttackType: "unarmed-strike" }))
+      .toMatchObject({ damageBonus: 5 });
+  });
+
+  it.each([
+    { fighterLevel: 2 },
+    { maneuverKnown: false },
+    { triggeringAttackWasMelee: false },
+    { triggeringAttackMissed: false },
+    { reactionAvailable: false },
+    { riposteAttackType: "other" as const },
+    { riposteAttackHit: false },
+    { superiorityDiceAvailable: 0 },
+    { superiorityDieResult: 0 },
+    { superiorityDieResult: 9 },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterRiposte({ ...base, ...overrides })).toBeNull();
   });
 });
