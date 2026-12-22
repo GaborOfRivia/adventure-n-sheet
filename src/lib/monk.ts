@@ -1,7 +1,7 @@
 export function monkMartialArtsDieSides(level: number): 6 | 8 | 10 | 12 {
   return level >= 17 ? 12 : level >= 11 ? 10 : level >= 5 ? 8 : 6;
 }
-export function monkFocusPoints(level: number): number { return Math.max(0, Math.min(20, Math.trunc(level))); }
+export function monkFocusPoints(level: number): number { return level < 2 ? 0 : Math.min(20, Math.trunc(level)); }
 export function monkFocusSaveDC(proficiencyBonus: number, wisdomModifier: number): number { return 8 + proficiencyBonus + wisdomModifier; }
 export function monkUnarmoredMovementBonus(level: number, wearingArmor: boolean, usingShield: boolean): number {
   if (wearingArmor || usingShield || level < 2) return 0;
