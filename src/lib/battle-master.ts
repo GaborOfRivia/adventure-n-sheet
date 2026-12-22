@@ -669,3 +669,48 @@ export function resolveBattleMasterParry(input: {
     usesReaction: true,
   };
 }
+
+
+export interface BattleMasterPrecisionAttackResolution {
+  superiorityDieBonus: number;
+  adjustedAttackTotal: number;
+  attackHits: boolean;
+  expendsSuperiorityDie: true;
+}
+
+/**
+ * PHB 2024 Precision Attack: after a miss with an attack roll, expend
+ * a Superiority Die, roll it, and add the result to the attack roll.
+ * A natural 1 remains an automatic miss. The caller applies the adjusted
+ * total to the attack result and persists the Superiority Die expenditure.
+ */
+export function resolveBattleMasterPrecisionAttack(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  attackRollTotal: number;
+  targetArmorClass: number;
+  naturalD20Result: number;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): BattleMasterPrecisionAttackResolution | null {
+  const validD20 = Number.isInteger(input.naturalD20Result)
+    && input.naturalD20Result >= 1 && input.naturalD20Result <= 20;
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  const wasMiss = input.naturalD20Result === 1
+    || input.attackRollTotal < input.targetArmorClass;
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !validD20
+    || !Number.isFinite(input.attackRollTotal)
+    || !Number.isFinite(input.targetArmorClass) || !wasMiss
+    || input.superiorityDiceAvailable < 1 || !validDie) return null;
+
+  const adjustedAttackTotal = input.attackRollTotal + input.superiorityDieResult;
+  return {
+    superiorityDieBonus: input.superiorityDieResult,
+    adjustedAttackTotal,
+    attackHits: input.naturalD20Result !== 1 && adjustedAttackTotal >= input.targetArmorClass,
+    expendsSuperiorityDie: true,
+  };
+}
