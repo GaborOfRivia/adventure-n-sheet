@@ -180,6 +180,8 @@ export interface EldritchKnightAttackAction { used: number; warMagicUsed: boolea
 
 export interface Character {
   portraitId?: string;
+  /** Persisted Owlbear Rodeo CHARACTER image token assigned to this sheet. */
+  linkedToken?: { id: string; name: string; sceneId: string };
   /** Manual combat/turn tracking for turn-start class features. */
   combatActive?: boolean;
   fighterChampionTurnStarted?: boolean;
@@ -863,6 +865,12 @@ export function normalizeCharacter(
     ...d,
     ...r,
     portraitId: typeof r.portraitId === "string" && /^[a-f0-9-]{36}$/.test(r.portraitId) ? r.portraitId : undefined,
+    linkedToken: r.linkedToken && typeof r.linkedToken === "object" &&
+      typeof r.linkedToken.id === "string" && r.linkedToken.id.trim().length > 0 &&
+      typeof r.linkedToken.name === "string" &&
+      typeof r.linkedToken.sceneId === "string" && r.linkedToken.sceneId.trim().length > 0
+      ? { id: r.linkedToken.id, name: r.linkedToken.name, sceneId: r.linkedToken.sceneId }
+      : undefined,
     version: 1,
     name: typeof r.name === "string" ? r.name : d.name,
     alignment: typeof r.alignment === "string" ? r.alignment : d.alignment,
