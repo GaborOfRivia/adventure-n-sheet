@@ -19,6 +19,8 @@ import {
   battleMasterGoadingAttackAppliesDisadvantage,
   resolveBattleMasterLungingAttack,
   resolveBattleMasterManeuveringAttack,
+  resolveBattleMasterMenacingAttack,
+  battleMasterMenacingAttackAppliesFrightened,
 } from "@/lib/battle-master";
 
 describe("PHB 2024 Battle Master progression", () => {
@@ -459,5 +461,45 @@ describe("Battle Master Maneuvering Attack", () => {
     { superiorityDieResult: 0 },
   ])("rejects an invalid use: %o", (overrides) => {
     expect(resolveBattleMasterManeuveringAttack({ ...base, ...overrides })).toBeNull();
+  });
+});
+
+
+describe("Battle Master Menacing Attack", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    attackRollHit: true,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 6,
+    superiorityDieSides: 8,
+    maneuverSaveDc: 14,
+  };
+
+  it("adds the Superiority Die to damage and requires a Wisdom save", () => {
+    expect(resolveBattleMasterMenacingAttack(base)).toEqual({
+      damageBonus: 6,
+      wisdomSaveRequired: true,
+      wisdomSaveDc: 14,
+      expendsSuperiorityDie: true,
+      frightenedOnFailedSave: true,
+      frightenedExpiresAt: "end-of-your-next-turn",
+    });
+  });
+
+  it("applies Frightened only after a failed save and before the end of your next turn", () => {
+    const eligible = { effectActive: true, wisdomSaveFailed: true, beforeEndOfYourNextTurn: true };
+    expect(battleMasterMenacingAttackAppliesFrightened(eligible)).toBe(true);
+    expect(battleMasterMenacingAttackAppliesFrightened({ ...eligible, wisdomSaveFailed: false })).toBe(false);
+    expect(battleMasterMenacingAttackAppliesFrightened({ ...eligible, beforeEndOfYourNextTurn: false })).toBe(false);
+    expect(battleMasterMenacingAttackAppliesFrightened({ ...eligible, effectActive: false })).toBe(false);
+  });
+
+  it.each([
+    { fighterLevel: 2 }, { maneuverKnown: false }, { attackRollHit: false },
+    { superiorityDiceAvailable: 0 }, { superiorityDieResult: 9 },
+    { superiorityDieResult: 0 }, { maneuverSaveDc: 0 },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterMenacingAttack({ ...base, ...overrides })).toBeNull();
   });
 });
