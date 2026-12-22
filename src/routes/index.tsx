@@ -1,4 +1,5 @@
 import { captureSelectedMapToken, readMapTargetDistance, type MapToken } from "@/lib/map-targeting";
+import { assignCharacterToken, resolveCharacterToken, unlinkCharacterToken } from "@/lib/character-token";
 import { monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
@@ -454,7 +455,8 @@ function Index() {
   const [monkDeflectIncomingDamage, setMonkDeflectIncomingDamage] = useState(0);
   const [monkDeflectDamageType, setMonkDeflectDamageType] = useState("bludgeoning");
   const [monkDeflectAttackKind, setMonkDeflectAttackKind] = useState<"melee" | "ranged">("melee");
-  const [monkMapSourceToken, setMonkMapSourceToken] = useState<MapToken | null>(null);
+  const [characterTokenNotice, setCharacterTokenNotice] = useState<string | null>(null);
+  const [characterTokenBusy, setCharacterTokenBusy] = useState(false);
   const [monkMapTargetToken, setMonkMapTargetToken] = useState<MapToken | null>(null);
   const [monkMapDistanceFeet, setMonkMapDistanceFeet] = useState<number | null>(null);
   const [monkMapTargetNotice, setMonkMapTargetNotice] = useState<string | null>(null);
@@ -4393,6 +4395,37 @@ function Index() {
           </span>
         </div>
         <details className="sheet-profile"><summary>{levelUpEligible ? "Szintlépés elérhető" : "Karakteradatok és fejlődés"}</summary>
+          <div className="ddb-inline-edit" aria-label="Karaktertoken hozzárendelése">
+            <strong>Karaktertoken</strong>
+            <small>{character.linkedToken ? `Hozzárendelve: ${character.linkedToken.name}` : "Nincs token hozzárendelve."}</small>
+            <button type="button" className="ddb-secondary-button" disabled={!obr || characterTokenBusy || !hydrated}
+              onClick={async () => {
+                if (!obr) return;
+                setCharacterTokenBusy(true);
+                try {
+                  const token = await captureSelectedMapToken(obr);
+                  const sceneId = await obr.scene.getId();
+                  if (!sceneId) throw new Error("Nincs aktív térkép.");
+                  setCharacter(current => assignCharacterToken(current, token, sceneId));
+                  setMonkMapTargetToken(null);
+                  setMonkMapDistanceFeet(null);
+                  setCharacterTokenNotice(`Hozzárendelve: ${token.name}. A karakterlap menti a token és a térkép azonosítóját.`);
+                } catch (error) {
+                  setCharacterTokenNotice(error instanceof Error ? error.message : "A token nem rendelhető hozzá.");
+                } finally {
+                  setCharacterTokenBusy(false);
+                }
+              }}>{character.linkedToken ? "Kijelölt tokenre cserélés" : "Kijelölt token hozzárendelése"}</button>
+            {character.linkedToken && <button type="button" className="ddb-secondary-button" onClick={() => {
+              setCharacter(current => unlinkCharacterToken(current));
+              setMonkMapTargetToken(null);
+              setMonkMapDistanceFeet(null);
+              setCharacterTokenNotice("Token hozzárendelése megszüntetve.");
+            }}>Hozzárendelés törlése</button>}
+            {!obr && <small>A token hozzárendeléséhez az Owlbear Rodeón belül nyisd meg a karakterlapot.</small>}
+            <small>A hozzárendelés a karakterlappal mentődik; térképváltáskor új tokent kell kijelölni.</small>
+            {characterTokenNotice && <small role="status">{characterTokenNotice}</small>}
+          </div>
           <div className="portrait-actions">
             <button type="button" className="ddb-secondary-button" disabled={!hydrated || portraitBusy}
               onClick={() => portraitPicker.current?.click()}>{portrait ? "Portré cseréje" : "Portré feltöltése"}</button>
@@ -4887,30 +4920,16 @@ function Index() {
                         <option value="ranged">Távolsági támadás</option>
                       </select>
                     </label>
-                    <small>Jelöld ki a saját karaktertokenedet az Owlbear Rodeo térképen, majd rögzítsd. Ezután jelöld ki a célpont tokenjét.</small>
-                    <button type="button" className="ddb-secondary-button" disabled={!obr || monkMapTargetBusy}
+                    <small>A karakterlaphoz rendelt token a kiindulópont. A térképen már csak a Visszairányítás célpontját kell kijelölnöd.</small>
+                    <small>Saját token: {character.linkedToken?.name ?? "nincs hozzárendelve · Karakteradatok és fejlődés"}</small>
+                    <button type="button" className="ddb-secondary-button" disabled={!obr || monkMapTargetBusy || !character.linkedToken}
                       onClick={async () => {
-                        if (!obr) return;
+                        if (!obr || !character.linkedToken) return;
                         setMonkMapTargetBusy(true);
                         try {
                           const token = await captureSelectedMapToken(obr);
-                          setMonkMapSourceToken(token);
-                          setMonkMapDistanceFeet(null);
-                          setMonkMapTargetNotice(`Saját token rögzítve: ${token.name}. Most jelöld ki a célpontot.`);
-                        } catch (error) {
-                          setMonkMapTargetNotice(error instanceof Error ? error.message : "Nem sikerült kiolvasni a térképi kijelölést.");
-                        } finally {
-                          setMonkMapTargetBusy(false);
-                        }
-                      }}>Saját token rögzítése</button>
-                    <small>Saját token: {monkMapSourceToken?.name ?? "nincs rögzítve"}</small>
-                    <button type="button" className="ddb-secondary-button" disabled={!obr || monkMapTargetBusy || !monkMapSourceToken}
-                      onClick={async () => {
-                        if (!obr || !monkMapSourceToken) return;
-                        setMonkMapTargetBusy(true);
-                        try {
-                          const token = await captureSelectedMapToken(obr);
-                          const pair = await readMapTargetDistance(obr, monkMapSourceToken.id, token.id);
+                          const source = await resolveCharacterToken(obr, character.linkedToken);
+                          const pair = await readMapTargetDistance(obr, source.id, token.id);
                           setMonkMapTargetToken(pair.target);
                           setMonkMapDistanceFeet(pair.distanceFeet);
                           setMonkMapTargetNotice(`Célpont rögzítve: ${pair.target.name} · ${pair.distanceFeet.toFixed(1)} láb távolság.`);
@@ -4930,13 +4949,14 @@ function Index() {
                     {monkMapTargetNotice && <small role="status">{monkMapTargetNotice}</small>}
                   </div>}
                   {monkDeflectCanRedirect && <button type="button" className="ddb-secondary-button"
-                    disabled={!obr || monkMapTargetBusy || !monkMapSourceToken || !monkMapTargetToken || focus.current < 1 || pendingRolls > 0 || !rollReady || reservedResources.current.has(focus.id) || !monkRedirectTargetVisible || (monkDeflectAttackKind === "ranged" && monkRedirectTargetTotalCover) || (monkMapDistanceFeet !== null && !monkCanRedirectDeflectedAttack(monkDeflectAttackKind, monkMapDistanceFeet, monkRedirectTargetVisible, monkRedirectTargetTotalCover))}
+                    disabled={!obr || monkMapTargetBusy || !character.linkedToken || !monkMapTargetToken || focus.current < 1 || pendingRolls > 0 || !rollReady || reservedResources.current.has(focus.id) || !monkRedirectTargetVisible || (monkDeflectAttackKind === "ranged" && monkRedirectTargetTotalCover) || (monkMapDistanceFeet !== null && !monkCanRedirectDeflectedAttack(monkDeflectAttackKind, monkMapDistanceFeet, monkRedirectTargetVisible, monkRedirectTargetTotalCover))}
                     onClick={async () => {
-                      if (!obr || !monkMapSourceToken || !monkMapTargetToken || focus.current < 1 || !rollReady || pendingRolls > 0 || !monkRedirectTargetVisible || (monkDeflectAttackKind === "ranged" && monkRedirectTargetTotalCover) || !reserveResource(focus.id)) return;
+                      if (!obr || !character.linkedToken || !monkMapTargetToken || focus.current < 1 || !rollReady || pendingRolls > 0 || !monkRedirectTargetVisible || (monkDeflectAttackKind === "ranged" && monkRedirectTargetTotalCover) || !reserveResource(focus.id)) return;
                       setMonkMapTargetBusy(true);
                       try {
                         // Re-read positions and the scene grid immediately before spending a Focus Point.
-                        const pair = await readMapTargetDistance(obr, monkMapSourceToken.id, monkMapTargetToken.id);
+                        const source = await resolveCharacterToken(obr, character.linkedToken);
+                        const pair = await readMapTargetDistance(obr, source.id, monkMapTargetToken.id);
                         setMonkMapDistanceFeet(pair.distanceFeet);
                         if (!monkCanRedirectDeflectedAttack(monkDeflectAttackKind, pair.distanceFeet, monkRedirectTargetVisible, monkRedirectTargetTotalCover)) {
                           setMonkMapTargetNotice(`A célpont nem jogosult Visszairányításra: ${pair.distanceFeet.toFixed(1)} láb távolság.`);
