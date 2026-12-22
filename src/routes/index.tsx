@@ -376,6 +376,7 @@ function Index() {
   const [fighterIndomitableDc, setFighterIndomitableDc] = useState("10");
   const [peerlessTargetDraft, setPeerlessTargetDraft] = useState<{ result: RollResult; targetNumber: string } | null>(null);
   const [peerlessSkillMessage, setPeerlessSkillMessage] = useState<string | null>(null);
+  const [battleMasterAttackOutcome, setBattleMasterAttackOutcome] = useState<Record<string, "hit" | "miss" | undefined>>({});
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
   const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow" }>>({});
   const [attackActionTypes, setAttackActionTypes] = useState<Record<string, "action" | "bonusAction" | "reaction">>({});
@@ -3392,6 +3393,7 @@ function Index() {
       criticalThreshold ?? 20,
     );
     if (result) {
+      setBattleMasterAttackOutcome(previous => ({ ...previous, [attack.id]: undefined }));
       const scoredCriticalHit = result.natural !== undefined &&
         result.natural >= (criticalThreshold ?? 20);
       setPendingCritical((previous) => ({
@@ -8751,6 +8753,7 @@ function Index() {
                   setBrutalStrikeMessage(null);
                   setPendingCritical({});
                   setPendingAttackContexts({});
+                  setBattleMasterAttackOutcome({});
                   setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined }));
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});
@@ -9328,6 +9331,17 @@ function Index() {
                     >
                       Sebzés{pendingCritical[attack.id] ? " · kritikus" : ""}
                     </button>
+                    {character.subclasses?.fighter === "battle-master" && pendingAttackContexts[attack.id] && (
+                      <div className="ddb-button-row" aria-label="Támadás eredménye (játékos jelzi)">
+                        {(["hit", "miss"] as const).map(outcome => (
+                          <button key={outcome} type="button" aria-pressed={battleMasterAttackOutcome[attack.id] === outcome}
+                            className={battleMasterAttackOutcome[attack.id] === outcome ? "ddb-primary-button" : "ddb-secondary-button"}
+                            onClick={() => setBattleMasterAttackOutcome(previous => ({ ...previous, [attack.id]: previous[attack.id] === outcome ? undefined : outcome }))}>
+                            {outcome === "hit" ? "Találat" : "Melléfogás"}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     {lungingDieSides !== null && attack.attackType === "melee" && pendingAttackContexts[attack.id]?.actionType === "action" && (
                       <button type="button" disabled={!rollReady} onClick={() => void performDamageRoll(attack, true)}>
                         Kitörő sebzés · találat és 5 láb egyenes mozgás igazolása
