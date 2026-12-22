@@ -239,6 +239,14 @@ export interface Character {
   fighterBattleMasterLungingDieSides?: number;
   /** Whether Know Your Enemy's free use has been expended since the last Long Rest. */
   fighterBattleMasterKnowYourEnemyUsedSinceLongRest?: boolean;
+  /** Temporary Psi Warrior effects, independent of the shared energy-die resource pool. */
+  psiWarriorStrikeUsedThisTurn?: boolean;
+  psiWarriorGuardedMindAvailable?: boolean;
+  psiWarriorLeapActive?: boolean;
+  psiWarriorBulwarkRounds?: number;
+  psiWarriorBulwarkSelf?: boolean;
+  psiWarriorBulwarkTargets?: string[];
+
   fighterFightingStyleFeatIds?: string[];
   /** Whether Action Surge has already been used on the current turn. */
   fighterActionSurgeUsedThisTurn?: boolean;
@@ -1146,6 +1154,13 @@ export function normalizeCharacter(
           typeof choice === "string" && WEAPON_CATALOG.some((weapon) => weapon.id === choice) && all.indexOf(choice) === index ? choice : "")
       : [],
     fighterWeaponMasteryChangedSinceLongRest: r.fighterWeaponMasteryChangedSinceLongRest === true,
+    psiWarriorStrikeUsedThisTurn: r.psiWarriorStrikeUsedThisTurn === true,
+    psiWarriorGuardedMindAvailable: r.psiWarriorGuardedMindAvailable === true,
+    psiWarriorLeapActive: r.psiWarriorLeapActive === true,
+    psiWarriorBulwarkRounds: typeof r.psiWarriorBulwarkRounds === "number" && Number.isFinite(r.psiWarriorBulwarkRounds) ? Math.min(10, Math.max(0, Math.floor(r.psiWarriorBulwarkRounds))) : 0,
+    psiWarriorBulwarkSelf: r.psiWarriorBulwarkSelf === true,
+    psiWarriorBulwarkTargets: Array.isArray(r.psiWarriorBulwarkTargets) ? r.psiWarriorBulwarkTargets.filter((name: unknown): name is string => typeof name === "string" && name.trim().length > 0).slice(0, 20) : [],
+
     fighterActionSurgeUsedThisTurn: r.fighterActionSurgeUsedThisTurn === true,
     fighterFightingStyleFeatIds: Array.isArray(r.fighterFightingStyleFeatIds)
       ? [...new Set(r.fighterFightingStyleFeatIds.filter((id): id is string =>

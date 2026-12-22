@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   psiWarriorBulwarkTargetCount,
+  psiWarriorResourceTransition,
+  PSI_ENERGY_RESOURCE,
   psiWarriorEnergyDiceCount,
   psiWarriorEnergyDieSides,
   psiWarriorProtectiveFieldReduction,
@@ -38,5 +40,24 @@ describe("Psi Warrior progression · PHB 2024", () => {
     expect(psiWarriorBulwarkTargetCount(3)).toBe(3);
     expect(psiWarriorBulwarkTargetCount(0)).toBe(1);
     expect(psiWarriorBulwarkTargetCount(-2)).toBe(1);
+  });
+});
+
+describe("Psi Warrior shared pool and power recovery", () => {
+  it("uses the bonus powers for free once and restores them using exactly one energy die", () => {
+    const initial = { [PSI_ENERGY_RESOURCE]: 2 };
+    const spent = psiWarriorResourceTransition(7, "psi-warrior", initial, "use-power", "psi-powered-leap")!;
+    expect(spent).toEqual({ [PSI_ENERGY_RESOURCE]: 2, "psi-warrior.psi-powered-leap": 0 });
+    expect(psiWarriorResourceTransition(7, "psi-warrior", spent, "use-power", "psi-powered-leap")).toBeNull();
+    const restored = psiWarriorResourceTransition(7, "psi-warrior", spent, "restore-power", "psi-powered-leap")!;
+    expect(restored).toEqual({ [PSI_ENERGY_RESOURCE]: 1, "psi-warrior.psi-powered-leap": 1 });
+    expect(psiWarriorResourceTransition(7, "psi-warrior", restored, "restore-power", "psi-powered-leap")).toBeNull();
+  });
+  it("blocks unavailable powers, other subclasses and empty pools", () => {
+    expect(psiWarriorResourceTransition(14, "psi-warrior", {}, "use-power", "bulwark-of-force")).toBeNull();
+    expect(psiWarriorResourceTransition(17, "psi-warrior", {}, "use-power", "telekinetic-master")).toBeNull();
+    expect(psiWarriorResourceTransition(20, "champion", {}, "spend-die")).toBeNull();
+    expect(psiWarriorResourceTransition(20, "psi-warrior", { [PSI_ENERGY_RESOURCE]: 0 }, "spend-die")).toBeNull();
+    expect(psiWarriorResourceTransition(20, "psi-warrior", { [PSI_ENERGY_RESOURCE]: 0, "psi-warrior.telekinetic-master": 0 }, "restore-power", "telekinetic-master")).toBeNull();
   });
 });

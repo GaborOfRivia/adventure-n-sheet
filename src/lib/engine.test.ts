@@ -2746,3 +2746,32 @@ describe("PHB 2024 detailed spell descriptions", () => {
   });
 
 });
+
+describe("Psi Warrior PHB 2024 sheet effects", () => {
+  it("uses Fighter level for the pool and restores one energy die on a short rest", () => {
+    const character = characterWithClass("fighter", 15);
+    character.subclasses = { fighter: "psi-warrior" };
+    character.resources.featureUses = { "psi-warrior.psionic-power": 2, "psi-warrior.telekinetic-movement": 0, "psi-warrior.psi-powered-leap": 0, "psi-warrior.bulwark-of-force": 0 };
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.resources.find(resource => resource.id === "psi-warrior.psionic-power")).toMatchObject({ max: 10, current: 2, shortRestRecovery: 1 });
+    const short = applyRest(character, sheet, "short");
+    expect(short.resources.featureUses).toMatchObject({ "psi-warrior.psionic-power": 3, "psi-warrior.telekinetic-movement": 1, "psi-warrior.psi-powered-leap": 1, "psi-warrior.bulwark-of-force": 0 });
+    const long = applyRest(character, sheet, "long");
+    expect(long.resources.featureUses).toMatchObject({ "psi-warrior.psionic-power": 10, "psi-warrior.bulwark-of-force": 1 });
+  });
+  it("derives resistance, flight and half cover only while eligible", () => {
+    const character = characterWithClass("fighter", 15);
+    character.subclasses = { fighter: "psi-warrior" };
+    character.hp.current = 10;
+    const baseline = deriveSheet(character, SRD_CONTENT);
+    expect(baseline.damageResistances).toContain("psychic");
+    const boosted = deriveSheet({ ...character, psiWarriorLeapActive: true, psiWarriorBulwarkSelf: true, psiWarriorBulwarkRounds: 10 }, SRD_CONTENT);
+    expect(boosted.armorClass).toBe(baseline.armorClass + 2);
+    expect(boosted.savingThrows.dex.bonus).toBe(baseline.savingThrows.dex.bonus + 2);
+    expect(boosted.flySpeed).toBe(baseline.speed * 2);
+    const expired = deriveSheet({ ...character, psiWarriorBulwarkSelf: true, psiWarriorBulwarkRounds: 0 }, SRD_CONTENT);
+    expect(expired.armorClass).toBe(baseline.armorClass);
+    const incapacitated = deriveSheet({ ...character, psiWarriorBulwarkSelf: true, psiWarriorBulwarkRounds: 10, conditions: ["incapacitated"] }, SRD_CONTENT);
+    expect(incapacitated.armorClass).toBe(baseline.armorClass);
+  });
+});

@@ -8,6 +8,7 @@ import { BardSpellbook } from "@/components/BardSpellbook";
 import { EldritchKnightSpellbook } from "@/components/EldritchKnightSpellbook";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
 import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
+import { PSI_ENERGY_RESOURCE, PSI_RESTORABLE_POWERS, psiWarriorEnergyDieSides, psiWarriorProtectiveFieldReduction, psiWarriorSavingThrowDc, psiWarriorBulwarkTargetCount, psiWarriorResourceTransition, type PsiRestorablePower } from "@/lib/psi-warrior";
 import { championHeroicRallyHealing } from "@/lib/champion-survivor";
 import { knownBattleMasterManeuvers } from "@/lib/battle-master-activation";
 import { BATTLE_MASTER_MANEUVER_OPTIONS, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides, battleMasterRelentlessAvailable, resolveBattleMasterAmbush, resolveBattleMasterManeuverResource, resolveBattleMasterRally, resolveBattleMasterParry, resolveBattleMasterBaitAndSwitch, resolveBattleMasterEvasiveFootwork, resolveBattleMasterCommandersStrike, resolveBattleMasterSweepingAttack } from "@/lib/battle-master";
@@ -395,6 +396,19 @@ function Index() {
   const [fighterIndomitableDc, setFighterIndomitableDc] = useState("10");
   const [peerlessTargetDraft, setPeerlessTargetDraft] = useState<{ result: RollResult; targetNumber: string } | null>(null);
   const [peerlessSkillMessage, setPeerlessSkillMessage] = useState<string | null>(null);
+  const [psiNotice, setPsiNotice] = useState("");
+  const [psiProtectSelf, setPsiProtectSelf] = useState(true);
+  const [psiProtectDamage, setPsiProtectDamage] = useState("");
+  const [psiProtectTarget, setPsiProtectTarget] = useState("");
+  const [psiTargetConfirmed, setPsiTargetConfirmed] = useState(false);
+  const [psiMovementTarget, setPsiMovementTarget] = useState("");
+  const [psiMovementConfirmed, setPsiMovementConfirmed] = useState(false);
+  const [psiBulwarkSelf, setPsiBulwarkSelf] = useState(true);
+  const [psiBulwarkTargets, setPsiBulwarkTargets] = useState("");
+  const [psiBulwarkConfirmed, setPsiBulwarkConfirmed] = useState(false);
+  const [psiStrikeOpportunity, setPsiStrikeOpportunity] = useState<{ attack: string } | null>(null);
+  const [psiStrikeTarget, setPsiStrikeTarget] = useState("");
+  const [psiThrustPending, setPsiThrustPending] = useState(false);
   const [supportManeuver, setSupportManeuver] = useState<SupportManeuver | "">("");
   const [supportTarget, setSupportTarget] = useState("");
   const [supportConfirmed, setSupportConfirmed] = useState(false);
@@ -568,6 +582,7 @@ function Index() {
   const brutalStrikeUsedThisTurn = character.barbarianBrutalStrikeUsedThisTurn === true;
   const hasWildHeartRitualSpells = character.subclasses?.barbarian === "path-of-the-wild-heart" && barbarianClassLevel >= 3;
   const canUseSpellbook = hasWildHeartRitualSpells ||
+    (character.subclasses?.fighter === "psi-warrior" && (character.classLevels.find(entry => entry.classId === "fighter")?.level ?? 0) >= 18) ||
     (character.subclasses?.fighter === "eldritch-knight" && (character.classLevels.find(entry => entry.classId === "fighter")?.level ?? 0) >= 3) ||
     character.classLevels.some(entry => entry.level > 0 && classes.some(rule => rule.id === entry.classId && rule.casterType !== "none"));
   const classSubclasses = subclasses.filter((item) => item.classId === character.classId);
@@ -659,6 +674,20 @@ function Index() {
   const fighterLevel = eldritchKnightLevel(character);
   const wizardLevel = character.classLevels.find((entry) => entry.classId === "wizard")?.level ?? (character.classId === "wizard" ? character.level : 0);
   const isEldritchKnight = character.subclasses?.fighter === "eldritch-knight" && fighterLevel >= 3;
+  const isPsiWarrior = character.subclasses?.fighter === "psi-warrior" && fighterLevel >= 3;
+  const psiEnergy = derived.resources.find(resource => resource.id === PSI_ENERGY_RESOURCE);
+  const psiDie = psiWarriorEnergyDieSides(fighterLevel);
+  const psiDc = psiWarriorSavingThrowDc(fighterLevel, derived.proficiencyBonus, derived.abilities.int.modifier);
+  const psiTelekinesisActive = isPsiWarrior && fighterLevel >= 18 && character.concentrationSpell?.spellId === "telekinesis" && !hasIncapacitatingCondition(character.conditions) && character.hp.current > 0;
+  const psiBulwarkNames = [...new Set(psiBulwarkTargets.split(",").map(name => name.trim()).filter(Boolean))].filter(name => !(psiBulwarkSelf && name.toLocaleLowerCase() === character.name.trim().toLocaleLowerCase()));
+  const psiBulwarkLimit = psiWarriorBulwarkTargetCount(derived.abilities.int.modifier);
+  const psiPowerAvailable = (power: PsiRestorablePower) => (derived.resources.find(resource => resource.id === "psi-warrior." + power)?.current ?? 0) > 0;
+  useEffect(() => {
+    if (!isPsiWarrior || character.hp.current <= 0 || hasIncapacitatingCondition(character.conditions)) {
+      if (!(character.psiWarriorBulwarkRounds || character.psiWarriorLeapActive || (isPsiWarrior && character.concentrationSpell?.spellId === "telekinesis"))) return;
+      setCharacter(current => ({ ...current, psiWarriorBulwarkRounds: 0, psiWarriorBulwarkSelf: false, psiWarriorBulwarkTargets: [], psiWarriorLeapActive: false, ...(isPsiWarrior && current.concentrationSpell?.spellId === "telekinesis" ? { concentrationSpell: undefined } : {}) }));
+    }
+  }, [isPsiWarrior, character.hp.current, character.conditions, character.psiWarriorBulwarkRounds, character.psiWarriorLeapActive, character.concentrationSpell?.spellId]);
   const bardLoreDiscoveryIds = loreMagicalDiscoverySpellIds(character, contentSpells);
   const bardSpellList = contentSpells.filter((spell) => canChooseBardSpell(spell, bardLevel, character.subclasses?.bard, bardLoreDiscoveryIds)).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, "hu"));
   useEffect(() => {
@@ -1458,6 +1487,9 @@ function Index() {
   }
 
   function takeRest(rest: "short" | "long") {
+    setPsiStrikeOpportunity(null);
+    setPsiThrustPending(false);
+    setPsiNotice("");
     setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
     setSupportNotice("");
     setSupportConfirmed(false);
@@ -1569,6 +1601,7 @@ function Index() {
       return {
         ...current,
         conditions: nextConditions,
+        ...(hasIncapacitatingCondition(nextConditions) ? { psiWarriorBulwarkRounds: 0, psiWarriorBulwarkSelf: false, psiWarriorBulwarkTargets: [], psiWarriorLeapActive: false, ...(current.concentrationSpell?.spellId === "telekinesis" && current.subclasses?.fighter === "psi-warrior" ? { concentrationSpell: undefined } : {}) } : {}),
         ...(sanctuaryEnds ? { druidNatureSanctuaryActive: false, druidNatureSanctuaryRemainingSeconds: 0 } : {}),
         ...(nextConditions.some(endsDruidNatureSanctuaryOnCondition)
           ? {
@@ -1592,6 +1625,8 @@ function Index() {
       setSpellCastNotice("Ezt a körkezdetet már rögzítetted. Előbb zárd le az előző körödet.");
       return;
     }
+    setPsiStrikeOpportunity(null);
+    setPsiThrustPending(false);
     setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
     setSupportNotice("");
     setSupportConfirmed(false);
@@ -1608,6 +1643,11 @@ function Index() {
     setCharacter((current) => ({
       ...current,
       fighterChampionTurnStarted: true,
+      psiWarriorStrikeUsedThisTurn: false,
+      psiWarriorGuardedMindAvailable: isPsiWarrior && fighterLevel >= 10 && current.conditions.some(condition => condition === "charmed" || condition === "frightened"),
+      psiWarriorLeapActive: false,
+      psiWarriorBulwarkRounds: Math.max(0, (current.psiWarriorBulwarkRounds ?? 0) - 1),
+      ...(current.subclasses?.fighter === "psi-warrior" && current.concentrationSpell?.spellId === "telekinesis" ? { concentrationSpell: (current.concentrationSpell.remainingSeconds ?? 600) > 6 ? { ...current.concentrationSpell, remainingSeconds: (current.concentrationSpell.remainingSeconds ?? 600) - 6 } : undefined } : {}),
       turnActionUsage: { action: false, bonusAction: false, reaction: false },
       fighterActionSurgeUsedThisTurn: false,
       fighterBattleMasterRelentlessUsedThisTurn: false,
@@ -1622,7 +1662,9 @@ function Index() {
 
   function endCharacterTurn() {
     if (character.fighterChampionTurnStarted !== true) return;
-    setCharacter((current) => ({ ...current, fighterChampionTurnStarted: false }));
+    setCharacter((current) => ({ ...current, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false }));
+    setPsiStrikeOpportunity(null);
+    setPsiThrustPending(false);
     setSpellCastNotice("A kör lezárva. A következő kör kezdetét most már rögzítheted.");
   }
 
@@ -3397,12 +3439,15 @@ function Index() {
     }
   }
 
-  async function performAttackRoll(attack: Character["attacks"][number], opening?: { id: OpeningManeuver; payment: ManeuverPayment; target: string; confirmed: boolean }) {
+  async function performAttackRoll(attack: Character["attacks"][number], opening?: { id: OpeningManeuver; payment: ManeuverPayment; target: string; confirmed: boolean }, psiBonusAttack = false) {
     if (!rollReady || pendingRolls > 0) return;
+    if (psiBonusAttack && (!psiTelekinesisActive || !attack.weaponId || character.turnActionUsage?.bonusAction === true)) return;
+    setPsiStrikeOpportunity(null);
+    setPsiThrustPending(false);
     setRemarkableAthleteMovement(null);
     setHitManeuverNotice("");
     setHitManeuverSelections(previous => ({ ...previous, [attack.id]: "" }));
-    const attackActionType = opening?.id === "riposte" ? "reaction" : opening?.id === "feinting-attack" ? "action" : attackActionTypes[attack.id] ?? "action";
+    const attackActionType = psiBonusAttack ? "bonusAction" : opening?.id === "riposte" ? "reaction" : opening?.id === "feinting-attack" ? "action" : attackActionTypes[attack.id] ?? "action";
     const isReactionAttack = attackActionType === "reaction";
     const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
     const isOnOwnTurn = !isReactionAttack || reactionAttacksOnOwnTurn[attack.id] === true;
@@ -3500,6 +3545,87 @@ function Index() {
       }));
     }
     } finally { if (opening) releaseResource("battle-master-ambush"); }
+  }
+
+  function restorePsiPower(power: PsiRestorablePower) {
+    if (!isPsiWarrior || pendingRolls > 0) return;
+    setCharacter(current => {
+      const level = current.classLevels.find(item => item.classId === "fighter")?.level ?? 0;
+      const uses = psiWarriorResourceTransition(level, current.subclasses?.fighter, current.resources?.featureUses ?? {}, "restore-power", power);
+      return uses ? { ...current, resources: { ...current.resources, featureUses: uses } } : current;
+    });
+  }
+
+  function usePsiPower(power: PsiRestorablePower) {
+    if (!isPsiWarrior || pendingRolls > 0 || !psiPowerAvailable(power) || hasIncapacitatingCondition(character.conditions) || character.hp.current <= 0) return;
+    const bonus = power === "psi-powered-leap" || power === "bulwark-of-force";
+    if (bonus ? character.turnActionUsage?.bonusAction : character.turnActionUsage?.action) return;
+    if (power === "telekinetic-movement" && (!psiMovementConfirmed || !psiMovementTarget.trim())) return;
+    if (power === "bulwark-of-force" && (!psiBulwarkConfirmed || psiBulwarkNames.length + Number(psiBulwarkSelf) < 1 || psiBulwarkNames.length + Number(psiBulwarkSelf) > psiBulwarkLimit)) return;
+    setCharacter(current => {
+      const level = current.classLevels.find(item => item.classId === "fighter")?.level ?? 0;
+      const uses = psiWarriorResourceTransition(level, current.subclasses?.fighter, current.resources?.featureUses ?? {}, "use-power", power);
+      if (!uses || hasIncapacitatingCondition(current.conditions) || (bonus ? current.turnActionUsage?.bonusAction : current.turnActionUsage?.action)) return current;
+      return {
+        ...current, resources: { ...current.resources, featureUses: uses },
+        turnActionUsage: { action: bonus ? current.turnActionUsage?.action ?? false : true, bonusAction: bonus || (current.turnActionUsage?.bonusAction ?? false), reaction: current.turnActionUsage?.reaction ?? false },
+        psiWarriorGuardedMindAvailable: false,
+        ...(power === "psi-powered-leap" ? { psiWarriorLeapActive: true } : {}),
+        ...(power === "bulwark-of-force" ? { psiWarriorBulwarkRounds: 10, psiWarriorBulwarkSelf: psiBulwarkSelf, psiWarriorBulwarkTargets: psiBulwarkNames } : {}),
+        ...(power === "telekinetic-master" ? { concentrationSpell: { spellId: "telekinesis", name: "Telekinézis", slotLevel: 5, duration: "10 perc", remainingSeconds: 600 }, activeDefenses: current.concentrationSpell ? removeSpellDefenses(current.activeDefenses ?? [], current.concentrationSpell.spellId) : current.activeDefenses } : {}),
+      };
+    });
+    if (power === "telekinetic-movement") { setPsiNotice(psiMovementTarget.trim() + " legfeljebb 50 lábbal mozgatható a látható, szabad helyre. A térképen jelöld."); setPsiMovementConfirmed(false); }
+    if (power === "psi-powered-leap") setPsiNotice("Pszionikus ugrás: repülési sebesség " + derived.speed * 2 + " láb a köröd végéig.");
+    if (power === "bulwark-of-force") { setPsiNotice("Erőbástya: félfedezék 1 percig. A társak +2 AC és +2 Ügyesség mentő bónuszát a mesélő kezeli."); setPsiBulwarkConfirmed(false); }
+    if (power === "telekinetic-master") setPsiNotice("Telekinézis aktív, összpontosítás legfeljebb 10 percig; körönként egy fegyveres bónusztámadás lehetséges.");
+    setPsiStrikeOpportunity(null);
+    setPsiThrustPending(false);
+  }
+
+  async function usePsiProtectiveField() {
+    const damage = Number(psiProtectDamage);
+    if (!isPsiWarrior || character.hp.current <= 0 || !psiEnergy?.current || !rollReady || pendingRolls > 0 || character.turnActionUsage?.reaction || hasIncapacitatingCondition(character.conditions)
+      || !Number.isSafeInteger(damage) || damage <= 0 || !psiTargetConfirmed || (!psiProtectSelf && !psiProtectTarget.trim()) || !reserveResource(PSI_ENERGY_RESOURCE)) return;
+    try {
+      const result = await performRoll("1d" + psiDie, "Védőmező · " + (psiProtectSelf ? character.name : psiProtectTarget.trim()), "check", false, "psi.protective-field", "normal");
+      if (!result) return;
+      const reduction = Math.min(damage, psiWarriorProtectiveFieldReduction(result.total, derived.abilities.int.modifier));
+      const remaining = damage - reduction;
+      setCharacter(current => {
+        const uses = psiWarriorResourceTransition(current.classLevels.find(item => item.classId === "fighter")?.level ?? 0, current.subclasses?.fighter, current.resources?.featureUses ?? {}, "spend-die");
+        if (!uses || current.turnActionUsage?.reaction) return current;
+        const updated = { ...current, resources: { ...current.resources, featureUses: uses }, turnActionUsage: { action: current.turnActionUsage?.action ?? false, bonusAction: current.turnActionUsage?.bonusAction ?? false, reaction: true } };
+        return psiProtectSelf && remaining > 0 ? adjustHitPoints(updated, maxHp, "damage", remaining) : updated;
+      });
+      setPsiNotice("Védőmező: " + reduction + " sebzés megelőzve. " + remaining + " fennmaradó sebzés" + (psiProtectSelf ? " alkalmazva." : " – a társ karakterlapján jelöld."));
+      setPsiTargetConfirmed(false); setPsiProtectDamage("");
+    } finally { releaseResource(PSI_ENERGY_RESOURCE); }
+  }
+
+  async function usePsiStrike() {
+    if (!isPsiWarrior || !psiEnergy?.current || !psiStrikeOpportunity || !psiStrikeTarget.trim() || character.psiWarriorStrikeUsedThisTurn || hasIncapacitatingCondition(character.conditions) || pendingRolls > 0 || !rollReady || !reserveResource(PSI_ENERGY_RESOURCE)) return;
+    try {
+      const result = await performRoll("1d" + psiDie + signed(derived.abilities.int.modifier), "Pszionikus csapás · " + psiStrikeTarget.trim() + " · Erő sebzés", "damage");
+      if (!result) return;
+      setCharacter(current => {
+        const uses = psiWarriorResourceTransition(current.classLevels.find(item => item.classId === "fighter")?.level ?? 0, current.subclasses?.fighter, current.resources?.featureUses ?? {}, "spend-die");
+        return uses ? { ...current, resources: { ...current.resources, featureUses: uses }, psiWarriorStrikeUsedThisTurn: true, psiWarriorGuardedMindAvailable: false } : current;
+      });
+      setPsiNotice(psiStrikeTarget.trim() + ": " + Math.max(0, result.total) + " erősebzés. A célpont sebzését kézzel jelöld.");
+      setPsiThrustPending(fighterLevel >= 7 && result.total > 0);
+      setPsiStrikeOpportunity(null);
+    } finally { releaseResource(PSI_ENERGY_RESOURCE); }
+  }
+
+  function usePsiGuardedMind() {
+    if (!isPsiWarrior || fighterLevel < 10 || !character.psiWarriorGuardedMindAvailable || !psiEnergy?.current || pendingRolls > 0 || character.turnActionUsage?.action || character.turnActionUsage?.bonusAction) return;
+    setCharacter(current => {
+      if (!current.psiWarriorGuardedMindAvailable || !current.conditions.some(condition => condition === "charmed" || condition === "frightened")) return current;
+      const uses = psiWarriorResourceTransition(current.classLevels.find(item => item.classId === "fighter")?.level ?? 0, current.subclasses?.fighter, current.resources?.featureUses ?? {}, "spend-die");
+      return uses ? { ...current, resources: { ...current.resources, featureUses: uses }, psiWarriorGuardedMindAvailable: false, conditions: current.conditions.filter(condition => condition !== "charmed" && condition !== "frightened") } : current;
+    });
+    setPsiNotice("Védett elme: a Bűvölt és Megrémült állapotokat okozó hatások megszűntek.");
   }
 
   async function useBattleMasterSupportManeuver(id: SupportManeuver, payment: "die" | "relentless") {
@@ -3716,6 +3842,7 @@ function Index() {
         setBrutalStrikeAttackId(null);
       }
       if (result) {
+        if (isPsiWarrior && isOnOwnTurn && attack.weaponId && result.total > 0 && !character.psiWarriorStrikeUsedThisTurn) { setPsiStrikeOpportunity({ attack: attack.name }); setPsiStrikeTarget(""); }
         if (critical) setPendingCritical((previous) => ({ ...previous, [attack.id]: false }));
         setPendingAttackContexts((previous) => {
           const next = { ...previous };
@@ -7099,7 +7226,7 @@ function Index() {
                             <small>Hátralévő hosszú pihenők: {character.divineInterventionCooldown}</small>
                           )}
                       </div>
-                      {(entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && entry.feature.id !== "wild-companion" && entry.feature.id !== "lands-aid" && entry.feature.id !== "moonlight-step" && entry.feature.id !== "natures-sanctuary" && entry.feature.id !== "wrath-of-the-sea" && entry.feature.id !== "starry-form" && entry.feature.id !== "cosmic-omen" && (
+                      {entry.ownerId !== "psi-warrior" && (entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && entry.feature.id !== "wild-companion" && entry.feature.id !== "lands-aid" && entry.feature.id !== "moonlight-step" && entry.feature.id !== "natures-sanctuary" && entry.feature.id !== "wrath-of-the-sea" && entry.feature.id !== "starry-form" && entry.feature.id !== "cosmic-omen" && (
                         <button
                           type="button"
                           disabled={
@@ -7749,6 +7876,16 @@ function Index() {
                       <button type="button" aria-label="Üzenet bezárása" onClick={() => setSpellCastNotice(null)}>×</button>
                     </div>
                   )}
+              {isPsiWarrior && fighterLevel >= 18 && page === "spells" && <section className="ddb-feature-controls">
+                <strong>Mindig előkészített · Telekinézis (5. szint)</strong>
+                <small>Intelligencia · mentési DC {psiDc}. Mágia akció · 60 láb · összpontosítás 10 percig. Telekinetikus főmesterként komponens és varázshely nélkül használhatod.</small>
+                <small>Legfeljebb Hatalmas lényt vagy tárgyat mozgathatsz: lények és hordott tárgyak esetén Erő-mentő; szabad tárgyhoz nem kell mentő. A sikertelenül mentő lény a következő köröd végéig Lefogott. Új célpont választása felszabadítja a korábbit.</small>
+                <div className="ddb-button-row">
+                  <button type="button" disabled={!psiPowerAvailable("telekinetic-master") || pendingRolls > 0 || character.turnActionUsage?.action === true || hasIncapacitatingCondition(character.conditions)} onClick={() => usePsiPower("telekinetic-master")}>Telekinézis · elmondás</button>
+                  <button type="button" disabled={psiPowerAvailable("telekinetic-master") || !psiEnergy?.current || pendingRolls > 0} onClick={() => restorePsiPower("telekinetic-master")}>Visszaállítás · 1 energiakocka</button>
+                </div>
+                {psiNotice && <small role="status">{psiNotice}</small>}
+              </section>}
               {page === "spells" && <ReadySpellbook
                 spells={readySpells}
                 slots={derived.spellSlots}
@@ -8968,6 +9105,9 @@ function Index() {
                   setPendingAttackContexts({});
                   setBattleMasterAttackOutcome({});
                   setPrecisionRolls({});
+                  setPsiStrikeOpportunity(null);
+                  setPsiThrustPending(false);
+                  setCharacter(current => ({ ...current, psiWarriorStrikeUsedThisTurn: false, psiWarriorGuardedMindAvailable: isPsiWarrior && fighterLevel >= 10 && current.conditions.some(condition => condition === "charmed" || condition === "frightened"), psiWarriorLeapActive: false, psiWarriorBulwarkRounds: Math.max(0, (current.psiWarriorBulwarkRounds ?? 0) - 1), ...(current.subclasses?.fighter === "psi-warrior" && current.concentrationSpell?.spellId === "telekinesis" ? { concentrationSpell: (current.concentrationSpell.remainingSeconds ?? 600) > 6 ? { ...current.concentrationSpell, remainingSeconds: (current.concentrationSpell.remainingSeconds ?? 600) - 6 } : undefined } : {}) }));
                   setOpeningManeuverDrafts({});
                   setHitManeuverConfirmations({});
                   setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
@@ -9068,6 +9208,78 @@ function Index() {
                 </section>
               );
             })()}
+            {isPsiWarrior && (
+              <section className="ddb-feature-controls">
+                <strong>Pszí-harcos · Pszionikus energiakockák {psiEnergy?.current ?? 0}/{psiEnergy?.max ?? 0} · d{psiDie}</strong>
+                <small>Rövid pihenő: egy kocka; hosszú pihenő: az összes. A külön használatok visszaállítása egy kockába kerül.</small>
+                <div className="ddb-feature-controls">
+                  <strong>Védőmező · reakció</strong>
+                  <label className="ddb-inline-edit"><input type="checkbox" checked={psiProtectSelf} onChange={event => { setPsiProtectSelf(event.target.checked); setPsiTargetConfirmed(false); }} /> Saját karakter védelme</label>
+                  {!psiProtectSelf && <label className="ddb-inline-edit">Védett lény neve <input value={psiProtectTarget} onChange={event => { setPsiProtectTarget(event.target.value); setPsiTargetConfirmed(false); }} /></label>}
+                  <label className="ddb-inline-edit">Még le nem vont sebzés <input type="number" min="1" step="1" value={psiProtectDamage} onChange={event => { setPsiProtectDamage(event.target.value); setPsiTargetConfirmed(false); }} /></label>
+                  <label className="ddb-inline-edit"><input type="checkbox" checked={psiTargetConfirmed} onChange={event => setPsiTargetConfirmed(event.target.checked)} />{psiProtectSelf ? "Most sebzést szenvedek." : "A látható lény 30 lábon belül most sebzést szenved."}</label>
+                  <button type="button" disabled={!psiEnergy?.current || !rollReady || pendingRolls > 0 || !psiTargetConfirmed || !Number.isSafeInteger(Number(psiProtectDamage)) || Number(psiProtectDamage) <= 0 || (!psiProtectSelf && !psiProtectTarget.trim()) || character.turnActionUsage?.reaction === true || hasIncapacitatingCondition(character.conditions)} onClick={() => void usePsiProtectiveField()}>Védőmező · 1d{psiDie}{signed(derived.abilities.int.modifier)}</button>
+                </div>
+                <div className="ddb-feature-controls">
+                  <strong>Pszionikus csapás</strong>
+                  <small>{character.psiWarriorStrikeUsedThisTurn ? "Ebben a körben már felhasználtad." : "A saját körödben, fegyverrel okozott sebzés után egyszer használható."}</small>
+                  {psiStrikeOpportunity && !character.psiWarriorStrikeUsedThisTurn && <>
+                    <label className="ddb-inline-edit">{psiStrikeOpportunity.attack} · célpont neve <input value={psiStrikeTarget} onChange={event => setPsiStrikeTarget(event.target.value)} /></label>
+                    <button type="button" disabled={!psiStrikeTarget.trim() || !psiEnergy?.current || pendingRolls > 0 || !rollReady || hasIncapacitatingCondition(character.conditions)} onClick={() => void usePsiStrike()}>Igazolom: találat, sebzés és 30 lábon belüli célpont · erősebzés dobása</button>
+                  </>}
+                  {psiThrustPending && <>
+                    <small>Telekinetikus lökés: Erő mentő DC {psiDc}. Sikertelenség esetén válassz egy hatást.</small>
+                    <div className="ddb-button-row">
+                      <button type="button" onClick={() => { setPsiNotice(psiStrikeTarget + " földre kerül. Jelöld a célponton."); setPsiThrustPending(false); }}>Sikertelen · földre döntés</button>
+                      <button type="button" onClick={() => { setPsiNotice(psiStrikeTarget + " legfeljebb 10 lábbal vízszintesen mozgatható."); setPsiThrustPending(false); }}>Sikertelen · mozgatás</button>
+                      <button type="button" onClick={() => { setPsiNotice("Telekinetikus lökés: a célpont mentője sikerült."); setPsiThrustPending(false); }}>Sikeres / nem használom</button>
+                    </div>
+                  </>}
+                </div>
+                {(Object.keys(PSI_RESTORABLE_POWERS) as PsiRestorablePower[]).filter(power => fighterLevel >= PSI_RESTORABLE_POWERS[power].level).map(power => {
+                  const names: Record<PsiRestorablePower,string> = { "telekinetic-movement": "Telekinetikus mozgatás", "psi-powered-leap": "Pszionikus ugrás", "bulwark-of-force": "Erőbástya", "telekinetic-master": "Telekinetikus főmester · Telekinézis" };
+                  const bonus = power === "psi-powered-leap" || power === "bulwark-of-force";
+                  const available = psiPowerAvailable(power);
+                  const disabled = pendingRolls > 0 || hasIncapacitatingCondition(character.conditions) || character.hp.current <= 0 || (bonus ? character.turnActionUsage?.bonusAction === true : character.turnActionUsage?.action === true);
+                  return <div key={power} className="ddb-feature-controls">
+                    <strong>{names[power]} · {available ? "1/1" : "0/1"}</strong>
+                    {power === "telekinetic-movement" && <>
+                      <label className="ddb-inline-edit">Célpont neve <input value={psiMovementTarget} onChange={event => { setPsiMovementTarget(event.target.value); setPsiMovementConfirmed(false); }}/></label>
+                      <label className="ddb-inline-edit"><input type="checkbox" checked={psiMovementConfirmed} onChange={event => setPsiMovementConfirmed(event.target.checked)} /> Látható, 30 lábon belüli, legfeljebb Nagy laza tárgy vagy másik, készséges lény; a célhely látható és szabad.</label>
+                      <small>Mágia akció · legfeljebb 50 láb mozgatás, apró tárgy kézbe vagy kézből is.</small>
+                    </>}
+                    {power === "psi-powered-leap" && <small>Bónuszakció · repülési sebesség {derived.speed * 2} láb a kör végéig. {character.psiWarriorLeapActive ? "Aktív." : ""}</small>}
+                    {power === "bulwark-of-force" && <>
+                      <small>Legfeljebb {psiBulwarkLimit} lény, 30 lábon belül. Félfedezék: +2 AC, +2 Ügyesség mentő.</small>
+                      <label className="ddb-inline-edit"><input type="checkbox" checked={psiBulwarkSelf} onChange={event => { setPsiBulwarkSelf(event.target.checked); setPsiBulwarkConfirmed(false); }} /> Saját karakter</label>
+                      <label className="ddb-inline-edit">Más célpontok vesszővel elválasztva <input value={psiBulwarkTargets} onChange={event => { setPsiBulwarkTargets(event.target.value); setPsiBulwarkConfirmed(false); }} /></label>
+                      <label className="ddb-inline-edit"><input type="checkbox" checked={psiBulwarkConfirmed} onChange={event => setPsiBulwarkConfirmed(event.target.checked)} /> Minden célpont 30 lábon belül van. ({psiBulwarkNames.length + Number(psiBulwarkSelf)}/{psiBulwarkLimit})</label>
+                      {(character.psiWarriorBulwarkRounds ?? 0) > 0 && <small>Aktív · {character.psiWarriorBulwarkRounds} kör · {[...(character.psiWarriorBulwarkSelf ? [character.name] : []), ...(character.psiWarriorBulwarkTargets ?? [])].join(", ")}</small>}
+                    </>}
+                    {power === "telekinetic-master" && <>
+                      <small>Mindig előkészített, 5. szintű varázslat · Intelligencia · mentési DC {psiDc} · Mágia akció · összpontosítás 10 percig. Varázshely és komponensek nélkül.</small>
+                      <small>Legfeljebb Hatalmas méretű látható lény vagy tárgy: Erő-mentő a lényeknek és a hordott tárgyak viselőjének. Sikertelenségnél a célpont mozgatható, a lény ideiglenesen Lefogott. Szabad tárgynál nincs mentő.</small>
+                      {psiTelekinesisActive && <>
+                        <small>Összpontosítás aktív · {character.concentrationSpell?.remainingSeconds ?? 600} mp. Körönként egy fegyveres bónusztámadás a támadáslistából.</small>
+                        <div className="ddb-button-row">
+                          <button type="button" disabled={disabled} onClick={() => { setCharacter(current => ({ ...current, turnActionUsage: { action: true, bonusAction: current.turnActionUsage?.bonusAction ?? false, reaction: current.turnActionUsage?.reaction ?? false } })); setPsiNotice("Telekinézis: válassz látható célpontot; a mozgást és a mentő eredményét a mesélő kezeli."); }}>Telekinézis folytatása · akció</button>
+                          <button type="button" onClick={() => setCharacter(current => current.concentrationSpell?.spellId === "telekinesis" ? { ...current, concentrationSpell: undefined } : current)}>Összpontosítás befejezése</button>
+                        </div>
+                      </>}
+                    </>}
+                    <div className="ddb-button-row">
+                      <button type="button" disabled={!available || disabled || (power === "telekinetic-movement" && (!psiMovementConfirmed || !psiMovementTarget.trim())) || (power === "bulwark-of-force" && (!psiBulwarkConfirmed || psiBulwarkNames.length + Number(psiBulwarkSelf) < 1 || psiBulwarkNames.length + Number(psiBulwarkSelf) > psiBulwarkLimit))} onClick={() => usePsiPower(power)}>Használat · {bonus ? "bónuszakció" : "akció"}</button>
+                      <button type="button" disabled={available || !psiEnergy?.current || pendingRolls > 0} onClick={() => restorePsiPower(power)}>Visszaállítás · 1 energiakocka</button>
+                    </div>
+                  </div>;
+                })}
+                {fighterLevel >= 10 && <div className="ddb-feature-controls">
+                  <strong>Védett elme</strong><small>Pszichikus ellenállás. Körkezdéskor egy energiakockával megszüntetheted a Bűvölt és Megrémült állapotokat.</small>
+                  <button type="button" disabled={!character.psiWarriorGuardedMindAvailable || !psiEnergy?.current || pendingRolls > 0 || character.turnActionUsage?.action === true || character.turnActionUsage?.bonusAction === true || !character.conditions.some(condition => condition === "charmed" || condition === "frightened")} onClick={usePsiGuardedMind}>Állapotok megszüntetése · 1 energiakocka</button>
+                </div>}
+                {psiNotice && <small role="status">{psiNotice}</small>}
+              </section>
+            )}
             {character.subclasses?.fighter === "battle-master" && (() => {
               const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
               const maneuverLimit = battleMasterManeuverCount(fighterLevel);
@@ -9581,6 +9793,7 @@ function Index() {
                       </label>
                     )}
                     <div className="combat-rolls">
+                    {psiTelekinesisActive && attack.weaponId && <button type="button" disabled={!rollReady || pendingRolls > 0 || character.turnActionUsage?.bonusAction === true} onClick={() => void performAttackRoll(attack, undefined, true)}>Telekinézis · bónusztámadás</button>}
                     {character.subclasses?.fighter === "battle-master" && (() => {
                       const level = character.classLevels.find(item => item.classId === "fighter")?.level ?? 0;
                       const known = knownBattleMasterManeuvers(level, character.subclasses?.fighter, character.fighterBattleMasterManeuverIds ?? []);
