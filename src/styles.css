@@ -1748,3 +1748,23 @@ body {
 .ddb-app .pack button {color:var(--shine);background:var(--ct-accent-soft);font-size:14px;cursor:pointer}
 .ddb-app .pack button:disabled {opacity:.55}
 @media(max-width:540px){.pack-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pack-stats>div:last-child{grid-column:1/-1}.pack-buttons button{flex:1 1 105px}}
+
+.journal-tools {display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.journal-tools :is(input,select) {min-width:0;width:100%;min-height:44px;background:var(--ink);border:1px solid var(--hairline);border-radius:9px;color:var(--ct-text);font-size:16px;padding:8px}
+.journal p {color:var(--ct-muted);margin:10px 0;font-size:13px}
+.ddb-app .journal ol {gap:12px}
+.ddb-app .journal li {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;background:var(--ct-card);border:1px solid var(--hairline);border-radius:14px;padding:16px;align-items:start}
+.ddb-app .journal li[data-special=true] {border-color:#d6ad61;background:linear-gradient(115deg,#c9943524,transparent),var(--ct-card)}
+.ddb-app .journal li>b {display:grid;place-items:center;min-width:52px;min-height:52px;padding:6px;border-radius:12px;background:var(--ct-accent-soft);color:var(--shine);font:bold 26px Georgia,serif}
+.journal-info {display:grid;gap:6px;overflow-wrap:anywhere;font-size:13px;color:var(--ct-muted)}
+.journal-info h4 {font:600 17px/1.35 var(--ct-heading-font);color:var(--ct-text);margin:0}
+.journal-kind,.journal-dice {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.journal-kind {color:var(--shine);font-weight:600}
+.journal-kind time {margin-left:auto;font-size:12px;color:var(--ct-muted)}
+.journal-info mark {color:#ffd78d;background:transparent;font-weight:700}
+.journal-dice span {background:var(--ink);border:1px solid var(--hairline);padding:5px 9px;border-radius:7px}
+.journal-dice b {font-size:16px;color:var(--ct-text)}
+.journal-dice [data-kept=true] {border-color:var(--ct-accent);color:var(--shine)}
+.ddb-app .journal li>:is(button,form,.ddb-feature-controls) {grid-column:1/-1;min-width:0;flex-wrap:wrap}
+.ddb-app .journal button {white-space:normal;min-height:44px}
+@media(max-width:580px){.journal-tools {grid-template-columns:minmax(0,1fr)}.ddb-app .journal li {padding:10px}.journal-kind time {margin-left:0}}
