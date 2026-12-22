@@ -7,6 +7,9 @@ import { useMemo, useEffect, useRef, useState, type FormEvent } from "react";
 import { BardSpellbook } from "@/components/BardSpellbook";
 import { EldritchKnightSpellbook } from "@/components/EldritchKnightSpellbook";
 import { EldritchKnightCombat } from "@/components/EldritchKnightCombat";
+import { EldritchKnightWarMagic, type EldritchKnightAttackChoice } from "@/components/EldritchKnightWarMagic";
+import { canUseEldritchKnightAttackAction, canUseEldritchKnightWarMagic, consumeEldritchKnightAttack, hasEldritchKnightWarMagic, isOneActionCastingTime } from "@/lib/eldritch-knight-war-magic";
+import type { EldritchKnightAttackSource } from "@/lib/character";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
 import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
 import { PSI_ENERGY_RESOURCE, PSI_RESTORABLE_POWERS, psiWarriorEnergyDieSides, psiWarriorProtectiveFieldReduction, psiWarriorSavingThrowDc, psiWarriorBulwarkTargetCount, psiWarriorResourceTransition, psiWarriorMovementDistancesValid, type PsiRestorablePower } from "@/lib/psi-warrior";
@@ -429,6 +432,7 @@ function Index() {
   const [battleMasterAttackOutcome, setBattleMasterAttackOutcome] = useState<Record<string, "hit" | "miss" | undefined>>({});
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
   const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; appliedManeuver?: { id: OpeningManeuver | "sweeping-attack"; dieSides: number } }>>({});
+  const [warMagicSourceChoice, setWarMagicSourceChoice] = useState<EldritchKnightAttackChoice>("normal");
   const [attackActionTypes, setAttackActionTypes] = useState<Record<string, "action" | "bonusAction" | "reaction">>({});
   const [reactionAttacksOnOwnTurn, setReactionAttacksOnOwnTurn] = useState<Record<string, boolean>>({});
   const [brutalStrikeAttackId, setBrutalStrikeAttackId] = useState<string | null>(null);
@@ -678,6 +682,9 @@ function Index() {
   const fighterLevel = eldritchKnightLevel(character);
   const wizardLevel = character.classLevels.find((entry) => entry.classId === "wizard")?.level ?? (character.classId === "wizard" ? character.level : 0);
   const isEldritchKnight = character.subclasses?.fighter === "eldritch-knight" && fighterLevel >= 3;
+  const hasWarMagic = hasEldritchKnightWarMagic(character);
+  const warMagicSource = warMagicSourceChoice === "surge" && !character.fighterActionSurgeUsedThisTurn ? "normal" : warMagicSourceChoice;
+  const warMagicOwnTurn = hasWarMagic && character.fighterChampionTurnStarted === true;
   const isPsiWarrior = character.subclasses?.fighter === "psi-warrior" && fighterLevel >= 3;
   const psiEnergy = derived.resources.find(resource => resource.id === PSI_ENERGY_RESOURCE);
   const psiDie = psiWarriorEnergyDieSides(fighterLevel);
@@ -1493,6 +1500,8 @@ function Index() {
   }
 
   function takeRest(rest: "short" | "long") {
+    if (hasWarMagic && pendingRolls > 0) return;
+    setWarMagicSourceChoice("normal");
     setPsiStrikeOpportunity(null);
     setPsiThrustPending(false);
     setPsiNotice("");
@@ -1548,7 +1557,7 @@ function Index() {
       // A rest lasts longer than Rage's 10-minute maximum duration.
       barbarianRageActive: false,
       barbarianRageExtensionDue: false,
-      fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false,
+      fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
       fighterBattleMasterRelentlessUsedThisTurn: false,
       barbarianRageExtendedThisTurn: false,
       barbarianWorldTreeFreeTeleportAvailable: false,
@@ -1627,6 +1636,8 @@ function Index() {
   }
 
   function startCharacterTurn() {
+    if (hasWarMagic && pendingRolls > 0) return;
+    setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted === true) {
       setSpellCastNotice("Ezt a körkezdetet már rögzítetted. Előbb zárd le az előző körödet.");
       return;
@@ -1655,7 +1666,7 @@ function Index() {
       psiWarriorBulwarkRounds: Math.max(0, (current.psiWarriorBulwarkRounds ?? 0) - 1),
       ...(current.subclasses?.fighter === "psi-warrior" && current.concentrationSpell?.spellId === "telekinesis" ? { concentrationSpell: (current.concentrationSpell.remainingSeconds ?? 600) > 6 ? { ...current.concentrationSpell, remainingSeconds: (current.concentrationSpell.remainingSeconds ?? 600) - 6 } : undefined } : {}),
       turnActionUsage: { action: false, bonusAction: false, reaction: false },
-      fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false,
+      fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
       fighterBattleMasterRelentlessUsedThisTurn: false,
       hp: { ...current.hp, current: Math.min(current.hp.max, current.hp.current + rallyHealing) },
       ...(gainsInspiration ? { heroicInspiration: true } : {}),
@@ -1667,6 +1678,8 @@ function Index() {
   }
 
   function endCharacterTurn() {
+    if (hasWarMagic && pendingRolls > 0) return;
+    setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
     setCharacter((current) => ({ ...current, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false }));
     setPsiStrikeOpportunity(null);
@@ -2441,9 +2454,22 @@ function Index() {
     }
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false, viaNaturalRecovery = false) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource) {
     if (!rollReady) return;
     setRollError("");
+    const normalEldritchKnightActionSpell = hasWarMagic && character.fighterChampionTurnStarted === true && !warMagicAttackSource && !asRitual && !viaMantleOfMajesty && isOneActionCastingTime(spell.castingTime);
+    if (warMagicAttackSource && (pendingRolls > 0 || pendingSpellDamage || viaDivineIntervention || asRitual || viaMantleOfMajesty || viaNaturalRecovery || !canUseEldritchKnightWarMagic(character, spell, warMagicAttackSource))) {
+      setRollError("A Háborús mágia csak saját köröd Támadás akciójának szabad támadásával, ismert egyakciós Varázsló-varázstrükkel használható, akciónként egyszer.");
+      return;
+    }
+    if (hasWarMagic && character.combatActive && !character.fighterChampionTurnStarted && !asRitual && isOneActionCastingTime(spell.castingTime)) {
+      setRollError("Az akcióként elmondott varázslathoz jelöld a saját köröd kezdetét.");
+      return;
+    }
+    if (normalEldritchKnightActionSpell && (character.turnActionUsage?.action || character.fighterEldritchKnightAttackActions?.normal)) {
+      setRollError("A normál akciódat már felhasználtad. A Háborús mágiát a Támadások panelen válaszd; az Akcióhullám nem használható Mágia akcióra.");
+      return;
+    }
     if (character.activeWildShapeFormId) {
       const canCastMoonCircleSpell = canCastMoonCircleSpellWhileWildShaped(
         druidLevel,
@@ -2556,8 +2582,18 @@ function Index() {
       return;
     }
     if (viaDivineIntervention && interventionResource && !reserveResource(interventionResource.id)) return;
+    const warMagicLock = warMagicAttackSource || normalEldritchKnightActionSpell ? `eldritch-knight-attack-${warMagicAttackSource ?? "normal"}` : undefined;
+    if (warMagicLock && !reserveResource(warMagicLock)) {
+      if (slot) releaseResource(slot.id);
+      if (useFreeGuidingBolt && starMapResource) releaseResource(starMapResource.id);
+      if (viaDivineIntervention && interventionResource) releaseResource(interventionResource.id);
+      return;
+    }
+    if (warMagicAttackSource) setCharacter(current => consumeEldritchKnightAttack(current, warMagicAttackSource, spell));
+    else if (normalEldritchKnightActionSpell) setCharacter(current => ({ ...current, turnActionUsage: { action: true, bonusAction: current.turnActionUsage?.bonusAction ?? false, reaction: current.turnActionUsage?.reaction ?? false } }));
     const targetCount = spellTargetCountForSlot(spell, slot?.level ?? spell.level);
     setSpellCastNotice(
+      warMagicAttackSource ? `${spellDisplayName(spell)}: Háborús mágiával elmondva, 1 támadás helyett; nincs külön akció vagy varázshely.` :
       viaNaturalRecovery
         ? `${spellDisplayName(spell)}: elmondva a Természetes felépüléssel, varázshely felhasználása nélkül.`
         : viaMantleOfMajesty
@@ -2687,7 +2723,7 @@ function Index() {
       const slotLevel = slot?.level ?? spell.level;
       const clericLevel = character.classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;
       const canGrantBlessedTempHp =
-        clericLevel >= 14 &&
+        !warMagicAttackSource && clericLevel >= 14 &&
         character.blessedStrikes === "potent-spellcasting" &&
         spell.level === 0 &&
         isClericCantrip(spell);
@@ -2713,11 +2749,11 @@ function Index() {
       if (formula && isHealingSpell && (beaconOfHopeAffectsSelf || (isLifeDomain && clericLevel >= 17))) {
         formula = maximizeHealingFormula(formula);
       }
-      if (formula && isClericCantrip(spell) && character.blessedStrikes === "potent-spellcasting") {
+      if (!warMagicAttackSource && formula && isClericCantrip(spell) && character.blessedStrikes === "potent-spellcasting") {
         formula = potentSpellcastingDamageFormula(formula, derived.abilities.wis.modifier);
       }
       if (
-        formula &&
+        !warMagicAttackSource && formula &&
         druidLevel >= 7 &&
         character.druidElementalFuryChoice === "potent-spellcasting" &&
         spell.level === 0 &&
@@ -2816,6 +2852,7 @@ function Index() {
       if (slot) releaseResource(slot.id);
       if (useFreeGuidingBolt && starMapResource) releaseResource(starMapResource.id);
       if (viaDivineIntervention && interventionResource) releaseResource(interventionResource.id);
+      if (warMagicLock) releaseResource(warMagicLock);
     }
   }
 
@@ -3455,6 +3492,14 @@ function Index() {
     setHitManeuverSelections(previous => ({ ...previous, [attack.id]: "" }));
     const attackActionType = psiBonusAttack ? "bonusAction" : opening?.id === "riposte" ? "reaction" : opening?.id === "feinting-attack" ? "action" : attackActionTypes[attack.id] ?? "action";
     const isReactionAttack = attackActionType === "reaction";
+    const trackedEldritchKnightAction = warMagicOwnTurn && attackActionType === "action";
+    const countedWarMagicSource = trackedEldritchKnightAction && warMagicSource !== "extra" ? warMagicSource : undefined;
+    if (hasWarMagic && character.combatActive && attackActionType === "action" && !warMagicOwnTurn) {
+      setRollError("Előbb jelöld a saját köröd kezdetét."); return;
+    }
+    if (countedWarMagicSource && !canUseEldritchKnightAttackAction(character, countedWarMagicSource)) {
+      setRollError("A kiválasztott Támadás akcióban nincs szabad támadás."); return;
+    }
     const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
     const isOnOwnTurn = !isReactionAttack || reactionAttacksOnOwnTurn[attack.id] === true;
     const usesBrutalStrike = brutalStrikeAttackId === attack.id && isOnOwnTurn && !opening;
@@ -3489,6 +3534,8 @@ function Index() {
           useRelentless: opening.payment === "relentless", superiorityDieSides: battleMasterSuperiorityDieSides(fighterLevel),
         }) : null;
     if (opening && (!openingResource || !reserveResource("battle-master-ambush"))) return;
+    const warMagicAttackLock = countedWarMagicSource ? `eldritch-knight-attack-${countedWarMagicSource}` : undefined;
+    if (warMagicAttackLock && !reserveResource(warMagicAttackLock)) { if (opening) releaseResource("battle-master-ambush"); return; }
     try {
     const result = await performRoll(
       `1d20${signed(attackBonus(character, attack))}`,
@@ -3539,18 +3586,21 @@ function Index() {
         },
       }));
       if (isReactionAttack && brutalStrikeAttackId === attack.id) setBrutalStrikeAttackId(null);
-      setCharacter((current) => ({
-        ...current,
+      setCharacter((current) => {
+        const tracked = countedWarMagicSource ? consumeEldritchKnightAttack(current, countedWarMagicSource) : current;
+        return {
+        ...tracked,
         turnActionUsage: {
-          action: (current.turnActionUsage?.action ?? false) || attackActionType === "action",
-          bonusAction: (current.turnActionUsage?.bonusAction ?? false) || attackActionType === "bonusAction" || opening?.id === "feinting-attack",
-          reaction: (current.turnActionUsage?.reaction ?? false) || attackActionType === "reaction",
+          action: (tracked.turnActionUsage?.action ?? false) || (attackActionType === "action" && !trackedEldritchKnightAction),
+          bonusAction: (tracked.turnActionUsage?.bonusAction ?? false) || attackActionType === "bonusAction" || opening?.id === "feinting-attack",
+          reaction: (tracked.turnActionUsage?.reaction ?? false) || attackActionType === "reaction",
         },
         ...(openingResource?.expendsSuperiorityDie ? { fighterBattleMasterSuperiorityDiceUsed: Math.min(battleMasterSuperiorityDiceCount(fighterLevel), (current.fighterBattleMasterSuperiorityDiceUsed ?? 0) + 1) } : {}),
         ...(openingResource?.expendsRelentless ? { fighterBattleMasterRelentlessUsedThisTurn: true } : {}),
-      }));
+        };
+      });
     }
-    } finally { if (opening) releaseResource("battle-master-ambush"); }
+    } finally { if (opening) releaseResource("battle-master-ambush"); if (warMagicAttackLock) releaseResource(warMagicAttackLock); }
   }
 
   function restorePsiPower(power: PsiRestorablePower) {
@@ -4627,6 +4677,7 @@ function Index() {
                       type="button"
                       className={used ? "ddb-secondary-button" : "ddb-primary-button"}
                       aria-pressed={used}
+                      disabled={key === "action" && hasWarMagic && !!character.fighterEldritchKnightAttackActions?.normal}
                       onClick={() => setCharacter((current) => ({
                         ...current,
                         turnActionUsage: {
@@ -9058,7 +9109,8 @@ function Index() {
                 <span className="ddb-eyebrow">DOBÁSOK</span>
                 <h3>Támadások</h3>
               </div>
-              <button type="button" className="ddb-secondary-button" onClick={() => {
+              <button type="button" className="ddb-secondary-button" disabled={hasWarMagic && pendingRolls > 0} onClick={() => {
+                  setWarMagicSourceChoice("normal");
                   setCharacter((current) => {
                     const barbarianLevel = current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
                     const rageTurn = advanceBarbarianRageTurn(
@@ -9086,7 +9138,8 @@ function Index() {
                         barbarianZealotFanaticalFocusUsedThisRage: false,
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
-                      fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false,
+                      ...(hasWarMagic ? { fighterChampionTurnStarted: true } : {}),
+                      fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,
                       druidPrimalStrikeUsedThisTurn: false,
                       druidMoonlightStepAdvantageUntilTurnEnd: false,
@@ -9123,7 +9176,7 @@ function Index() {
                   setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
                   setSupportNotice("");
                   setSupportConfirmed(false);
-                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined }));
+                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined }));
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});
                   setReactionAttacksOnOwnTurn({});
@@ -9505,6 +9558,10 @@ function Index() {
               );
             })()}
             {isEldritchKnight && <EldritchKnightCombat character={character} setCharacter={setCharacter} />}
+            {hasWarMagic && <EldritchKnightWarMagic character={character} spells={contentSpells} source={warMagicSource} onSourceChange={setWarMagicSourceChoice}
+              busy={!rollReady || pendingRolls > 0 || !!pendingSpellDamage}
+              onCast={(spell, source) => void castSpell(spell, false, false, undefined, false, false, source)}
+              onManualAttack={source => setCharacter(current => consumeEldritchKnightAttack(current, source))} />}
             {activeAttacks(character).length === 0 ? (
               <p className="ddb-muted">Ehhez a karakterhez még nincs támadás felvéve.</p>
             ) : (
@@ -9853,7 +9910,7 @@ function Index() {
                     })()}
                     <button
                       type="button"
-                      disabled={!rollReady || pendingRolls > 0}
+                      disabled={!rollReady || pendingRolls > 0 || (hasWarMagic && (attackActionTypes[attack.id] ?? "action") === "action" && ((character.combatActive && !warMagicOwnTurn) || (warMagicOwnTurn && warMagicSource !== "extra" && !canUseEldritchKnightAttackAction(character, warMagicSource))))}
                       onClick={() => void performAttackRoll(attack)}
                     >
                       Támadás

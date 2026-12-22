@@ -1323,6 +1323,8 @@ export function applyRest(
   return {
     ...character,
     fighterBattleMasterSuperiorityDiceUsed: 0,
+    fighterEldritchKnightAttackActions: {},
+    ...(character.subclasses?.fighter === "eldritch-knight" ? { fighterChampionTurnStarted: false, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, turnActionUsage: { action: false, bonusAction: false, reaction: false } } : {}),
     psiWarriorStrikeUsedThisTurn: false,
     psiWarriorGuardedMindAvailable: false,
     psiWarriorLeapActive: false,
