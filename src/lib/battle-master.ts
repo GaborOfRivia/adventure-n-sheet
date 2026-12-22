@@ -615,3 +615,57 @@ export function battleMasterMenacingAttackAppliesFrightened(input: {
 }): boolean {
   return input.effectActive && input.wisdomSaveFailed && input.beforeEndOfYourNextTurn;
 }
+
+
+export interface BattleMasterParryResolution {
+  /** Damage prevented, capped at the incoming damage and never below zero. */
+  damageReduction: number;
+  /** Damage remaining after Parry. */
+  damageAfterReduction: number;
+  expendsSuperiorityDie: true;
+  usesReaction: true;
+}
+
+/**
+ * PHB 2024 Parry: when another creature damages you with a melee attack
+ * roll, use your Reaction and expend a Superiority Die to reduce the
+ * damage by the die result plus your Strength or Dexterity modifier.
+ * The caller persists the Reaction and Superiority Die expenditure.
+ */
+export function resolveBattleMasterParry(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  damageFromAnotherCreature: boolean;
+  damageFromMeleeAttackRoll: boolean;
+  reactionAvailable: boolean;
+  ability: "str" | "dex";
+  strengthModifier: number;
+  dexterityModifier: number;
+  incomingDamage: number;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): BattleMasterParryResolution | null {
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  const abilityModifier = input.ability === "str"
+    ? input.strengthModifier
+    : input.dexterityModifier;
+  if (input.fighterLevel < 3 || !input.maneuverKnown
+    || !input.damageFromAnotherCreature || !input.damageFromMeleeAttackRoll
+    || !input.reactionAvailable || input.superiorityDiceAvailable < 1
+    || !Number.isFinite(abilityModifier) || !Number.isFinite(input.incomingDamage)
+    || input.incomingDamage < 0 || !validDie) return null;
+
+  const damageReduction = Math.min(
+    input.incomingDamage,
+    Math.max(0, input.superiorityDieResult + abilityModifier),
+  );
+  return {
+    damageReduction,
+    damageAfterReduction: input.incomingDamage - damageReduction,
+    expendsSuperiorityDie: true,
+    usesReaction: true,
+  };
+}
