@@ -4,7 +4,7 @@ import { EldritchKnightSpellbook } from "@/components/EldritchKnightSpellbook";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
 import { canCastMoonCircleSpellWhileWildShaped, hasBeastSpellsMaterialRestriction } from "@/lib/wild-shape-spellcasting";
 import { championHeroicRallyHealing } from "@/lib/champion-survivor";
-import { BATTLE_MASTER_MANEUVER_OPTIONS, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides, battleMasterRelentlessAvailable, resolveBattleMasterAmbush } from "@/lib/battle-master";
+import { BATTLE_MASTER_MANEUVER_OPTIONS, battleMasterManeuverCount, battleMasterSaveDc, battleMasterSuperiorityDiceCount, battleMasterSuperiorityDieSides, battleMasterRelentlessAvailable, resolveBattleMasterAmbush, resolveBattleMasterManeuverResource } from "@/lib/battle-master";
 import { WildShapeBeastCatalog } from "@/components/WildShapeBeastCatalog";
 import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
@@ -303,7 +303,8 @@ function Index() {
   const [entityName, setEntityName] = useState("");
   const [entityClassId, setEntityClassId] = useState("fighter");
   const [rollMode, setRollMode] = useState<RollMode>("normal");
-  const [battleMasterAmbushArmed, setBattleMasterAmbushArmed] = useState(false);
+  const [ambushPayment, setAmbushPayment] = useState<"die" | "relentless" | null>(null);
+  const battleMasterAmbushArmed = ambushPayment !== null;
   const [diceStatus, setDiceStatus] = useState<DiceStatus>(getDiceStatus);
   const [pendingRolls, setPendingRolls] = useState(0);
   const [rollError, setRollError] = useState("");
@@ -2976,29 +2977,40 @@ function Index() {
   ): Promise<RollResult | null> {
     if (!rollReady) return null;
     const fighterLevelForAmbush = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
-    const ambushRollType = kind === "initiative" ? "initiative" : target === "skill.stealth" ? "stealth-check" : "other";
-    const ambushResolution = battleMasterAmbushArmed
-      ? resolveBattleMasterAmbush({
-          rollType: ambushRollType,
-          maneuverKnown: character.subclasses?.fighter === "battle-master" && (character.fighterBattleMasterManeuverIds ?? []).includes("ambush") && fighterLevelForAmbush >= 3,
-          incapacitated: (character.conditions ?? []).includes("incapacitated"),
+    const strengthStealth = character.barbarianRageActive && barbarianClassLevel >= 3;
+    const ambushRollType = kind === "initiative" ? "initiative" : target === "skill.stealth" && !strengthStealth ? "stealth-check" : "other";
+    const ambushResource = battleMasterAmbushArmed
+      ? resolveBattleMasterManeuverResource({
+          fighterLevel: fighterLevelForAmbush,
+          subclass: character.subclasses?.fighter,
           superiorityDiceAvailable: Math.max(0, battleMasterSuperiorityDiceCount(fighterLevelForAmbush) - (character.fighterBattleMasterSuperiorityDiceUsed ?? 0)),
-          superiorityDieResult: 1,
+          relentlessUsedThisTurn: character.fighterBattleMasterRelentlessUsedThisTurn === true,
+          useRelentless: ambushPayment === "relentless",
           superiorityDieSides: battleMasterSuperiorityDieSides(fighterLevelForAmbush),
         })
       : null;
-    const rollFormula = ambushResolution
-      ? formula + "+1d" + battleMasterSuperiorityDieSides(fighterLevelForAmbush)
-      : formula;
+    const ambushDieSides = ambushResource?.dieSides ?? battleMasterSuperiorityDieSides(fighterLevelForAmbush);
+    const ambushResolution = battleMasterAmbushArmed
+      ? resolveBattleMasterAmbush({
+          rollType: ambushRollType,
+          maneuverKnown: character.subclasses?.fighter === "battle-master" && (character.fighterBattleMasterManeuverIds ?? []).slice(0, battleMasterManeuverCount(fighterLevelForAmbush)).includes("ambush") && fighterLevelForAmbush >= 3,
+          incapacitated: hasIncapacitatingCondition(character.conditions),
+          superiorityDiceAvailable: ambushResource ? 1 : 0,
+          superiorityDieResult: 1,
+          superiorityDieSides: ambushDieSides,
+        })
+      : null;
+    const rollFormula = ambushResolution ? formula + "+1d" + ambushDieSides : formula;
     if (battleMasterAmbushArmed && ambushRollType !== "other" && !ambushResolution) {
       setRollError("A Rajtaütés most nem használható: ellenőrizd a manővert, a Cselekvőképtelen állapotot és a Fölénykockákat.");
-      setBattleMasterAmbushArmed(false);
+      setAmbushPayment(null);
       return null;
     }
     if (kind === "save" && automaticallyFailsSavingThrow(character.conditions ?? [], target)) {
       setRollError(`${label}: a jelenlegi állapotod miatt ezt a mentődobást automatikusan elbukod.`);
       return null;
     }
+    if (ambushResolution && !reserveResource("battle-master-ambush")) return null;
     setHeroicRerollDraft(null);
     setHeroicRerollMessage(null);
     setSelectedHeroicRerollDie(null);
@@ -3010,12 +3022,18 @@ function Index() {
         : derived.rollAdjustments;
       const mode = kind === "damage" ? "normal" : resolveRollMode(rollAdjustments, target, modeOverride ?? rollMode);
       const rolledResult = await roll(rollFormula, ambushResolution ? label + " · Rajtaütés" : label, { kind, mode, critical });
-      if (ambushResolution) {
+      if (ambushResolution && ambushResource) {
         setCharacter((current) => ({
           ...current,
-          fighterBattleMasterSuperiorityDiceUsed: (current.fighterBattleMasterSuperiorityDiceUsed ?? 0) + 1,
+          ...(ambushResource.expendsSuperiorityDie
+            ? { fighterBattleMasterSuperiorityDiceUsed: Math.min(
+                battleMasterSuperiorityDiceCount(current.classLevels.find((item) => item.classId === "fighter")?.level ?? 0),
+                (current.fighterBattleMasterSuperiorityDiceUsed ?? 0) + 1,
+              ) }
+            : {}),
+          ...(ambushResource.expendsRelentless ? { fighterBattleMasterRelentlessUsedThisTurn: true } : {}),
         }));
-        setBattleMasterAmbushArmed(false);
+        setAmbushPayment(null);
       }
       if (kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true) {
         setCharacter((current) => ({ ...current, druidMoonlightStepAdvantageUntilTurnEnd: false }));
@@ -3124,7 +3142,7 @@ function Index() {
           rollerId,
           who,
           color,
-          label,
+          label: rolledResult.label,
           kind: kind === "attack" || kind === "damage" ? kind : "check",
           mode: mode === "advantage" ? "adv" : mode === "disadvantage" ? "dis" : "normal",
           crit: rawResult.critical,
@@ -3200,6 +3218,7 @@ function Index() {
       setRollError(error instanceof Error ? error.message : "A dobás nem sikerült.");
       return null;
     } finally {
+      if (ambushResolution) releaseResource("battle-master-ambush");
       setPendingRolls((count) => Math.max(0, count - 1));
     }
   }
@@ -8652,7 +8671,7 @@ function Index() {
                   setBrutalStrikeMessage(null);
                   setPendingCritical({});
                   setPendingAttackContexts({});
-                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false }));
+                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterBattleMasterRelentlessUsedThisTurn: false }));
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});
                   setReactionAttacksOnOwnTurn({});
@@ -8769,6 +8788,7 @@ function Index() {
                         value={maneuverIds[index] ?? ""}
                         onChange={(event) => {
                           const nextId = event.target.value;
+                          setAmbushPayment(null);
                           setCharacter((current) => {
                             const currentIds = current.fighterBattleMasterManeuverIds ?? [];
                             if (!nextId || currentIds.some((id, idIndex) => id === nextId && idIndex !== index)) return current;
@@ -8788,15 +8808,24 @@ function Index() {
                     </label>
                   ))}
                   {maneuverIds.includes("ambush") && (
-                    <button
-                      type="button"
-                      className={battleMasterAmbushArmed ? "ddb-primary-button" : "ddb-secondary-button"}
-                      disabled={!rollReady || (character.conditions ?? []).includes("incapacitated") || superiorityDiceUsed >= superiorityDiceMax}
-                      aria-pressed={battleMasterAmbushArmed}
-                      onClick={() => setBattleMasterAmbushArmed((armed) => !armed)}
-                    >
-                      {battleMasterAmbushArmed ? "Rajtaütés aktiválva · következő Lopakodás/kezdeményezésdobásra" : "Rajtaütés előkészítése"}
-                    </button>
+                    <div className="ddb-button-row">
+                      {(["die", "relentless"] as const).map((payment) => {
+                        if (payment === "relentless" && fighterLevel < 15) return null;
+                        const selected = ambushPayment === payment;
+                        const available = payment === "die" ? superiorityDiceUsed < superiorityDiceMax : relentlessAvailable;
+                        return (
+                          <button key={payment} type="button"
+                            className={selected ? "ddb-primary-button" : "ddb-secondary-button"}
+                            disabled={!selected && (!rollReady || hasIncapacitatingCondition(character.conditions) || !available)}
+                            aria-pressed={selected}
+                            onClick={() => setAmbushPayment(selected ? null : payment)}
+                          >
+                            Rajtaütés · {payment === "die" ? "Fölénykocka" : "Könyörtelen d8"}{selected ? " · visszavonás" : ""}
+                          </button>
+                        );
+                      })}
+                      {battleMasterAmbushArmed && <small>A következő Ügyesség (Lopakodás) próbára vagy kezdeményezésdobásra.</small>}
+                    </div>
                   )}
                   <label className="ddb-inline-edit">
                     Manőverek mentési képessége
@@ -8838,17 +8867,7 @@ function Index() {
                       Felhasználás visszavonása
                     </button>
                   </div>
-                  <div className="ddb-button-row">
-                    <button
-                      type="button"
-                      className="ddb-secondary-button"
-                      disabled={!relentlessAvailable}
-                      onClick={() => setCharacter((current) => ({ ...current, fighterBattleMasterRelentlessUsedThisTurn: true }))}
-                    >
-                      Könyörtelen d8 felhasználásának jelölése
-                    </button>
-                  </div>
-                  <small>{fighterLevel >= 15 ? "A Könyörtelen manőverhasználatkor körönként egyszer d8-cal helyettesíti az Fölénykocka elköltését; ez a jelölő nem fogyaszt Előnykockát." : "A Könyörtelen képesség a 15. Harcos-szinttől érhető el."}</small>
+                  <small>{fighterLevel >= 15 ? "A Rajtaütésnél a d8 helyettesíti a Fölénykocka elköltését; körönként egyszer használható." : "A Könyörtelen képesség a 15. Harcos-szinttől érhető el."}</small>
                   <small>A Fölénykockák rövid vagy hosszú pihenő végén automatikusan visszatöltődnek.</small>
                 </section>
               );

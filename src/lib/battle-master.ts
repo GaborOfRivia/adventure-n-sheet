@@ -92,6 +92,30 @@ export function battleMasterRelentlessDieSides(
   return battleMasterRelentlessAvailable(fighterLevel, subclass, usedThisTurn) ? 8 : null;
 }
 
+export interface BattleMasterManeuverResourceResolution {
+  dieSides: number;
+  expendsSuperiorityDie: boolean;
+  expendsRelentless: boolean;
+}
+
+/** Resolve whether a maneuver uses a normal Superiority Die or the once-per-turn Relentless d8. */
+export function resolveBattleMasterManeuverResource(input: {
+  fighterLevel: number;
+  subclass: string | undefined;
+  superiorityDiceAvailable: number;
+  relentlessUsedThisTurn: boolean;
+  useRelentless: boolean;
+  superiorityDieSides: number;
+}): BattleMasterManeuverResourceResolution | null {
+  if (!Number.isInteger(input.superiorityDieSides) || input.superiorityDieSides < 2) return null;
+  if (input.useRelentless) {
+    if (!battleMasterRelentlessAvailable(input.fighterLevel, input.subclass, input.relentlessUsedThisTurn)) return null;
+    return { dieSides: 8, expendsSuperiorityDie: false, expendsRelentless: true };
+  }
+  if (input.superiorityDiceAvailable < 1) return null;
+  return { dieSides: input.superiorityDieSides, expendsSuperiorityDie: true, expendsRelentless: false };
+}
+
 
 /** Know Your Enemy is available from Battle Master Fighter level 7. */
 export function battleMasterKnowYourEnemyAvailable(
