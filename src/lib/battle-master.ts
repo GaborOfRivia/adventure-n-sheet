@@ -769,8 +769,6 @@ export function resolveBattleMasterPushingAttack(input: {
 }
 
 
-export const BATTLE_MASTER_RALLY_RANGE_FEET = 30;
-
 export interface BattleMasterRallyResolution {
   temporaryHitPoints: number;
   rangeFeet: 30;
