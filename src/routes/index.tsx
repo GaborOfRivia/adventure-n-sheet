@@ -4770,6 +4770,10 @@ function Index() {
                       }}>{label} · {cost} pont</button>
                   ))}
                 </div>
+                <div className="ddb-inline-edit" aria-label="Szél lépte hatásai">
+                  <small>Szél lépte · 1 fókuszpont: Rohanás és Kihátrálás, valamint kétszeres ugrástávolság a köröd végéig.</small>
+                  {monkLevel >= 10 && <small>Fokozott fókusz: a fizetős Szél lépte használatakor egy beleegyező, legfeljebb Nagy méretű, 5 lábon belüli lényt is magaddal vihetsz a köröd végéig. A lény mozgása nem vált ki alkalmi támadást.</small>}
+                </div>
                 <small>A gombok rögzítik a pontköltést és a bónuszakciót. A Türelmes védelem 10. szinttől automatikusan dob ideiglenes ÉP-t; az egyéb hatásokat külön kezeld.</small>
               </section>;
             })()}
