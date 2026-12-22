@@ -1731,3 +1731,20 @@ body {
   .ready-slots { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .ready-slots > div { padding:9px; font-size:12px; }
 }
+
+.pack {display:grid;gap:12px;min-width:0}
+.pack-stats,.pack-grid,.pack .ddb-equipment-form {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:10px}
+.pack-stats>div,.pack details {padding:12px;border:1px solid var(--hairline);border-radius:12px;background:var(--ct-card);min-width:0}
+.pack-stats b {display:block;font:600 21px var(--ct-heading-font);color:var(--shine);margin-top:5px}
+.pack-stats strong {color:#ffaf95}
+.pack progress {width:100%;accent-color:var(--ct-accent)}
+.pack summary {cursor:pointer;font-size:16px;min-height:44px;padding:10px 4px;overflow-wrap:anywhere;color:var(--shine)}
+.pack summary small {display:block;margin:5px 0 0 18px;font-size:13px;color:var(--ct-muted)}
+.pack details.worn {border-left:4px solid var(--ct-accent)}
+.pack p {white-space:pre-wrap;overflow-wrap:anywhere}
+.pack-buttons {display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ddb-app .pack :is(input:not([type=checkbox]),textarea,select,button) {min-height:44px;min-width:0;max-width:100%;padding:8px;border:1px solid var(--ct-border);background:var(--ink);color:var(--ct-text);font-size:16px;border-radius:8px}
+.pack label {display:grid;gap:6px;min-width:0}
+.ddb-app .pack button {color:var(--shine);background:var(--ct-accent-soft);font-size:14px;cursor:pointer}
+.ddb-app .pack button:disabled {opacity:.55}
+@media(max-width:540px){.pack-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pack-stats>div:last-child{grid-column:1/-1}.pack-buttons button{flex:1 1 105px}}
