@@ -8866,6 +8866,38 @@ function Index() {
                       </select>
                     </label>
                   ))}
+                  {maneuverIds.includes("lunging-attack") && (
+                    <div className="ddb-button-row">
+                      {(["die", "relentless"] as const).map((payment) => {
+                        if (payment === "relentless" && fighterLevel < 15) return null;
+                        const available = payment === "die" ? superiorityDiceUsed < superiorityDiceMax : relentlessAvailable;
+                        return (
+                          <button key={payment} type="button" className="ddb-secondary-button"
+                            disabled={!available || character.turnActionUsage?.bonusAction === true || hasIncapacitatingCondition(character.conditions)}
+                            onClick={() => setCharacter((current) => {
+                              if (current.turnActionUsage?.bonusAction || hasIncapacitatingCondition(current.conditions)) return current;
+                              const resource = resolveBattleMasterManeuverResource({
+                                fighterLevel,
+                                subclass: current.subclasses?.fighter,
+                                superiorityDiceAvailable: Math.max(0, superiorityDiceMax - (current.fighterBattleMasterSuperiorityDiceUsed ?? 0)),
+                                relentlessUsedThisTurn: current.fighterBattleMasterRelentlessUsedThisTurn === true,
+                                useRelentless: payment === "relentless",
+                                superiorityDieSides,
+                              });
+                              if (!resource) return current;
+                              return {
+                                ...current,
+                                turnActionUsage: { ...current.turnActionUsage, action: current.turnActionUsage?.action ?? false, reaction: current.turnActionUsage?.reaction ?? false, bonusAction: true },
+                                ...(resource.expendsSuperiorityDie ? { fighterBattleMasterSuperiorityDiceUsed: (current.fighterBattleMasterSuperiorityDiceUsed ?? 0) + 1 } : {}),
+                                ...(resource.expendsRelentless ? { fighterBattleMasterRelentlessUsedThisTurn: true } : {}),
+                              };
+                            })}
+                          >Kitörő támadás · Dash · {payment === "die" ? "Fölénykocka" : "Könyörtelen d8"}</button>
+                        );
+                      })}
+                      <small>A feltételes többletsebzést egyelőre kézzel kell kezelni.</small>
+                    </div>
+                  )}
                   {maneuverIds.includes("ambush") && (
                     <div className="ddb-button-row">
                       {(["die", "relentless"] as const).map((payment) => {
