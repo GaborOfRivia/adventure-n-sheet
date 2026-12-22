@@ -92,7 +92,7 @@
           "name": "Türelmes védelem",
           "level": 2,
           "activation": "bonus",
-          "description": "Díjmentes Elszakadás, vagy 1 Fókuszpontért Elszakadás és Kitérés együtt. A fizetős változat 10. szinttől két Harcművészet-kockányi ideiglenes ÉP-t is ad.",
+          "description": "Díjmentes Kihátrálás, vagy 1 Fókuszpontért Kihátrálás és Kitérés együtt. A fizetős változat 10. szinttől két Harcművészet-kockányi ideiglenes ÉP-t is ad.",
           "effects": []
         },
         {
@@ -100,7 +100,7 @@
           "name": "Szél lépte",
           "level": 2,
           "activation": "bonus",
-          "description": "Díjmentes Rohanás, vagy 1 Fókuszpontért Rohanás és Elszakadás, kétszeres ugrástávval a kör végéig. 10. szinttől a fizetős változat egy 5 lábon belüli, legfeljebb Nagy, beleegyező lényt is magával vihet a kör végéig, lehetőség szerinti támadás kiváltása nélkül.",
+          "description": "Díjmentes Rohanás, vagy 1 Fókuszpontért Rohanás és Kihátrálás, kétszeres ugrástávval a kör végéig. 10. szinttől a fizetős változat egy 5 lábon belüli, legfeljebb Nagy, beleegyező lényt is magával vihet a kör végéig, lehetőség szerinti támadás kiváltása nélkül.",
           "effects": []
         },
         {
