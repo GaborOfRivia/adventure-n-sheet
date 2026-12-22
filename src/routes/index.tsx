@@ -1,3 +1,4 @@
+import { monkPatientDefenseTempHpFormula } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -4751,10 +4752,11 @@ function Index() {
                     <button key={label} type="button" className="ddb-secondary-button"
                       disabled={focus.current < cost || reservedResources.current.has(focus.id) || pendingRolls > 0 || (label.startsWith("Türelmes védelem") && cost === 1 && monkLevel >= 10 && !rollReady) || character.turnActionUsage?.bonusAction === true || hasIncapacitatingCondition(character.conditions)}
                       onClick={async () => {
-                        const grantsTempHp = label.startsWith("Türelmes védelem") && cost === 1 && monkLevel >= 10;
+                        const tempHpFormula = label.startsWith("Türelmes védelem") ? monkPatientDefenseTempHpFormula(monkLevel, cost) : null;
+                        const grantsTempHp = tempHpFormula !== null;
                         if (grantsTempHp && (!rollReady || pendingRolls > 0 || !reserveResource(focus.id))) return;
                         try {
-                          const result = grantsTempHp ? await performRoll(`2d${monkLevel >= 17 ? 12 : monkLevel >= 11 ? 10 : 8}`, "Türelmes védelem · Ideiglenes ÉP", "check", false, "monk.patient-defense", "normal") : null;
+                          const result = tempHpFormula ? await performRoll(tempHpFormula, "Türelmes védelem · Ideiglenes ÉP", "check", false, "monk.patient-defense", "normal") : null;
                           if (grantsTempHp && !result) return;
                           setCharacter(current => {
                             const remaining = current.resources?.featureUses?.[focus.id] ?? focus.max;
