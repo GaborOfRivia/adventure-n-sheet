@@ -182,8 +182,8 @@ export interface Character {
   portraitId?: string;
   /** Persisted Owlbear Rodeo CHARACTER image token assigned to this sheet. */
   linkedToken?: { id: string; name: string; sceneId: string; characterId?: string };
-  /** Preferred active copy of the character token on a specific Owlbear scene. */
-  linkedTokenSceneChoice?: { sceneId: string; tokenId: string };
+  /** Preferred active token copies by scene ID, persisted with the character. */
+  linkedTokenSceneChoices?: Record<string, string>;
   /** Manual combat/turn tracking for turn-start class features. */
   combatActive?: boolean;
   fighterChampionTurnStarted?: boolean;
@@ -873,11 +873,9 @@ export function normalizeCharacter(
       typeof r.linkedToken.sceneId === "string" && r.linkedToken.sceneId.trim().length > 0
       ? { id: r.linkedToken.id, name: r.linkedToken.name, sceneId: r.linkedToken.sceneId, ...(typeof r.linkedToken.characterId === "string" && /^[a-f0-9-]{36}$/i.test(r.linkedToken.characterId) ? { characterId: r.linkedToken.characterId } : {}) }
       : undefined,
-    linkedTokenSceneChoice: r.linkedTokenSceneChoice && typeof r.linkedTokenSceneChoice === "object" &&
-      typeof r.linkedTokenSceneChoice.sceneId === "string" && r.linkedTokenSceneChoice.sceneId.trim() &&
-      typeof r.linkedTokenSceneChoice.tokenId === "string" && r.linkedTokenSceneChoice.tokenId.trim() &&
+    linkedTokenSceneChoices: r.linkedTokenSceneChoices && typeof r.linkedTokenSceneChoices === "object" && !Array.isArray(r.linkedTokenSceneChoices) &&
       typeof r.linkedToken?.characterId === "string" && /^[a-f0-9-]{36}$/i.test(r.linkedToken.characterId)
-      ? { sceneId: r.linkedTokenSceneChoice.sceneId, tokenId: r.linkedTokenSceneChoice.tokenId }
+      ? Object.fromEntries(Object.entries(r.linkedTokenSceneChoices).slice(0, 100).filter(([sceneId, tokenId]) => sceneId.length > 0 && sceneId.length <= 256 && typeof tokenId === "string" && tokenId.length > 0 && tokenId.length <= 256))
       : undefined,
     version: 1,
     name: typeof r.name === "string" ? r.name : d.name,
