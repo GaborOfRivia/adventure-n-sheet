@@ -23,3 +23,55 @@ describe("Battle Master Relentless · PHB 2024", () => {
     expect(battleMasterRelentlessDieSides(14, "battle-master", false)).toBeNull();
   });
 });
+
+
+describe("Battle Master maneuver resource selection · PHB 2024", () => {
+  it("uses the once-per-turn d8 without expending a Superiority Die", async () => {
+    const { resolveBattleMasterManeuverResource } = await import("./battle-master");
+    expect(resolveBattleMasterManeuverResource({
+      fighterLevel: 15,
+      subclass: "battle-master",
+      superiorityDiceAvailable: 0,
+      relentlessUsedThisTurn: false,
+      useRelentless: true,
+      superiorityDieSides: 10,
+    })).toEqual({ dieSides: 8, expendsSuperiorityDie: false, expendsRelentless: true });
+  });
+
+  it("falls back to the class Superiority Die when Relentless is not selected", async () => {
+    const { resolveBattleMasterManeuverResource } = await import("./battle-master");
+    expect(resolveBattleMasterManeuverResource({
+      fighterLevel: 18,
+      subclass: "battle-master",
+      superiorityDiceAvailable: 2,
+      relentlessUsedThisTurn: false,
+      useRelentless: false,
+      superiorityDieSides: 12,
+    })).toEqual({ dieSides: 12, expendsSuperiorityDie: true, expendsRelentless: false });
+  });
+
+  it("rejects Relentless before level 15, after use, and for other subclasses", async () => {
+    const { resolveBattleMasterManeuverResource } = await import("./battle-master");
+    const base = {
+      superiorityDiceAvailable: 3,
+      relentlessUsedThisTurn: false,
+      useRelentless: true,
+      superiorityDieSides: 8,
+    };
+    expect(resolveBattleMasterManeuverResource({ ...base, fighterLevel: 14, subclass: "battle-master" })).toBeNull();
+    expect(resolveBattleMasterManeuverResource({ ...base, fighterLevel: 15, subclass: "champion" })).toBeNull();
+    expect(resolveBattleMasterManeuverResource({ ...base, fighterLevel: 15, subclass: "battle-master", relentlessUsedThisTurn: true })).toBeNull();
+  });
+
+  it("requires a Superiority Die when Relentless is not used", async () => {
+    const { resolveBattleMasterManeuverResource } = await import("./battle-master");
+    expect(resolveBattleMasterManeuverResource({
+      fighterLevel: 15,
+      subclass: "battle-master",
+      superiorityDiceAvailable: 0,
+      relentlessUsedThisTurn: false,
+      useRelentless: false,
+      superiorityDieSides: 8,
+    })).toBeNull();
+  });
+});
