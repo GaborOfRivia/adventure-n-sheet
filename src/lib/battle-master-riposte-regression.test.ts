@@ -30,13 +30,13 @@ describe("Riposte resource regression", () => {
 
 describe("Player-confirmed Riposte", () => {
   it("activates before the counterattack result is known", () => {
-    expect(activateBattleMasterRiposte(base)).toEqual({ damageDieResult: 5, usesReaction: true, expendsSuperiorityDie: true });
+    expect(activateBattleMasterRiposte(valid)).toEqual({ damageDieResult: 5, usesReaction: true, expendsSuperiorityDie: true });
   });
   it.each([[true,false,5],[false,false,0],[true,true,0]] as const)("resolves confirmed hit %s, consumed %s", (playerConfirmedHit, alreadyConsumed, expected) => {
-    expect(battleMasterRiposteDamageBonus({activation: activateBattleMasterRiposte(base), playerConfirmedHit, alreadyConsumed})).toBe(expected);
+    expect(battleMasterRiposteDamageBonus({activation: activateBattleMasterRiposte(valid), playerConfirmedHit, alreadyConsumed})).toBe(expected);
   });
   it("rejects unavailable reactions", () => {
-    expect(activateBattleMasterRiposte({...base, reactionAvailable:false})).toBeNull();
+    expect(activateBattleMasterRiposte({...valid, reactionAvailable:false})).toBeNull();
   });
   it("cannot add damage without activation", () => {
     expect(battleMasterRiposteDamageBonus({activation:null,playerConfirmedHit:true,alreadyConsumed:false})).toBe(0);
