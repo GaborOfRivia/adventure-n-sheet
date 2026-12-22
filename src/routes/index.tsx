@@ -1,3 +1,4 @@
+import { adjustHitPoints } from "@/lib/adjust-hit-points";
 import { isPortrait, makePortrait, readPortrait, removePortrait, storePortrait } from "@/lib/portrait";
 import { useMemo, useEffect, useRef, useState, type FormEvent } from "react";
 import { BardSpellbook } from "@/components/BardSpellbook";
@@ -259,9 +260,21 @@ function Index() {
   const [character, setCharacter] = useState(defaultCharacter);
   const [newDefenseKind, setNewDefenseKind] = useState<DefenseKind>("resistance");
   const [newDefenseDamageType, setNewDefenseDamageType] = useState<DamageType>("fire");
-  const [hpAdjustmentOpen, setHpAdjustmentOpen] = useState(false);
-  const [hpAdjustmentType, setHpAdjustmentType] = useState<"damage" | "healing">("damage");
-  const [hpAdjustmentAmount, setHpAdjustmentAmount] = useState("1");
+  const hpDialog = useRef<HTMLDialogElement>(null);
+  const hpInput = useRef<HTMLInputElement>(null);
+  const [hpAdjustmentAmount, setHpAdjustmentAmount] = useState("");
+  const hpAmount = Number(hpAdjustmentAmount);
+  const validHpAmount = Number.isSafeInteger(hpAmount) && hpAmount > 0;
+  function showHpControls() {
+    setHpAdjustmentAmount("");
+    hpDialog.current?.showModal();
+    hpInput.current?.focus();
+  }
+  function applyHpChange(type: "damage" | "healing") {
+    if (!validHpAmount || !hpDialog.current?.open) return;
+    setCharacter(current => adjustHitPoints(current, maxHp, type, hpAmount));
+    hpDialog.current.close();
+  }
   const [obr, setObr] = useState<OBR | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -3765,12 +3778,31 @@ function Index() {
             <Pencil size={17} aria-hidden="true" />Karakteralkotó
           </button>
         </nav>
+        <dialog ref={hpDialog} className="combat-hp-dialog" aria-labelledby="hp-dialog-title">
+          <h2 id="hp-dialog-title">Életerő módosítása</h2>
+          <p>{Math.min(character.hp.current, maxHp)} / {maxHp} ÉP · {character.hp.temp} ideiglenes ÉP</p>
+          <label>Mennyiség
+            <input ref={hpInput} type="number" step="1" min="1" inputMode="numeric" placeholder="0"
+              value={hpAdjustmentAmount} onChange={event => setHpAdjustmentAmount(event.target.value)} />
+          </label>
+          <div className="combat-hp-buttons">
+            {(["damage", "healing"] as const).map(type => {
+              const next = adjustHitPoints(character, maxHp, type, hpAmount);
+              return <button type="button" key={type} disabled={!validHpAmount} onClick={() => applyHpChange(type)}>
+                {type === "damage" ? "− Sebzés" : "+ Gyógyítás"}
+                {validHpAmount && <small>{next.hp.current} ÉP · {next.hp.temp} ideiglenes</small>}
+              </button>;
+            })}
+          </div>
+          <small>A sebzés először az ideiglenes ÉP-t csökkenti. A gyógyítás a maximális ÉP-ig hat.</small>
+          <button type="button" className="ddb-secondary-button" onClick={() => hpDialog.current?.close()}>Mégse</button>
+        </dialog>
         {!editing && <div className="sheet-vitals" role="group" aria-label="Harci értékek">
-          <div className="sheet-life">
-            <Heart aria-hidden="true" size={17} /><span>Életerő</span>
+          <button type="button" className="sheet-life" onClick={showHpControls} aria-haspopup="dialog" disabled={!hydrated}>
+            <Heart aria-hidden="true" size={17} /><span>ÉP ±</span>
             <strong>{Math.min(character.hp.current, maxHp)} / {maxHp}{character.hp.temp > 0 && <em> +{character.hp.temp}</em>}</strong>
             <progress aria-label="Életerő" max={Math.max(1, maxHp)} value={Math.max(0, Math.min(character.hp.current, maxHp))} />
-          </div>
+          </button>
           <div><Shield size={17} aria-hidden="true" /><span>Páncél</span><strong>{armorClass}</strong></div>
           <button type="button" disabled={!rollReady || isRolling} aria-label={`Kezdeményezés dobása ${signed(derived.initiative)}`}
             onClick={() => void performRoll(`1d20${signed(derived.initiative)}`, "Kezdeményezés", "initiative")}>
@@ -4096,6 +4128,81 @@ function Index() {
             {importMessage && <small role="status">{importMessage}</small>}
           </div>
         </aside>}
+        {(page === "combat" || page === "overview") && (
+          <section className="combat-command" aria-label="Harci áttekintés">
+            {(page === "combat" || character.combatActive) && <>
+            <div className="combat-turn" aria-label="Körkezelés">
+              <strong>{character.fighterChampionTurnStarted ? "Saját kör" : "Körkezelés"}</strong>
+              <label>
+                <input type="checkbox" checked={character.combatActive === true} onChange={(event) => setCharacter((current) => ({ ...current, combatActive: event.target.checked }))} />
+                Harc aktív
+              </label>
+              <div className="ddb-choice-row">
+                <button type="button" className="ddb-primary-button" onClick={startCharacterTurn} disabled={character.fighterChampionTurnStarted === true}>
+                  Köröm kezdete
+                </button>
+                <button type="button" className="ddb-secondary-button" onClick={endCharacterTurn} disabled={character.fighterChampionTurnStarted !== true}>
+                  Köröm lezárása
+                </button>
+              </div>
+              <small>Az új kör visszaállítja az akciójelölőket.</small>
+              {character.heroicInspiration === true && (
+                <small>Hősi ihlet rendelkezésre áll. Egy dobás után a Dobásnaplóban választhatsz ki egyetlen kockát újradobásra.</small>
+              )}
+            </div>
+            <div className="combat-actions" role="group" aria-label="Körön belüli akciók">
+              <div className="ddb-choice-row">
+                {([
+                  ["action", "Akció"],
+                  ["bonusAction", "Bónuszakció"],
+                  ["reaction", "Reakció"],
+                ] as const).map(([key, label]) => {
+                  const used = character.turnActionUsage?.[key] ?? false;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className={used ? "ddb-secondary-button" : "ddb-primary-button"}
+                      aria-pressed={used}
+                      onClick={() => setCharacter((current) => ({
+                        ...current,
+                        turnActionUsage: {
+                          action: current.turnActionUsage?.action ?? false,
+                          bonusAction: current.turnActionUsage?.bonusAction ?? false,
+                          reaction: current.turnActionUsage?.reaction ?? false,
+                          [key]: !current.turnActionUsage?.[key],
+                        },
+                      }))}
+                    >
+                      <strong>{label}</strong><span>{used ? "Felhasználva" : "Elérhető"}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <small>Támadáskor a jelölő automatikusan változik. Koppintással javíthatod.</small>
+            </div>
+            </>}
+            <div className="combat-effects" aria-label="Aktív állapotok és hatások">
+              {character.conditions.map(condition => <span className="combat-condition" key={condition}>{CONDITION_LABELS[condition]}</span>)}
+              {character.barbarianRageActive && <span>Dühöngés</span>}
+              {activeWildShapeForm && <span>Vad alak · {activeWildShapeForm.name}</span>}
+              {character.druidStarryFormActive && <span>Csillagforma</span>}
+              {character.druidWrathOfSeaActive && <span>A tenger haragja</span>}
+              {character.concentrationSpell && <span>Összpontosítás · {character.concentrationSpell.name}</span>}
+              {(character.activeSpellEffects ?? []).map((effect, index) => <span key={effect.spellId + index}>{effect.name}</span>)}
+            </div>
+            {page === "combat" && derived.resources.length > 0 && (
+              <div className="combat-pools" aria-label="Kasztképességek használatai">
+                {derived.resources.map(resource => (
+                  <div key={resource.id}>
+                    <span>{resource.name}</span><strong>{resource.current} / {resource.max}</strong>
+                    <progress aria-label={resource.name} max={Math.max(1, resource.max)} value={resource.current} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
         <div className="ddb-roll-toolbar" aria-label="Dobás módja">
             <span>Dobás módja</span>
             <div>
@@ -4469,99 +4576,9 @@ function Index() {
                     }}
                   />
                 </label>
-                <div className="ddb-feature-controls">
-                  <button
-                    type="button"
-                    className="ddb-secondary-button"
-                    onClick={() => setHpAdjustmentOpen((open) => !open)}
-                  >
-                    {hpAdjustmentOpen ? "Sebzés / gyógyítás bezárása" : "Sebzés / gyógyítás"}
-                  </button>
-                  {hpAdjustmentOpen && (
-                    <div className="ddb-defense-add">
-                      <select
-                        aria-label="Életerő módosításának típusa"
-                        value={hpAdjustmentType}
-                        onChange={(event) => setHpAdjustmentType(event.target.value as "damage" | "healing")}
-                      >
-                        <option value="damage">Sebzés</option>
-                        <option value="healing">Gyógyítás</option>
-                      </select>
-                      <input
-                        aria-label="Sebzés vagy gyógyítás értéke"
-                        type="number"
-                        min="1"                        step="1"
-                        inputMode="numeric"
-                        value={hpAdjustmentAmount}
-                        onChange={(event) => setHpAdjustmentAmount(event.target.value)}
-                      />
-                      <button
-                        type="button"
-                        className="ddb-primary-button"
-                        disabled={!Number.isInteger(Number(hpAdjustmentAmount)) || Number(hpAdjustmentAmount) <= 0}
-                        onClick={() => {
-                          const amount = Math.floor(Number(hpAdjustmentAmount));
-                          if (!Number.isFinite(amount) || amount <= 0) return;
-                          setCharacter((current) => {
-                            if (hpAdjustmentType === "healing") {
-                              const healed = Math.min(maxHp, current.hp.current + amount);
-                              return {
-                                ...current,
-                                hp: { ...current.hp, current: healed },
-                                resources: {
-                                  ...current.resources,
-                                  ...(healed > 0 ? { deathSaves: { successes: 0, failures: 0 } } : {}),
-                                },
-                              };
-                            }
-                            const absorbedByTempHp = Math.min(current.hp.temp, amount);
-                            const remainingDamage = amount - absorbedByTempHp;
-                            const instantDeath =
-                              current.hp.current > 0 &&
-                              remainingDamage >= current.hp.current + maxHp;
-                            const nextCurrentHp = Math.max(0, current.hp.current - remainingDamage);
-                            const endsDruidForms = shouldEndDruidFormsOnZeroHitPoints(nextCurrentHp) || instantDeath;
-                            return {
-                              ...current,
-                              hp: {
-                                ...current.hp,
-                                temp: current.hp.temp - absorbedByTempHp,
-                                current: nextCurrentHp,
-                              },
-                              ...(endsDruidForms ? {
-                                activeWildShapeFormId: undefined,
-                                wildShapeRemainingSeconds: undefined,
-                                druidNatureSanctuaryActive: false,
-                                druidNatureSanctuaryRemainingSeconds: 0,
-                                druidNatureSanctuaryLocation: undefined,
-                                druidWrathOfSeaActive: false,
-                                druidWrathOfSeaRemainingSeconds: 0,
-                                druidStarryFormActive: false,
-                                druidStarryFormRemainingSeconds: 0,
-                              } : {}),
-                              resources: {
-                                ...current.resources,
-                                deathSaves: {
-                                  ...(current.resources.deathSaves ?? { successes: 0, failures: 0 }),
-                                  ...(instantDeath ? { instantDeath: true, failures: 3 } : {}),
-                                },
-                              },
-                            };
-                          });
-                          setSpellCastNotice(
-                            hpAdjustmentType === "healing"
-                              ? `Gyógyítás: +${amount} ÉP (a maximális ÉP fölé nem emelkedhet).`
-                              : `Sebzés: ${amount}. Az ideiglenes ÉP nyeli el először a sebzést.`,
-                          );
-                          setHpAdjustmentAmount("1");
-                        }}
-                      >
-                        Alkalmazás
-                      </button>
-                    </div>
-                  )}
-                  <small>A sebzés először az ideiglenes ÉP-t csökkenti. A gyógyítás nem lépheti túl a maximális ÉP-t.</small>
-                </div>
+                <button type="button" className="ddb-secondary-button" aria-haspopup="dialog" onClick={showHpControls}>
+                  − Sebzés / + Gyógyítás
+                </button>
                 <label className="ddb-inline-edit">
                   Ideiglenes életerő
                   <input
@@ -4638,57 +4655,6 @@ function Index() {
             <div className="ddb-panel-heading">
               <h3>ERŐFORRÁSOK ÉS ÁLLAPOTOK</h3>
               <span>✦</span>
-            </div>
-            <div className="ddb-feature-controls" aria-label="Körkezelés">
-              <strong>Körkezelés</strong>
-              <label>
-                <input type="checkbox" checked={character.combatActive === true} onChange={(event) => setCharacter((current) => ({ ...current, combatActive: event.target.checked }))} />
-                Harc aktív
-              </label>
-              <div className="ddb-choice-row">
-                <button type="button" className="ddb-primary-button" onClick={startCharacterTurn} disabled={character.fighterChampionTurnStarted === true}>
-                  Köröm kezdete
-                </button>
-                <button type="button" className="ddb-secondary-button" onClick={endCharacterTurn} disabled={character.fighterChampionTurnStarted !== true}>
-                  Köröm lezárása
-                </button>
-              </div>
-              <small>A körkezdet egyszer rögzíthető, és visszaállítja az akciójelölőket. A Hősies talpra állás a feltételek teljesülésekor automatikusan gyógyít; a Hősies harcos harcban Hősi ihletet ad, ha még nincs.</small>
-              {character.heroicInspiration === true && (
-                <small>Hősi ihlet rendelkezésre áll. Egy dobás után a Dobásnaplóban választhatsz ki egyetlen kockát újradobásra.</small>
-              )}
-            </div>
-            <div className="ddb-feature-controls" aria-label="Körön belüli akciók">
-              <strong>Körön belüli akciók</strong>
-              <div className="ddb-choice-row">
-                {([
-                  ["action", "Akció"],
-                  ["bonusAction", "Bónusz akció"],
-                  ["reaction", "Reakció"],
-                ] as const).map(([key, label]) => {
-                  const used = character.turnActionUsage?.[key] ?? false;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      className={used ? "ddb-secondary-button" : "ddb-primary-button"}
-                      aria-pressed={used}
-                      onClick={() => setCharacter((current) => ({
-                        ...current,
-                        turnActionUsage: {
-                          action: current.turnActionUsage?.action ?? false,
-                          bonusAction: current.turnActionUsage?.bonusAction ?? false,
-                          reaction: current.turnActionUsage?.reaction ?? false,
-                          [key]: !used,
-                        },
-                      }))}
-                    >
-                      {label} · {used ? "Felhasználva" : "Elérhető"}
-                    </button>
-                  );
-                })}
-              </div>
-              <small>A támadás indításakor a kiválasztott akciótípus automatikusan felhasználtnak jelöli; a jelölők kézzel is módosíthatók.</small>
             </div>
             <div className="ddb-rest-actions">
               <button type="button" onClick={() => takeRest("short")}>
@@ -8967,7 +8933,7 @@ function Index() {
                   <div className="ddb-attack-row" key={attack.id}>
                     <div>
                       <strong>{attack.name}</strong>
-                      <small>
+                      <small className="combat-attack-stats">
                         Támadás {signed(attackBonus(character, attack))} ·{" "}
                         {damageFormula(character, attack)}{character.barbarianRageActive && attack.ability === "str" ? ` +${(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 16 ? 4 : (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 9 ? 3 : 2} Dühöngés` : ""} {attack.damageType}
                       </small>
@@ -9270,6 +9236,7 @@ function Index() {
                         Ez a reakció a saját körömben történik
                       </label>
                     )}
+                    <div className="combat-rolls">
                     <button
                       type="button"
                       disabled={!rollReady}
@@ -9284,6 +9251,7 @@ function Index() {
                     >
                       Sebzés{pendingCritical[attack.id] ? " · kritikus" : ""}
                     </button>
+                    </div>
                   </div>
                 ))}
               </div>
