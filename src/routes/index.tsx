@@ -1,4 +1,4 @@
-import { monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
+import { monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -453,6 +453,7 @@ function Index() {
   const [monkDeflectIncomingDamage, setMonkDeflectIncomingDamage] = useState(0);
   const [monkDeflectDamageType, setMonkDeflectDamageType] = useState("bludgeoning");
   const [monkDeflectCanRedirect, setMonkDeflectCanRedirect] = useState(false);
+  const [monkDeflectRedirectRoll, setMonkDeflectRedirectRoll] = useState<{ total: number; damageType: string; saveDC: number } | null>(null);
   const [pendingSpellDamage, setPendingSpellDamage] = useState<{
     spellName: string;
     formula: string;
@@ -4831,10 +4832,10 @@ function Index() {
                 {monkLevel >= 3 && <div className="ddb-inline-edit" aria-label="Támadások eltérítése">
                   <strong>Támadások eltérítése · reakció</strong>
                   <label>Beérkező sebzés
-                    <input type="number" min={0} step={1} value={monkDeflectIncomingDamage} onChange={(event) => { setMonkDeflectIncomingDamage(Math.max(0, Number(event.currentTarget.value) || 0)); setMonkDeflectCanRedirect(false); }} />
+                    <input type="number" min={0} step={1} value={monkDeflectIncomingDamage} onChange={(event) => { setMonkDeflectIncomingDamage(Math.max(0, Number(event.currentTarget.value) || 0)); setMonkDeflectCanRedirect(false); setMonkDeflectRedirectRoll(null); }} />
                   </label>
                   <label>Sebzéstípus
-                    <select value={monkDeflectDamageType} onChange={(event) => { setMonkDeflectDamageType(event.currentTarget.value); setMonkDeflectCanRedirect(false); }}>
+                    <select value={monkDeflectDamageType} onChange={(event) => { setMonkDeflectDamageType(event.currentTarget.value); setMonkDeflectCanRedirect(false); setMonkDeflectRedirectRoll(null); }}>
                       {DAMAGE_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
                     </select>
                   </label>
@@ -4854,6 +4855,7 @@ function Index() {
                           turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), reaction: true },
                         });
                         setMonkDeflectCanRedirect(resolved.canRedirect);
+                        setMonkDeflectRedirectRoll(null);
                         setSpellCastNotice(`Támadások eltérítése: ${resolved.damagePrevented} sebzést hárítottál, ${resolved.damageTaken} maradt. ${resolved.canRedirect ? "A teljes sebzést kivédted: 1 Fókuszpontért átirányíthatod a hatást egy megfelelő célpontra." : "Az átirányítás nem használható."} A maradék sebzést külön vezesd át az ÉP-re.`);
                       } finally { releaseResource("monk.deflect-attacks"); }
                     }}>Sebzéscsökkentés dobása · reakció</button>
@@ -4869,10 +4871,24 @@ function Index() {
                           return { ...current, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: remaining - 1 } } };
                         });
                         setMonkDeflectCanRedirect(false);
-                        setSpellCastNotice(`Támadások eltérítése: ${result.total} ${monkDeflectDamageType} sebzés; a kiválasztott célpont Ügyesség mentődobást tesz (DC ${8 + derived.proficiencyBonus + derived.abilities.wis.modifier}), siker esetén nincs sebzés. Válassz megfelelő célpontot.`);
+                        const saveDC = 8 + derived.proficiencyBonus + derived.abilities.wis.modifier;
+                        setMonkDeflectRedirectRoll({ total: result.total, damageType: monkDeflectDamageType, saveDC });
+                        setSpellCastNotice(`Támadások eltérítése: ${result.total} ${monkDeflectDamageType} sebzés; a kiválasztott célpont Ügyesség mentődobást tesz (DC ${saveDC}). A mentődobás eredményét az alábbi gombokkal rögzítsd.`);
                       } finally { releaseResource(focus.id); }
                     }}>Visszacsapás · 1 fókuszpont</button>}
-                  <small>3. szinttől zúzó, szúró és vágó sebzés ellen, 13. szinttől minden sebzéstípus ellen. A fennmaradó sebzés és a célpont mentődobása manuális.</small>
+                  {monkDeflectRedirectRoll && <div className="ddb-inline-edit" aria-label="Visszacsapás mentődobásának eredménye">
+                    <strong>Visszacsapás · Ügyesség mentődobás DC {monkDeflectRedirectRoll.saveDC}</strong>
+                    <button type="button" className="ddb-secondary-button" onClick={() => {
+                      const damage = monkDeflectRedirectDamage(monkDeflectRedirectRoll.total, false);
+                      setSpellCastNotice(`Sikertelen mentődobás: a célpont ${damage} ${monkDeflectRedirectRoll.damageType} sebzést szenved el. A célpont ÉP-jét a célpont saját lapján kezeld.`);
+                      setMonkDeflectRedirectRoll(null);
+                    }}>Elbukta · teljes sebzés</button>
+                    <button type="button" className="ddb-secondary-button" onClick={() => {
+                      setSpellCastNotice("Sikeres mentődobás: a célpont nem szenved sebzést a visszacsapástól.");
+                      setMonkDeflectRedirectRoll(null);
+                    }}>Sikerült · 0 sebzés</button>
+                  </div>}
+                  <small>3. szinttől zúzó, szúró és vágó sebzés ellen, 13. szinttől minden sebzéstípus ellen. A fennmaradó sebzés automatikusan átvezethető az ÉP-re; a célpont sebzését a célpont lapján kell alkalmazni.</small>
                 </div>}
                 <small>A gombok rögzítik a pontköltést és a bónuszakciót. A Türelmes védelem 10. szinttől automatikusan dob ideiglenes ÉP-t; az egyéb hatásokat külön kezeld.</small>
               </section>;
