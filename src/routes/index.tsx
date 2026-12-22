@@ -1,4 +1,4 @@
-import { monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
+import { monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -4737,6 +4737,42 @@ function Index() {
                 <div className="ddb-panel-heading"><h3>Fókuszpontok</h3><strong>{focus.current} / {focus.max}</strong></div>
                 <progress aria-label="Elérhető fókuszpontok" max={Math.max(1, focus.max)} value={focus.current} />
                 <p>Rövid vagy hosszú pihenő végén minden elköltött pont visszatér.</p>
+                {(() => {
+                  const metabolism = derived.resources.find(resource => resource.id === "monk.uncanny-metabolism");
+                  const formula = monkUncannyMetabolismFormula(monkLevel);
+                  if (!metabolism || !formula) return null;
+                  return <div className="ddb-inline-edit" aria-label="Rendkívüli anyagcsere">
+                    <button type="button" className="ddb-secondary-button"
+                      disabled={!rollReady || pendingRolls > 0 || metabolism.current < 1 || reservedResources.current.has(metabolism.id) || reservedResources.current.has(focus.id)}
+                      onClick={async () => {
+                        if (!rollReady || pendingRolls > 0 || !reserveResource(metabolism.id)) return;
+                        try {
+                          const healing = await performRoll(formula, "Rendkívüli anyagcsere · gyógyulás", "heal", false, "monk.uncanny-metabolism", "normal");
+                          if (!healing) return;
+                          setCharacter(current => {
+                            const featureUses = current.resources?.featureUses ?? {};
+                            const currentUses = featureUses[metabolism.id] ?? metabolism.max;
+                            const remaining = featureUses[focus.id] ?? focus.max;
+                            const resolved = monkResolveUncannyMetabolism(monkLevel, currentUses, remaining, focus.max, current.hp.current, derived.hitPoints.max, healing.total);
+                            if (!resolved) return current;
+                            return {
+                              ...current,
+                              hp: { ...current.hp, current: resolved.hitPoints },
+                              resources: { ...current.resources, featureUses: {
+                                ...featureUses,
+                                [metabolism.id]: resolved.usesRemaining,
+                                [focus.id]: resolved.focusRemaining,
+                              } },
+                            };
+                          });
+                          setSpellCastNotice("Rendkívüli anyagcsere: gyógyulás és a Fókuszpontok visszatöltése rögzítve. Csak kezdeményezésdobáskor használd; hosszú pihenésenként egyszer.");
+                        } finally {
+                          releaseResource(metabolism.id);
+                        }
+                      }}>Rendkívüli anyagcsere · {metabolism.current}/{metabolism.max} használat</button>
+                    <small>Kezdeményezésdobáskor választható. Visszatölti az összes Fókuszpontot, és 1 Harcművészet-kocka + szerzetesi szint ÉP-t gyógyít. Hosszú pihenésenként egyszer.</small>
+                  </div>;
+                })()}
                 <div className="ddb-inline-edit">
                   <button type="button" className="ddb-secondary-button" aria-label="Egy fókuszpont elköltése" disabled={focus.current <= 0} onClick={() => adjustFocus(1)}>−</button>
                   <button type="button" className="ddb-secondary-button" aria-label="Egy fókuszpont visszaállítása" disabled={focus.current >= focus.max} onClick={() => adjustFocus(-1)}>+</button>
