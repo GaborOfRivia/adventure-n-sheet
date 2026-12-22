@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import type { Character, EldritchKnightAttackSource } from "@/lib/character";
 import type { SpellRule } from "@/types/rules";
 import { spellDisplayName } from "@/lib/rules";

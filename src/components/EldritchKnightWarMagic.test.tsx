@@ -1,12 +1,49 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import React, { act, type ReactElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
 import { defaultCharacter, type Character } from "@/lib/character";
 import { BUILTIN_CONTENT } from "@/lib/content";
 import { consumeEldritchKnightAttack } from "@/lib/eldritch-knight-war-magic";
 import { EldritchKnightWarMagic } from "./EldritchKnightWarMagic";
 
-afterEach(cleanup);
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+let host: HTMLDivElement;
+let root: Root | undefined;
+afterEach(() => {
+  if (root) act(() => root!.unmount());
+  root = undefined;
+  host?.remove();
+});
+function render(element: ReactElement) {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+  const rerender = (next: ReactElement) => act(() => root!.render(next));
+  rerender(element);
+  return { rerender };
+}
+function picker() {
+  const select = Array.from(host.querySelectorAll("label")).find(label => label.textContent?.startsWith("Varázstrükk a támadás helyett"))?.querySelector("select");
+  if (!select) throw new Error("Missing cantrip selector");
+  return select;
+}
+function chooseFire(select = picker()) {
+  act(() => {
+    select.value = "fire-bolt";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
+function findButton(name: string) {
+  return Array.from(host.querySelectorAll("button")).find(button => button.textContent === name);
+}
+function button(name: string) {
+  const found = findButton(name);
+  if (!found) throw new Error("Missing button: " + name);
+  return found;
+}
+function click(element: HTMLButtonElement) { act(() => element.click()); }
+function option(name: string) { return Array.from(host.querySelectorAll("option")).find(item => item.textContent === name); }
 const spells = BUILTIN_CONTENT.spells;
 const fire = spells.find(spell => spell.id === "fire-bolt")!;
 const pc = (extra: Partial<Character> = {}): Character => ({
@@ -20,40 +57,40 @@ describe("War Magic combat controls", () => {
   it("offers only eligible learned cantrips and submits the cast as an attack replacement", () => {
     const p = props();
     render(<EldritchKnightWarMagic {...p} />);
-    const picker = screen.getByLabelText("Varázstrükk a támadás helyett");
-    expect(within(picker).getAllByRole("option").map(option => (option as HTMLOptionElement).value)).toEqual(["", "fire-bolt"]);
-    const button = screen.getByRole("button", { name: "Elmondás · 1 támadás helyett" }) as HTMLButtonElement;
-    expect(button.disabled).toBe(true);
-    fireEvent.change(picker, { target: { value: "fire-bolt" } });
-    expect(button.disabled).toBe(false);
-    fireEvent.click(button);
+    const select = picker();
+    expect(Array.from(select.options).map(option => option.value)).toEqual(["", "fire-bolt"]);
+    const cast = button("Elmondás · 1 támadás helyett");
+    expect(cast.disabled).toBe(true);
+    chooseFire(select);
+    expect(cast.disabled).toBe(false);
+    click(cast);
     expect(p.onCast).toHaveBeenCalledWith(fire, "normal");
   });
   it("disables a second cantrip after the first without disabling the remaining attack", () => {
     const p = props();
     const { rerender } = render(<EldritchKnightWarMagic {...p} />);
-    fireEvent.change(screen.getByLabelText("Varázstrükk a támadás helyett"), { target: { value: "fire-bolt" } });
+    chooseFire();
     rerender(<EldritchKnightWarMagic {...p} character={consumeEldritchKnightAttack(p.character, "normal", fire)} />);
-    expect((screen.getByRole("button", { name: "Elmondás · 1 támadás helyett" }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole("button", { name: "Más, kézzel kezelt támadás jelölése" }) as HTMLButtonElement).disabled).toBe(false);
-    expect(screen.getByText(/1\/2 támadás felhasználva/)).toBeTruthy();
+    expect(button("Elmondás · 1 támadás helyett").disabled).toBe(true);
+    expect(button("Más, kézzel kezelt támadás jelölése").disabled).toBe(false);
+    expect(host.textContent).toContain("1/2 támadás felhasználva");
   });
   it("exposes the separate Action Surge source only after activation", () => {
     const p = props();
     const { rerender } = render(<EldritchKnightWarMagic {...p} />);
-    expect(screen.queryByRole("option", { name: "Akcióhullám · Támadás akció" })).toBeNull();
+    expect(option("Akcióhullám · Támadás akció")).toBeUndefined();
     rerender(<EldritchKnightWarMagic {...p} character={pc({ fighterActionSurgeUsedThisTurn: true })} source="surge" />);
-    expect(screen.getByRole("option", { name: "Akcióhullám · Támadás akció" })).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Varázstrükk a támadás helyett"), { target: { value: "fire-bolt" } });
-    fireEvent.click(screen.getByRole("button", { name: "Elmondás · 1 támadás helyett" }));
+    expect(option("Akcióhullám · Támadás akció")).toBeTruthy();
+    chooseFire();
+    click(button("Elmondás · 1 támadás helyett"));
     expect(p.onCast).toHaveBeenCalledWith(fire, "surge");
   });
   it("does not offer spell replacement for exceptional extra attacks or outside the own turn", () => {
     const p = props();
     const { rerender } = render(<EldritchKnightWarMagic {...p} source="extra" />);
-    expect(screen.queryByRole("button", { name: "Elmondás · 1 támadás helyett" })).toBeNull();
+    expect(findButton("Elmondás · 1 támadás helyett")).toBeUndefined();
     rerender(<EldritchKnightWarMagic {...p} character={pc({ fighterChampionTurnStarted: false })} />);
-    fireEvent.change(screen.getByLabelText("Varázstrükk a támadás helyett"), { target: { value: "fire-bolt" } });
-    expect((screen.getByRole("button", { name: "Elmondás · 1 támadás helyett" }) as HTMLButtonElement).disabled).toBe(true);
+    chooseFire();
+    expect(button("Elmondás · 1 támadás helyett").disabled).toBe(true);
   });
 });
