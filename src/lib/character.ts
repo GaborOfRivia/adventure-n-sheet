@@ -117,7 +117,12 @@ export interface CharacterResourceState {
 }
 
 export type EquipmentSlot = "armor" | "shield" | "head" | "cloak" | "hands" | "feet" | "ring" | "neck" | "belt" | "other";
+export const currencies = ["cp","sp","ep","gp","pp"] as const;
 export interface EquipmentEntry {
+  kind?: "weapon" | "consumable" | "gear";
+  magic?: boolean;
+  attuned?: boolean;
+  attackId?: string;
   id: string;
   itemId?: string;
   name: string;
@@ -336,6 +341,8 @@ export interface Character {
   itemIds?: string[];
   /** Full player-managed inventory; itemIds remains for legacy saves. */
   equipment?: EquipmentEntry[];
+  coins?: Partial<Record<typeof currencies[number], number>>;
+  carryFactor?: number;
   /** Saved Beast forms for the Druid Wild Shape page. */
   wildShapeForms?: WildShapeForm[];
   /** ID of the currently active saved Wild Shape form. */
@@ -697,6 +704,7 @@ export function normalizeCharacter(
 ): Character | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Partial<Character>;
+  let attunedCount = 0;
   const d = defaultCharacter();
   const classes = contentPacks.flatMap((pack) => pack.classes);
   const speciesRules = contentPacks.flatMap((pack) => pack.species);
@@ -958,6 +966,11 @@ export function normalizeCharacter(
     itemIds: Array.isArray(r.itemIds)
       ? r.itemIds.filter((id): id is string => typeof id === "string")
       : [],
+    coins: Object.fromEntries(currencies.map(key => {
+      const n = r.coins?.[key];
+      return [key, typeof n === "number" && Number.isSafeInteger(n) && n > 0 ? n : 0];
+    })),
+    carryFactor: [7.5,15,30,60,120].includes(r.carryFactor ?? 0) ? r.carryFactor : 15,
     equipment: Array.isArray(r.equipment)
       ? r.equipment.filter((entry): entry is EquipmentEntry => Boolean(entry) && typeof entry === "object").slice(0, 200).flatMap((entry, index) => {
           const candidate = entry as EquipmentEntry;
@@ -968,6 +981,10 @@ export function normalizeCharacter(
             id: typeof candidate.id === "string" && candidate.id.trim() ? candidate.id.trim().slice(0, 100) : `equipment-${index + 1}`,
             ...(typeof candidate.itemId === "string" && candidate.itemId.trim() ? { itemId: candidate.itemId.trim().slice(0, 100) } : {}),
             name: candidate.name.trim().slice(0, 120),
+            kind: candidate.kind === "weapon" || candidate.kind === "consumable" ? candidate.kind : "gear",
+            magic: candidate.magic === true,
+            attuned: candidate.magic === true && candidate.attuned === true && attunedCount++ < 3,
+            attackId: candidate.kind === "weapon" && typeof candidate.attackId === "string" ? candidate.attackId : undefined,
             quantity: Number.isFinite(candidate.quantity) ? Math.min(999, Math.max(1, Math.floor(candidate.quantity))) : 1,
             weight: Number.isFinite(candidate.weight) ? Math.min(10000, Math.max(0, candidate.weight)) : 0,
             equipped: candidate.equipped === true,
