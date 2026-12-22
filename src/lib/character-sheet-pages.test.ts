@@ -10,7 +10,7 @@ const rules = Array.from(styles.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}
   .map(([rule]) => rule).join("\n");
 
 const visible = {
-  overview: ["ability-grid", "combat-grid", "rest-panel", "skills-panel"],
+  overview: ["ability-grid", "overview-panel", "rest-panel", "skills-panel"],
   combat: ["attacks-panel", "combat-grid", "feature-controls", "features-panel", "notes", "rest-panel"],
   log: ["roll-log"],
   spells: ["spells-panel"],
