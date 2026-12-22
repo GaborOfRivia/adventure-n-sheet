@@ -1,7 +1,7 @@
 import { captureSelectedMapToken, readMapTargetDistance, type MapToken } from "@/lib/map-targeting";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
-import { monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall } from "@/lib/monk";
+import { monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -455,6 +455,8 @@ function Index() {
   const [monkUncannyMetabolismOffered, setMonkUncannyMetabolismOffered] = useState(false);
   const [monkDeflectIncomingDamage, setMonkDeflectIncomingDamage] = useState(0);
   const [monkSlowFallIncomingDamage, setMonkSlowFallIncomingDamage] = useState(0);
+  const [monkStunningHitConfirmed, setMonkStunningHitConfirmed] = useState(false);
+  const [monkStunningPendingSave, setMonkStunningPendingSave] = useState(false);
   const [monkSlowFallRemainingDamage, setMonkSlowFallRemainingDamage] = useState<number | null>(null);
   const [monkDeflectDamageType, setMonkDeflectDamageType] = useState("bludgeoning");
   const [monkDeflectAttackKind, setMonkDeflectAttackKind] = useState<"melee" | "ranged">("melee");
@@ -1733,6 +1735,8 @@ function Index() {
       return;
     }
     setMonkSlowFallRemainingDamage(null);
+    setMonkStunningHitConfirmed(false);
+    setMonkStunningPendingSave(false);
     setPsiStrikeOpportunity(null);
     setPsiThrustPending(false);
     setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
@@ -1753,6 +1757,7 @@ function Index() {
       fighterChampionTurnStarted: true,
       fighterEldritchStrikeTargets: (current.fighterEldritchStrikeTargets ?? []).map(mark => ({ ...mark, turnStartsRemaining: mark.turnStartsRemaining - 1 })).filter(mark => mark.turnStartsRemaining > 0),
       psiWarriorStrikeUsedThisTurn: false,
+      monkStunningStrikeUsedThisTurn: false,
       psiWarriorGuardedMindAvailable: isPsiWarrior && fighterLevel >= 10 && current.conditions.some(condition => condition === "charmed" || condition === "frightened"),
       psiWarriorLeapActive: false,
       psiWarriorBulwarkRounds: Math.max(0, (current.psiWarriorBulwarkRounds ?? 0) - 1),
@@ -4984,6 +4989,42 @@ function Index() {
                   <small>Szél lépte · 1 fókuszpont: Rohanás és Kihátrálás, valamint kétszeres ugrástávolság a köröd végéig.</small>
                   {monkLevel >= 10 && <small>Fokozott fókusz: a fizetős Szél lépte használatakor egy beleegyező, legfeljebb Nagy méretű, 5 lábon belüli lényt is magaddal vihetsz a köröd végéig. A lény mozgása nem vált ki alkalmi támadást.</small>}
                 </div>
+                {monkLevel >= 5 && <div className="ddb-inline-edit" aria-label="Bénító csapás">
+                  <strong>Bénító csapás · 1 fókuszpont</strong>
+                  <small>Körönként egyszer, igazolt pusztakezes vagy Szerzetes-fegyveres találat után. A célpont Állóképesség mentőt dob DC {monkFocusSaveDC(derived.proficiencyBonus, derived.abilities.wis.modifier)} ellen.</small>
+                  <label><input type="checkbox" checked={monkStunningHitConfirmed} onChange={(event) => setMonkStunningHitConfirmed(event.currentTarget.checked)} disabled={monkStunningPendingSave || character.monkStunningStrikeUsedThisTurn === true} /> Igazolt találat Szerzetes-fegyverrel vagy pusztakezes csapással</label>
+                  <button type="button" className="ddb-secondary-button"
+                    disabled={!monkStunningHitConfirmed || monkStunningPendingSave || focus.current < 1 || character.monkStunningStrikeUsedThisTurn === true || reservedResources.current.has(focus.id)}
+                    onClick={() => {
+                      const resolved = monkResolveStunningStrike(monkLevel, focus.current, character.monkStunningStrikeUsedThisTurn === true, monkStunningHitConfirmed, monkStunningHitConfirmed);
+                      if (!resolved || !reserveResource(focus.id)) return;
+                      try {
+                        setCharacter(current => {
+                          const remaining = current.resources?.featureUses?.[focus.id] ?? focus.max;
+                          const next = monkResolveStunningStrike(monkLevel, remaining, current.monkStunningStrikeUsedThisTurn === true, monkStunningHitConfirmed, monkStunningHitConfirmed);
+                          if (!next) return current;
+                          return { ...current, monkStunningStrikeUsedThisTurn: true, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: next.focusRemaining } } };
+                        });
+                        setMonkStunningPendingSave(true);
+                        setMonkStunningHitConfirmed(false);
+                        setSpellCastNotice("Bénító csapás: 1 Fókuszpont elköltve. Kérd a célpont Állóképesség mentődobását.");
+                      } finally { releaseResource(focus.id); }
+                    }}>Bénító csapás aktiválása</button>
+                  {monkStunningPendingSave && <div className="ddb-inline-edit">
+                    <strong>Állóképesség mentő · DC {monkFocusSaveDC(derived.proficiencyBonus, derived.abilities.wis.modifier)}</strong>
+                    <button type="button" className="ddb-secondary-button" onClick={() => {
+                      const effects = monkStunningStrikeOutcome(false);
+                      setMonkStunningPendingSave(false);
+                      setSpellCastNotice(effects.stunned ? "Bénító csapás · elbukott mentő: a célpont Kábult a következő köröd kezdetéig. Jelöld az állapotot a célponton." : "");
+                    }}>Elbukta · Kábult</button>
+                    <button type="button" className="ddb-secondary-button" onClick={() => {
+                      const effects = monkStunningStrikeOutcome(true);
+                      setMonkStunningPendingSave(false);
+                      setSpellCastNotice(effects.speedHalved && effects.nextAttackAdvantage ? "Bénító csapás · sikeres mentő: a célpont sebessége a következő köröd kezdetéig felezett, és az addigi következő ellene irányuló támadásdobás előnyös. Jelöld a célponton." : "");
+                    }}>Sikerült · felezett sebesség, következő támadás előnyös</button>
+                  </div>}
+                  {character.monkStunningStrikeUsedThisTurn && !monkStunningPendingSave && <small>Ezen a körön már használtad. A következő saját kör kezdetekor újra használható.</small>}
+                </div>}
                 {monkLevel >= 4 && <div className="ddb-inline-edit" aria-label="Lassú zuhanás">
                   <strong>Lassú zuhanás · reakció</strong>
                   <small>Esés esetén legfeljebb {monkLevel * 5} sebzést háríthatsz el. A reakciódat használod; az esetleg fennmaradó sebzést külön alkalmazhatod.</small>
