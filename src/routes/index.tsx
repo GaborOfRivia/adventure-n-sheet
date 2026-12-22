@@ -1,4 +1,4 @@
-import { monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
+import { monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -449,6 +449,7 @@ function Index() {
   const [expandedClericSpellId, setExpandedClericSpellId] = useState<string | null>(null);
   const [selectedClericSpellId, setSelectedClericSpellId] = useState("");
   const [spellCastNotice, setSpellCastNotice] = useState<string | null>(null);
+  const [monkUncannyMetabolismOffered, setMonkUncannyMetabolismOffered] = useState(false);
   const [pendingSpellDamage, setPendingSpellDamage] = useState<{
     spellName: string;
     formula: string;
@@ -3258,6 +3259,10 @@ function Index() {
             : {}),
         }));
       }
+      if (kind === "initiative") {
+        const monkMetabolism = derived.resources.find((resource) => resource.id === "monk.uncanny-metabolism");
+        setMonkUncannyMetabolismOffered(monkCanOfferUncannyMetabolism(monkLevel, monkMetabolism?.current ?? 0, true));
+      }
       const bardLevelForSuperiorInspiration = bardClassLevel(character);
       const bardInspirationResource = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
       if (kind === "initiative" && bardInspirationResource) {
@@ -4743,9 +4748,9 @@ function Index() {
                   if (!metabolism || !formula) return null;
                   return <div className="ddb-inline-edit" aria-label="Rendkívüli anyagcsere">
                     <button type="button" className="ddb-secondary-button"
-                      disabled={!rollReady || pendingRolls > 0 || metabolism.current < 1 || reservedResources.current.has(metabolism.id) || reservedResources.current.has(focus.id)}
+                      disabled={!monkUncannyMetabolismOffered || !rollReady || pendingRolls > 0 || metabolism.current < 1 || reservedResources.current.has(metabolism.id) || reservedResources.current.has(focus.id)}
                       onClick={async () => {
-                        if (!rollReady || pendingRolls > 0 || !reserveResource(metabolism.id)) return;
+                        if (!monkUncannyMetabolismOffered || !rollReady || pendingRolls > 0 || metabolism.current < 1 || !reserveResource(metabolism.id)) return;
                         try {
                           const healing = await performRoll(formula, "Rendkívüli anyagcsere · gyógyulás", "damage", false, "monk.uncanny-metabolism", "normal");
                           if (!healing) return;
@@ -4765,12 +4770,14 @@ function Index() {
                               } },
                             };
                           });
-                          setSpellCastNotice("Rendkívüli anyagcsere: gyógyulás és a Fókuszpontok visszatöltése rögzítve. Csak kezdeményezésdobáskor használd; hosszú pihenésenként egyszer.");
+                          setMonkUncannyMetabolismOffered(false);
+                          setSpellCastNotice("Rendkívüli anyagcsere: gyógyulás és a Fókuszpontok visszatöltése rögzítve. Hosszú pihenésenként egyszer használható.");
                         } finally {
                           releaseResource(metabolism.id);
                         }
                       }}>Rendkívüli anyagcsere · {metabolism.current}/{metabolism.max} használat</button>
-                    <small>Kezdeményezésdobáskor választható. Visszatölti az összes Fókuszpontot, és 1 Harcművészet-kocka + szerzetesi szint ÉP-t gyógyít. Hosszú pihenésenként egyszer.</small>
+                    <small>{monkUncannyMetabolismOffered && metabolism.current > 0 ? "Kezdeményezést dobtál: most választhatod a képesség használatát, vagy elhagyhatod." : "A képesség az új kezdeményezésdobás után ajánlható fel."} Visszatölti az összes Fókuszpontot, és 1 Harcművészet-kocka + szerzetesi szint ÉP-t gyógyít. Hosszú pihenésenként egyszer.</small>
+                    {monkUncannyMetabolismOffered && <button type="button" className="ddb-secondary-button" onClick={() => setMonkUncannyMetabolismOffered(false)}>Most nem használom</button>}
                   </div>;
                 })()}
                 <div className="ddb-inline-edit">
