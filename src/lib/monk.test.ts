@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkFlurryStrikeCount, monkFocusPoints, monkFocusSaveDC, monkMartialArtsDieSides, monkSlowFallReduction, monkResolveSlowFall, monkUnarmoredMovementBonus } from "./monk";
+import { monkResolveStunningStrike, monkStunningStrikeOutcome, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkFlurryStrikeCount, monkFocusPoints, monkFocusSaveDC, monkMartialArtsDieSides, monkSlowFallReduction, monkResolveSlowFall, monkUnarmoredMovementBonus } from "./monk";
 describe("Monk progression helpers", () => {
   it.each([[1, 6], [4, 6], [5, 8], [10, 8], [11, 10], [16, 10], [17, 12], [20, 12]])("Monk %i uses d%i", (level, die) => { expect(monkMartialArtsDieSides(level)).toBe(die); });
   it("scales Focus, save DC, and Flurry", () => { expect(monkFocusPoints(0)).toBe(0); expect(monkFocusPoints(1)).toBe(0); for (let level = 2; level <= 20; level++) expect(monkFocusPoints(level)).toBe(level); expect(monkFocusSaveDC(4, 3)).toBe(15); expect(monkFlurryStrikeCount(9)).toBe(2); expect(monkFlurryStrikeCount(10)).toBe(3); });
@@ -150,5 +150,23 @@ describe("Slow Fall PHB 2024 level-four reaction", () => {
     expect(monkResolveSlowFall(4, -1, true, false)).toBeNull();
     expect(monkResolveSlowFall(4, 5.5, true, false)).toBeNull();
     expect(monkResolveSlowFall(4, Number.NaN, true, false)).toBeNull();
+  });
+});
+
+describe("Stunning Strike PHB 2024 level-five on-hit option", () => {
+  it("uses one Focus Point once per turn after a confirmed eligible hit", () => {
+    expect(monkResolveStunningStrike(5, 5, false, true, true)).toEqual({ focusRemaining: 4, usedThisTurn: true });
+    expect(monkResolveStunningStrike(20, 1, false, true, true)).toEqual({ focusRemaining: 0, usedThisTurn: true });
+  });
+  it("rejects low levels, empty focus, repeated use, misses and ineligible attacks", () => {
+    expect(monkResolveStunningStrike(4, 4, false, true, true)).toBeNull();
+    expect(monkResolveStunningStrike(5, 0, false, true, true)).toBeNull();
+    expect(monkResolveStunningStrike(5, 5, true, true, true)).toBeNull();
+    expect(monkResolveStunningStrike(5, 5, false, false, true)).toBeNull();
+    expect(monkResolveStunningStrike(5, 5, false, true, false)).toBeNull();
+  });
+  it("distinguishes a failed save's Stunned from successful save movement and next attack", () => {
+    expect(monkStunningStrikeOutcome(false)).toEqual({ stunned: true, speedHalved: false, nextAttackAdvantage: false });
+    expect(monkStunningStrikeOutcome(true)).toEqual({ stunned: false, speedHalved: true, nextAttackAdvantage: true });
   });
 });
