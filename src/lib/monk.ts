@@ -15,5 +15,5 @@ export function monkDeflectReductionFormula(level: number, dexterityModifier: nu
 }
 export function monkDeflectRedirectFormula(level: number, dexterityModifier: number): string {
   const sign = dexterityModifier < 0 ? "-" : "+";
-  return `${2 * monkMartialArtsDieSides(level)}${sign}${Math.abs(dexterityModifier)}`;
+  return `2d${monkMartialArtsDieSides(level)}${sign}${Math.abs(dexterityModifier)}`;
 }
