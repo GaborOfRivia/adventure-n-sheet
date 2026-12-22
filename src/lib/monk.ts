@@ -126,3 +126,20 @@ export function monkStunningStrikeOutcome(saveSucceeded: boolean) {
     ? { stunned: false, speedHalved: true, advantageOnNextAttack: true, expires: "start-of-next-turn" as const }
     : { stunned: true, speedHalved: false, advantageOnNextAttack: false, expires: "start-of-next-turn" as const };
 }
+
+/** Stunning Strike: one Focus Point after a confirmed eligible hit, at most once in a turn. */
+export function monkResolveStunningStrike(
+  level: number, focusRemaining: number, alreadyUsedThisTurn: boolean,
+  confirmedHit: boolean, eligibleMonkWeaponOrUnarmedStrike: boolean,
+): { focusRemaining: number; usedThisTurn: true } | null {
+  if (level < 5 || focusRemaining < 1 || alreadyUsedThisTurn || !confirmedHit || !eligibleMonkWeaponOrUnarmedStrike) return null;
+  return { focusRemaining: focusRemaining - 1, usedThisTurn: true };
+}
+
+export function monkStunningStrikeOutcome(saveSucceeded: boolean): {
+  stunned: boolean; speedHalved: boolean; nextAttackAdvantage: boolean;
+} {
+  return saveSucceeded
+    ? { stunned: false, speedHalved: true, nextAttackAdvantage: true }
+    : { stunned: true, speedHalved: false, nextAttackAdvantage: false };
+}
