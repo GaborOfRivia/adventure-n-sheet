@@ -21,6 +21,10 @@ export interface RollResult {
   natural?: number;
   time: number;
   playerName?: string;
+  characterName?: string;
+  localRollId?: string;
+  sharedRollId?: string;
+  criticalThreshold?: number;
   target?: string;
 }
 
