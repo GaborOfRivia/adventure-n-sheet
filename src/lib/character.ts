@@ -171,6 +171,7 @@ export interface WildShapeForm {
 }
 
 export interface Character {
+  portraitId?: string;
   /** Manual combat/turn tracking for turn-start class features. */
   combatActive?: boolean;
   fighterChampionTurnStarted?: boolean;
@@ -835,6 +836,7 @@ export function normalizeCharacter(
   return {
     ...d,
     ...r,
+    portraitId: typeof r.portraitId === "string" && /^[a-f0-9-]{36}$/.test(r.portraitId) ? r.portraitId : undefined,
     version: 1,
     name: typeof r.name === "string" ? r.name : d.name,
     alignment: typeof r.alignment === "string" ? r.alignment : d.alignment,
