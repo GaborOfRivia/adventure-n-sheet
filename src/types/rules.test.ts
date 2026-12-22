@@ -13,7 +13,7 @@ describe("rules content schema", () => {
     expect(
       [...SRD_CONTENT.classes, ...SRD_CONTENT.species, ...SRD_CONTENT.backgrounds].every(
         (entity) =>
-          (entity.source === "SRD5.2" || (entity.id === "fighter" && entity.source === "PHB2024")) &&
+          (entity.source === "SRD5.2" || ((entity.id === "fighter" && entity.source === "PHB2024") || (entity.id === "monk" && entity.source === "2024 PHB"))) &&
           Array.isArray(entity.features),
       ),
     ).toBe(true);

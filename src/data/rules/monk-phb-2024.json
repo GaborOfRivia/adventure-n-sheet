@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "monk-phb-2024",
   "name": "Szerzetes – PHB 2024",
-  "source": "PHB2024",
+  "source": "2024 PHB",
   "classes": [
     {
       "id": "monk",
       "name": "Szerzetes",
-      "source": "PHB2024",
+      "source": "2024 PHB",
       "hitDie": 8,
       "primaryAbilities": [
         "dex",
@@ -288,7 +288,7 @@
       "id": "warrior-of-mercy",
       "name": "Irgalom harcosa",
       "classId": "monk",
-      "source": "PHB2024",
+      "source": "2024 PHB",
       "selectionLevel": 3,
       "features": [
         {
@@ -360,7 +360,7 @@
       "id": "warrior-of-shadow",
       "name": "Árnyék harcosa",
       "classId": "monk",
-      "source": "PHB2024",
+      "source": "2024 PHB",
       "selectionLevel": 3,
       "features": [
         {
@@ -410,7 +410,7 @@
       "id": "warrior-of-elements",
       "name": "Elemek harcosa",
       "classId": "monk",
-      "source": "PHB2024",
+      "source": "2024 PHB",
       "selectionLevel": 3,
       "features": [
         {
@@ -464,7 +464,7 @@
       "id": "warrior-of-open-hand",
       "name": "Nyitott tenyér harcosa",
       "classId": "monk",
-      "source": "PHB2024",
+      "source": "2024 PHB",
       "selectionLevel": 3,
       "features": [
         {
