@@ -36,3 +36,26 @@ export function monkStepOfWindEffects(level: number, cost: 0 | 1) {
     carriedCreatureMustBeWithinFeet: level >= 10 && cost === 1 ? 5 : null,
   };
 }
+
+/** Uncanny Metabolism may be used on an initiative roll once per Long Rest. */
+export function monkUncannyMetabolismFormula(level: number): string | null {
+  return level >= 2 ? `1d${monkMartialArtsDieSides(level)}+${Math.trunc(level)}` : null;
+}
+
+export function monkResolveUncannyMetabolism(
+  level: number,
+  usesRemaining: number,
+  focusRemaining: number,
+  focusMaximum: number,
+  hitPoints: number,
+  hitPointsMaximum: number,
+  healingRollTotal: number | null,
+) {
+  if (level < 2 || usesRemaining < 1 || healingRollTotal === null || !Number.isFinite(healingRollTotal)) return null;
+  return {
+    usesRemaining: usesRemaining - 1,
+    focusRemaining: Math.max(0, focusMaximum),
+    hitPoints: Math.min(hitPointsMaximum, Math.max(0, hitPoints) + Math.max(0, healingRollTotal)),
+    focusRestored: Math.max(0, focusMaximum - focusRemaining),
+  };
+}
