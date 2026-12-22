@@ -4741,11 +4741,23 @@ function Index() {
                   <button type="button" className="ddb-secondary-button" aria-label="Egy fókuszpont visszaállítása" disabled={focus.current >= focus.max} onClick={() => adjustFocus(-1)}>+</button>
                 </div>
                 <div className="ddb-inline-edit" aria-label="Fókuszképességek">
-                  <button type="button" className="ddb-secondary-button" disabled={focus.current < 1} onClick={() => adjustFocus(1)}>Csapások sorozata · {monkLevel >= 10 ? 3 : 2} csapás · 1 pont</button>
-                  <button type="button" className="ddb-secondary-button" disabled={focus.current < 1} onClick={() => adjustFocus(1)}>Türelmes védelem · 1 pont</button>
-                  <button type="button" className="ddb-secondary-button" disabled={focus.current < 1} onClick={() => adjustFocus(1)}>Szél lépte · 1 pont</button>
+                  {([
+                    ["Csapások sorozata · " + (monkLevel >= 10 ? 3 : 2) + " csapás", 1],
+                    ["Türelmes védelem · Elszakadás", 0],
+                    ["Türelmes védelem · Elszakadás és Kitérés", 1],
+                    ["Szél lépte · Rohanás", 0],
+                    ["Szél lépte · Rohanás és Elszakadás", 1],
+                  ] as const).map(([label, cost]) => (
+                    <button key={label} type="button" className="ddb-secondary-button"
+                      disabled={focus.current < cost || character.turnActionUsage?.bonusAction === true || hasIncapacitatingCondition(character.conditions)}
+                      onClick={() => setCharacter(current => {
+                        const remaining = current.resources?.featureUses?.[focus.id] ?? focus.max;
+                        if (remaining < cost || current.turnActionUsage?.bonusAction || hasIncapacitatingCondition(current.conditions)) return current;
+                        return { ...current, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: remaining - cost } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true } };
+                      })}>{label} · {cost} pont</button>
+                  ))}
                 </div>
-                <small>A díjmentes Elszakadás és Rohanás nem fogyaszt fókuszpontot. A gombok csak a pontköltést rögzítik; a bónuszakciót és a hatásokat külön kezeld.</small>
+                <small>A gombok a pontköltést és a bónuszakciót rögzítik; a dobásokat és egyéb hatásokat külön kezeld.</small>
               </section>;
             })()}
           </section>
