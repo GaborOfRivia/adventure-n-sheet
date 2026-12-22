@@ -1,3 +1,4 @@
+import { ReadySpellbook } from "@/components/ReadySpellbook";
 import { adjustHitPoints } from "@/lib/adjust-hit-points";
 import { isPortrait, makePortrait, readPortrait, removePortrait, storePortrait } from "@/lib/portrait";
 import { useMemo, useEffect, useRef, useState, type FormEvent } from "react";
@@ -525,7 +526,9 @@ function Index() {
   const barbarianClassLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
   const brutalStrikeUsedThisTurn = character.barbarianBrutalStrikeUsedThisTurn === true;
   const hasWildHeartRitualSpells = character.subclasses?.barbarian === "path-of-the-wild-heart" && barbarianClassLevel >= 3;
-  const canUseSpellbook = characterClass.casterType !== "none" || hasWildHeartRitualSpells;
+  const canUseSpellbook = hasWildHeartRitualSpells ||
+    (character.subclasses?.fighter === "eldritch-knight" && (character.classLevels.find(entry => entry.classId === "fighter")?.level ?? 0) >= 3) ||
+    character.classLevels.some(entry => entry.level > 0 && classes.some(rule => rule.id === entry.classId && rule.casterType !== "none"));
   const classSubclasses = subclasses.filter((item) => item.classId === character.classId);
   const characterSubclass = classSubclasses.find(
     (item) => item.id === character.subclasses?.[character.classId],
@@ -2261,13 +2264,44 @@ function Index() {
     }
   }
 
+  const classSpellIds = new Set<string>();
+  if (clericLevel > 0) {
+    for (const spell of clericSpellList) {
+      if (canCastClericSpell(character, spell, clericAutomaticSpellIds)) classSpellIds.add(spell.id);
+    }
+  }
+  if (druidLevel > 0) {
+    const automatic = druidAutomaticSpellIds(druidLevel, character.subclasses?.druid, character.druidLandType);
+    for (const spell of contentSpells) {
+      if (canCastDruidSpell(character, spell, automatic)) classSpellIds.add(spell.id);
+    }
+  }
+  if (bardLevel > 0) {
+    for (const id of [...selectedBardCantrips(character, bardSpellList), ...preparedBardSpells(character, bardSpellList)]) classSpellIds.add(id);
+  }
+  if (isEldritchKnight) {
+    for (const id of [...selectedEldritchKnightCantrips(character, contentSpells), ...manuallyPreparedEldritchKnightSpells(character, contentSpells)]) classSpellIds.add(id);
+  }
+  const wildRitualIds = new Set(hasWildHeartRitualSpells
+    ? ["speak-with-animals", "beast-sense", ...(barbarianClassLevel >= 10 ? ["commune-with-nature"] : [])] : []);
+  const ritualOnly = (spell: SpellRule) => wildRitualIds.has(spell.id) && !classSpellIds.has(spell.id);
+  const knownIds = new Set([...classSpellIds, ...wildRitualIds, ...derived.spells
+    .filter(spell => !hasWildHeartRitualSpells || spell.id !== "commune-with-nature" || barbarianClassLevel >= 10)
+    .map(spell => spell.id)]);
+  const readySpells = contentSpells.filter(spell => knownIds.has(spell.id));
+  const starMap = character.subclasses?.druid === "circle-of-the-stars"
+    ? derived.features.find(entry => entry.ownerType === "subclass" && entry.ownerId === "circle-of-the-stars" && entry.feature.id === "star-map")
+    : undefined;
+
   function availableSpellSlots(spell: SpellRule): DerivedSpellSlot[] {
+    if (spell.level === 0) return [];
     return derived.spellSlots
       .filter((slot) => slot.level >= spell.level && slot.current > 0 && !reservedResources.current.has(slot.id))
       .sort((a, b) => a.level - b.level);
   }
 
   function availableSpellSlot(spell: SpellRule, preferredLevel?: number): DerivedSpellSlot | undefined {
+    if (spell.level === 0) return undefined;
     const available = availableSpellSlots(spell);
     return (preferredLevel === undefined ? undefined : available.find((slot) => slot.level === preferredLevel))
       ?? lowestAvailableSlot(derived.spellSlots, spell.level, reservedResources.current);
@@ -2329,8 +2363,8 @@ function Index() {
       setRollError("Dühöngés közben nem varázsolhatsz, és nem tarthatsz fenn összpontosítást.");
       return;
     }
-    const isWildHeartRitualSpell = ["speak-with-animals", "beast-sense", "commune-with-nature"].includes(spell.id);
-    if (isWildHeartRitualSpell && (!hasWildHeartRitualSpells || !asRitual || (spell.id === "commune-with-nature" && barbarianClassLevel < 10))) {
+    const isWildHeartRitualSpell = ritualOnly(spell);
+    if (isWildHeartRitualSpell && !asRitual) {
       setRollError("A Vad szív útjának ezek a varázslatai kizárólag rituáléként mondhatók el.");
       return;
     }
@@ -2338,16 +2372,16 @@ function Index() {
       setRollError("Ezt a varázslatot nem lehet rituáléként elmondani.");
       return;
     }
-    if (!viaDivineIntervention && isEldritchKnight && wizardLevel === 0 && isWizardSpell(spell)) {
+    if (!viaDivineIntervention && !classSpellIds.has(spell.id) && !isWildHeartRitualSpell && isEldritchKnight && wizardLevel === 0 && isWizardSpell(spell)) {
       const selectedForEldritchKnight = spell.level === 0
         ? selectedEldritchKnightCantrips(character, contentSpells).includes(spell.id)
         : manuallyPreparedEldritchKnightSpells(character, contentSpells).includes(spell.id);
       if (!selectedForEldritchKnight) {
-        setRollError("Ezt a varázslatot előbb ki kell választanod vagy elő kell készítened a Misztikus lovag varázskönyvében.");
+        setRollError("Ezt a varázslatot előbb ki kell választanod vagy elő kell készítened a Boszorkánylovag varázskönyvében.");
         return;
       }
     }
-    if (!viaDivineIntervention && bardLevel > 0 && canChooseBardSpell(spell, bardLevel, character.subclasses?.bard, bardLoreDiscoveryIds)) {
+    if (!viaDivineIntervention && !classSpellIds.has(spell.id) && !isWildHeartRitualSpell && bardLevel > 0 && canChooseBardSpell(spell, bardLevel, character.subclasses?.bard, bardLoreDiscoveryIds)) {
       const selectedForBard = spell.level === 0
         ? selectedBardCantrips(character, bardSpellList).includes(spell.id) || preparedBardSpells(character, bardSpellList).includes(spell.id)
         : preparedBardSpells(character, bardSpellList).includes(spell.id);
@@ -2357,7 +2391,7 @@ function Index() {
       }
     }
     const preparedAsBardSpell = bardLevel > 0 && canChooseBardSpell(spell, bardLevel, character.subclasses?.bard, bardLoreDiscoveryIds) && preparedBardSpells(character, bardSpellList).includes(spell.id);
-    if (!viaDivineIntervention && clericLevel > 0 && isClericSpell(spell) && !preparedAsBardSpell && !canCastClericSpell(character, spell, clericAutomaticSpellIds)) {
+    if (!viaDivineIntervention && !classSpellIds.has(spell.id) && !isWildHeartRitualSpell && clericLevel > 0 && isClericSpell(spell) && !preparedAsBardSpell && !canCastClericSpell(character, spell, clericAutomaticSpellIds)) {
       setRollError("Ezt a papi varázslatot előbb ki kell választanod vagy elő kell készítened.");
       return;
     }
@@ -2379,7 +2413,7 @@ function Index() {
       : undefined;
     const starMapResource = starMapEntry ? featureResource(starMapEntry) : undefined;
     const useFreeGuidingBolt = spell.id === "guiding-bolt" && !!starMapResource && starMapResource.current > 0;
-    if (!viaDivineIntervention && druidLevel > 0 && isDruidSpell(spell) && !preparedAsDruidSpell && !preparedAsBardSpell && !preparedAsClericSpell) {
+    if (!viaDivineIntervention && !classSpellIds.has(spell.id) && !isWildHeartRitualSpell && druidLevel > 0 && isDruidSpell(spell) && !preparedAsDruidSpell && !preparedAsBardSpell && !preparedAsClericSpell) {
       setRollError("Ezt a druida varázslatot előbb ki kell választanod vagy elő kell készítened.");
       return;
     }
@@ -2544,7 +2578,6 @@ function Index() {
             .find((item) => item.id === entry.classId),
         )
         .find((rule) => rule?.spellcasting?.casterType !== "none");
-      const isWildHeartRitualSpell = ["speak-with-animals", "beast-sense", "commune-with-nature"].includes(spell.id) && hasWildHeartRitualSpells;
       const ability = isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
       const abilityModifier =
         ability && ABILITY_IDS.includes(ability as AbilityId)
@@ -7461,9 +7494,25 @@ function Index() {
           {canUseSpellbook && (
             <article className="ddb-panel ddb-spells-panel">
               <div className="ddb-panel-heading">
-                <h3>VARÁZSLATOK</h3>
+                <h3>Varázskönyv</h3>
                 <span>✧</span>
               </div>
+                  {spellCastNotice && (
+                    <div className="ddb-spellbook-cast-notice" role="status">
+                      <span>{spellCastNotice}</span>
+                      <button type="button" aria-label="Üzenet bezárása" onClick={() => setSpellCastNotice(null)}>×</button>
+                    </div>
+                  )}
+              {page === "spells" && <ReadySpellbook
+                spells={readySpells}
+                slots={derived.spellSlots}
+                ready={rollReady && !isRolling && !character.barbarianRageActive}
+                available={availableSpellSlots}
+                targetCount={spellTargetCountForSlot}
+                free={spell => spell.id === "guiding-bolt" && !!starMap && (featureResource(starMap)?.current ?? 0) > 0}
+                ritualOnly={ritualOnly}
+                cast={(spell, ritual, level) => void castSpell(spell, false, ritual, level)}
+              />}
                   {(character.concentrationSpell || (character.activeSpellEffects?.length ?? 0) > 0) && (
                     <div className="ddb-active-spell-effects" aria-label="Aktív varázslathatások">
                       {character.concentrationSpell && (
@@ -8375,6 +8424,9 @@ function Index() {
                   </div>
                 </div>
               )}
+              {(isEldritchKnight || bardLevel > 0 || druidLevel > 0 || clericLevel > 0) && (
+              <details className="book-management" open={readySpells.length === 0}>
+                <summary>Varázslatok kiválasztása és előkészítése</summary>
               {isEldritchKnight && (
                 <EldritchKnightSpellbook
                   character={character}
@@ -8422,12 +8474,6 @@ function Index() {
                       ))}
                     </select>
                   </div>
-                  {spellCastNotice && (
-                    <div className="ddb-spellbook-cast-notice" role="status">
-                      <span>{spellCastNotice}</span>
-                      <button type="button" aria-label="Üzenet bezárása" onClick={() => setSpellCastNotice(null)}>×</button>
-                    </div>
-                  )}
 
                   <div className="ddb-spellbook-limits">
                     <span>Varázstrükkök: {selectedCantripIds.length}/{clericCantripMax}</span>
@@ -8609,89 +8655,7 @@ function Index() {
                   </section>
                 </section>
               )}
-              {derived.spells.filter((spell) => clericLevel === 0 || !isClericSpell(spell)).length > 0 && (
-                <div className="ddb-content-list">
-                  {derived.spells.filter((spell) => clericLevel === 0 || !isClericSpell(spell)).map((spell) => {
-                    const slotOptions = availableSpellSlots(spell);
-                    const slot = availableSpellSlot(spell, selectedSpellSlotLevels[spell.id]);
-                    const components = [
-                      spell.components.verbal ? "V" : "",
-                      spell.components.somatic ? "S" : "",
-                      spell.components.material ? "M" : "",
-                    ].filter(Boolean).join(", ");
-                    return (
-                      <div className="ddb-content-row" key={spell.id}>
-                        <div>
-                          <strong>{spellDisplayName(spell)}</strong>
-                          <small>
-                            {spell.level === 0 ? "Varázstrükk" : `${spell.level}. szint`} · {spell.castingTime} · {spell.range}
-                            {components ? ` · ${components}` : ""}
-                          </small>
-                          {spell.description && <p>{spell.description}</p>}
-                        </div>
-                        <div className="ddb-content-row-actions">
-
-{slotOptions.filter((option) => option.level > spell.level).length > 0 && (
-
-                            <label className="ddb-spell-slot-picker">
-
-                              Varázshely szintje
-
-                              <select
-
-                                value={String(slot?.level ?? "")}
-
-                                disabled={!rollReady}
-
-                                onChange={(event) => setSelectedSpellSlotLevels((current) => ({ ...current, [spell.id]: Number(event.target.value) }))}
-
-                              >
-
-                                {slotOptions.map((option) => (
-
-                                  <option key={option.id} value={option.level}>
-
-                                    {option.level}. szint · {option.current}/{option.max} elérhető
-
-                                  </option>
-
-                                ))}
-
-                              </select>
-
-                            </label>
-
-                          )}
-
-                          {spellTargetCountForSlot(spell, slot?.level ?? spell.level) !== undefined && (
-                            <small className="ddb-muted" aria-live="polite">
-                              Célpontok: legfeljebb {spellTargetCountForSlot(spell, slot?.level ?? spell.level)}
-                            </small>
-                          )}
-                          { ["speak-with-animals", "beast-sense", "commune-with-nature"].includes(spell.id) ? (
-                            <button
-                              type="button"
-                              disabled={!rollReady || !hasWildHeartRitualSpells || (spell.id === "commune-with-nature" && barbarianClassLevel < 10)}
-                              onClick={() => void castSpell(spell, false, true)}
-                            >
-                              Rituálé elvégzése · varázshely nélkül · +10 perc
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={!rollReady || (spell.level > 0 && slot === undefined)}
-                              onClick={() => void castSpell(spell, false, false, selectedSpellSlotLevels[spell.id])}
-                            >
-                              Elmondás{slot ? ` · ${slot.level}. szint` : ""}
-                            </button>
-                          )}
-
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+              </details>)}
             </article>
           )}
 
