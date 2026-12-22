@@ -927,3 +927,56 @@ export function resolveBattleMasterTacticalAssessment(input: {
   return { bonus: input.superiorityDieResult, expendsSuperiorityDie: true };
 }
 
+export interface BattleMasterTripAttackResolution {
+  damageBonus: number;
+  strengthSaveRequired: boolean;
+  strengthSaveDc: number;
+  targetCanBeKnockedProne: boolean;
+  expendsSuperiorityDie: true;
+}
+
+/**
+ * PHB 2024 Trip Attack: on a hit with a weapon or Unarmed Strike,
+ * add the Superiority Die to damage. A Large or smaller target makes
+ * a Strength save; on a failure it has the Prone condition.
+ * The caller resolves the save and applies the condition.
+ */
+export function resolveBattleMasterTripAttack(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  attackHit: boolean;
+  attackType: "weapon" | "unarmed-strike" | "other";
+  targetSize: "tiny" | "small" | "medium" | "large" | "huge" | "gargantuan";
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+  maneuverSaveDc: number;
+}): BattleMasterTripAttackResolution | null {
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !input.attackHit
+    || (input.attackType !== "weapon" && input.attackType !== "unarmed-strike")
+    || input.superiorityDiceAvailable < 1 || !validDie
+    || !Number.isFinite(input.maneuverSaveDc) || input.maneuverSaveDc < 1) return null;
+
+  const targetCanBeKnockedProne = input.targetSize === "tiny"
+    || input.targetSize === "small" || input.targetSize === "medium"
+    || input.targetSize === "large";
+  return {
+    damageBonus: input.superiorityDieResult,
+    strengthSaveRequired: targetCanBeKnockedProne,
+    strengthSaveDc: input.maneuverSaveDc,
+    targetCanBeKnockedProne,
+    expendsSuperiorityDie: true,
+  };
+}
+
+/** Trip Attack knocks the target Prone only after a failed Strength save. */
+export function battleMasterTripAttackKnocksProne(input: {
+  targetCanBeKnockedProne: boolean;
+  strengthSaveFailed: boolean;
+}): boolean {
+  return input.targetCanBeKnockedProne && input.strengthSaveFailed;
+}
+

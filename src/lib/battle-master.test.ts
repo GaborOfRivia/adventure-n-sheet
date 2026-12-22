@@ -27,6 +27,8 @@ import {
   resolveBattleMasterRiposte,
   resolveBattleMasterSweepingAttack,
   resolveBattleMasterTacticalAssessment,
+  resolveBattleMasterTripAttack,
+  battleMasterTripAttackKnocksProne,
   battleMasterMenacingAttackAppliesFrightened,
 } from "@/lib/battle-master";
 
@@ -848,6 +850,62 @@ describe("Battle Master Tactical Assessment", () => {
     { superiorityDieResult: 9 },
   ])("rejects an invalid use: %o", (overrides) => {
     expect(resolveBattleMasterTacticalAssessment({ ...base, ...overrides })).toBeNull();
+  });
+});
+
+describe("Battle Master Trip Attack", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    attackHit: true,
+    attackType: "weapon" as const,
+    targetSize: "large" as const,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 6,
+    superiorityDieSides: 8,
+    maneuverSaveDc: 14,
+  };
+
+  it("adds the Superiority Die to damage and requires a Strength save against a Large target", () => {
+    expect(resolveBattleMasterTripAttack(base)).toEqual({
+      damageBonus: 6,
+      strengthSaveRequired: true,
+      strengthSaveDc: 14,
+      targetCanBeKnockedProne: true,
+      expendsSuperiorityDie: true,
+    });
+  });
+
+  it("supports Unarmed Strikes and targets smaller than Large", () => {
+    expect(resolveBattleMasterTripAttack({
+      ...base, attackType: "unarmed-strike", targetSize: "tiny",
+    })).toMatchObject({ damageBonus: 6, strengthSaveRequired: true });
+  });
+
+  it("does not require a Strength save against Huge or Gargantuan targets", () => {
+    for (const targetSize of ["huge", "gargantuan"] as const) {
+      expect(resolveBattleMasterTripAttack({ ...base, targetSize }))
+        .toMatchObject({ damageBonus: 6, strengthSaveRequired: false, targetCanBeKnockedProne: false });
+    }
+  });
+
+  it("applies Prone only when an eligible target fails its Strength save", () => {
+    expect(battleMasterTripAttackKnocksProne({ targetCanBeKnockedProne: true, strengthSaveFailed: true })).toBe(true);
+    expect(battleMasterTripAttackKnocksProne({ targetCanBeKnockedProne: true, strengthSaveFailed: false })).toBe(false);
+    expect(battleMasterTripAttackKnocksProne({ targetCanBeKnockedProne: false, strengthSaveFailed: true })).toBe(false);
+  });
+
+  it.each([
+    { fighterLevel: 2 },
+    { maneuverKnown: false },
+    { attackHit: false },
+    { attackType: "other" as const },
+    { superiorityDiceAvailable: 0 },
+    { superiorityDieResult: 0 },
+    { superiorityDieResult: 9 },
+    { maneuverSaveDc: 0 },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterTripAttack({ ...base, ...overrides })).toBeNull();
   });
 });
 
