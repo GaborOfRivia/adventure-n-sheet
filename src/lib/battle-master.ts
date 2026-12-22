@@ -767,3 +767,46 @@ export function resolveBattleMasterPushingAttack(input: {
     expendsSuperiorityDie: true,
   };
 }
+
+
+export const BATTLE_MASTER_RALLY_RANGE_FEET = 30;
+
+export interface BattleMasterRallyResolution {
+  temporaryHitPoints: number;
+  rangeFeet: 30;
+  usesBonusAction: true;
+  expendsSuperiorityDie: true;
+}
+
+/**
+ * PHB 2024 Rally: as a Bonus Action, choose an ally within 30 feet
+ * who can see or hear you. The ally gains Temporary Hit Points equal
+ * to the Superiority Die roll + half your Fighter level (rounded down).
+ * The caller handles target selection, visibility/hearing, and applying
+ * the Temporary Hit Points under the game's normal rules.
+ */
+export function resolveBattleMasterRally(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  bonusActionAvailable: boolean;
+  allyWithinRange: boolean;
+  allyCanSeeOrHear: boolean;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): BattleMasterRallyResolution | null {
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (input.fighterLevel < 3 || !input.maneuverKnown
+    || !input.bonusActionAvailable || !input.allyWithinRange
+    || !input.allyCanSeeOrHear || input.superiorityDiceAvailable < 1
+    || !validDie) return null;
+
+  return {
+    temporaryHitPoints: input.superiorityDieResult + Math.floor(input.fighterLevel / 2),
+    rangeFeet: BATTLE_MASTER_RALLY_RANGE_FEET,
+    usesBonusAction: true,
+    expendsSuperiorityDie: true,
+  };
+}
