@@ -322,7 +322,7 @@ function Index() {
   const [rollMode, setRollMode] = useState<RollMode>("normal");
   const [ambushPayment, setAmbushPayment] = useState<"die" | "relentless" | null>(null);
   const battleMasterAmbushArmed = ambushPayment !== null;
-  const [lungingDieSides, setLungingDieSides] = useState<number | null>(null);
+  const lungingDieSides = character.fighterBattleMasterLungingDieSides ?? null;
   const [diceStatus, setDiceStatus] = useState<DiceStatus>(getDiceStatus);
   const [pendingRolls, setPendingRolls] = useState(0);
   const [rollError, setRollError] = useState("");
@@ -3441,6 +3441,10 @@ function Index() {
     const usesDivineFury = isOnOwnTurn && barbarianPath === "path-of-the-zealot" && rageLevel >= 3 && character.barbarianRageActive && isWeaponOrUnarmedStrike(attack) && !character.barbarianDivineFuryUsedThisTurn;
     const usesBrutalStrike = isOnOwnTurn && attackContext.usesBrutalStrike && rageLevel >= 9 && attack.ability === "str" && character.barbarianRecklessAttackActive;
     const usesLunging = confirmLunging && lungingDieSides !== null && attackContext.actionType === "action" && isOnOwnTurn && attack.attackType === "melee" && character.subclasses?.fighter === "battle-master";
+    if (confirmLunging && !usesLunging) {
+      setRollError("A Kitörő támadás ehhez a sebzésdobáshoz nem használható.");
+      return;
+    }
     const reservationKeys: string[] = [];
     if (usesLunging) reservationKeys.push("battle-master-lunging-damage");
     if (usesFrenzy) reservationKeys.push("barbarian.berserker.frenzy-damage");
@@ -3472,7 +3476,7 @@ function Index() {
         "damage",
         critical,
       );
-      if (result && usesLunging) setLungingDieSides(null);
+      if (result && usesLunging) setCharacter((current) => ({ ...current, fighterBattleMasterLungingDieSides: undefined }));
       if (usesDivineStrike && result) setDivineStrikeUsed(true);
       if (result && usesFrenzy) setCharacter((current) => ({ ...current, barbarianFrenzyUsedThisTurn: true }));
       if (result && usesDivineFury) setCharacter((current) => ({ ...current, barbarianDivineFuryUsedThisTurn: true }));
@@ -8735,8 +8739,7 @@ function Index() {
                   setBrutalStrikeMessage(null);
                   setPendingCritical({});
                   setPendingAttackContexts({});
-                  setLungingDieSides(null);
-                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterBattleMasterRelentlessUsedThisTurn: false }));
+                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined }));
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});
                   setReactionAttacksOnOwnTurn({});
@@ -8881,9 +8884,8 @@ function Index() {
                           <button key={payment} type="button" className="ddb-secondary-button"
                             disabled={!available || character.turnActionUsage?.bonusAction === true || hasIncapacitatingCondition(character.conditions)}
                             onClick={() => {
-                              setLungingDieSides(payment === "relentless" ? 8 : superiorityDieSides);
                               setCharacter((current) => {
-                              if (current.turnActionUsage?.bonusAction || hasIncapacitatingCondition(current.conditions)) return current;
+                              if (current.turnActionUsage?.bonusAction || hasIncapacitatingCondition(current.conditions) || !current.fighterBattleMasterManeuverIds?.includes("lunging-attack")) return current;
                               const resource = resolveBattleMasterManeuverResource({
                                 fighterLevel,
                                 subclass: current.subclasses?.fighter,
@@ -8895,6 +8897,7 @@ function Index() {
                               if (!resource) return current;
                               return {
                                 ...current,
+                                fighterBattleMasterLungingDieSides: payment === "relentless" ? 8 : superiorityDieSides,
                                 turnActionUsage: { ...current.turnActionUsage, action: current.turnActionUsage?.action ?? false, reaction: current.turnActionUsage?.reaction ?? false, bonusAction: true },
                                 ...(resource.expendsSuperiorityDie ? { fighterBattleMasterSuperiorityDiceUsed: (current.fighterBattleMasterSuperiorityDiceUsed ?? 0) + 1 } : {}),
                                 ...(resource.expendsRelentless ? { fighterBattleMasterRelentlessUsedThisTurn: true } : {}),
