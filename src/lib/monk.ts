@@ -59,3 +59,8 @@ export function monkResolveUncannyMetabolism(
     focusRestored: Math.max(0, focusMaximum - focusRemaining),
   };
 }
+
+/** Offer Uncanny Metabolism only after an initiative roll, without spending it. */
+export function monkCanOfferUncannyMetabolism(level: number, usesRemaining: number, initiativeRolled: boolean): boolean {
+  return level >= 2 && usesRemaining > 0 && initiativeRolled;
+}
