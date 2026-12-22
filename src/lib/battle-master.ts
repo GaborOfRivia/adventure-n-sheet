@@ -808,3 +808,45 @@ export function resolveBattleMasterRally(input: {
     expendsSuperiorityDie: true,
   };
 }
+
+
+export interface BattleMasterRiposteResolution {
+  damageBonus: number;
+  usesReaction: true;
+  expendsSuperiorityDie: true;
+}
+
+/**
+ * PHB 2024 Riposte: when a creature misses you with a melee attack roll,
+ * use your Reaction to make a melee weapon or Unarmed Strike attack.
+ * On a hit, add the Superiority Die to the attack's damage.
+ * The caller resolves the attack roll and applies the damage.
+ */
+export function resolveBattleMasterRiposte(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  triggeringAttackWasMelee: boolean;
+  triggeringAttackMissed: boolean;
+  reactionAvailable: boolean;
+  riposteAttackType: "melee-weapon" | "unarmed-strike" | "other";
+  riposteAttackHit: boolean;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): BattleMasterRiposteResolution | null {
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (input.fighterLevel < 3 || !input.maneuverKnown
+    || !input.triggeringAttackWasMelee || !input.triggeringAttackMissed
+    || !input.reactionAvailable
+    || (input.riposteAttackType !== "melee-weapon" && input.riposteAttackType !== "unarmed-strike")
+    || !input.riposteAttackHit || input.superiorityDiceAvailable < 1
+    || !validDie) return null;
+
+  return {
+    damageBonus: input.superiorityDieResult,
+    usesReaction: true,
+    expendsSuperiorityDie: true,
+  };
+}
