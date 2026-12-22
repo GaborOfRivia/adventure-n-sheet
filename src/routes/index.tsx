@@ -1,5 +1,6 @@
 import { captureSelectedMapToken, readMapTargetDistance, type MapToken } from "@/lib/map-targeting";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
+import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
 import { monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
@@ -459,6 +460,9 @@ function Index() {
   const [characterTokenBusy, setCharacterTokenBusy] = useState(false);
   const [characterTokenMatches, setCharacterTokenMatches] = useState<MapToken[]>([]);
   const [characterTokenPreferredId, setCharacterTokenPreferredId] = useState<string | null>(null);
+  const [characterTokenActiveSceneId, setCharacterTokenActiveSceneId] = useState<string | null>(null);
+  const [characterTokenSceneState, setCharacterTokenSceneState] = useState<"loading" | "ready" | "missing" | "ambiguous">("loading");
+  const characterTokenLastSceneRef = useRef<string | null>(null);
   const [monkMapTargetToken, setMonkMapTargetToken] = useState<MapToken | null>(null);
   const [monkMapDistanceFeet, setMonkMapDistanceFeet] = useState<number | null>(null);
   const [monkMapTargetNotice, setMonkMapTargetNotice] = useState<string | null>(null);
@@ -564,6 +568,67 @@ function Index() {
   }, []);
 
   useEffect(() => subscribeToDiceStatus(setDiceStatus), []);
+
+  // A scene can be unloaded and replaced while the sheet remains mounted.
+  // Refresh from Owlbear rather than relying on a token ID cached in React.
+  useEffect(() => {
+    if (!obr || !hydrated) return;
+    let cancelled = false;
+    let request = 0;
+    const invalidateMapTarget = () => {
+      setMonkMapTargetToken(null);
+      setMonkMapDistanceFeet(null);
+      setMonkMapTargetNotice(null);
+      setMonkRedirectTargetVisible(false);
+      setMonkDeflectCanRedirect(false);
+      setMonkDeflectRedirectRoll(null);
+      setMonkDeflectRemainingDamage(null);
+    };
+    const refresh = async (sceneIsLoading = false) => {
+      const currentRequest = ++request;
+      if (sceneIsLoading) setCharacterTokenSceneState("loading");
+      try {
+        const status = await inspectLinkedTokenScene(obr, character, findAssignedCharacterTokens);
+        if (cancelled || currentRequest !== request) return;
+        if (resetTargetForSceneChange(characterTokenLastSceneRef.current, status.sceneId)) {
+          characterTokenLastSceneRef.current = status.sceneId;
+          invalidateMapTarget();
+        }
+        setCharacterTokenActiveSceneId(status.sceneId);
+        setCharacterTokenMatches(previous =>
+          previous.length === status.matches.length && previous.every((item, index) =>
+            item.id === status.matches[index].id && item.name === status.matches[index].name)
+            ? previous : status.matches);
+        const preferred = status.preferredId ?? (status.matches.length === 1 ? status.matches[0].id : null);
+        setCharacterTokenPreferredId(preferred);
+        setCharacterTokenSceneState(status.matches.length === 0 ? "missing" : preferred ? "ready" : "ambiguous");
+      } catch (error) {
+        if (cancelled || currentRequest !== request) return;
+        setCharacterTokenSceneState("missing");
+        setCharacterTokenActiveSceneId(null);
+        setCharacterTokenMatches([]);
+        setCharacterTokenPreferredId(null);
+        invalidateMapTarget();
+        setCharacterTokenNotice(error instanceof Error ? error.message : "A térképi karaktertoken ellenőrzése nem sikerült.");
+      }
+    };
+    void refresh(true);
+    const offReady = obr.scene.onReadyChange((ready) => {
+      if (!ready) {
+        ++request;
+        setCharacterTokenSceneState("loading");
+        setCharacterTokenActiveSceneId(null);
+        setCharacterTokenMatches([]);
+        setCharacterTokenPreferredId(null);
+        characterTokenLastSceneRef.current = null;
+        invalidateMapTarget();
+      } else {
+        void refresh(true);
+      }
+    });
+    const offItems = obr.scene.items.onChange(() => { void refresh(); });
+    return () => { cancelled = true; ++request; offReady(); offItems(); };
+  }, [obr, hydrated, character.linkedToken, character.linkedTokenSceneChoices]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -4412,6 +4477,7 @@ function Index() {
                   setCharacter(current => ({ ...current, linkedToken: assigned.linkedToken }));
                   setCharacterTokenMatches([]);
                   setCharacterTokenPreferredId(null);
+                  setCharacterTokenSceneState("loading");
                   setMonkMapTargetToken(null);
                   setMonkMapDistanceFeet(null);
                   setCharacterTokenNotice(`Hozzárendelve: ${token.name}. A token karakterazonosítója új térképeken is felismerhető.`);
@@ -4426,6 +4492,7 @@ function Index() {
               setCharacter(current => unlinkCharacterToken(current));
               setCharacterTokenPreferredId(null);
               setCharacterTokenMatches([]);
+              setCharacterTokenSceneState("missing");
               setMonkMapTargetToken(null);
               setMonkMapDistanceFeet(null);
               setCharacterTokenNotice("Token hozzárendelése megszüntetve.");
@@ -4438,14 +4505,25 @@ function Index() {
               try {
                 const found = await findAssignedCharacterTokens(obr, character.linkedToken);
                 setCharacterTokenMatches(found);
-                setCharacterTokenPreferredId(found.length === 1 ? found[0].id : null);
+                const sceneId = await obr.scene.getId();
+                setCharacterTokenActiveSceneId(sceneId);
+                const chosen = character.linkedTokenSceneChoices?.[sceneId];
+                const preferred = found.some(item => item.id === chosen) ? chosen! : found.length === 1 ? found[0].id : null;
+                setCharacterTokenPreferredId(preferred);
+                setCharacterTokenSceneState(found.length === 0 ? "missing" : preferred ? "ready" : "ambiguous");
                 setCharacterTokenNotice(found.length === 0 ? "A térképen nem található a karakterhez rendelt token." : found.length === 1 ? `Megtalált token: ${found[0].name}.` : `Több egyező token (${found.length}). Válaszd ki, melyiket használod.`);
               } catch (error) { setCharacterTokenNotice(error instanceof Error ? error.message : "A tokenek keresése sikertelen."); }
               finally { setCharacterTokenBusy(false); }
             }}>Tokenek keresése ezen a térképen</button>}
+            {character.linkedToken && <small role="status">{characterTokenSceneState === "loading" ? "Térképi tokenek keresése…" : characterTokenSceneState === "missing" ? "Ezen a térképen nem található hozzárendelt token." : characterTokenSceneState === "ambiguous" ? "Több egyező token van. Válassz egyet." : `Aktív token: ${characterTokenMatches.find(token => token.id === characterTokenPreferredId)?.name ?? "felismerve"}`}</small>}
             {characterTokenMatches.length > 1 && <div className="ddb-inline-edit"><strong>Válassz aktív tokent</strong>{characterTokenMatches.map(token => <button key={token.id} type="button" className="ddb-secondary-button" onClick={() => {
+              if (!characterTokenActiveSceneId) return;
+              setCharacter(current => selectTokenForScene(current, characterTokenActiveSceneId, token, characterTokenMatches));
               setCharacterTokenPreferredId(token.id);
-              setCharacterTokenNotice(`Aktív token kiválasztva: ${token.name}. A választás a jelenlegi karakterlap-munkamenetre érvényes.`);
+              setMonkMapTargetToken(null);
+              setMonkMapDistanceFeet(null);
+              setCharacterTokenSceneState("ready");
+              setCharacterTokenNotice(`Aktív token kiválasztva: ${token.name}. A karakterlap megjegyzi ezt a tokent ezen a térképen.`);
             }}>{token.name} ({token.id.slice(0, 8)})</button>)}</div>}
             {characterTokenNotice && <small role="status">{characterTokenNotice}</small>}
           </div>
@@ -4945,13 +5023,13 @@ function Index() {
                     </label>
                     <small>A karakterlaphoz rendelt token a kiindulópont. A térképen már csak a Visszairányítás célpontját kell kijelölnöd.</small>
                     <small>Saját token: {character.linkedToken?.name ?? "nincs hozzárendelve · Karakteradatok és fejlődés"}</small>
-                    <button type="button" className="ddb-secondary-button" disabled={!obr || monkMapTargetBusy || !character.linkedToken}
+                    <button type="button" className="ddb-secondary-button" disabled={!obr || monkMapTargetBusy || !character.linkedToken || characterTokenSceneState !== "ready"}
                       onClick={async () => {
-                        if (!obr || !character.linkedToken) return;
+                        if (!obr || !character.linkedToken || characterTokenSceneState !== "ready") return;
                         setMonkMapTargetBusy(true);
                         try {
                           const token = await captureSelectedMapToken(obr);
-                          const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenPreferredId ?? undefined);
+                          const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenSceneState === "ready" ? characterTokenPreferredId ?? undefined : undefined);
                           const pair = await readMapTargetDistance(obr, source.id, token.id);
                           setMonkMapTargetToken(pair.target);
                           setMonkMapDistanceFeet(pair.distanceFeet);
@@ -4972,13 +5050,13 @@ function Index() {
                     {monkMapTargetNotice && <small role="status">{monkMapTargetNotice}</small>}
                   </div>}
                   {monkDeflectCanRedirect && <button type="button" className="ddb-secondary-button"
-                    disabled={!obr || monkMapTargetBusy || !character.linkedToken || !monkMapTargetToken || focus.current < 1 || pendingRolls > 0 || !rollReady || reservedResources.current.has(focus.id) || !monkRedirectTargetVisible || (monkDeflectAttackKind === "ranged" && monkRedirectTargetTotalCover) || (monkMapDistanceFeet !== null && !monkCanRedirectDeflectedAttack(monkDeflectAttackKind, monkMapDistanceFeet, monkRedirectTargetVisible, monkRedirectTargetTotalCover))}
+                    disabled={!obr || monkMapTargetBusy || !character.linkedToken || characterTokenSceneState !== "ready" || !monkMapTargetToken || focus.current < 1 || pendingRolls > 0 || !rollReady || reservedResources.current.has(focus.id) || !monkRedirectTargetVisible || (monkDeflectAttackKind === "ranged" && monkRedirectTargetTotalCover) || (monkMapDistanceFeet !== null && !monkCanRedirectDeflectedAttack(monkDeflectAttackKind, monkMapDistanceFeet, monkRedirectTargetVisible, monkRedirectTargetTotalCover))}
                     onClick={async () => {
-                      if (!obr || !character.linkedToken || !monkMapTargetToken || focus.current < 1 || !rollReady || pendingRolls > 0 || !monkRedirectTargetVisible || (monkDeflectAttackKind === "ranged" && monkRedirectTargetTotalCover) || !reserveResource(focus.id)) return;
+                      if (!obr || !character.linkedToken || characterTokenSceneState !== "ready" || !monkMapTargetToken || focus.current < 1 || !rollReady || pendingRolls > 0 || !monkRedirectTargetVisible || (monkDeflectAttackKind === "ranged" && monkRedirectTargetTotalCover) || !reserveResource(focus.id)) return;
                       setMonkMapTargetBusy(true);
                       try {
                         // Re-read positions and the scene grid immediately before spending a Focus Point.
-                        const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenPreferredId ?? undefined);
+                        const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenSceneState === "ready" ? characterTokenPreferredId ?? undefined : undefined);
                         const pair = await readMapTargetDistance(obr, source.id, monkMapTargetToken.id);
                         setMonkMapDistanceFeet(pair.distanceFeet);
                         if (!monkCanRedirectDeflectedAttack(monkDeflectAttackKind, pair.distanceFeet, monkRedirectTargetVisible, monkRedirectTargetTotalCover)) {
