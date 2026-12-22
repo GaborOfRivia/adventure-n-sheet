@@ -25,6 +25,7 @@ import {
   resolveBattleMasterPushingAttack,
   resolveBattleMasterRally,
   resolveBattleMasterRiposte,
+  resolveBattleMasterSweepingAttack,
   battleMasterMenacingAttackAppliesFrightened,
 } from "@/lib/battle-master";
 
@@ -757,5 +758,62 @@ describe("Battle Master Riposte", () => {
     { superiorityDieResult: 9 },
   ])("rejects an invalid use: %o", (overrides) => {
     expect(resolveBattleMasterRiposte({ ...base, ...overrides })).toBeNull();
+  });
+});
+
+
+describe("Battle Master Sweeping Attack", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    originalAttackHit: true,
+    attackType: "melee-weapon" as const,
+    secondCreatureWithinFiveFeetOfOriginalTarget: true,
+    secondCreatureWithinReach: true,
+    originalAttackRollTotal: 18,
+    secondCreatureArmorClass: 15,
+    originalDamageType: "slashing",
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 6,
+    superiorityDieSides: 8,
+  };
+
+  it("damages the second creature when the original attack roll would hit it", () => {
+    expect(resolveBattleMasterSweepingAttack(base)).toEqual({
+      secondaryTargetHit: true,
+      secondaryTargetDamage: 6,
+      damageType: "slashing",
+      expendsSuperiorityDie: true,
+    });
+  });
+
+  it("deals no secondary damage when the original roll would miss the second creature", () => {
+    expect(resolveBattleMasterSweepingAttack({
+      ...base,
+      secondCreatureArmorClass: 19,
+    })).toMatchObject({ secondaryTargetHit: false, secondaryTargetDamage: 0 });
+  });
+
+  it("supports Unarmed Strikes and preserves their original damage type", () => {
+    expect(resolveBattleMasterSweepingAttack({
+      ...base,
+      attackType: "unarmed-strike",
+      originalDamageType: "bludgeoning",
+    })).toMatchObject({ secondaryTargetHit: true, secondaryTargetDamage: 6, damageType: "bludgeoning" });
+  });
+
+  it.each([
+    { fighterLevel: 2 },
+    { maneuverKnown: false },
+    { originalAttackHit: false },
+    { attackType: "other" as const },
+    { secondCreatureWithinFiveFeetOfOriginalTarget: false },
+    { secondCreatureWithinReach: false },
+    { superiorityDiceAvailable: 0 },
+    { superiorityDieResult: 0 },
+    { superiorityDieResult: 9 },
+    { originalDamageType: "" },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterSweepingAttack({ ...base, ...overrides })).toBeNull();
   });
 });
