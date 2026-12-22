@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { isPortrait, makePortrait, readPortrait, removePortrait, storePortrait } from "@/lib/portrait";
+import { useMemo, useEffect, useRef, useState, type FormEvent } from "react";
 import { BardSpellbook } from "@/components/BardSpellbook";
 import { EldritchKnightSpellbook } from "@/components/EldritchKnightSpellbook";
 import { WildShapeAttackControls } from "@/components/WildShapeAttackControls";
@@ -3440,8 +3441,32 @@ function Index() {
     }
   }
 
+  const portraitPicker = useRef<HTMLInputElement>(null);
+  const portrait = useMemo(() => readPortrait(character.portraitId), [character.portraitId]);
+  const [portraitBusy, setPortraitBusy] = useState(false);
+  const [portraitError, setPortraitError] = useState("");
+  const portraitRevision = useRef(0);
+
+  async function changePortrait(file?: File) {
+    const revision = ++portraitRevision.current;
+    setPortraitBusy(true);
+    setPortraitError("");
+    try {
+      const data = file ? await makePortrait(file) : undefined;
+      if (revision !== portraitRevision.current) return;
+      const portraitId = data ? storePortrait(data) : undefined;
+      setCharacter(current => ({ ...current, portraitId }));
+      setDraft(current => current ? { ...current, portraitId } : current);
+      removePortrait(character.portraitId);
+    } catch {
+      setPortraitError("A portré módosítása nem sikerült. Ellenőrizd a tárhelyet, és válassz legfeljebb 12 MB-os JPG, PNG vagy WebP képet.");
+    } finally {
+      setPortraitBusy(false);
+    }
+  }
+
   function exportCharacter() {
-    const blob = new Blob([JSON.stringify(character, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ ...character, portraitId: undefined, portraitJpeg: portrait }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
@@ -3453,10 +3478,25 @@ function Index() {
   async function importCharacter(file?: File) {
     if (!file) return;
     try {
-      const imported = normalizeCharacter(JSON.parse(await file.text()), loadedContent);
+      const raw = JSON.parse(await file.text());
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Érvénytelen karakteradat.");
+      const { portraitJpeg, ...fields } = raw;
+      const imported = normalizeCharacter({ ...fields, portraitId: undefined }, loadedContent);
       if (!imported) throw new Error("Érvénytelen karakteradat.");
+      let message = "A karakter importálása sikerült.";
+      if (portraitJpeg !== undefined) {
+        try {
+          if (!isPortrait(portraitJpeg)) throw new Error();
+          imported.portraitId = storePortrait(portraitJpeg);
+        } catch {
+          message = "A karaktert betöltöttem, de a portrét nem sikerült menteni.";
+        }
+      }
+      portraitRevision.current++;
+      setPortraitError("");
+      setDraft(null);
       setCharacter(imported);
-      setImportMessage("A karakter importálása sikerült.");
+      setImportMessage(message);
     } catch (error) {
       console.error("Karakter importálása nem sikerült.", error);
       setImportMessage("A fájl nem olvasható karakteradatként.");
@@ -3744,14 +3784,25 @@ function Index() {
         <>
 <section className="ddb-character-banner">
         <ClassBannerOrnaments theme={activeClassTheme} />
-        <div className="ddb-avatar">
+        <input ref={portraitPicker} type="file" hidden accept="image/jpeg,image/png,image/webp"
+          onChange={event => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
+            if (file) void changePortrait(file);
+          }} />
+        <button type="button" className="ddb-avatar sheet-portrait" disabled={!hydrated || portraitBusy}
+          aria-label={portrait ? "Portré cseréje" : "Portré feltöltése"}
+          title={portrait ? "Portré cseréje" : "Portré feltöltése"}
+          onClick={() => portraitPicker.current?.click()}>
           <ClassCrestFrame theme={activeClassTheme} />
-          {character.name.trim().charAt(0).toLocaleUpperCase("hu") || "?"}
+          {portrait ? <img src={portrait} width={80} height={80} alt="" /> :
+            (character.name.trim().charAt(0).toLocaleUpperCase("hu") || "?")}
           <span className="ddb-avatar-glyph" aria-hidden="true">
             <ClassIcon icon={activeClassTheme.icon} size={12} />
           </span>
-        </div>
+        </button>
         <div className="ddb-character-title">
+          {portraitError && <p role="alert">{portraitError}</p>}
           <span className="ddb-eyebrow">{characterClass.name} · {character.level}. szint</span>
           <h1>{character.name}</h1>
           <p>
@@ -3766,6 +3817,13 @@ function Index() {
           </span>
         </div>
         <details className="sheet-profile"><summary>{levelUpEligible ? "Szintlépés elérhető" : "Karakteradatok és fejlődés"}</summary>
+          <div className="portrait-actions">
+            <button type="button" className="ddb-secondary-button" disabled={!hydrated || portraitBusy}
+              onClick={() => portraitPicker.current?.click()}>{portrait ? "Portré cseréje" : "Portré feltöltése"}</button>
+            {portrait && <button type="button" className="ddb-secondary-button" disabled={portraitBusy}
+              onClick={() => void changePortrait()}>Portré eltávolítása</button>}
+            <small>A portré ezen az eszközön és az exportált JSON-fájlban marad meg. A kép közepéből négyzetes kivágás készül.</small>
+          </div>
         <div className="ddb-character-meta">
           <div>
             <small>KASZT ÉS SZINT</small>
