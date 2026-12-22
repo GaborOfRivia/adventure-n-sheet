@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 1,
+  "id": "monk-phb-2024",
+  "name": "Szerzetes – PHB 2024",
+  "source": "PHB2024",
+  "classes": [
+    {
+      "id": "monk",
+      "name": "Szerzetes",
+      "source": "PHB2024",
+      "hitDie": 8,
+      "primaryAbilities": [
+        "dex",
+        "wis"
+      ],
+      "savingThrows": [
+        "str",
+        "dex"
+      ],
+      "skillChoices": 2,
+      "skillOptions": [
+        "acrobatics",
+        "athletics",
+        "history",
+        "insight",
+        "religion",
+        "stealth"
+      ],
+      "spellcasting": {
+        "casterType": "none"
+      },
+      "features": [
+        {
+          "id": "martial-arts",
+          "name": "Harcművészet",
+          "level": 1,
+          "activation": "passive",
+          "description": "Páncél és pajzs nélkül pusztakezes csapások és megfelelő Szerzetes-fegyverek Ügyességgel támadhatók; bónuszakciós ütést is kapsz. Sebzéskocka: 1d6, majd 5., 11. és 17. szinten 1d8, 1d10, 1d12.",
+          "effects": [],
+          "scaling": {
+            "classId": "monk",
+            "values": [
+              {
+                "level": 1,
+                "value": "1d6"
+              },
+              {
+                "level": 5,
+                "value": "1d8"
+              },
+              {
+                "level": 11,
+                "value": "1d10"
+              },
+              {
+                "level": 17,
+                "value": "1d12"
+              }
+            ]
+          }
+        },
+        {
+          "id": "unarmored-defense",
+          "name": "Páncél nélküli védelem",
+          "level": 1,
+          "activation": "passive",
+          "description": "Páncél és pajzs nélkül az AC-d 10 + Ügyesség- és Bölcsességmódosító.",
+          "effects": []
+        },
+        {
+          "id": "monks-focus",
+          "name": "Szerzetes fókusza",
+          "level": 2,
+          "activation": "passive",
+          "description": "Fókuszpontjaid száma Szerzetes-szinteddel egyezik; rövid vagy hosszú pihenő után visszatérnek. Mentő-DC: 8 + jártasság + Bölcsességmódosító.",
+          "effects": [
+            {
+              "type": "grantResource",
+              "id": "monk.focus-points",
+              "name": "Fókuszpont",
+              "max": "@class.monk.level",
+              "recharge": "short"
+            }
+          ],
+          "uses": {
+            "max": "@class.monk.level",
+            "recharge": "short"
+          }
+        },
+        {
+          "id": "unarmored-movement",
+          "name": "Páncél nélküli mozgás",
+          "level": 2,
+          "activation": "passive",
+          "description": "Páncél és pajzs nélkül a sebességed 2. szinten +10, 6.-on +15, 10.-en +20, 14.-en +25, 18.-on +30 láb.",
+          "effects": [],
+          "scaling": {
+            "classId": "monk",
+            "values": [
+              {
+                "level": 2,
+                "value": "10 ft"
+              },
+              {
+                "level": 6,
+                "value": "15 ft"
+              },
+              {
+                "level": 10,
+                "value": "20 ft"
+              },
+              {
+                "level": 14,
+                "value": "25 ft"
+              },
+              {
+                "level": 18,
+                "value": "30 ft"
+              }
+            ]
+          }
+        },
+        {
+          "id": "uncanny-metabolism",
+          "name": "Rendkívüli anyagcsere",
+          "level": 2,
+          "activation": "free",
+          "description": "Kezdeményezéskor egyszer hosszú pihenőnként visszanyerheted elköltött Fókuszpontjaidat, és Szerzetes-szint + Harcművészet-kocka ÉP-t gyógyulsz.",
+          "effects": [],
+          "uses": {
+            "max": "1",
+            "recharge": "long"
+          }
+        },
+        {
+          "id": "deflect-attacks",
+          "name": "Támadások eltérítése",
+          "level": 3,
+          "activation": "reaction",
+          "description": "Találó támadás zúzó, szúró vagy vágó sebzését 1d10 + ÜGY módosító + Szerzetes-szint értékkel csökkented. Nullára csökkentés után 1 Fókuszpontért egy megfelelő közeli célpont ÜGY mentőre bukva 2 Harcművészet-kocka + ÜGY sebzést kap az eredeti típusból.",
+          "effects": [
+            {
+              "type": "roll",
+              "label": "Támadások eltérítése · csökkentés",
+              "formula": "1d10+@ability.dex.modifier+@class.monk.level"
+            }
+          ]
+        },
+        {
+          "id": "monk-subclass",
+          "name": "Szerzetes alosztály",
+          "level": 3,
+          "activation": "passive",
+          "description": "Válassz alosztályt: Irgalom harcosa, Árnyék harcosa, Elemek harcosa vagy Nyitott tenyér harcosa.",
+          "effects": []
+        },
+        {
+          "id": "ability-score-improvement",
+          "name": "Képességpont-növelés",
+          "level": 4,
+          "activation": "passive",
+          "description": "Képességpont-növelés vagy más, számodra megfelelő főadottság. Szerzetesként a 4., 8., 12. és 16. szinten kapod.",
+          "effects": []
+        },
+        {
+          "id": "slow-fall",
+          "name": "Lassú zuhanás",
+          "level": 4,
+          "activation": "reaction",
+          "description": "Eséskor reakcióval Szerzetes-szinted ötszörösével csökkented az esés sebzését.",
+          "effects": [
+            {
+              "type": "roll",
+              "label": "Lassú zuhanás · csökkentés",
+              "formula": "@class.monk.level*5"
+            }
+          ]
+        },
+        {
+          "id": "extra-attack",
+          "name": "Extra támadás",
+          "level": 5,
+          "activation": "passive",
+          "description": "A Támadás akcióddal kétszer támadhatsz.",
+          "effects": []
+        },
+        {
+          "id": "stunning-strike",
+          "name": "Bénító csapás",
+          "level": 5,
+          "activation": "free",
+          "description": "Körönként egyszer, Szerzetes-fegyveres vagy pusztakezes találat után 1 Fókuszpontért KON mentőt kérsz. Bukásra Kábult a következő köröd kezdetéig; sikerre addig fél sebesség és az ellene következő támadásra előny.",
+          "effects": []
+        },
+        {
+          "id": "empowered-strikes",
+          "name": "Megerősített csapások",
+          "level": 6,
+          "activation": "passive",
+          "description": "Puszta kezes sebzésed lehet Erő vagy a szokásos sebzéstípus.",
+          "effects": []
+        },
+        {
+          "id": "evasion",
+          "name": "Kitérés",
+          "level": 7,
+          "activation": "passive",
+          "description": "Az ÜGY mentőt felező hatásoknál sikerre nem kapsz sebzést, bukásra fél sebzést kapsz. Cselekvőképtelenül nem működik.",
+          "effects": []
+        },
+        {
+          "id": "acrobatic-movement",
+          "name": "Akrobatikus mozgás",
+          "level": 9,
+          "activation": "passive",
+          "description": "Páncél és pajzs nélkül körödben függőleges felületen és folyadék felszínén mozoghatsz, esés nélkül.",
+          "effects": []
+        },
+        {
+          "id": "heightened-focus",
+          "name": "Fokozott fókusz",
+          "level": 10,
+          "activation": "passive",
+          "description": "A Tomboló csapás három ütést ad 1 Fókuszpontért; a fókuszos Védekező összpontosítás 2 Harcművészet-kocka ideiglenes ÉP-t ad; a fókuszos Szél lépése egy legfeljebb Nagy méretű beleegyező lényt vihet magával.",
+          "effects": []
+        },
+        {
+          "id": "self-restoration",
+          "name": "Önhelyreállítás",
+          "level": 10,
+          "activation": "free",
+          "description": "Köröd végén megszüntetheted magadon a Bűvölt, Rémült vagy Mérgezett állapot egyikét. Ételtől és italtól való tartózkodás nem okoz Kimerültséget.",
+          "effects": []
+        },
+        {
+          "id": "deflect-energy",
+          "name": "Energia eltérítése",
+          "level": 13,
+          "activation": "passive",
+          "description": "A Támadások eltérítése bármilyen sebzéstípus ellen használható.",
+          "effects": []
+        },
+        {
+          "id": "disciplined-survivor",
+          "name": "Fegyelmezett túlélő",
+          "level": 14,
+          "activation": "passive",
+          "description": "Minden mentődobásban jártassá válsz; sikertelen mentőt 1 Fókuszpontért újradobhatsz, az új eredményt használva.",
+          "effects": []
+        },
+        {
+          "id": "perfect-focus",
+          "name": "Tökéletes fókusz",
+          "level": 15,
+          "activation": "free",
+          "description": "Kezdeményezéskor, ha nem használod a Rendkívüli anyagcserét és legfeljebb 3 Fókuszpontod maradt, 4-re töltöd vissza.",
+          "effects": []
+        },
+        {
+          "id": "superior-defense",
+          "name": "Felsőbbrendű védelem",
+          "level": 18,
+          "activation": "free",
+          "description": "Köröd kezdetén 3 Fókuszpontért 1 percre ellenállást kapsz minden sebzés ellen, kivéve Erő; cselekvőképtelenség megszünteti.",
+          "effects": []
+        },
+        {
+          "id": "epic-boon",
+          "name": "Epikus áldás",
+          "level": 19,
+          "activation": "passive",
+          "description": "Epikus áldás vagy más, számodra megfelelő főadottság.",
+          "effects": []
+        },
+        {
+          "id": "body-and-mind",
+          "name": "Test és elme",
+          "level": 20,
+          "activation": "passive",
+          "description": "Ügyességed és Bölcsességed 4-gyel nő, legfeljebb 25-ig.",
+          "effects": []
+        }
+      ]
+    }
+  ],
+  "subclasses": [
+    {
+      "id": "warrior-of-mercy",
+      "name": "Irgalom harcosa",
+      "classId": "monk",
+      "source": "PHB2024",
+      "selectionLevel": 3,
+      "features": [
+        {
+          "id": "hand-of-harm",
+          "name": "Ártó kéz",
+          "level": 3,
+          "activation": "free",
+          "description": "Körönként egyszer pusztakezes találatodhoz 1 Fókuszpontért 1 Harcművészet-kocka + Bölcsességmódosító nekrotikus sebzést adhatsz.",
+          "effects": []
+        },
+        {
+          "id": "hand-of-healing",
+          "name": "Gyógyító kéz",
+          "level": 3,
+          "activation": "action",
+          "description": "Mágikus cselekvésként 1 Fókuszpontért érintéssel Harcművészet-kocka + Bölcsességmódosító ÉP-t gyógyítasz. Tomboló csapáskor annak egyik ütését díjmentes gyógyítással cserélheted ki.",
+          "effects": []
+        },
+        {
+          "id": "implements-of-mercy",
+          "name": "Irgalom eszközei",
+          "level": 3,
+          "activation": "passive",
+          "description": "Belátás és Orvoslás jártasság, valamint Gyógynövénykészlet-jártasság.",
+          "effects": [
+            {
+              "type": "grantProficiency",
+              "target": "skill.insight"
+            },
+            {
+              "type": "grantProficiency",
+              "target": "skill.medicine"
+            }
+          ]
+        },
+        {
+          "id": "physicians-touch",
+          "name": "Gyógyító érintés",
+          "level": 6,
+          "activation": "free",
+          "description": "Ártó kéz használatakor a célpont Mérgezett lehet a következő köröd végéig. Gyógyító kézzel a vak, süket, bénult, mérgezett vagy kábult állapotot is eltávolíthatod.",
+          "effects": []
+        },
+        {
+          "id": "flurry-of-healing-and-harm",
+          "name": "Gyógyítás és ártás rohama",
+          "level": 11,
+          "activation": "free",
+          "description": "Tomboló csapás ütéseit díjmentesen Gyógyító kézzé alakíthatod; egy találó ütéshez díjmentes Ártó kezet adhatsz, körönként továbbra is csak egyszer. A két előny napi használatainak száma max(1, Bölcsességmódosító); hosszú pihenőkor visszatér.",
+          "effects": []
+        },
+        {
+          "id": "hand-of-ultimate-mercy",
+          "name": "Végső irgalom keze",
+          "level": 17,
+          "activation": "action",
+          "description": "Mágikus cselekvés és 5 Fókuszpont: legfeljebb 24 órája elhunyt lényt támasztasz fel 4d10 + Bölcsességmódosító ÉP-vel; meghatározott öt állapot megszűnik. Hosszú pihenőnként egyszer.",
+          "effects": [
+            {
+              "type": "roll",
+              "label": "Végső irgalom keze · ÉP",
+              "formula": "4d10+@ability.wis.modifier"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warrior-of-shadow",
+      "name": "Árnyék harcosa",
+      "classId": "monk",
+      "source": "PHB2024",
+      "selectionLevel": 3,
+      "features": [
+        {
+          "id": "shadow-arts",
+          "name": "Árnyművészet",
+          "level": 3,
+          "activation": "free",
+          "description": "1 Fókuszpontért összetevő nélkül elmondhatod a Sötétség varázslatot; annak területén látsz, és köröd kezdetén 60 lábon belülre helyezheted. 60 láb sötétlátást kapsz (vagy a meglévő +60 láb); ismered a Kisebb illúziót Bölcsességgel.",
+          "effects": [
+            {
+              "type": "grantSpell",
+              "spellId": "darkness"
+            },
+            {
+              "type": "grantSpell",
+              "spellId": "minor-illusion"
+            }
+          ]
+        },
+        {
+          "id": "shadow-step",
+          "name": "Árnylépés",
+          "level": 6,
+          "activation": "bonus",
+          "description": "Félhomályból vagy sötétségből 60 lábon belüli látható, üres, félhomályos vagy sötét helyre teleportálsz; a köröd végéig előnyt kapsz a következő közelharci támadásodra.",
+          "effects": []
+        },
+        {
+          "id": "improved-shadow-step",
+          "name": "Fejlesztett árnylépés",
+          "level": 11,
+          "activation": "bonus",
+          "description": "Árnylépéskor 1 Fókuszpontért figyelmen kívül hagyhatod a félhomály/sötétség induló és érkező feltételét, majd azonnal pusztakezes csapást mérhetsz.",
+          "effects": []
+        },
+        {
+          "id": "cloak-of-shadows",
+          "name": "Árnyköpeny",
+          "level": 17,
+          "activation": "action",
+          "description": "Mágikus cselekvés, sötétség/félhomály és 3 Fókuszpont: 1 perc láthatatlanság; foglalt tereken nehéz terepként haladsz. Cselekvőképtelenség vagy fényes helyen köröd lezárása véget vet. Tomboló csapásod díjmentes.",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "warrior-of-elements",
+      "name": "Elemek harcosa",
+      "classId": "monk",
+      "source": "PHB2024",
+      "selectionLevel": 3,
+      "features": [
+        {
+          "id": "elemental-attunement",
+          "name": "Elemi ráhangolódás",
+          "level": 3,
+          "activation": "free",
+          "description": "Köröd kezdetén 1 Fókuszpontért 10 perc elemi energia: pusztakezes hatótáv +10 láb; találatkor sav, hideg, tűz, villám vagy mennydörgés választható, és ERŐ mentőre bukva a célpont 10 lábig közeledik vagy távolodik.",
+          "effects": []
+        },
+        {
+          "id": "manipulate-elements",
+          "name": "Elemek alakítása",
+          "level": 3,
+          "activation": "passive",
+          "description": "Ismered az Elementalism varázslatot, Bölcsességgel.",
+          "effects": [
+            {
+              "type": "grantSpell",
+              "spellId": "elementalism"
+            }
+          ]
+        },
+        {
+          "id": "elemental-burst",
+          "name": "Elemi robbanás",
+          "level": 6,
+          "activation": "action",
+          "description": "Mágikus cselekvés és 2 Fókuszpont: 120 lábon belül 20 láb sugarú gömb; sav/hideg/tűz/villám/mennydörgés, ÜGY mentő; 3 Harcművészet-kocka sebzés vagy sikerre fele.",
+          "effects": []
+        },
+        {
+          "id": "stride-of-elements",
+          "name": "Elemi lépés",
+          "level": 11,
+          "activation": "passive",
+          "description": "Aktív ráhangolódás alatt járósebességgel egyenlő repülési és úszási sebesség.",
+          "effects": []
+        },
+        {
+          "id": "elemental-epitome",
+          "name": "Elemi megtestesülés",
+          "level": 17,
+          "activation": "passive",
+          "description": "Aktív ráhangolódás alatt választható és körönként váltható ellenállás az öt elemi típus egyikére. Szél lépése +20 láb sebességet ad, és első közeli belépésenként kocka sebzést okoz; körönként egyszer pusztakezes találathoz is járhat azonos típusú kocka.",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "warrior-of-open-hand",
+      "name": "Nyitott tenyér harcosa",
+      "classId": "monk",
+      "source": "PHB2024",
+      "selectionLevel": 3,
+      "features": [
+        {
+          "id": "open-hand-technique",
+          "name": "Nyitott tenyér technika",
+          "level": 3,
+          "activation": "free",
+          "description": "Tomboló csapás találatakor válassz: a célpont nem tehet lehetőség szerinti támadást; ERŐ mentő híján 15 lábbal távolodik; vagy ÜGY mentő híján Földre kerül.",
+          "effects": []
+        },
+        {
+          "id": "wholeness-of-body",
+          "name": "A test teljessége",
+          "level": 6,
+          "activation": "bonus",
+          "description": "Bónuszakció: Harcművészet-kocka + Bölcsességmódosító ÉP (minimum 1). Használat naponta max(1, Bölcsességmódosító); hosszú pihenőkor visszatér.",
+          "effects": []
+        },
+        {
+          "id": "fleet-step",
+          "name": "Fürge lépés",
+          "level": 11,
+          "activation": "bonus",
+          "description": "Szél lépését azonnal használhatod egy másik bónuszakció után is.",
+          "effects": []
+        },
+        {
+          "id": "quivering-palm",
+          "name": "Rezgő tenyér",
+          "level": 17,
+          "activation": "free",
+          "description": "Puszta kezes találatkor 4 Fókuszpontért legfeljebb Szerzetes-szint napig tartó rezgéseket keltesz. Ugyanazon létsíkon, egy támadás helyett vagy cselekvéssel feloldva: KON mentő, bukásra 10d12 Erő sebzés, sikerre fele. Egyszerre egy célpont; ártalmatlanul megszüntethető.",
+          "effects": [
+            {
+              "type": "roll",
+              "label": "Rezgő tenyér · Erő sebzés",
+              "formula": "10d12"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

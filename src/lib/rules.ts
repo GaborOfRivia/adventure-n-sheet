@@ -7,6 +7,7 @@ import srdContentData from "@/data/rules/srd-content.json";
 import bardPhbContentData from "@/data/rules/bard-phb-2024.json";
 import druidPhbContentData from "@/data/rules/druid-phb-2024.json";
 import fighterPhbContentData from "@/data/rules/fighter-phb-2024.json";
+import monkPhbContentData from "@/data/rules/monk-phb-2024.json";
 import utilityPhbContentData from "@/data/rules/utility-phb-2024.json";
 import {
   contentPackSchema,
@@ -68,14 +69,16 @@ export interface CharacterOptions {
 
 const BASE_SRD_CONTENT: ContentPack = contentPackSchema.parse(srdContentData);
 const FIGHTER_PHB_CONTENT: ContentPack = contentPackSchema.parse(fighterPhbContentData);
+const MONK_PHB_CONTENT: ContentPack = contentPackSchema.parse(monkPhbContentData);
 export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
   ...BASE_SRD_CONTENT,
   classes: BASE_SRD_CONTENT.classes.map((rule) =>
-    rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule,
+    rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule.id === "monk" ? MONK_PHB_CONTENT.classes[0] ?? rule : rule,
   ),
   subclasses: [
-    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.classId !== "fighter"),
+    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.classId !== "fighter" && rule.classId !== "monk"),
     ...FIGHTER_PHB_CONTENT.subclasses,
+    ...MONK_PHB_CONTENT.subclasses,
   ],
   feats: [...BASE_SRD_CONTENT.feats, ...FIGHTER_PHB_CONTENT.feats],
 });
