@@ -4747,7 +4747,7 @@ function Index() {
                       onClick={async () => {
                         if (!rollReady || pendingRolls > 0 || !reserveResource(metabolism.id)) return;
                         try {
-                          const healing = await performRoll(formula, "Rendkívüli anyagcsere · gyógyulás", "heal", false, "monk.uncanny-metabolism", "normal");
+                          const healing = await performRoll(formula, "Rendkívüli anyagcsere · gyógyulás", "damage", false, "monk.uncanny-metabolism", "normal");
                           if (!healing) return;
                           setCharacter(current => {
                             const featureUses = current.resources?.featureUses ?? {};
