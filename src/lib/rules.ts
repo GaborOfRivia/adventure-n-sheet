@@ -1,3 +1,5 @@
+import { isBardSpell } from "./bard-spellbook";
+import { isDruidSpell } from "./druid-spellbook";
 import skillsData from "@/data/rules/skills.json";
 import abilitiesData from "@/data/rules/abilities.json";
 import characterOptionsData from "@/data/rules/character-options.json";
@@ -135,6 +137,8 @@ export const PHB_WIZARD_SPELL_IDS_BY_LEVEL = [
   ["animate-dead","bestow-curse","blink","clairvoyance","counterspell","dispel-magic","fear","feign-death","fireball","fly","gaseous-form","glyph-of-warding","haste","hypnotic-pattern","leomunds-tiny-hut","lightning-bolt","magic-circle","major-image","nondetection","phantom-steed","protection-from-energy","remove-curse","sending","sleet-storm","slow","speak-with-dead","stinking-cloud","summon-fey","summon-undead","tongues","vampiric-touch","water-breathing"],
   ["arcane-eye","banishment","blight","charm-monster","confusion","conjure-minor-elementals","control-water","dimension-door","divination","evards-black-tentacles","fabricate","fire-shield","greater-invisibility","hallucinatory-terrain","ice-storm","leomunds-secret-chest","locate-creature","mordenkainens-faithful-hound","mordenkainens-private-sanctum","otilukes-resilient-sphere","phantasmal-killer","polymorph","stone-shape","stoneskin","summon-aberration","summon-construct","summon-elemental","vitriolic-sphere","wall-of-fire"],
 ] as const;
+// 2024 PHB Cleric list; preserve shared spells when the merged catalogue is loaded.
+const phbClericSpellIds = new Set(["guidance","light","mending","resistance","sacred-flame","spare-the-dying","thaumaturgy","toll-the-dead","word-of-radiance","bane","bless","command","create-or-destroy-water","cure-wounds","detect-evil-and-good","detect-magic","detect-poison-and-disease","guiding-bolt","healing-word","inflict-wounds","protection-from-evil-and-good","purify-food-and-drink","sanctuary","shield-of-faith","aid","augury","blindness-deafness","calm-emotions","continual-flame","enhance-ability","find-traps","gentle-repose","hold-person","lesser-restoration","locate-object","prayer-of-healing","protection-from-poison","silence","spiritual-weapon","warding-bond","zone-of-truth","animate-dead","aura-of-vitality","beacon-of-hope","bestow-curse","clairvoyance","create-food-and-water","daylight","dispel-magic","feign-death","glyph-of-warding","magic-circle","mass-healing-word","meld-into-stone","protection-from-energy","remove-curse","revivify","sending","speak-with-dead","spirit-guardians","tongues","water-walk","aura-of-life","aura-of-purity","banishment","control-water","death-ward","divination","freedom-of-movement","guardian-of-faith","locate-creature","stone-shape","circle-of-power","commune","contagion","dispel-evil-and-good","flame-strike","geas","greater-restoration","hallow","insect-plague","legend-lore","mass-cure-wounds","planar-binding","raise-dead","scrying","summon-celestial","blade-barrier","create-undead","find-the-path","forbiddance","harm","heal","heroes-feast","planar-ally","sunbeam","true-seeing","word-of-recall","conjure-celestial","divine-word","etherealness","fire-storm","plane-shift","power-word-fortify","regenerate","resurrection","symbol","antimagic-field","control-weather","earthquake","holy-aura","sunburst","astral-projection","gate","mass-heal","power-word-heal","true-resurrection"]);
 const phbWizardSpellLevels = new Map<string, number>();
 PHB_WIZARD_SPELL_IDS_BY_LEVEL.forEach((ids, level) => ids.forEach(id => phbWizardSpellLevels.set(id, level)));
 
@@ -163,11 +167,16 @@ export const SPELLS = (() => {
     });
   }
 
-  return [...catalogue.values()].map(spell => phbWizardSpellLevels.get(spell.id) === spell.level ? {
-    ...spell,
-    classes: [...new Set([...(spell.classes ?? []), "wizard"])],
-    classIds: [...new Set([...(spell.classIds ?? []), "wizard"])],
-  } : spell);
+  return [...catalogue.values()].map(spell => {
+    const classes = [...new Set([
+      ...(spell.classes ?? []), ...(spell.classIds ?? []),
+      ...(phbWizardSpellLevels.get(spell.id) === spell.level ? ["wizard"] : []),
+      ...(phbClericSpellIds.has(spell.id) ? ["cleric"] : []),
+      ...(isBardSpell(spell) ? ["bard"] : []),
+      ...(isDruidSpell(spell) ? ["druid"] : []),
+    ])];
+    return classes.length ? { ...spell, classes, classIds: classes } : spell;
+  });
 })();
 
 /** Display a localized spell name together with its original English title. */

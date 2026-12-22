@@ -35,6 +35,13 @@ describe("PHB 2024 Wizard catalogue in the actual character sheet", () => {
     expect(eldritchKnightCanPrepareSpell(spells.find(entry => entry.id === "misty-step")!, 3)).toBe(false);
     expect(eldritchKnightCanPrepareSpell(spells.find(entry => entry.id === "healing-word")!, 3)).toBe(false);
   });
+  it("preserves shared Cleric, Bard and Druid spells in the runtime catalogue", () => {
+    for (const [id, classes] of [["light", ["bard", "cleric", "wizard"]], ["mending", ["bard", "cleric", "druid", "wizard"]], ["detect-magic", ["bard", "cleric", "druid", "wizard"]], ["animate-dead", ["cleric", "wizard"]], ["shatter", ["bard", "wizard"]]] as const) {
+      const spell = BUILTIN_CONTENT.spells.find(entry => entry.id === id)!;
+      expect(spell.classes).toEqual(expect.arrayContaining(classes));
+      expect(spell.classIds).toEqual(expect.arrayContaining(classes));
+    }
+  });
   it("uses the 2024 Shocking Grasp effect rather than the older metal-armor rule", () => {
     const spell = BUILTIN_CONTENT.spells.find(entry => entry.id === "shocking-grasp")!;
     expect(spell.description).toContain("saját következő köre kezdetéig");
