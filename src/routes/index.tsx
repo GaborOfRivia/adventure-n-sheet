@@ -1,5 +1,5 @@
 import { captureSelectedMapToken, readMapTargetDistance, type MapToken } from "@/lib/map-targeting";
-import { assignCharacterToken, resolveCharacterToken, unlinkCharacterToken } from "@/lib/character-token";
+import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
@@ -457,6 +457,7 @@ function Index() {
   const [monkDeflectAttackKind, setMonkDeflectAttackKind] = useState<"melee" | "ranged">("melee");
   const [characterTokenNotice, setCharacterTokenNotice] = useState<string | null>(null);
   const [characterTokenBusy, setCharacterTokenBusy] = useState(false);
+  const [characterTokenMatches, setCharacterTokenMatches] = useState<MapToken[]>([]);
   const [monkMapTargetToken, setMonkMapTargetToken] = useState<MapToken | null>(null);
   const [monkMapDistanceFeet, setMonkMapDistanceFeet] = useState<number | null>(null);
   const [monkMapTargetNotice, setMonkMapTargetNotice] = useState<string | null>(null);
@@ -4406,10 +4407,12 @@ function Index() {
                   const token = await captureSelectedMapToken(obr);
                   const sceneId = await obr.scene.getId();
                   if (!sceneId) throw new Error("Nincs aktív térkép.");
-                  setCharacter(current => assignCharacterToken(current, token, sceneId));
+                  const assigned = await assignCharacterTokenOnMap(obr, character, token, character.linkedToken?.characterId ?? crypto.randomUUID());
+                  setCharacter(current => ({ ...current, linkedToken: assigned.linkedToken }));
+                  setCharacterTokenMatches([]);
                   setMonkMapTargetToken(null);
                   setMonkMapDistanceFeet(null);
-                  setCharacterTokenNotice(`Hozzárendelve: ${token.name}. A karakterlap menti a token és a térkép azonosítóját.`);
+                  setCharacterTokenNotice(`Hozzárendelve: ${token.name}. A token karakterazonosítója új térképeken is felismerhető.`);
                 } catch (error) {
                   setCharacterTokenNotice(error instanceof Error ? error.message : "A token nem rendelhető hozzá.");
                 } finally {
@@ -4417,13 +4420,28 @@ function Index() {
                 }
               }}>{character.linkedToken ? "Kijelölt tokenre cserélés" : "Kijelölt token hozzárendelése"}</button>
             {character.linkedToken && <button type="button" className="ddb-secondary-button" onClick={() => {
+              if (obr) void unlinkCharacterTokenOnMap(obr, character.linkedToken).catch((error) => console.error("Token metaadat leválasztása sikertelen.", error));
               setCharacter(current => unlinkCharacterToken(current));
               setMonkMapTargetToken(null);
               setMonkMapDistanceFeet(null);
               setCharacterTokenNotice("Token hozzárendelése megszüntetve.");
             }}>Hozzárendelés törlése</button>}
             {!obr && <small>A token hozzárendeléséhez az Owlbear Rodeón belül nyisd meg a karakterlapot.</small>}
-            <small>A hozzárendelés a karakterlappal mentődik; térképváltáskor új tokent kell kijelölni.</small>
+            <small>Az állandó karakterazonosító a tokennel együtt másolódhat új térképre. Térképváltáskor a rendszer újra megkeresi a tokent.</small>
+            {character.linkedToken && <button type="button" className="ddb-secondary-button" disabled={!obr || characterTokenBusy} onClick={async () => {
+              if (!obr) return;
+              setCharacterTokenBusy(true);
+              try {
+                const found = await findAssignedCharacterTokens(obr, character.linkedToken);
+                setCharacterTokenMatches(found);
+                setCharacterTokenNotice(found.length === 0 ? "A térképen nem található a karakterhez rendelt token." : found.length === 1 ? `Megtalált token: ${found[0].name}.` : `Több egyező token (${found.length}). Válaszd ki, melyiket használod.`);
+              } catch (error) { setCharacterTokenNotice(error instanceof Error ? error.message : "A tokenek keresése sikertelen."); }
+              finally { setCharacterTokenBusy(false); }
+            }}>Tokenek keresése ezen a térképen</button>}
+            {characterTokenMatches.length > 1 && <div className="ddb-inline-edit"><strong>Válassz aktív tokent</strong>{characterTokenMatches.map(token => <button key={token.id} type="button" className="ddb-secondary-button" onClick={() => {
+              setCharacterTokenMatches([token]);
+              setCharacterTokenNotice(`Kijelölt token: ${token.name}. A többi másolatot távolítsd el a térképről a kétértelműség megszüntetéséhez.`);
+            }}>{token.name} ({token.id.slice(0, 8)})</button>)}</div>}
             {characterTokenNotice && <small role="status">{characterTokenNotice}</small>}
           </div>
           <div className="portrait-actions">
