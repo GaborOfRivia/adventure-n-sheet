@@ -6,3 +6,15 @@ describe("Monk progression helpers", () => {
   it("applies movement only without armor or shield", () => { expect(monkUnarmoredMovementBonus(18, false, false)).toBe(30); expect(monkUnarmoredMovementBonus(18, true, false)).toBe(0); expect(monkUnarmoredMovementBonus(18, false, true)).toBe(0); });
   it("calculates falling and Deflect Attacks formulas", () => { expect(monkSlowFallReduction(4)).toBe(20); expect(monkDeflectReductionFormula(3, 4)).toBe("1d10+4+3"); expect(monkDeflectReductionFormula(3, -1)).toBe("1d10-1+3"); expect(monkDeflectRedirectFormula(5, 3)).toBe("16+3"); });
 });
+
+describe("Full Monk progression regression", () => {
+  it("matches all twenty levels", () => {
+    const dice = [6,6,6,6,8,8,8,8,8,8,10,10,10,10,10,10,12,12,12,12];
+    const movement = [0,10,10,10,10,15,15,15,15,20,20,20,20,25,25,25,25,30,30,30];
+    for (let level = 1; level <= 20; level++) {
+      expect(monkMartialArtsDieSides(level)).toBe(dice[level-1]);
+      expect(monkFocusPoints(level)).toBe(level === 1 ? 0 : level);
+      expect(monkUnarmoredMovementBonus(level, false, false)).toBe(movement[level-1]);
+    }
+  });
+});
