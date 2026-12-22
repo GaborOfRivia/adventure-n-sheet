@@ -166,6 +166,19 @@ export const Route = createFileRoute("/")({
 });
 
 const steps = ["Kaszt és szint", "Eredet", "Képességpontok", "Részletek"];
+const HIT_MANEUVER_EFFECTS = {
+  "disarming-attack": "Erő mentő; sikertelenség esetén a kiválasztott kézben tartott tárgy a célpont helyére kerül.",
+  "distracting-strike": "Egy másik támadó következő támadódobása előnyt kap a célpont ellen, ha a következő köröd kezdete előtt történik.",
+  "goading-attack": "Bölcsesség mentő; sikertelenség esetén a célpont hátránnyal támad másokat a következő köröd végéig.",
+  "menacing-attack": "Bölcsesség mentő; sikertelenség esetén a célpont Megrémült állapotba kerül a következő köröd végéig.",
+  "pushing-attack": "Nagy vagy kisebb célpont: Erő mentő; sikertelenség esetén legfeljebb 15 lábbal távolabb lökheted.",
+  "trip-attack": "Nagy vagy kisebb célpont: Erő mentő; sikertelenség esetén a célpont Földre került állapotba kerül.",
+} as const;
+type HitManeuver = keyof typeof HIT_MANEUVER_EFFECTS;
+const HIT_MANEUVER_IDS = Object.keys(HIT_MANEUVER_EFFECTS) as HitManeuver[];
+function hitManeuverName(id: HitManeuver) {
+  return BATTLE_MASTER_MANEUVER_OPTIONS.find(option => option[0] === id)?.[1] ?? id;
+}
 const DAMAGE_TYPE_LABELS: Record<DamageType, string> = {
   bludgeoning: "Ütő", piercing: "Szúró", slashing: "Vágó", acid: "Sav",
   cold: "Hideg", fire: "Tűz", force: "Erő", lightning: "Villám",
@@ -376,6 +389,8 @@ function Index() {
   const [fighterIndomitableDc, setFighterIndomitableDc] = useState("10");
   const [peerlessTargetDraft, setPeerlessTargetDraft] = useState<{ result: RollResult; targetNumber: string } | null>(null);
   const [peerlessSkillMessage, setPeerlessSkillMessage] = useState<string | null>(null);
+  const [hitManeuverSelections, setHitManeuverSelections] = useState<Record<string, HitManeuver | "">>({});
+  const [hitManeuverNotice, setHitManeuverNotice] = useState("");
   const [precisionRolls, setPrecisionRolls] = useState<Record<string, { total: number; natural: number; adjusted?: number }>>({});
   const [battleMasterAttackOutcome, setBattleMasterAttackOutcome] = useState<Record<string, "hit" | "miss" | undefined>>({});
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
@@ -3355,6 +3370,8 @@ function Index() {
 
   async function performAttackRoll(attack: Character["attacks"][number]) {
     setRemarkableAthleteMovement(null);
+    setHitManeuverNotice("");
+    setHitManeuverSelections(previous => ({ ...previous, [attack.id]: "" }));
     const attackActionType = attackActionTypes[attack.id] ?? "action";
     const isReactionAttack = attackActionType === "reaction";
     const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
@@ -3394,7 +3411,7 @@ function Index() {
       criticalThreshold ?? 20,
     );
     if (result) {
-      setBattleMasterAttackOutcome(previous => ({ ...previous, [attack.id]: undefined }));
+      setBattleMasterAttackOutcome(previous => ({ ...previous, [attack.id]: character.subclasses?.fighter === "battle-master" ? result.natural === 1 ? "miss" : result.natural === 20 ? "hit" : undefined : undefined }));
       setPrecisionRolls(previous => ({ ...previous, [attack.id]: { total: result.total, natural: result.natural ?? 0 } }));
       const scoredCriticalHit = result.natural !== undefined &&
         result.natural >= (criticalThreshold ?? 20);
@@ -3460,12 +3477,29 @@ function Index() {
     } finally { releaseResource("battle-master-ambush"); }
   }
 
-  async function performDamageRoll(attack: Character["attacks"][number], confirmLunging = false) {
+  async function performDamageRoll(attack: Character["attacks"][number], confirmLunging = false, hitManeuver?: { id: HitManeuver; payment: "die" | "relentless" }) {
     const attackContext = pendingAttackContexts[attack.id];
     if (!attackContext) {
       setRollError("Előbb dobd el a támadást, utána következhet a sebzés.");
       return;
     }
+    const battleMaster = character.subclasses?.fighter === "battle-master";
+    const bmLevel = character.classLevels.find(item => item.classId === "fighter")?.level ?? 0;
+    const outcome = battleMasterAttackOutcome[attack.id];
+    const hasPrecision = precisionRolls[attack.id]?.adjusted !== undefined;
+    if (battleMaster && outcome === "miss") return;
+    if (confirmLunging && hasPrecision) return;
+    const maneuverResource = hitManeuver && battleMaster && outcome === "hit" && !hasPrecision && !confirmLunging
+      && !hasIncapacitatingCondition(character.conditions)
+      && knownBattleMasterManeuvers(bmLevel, character.subclasses?.fighter, character.fighterBattleMasterManeuverIds ?? []).includes(hitManeuver.id)
+      && (!(hitManeuver.id === "pushing-attack" || hitManeuver.id === "trip-attack") || isWeaponOrUnarmedStrike(attack))
+      ? resolveBattleMasterManeuverResource({
+          fighterLevel: bmLevel, subclass: character.subclasses?.fighter,
+          superiorityDiceAvailable: Math.max(0, battleMasterSuperiorityDiceCount(bmLevel) - (character.fighterBattleMasterSuperiorityDiceUsed ?? 0)),
+          relentlessUsedThisTurn: character.fighterBattleMasterRelentlessUsedThisTurn === true,
+          useRelentless: hitManeuver.payment === "relentless", superiorityDieSides: battleMasterSuperiorityDieSides(bmLevel),
+        }) : null;
+    if (hitManeuver && !maneuverResource) return;
     const isReactionAttack = attackContext.actionType === "reaction";
     const isOnOwnTurn = attackContext.isOnOwnTurn;
     const critical = pendingCritical[attack.id] ?? false;
@@ -3484,7 +3518,8 @@ function Index() {
       setRollError("A Kitörő támadás ehhez a sebzésdobáshoz nem használható.");
       return;
     }
-    const reservationKeys: string[] = [];
+    const reservationKeys: string[] = ["attack-damage:" + attack.id];
+    if (maneuverResource) reservationKeys.push("battle-master-ambush");
     if (usesLunging) reservationKeys.push("battle-master-lunging-damage");
     if (usesFrenzy) reservationKeys.push("barbarian.berserker.frenzy-damage");
     if (usesDivineFury) reservationKeys.push("barbarian.zealot.divine-fury-damage");
@@ -3500,6 +3535,7 @@ function Index() {
 
     try {
       const damageParts = [damageFormula(character, attack)];
+      if (maneuverResource) damageParts.push("1d" + maneuverResource.dieSides);
       if (usesLunging) damageParts.push(`1d${lungingDieSides}`);
       if (usesBrutalStrike) damageParts.push(rageLevel >= 17 ? "2d10" : "1d10");
       if (rageBonus) damageParts.push(String(rageBonus));
@@ -3511,10 +3547,18 @@ function Index() {
         : rageDamage;
       const result = await performRoll(
         formula,
-        `${attack.name} sebzése${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
+        `${attack.name} sebzése${hitManeuver ? " · " + hitManeuverName(hitManeuver.id) : ""}${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
         "damage",
         critical,
       );
+      if (result && maneuverResource && hitManeuver) {
+        setCharacter(current => ({ ...current,
+          ...(maneuverResource.expendsSuperiorityDie ? { fighterBattleMasterSuperiorityDiceUsed: Math.min(battleMasterSuperiorityDiceCount(bmLevel), (current.fighterBattleMasterSuperiorityDiceUsed ?? 0) + 1) } : {}),
+          ...(maneuverResource.expendsRelentless ? { fighterBattleMasterRelentlessUsedThisTurn: true } : {}),
+        }));
+        const dc = battleMasterSaveDc(bmLevel, derived.proficiencyBonus, derived.abilities.str.modifier, derived.abilities.dex.modifier, character.fighterBattleMasterSaveAbility ?? "str");
+        setHitManeuverNotice(hitManeuverName(hitManeuver.id) + " · " + HIT_MANEUVER_EFFECTS[hitManeuver.id] + (hitManeuver.id === "distracting-strike" ? "" : " Mentési DC: " + dc));
+      }
       if (result && usesLunging) setCharacter((current) => ({ ...current, fighterBattleMasterLungingDieSides: undefined }));
       if (usesDivineStrike && result) setDivineStrikeUsed(true);
       if (result && usesFrenzy) setCharacter((current) => ({ ...current, barbarianFrenzyUsedThisTurn: true }));
@@ -9345,14 +9389,14 @@ function Index() {
                     <div className="combat-rolls">
                     <button
                       type="button"
-                      disabled={!rollReady}
+                      disabled={!rollReady || pendingRolls > 0}
                       onClick={() => void performAttackRoll(attack)}
                     >
                       Támadás
                     </button>
                     <button
                       type="button"
-                      disabled={!rollReady || !pendingAttackContexts[attack.id] || battleMasterAttackOutcome[attack.id] === "miss"}
+                      disabled={!rollReady || pendingRolls > 0 || !pendingAttackContexts[attack.id] || (character.subclasses?.fighter === "battle-master" && battleMasterAttackOutcome[attack.id] === "miss")}
                       onClick={() => void performDamageRoll(attack)}
                     >
                       Sebzés{pendingCritical[attack.id] ? " · kritikus" : ""}
@@ -9362,7 +9406,8 @@ function Index() {
                         {(["hit", "miss"] as const).map(outcome => (
                           <button key={outcome} type="button" aria-pressed={battleMasterAttackOutcome[attack.id] === outcome}
                             className={battleMasterAttackOutcome[attack.id] === outcome ? "ddb-primary-button" : "ddb-secondary-button"}
-                            onClick={() => setBattleMasterAttackOutcome(previous => ({ ...previous, [attack.id]: previous[attack.id] === outcome ? undefined : outcome }))}>
+                            disabled={pendingRolls > 0 || (precisionRolls[attack.id]?.natural === 1 && outcome === "hit") || (precisionRolls[attack.id]?.natural === 20 && outcome === "miss")}
+                            onClick={() => setBattleMasterAttackOutcome(previous => ({ ...previous, [attack.id]: outcome }))}>
                             {outcome === "hit" ? "Találat" : "Melléfogás"}
                           </button>
                         ))}
@@ -9370,12 +9415,38 @@ function Index() {
                     )}
                     {pendingAttackContexts[attack.id] && battleMasterAttackOutcome[attack.id] === "miss" && precisionRolls[attack.id]?.adjusted === undefined && (precisionRolls[attack.id]?.natural ?? 0) > 1 && (precisionRolls[attack.id]?.natural ?? 20) < 20 && knownBattleMasterManeuvers(character.classLevels.find(item => item.classId === "fighter")?.level ?? 0, character.subclasses?.fighter, character.fighterBattleMasterManeuverIds ?? []).includes("precision-attack") && (
                       <div className="ddb-button-row">
-                        <button type="button" disabled={!rollReady || hasIncapacitatingCondition(character.conditions) || (character.fighterBattleMasterSuperiorityDiceUsed ?? 0) >= battleMasterSuperiorityDiceCount(character.classLevels.find(item => item.classId === "fighter")?.level ?? 0)} onClick={() => void performPrecisionAttack(attack, "die")}>Pontos támadás · Fölénykocka</button>
-                        {(character.classLevels.find(item => item.classId === "fighter")?.level ?? 0) >= 15 && <button type="button" disabled={!rollReady || hasIncapacitatingCondition(character.conditions) || character.fighterBattleMasterRelentlessUsedThisTurn === true} onClick={() => void performPrecisionAttack(attack, "relentless")}>Pontos támadás · Könyörtelen d8</button>}
+                        <button type="button" disabled={!rollReady || pendingRolls > 0 || hasIncapacitatingCondition(character.conditions) || (character.fighterBattleMasterSuperiorityDiceUsed ?? 0) >= battleMasterSuperiorityDiceCount(character.classLevels.find(item => item.classId === "fighter")?.level ?? 0)} onClick={() => void performPrecisionAttack(attack, "die")}>Pontos támadás · Fölénykocka</button>
+                        {(character.classLevels.find(item => item.classId === "fighter")?.level ?? 0) >= 15 && <button type="button" disabled={!rollReady || pendingRolls > 0 || hasIncapacitatingCondition(character.conditions) || character.fighterBattleMasterRelentlessUsedThisTurn === true} onClick={() => void performPrecisionAttack(attack, "relentless")}>Pontos támadás · Könyörtelen d8</button>}
                       </div>
                     )}
                     {pendingAttackContexts[attack.id] && precisionRolls[attack.id]?.adjusted !== undefined && <small>Javított támadódobás: {precisionRolls[attack.id].adjusted}. A találatot a mesélő dönti el.</small>}
-                    {lungingDieSides !== null && attack.attackType === "melee" && pendingAttackContexts[attack.id]?.actionType === "action" && (
+                    {character.subclasses?.fighter === "battle-master" && pendingAttackContexts[attack.id] && battleMasterAttackOutcome[attack.id] === "hit" && precisionRolls[attack.id]?.adjusted === undefined && (() => {
+                      const level = character.classLevels.find(item => item.classId === "fighter")?.level ?? 0;
+                      const known = knownBattleMasterManeuvers(level, character.subclasses?.fighter, character.fighterBattleMasterManeuverIds ?? []);
+                      const options = HIT_MANEUVER_IDS.filter(id => known.includes(id) && (!(id === "pushing-attack" || id === "trip-attack") || isWeaponOrUnarmedStrike(attack)));
+                      const selected = hitManeuverSelections[attack.id];
+                      if (options.length === 0) return null;
+                      return <div className="ddb-feature-controls">
+                        <label className="ddb-inline-edit">Manőver találatkor
+                          <select value={selected ?? ""} onChange={event => setHitManeuverSelections(previous => ({ ...previous, [attack.id]: event.target.value as HitManeuver | "" }))}>
+                            <option value="">Válassz manővert</option>
+                            {options.map(id => <option key={id} value={id}>{hitManeuverName(id)}</option>)}
+                          </select>
+                        </label>
+                        {selected && options.includes(selected) && <>
+                          <small>{HIT_MANEUVER_EFFECTS[selected]}</small>
+                          <div className="ddb-button-row">
+                            {(["die", "relentless"] as const).filter(payment => payment === "die" || level >= 15).map(payment => (
+                              <button key={payment} type="button" disabled={!rollReady || pendingRolls > 0 || hasIncapacitatingCondition(character.conditions) || (payment === "die" ? (character.fighterBattleMasterSuperiorityDiceUsed ?? 0) >= battleMasterSuperiorityDiceCount(level) : character.fighterBattleMasterRelentlessUsedThisTurn === true)}
+                                onClick={() => void performDamageRoll(attack, false, { id: selected, payment })}>
+                                Sebzés · {payment === "die" ? "Fölénykocka" : "Könyörtelen d8"}
+                              </button>
+                            ))}
+                          </div>
+                        </>}
+                      </div>;
+                    })()}
+                    {lungingDieSides !== null && attack.attackType === "melee" && pendingAttackContexts[attack.id]?.actionType === "action" && battleMasterAttackOutcome[attack.id] !== "miss" && precisionRolls[attack.id]?.adjusted === undefined && (
                       <button type="button" disabled={!rollReady} onClick={() => void performDamageRoll(attack, true)}>
                         Kitörő sebzés · találat és 5 láb egyenes mozgás igazolása
                       </button>
@@ -9386,6 +9457,7 @@ function Index() {
               </div>
             )}
           </article>
+          {hitManeuverNotice && character.subclasses?.fighter === "battle-master" && <article className="ddb-panel ddb-feature-controls" role="status">{hitManeuverNotice}</article>}
           {remarkableAthleteMovement && (
             <article className="ddb-panel ddb-feature-controls" aria-live="polite">
               <strong>Bajnok · Figyelemre méltó sportoló</strong>
