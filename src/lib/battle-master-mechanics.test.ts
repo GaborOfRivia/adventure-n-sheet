@@ -32,7 +32,7 @@ describe("Battle Master maneuver execution rules", () => {
   it("requires the Battle Master subclass, level 3, a known maneuver, and the correct trigger", () => {
     expect(battleMasterCanUseManeuver(state, { maneuverId: "ambush", activation: "ability-check" })).toBe(true);
     expect(battleMasterCanUseManeuver(state, { maneuverId: "ambush", activation: "initiative" })).toBe(true);
-    expect(battleMasterCanUseManeuver(state, { maneuverId: "ambush", activation: "initiative" })).toBe(false);
+    expect(battleMasterCanUseManeuver(state, { maneuverId: "ambush", activation: "attack-hit" })).toBe(false);
     expect(battleMasterCanUseManeuver({ ...state, subclass: "champion" }, { maneuverId: "ambush", activation: "ability-check" })).toBe(false);
     expect(battleMasterCanUseManeuver({ ...state, fighterLevel: 2 }, { maneuverId: "ambush", activation: "ability-check" })).toBe(false);
     expect(battleMasterCanUseManeuver({ ...state, knownManeuvers: [] }, { maneuverId: "ambush", activation: "ability-check" })).toBe(false);
