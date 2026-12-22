@@ -32,7 +32,7 @@ describe("PHB 2024 – druida részletes varázslatai, 8. csomag", () => {
     const elemental = spell("summon-elemental");
     expect(elemental?.description).toContain("Védettség 11 + a varázslat szintje");
     expect(elemental?.description).toContain("Életerő 50 + 10");
-    expect(elemental?.description).toContain("Sötétlátása 50 láb");
+    expect(elemental?.description).toContain("Sötétlátása 60 láb");
     expect(elemental?.description).toContain("1d10 + 4 + a varázslat szintje");
     expect(elemental?.description).toContain("lefelé kerekítve");
     expect(elemental?.concentration).toBe(true);

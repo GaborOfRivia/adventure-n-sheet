@@ -326,7 +326,8 @@ describe("Cleric spellbook rules", () => {
     const undead = SRD_CONTENT.spells.find((spell) => spell.id === "create-undead");
     const flameStrike = SRD_CONTENT.spells.find((spell) => spell.id === "flame-strike");
 
-    expect(water?.description).toContain("50 láb oldalhosszúságú kockában");
+    expect(water?.description).toContain("30 láb oldalhosszúságú kockában");
+    expect(water?.description).toContain("ködöt oszlathatsz fel egy 30 láb oldalhosszúságú kockában");
     expect(curse?.description).toContain("9. szintű hely esetén pedig eloszlatásig");
     expect(undead?.description).toContain("6 Ghoul");
     expect(flameStrike?.description).toContain("a sugárzó sebzés egyaránt 1d6-tal nő");
@@ -429,10 +430,10 @@ describe("Cleric spellbook rules", () => {
     expect(forbiddance.ritual).toBe(true);
     expect(forbiddance.components.materialDescription).toContain("1000");
     expect(forbiddance.description).toContain("40 000 négyzetláb");
-    expect(forbiddance.description).toContain("50 láb magasságot");
+    expect(forbiddance.description).toContain("30 láb magasságot");
     expect(forbiddance.description).toContain("5d10");
     expect(forbiddance.description).toContain("Jelszóval");
-    expect(forbiddance.description).toContain("50 egymást követő napon");
+    expect(forbiddance.description).toContain("30 egymást követő napon");
   });
 
 

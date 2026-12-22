@@ -2407,11 +2407,11 @@ describe("PHB 2024 healing spell data", () => {
 
   it("uses the PHB range and pool wording for Mass Heal", () => {
     const spell = SRD_CONTENT.spells.find((entry) => entry.id === "mass-heal");
-    expect(spell?.range).toBe("50 láb");
+    expect(spell?.range).toBe("60 láb");
     expect(spell?.healingMode).toBe("pool");
     expect(spell?.components.somatic).toBe(true);
     expect(spell?.description).toContain("Legfeljebb 700 ÉP-t oszthatsz szét");
-    expect(spell?.description).toContain("50 lábon belüli");
+    expect(spell?.description).toContain("60 lábon belüli");
   });
 
   it("includes Paladin in Cure Wounds availability", () => {
@@ -2651,7 +2651,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(wards?.description).toContain("365 egymást követő napon");
     const programmed = spells.get("programmed-illusion");
     expect(programmed?.classIds).toEqual(["bard", "wizard"]);
-    expect(programmed?.description).toContain("50 láb élű kockán belül");
+    expect(programmed?.description).toContain("30 láb élű kockán belül");
     expect(programmed?.description).toContain("10 percig inaktív");
     const projected = spells.get("project-image");
     expect(projected?.classIds).toEqual(["bard", "wizard"]);
@@ -2722,7 +2722,7 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(antipathy?.description).toContain("1 percig immunis");
 
     const dominate = spells.get("dominate-monster");
-    expect(dominate?.range).toBe("50 feet");
+    expect(dominate?.range).toBe("60 feet");
     expect(dominate?.saveOrAttack).toEqual({ type: "save", ability: "wis" });
     expect(dominate?.description).toContain("előnnyel teszi meg a kezdeti mentődobást");
     expect(dominate?.description).toContain("9. szintű varázslathely");
