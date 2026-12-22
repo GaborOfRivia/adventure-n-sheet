@@ -9352,7 +9352,7 @@ function Index() {
                     </button>
                     <button
                       type="button"
-                      disabled={!rollReady || !pendingAttackContexts[attack.id]}
+                      disabled={!rollReady || !pendingAttackContexts[attack.id] || battleMasterAttackOutcome[attack.id] === "miss"}
                       onClick={() => void performDamageRoll(attack)}
                     >
                       Sebzés{pendingCritical[attack.id] ? " · kritikus" : ""}
@@ -9370,8 +9370,8 @@ function Index() {
                     )}
                     {pendingAttackContexts[attack.id] && battleMasterAttackOutcome[attack.id] === "miss" && precisionRolls[attack.id]?.adjusted === undefined && (precisionRolls[attack.id]?.natural ?? 0) > 1 && (precisionRolls[attack.id]?.natural ?? 20) < 20 && knownBattleMasterManeuvers(character.classLevels.find(item => item.classId === "fighter")?.level ?? 0, character.subclasses?.fighter, character.fighterBattleMasterManeuverIds ?? []).includes("precision-attack") && (
                       <div className="ddb-button-row">
-                        <button type="button" disabled={!rollReady} onClick={() => void performPrecisionAttack(attack, "die")}>Pontos támadás · Fölénykocka</button>
-                        {(character.classLevels.find(item => item.classId === "fighter")?.level ?? 0) >= 15 && <button type="button" disabled={!rollReady} onClick={() => void performPrecisionAttack(attack, "relentless")}>Pontos támadás · Könyörtelen d8</button>}
+                        <button type="button" disabled={!rollReady || hasIncapacitatingCondition(character.conditions) || (character.fighterBattleMasterSuperiorityDiceUsed ?? 0) >= battleMasterSuperiorityDiceCount(character.classLevels.find(item => item.classId === "fighter")?.level ?? 0)} onClick={() => void performPrecisionAttack(attack, "die")}>Pontos támadás · Fölénykocka</button>
+                        {(character.classLevels.find(item => item.classId === "fighter")?.level ?? 0) >= 15 && <button type="button" disabled={!rollReady || hasIncapacitatingCondition(character.conditions) || character.fighterBattleMasterRelentlessUsedThisTurn === true} onClick={() => void performPrecisionAttack(attack, "relentless")}>Pontos támadás · Könyörtelen d8</button>}
                       </div>
                     )}
                     {pendingAttackContexts[attack.id] && precisionRolls[attack.id]?.adjusted !== undefined && <small>Javított támadódobás: {precisionRolls[attack.id].adjusted}. A találatot a mesélő dönti el.</small>}
