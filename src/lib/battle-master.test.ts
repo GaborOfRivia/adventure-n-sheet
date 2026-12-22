@@ -20,6 +20,7 @@ import {
   resolveBattleMasterLungingAttack,
   resolveBattleMasterManeuveringAttack,
   resolveBattleMasterMenacingAttack,
+  resolveBattleMasterParry,
   battleMasterMenacingAttackAppliesFrightened,
 } from "@/lib/battle-master";
 
@@ -501,5 +502,59 @@ describe("Battle Master Menacing Attack", () => {
     { superiorityDieResult: 0 }, { maneuverSaveDc: 0 },
   ])("rejects an invalid use: %o", (overrides) => {
     expect(resolveBattleMasterMenacingAttack({ ...base, ...overrides })).toBeNull();
+  });
+});
+
+
+describe("Battle Master Parry", () => {
+  const base = {
+    fighterLevel: 3,
+    maneuverKnown: true,
+    damageFromAnotherCreature: true,
+    damageFromMeleeAttackRoll: true,
+    reactionAvailable: true,
+    ability: "str" as const,
+    strengthModifier: 3,
+    dexterityModifier: 2,
+    incomingDamage: 12,
+    superiorityDiceAvailable: 1,
+    superiorityDieResult: 6,
+    superiorityDieSides: 8,
+  };
+
+  it("reduces melee attack damage by the Superiority Die plus Strength modifier", () => {
+    expect(resolveBattleMasterParry(base)).toEqual({
+      damageReduction: 9,
+      damageAfterReduction: 3,
+      expendsSuperiorityDie: true,
+      usesReaction: true,
+    });
+  });
+
+  it("can use Dexterity instead of Strength", () => {
+    expect(resolveBattleMasterParry({ ...base, ability: "dex" })).toMatchObject({
+      damageReduction: 8,
+      damageAfterReduction: 4,
+    });
+  });
+
+  it("does not reduce damage below zero", () => {
+    expect(resolveBattleMasterParry({ ...base, incomingDamage: 4 })?.damageAfterReduction).toBe(0);
+    expect(resolveBattleMasterParry({ ...base, incomingDamage: 4 })?.damageReduction).toBe(4);
+  });
+
+  it.each([
+    { fighterLevel: 2 },
+    { maneuverKnown: false },
+    { damageFromAnotherCreature: false },
+    { damageFromMeleeAttackRoll: false },
+    { reactionAvailable: false },
+    { superiorityDiceAvailable: 0 },
+    { superiorityDieResult: 9 },
+    { superiorityDieResult: 0 },
+    { incomingDamage: -1 },
+    { strengthModifier: Number.NaN },
+  ])("rejects an invalid use: %o", (overrides) => {
+    expect(resolveBattleMasterParry({ ...base, ...overrides })).toBeNull();
   });
 });
