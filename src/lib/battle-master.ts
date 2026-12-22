@@ -850,3 +850,53 @@ export function resolveBattleMasterRiposte(input: {
     expendsSuperiorityDie: true,
   };
 }
+
+
+export interface BattleMasterSweepingAttackResolution {
+  secondaryTargetHit: boolean;
+  secondaryTargetDamage: number;
+  damageType: string;
+  expendsSuperiorityDie: true;
+}
+
+/**
+ * PHB 2024 Sweeping Attack: after hitting with a melee weapon attack
+ * or Unarmed Strike, expend a Superiority Die and choose another
+ * creature within 5 feet of the original target and within your reach.
+ * If the original attack roll would hit that creature, it takes damage
+ * equal to the die roll, of the original attack's damage type.
+ */
+export function resolveBattleMasterSweepingAttack(input: {
+  fighterLevel: number;
+  maneuverKnown: boolean;
+  originalAttackHit: boolean;
+  attackType: "melee-weapon" | "unarmed-strike" | "other";
+  secondCreatureWithinFiveFeetOfOriginalTarget: boolean;
+  secondCreatureWithinReach: boolean;
+  originalAttackRollTotal: number;
+  secondCreatureArmorClass: number;
+  originalDamageType: string;
+  superiorityDiceAvailable: number;
+  superiorityDieResult: number;
+  superiorityDieSides: number;
+}): BattleMasterSweepingAttackResolution | null {
+  const validDie = Number.isInteger(input.superiorityDieResult)
+    && input.superiorityDieResult >= 1
+    && input.superiorityDieResult <= input.superiorityDieSides;
+  if (input.fighterLevel < 3 || !input.maneuverKnown || !input.originalAttackHit
+    || (input.attackType !== "melee-weapon" && input.attackType !== "unarmed-strike")
+    || !input.secondCreatureWithinFiveFeetOfOriginalTarget
+    || !input.secondCreatureWithinReach
+    || !Number.isFinite(input.originalAttackRollTotal)
+    || !Number.isFinite(input.secondCreatureArmorClass)
+    || typeof input.originalDamageType !== "string" || !input.originalDamageType.trim()
+    || input.superiorityDiceAvailable < 1 || !validDie) return null;
+
+  const secondaryTargetHit = input.originalAttackRollTotal >= input.secondCreatureArmorClass;
+  return {
+    secondaryTargetHit,
+    secondaryTargetDamage: secondaryTargetHit ? input.superiorityDieResult : 0,
+    damageType: input.originalDamageType,
+    expendsSuperiorityDie: true,
+  };
+}
