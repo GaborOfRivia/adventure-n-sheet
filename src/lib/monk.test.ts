@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monkPatientDefenseTempHpFormula, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkFlurryStrikeCount, monkFocusPoints, monkFocusSaveDC, monkMartialArtsDieSides, monkSlowFallReduction, monkUnarmoredMovementBonus } from "./monk";
+import { monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkFlurryStrikeCount, monkFocusPoints, monkFocusSaveDC, monkMartialArtsDieSides, monkSlowFallReduction, monkUnarmoredMovementBonus } from "./monk";
 describe("Monk progression helpers", () => {
   it.each([[1, 6], [4, 6], [5, 8], [10, 8], [11, 10], [16, 10], [17, 12], [20, 12]])("Monk %i uses d%i", (level, die) => { expect(monkMartialArtsDieSides(level)).toBe(die); });
   it("scales Focus, save DC, and Flurry", () => { expect(monkFocusPoints(0)).toBe(0); expect(monkFocusPoints(1)).toBe(0); for (let level = 2; level <= 20; level++) expect(monkFocusPoints(level)).toBe(level); expect(monkFocusSaveDC(4, 3)).toBe(15); expect(monkFlurryStrikeCount(9)).toBe(2); expect(monkFlurryStrikeCount(10)).toBe(3); });
@@ -26,4 +26,14 @@ describe("Heightened Patient Defense", () => {
       expect(monkPatientDefenseTempHpFormula(level, 1)).toBe(level < 10 ? null : level < 11 ? "2d8" : level < 17 ? "2d10" : "2d12");
     }
   });
+});
+
+it("resolves focus spending and temporary HP without stacking", () => {
+  expect(monkResolveFocusBonusAction(3, 1, false, false, 5, 9, true)).toEqual({remaining:2, bonusAction:true, tempHp:9});
+  expect(monkResolveFocusBonusAction(3, 1, false, false, 12, 9, true)?.tempHp).toBe(12);
+  expect(monkResolveFocusBonusAction(0, 0, false, false, 5, null, false)?.remaining).toBe(0);
+  expect(monkResolveFocusBonusAction(0, 1, false, false, 5, 9, true)).toBeNull();
+  expect(monkResolveFocusBonusAction(3, 1, true, false, 5, 9, true)).toBeNull();
+  expect(monkResolveFocusBonusAction(3, 1, false, true, 5, 9, true)).toBeNull();
+  expect(monkResolveFocusBonusAction(3, 1, false, false, 5, null, true)).toBeNull();
 });
