@@ -913,6 +913,22 @@ export function resolveBattleMasterRiposte(input: {
 }
 
 
+/** Player confirms the incoming miss; no target AC is required. */
+export function activateBattleMasterRiposte(input: Omit<Parameters<typeof resolveBattleMasterRiposte>[0], "riposteAttackHit">): { damageDieResult: number; usesReaction: true; expendsSuperiorityDie: true } | null {
+  const activation = resolveBattleMasterRiposte({ ...input, riposteAttackHit: false });
+  return activation ? { damageDieResult: input.superiorityDieResult, usesReaction: true, expendsSuperiorityDie: true } : null;
+}
+
+/** The player confirms the counterattack result after the DM adjudicates it. */
+export function battleMasterRiposteDamageBonus(input: {
+  activation: ReturnType<typeof activateBattleMasterRiposte>;
+  playerConfirmedHit: boolean;
+  alreadyConsumed: boolean;
+}): number {
+  return input.activation && input.playerConfirmedHit && !input.alreadyConsumed
+    ? input.activation.damageDieResult : 0;
+}
+
 export interface BattleMasterSweepingAttackResolution {
   secondaryTargetHit: boolean;
   secondaryTargetDamage: number;
