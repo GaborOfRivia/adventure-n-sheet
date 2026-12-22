@@ -3719,6 +3719,53 @@ function Index() {
     }
   }
 
+  const savingThrowsPanel = (
+              <div className="ddb-saving-grid">
+                {ABILITIES.map(({ id, name }) => (
+                  <div className="ddb-skill-row" key={id}>
+                    <button
+                      type="button"
+                      className={`ddb-proficiency-toggle ${character.saves[id] ? "is-proficient" : ""}`}
+                      aria-label={`${name} mentődobás jártasságának váltása`}
+                      aria-pressed={character.saves[id] > 0}
+                      onClick={() =>
+                        setCharacter({
+                          ...character,
+                          saves: { ...character.saves, [id]: character.saves[id] ? 0 : 1 },
+                        })
+                      }
+                    >
+                      {character.saves[id] ? "J" : "·"}
+                    </button>
+                    <span>{name}</span>
+                    <button
+                      className="ddb-row-roll"
+                      type="button"
+                      disabled={!rollReady}
+                      aria-label={`${name} mentődobás: ${signed(derived.savingThrows[id].bonus)}`}
+                      onClick={() =>
+                        void performRoll(
+                          `1d20${signed(derived.savingThrows[id].bonus)}`,
+                          `${name} mentődobás`,
+                          "save",
+                          false,
+                          `save.${id}`,
+                        )
+                      }
+                    >
+                      {signed(derived.savingThrows[id].bonus)}
+                    </button>
+                  </div>
+                ))}
+              </div>
+  );
+  const defenseGroups = (Object.keys(DEFENSE_KIND_LABELS) as DefenseKind[]).map(kind => {
+    const types = new Set<string>(kind === "resistance" ? derived.damageResistances : []);
+    for (const defense of character.activeDefenses ?? []) {
+      if (defense.active && defense.kind === kind) types.add(defense.damageType);
+    }
+    return { kind, types: [...types] };
+  });
   const activeClassTheme = getClassTheme(editing && draft ? draft.classId : character.classId); 
   const hasWildShapePage = character.classLevels.some((entry) => entry.classId === "druid");
   const tabs = [
@@ -4243,17 +4290,16 @@ function Index() {
           <div className="ddb-section-heading" id="kepessegek">
             <div>
               <span className="ddb-eyebrow">ALAPADATOK</span>
-              <h2>Képességpontok</h2>
+              <h2>Tulajdonságok</h2>
             </div>
-            <span className="ddb-section-hint">D&D 5. KIADÁS · 2024</span>
+            <span className="overview-prof">Jártassági bónusz <b>{signed(derived.proficiencyBonus)}</b></span>
           </div>
           <div className="ddb-ability-grid">
             {ABILITIES.map(({ id, name, short }) => (
               <article className="ddb-ability-card" key={id}>
                 <span>{name.toLocaleUpperCase("hu")}</span>
-                <strong>{scores[id]}</strong>
-                <small>{short}</small>
-                <b>{signed(abilityMod(scores[id]))} MÓDOSÍTÓ</b>
+                <strong aria-label={`Módosító ${signed(abilityMod(scores[id]))}`}>{signed(abilityMod(scores[id]))}</strong>
+                <small>{short} · {scores[id]}</small>
                 <button
                   className="ddb-roll-button"
                   aria-label={`${name} próba dobása`}
@@ -4275,14 +4321,40 @@ function Index() {
             ))}
           </div>
 
-          <article className="ddb-panel ddb-skills-panel" id="kepzettsegek">
-            <div className="ddb-panel-heading">
-              <div>
-                <span className="ddb-eyebrow">PRÓBÁK</span>
-                <h3>Képzettségek</h3>
-              </div>
-              <span>◈</span>
+          <section className="ddb-overview-panel" aria-label="Passzív értékek, védelmek és mentődobások">
+            <div className="overview-passives">
+              {([["perception", "Észlelés", "BÖL"], ["insight", "Megérzés", "BÖL"], ["investigation", "Nyomozás", "INT"]] as const).map(([id, name, ability]) => (
+                <div key={id}><span>Passzív {name}</span><b>{derived.passiveScores[id]}</b><small>{ability}</small></div>
+              ))}
             </div>
+            <details className="overview-help">
+              <summary>Hogyan számoljuk a passzív értékeket?</summary>
+              <p>Az alap 10 + a képzettség módosítója. A karakterlap által jelzett előny +5, a hátrány −5. A kézi dobásmód ezt nem módosítja.</p>
+              <p>A passzív Észlelés mindig Bölcsességet használ. A Megérzés (Éleslátás) és a Nyomozás kiegészítő érték a játékhoz.</p>
+            </details>
+            <details className="ddb-panel overview-fold" open>
+              <summary>Védelmek és sebezhetőségek</summary>
+              <div className="overview-defenses">
+                {defenseGroups.map(({ kind, types }) => (
+                  <div key={kind} data-kind={kind}>
+                    <strong>{DEFENSE_KIND_LABELS[kind]}</strong>
+                    {types.length ? types.map(type => <span key={type}>{DAMAGE_TYPE_LABELS[type as DamageType] ?? type}</span>) : <small>Nincs</small>}
+                  </div>
+                ))}
+              </div>
+              <button type="button" className="ddb-secondary-button" onClick={() => {
+                setActivePage("combat");
+                requestAnimationFrame(() => document.getElementById("sheet-defense-editor")?.scrollIntoView({ block: "start" }));
+              }}>Védelmek kezelése a Harc fülön</button>
+            </details>
+            {page === "overview" && <details className="ddb-panel overview-fold" open>
+              <summary>Mentődobások</summary>
+              {savingThrowsPanel}
+            </details>}
+          </section>
+          <details className="ddb-panel ddb-skills-panel overview-fold" id="kepzettsegek" open>
+            <summary>Képzettségek</summary>
+            <small>J · Jártasság　 E · Szakértelem</small>
             <div className="ddb-skills-grid">
               {SKILLS.map((skill) => {
                 const usesPrimalKnowledge =
@@ -4339,7 +4411,7 @@ function Index() {
                 );
               })}
             </div>
-          </article>
+          </details>
 
           <div className="ddb-combat-grid">
             <article className="ddb-panel">
@@ -4456,7 +4528,7 @@ function Index() {
                   )}
                 </div>
               </div>
-              <div className="ddb-resistances ddb-active-defenses">
+              <div id="sheet-defense-editor" className="ddb-resistances ddb-active-defenses">
                 <small>AKTÍV VÉDELEM</small>
                 {derived.damageResistances.length > 0 && (
                   <div className="ddb-defense-group">
@@ -4610,52 +4682,12 @@ function Index() {
               </div>
               <p className="ddb-muted">A karakter szintje alapján automatikusan számolódik.</p>
               <div className="ddb-defense-heading">MENTŐDOBÁSOK</div>
-              <div className="ddb-saving-grid">
-                {ABILITIES.map(({ id, name }) => (
-                  <div className="ddb-skill-row" key={id}>
-                    <button
-                      type="button"
-                      className={`ddb-proficiency-toggle ${character.saves[id] ? "is-proficient" : ""}`}
-                      aria-label={`${name} mentődobás jártasságának váltása`}
-                      aria-pressed={character.saves[id] > 0}
-                      onClick={() =>
-                        setCharacter({
-                          ...character,
-                          saves: { ...character.saves, [id]: character.saves[id] ? 0 : 1 },
-                        })
-                      }
-                    >
-                      {character.saves[id] ? "J" : "·"}
-                    </button>
-                    <span>{name}</span>
-                    <button
-                      className="ddb-row-roll"
-                      type="button"
-                      disabled={!rollReady}
-                      aria-label={`${name} mentődobás: ${signed(derived.savingThrows[id].bonus)}`}
-                      onClick={() =>
-                        void performRoll(
-                          `1d20${signed(derived.savingThrows[id].bonus)}`,
-                          `${name} mentődobás`,
-                          "save",
-                          false,
-                          `save.${id}`,
-                        )
-                      }
-                    >
-                      {signed(derived.savingThrows[id].bonus)}
-                    </button>
-                  </div>
-                ))}
-              </div>
+              {page === "combat" && savingThrowsPanel}
             </article>
           </div>
 
-          <article className="ddb-panel ddb-rest-panel">
-            <div className="ddb-panel-heading">
-              <h3>ERŐFORRÁSOK ÉS ÁLLAPOTOK</h3>
-              <span>✦</span>
-            </div>
+          <details key={page + String(character.hp.current <= 0)} className="ddb-panel ddb-rest-panel overview-fold" open={page === "combat" || character.hp.current <= 0}>
+            <summary>Pihenés, halálmentők és állapotok</summary>
             <div className="ddb-rest-actions">
               <button type="button" onClick={() => takeRest("short")}>
                 Rövid pihenő
@@ -4783,7 +4815,7 @@ function Index() {
                 </button>
               ))}
             </div>
-          </article>
+          </details>
 
           {derived.features.length > 0 && (
             <article className="ddb-panel ddb-features-panel">
