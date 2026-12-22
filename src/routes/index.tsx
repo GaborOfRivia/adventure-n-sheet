@@ -459,7 +459,7 @@ function Index() {
   const [monkRedirectTargetName, setMonkRedirectTargetName] = useState("");
   const [monkDeflectCanRedirect, setMonkDeflectCanRedirect] = useState(false);
   const [monkDeflectRemainingDamage, setMonkDeflectRemainingDamage] = useState<number | null>(null);
-  const [monkDeflectRedirectRoll, setMonkDeflectRedirectRoll] = useState<{ total: number; damageType: string; saveDC: number } | null>(null);
+  const [monkDeflectRedirectRoll, setMonkDeflectRedirectRoll] = useState<{ total: number; damageType: string; saveDC: number; targetName: string } | null>(null);
   const [pendingSpellDamage, setPendingSpellDamage] = useState<{
     spellName: string;
     formula: string;
@@ -4893,9 +4893,9 @@ function Index() {
                     {monkDeflectAttackKind === "ranged" && <label><input type="checkbox" checked={monkRedirectTargetTotalCover} onChange={(event) => setMonkRedirectTargetTotalCover(event.currentTarget.checked)} /> A célpont teljes fedezék mögött van</label>}
                     <small>{monkDeflectAttackKind === "melee" ? "Közelharci támadás: látható célpont legfeljebb 5 lábon belül." : "Távolsági támadás: látható célpont legfeljebb 60 lábon belül, teljes fedezék nélkül."}</small>
                   </div>}
-                  {monkDeflectCanRedirect && <button type="button" className="ddb-secondary-button" disabled={focus.current < 1 || pendingRolls > 0 || !rollReady || reservedResources.current.has(focus.id) || !monkCanRedirectDeflectedAttack(monkDeflectAttackKind, monkRedirectTargetDistance, monkRedirectTargetVisible, monkRedirectTargetTotalCover)}
+                  {monkDeflectCanRedirect && <button type="button" className="ddb-secondary-button" disabled={focus.current < 1 || pendingRolls > 0 || !rollReady || reservedResources.current.has(focus.id) || monkRedirectTargetName.trim().length === 0 || !monkCanRedirectDeflectedAttack(monkDeflectAttackKind, monkRedirectTargetDistance, monkRedirectTargetVisible, monkRedirectTargetTotalCover)}
                     onClick={async () => {
-                      if (focus.current < 1 || !rollReady || pendingRolls > 0 || !monkCanRedirectDeflectedAttack(monkDeflectAttackKind, monkRedirectTargetDistance, monkRedirectTargetVisible, monkRedirectTargetTotalCover) || !reserveResource(focus.id)) return;
+                      if (focus.current < 1 || !rollReady || pendingRolls > 0 || monkRedirectTargetName.trim().length === 0 || !monkCanRedirectDeflectedAttack(monkDeflectAttackKind, monkRedirectTargetDistance, monkRedirectTargetVisible, monkRedirectTargetTotalCover) || !reserveResource(focus.id)) return;
                       try {
                         const result = await performRoll(monkDeflectRedirectFormula(monkLevel, derived.abilities.dex.modifier), "Támadások eltérítése · Visszairányítás", "damage", false, "monk.deflect-redirect", "normal");
                         if (!result) return;
@@ -4906,7 +4906,7 @@ function Index() {
                         });
                         setMonkDeflectCanRedirect(false);
                         const saveDC = 8 + derived.proficiencyBonus + derived.abilities.wis.modifier;
-                        setMonkDeflectRedirectRoll({ total: result.total, damageType: monkDeflectDamageType, saveDC });
+                        setMonkDeflectRedirectRoll({ total: result.total, damageType: monkDeflectDamageType, saveDC, targetName: monkRedirectTargetName.trim() });
                         setSpellCastNotice(`Visszairányítás: ${monkRedirectTargetName.trim() || "a célpont"} Ügyesség mentődobást tesz (DC ${saveDC}). A sebzés ${result.total} ${monkDeflectDamageType}, amely csak sikertelen mentődobásnál érvényesül.`);
                       } finally { releaseResource(focus.id); }
                     }}>Visszairányítás · 1 fókuszpont</button>}
@@ -4914,11 +4914,11 @@ function Index() {
                     <strong>Visszairányítás · Ügyesség mentődobás DC {monkDeflectRedirectRoll.saveDC}</strong>
                     <button type="button" className="ddb-secondary-button" onClick={() => {
                       const damage = monkDeflectRedirectDamage(monkDeflectRedirectRoll.total, false);
-                      setSpellCastNotice(`Sikertelen mentődobás: a célpont ${damage} ${monkDeflectRedirectRoll.damageType} sebzést szenved el. A célpont ÉP-jét a célpont saját lapján kezeld.`);
+                      setSpellCastNotice(`Sikertelen mentődobás: ${monkDeflectRedirectRoll.targetName} ${damage} ${monkDeflectRedirectRoll.damageType} sebzést szenved el. A célpont ÉP-jét a célpont saját lapján kezeld.`);
                       setMonkDeflectRedirectRoll(null);
                     }}>Elbukta · teljes sebzés</button>
                     <button type="button" className="ddb-secondary-button" onClick={() => {
-                      setSpellCastNotice("Sikeres mentődobás: a célpont nem szenved sebzést a Visszairányítástól.");
+                      setSpellCastNotice(`Sikeres mentődobás: ${monkDeflectRedirectRoll.targetName} nem szenved sebzést a Visszairányítástól.`);
                       setMonkDeflectRedirectRoll(null);
                     }}>Sikerült · 0 sebzés</button>
                   </div>}
