@@ -1,3 +1,4 @@
+import { captureSelectedMapToken, readMapTargetDistance, type MapToken } from "@/lib/map-targeting";
 import { monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
@@ -453,10 +454,13 @@ function Index() {
   const [monkDeflectIncomingDamage, setMonkDeflectIncomingDamage] = useState(0);
   const [monkDeflectDamageType, setMonkDeflectDamageType] = useState("bludgeoning");
   const [monkDeflectAttackKind, setMonkDeflectAttackKind] = useState<"melee" | "ranged">("melee");
-  const [monkRedirectTargetDistance, setMonkRedirectTargetDistance] = useState(5);
-  const [monkRedirectTargetVisible, setMonkRedirectTargetVisible] = useState(true);
+  const [monkMapSourceToken, setMonkMapSourceToken] = useState<MapToken | null>(null);
+  const [monkMapTargetToken, setMonkMapTargetToken] = useState<MapToken | null>(null);
+  const [monkMapDistanceFeet, setMonkMapDistanceFeet] = useState<number | null>(null);
+  const [monkMapTargetNotice, setMonkMapTargetNotice] = useState<string | null>(null);
+  const [monkMapTargetBusy, setMonkMapTargetBusy] = useState(false);
+  const [monkRedirectTargetVisible, setMonkRedirectTargetVisible] = useState(false);
   const [monkRedirectTargetTotalCover, setMonkRedirectTargetTotalCover] = useState(false);
-  const [monkRedirectTargetName, setMonkRedirectTargetName] = useState("");
   const [monkDeflectCanRedirect, setMonkDeflectCanRedirect] = useState(false);
   const [monkDeflectRemainingDamage, setMonkDeflectRemainingDamage] = useState<number | null>(null);
   const [monkDeflectRedirectRoll, setMonkDeflectRedirectRoll] = useState<{ total: number; damageType: string; saveDC: number; targetName: string } | null>(null);
@@ -4875,7 +4879,7 @@ function Index() {
                     }}>Sebzés alkalmazása az ÉP-re</button>
                     <button type="button" className="ddb-secondary-button" onClick={() => setMonkDeflectRemainingDamage(null)}>A sebzést már kezeltem</button>
                   </div>}
-                  {monkDeflectCanRedirect && <div className="ddb-inline-edit" aria-label="Visszairányítás célpontjának ellenőrzése">
+                  {monkDeflectCanRedirect && <div className="ddb-inline-edit" aria-label="Visszairányítás térképi célpontjának ellenőrzése">
                     <strong>Visszairányítás · 1 Fókuszpont</strong>
                     <label>Az eredeti találat támadástípusa
                       <select value={monkDeflectAttackKind} onChange={(event) => setMonkDeflectAttackKind(event.currentTarget.value as "melee" | "ranged")}>
@@ -4883,20 +4887,61 @@ function Index() {
                         <option value="ranged">Távolsági támadás</option>
                       </select>
                     </label>
-                    <label>Célpont neve
-                      <input type="text" value={monkRedirectTargetName} onChange={(event) => setMonkRedirectTargetName(event.currentTarget.value)} placeholder="Célpont" />
-                    </label>
-                    <label>Célpont távolsága (láb)
-                      <input type="number" min={0} step={1} value={monkRedirectTargetDistance} onChange={(event) => setMonkRedirectTargetDistance(Number(event.currentTarget.value))} />
-                    </label>
-                    <label><input type="checkbox" checked={monkRedirectTargetVisible} onChange={(event) => setMonkRedirectTargetVisible(event.currentTarget.checked)} /> Látom a célpontot</label>
+                    <small>Jelöld ki a saját karaktertokenedet az Owlbear Rodeo térképen, majd rögzítsd. Ezután jelöld ki a célpont tokenjét.</small>
+                    <button type="button" className="ddb-secondary-button" disabled={!obr || monkMapTargetBusy}
+                      onClick={async () => {
+                        if (!obr) return;
+                        setMonkMapTargetBusy(true);
+                        try {
+                          const token = await captureSelectedMapToken(obr);
+                          setMonkMapSourceToken(token);
+                          setMonkMapDistanceFeet(null);
+                          setMonkMapTargetNotice(`Saját token rögzítve: ${token.name}. Most jelöld ki a célpontot.`);
+                        } catch (error) {
+                          setMonkMapTargetNotice(error instanceof Error ? error.message : "Nem sikerült kiolvasni a térképi kijelölést.");
+                        } finally {
+                          setMonkMapTargetBusy(false);
+                        }
+                      }}>Saját token rögzítése</button>
+                    <small>Saját token: {monkMapSourceToken?.name ?? "nincs rögzítve"}</small>
+                    <button type="button" className="ddb-secondary-button" disabled={!obr || monkMapTargetBusy || !monkMapSourceToken}
+                      onClick={async () => {
+                        if (!obr || !monkMapSourceToken) return;
+                        setMonkMapTargetBusy(true);
+                        try {
+                          const token = await captureSelectedMapToken(obr);
+                          const pair = await readMapTargetDistance(obr, monkMapSourceToken.id, token.id);
+                          setMonkMapTargetToken(pair.target);
+                          setMonkMapDistanceFeet(pair.distanceFeet);
+                          setMonkMapTargetNotice(`Célpont rögzítve: ${pair.target.name} · ${pair.distanceFeet.toFixed(1)} láb távolság.`);
+                          setMonkRedirectTargetVisible(false);
+                        } catch (error) {
+                          setMonkMapTargetToken(null);
+                          setMonkMapDistanceFeet(null);
+                          setMonkMapTargetNotice(error instanceof Error ? error.message : "Nem sikerült kiolvasni a célpontot.");
+                        } finally {
+                          setMonkMapTargetBusy(false);
+                        }
+                      }}>Kijelölt célpont átvétele</button>
+                    <small>Célpont: {monkMapTargetToken?.name ?? "nincs kijelölve"}{monkMapDistanceFeet === null ? "" : ` · ${monkMapDistanceFeet.toFixed(1)} láb`}</small>
+                    <label><input type="checkbox" checked={monkRedirectTargetVisible} onChange={(event) => setMonkRedirectTargetVisible(event.currentTarget.checked)} /> A célpont ténylegesen látható</label>
                     {monkDeflectAttackKind === "ranged" && <label><input type="checkbox" checked={monkRedirectTargetTotalCover} onChange={(event) => setMonkRedirectTargetTotalCover(event.currentTarget.checked)} /> A célpont teljes fedezék mögött van</label>}
-                    <small>{monkDeflectAttackKind === "melee" ? "Közelharci támadás: látható célpont legfeljebb 5 lábon belül." : "Távolsági támadás: látható célpont legfeljebb 60 lábon belül, teljes fedezék nélkül."}</small>
+                    <small>{monkDeflectAttackKind === "melee" ? "Közelharci támadás: legfeljebb 5 láb." : "Távolsági támadás: legfeljebb 60 láb, teljes fedezék nélkül."} A látást és fedezéket a játékos vagy a KM ellenőrzi.</small>
+                    {monkMapTargetNotice && <small role="status">{monkMapTargetNotice}</small>}
                   </div>}
-                  {monkDeflectCanRedirect && <button type="button" className="ddb-secondary-button" disabled={focus.current < 1 || pendingRolls > 0 || !rollReady || reservedResources.current.has(focus.id) || monkRedirectTargetName.trim().length === 0 || !monkCanRedirectDeflectedAttack(monkDeflectAttackKind, monkRedirectTargetDistance, monkRedirectTargetVisible, monkRedirectTargetTotalCover)}
+                  {monkDeflectCanRedirect && <button type="button" className="ddb-secondary-button"
+                    disabled={!obr || monkMapTargetBusy || !monkMapSourceToken || !monkMapTargetToken || focus.current < 1 || pendingRolls > 0 || !rollReady || reservedResources.current.has(focus.id) || !monkRedirectTargetVisible || (monkDeflectAttackKind === "ranged" && monkRedirectTargetTotalCover) || (monkMapDistanceFeet !== null && !monkCanRedirectDeflectedAttack(monkDeflectAttackKind, monkMapDistanceFeet, monkRedirectTargetVisible, monkRedirectTargetTotalCover))}
                     onClick={async () => {
-                      if (focus.current < 1 || !rollReady || pendingRolls > 0 || monkRedirectTargetName.trim().length === 0 || !monkCanRedirectDeflectedAttack(monkDeflectAttackKind, monkRedirectTargetDistance, monkRedirectTargetVisible, monkRedirectTargetTotalCover) || !reserveResource(focus.id)) return;
+                      if (!obr || !monkMapSourceToken || !monkMapTargetToken || focus.current < 1 || !rollReady || pendingRolls > 0 || !monkRedirectTargetVisible || (monkDeflectAttackKind === "ranged" && monkRedirectTargetTotalCover) || !reserveResource(focus.id)) return;
+                      setMonkMapTargetBusy(true);
                       try {
+                        // Re-read positions and the scene grid immediately before spending a Focus Point.
+                        const pair = await readMapTargetDistance(obr, monkMapSourceToken.id, monkMapTargetToken.id);
+                        setMonkMapDistanceFeet(pair.distanceFeet);
+                        if (!monkCanRedirectDeflectedAttack(monkDeflectAttackKind, pair.distanceFeet, monkRedirectTargetVisible, monkRedirectTargetTotalCover)) {
+                          setMonkMapTargetNotice(`A célpont nem jogosult Visszairányításra: ${pair.distanceFeet.toFixed(1)} láb távolság.`);
+                          return;
+                        }
                         const result = await performRoll(monkDeflectRedirectFormula(monkLevel, derived.abilities.dex.modifier), "Támadások eltérítése · Visszairányítás", "damage", false, "monk.deflect-redirect", "normal");
                         if (!result) return;
                         setCharacter(current => {
@@ -4906,10 +4951,16 @@ function Index() {
                         });
                         setMonkDeflectCanRedirect(false);
                         const saveDC = 8 + derived.proficiencyBonus + derived.abilities.wis.modifier;
-                        setMonkDeflectRedirectRoll({ total: result.total, damageType: monkDeflectDamageType, saveDC, targetName: monkRedirectTargetName.trim() });
-                        setSpellCastNotice(`Visszairányítás: ${monkRedirectTargetName.trim() || "a célpont"} Ügyesség mentődobást tesz (DC ${saveDC}). A sebzés ${result.total} ${monkDeflectDamageType}, amely csak sikertelen mentődobásnál érvényesül.`);
-                      } finally { releaseResource(focus.id); }
-                    }}>Visszairányítás · 1 fókuszpont</button>}
+                        setMonkDeflectRedirectRoll({ total: result.total, damageType: monkDeflectDamageType, saveDC, targetName: pair.target.name });
+                        setSpellCastNotice(`Visszairányítás: ${pair.target.name} Ügyesség mentődobást tesz (DC ${saveDC}). A dobott ${result.total} ${monkDeflectDamageType} sebzés csak sikertelen mentődobásnál érvényesül.`);
+                        setMonkMapTargetNotice(null);
+                      } catch (error) {
+                        setMonkMapTargetNotice(error instanceof Error ? error.message : "Nem sikerült ellenőrizni a térképi célpontot.");
+                      } finally {
+                        setMonkMapTargetBusy(false);
+                        releaseResource(focus.id);
+                      }
+                    }}>Visszairányítás a kijelölt tokenre · 1 fókuszpont</button>}
                   {monkDeflectRedirectRoll && <div className="ddb-inline-edit" aria-label="Visszairányítás mentődobásának eredménye">
                     <strong>Visszairányítás · Ügyesség mentődobás DC {monkDeflectRedirectRoll.saveDC}</strong>
                     <button type="button" className="ddb-secondary-button" onClick={() => {
