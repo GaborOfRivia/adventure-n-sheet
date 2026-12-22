@@ -1,4 +1,4 @@
-import { monkPatientDefenseTempHpFormula } from "@/lib/monk";
+import { monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -4760,8 +4760,9 @@ function Index() {
                           if (grantsTempHp && !result) return;
                           setCharacter(current => {
                             const remaining = current.resources?.featureUses?.[focus.id] ?? focus.max;
-                            if (remaining < cost || current.turnActionUsage?.bonusAction || hasIncapacitatingCondition(current.conditions)) return current;
-                            return { ...current, hp: result ? { ...current.hp, temp: Math.max(current.hp.temp, result.total) } : current.hp, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: remaining - cost } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true } };
+                            const resolved = monkResolveFocusBonusAction(remaining, cost, current.turnActionUsage?.bonusAction === true, hasIncapacitatingCondition(current.conditions), current.hp.temp, result?.total ?? null, grantsTempHp);
+                            if (!resolved) return current;
+                            return { ...current, hp: { ...current.hp, temp: resolved.tempHp }, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: resolved.remaining } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true } };
                           });
                         } finally {
                           if (grantsTempHp) releaseResource(focus.id);
