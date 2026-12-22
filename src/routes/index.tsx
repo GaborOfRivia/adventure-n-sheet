@@ -4863,7 +4863,7 @@ function Index() {
                         setMonkDeflectCanRedirect(resolved.canRedirect);
                         setMonkDeflectRedirectRoll(null);
                         setMonkDeflectRemainingDamage(resolved.damageTaken);
-                        setSpellCastNotice(`Támadások eltérítése: ${resolved.damagePrevented} sebzést hárítottál, ${resolved.damageTaken} maradt. ${resolved.canRedirect ? "A teljes sebzést kivédted: 1 Fókuszpontért átirányíthatod a hatást egy megfelelő célpontra." : "Az átirányítás nem használható."} A fennmaradó sebzés ÉP-re vezetését külön erősítsd meg.`);
+                        setSpellCastNotice(`Támadások eltérítése: ${resolved.damagePrevented} sebzést hárítottál, ${resolved.damageTaken} maradt. ${resolved.canRedirect ? "A teljes sebzést kivédted: 1 Fókuszpontért Visszairányítást használhatsz megfelelő célpontra." : "A Visszairányítás nem használható."} A fennmaradó sebzés ÉP-re vezetését külön erősítsd meg.`);
                       } finally { releaseResource("monk.deflect-attacks"); }
                     }}>Sebzéscsökkentés dobása · reakció</button>
                   {monkDeflectRemainingDamage !== null && <div className="ddb-inline-edit" aria-label="Fennmaradó sebzés alkalmazása">
