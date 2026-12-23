@@ -898,7 +898,8 @@ export function deriveSheet(
   for (let featureIndex = 0; featureIndex < features.length; featureIndex += 1) {
     for (const effect of features[featureIndex]!.feature.effects) {
       if (effect.type === "grantSpell") {
-        addSpell(findRule(rules.spells, effect.spellId, "varázslat"));
+        const granted = rules.spells.find((spell) => spell.id === effect.spellId);
+        if (granted) addSpell(granted);
       }
     }
   }
