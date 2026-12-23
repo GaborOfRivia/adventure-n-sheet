@@ -56,7 +56,7 @@ export function TerrainPanel({control:c}:{control:Control}){
     {c.message&&<div role="alert">{c.message}</div>}
   </section>;
 }
-export function TerrainLayer({control:c,size,camera,view,grid,viewport,editing}:{control:Control;size:Dimensions;camera:MapCamera;view:View;grid:Grid;viewport:RefObject<HTMLDivElement|null>;editing:boolean}){
+export function TerrainLayer({control:c,size,camera,view,grid,viewport,editing,shadowAngle=135,shadowLength=0,shadowOpacity=0}:{control:Control;size:Dimensions;camera:MapCamera;view:View;grid:Grid;viewport:RefObject<HTMLDivElement|null>;editing:boolean;shadowAngle?:number;shadowLength?:number;shadowOpacity?:number}){
   const canvas=useRef<HTMLCanvasElement>(null);
   const drag=useRef<{id:string;pointer:number;start:Point;anchor:Point;moved:boolean}|null>(null);
   const faces=useMemo(()=>c.objects.flatMap(terrainFaces).map(f=>({...f,depth:f.vertices.reduce((sum,v)=>sum+terrainDepth(v,size,camera),0)/f.vertices.length})).sort((a,b)=>a.depth-b.depth),[c.objects,size,camera]);
@@ -69,6 +69,18 @@ export function TerrainLayer({control:c,size,camera,view,grid,viewport,editing}:
       el.width=Math.round(w*ratio);el.height=Math.round(h*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);
       const screen=(p:Point,z:number)=>{const a=projectVfxPoint(p,z,size,camera);return {x:view.x+a.x*view.scale,y:view.y+a.y*view.scale};};
 
+      if(shadowOpacity>0&&shadowLength>0){
+        const angle=shadowAngle*Math.PI/180;
+        ctx.beginPath();
+        for(const f of faces){
+          const pts=f.vertices.map(v=>screen({x:v.x+Math.cos(angle)*v.z*shadowLength,y:v.y+Math.sin(angle)*v.z*shadowLength},0));
+          const area=pts.reduce((sum,p,i)=>{const q=pts[(i+1)%pts.length];return sum+p.x*q.y-q.x*p.y;},0);
+          if(Math.abs(area)<.001)continue;
+          if(area<0)pts.reverse();
+          ctx.moveTo(pts[0].x,pts[0].y);for(const q of pts.slice(1))ctx.lineTo(q.x,q.y);ctx.closePath();
+        }
+        ctx.fillStyle="rgba(15,18,28,"+shadowOpacity+")";ctx.fill();
+      }
       for(const f of faces){
         const pts=f.vertices.map(v=>screen(v,v.z));ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(const q of pts.slice(1))ctx.lineTo(q.x,q.y);ctx.closePath();
         ctx.fillStyle=f.color;ctx.fill();if(f.edge){ctx.strokeStyle=f.edge;ctx.lineWidth=Math.max(.4,Math.min(1.2,view.scale));ctx.stroke();}
@@ -77,7 +89,7 @@ export function TerrainLayer({control:c,size,camera,view,grid,viewport,editing}:
     };
     render();const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(render):null;observer?.observe(el);
     return()=>{observer?.disconnect();ctx?.clearRect(0,0,el.width,el.height);};
-  },[faces,c.objects.length,c.start,size,camera,view]);
+  },[faces,c.objects.length,c.start,size,camera,view,shadowAngle,shadowLength,shadowOpacity]);
   const point=(e:PointerEvent)=>{const bounds=viewport.current?.getBoundingClientRect();return bounds?unprojectMapPoint({x:(e.clientX-bounds.left-view.x)/view.scale,y:(e.clientY-bounds.top-view.y)/view.scale},size,camera):null;};
   function end(e:PointerEvent){e.stopPropagation();if(drag.current?.pointer===e.pointerId){const {id,moved}=drag.current;drag.current=null;if(!moved)return;const o=c.objects.find(o=>o.id===id);if(o)c.patch(id,snapTerrain(o,grid,size,c.snap));else c.save();}}
   return <div className="ans-terrain-layer"><canvas ref={canvas} aria-hidden="true"/>
