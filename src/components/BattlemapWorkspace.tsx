@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import { ArrowLeft, ImagePlus, Maximize, Minus, Plus, Pause, Play, Grid2X2 } from "lucide-react";
 import { DEFAULT_GRID, DEFAULT_CAMERA, MAX_MAP_BYTES, fitCameraView, normalizeCamera, planeTransform, mediaKind, normalizeGrid, zoomAt, type Dimensions, type MapCamera, type Grid, type Point, type View } from "./battlemapMath";
 import { readLocalMap, saveLocalMap, type StoredMap } from "./battlemapStorage";
+import { TokenLayer, TokenPanel, useMapTokens } from "./BattlemapTokens";
 import "./BattlemapWorkspace.css";
 
 const GRID_KEY = "ans.vtt.grid";
@@ -36,6 +37,8 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
     try { return normalizeCamera(JSON.parse(localStorage.getItem(CAMERA_KEY) || "null")); }
     catch { return DEFAULT_CAMERA; }
   });
+  const [tokenOpen,setTokenOpen] = useState(false);
+  const tokenControl=useMapTokens(asset ? asset.id ?? JSON.stringify([asset.name,asset.blob.size,asset.blob.type]) : null);
   const [cameraOpen,setCameraOpen] = useState(false);
   const [gridOpen,setGridOpen] = useState(false);
   const [status,setStatus] = useState("A helyi térkép betöltése…");
@@ -86,7 +89,7 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
       return;
     }
     selected.current = true;
-    const next = { blob:file, name:file.name, kind };
+    const next = { blob:file, name:file.name, kind, id:crypto.randomUUID() };
     pending.current = next;
     setError(""); setStatus("Térkép betöltése…"); setUrl(""); setSize(null); setAsset(next);
   }
@@ -184,6 +187,7 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
       <button type="button" className="ans-map-button" aria-expanded={gridOpen} onClick={()=>setGridOpen(!gridOpen)}><Grid2X2 size={17} aria-hidden="true" /> Rács</button>
       <button type="button" className="ans-map-button ans-map-view-toggle" aria-pressed={camera.mode==="tilted"} onClick={()=>{updateCamera({mode:camera.mode==="tilted"?"top":"tilted"});setCameraOpen(false);}}>2.5D</button>
       {camera.mode==="tilted"&&<button type="button" className="ans-map-button" aria-expanded={cameraOpen} onClick={()=>setCameraOpen(!cameraOpen)}>Kamera</button>}
+      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={tokenOpen} onClick={()=>setTokenOpen(!tokenOpen)}>Tokenek</button>
       {asset?.kind==="video"&&<button type="button" className="ans-map-button" disabled={!size} onClick={toggleVideo}>{videoPlaying?<Pause size={18} aria-hidden="true" />:<Play size={18} aria-hidden="true" />}{videoPlaying?"Szünet":"Lejátszás"}</button>}
       {asset&&<span className="ans-map-file" title={asset.name}>{asset.name}</span>}
     </div>
@@ -199,6 +203,7 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
       <label>Forgatás <input type="range" min={-180} max={180} value={camera.yaw} onChange={event=>updateCamera({yaw:Number(event.target.value)})} /> <span>{camera.yaw}°</span></label>
       <button type="button" className="ans-map-button" onClick={()=>updateCamera({tilt:DEFAULT_CAMERA.tilt,yaw:DEFAULT_CAMERA.yaw})}>Kamera alaphelyzet</button>
     </div>}
+    {tokenOpen&&size&&<TokenPanel control={tokenControl} size={size}/>}
     <div ref={viewport} className="ans-map-viewport" data-mode={camera.mode} data-loaded={!!size} tabIndex={0} aria-label="Térkép nézet"
       onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd}
       onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();loadFile(event.dataTransfer.files[0]);}}
@@ -210,6 +215,7 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
         {size&&<MapGrid grid={grid} size={size}/>}
         </div>
       </div>}
+      {size&&<TokenLayer control={tokenControl} size={size} grid={grid} camera={camera} view={view} viewport={viewport} onSelect={()=>setTokenOpen(true)}/>}
       {!size&&<div className="ans-map-empty">
         <ImagePlus size={42} aria-hidden="true" />
         <h2>{asset&&!error?"A térkép betöltése…":"Nincs megnyitott térkép"}</h2>

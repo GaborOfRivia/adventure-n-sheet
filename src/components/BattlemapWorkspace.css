@@ -33,3 +33,26 @@
 .ans-map-camera-controls label span{min-width:42px;font-variant-numeric:tabular-nums}
 .ans-map-viewport[data-mode=tilted]{background-color:#17130f}
 @media(prefers-reduced-motion:reduce){.ans-map-plane{transition:none}}
+
+/* Media and tokens use the same instantaneous projection so their anchors stay aligned. */
+.ans-map-plane{transition:none}
+.ans-token-panel{flex-shrink:0;max-height:37vh;overflow:auto;background:#292119;padding:10px 14px;border-bottom:1px solid #816442;font-size:13px}
+.ans-token-tools,.ans-token-fields{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ans-token-fields{margin-top:8px;align-items:flex-end}
+.ans-token-panel label{display:flex;flex-direction:column;gap:4px;min-width:120px;max-width:230px;color:#edcf9f}
+.ans-token-panel input:not([type=range]),.ans-token-panel select{min-height:40px;max-width:100%;background:#15100b;color:#f5e1be;border:1px solid #806346;border-radius:4px;padding:5px;font:inherit}
+.ans-token-panel input[type=range]{accent-color:#d6ad70}
+.ans-token-panel small{overflow-wrap:anywhere;color:#bfae93}
+.ans-token-layer{position:absolute;inset:0;pointer-events:none}
+.ans-token{position:absolute;pointer-events:auto;touch-action:none;cursor:grab;display:flex;align-items:end;justify-content:center;padding:0;border:0;background:transparent;overflow:visible;transform-origin:center}
+.ans-token:active{cursor:grabbing}
+.ans-token img,.ans-token video{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 4px #000b)}
+.ans-token[data-style=portrait]{border-radius:50%;border:2px solid #c09b62;background:#3c2b1d;overflow:hidden}
+.ans-token[data-style=portrait] img,.ans-token[data-style=portrait] video{object-fit:cover}
+.ans-token[data-style=standee]::before{content:"";position:absolute;bottom:-4%;width:92%;height:14%;border-radius:50%;background:#0007;z-index:-1}
+.ans-token[data-style=standee] img,.ans-token[data-style=standee] video{object-position:center bottom}
+.ans-token[aria-pressed=true]{outline:2px solid #f5ce78;outline-offset:2px}
+.ans-token[data-style=standee][aria-pressed=true]{outline:none;filter:drop-shadow(0 0 4px #f5ce78)}
+.ans-token:focus-visible{outline:2px solid #f5ce78}
+.ans-token-placeholder{display:grid;place-items:center;width:100%;height:100%;background:#674b2c;color:#ffe9bc;font-weight:700;border-radius:50%;font-size:clamp(12px,2vw,28px)}
+@media(max-width:600px){.ans-token-panel{padding:7px;max-height:35vh}.ans-token-fields label{flex:1 1 43%;max-width:100%}.ans-token-tools select{flex:1;min-width:0}.ans-token-panel input[type=file]{width:100%}}
