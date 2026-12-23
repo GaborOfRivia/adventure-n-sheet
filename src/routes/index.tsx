@@ -1,5 +1,6 @@
 import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
 import { pickMapPoint, cancelMapPointPicker } from "@/lib/map-point-picker";
+import { resolveSpellEffectStyle } from "@/lib/spell-visual-effects";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
 import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowSeesOwnDarkness, monkShadowSphereDiameterPixels, monkShadowCanRelocate, monkShadowStepAllowed, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
@@ -462,6 +463,7 @@ function Index() {
   const [monkEvasionSaveSuccess, setMonkEvasionSaveSuccess] = useState(true);
   const [monkEvasionRemainingDamage, setMonkEvasionRemainingDamage] = useState<number | null>(null);
   const [monkShadowMapBusy, setMonkShadowMapBusy] = useState(false);
+  const [spellVisualEffectsEnabled, setSpellVisualEffectsEnabled] = useState(true);
   const [monkShadowMapNotice, setMonkShadowMapNotice] = useState("");
   const [monkShadowMapPoint, setMonkShadowMapPoint] = useState<{sceneId: string; position: {x:number;y:number}} | null>(null);
   const [monkShadowStartDim, setMonkShadowStartDim] = useState(false);
@@ -5245,6 +5247,8 @@ function Index() {
                   <strong style={{ color: featureSourceColors.subclass }}>✦ Árnyművészet · 3. szint</strong>
                   <small>Sötétség varázslat · 1 fókuszpont · összetevők nélkül; a saját Sötétséged területén látsz. A varázslat összpontosítást igényel, legfeljebb 10 percig tart.</small>
                   <small>A gömb középpontját a térképen választhatod ki, legfeljebb 60 lábra.</small>
+                  <label><input type="checkbox" checked={spellVisualEffectsEnabled} onChange={event => setSpellVisualEffectsEnabled(event.currentTarget.checked)} /> Térképes varázslateffektek bekapcsolva (az alap hatásterület-jelölő kikapcsolva is látható)</label>
+                  <small>A Sötétség egyelőre színezett, statikus térképi jelölőt használ. Az örvénylő animáció a következő fejlesztési fázis része.</small>
                   <button type="button" className="ddb-secondary-button"
                     disabled={!obr || monkShadowMapBusy || !!character.monkShadowDarknessMapMarkerId || !character.linkedToken || characterTokenSceneState !== "ready" || focus.current < 1 || character.turnActionUsage?.action === true || hasIncapacitatingCondition(character.conditions) || reservedResources.current.has(focus.id)}
                     onClick={async () => {
@@ -5263,12 +5267,13 @@ function Index() {
                         if (!diameter || !sceneId) throw new Error("A gömbhöz láb/méter alapú térképrács szükséges.");
                         // Build a valid SDK shape with all required item fields.
                         const sdk = await import("@owlbear-rodeo/sdk");
+                        const darknessVfx = resolveSpellEffectStyle("darkness", spellVisualEffectsEnabled);
                         const marker = sdk.buildShape()
                           .name("Árnyművészet · Sötétség (15 láb sugár)")
                           .position({ x: choice.position.x - diameter/2, y: choice.position.y - diameter/2 })
                           .width(diameter).height(diameter).shapeType("CIRCLE")
-                          .fillColor("#18142b").fillOpacity(0.6)
-                          .strokeColor("#a18cff").strokeOpacity(0.95).strokeWidth(3)
+                          .fillColor(darknessVfx.color).fillOpacity(darknessVfx.opacity)
+                          .strokeColor(darknessVfx.glowColor).strokeOpacity(0.95).strokeWidth(3)
                           .metadata({ "hu.dnd5e-karakterlap/shadow-darkness-owner": character.linkedToken.characterId ?? character.linkedToken.id })
                           .disableHit(true).build();
                         await obr.scene.items.addItems([marker]);
