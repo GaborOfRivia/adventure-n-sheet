@@ -1,6 +1,7 @@
 import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
 import { pickMapPoint, cancelMapPointPicker } from "@/lib/map-point-picker";
 import { resolveSpellEffectStyle } from "@/lib/spell-visual-effects";
+import { updateDarknessVfxFrame } from "@/lib/spell-visual-runtime";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
 import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowSeesOwnDarkness, monkShadowSphereDiameterPixels, monkShadowCanRelocate, monkShadowStepAllowed, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
@@ -464,6 +465,7 @@ function Index() {
   const [monkEvasionRemainingDamage, setMonkEvasionRemainingDamage] = useState<number | null>(null);
   const [monkShadowMapBusy, setMonkShadowMapBusy] = useState(false);
   const [spellVisualEffectsEnabled, setSpellVisualEffectsEnabled] = useState(true);
+  const [spellVisualEffectsReduceMotion, setSpellVisualEffectsReduceMotion] = useState(false);
   const [monkShadowMapNotice, setMonkShadowMapNotice] = useState("");
   const [monkShadowMapPoint, setMonkShadowMapPoint] = useState<{sceneId: string; position: {x:number;y:number}} | null>(null);
   const [monkShadowStartDim, setMonkShadowStartDim] = useState(false);
@@ -759,6 +761,42 @@ function Index() {
     character.linkedToken?.characterId ?? character.linkedToken?.id,
     character.linkedToken?.characterId ?? character.linkedToken?.id,
   );
+
+  // Animate only our existing Sötétség shape, at a restrained 2 FPS.
+  // Stop immediately when concentration, scene, ownership, or preferences change.
+  useEffect(() => {
+    if (!obr || !hydrated || !character.monkShadowDarknessActive ||
+        character.concentrationSpell?.spellId !== "darkness" ||
+        !character.monkShadowDarknessMapMarkerId || !character.monkShadowDarknessMapSceneId ||
+        !character.linkedToken || hasIncapacitatingCondition(character.conditions)) return;
+    const target = {
+      markerId: character.monkShadowDarknessMapMarkerId,
+      sceneId: character.monkShadowDarknessMapSceneId,
+      ownerId: character.linkedToken.characterId ?? character.linkedToken.id,
+    };
+    let stopped = false;
+    let pending = false;
+    let elapsedMs = 0;
+    const frame = async () => {
+      if (stopped || pending || !document.visibilityState || document.visibilityState === "hidden") return;
+      pending = true;
+      try {
+        const updated = await updateDarknessVfxFrame(obr, target, elapsedMs, spellVisualEffectsEnabled, spellVisualEffectsReduceMotion);
+        if (!updated) { stopped = true; window.clearInterval(timer); }
+      } catch (error) {
+        console.warn("Sötétség vizuális animációjának frissítése nem sikerült.", error);
+        stopped = true;
+        window.clearInterval(timer);
+      } finally { pending = false; }
+      elapsedMs += 500;
+    };
+    const timer = window.setInterval(() => { void frame(); }, 500);
+    void frame();
+    return () => { stopped = true; window.clearInterval(timer); };
+  }, [obr, hydrated, character.monkShadowDarknessActive,
+      character.monkShadowDarknessMapMarkerId, character.monkShadowDarknessMapSceneId,
+      character.concentrationSpell?.spellId, character.linkedToken, character.conditions,
+      characterTokenActiveSceneId, spellVisualEffectsEnabled, spellVisualEffectsReduceMotion]);
 
   useEffect(() => {
     if (!character.monkShadowDarknessActive || !hasIncapacitatingCondition(character.conditions)) return;
@@ -5248,7 +5286,8 @@ function Index() {
                   <small>Sötétség varázslat · 1 fókuszpont · összetevők nélkül; a saját Sötétséged területén látsz. A varázslat összpontosítást igényel, legfeljebb 10 percig tart.</small>
                   <small>A gömb középpontját a térképen választhatod ki, legfeljebb 60 lábra.</small>
                   <label><input type="checkbox" checked={spellVisualEffectsEnabled} onChange={event => setSpellVisualEffectsEnabled(event.currentTarget.checked)} /> Térképes varázslateffektek bekapcsolva (az alap hatásterület-jelölő kikapcsolva is látható)</label>
-                  <small>A Sötétség egyelőre színezett, statikus térképi jelölőt használ. Az örvénylő animáció a következő fejlesztési fázis része.</small>
+                  <label><input type="checkbox" checked={spellVisualEffectsReduceMotion} onChange={event => setSpellVisualEffectsReduceMotion(event.currentTarget.checked)} /> Csökkentett mozgás: statikus hatásterület-jelölő</label>
+                  <small>A Sötétség jelölőjének áttetszősége és lila körvonala lassan pulzál. A térképen nincs külön animált ködtextúra; az effekt látvány, a szabályokat nem változtatja.</small>
                   <button type="button" className="ddb-secondary-button"
                     disabled={!obr || monkShadowMapBusy || !!character.monkShadowDarknessMapMarkerId || !character.linkedToken || characterTokenSceneState !== "ready" || focus.current < 1 || character.turnActionUsage?.action === true || hasIncapacitatingCondition(character.conditions) || reservedResources.current.has(focus.id)}
                     onClick={async () => {
