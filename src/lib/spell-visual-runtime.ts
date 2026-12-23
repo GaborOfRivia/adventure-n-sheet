@@ -2,27 +2,55 @@ import type { OBR } from "./obr";
 import { NS } from "./obr";
 import { resolveSpellEffectStyle } from "./spell-visual-effects";
 
-/** Passive, cosmetic updates of an existing Shadow Arts sphere. No extra scene items are created. */
-export function darknessVfxFrame(elapsedMs: number, enabled = true, reducedMotion = false): { fillOpacity: number; strokeOpacity: number; strokeWidth: number } {
-  const style = resolveSpellEffectStyle("darkness", enabled, reducedMotion);
-  if (style.animation === "none" || !Number.isFinite(elapsedMs)) {
-    return { fillOpacity: style.opacity, strokeOpacity: 0.8, strokeWidth: 3 };
-  }
-  const phase = (elapsedMs % 3600) / 3600 * Math.PI * 2;
-  return {
-    fillOpacity: style.opacity * (0.91 + 0.09 * Math.sin(phase)),
-    strokeOpacity: 0.67 + 0.25 * Math.sin(phase + Math.PI / 3),
-    strokeWidth: 2.5 + 0.8 * (0.5 + 0.5 * Math.sin(phase + Math.PI)),
-  };
-}
-
 export type DarknessVisualTarget = {
   markerId: string;
   sceneId: string;
   ownerId: string;
 };
 
-/** Recheck scene and marker metadata on every update to avoid touching other people's drawings. */
+/**
+ * Visual layers use an already existing area-marker circle and up to two
+ * lightweight, noninteractive decorative rings. The area marker is ALWAYS
+ * the rules source of truth; these rings never change range or concentration.
+ */
+export const SHADOW_VFX_PARENT_KEY = `${NS}/shadow-vfx-parent`;
+export const SHADOW_VFX_OWNER_KEY = `${NS}/shadow-darkness-owner`;
+
+export function darknessVfxFrame(elapsedMs: number, enabled = true, reducedMotion = false): {
+  fillOpacity: number;
+  strokeOpacity: number;
+  strokeWidth: number;
+  ringAOpacity: number;
+  ringBOpacity: number;
+  ringARotation: number;
+  ringBRotation: number;
+} {
+  const style = resolveSpellEffectStyle("darkness", enabled, reducedMotion);
+  if (style.animation === "none" || !Number.isFinite(elapsedMs)) {
+    return { fillOpacity: style.opacity, strokeOpacity: 0.8, strokeWidth: 3, ringAOpacity: 0, ringBOpacity: 0, ringARotation: 0, ringBRotation: 0 };
+  }
+  const phase = ((elapsedMs % 8000) + 8000) % 8000 / 8000 * Math.PI * 2;
+  return {
+    fillOpacity: style.opacity * (0.91 + 0.09 * Math.sin(phase)),
+    strokeOpacity: 0.67 + 0.25 * Math.sin(phase + Math.PI / 3),
+    strokeWidth: 2.5 + 0.8 * (0.5 + 0.5 * Math.sin(phase + Math.PI)),
+    ringAOpacity: 0.28 + 0.18 * Math.sin(phase),
+    ringBOpacity: 0.25 + 0.18 * Math.sin(phase + Math.PI),
+    ringARotation: (elapsedMs / 8000 * 360) % 360,
+    ringBRotation: (360 - (elapsedMs / 11000 * 360) % 360) % 360,
+  };
+}
+
+export function isOwnedDarknessVfxItem(item: {
+  id: string;
+  type: string;
+  metadata: Record<string, unknown>;
+}, target: DarknessVisualTarget): boolean {
+  return item.type === "SHAPE" && item.metadata?.[SHADOW_VFX_OWNER_KEY] === target.ownerId &&
+    (item.id === target.markerId || item.metadata?.[SHADOW_VFX_PARENT_KEY] === target.markerId);
+}
+
+/** Update only a confirmed caster-owned marker and its optional visual rings. */
 export async function updateDarknessVfxFrame(
   obr: OBR,
   target: DarknessVisualTarget,
@@ -32,18 +60,67 @@ export async function updateDarknessVfxFrame(
 ): Promise<boolean> {
   if (!target.markerId || !target.ownerId || !target.sceneId ||
       !await obr.scene.isReady() || await obr.scene.getId() !== target.sceneId) return false;
-  const item = (await obr.scene.items.getItems([target.markerId]))[0];
-  if (!item || item.type !== "SHAPE" ||
-      item.metadata?.[`${NS}/shadow-darkness-owner`] !== target.ownerId) return false;
+
+  const items = await obr.scene.items.getItems();
+  const marker = items.find(item => item.id === target.markerId);
+  if (!marker || !isOwnedDarknessVfxItem(marker, target)) return false;
+  const rings = items.filter(item => item.metadata?.[SHADOW_VFX_PARENT_KEY] === target.markerId &&
+    isOwnedDarknessVfxItem(item, target));
   const frame = darknessVfxFrame(elapsedMs, enabled, reducedMotion);
-  await obr.scene.items.updateItems([target.markerId], items => {
-    for (const shape of items) {
-      if (shape.id !== target.markerId || shape.type !== "SHAPE" ||
-          shape.metadata?.[`${NS}/shadow-darkness-owner`] !== target.ownerId) continue;
-      shape.style.fillOpacity = frame.fillOpacity;
-      shape.style.strokeOpacity = frame.strokeOpacity;
-      shape.style.strokeWidth = frame.strokeWidth;
+  const allIds = [target.markerId, ...rings.map(item => item.id)];
+  await obr.scene.items.updateItems(allIds, updatedItems => {
+    for (const shape of updatedItems) {
+      if (!isOwnedDarknessVfxItem(shape, target) || shape.type !== "SHAPE") continue;
+      if (shape.id === target.markerId) {
+        shape.style.fillOpacity = frame.fillOpacity;
+        shape.style.strokeOpacity = frame.strokeOpacity;
+        shape.style.strokeWidth = frame.strokeWidth;
+      } else {
+        const isFirst = shape.metadata?.[`${NS}/shadow-vfx-ring`] === "a";
+        shape.style.fillOpacity = 0;
+        shape.style.strokeOpacity = enabled && !reducedMotion ? (isFirst ? frame.ringAOpacity : frame.ringBOpacity) : 0;
+        shape.rotation = enabled && !reducedMotion ? (isFirst ? frame.ringARotation : frame.ringBRotation) : 0;
+      }
     }
   });
   return true;
+}
+
+/**
+ * Decorative rings are optional. If Owlbear does not support creating them,
+ * spell casting should still succeed with the basic area marker.
+ */
+export async function createDarknessVfxRings(
+  obr: OBR,
+  target: DarknessVisualTarget,
+): Promise<void> {
+  if (!await obr.scene.isReady() || await obr.scene.getId() !== target.sceneId) return;
+  const sdk = await import("@owlbear-rodeo/sdk");
+  const marker = (await obr.scene.items.getItems([target.markerId]))[0];
+  if (!marker || marker.type !== "SHAPE" || !isOwnedDarknessVfxItem(marker, target)) return;
+  const makeRing = (ring: "a" | "b") => sdk.buildShape()
+    .name(ring === "a" ? "Sötétség · belső energiaörvény" : "Sötétség · külső energiaörvény")
+    .position({ x: marker.position.x, y: marker.position.y })
+    .width(marker.width * (ring === "a" ? 0.68 : 0.86))
+    .height(marker.height * (ring === "a" ? 0.68 : 0.86))
+    .shapeType("CIRCLE")
+    .fillColor("#18142b").fillOpacity(0)
+    .strokeColor(ring === "a" ? "#a18cff" : "#6f5c99")
+    .strokeOpacity(0).strokeWidth(ring === "a" ? 3 : 2)
+    .metadata({
+      [SHADOW_VFX_OWNER_KEY]: target.ownerId,
+      [SHADOW_VFX_PARENT_KEY]: target.markerId,
+      [`${NS}/shadow-vfx-ring`]: ring,
+    })
+    .disableHit(true).build();
+  await obr.scene.items.addItems([makeRing("a"), makeRing("b")]);
+}
+
+/** Remove only the two visual rings of the caster's own darkness sphere. */
+export async function removeDarknessVfxRings(obr: OBR, target: DarknessVisualTarget): Promise<void> {
+  if (!await obr.scene.isReady() || await obr.scene.getId() !== target.sceneId) return;
+  const items = await obr.scene.items.getItems();
+  const rings = items.filter(item => item.metadata?.[SHADOW_VFX_PARENT_KEY] === target.markerId &&
+    isOwnedDarknessVfxItem(item, target));
+  if (rings.length) await obr.scene.items.deleteItems(rings.map(item => item.id));
 }
