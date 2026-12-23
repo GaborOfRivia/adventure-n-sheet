@@ -3539,6 +3539,7 @@ function Index() {
     isConcentrationSave = false,
     criticalThreshold = 20,
     battleMasterAdvantage = false,
+    shadowStepAdvantage = false,
   ): Promise<RollResult | null> {
     if (!rollReady) return null;
     const fighterLevelForAmbush = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
@@ -3594,7 +3595,8 @@ function Index() {
       const rollAdjustments = kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true
         ? [...derived.rollAdjustments, { type: "advantage" as const, on: "attack", source: "Holdfénylépés" }]
         : derived.rollAdjustments;
-      const mode = kind === "damage" ? "normal" : resolveRollMode(battleMasterAdvantage ? [...rollAdjustments, { type: "advantage" as const, on: target, source: "Cseles támadás" }] : rollAdjustments, target, modeOverride ?? rollMode);
+      const attackAdjustments = shadowStepAdvantage ? [...rollAdjustments, { type: "advantage" as const, on: target, source: "Árnyéklépés" }] : rollAdjustments;
+      const mode = kind === "damage" ? "normal" : resolveRollMode(battleMasterAdvantage ? [...attackAdjustments, { type: "advantage" as const, on: target, source: "Cseles támadás" }] : attackAdjustments, target, modeOverride ?? rollMode);
       const rolledResult = await roll(rollFormula, maneuverApplied ? label + " · " + maneuverLabel : label, { kind, mode, critical });
       if (maneuverApplied && ambushResource) {
         setCharacter((current) => ({
@@ -3892,6 +3894,7 @@ function Index() {
     }
     const barbarianLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
     const isOnOwnTurn = !isReactionAttack || reactionAttacksOnOwnTurn[attack.id] === true;
+    const usesShadowStepAdvantage = character.monkShadowStepMeleeAdvantage === true && isOnOwnTurn && attack.attackType === "melee";
     const usesBrutalStrike = brutalStrikeAttackId === attack.id && isOnOwnTurn && !opening;
     const target = `attack.${attack.ability}`;
     const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
@@ -3939,6 +3942,7 @@ function Index() {
       false,
       criticalThreshold ?? 20,
       opening?.id === "feinting-attack" && !usesBrutalStrike,
+      usesShadowStepAdvantage && !usesBrutalStrike,
     );
     if (result) {
       setHitManeuverConfirmations(previous => ({ ...previous, [attack.id]: { confirmed: false, target: "", ac: "" } }));
@@ -3980,6 +3984,7 @@ function Index() {
         const tracked = countedWarMagicSource ? consumeEldritchKnightAttack(current, countedWarMagicSource) : current;
         return {
         ...tracked,
+        ...(usesShadowStepAdvantage ? { monkShadowStepMeleeAdvantage: false } : {}),
         turnActionUsage: {
           action: (tracked.turnActionUsage?.action ?? false) || (attackActionType === "action" && !trackedEldritchKnightAction),
           bonusAction: (tracked.turnActionUsage?.bonusAction ?? false) || attackActionType === "bonusAction" || opening?.id === "feinting-attack",
