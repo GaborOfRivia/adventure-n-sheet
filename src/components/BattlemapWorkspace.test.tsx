@@ -8,6 +8,7 @@ vi.mock("./battlemapStorage",()=>({readLocalMap:vi.fn(async()=>undefined),saveLo
 let container:HTMLDivElement,root:Root;
 beforeEach(()=>{
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
+  localStorage.clear();
   Object.defineProperty(URL,"createObjectURL",{configurable:true,value:vi.fn(()=> "blob:map")});
   Object.defineProperty(URL,"revokeObjectURL",{configurable:true,value:vi.fn()});
   container=document.createElement("div");document.body.append(container);root=createRoot(container);
@@ -31,6 +32,11 @@ describe("battlemap workspace",()=>{
     await act(async()=>img.dispatchEvent(new Event("load")));
     expect(saveLocalMap).toHaveBeenCalledWith(expect.objectContaining({name:"map.gif",kind:"image"}));
     expect(container.querySelector(".ans-map-grid")).not.toBeNull();
+    const toggle=container.querySelector<HTMLButtonElement>(".ans-map-view-toggle")!;
+    await act(async()=>toggle.click());
+    expect(container.querySelector("img")).toBe(img);
+    expect(container.querySelector(".ans-map-plane")?.getAttribute("style")).toContain("rotateX(48deg)");
+    expect(container.querySelector(".ans-map-plane .ans-map-grid")).not.toBeNull();
   });
   it("renders WebM as a muted looping inline video",async()=>{
     await mount();await upload(new File(["webm"],"water.webm",{type:"video/webm"}));
@@ -39,6 +45,15 @@ describe("battlemap workspace",()=>{
     Object.defineProperty(v,"videoWidth",{value:1280});Object.defineProperty(v,"videoHeight",{value:720});
     await act(async()=>v.dispatchEvent(new Event("loadedmetadata")));
     expect(saveLocalMap).toHaveBeenCalledWith(expect.objectContaining({name:"water.webm",kind:"video"}));
+    const toggle=container.querySelector<HTMLButtonElement>(".ans-map-view-toggle")!;
+    await act(async()=>toggle.click());
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(container.querySelector("video")).toBe(v);
+    expect(container.querySelector(".ans-map-plane")?.getAttribute("style")).toContain("rotateX(48deg)");
+    await act(async()=>toggle.click());
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    expect(container.querySelector("video")).toBe(v);
+    expect(container.querySelector(".ans-map-plane")?.getAttribute("style")).toContain("transform: none");
   });
   it("shows a clear error for unsupported files",async()=>{
     await mount();await upload(new File(["test"],"bad.svg",{type:"image/svg+xml"}));
