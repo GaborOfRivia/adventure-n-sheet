@@ -84,18 +84,22 @@ export async function getSceneIdentity(obr: OBR): Promise<string> {
 
 let ready: Promise<OBR | null> | null = null;
 
+function waitForOwlbear(obr: OBR): Promise<OBR | null> {
+  if (!obr.isAvailable) return Promise.resolve(null);
+  return new Promise<OBR>(resolve => {
+    if (obr.isReady) resolve(obr);
+    else obr.onReady(() => resolve(obr));
+  });
+}
+
+/** Called by the browser entry before hydration so the SDK receives the host's ready message. */
+export function initializeOwlbear(obr: OBR): void {
+  ready ??= waitForOwlbear(obr);
+}
+
 export function getOBR(): Promise<OBR | null> {
   if (typeof window === "undefined") return Promise.resolve(null);
-  if (!ready) {
-    ready = import("@owlbear-rodeo/sdk").then((mod) => {
-      const OBR = mod.default;
-      if (!OBR.isAvailable) return null;
-      return new Promise<OBR>((resolve) => {
-        if (OBR.isReady) resolve(OBR);
-        else OBR.onReady(() => resolve(OBR));
-      });
-    });
-  }
+  ready ??= import("@owlbear-rodeo/sdk").then(mod => waitForOwlbear(mod.default));
   return ready;
 }
 
@@ -121,8 +125,8 @@ export async function loadPlayerCharacter<T>(OBR: OBR): Promise<T | null> {
 }
 
 export async function savePlayerCharacter(OBR: OBR, character: unknown): Promise<void> {
-  const current = await OBR.player.getMetadata();
-  await OBR.player.setMetadata({ ...current, [PLAYER_CHARACTER_KEY]: character });
+  // Player metadata updates are merged by the SDK. Never overwrite the background token link key.
+  await OBR.player.setMetadata({ [PLAYER_CHARACTER_KEY]: character });
 }
 
 export async function getPlayerName(OBR: OBR): Promise<string> {

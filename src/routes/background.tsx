@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 import type { RollResult } from "@/lib/dice";
 import { getOBR, openDiceModal, ROLL_CHANNEL } from "@/lib/obr";
+import { registerCharacterTokenMenu } from "@/lib/character-token-menu";
 
 // Owlbear background page: always running, replays other players' rolls on this screen.
 export const Route = createFileRoute("/background")({
@@ -26,7 +27,10 @@ function Background() {
     let queue = Promise.resolve();
     void getOBR().then(async (OBR) => {
       if (!OBR || disposed) return;
+      // Token commands must be registered even if the shared dice channel fails.
+      void registerCharacterTokenMenu(OBR).catch(error => console.error("A tokenmenü inicializálása nem sikerült.", error));
       const me = await OBR.player.getConnectionId();
+      if (disposed) return;
       off = OBR.broadcast.onMessage(ROLL_CHANNEL, (ev) => {
         if (ev.connectionId === me) return;
         const result = ev.data as RollResult;
