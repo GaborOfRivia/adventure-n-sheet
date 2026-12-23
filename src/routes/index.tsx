@@ -29,6 +29,7 @@ import { BATTLE_MASTER_MANEUVER_OPTIONS, battleMasterManeuverCount, battleMaster
 import { WildShapeBeastCatalog } from "@/components/WildShapeBeastCatalog";
 import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
+import { AdventureEntrance, type AdventureDestination } from "@/components/AdventureEntrance";
 import { Heart, Skull, UserRound, Swords, BookOpen, Backpack, PawPrint, ScrollText, Dices, Pencil, Shield, Footprints } from "lucide-react";
 import { getClassTheme } from "@/lib/class-themes";
 import { championCriticalThreshold, championRemarkableAthleteMovementDistance, isChampionCriticalEligibleAttack } from "@/lib/champion-critical";
@@ -173,8 +174,8 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Owlbear karakterlap – D&D" },
-      { name: "description", content: "D&D 5e (2024) karakterlap Owlbear Rodeo-hoz." },
+      { title: "Adventure’n’Sheet – D&D karakterlap" },
+      { name: "description", content: "Adventure’n’Sheet – magyar D&D 5e (2024) karakterkezelő." },
     ],
   }),
   component: Index,
@@ -296,6 +297,13 @@ function selectedClassSkills(character: Character, classes = CLASSES): string[] 
 }
 
 function Index() {
+  const [destination, setDestination] = useState<AdventureDestination | null>(null);
+  const [entered, setEntered] = useState(false);
+  if (!destination) return <AdventureEntrance initiallyEntered={entered} onSelect={next => { setEntered(true); setDestination(next); }} />;
+  return <CharacterSheet initialPage={destination} onReturn={() => { setDestination(null); setEntered(true); window.scrollTo(0, 0); }} />;
+}
+
+function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDestination; onReturn: () => void }) {
   const [character, setCharacter] = useState(defaultCharacter);
   const [newDefenseKind, setNewDefenseKind] = useState<DefenseKind>("resistance");
   const [newDefenseDamageType, setNewDefenseDamageType] = useState<DamageType>("fire");
@@ -327,7 +335,7 @@ function Index() {
   const [druidWrathOfSeaTargetName, setDruidWrathOfSeaTargetName] = useState("");
   const [starryArcherCritical, setStarryArcherCritical] = useState(false);
   const [cosmicOmenTargetName, setCosmicOmenTargetName] = useState("");
-  const [activePage, setActivePage] = useState<"overview" | "combat" | "spells" | "equipment" | "wild-shape" | "other" | "log">("overview");
+  const [activePage, setActivePage] = useState<"overview" | "combat" | "spells" | "equipment" | "wild-shape" | "other" | "log">(initialPage);
   const [levelUpOpen, setLevelUpOpen] = useState(false);
   const [levelUpClassId, setLevelUpClassId] = useState(character.classId);
   const [levelUpHpMethod, setLevelUpHpMethod] = useState<"fixed" | "roll">("fixed");
@@ -573,7 +581,7 @@ function Index() {
     const initialize = async () => {
       const stored = loadContentPacks();
       const allPacks = [BUILTIN_CONTENT, ...stored.packs];
-      const OBR = await getOBR();
+      const OBR = new URLSearchParams(window.location.search).get("owlbear") === "1" ? await getOBR() : null;
       if (cancelled) return;
       // Window sizing is optional: don't let a failed resize prevent the integration from loading.
       if (OBR) void Promise.all([OBR.action.setWidth(440), OBR.action.setHeight(720)]).catch(error => console.warn("Az Owlbear ablakméret nem állítható be.", error));
@@ -4760,10 +4768,10 @@ function Index() {
             <ClassIcon icon={activeClassTheme.icon} size={16} />
           </span>
           <span>
-            OWLBEAR <b>KARAKTERLAP</b>
+            Adventure’n’<b>Sheet</b>
           </span>
         </div>
-        <div className="ddb-connection"><i />{obr ? "Owlbear Rodeo" : "Önálló mód"}</div>
+        <button type="button" className="ans-sheet-return" onClick={() => { if (!editing || window.confirm("A nem mentett módosítások elvesznek. Visszatérsz a főmenübe?")) onReturn(); }}>‹ Főmenü</button>
       </header>
       <div className="sheet-dock">
         <nav ref={navRef} className="ddb-nav ddb-page-nav" aria-label="Karakterlap oldalai">
