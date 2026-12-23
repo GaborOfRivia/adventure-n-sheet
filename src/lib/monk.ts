@@ -233,3 +233,14 @@ export function monkShadowStepAllowed(level: number, bonusActionSpent: boolean, 
   if (improved) return level >= 11 && focusRemaining >= 1;
   return startInShadow && destinationInShadow;
 }
+
+/** Radius in feet converted to a diameter of map pixels. */
+export function monkShadowSphereDiameterPixels(radiusFeet: number, gridDpi: number, scaleFeet: number): number | null {
+  if (![radiusFeet,gridDpi,scaleFeet].every(Number.isFinite) || radiusFeet<=0 || gridDpi<=0 || scaleFeet<=0) return null;
+  return 2*radiusFeet*gridDpi/scaleFeet;
+}
+
+/** Shadow Arts can relocate its sphere only at turn start, once. */
+export function monkShadowCanRelocate(level: number, concentrating: boolean, atTurnStart: boolean, alreadyMoved: boolean, distanceFeet: number) {
+  return !alreadyMoved && monkShadowCanMoveDarkness(level,concentrating,atTurnStart,distanceFeet);
+}
