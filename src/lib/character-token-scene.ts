@@ -1,6 +1,6 @@
 import type { Character } from "./character";
 import type { MapToken } from "./map-targeting";
-import type { OBR } from "./obr";
+import { getSceneIdentity, type OBR } from "./obr";
 
 /** User choice for each Owlbear scene, persisted in the sheet rather than only local React state. */
 export function choiceForScene(
@@ -39,7 +39,7 @@ export async function inspectLinkedTokenScene(
   findTokens: (obr: OBR, link: Character["linkedToken"]) => Promise<MapToken[]>,
 ) {
   if (!await obr.scene.isReady()) return { sceneId: null, matches: [] as MapToken[], preferredId: null as string | null };
-  const sceneId = await obr.scene.getId();
+  const sceneId = await getSceneIdentity(obr);
   if (!character.linkedToken) return { sceneId, matches: [] as MapToken[], preferredId: null as string | null };
   const matches = await findTokens(obr, character.linkedToken);
   const preferredId = choiceForScene(character.linkedTokenSceneChoices, sceneId, matches);

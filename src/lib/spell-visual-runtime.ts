@@ -1,5 +1,5 @@
 import type { OBR } from "./obr";
-import { NS } from "./obr";
+import { NS, getSceneIdentity } from "./obr";
 import { resolveSpellEffectStyle } from "./spell-visual-effects";
 
 export type DarknessVisualTarget = {
@@ -55,7 +55,7 @@ export async function updateDarknessVfxFrame(
   reducedMotion: boolean,
 ): Promise<boolean> {
   if (!target.markerId || !target.ownerId || !target.sceneId ||
-      !await obr.scene.isReady() || await obr.scene.getId() !== target.sceneId) return false;
+      !await obr.scene.isReady() || await getSceneIdentity(obr) !== target.sceneId) return false;
 
   const items = await obr.scene.items.getItems();
   const marker = items.find(item => item.id === target.markerId);
@@ -90,7 +90,7 @@ export async function createDarknessVfxRings(
   obr: OBR,
   target: DarknessVisualTarget,
 ): Promise<void> {
-  if (!await obr.scene.isReady() || await obr.scene.getId() !== target.sceneId) return;
+  if (!await obr.scene.isReady() || await getSceneIdentity(obr) !== target.sceneId) return;
   const sdk = await import("@owlbear-rodeo/sdk");
   const marker = (await obr.scene.items.getItems([target.markerId]))[0];
   if (!marker || marker.type !== "SHAPE" || !isOwnedDarknessVfxItem(marker, target)) return;
@@ -131,7 +131,7 @@ export async function removeOwnedDarknessEffect(
   target: DarknessVisualTarget,
 ): Promise<{ removedMarker: boolean; removedRings: number }> {
   if (!target.markerId || !target.ownerId || !target.sceneId ||
-      !await obr.scene.isReady() || await obr.scene.getId() !== target.sceneId) {
+      !await obr.scene.isReady() || await getSceneIdentity(obr) !== target.sceneId) {
     return { removedMarker: false, removedRings: 0 };
   }
   const items = await obr.scene.items.getItems();
@@ -151,7 +151,7 @@ export async function removeOwnedDarknessEffect(
 /** Remove only the decorative rings of the caster's own darkness sphere. */
 export async function removeDarknessVfxRings(obr: OBR, target: DarknessVisualTarget): Promise<void> {
   if (!target.markerId || !target.ownerId || !target.sceneId ||
-      !await obr.scene.isReady() || await obr.scene.getId() !== target.sceneId) return;
+      !await obr.scene.isReady() || await getSceneIdentity(obr) !== target.sceneId) return;
   const items = await obr.scene.items.getItems();
   const marker = items.find(item => item.id === target.markerId);
   if (!marker || !isOwnedDarknessVfxItem(marker, target)) return;

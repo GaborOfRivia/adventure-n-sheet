@@ -3,7 +3,7 @@ import { pickMapPoint, cancelMapPointPicker } from "@/lib/map-point-picker";
 import { resolveSpellEffectStyle } from "@/lib/spell-visual-effects";
 import { playShadowStepVfx } from "@/lib/shadow-step-vfx";
 import { removeOwnedDarknessEffect, createDarknessVfxRings, removeDarknessVfxRings, updateDarknessVfxFrame } from "@/lib/spell-visual-runtime";
-import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
+import { assignCharacterTokenOnMap, findAssignedCharacterTokens, listAssignableCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
 import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkShadowDarknessCastMode, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowSeesOwnDarkness, monkShadowSphereDiameterPixels, monkShadowCanRelocate, monkShadowStepAllowed, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
@@ -69,7 +69,7 @@ import { advanceDruidNatureSanctuaryDuration, advanceDruidStarryFormDuration, ad
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, replaceRolledDie, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
-import { appendRoomLog, getOBR, getPlayerName, loadPlayerCharacter, openDiceModal, ROLL_CHANNEL, savePlayerCharacter, type OBR } from "@/lib/obr";
+import { appendRoomLog, createOwlbearIdentity, getSceneIdentity, getOBR, getPlayerName, loadPlayerCharacter, openDiceModal, ROLL_CHANNEL, savePlayerCharacter, type OBR } from "@/lib/obr";
 import {
   ABILITIES,
   ABILITY_IDS,
@@ -493,6 +493,9 @@ function Index() {
   const [monkDeflectAttackKind, setMonkDeflectAttackKind] = useState<"melee" | "ranged">("melee");
   const [characterTokenNotice, setCharacterTokenNotice] = useState<string | null>(null);
   const [characterTokenBusy, setCharacterTokenBusy] = useState(false);
+  const [assignableTokens, setAssignableTokens] = useState<{ sceneId: string; tokens: MapToken[] } | null>(null);
+  const [assignableTokenId, setAssignableTokenId] = useState("");
+  const characterTokenOperation = useRef(false);
   const [characterTokenMatches, setCharacterTokenMatches] = useState<MapToken[]>([]);
   const [characterTokenPreferredId, setCharacterTokenPreferredId] = useState<string | null>(null);
   const [characterTokenActiveSceneId, setCharacterTokenActiveSceneId] = useState<string | null>(null);
@@ -627,6 +630,8 @@ function Index() {
         if (cancelled || currentRequest !== request) return;
         if (resetTargetForSceneChange(characterTokenLastSceneRef.current, status.sceneId)) {
           characterTokenLastSceneRef.current = status.sceneId;
+          setAssignableTokens(null);
+          setAssignableTokenId("");
           invalidateMapTarget();
         }
         setCharacterTokenActiveSceneId(status.sceneId);
@@ -656,6 +661,8 @@ function Index() {
         setCharacterTokenMatches([]);
         setCharacterTokenPreferredId(null);
         characterTokenLastSceneRef.current = null;
+        setAssignableTokens(null);
+        setAssignableTokenId("");
         invalidateMapTarget();
       } else {
         void refresh(true);
@@ -667,7 +674,10 @@ function Index() {
 
   useEffect(() => {
     if (!hydrated) return;
-    if (obr) void savePlayerCharacter(obr, character).catch((error) => console.error("Karakter mentése Owlbear metaadatba nem sikerült.", error));
+    if (obr) void savePlayerCharacter(obr, character).catch((error) => {
+      console.error("Karakter mentése Owlbear metaadatba nem sikerült.", error);
+      if (character.linkedToken) setCharacterTokenNotice("A karakterlap mentése az Owlbearbe sikertelen. A tokenkapcsolat újratöltéskor elveszhet.");
+    });
     else saveCharacter(character);
   }, [character, hydrated, obr]);
 
@@ -737,7 +747,7 @@ function Index() {
     const expectedOwner = character.linkedToken.characterId ?? character.linkedToken.id;
     void (async () => {
       try {
-        if (!await obr.scene.isReady() || await obr.scene.getId() !== character.monkShadowDarknessMapSceneId) return;
+        if (!await obr.scene.isReady() || await getSceneIdentity(obr) !== character.monkShadowDarknessMapSceneId) return;
         const marker = (await obr.scene.items.getItems([character.monkShadowDarknessMapMarkerId!]))
           .find(item => item.id === character.monkShadowDarknessMapMarkerId);
         if (!cancelled) setMonkShadowMarkerVerified(
@@ -850,7 +860,7 @@ function Index() {
     const originalSceneId = character.monkShadowDarknessMapSceneId;
     void (async () => {
       try {
-        if (!await obr.scene.isReady() || await obr.scene.getId() !== originalSceneId) return;
+        if (!await obr.scene.isReady() || await getSceneIdentity(obr) !== originalSceneId) return;
         // Retry orphaned decorations if the main marker was already deleted.
         const target = { markerId, sceneId: originalSceneId, ownerId: character.linkedToken?.characterId ?? character.linkedToken?.id ?? "" };
         await removeOwnedDarknessEffect(obr, target);
@@ -1115,6 +1125,60 @@ function Index() {
     };
     setCharacter(updated);
     setLevelUpOpen(false);
+  }
+
+  async function assignCharacterMapToken(picked?: MapToken, pickedSceneId?: string) {
+    if (!obr || !hydrated || characterTokenOperation.current) return;
+    characterTokenOperation.current = true;
+    setCharacterTokenBusy(true);
+    setCharacterTokenNotice("Token kijelölésének ellenőrzése…");
+    try {
+      const sceneId = pickedSceneId ?? await getSceneIdentity(obr);
+      const token = picked ?? await captureSelectedMapToken(obr);
+      const assigned = await assignCharacterTokenOnMap(obr, character, token,
+        character.linkedToken?.characterId ?? createOwlbearIdentity(), sceneId);
+      const chosen = selectTokenForScene(assigned, sceneId, token, [token]);
+      setCharacter(current => ({
+        ...current,
+        linkedToken: chosen.linkedToken,
+        linkedTokenSceneChoices: chosen.linkedTokenSceneChoices,
+      }));
+      setCharacterTokenMatches([token]);
+      setCharacterTokenActiveSceneId(sceneId);
+      setCharacterTokenPreferredId(token.id);
+      setCharacterTokenSceneState("ready");
+      setAssignableTokens(null);
+      setAssignableTokenId("");
+      setMonkMapTargetToken(null);
+      setMonkMapDistanceFeet(null);
+      setMonkShadowTeleportTarget(null);
+      setMonkShadowTeleportDistance(null);
+      setCharacterTokenNotice(`Hozzárendelve: ${token.name}. A token karakterazonosítója új térképeken is felismerhető.`);
+    } catch (error) {
+      setCharacterTokenNotice(error instanceof Error ? error.message : "A token nem rendelhető hozzá.");
+    } finally {
+      characterTokenOperation.current = false;
+      setCharacterTokenBusy(false);
+    }
+  }
+
+  async function showAssignableTokens() {
+    if (!obr || !hydrated || characterTokenOperation.current) return;
+    characterTokenOperation.current = true;
+    setCharacterTokenBusy(true);
+    setAssignableTokens(null);
+    setAssignableTokenId("");
+    setCharacterTokenNotice("Hozzárendelhető tokenek keresése…");
+    try {
+      const result = await listAssignableCharacterTokens(obr, character.linkedToken);
+      setAssignableTokens(result);
+      setCharacterTokenNotice(result.tokens.length ? "Válaszd ki a saját karaktertokenedet a listából." : "Nincs hozzárendelhető, látható karaktertoken ezen a térképen.");
+    } catch (error) {
+      setCharacterTokenNotice(error instanceof Error ? error.message : "A tokenek keresése sikertelen.");
+    } finally {
+      characterTokenOperation.current = false;
+      setCharacterTokenBusy(false);
+    }
   }
 
   function openEditor() {
@@ -2780,7 +2844,7 @@ function Index() {
       setMonkShadowMapNotice("Kattints a térképre a Sötétség középpontjához.");
       setSpellCastNotice("Árnyművészet: kattints a térképre a Sötétség középpontjának kijelöléséhez.");
       const choice = await pickMapPoint(obr);
-      const [sceneId, scale, dpi] = await Promise.all([obr.scene.getId(), obr.scene.grid.getScale(), obr.scene.grid.getDpi()]);
+      const [sceneId, scale, dpi] = await Promise.all([getSceneIdentity(obr), obr.scene.grid.getScale(), obr.scene.grid.getDpi()]);
       if (choice.sceneId !== sceneId) throw new Error("A térkép megváltozott.");
       const distance = await readMapPointDistance(obr, source.id, choice.position);
       if (distance > 60) throw new Error("A Sötétség középpontja legfeljebb 60 lábra lehet.");
@@ -4762,33 +4826,28 @@ function Index() {
           </span>
         </div>
         <details className="sheet-profile"><summary>{levelUpEligible ? "Szintlépés elérhető" : "Karakteradatok és fejlődés"}</summary>
-          <div className="ddb-inline-edit" aria-label="Karaktertoken hozzárendelése">
+          <div className="ddb-character-token-panel" role="group" aria-label="Karaktertoken hozzárendelése" aria-busy={characterTokenBusy}>
             <strong>Karaktertoken</strong>
-            <small>{character.linkedToken ? `Hozzárendelve: ${character.linkedToken.name}` : "Nincs token hozzárendelve."}</small>
-            <small>Jelöld ki a térképen a tokent, majd kattints a hozzárendelésre. Csak a Karakterek réteg látható képtokenjei használhatók.</small>
+            <small className="ddb-token-status">{character.linkedToken ? `Hozzárendelve: ${character.linkedToken.name}` : "Nincs token hozzárendelve."}</small>
+            <small>Jelöld ki a térképen a tokent, majd kattints a hozzárendelésre, vagy válassz a listából. Csak a Karakterek réteg látható képtokenjei használhatók.</small>
             <button type="button" className="ddb-secondary-button" disabled={!obr || characterTokenBusy || !hydrated}
-              onClick={async () => {
-                if (!obr) return;
-                setCharacterTokenBusy(true);
-                setCharacterTokenNotice("Token kijelölésének ellenőrzése…");
-                try {
-                  const token = await captureSelectedMapToken(obr);
-                  const sceneId = await obr.scene.getId();
-                  if (!sceneId) throw new Error("Nincs aktív térkép.");
-                  const assigned = await assignCharacterTokenOnMap(obr, character, token, character.linkedToken?.characterId ?? crypto.randomUUID());
-                  setCharacter(current => ({ ...current, linkedToken: assigned.linkedToken }));
-                  setCharacterTokenMatches([]);
-                  setCharacterTokenPreferredId(null);
-                  setCharacterTokenSceneState("loading");
-                  setMonkMapTargetToken(null);
-                  setMonkMapDistanceFeet(null);
-                  setCharacterTokenNotice(`Hozzárendelve: ${token.name}. A token karakterazonosítója új térképeken is felismerhető.`);
-                } catch (error) {
-                  setCharacterTokenNotice(error instanceof Error ? error.message : "A token nem rendelhető hozzá.");
-                } finally {
-                  setCharacterTokenBusy(false);
-                }
-              }}>{character.linkedToken ? "Kijelölt tokenre cserélés" : "Kijelölt token hozzárendelése"}</button>
+              onClick={() => void assignCharacterMapToken()}>{character.linkedToken ? "Kijelölt tokenre cserélés" : "Kijelölt token hozzárendelése"}</button>
+            <button type="button" className="ddb-secondary-button" disabled={!obr || characterTokenBusy || !hydrated}
+              onClick={() => void showAssignableTokens()}>Token választása listából</button>
+            {assignableTokens && assignableTokens.tokens.length > 0 && <>
+              <label htmlFor="character-token-picker">Saját karaktertoken</label>
+              <select id="character-token-picker" value={assignableTokenId} disabled={characterTokenBusy}
+                onChange={event => setAssignableTokenId(event.target.value)}>
+                <option value="">Válassz tokent…</option>
+                {assignableTokens.tokens.map(token => <option value={token.id} key={token.id}>{token.name} ({token.id.slice(0, 8)})</option>)}
+              </select>
+              <button type="button" className="ddb-secondary-button" disabled={characterTokenBusy || !assignableTokenId}
+                onClick={() => {
+                  const picked = assignableTokens.tokens.find(token => token.id === assignableTokenId);
+                  if (picked) void assignCharacterMapToken(picked, assignableTokens.sceneId);
+                }}>Kiválasztott token hozzárendelése</button>
+            </>}
+            <div className="ddb-token-feedback" role="status" aria-live="polite">{characterTokenNotice ?? (characterTokenBusy ? "Folyamatban…" : "A hozzárendelés eredménye itt jelenik meg.")}</div>
             {character.linkedToken && <button type="button" className="ddb-secondary-button" disabled={characterTokenBusy}
               onClick={async () => {
                 setCharacterTokenBusy(true);
@@ -4800,6 +4859,8 @@ function Index() {
                     catch { cleanupFailed = true; }
                   }
                   setCharacter(current => unlinkCharacterToken(current));
+                   setAssignableTokens(null);
+                   setAssignableTokenId("");
                   setCharacterTokenPreferredId(null);
                   setCharacterTokenMatches([]);
                   setCharacterTokenSceneState("missing");
@@ -4822,7 +4883,7 @@ function Index() {
               try {
                 const found = await findAssignedCharacterTokens(obr, character.linkedToken);
                 setCharacterTokenMatches(found);
-                const sceneId = await obr.scene.getId();
+                const sceneId = await getSceneIdentity(obr);
                 setCharacterTokenActiveSceneId(sceneId);
                 const chosen = character.linkedTokenSceneChoices?.[sceneId];
                 const preferred = found.some(item => item.id === chosen) ? chosen! : found.length === 1 ? found[0].id : null;
@@ -4833,7 +4894,7 @@ function Index() {
               finally { setCharacterTokenBusy(false); }
             }}>Tokenek keresése ezen a térképen</button>}
             {character.linkedToken && <small role="status">{characterTokenSceneState === "loading" ? "Térképi tokenek keresése…" : characterTokenSceneState === "missing" ? "Ezen a térképen nem található hozzárendelt token." : characterTokenSceneState === "ambiguous" ? "Több egyező token van. Válassz egyet." : `Aktív token: ${characterTokenMatches.find(token => token.id === characterTokenPreferredId)?.name ?? "felismerve"}`}</small>}
-            {characterTokenMatches.length > 1 && <div className="ddb-inline-edit"><strong>Válassz aktív tokent</strong>{characterTokenMatches.map(token => <button key={token.id} type="button" className="ddb-secondary-button" onClick={() => {
+            {character.linkedToken && characterTokenMatches.length > 1 && <div className="ddb-token-copy-picker"><strong>Válassz aktív tokent</strong>{characterTokenMatches.map(token => <button key={token.id} type="button" className="ddb-secondary-button" disabled={characterTokenBusy} onClick={() => {
               if (!characterTokenActiveSceneId) return;
               setCharacter(current => selectTokenForScene(current, characterTokenActiveSceneId, token, characterTokenMatches));
               setCharacterTokenPreferredId(token.id);
@@ -4842,7 +4903,6 @@ function Index() {
               setCharacterTokenSceneState("ready");
               setCharacterTokenNotice(`Aktív token kiválasztva: ${token.name}. A karakterlap megjegyzi ezt a tokent ezen a térképen.`);
             }}>{token.name} ({token.id.slice(0, 8)})</button>)}</div>}
-            {characterTokenNotice && <small role="alert" style={{ fontWeight: 600 }}>{characterTokenNotice}</small>}
           </div>
           <div className="portrait-actions">
             <button type="button" className="ddb-secondary-button" disabled={!hydrated || portraitBusy}
@@ -5448,7 +5508,7 @@ function Index() {
                       setMonkShadowMapBusy(true);
                       try {
                         if (!monkShadowMapPoint) throw new Error("Előbb jelölj ki egy térképi középpontot.");
-                        const sceneId = await obr.scene.getId();
+                        const sceneId = await getSceneIdentity(obr);
                         if (sceneId !== monkShadowMapPoint.sceneId || sceneId !== character.monkShadowDarknessMapSceneId) throw new Error("A kijelölt pont egy másik térképen van.");
                         const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenPreferredId ?? undefined);
                         const distance = await readMapPointDistance(obr, source.id, monkShadowMapPoint.position);
@@ -5524,7 +5584,7 @@ function Index() {
                       if (!moving || !marker || moving.type !== "IMAGE" || marker.type !== "IMAGE") throw new Error("A forrás- vagy jelölőtoken már nem található.");
                       const [sourceBounds, markerBounds] = await Promise.all([obr.scene.items.getItemBounds([source.id]), obr.scene.items.getItemBounds([marker.id])]);
                       const targetPosition = tokenTopLeftForCenter(moving.position, sourceBounds.center, markerBounds.center);
-                      const sceneId = await obr.scene.getId();
+                      const sceneId = await getSceneIdentity(obr);
                       if (!sceneId) throw new Error("A térkép már nem elérhető.");
                       const reduceShadowMotion = spellVisualEffectsReduceMotion || (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
                       if (spellVisualEffectsEnabled) {

@@ -1,5 +1,5 @@
 import type { OBR } from "./obr";
-import { NS } from "./obr";
+import { NS, getSceneIdentity } from "./obr";
 
 export type MapPoint = { x: number; y: number };
 export type MapPointChoice = { sceneId: string; position: MapPoint };
@@ -32,7 +32,7 @@ export async function registerMapPointPicker(obr: OBR): Promise<void> {
       if (!current) return false;
       if (!Number.isFinite(event.pointerPosition.x) || !Number.isFinite(event.pointerPosition.y)) return false;
       // Do not accept clicks if the scene changed while the picker was active.
-      void obr.scene.getId().then(sceneId => {
+      void getSceneIdentity(obr).then(sceneId => {
         if (PENDING.get(obr) !== current) return;
         PENDING.delete(obr);
         if (sceneId !== current.sceneId) current.reject(new Error("A térkép megváltozott; válassz új célpontot."));
@@ -54,7 +54,7 @@ export async function pickMapPoint(obr: OBR): Promise<MapPointChoice> {
   if (!await obr.scene.isReady()) throw new Error("Nincs aktív Owlbear Rodeo térkép.");
   await registerMapPointPicker(obr);
   if (PENDING.has(obr)) throw new Error("Már folyamatban van egy térképi célpontválasztás.");
-  const [sceneId, oldTool] = await Promise.all([obr.scene.getId(), obr.tool.getActiveTool()]);
+  const [sceneId, oldTool] = await Promise.all([getSceneIdentity(obr), obr.tool.getActiveTool()]);
   if (!sceneId) throw new Error("Nincs aktív térkép.");
   return new Promise<MapPointChoice>((resolve, reject) => {
     PENDING.set(obr, { resolve, reject, sceneId, oldTool });
