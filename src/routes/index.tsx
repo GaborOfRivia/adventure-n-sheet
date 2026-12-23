@@ -1,7 +1,7 @@
 import { captureSelectedMapToken, readMapTargetDistance, type MapToken } from "@/lib/map-targeting";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
-import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration } from "@/lib/monk";
+import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -1765,6 +1765,7 @@ function Index() {
       psiWarriorStrikeUsedThisTurn: false,
       monkStunningStrikeUsedThisTurn: false,
       monkSelfRestorationUsedThisTurn: false,
+      monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1),
       psiWarriorGuardedMindAvailable: isPsiWarrior && fighterLevel >= 10 && current.conditions.some(condition => condition === "charmed" || condition === "frightened"),
       psiWarriorLeapActive: false,
       psiWarriorBulwarkRounds: Math.max(0, (current.psiWarriorBulwarkRounds ?? 0) - 1),
@@ -4353,6 +4354,9 @@ function Index() {
     for (const defense of character.activeDefenses ?? []) {
       if (defense.active && defense.kind === kind) types.add(defense.damageType);
     }
+    if (kind === "resistance" && monkLevel >= 18 && (character.monkSuperiorDefenseRounds ?? 0) > 0 && !hasIncapacitatingCondition(character.conditions)) {
+      for (const type of DAMAGE_TYPES) if (monkSuperiorDefenseResists(character.monkSuperiorDefenseRounds ?? 0, false, type)) types.add(type);
+    }
     return { kind, types: [...types] };
   });
   const activeClassTheme = getClassTheme(editing && draft ? draft.classId : character.classId); 
@@ -4898,6 +4902,7 @@ function Index() {
               {activeWildShapeForm && <span>Vad alak · {activeWildShapeForm.name}</span>}
               {character.druidStarryFormActive && <span>Csillagforma</span>}
               {character.druidWrathOfSeaActive && <span>A tenger haragja</span>}
+              {monkLevel >= 18 && (character.monkSuperiorDefenseRounds ?? 0) > 0 && !hasIncapacitatingCondition(character.conditions) && <span>Felsőbbrendű védelem · {character.monkSuperiorDefenseRounds} kör</span>}
               {character.concentrationSpell && <span>Összpontosítás · {character.concentrationSpell.name}</span>}
               {(character.activeSpellEffects ?? []).map((effect, index) => <span key={effect.spellId + index}>{effect.name}</span>)}
             </div>
@@ -4991,6 +4996,26 @@ function Index() {
                   <button type="button" className="ddb-secondary-button" aria-label="Egy fókuszpont elköltése" disabled={focus.current <= 0} onClick={() => adjustFocus(1)}>−</button>
                   <button type="button" className="ddb-secondary-button" aria-label="Egy fókuszpont visszaállítása" disabled={focus.current >= focus.max} onClick={() => adjustFocus(-1)}>+</button>
                 </div>
+                {monkLevel >= 18 && <div className="ddb-inline-edit" aria-label="Felsőbbrendű védelem" style={{ borderColor: featureSourceColors.class }}>
+                  <strong>Felsőbbrendű védelem · 18. szint</strong>
+                  <small>Köröd kezdetén, 3 fókuszpontért 10 körig ellenállást kapsz minden sebzéstípus ellen, kivéve Erő. Harcképtelenségnél véget ér.</small>
+                  {(character.monkSuperiorDefenseRounds ?? 0) > 0 && !hasIncapacitatingCondition(character.conditions) ? <strong>Aktív · {character.monkSuperiorDefenseRounds} kör van hátra</strong> : <small>Nem aktív</small>}
+                  <button type="button" className="ddb-secondary-button" disabled={!character.fighterChampionTurnStarted || focus.current < 3 || (character.monkSuperiorDefenseRounds ?? 0) > 0 || hasIncapacitatingCondition(character.conditions) || reservedResources.current.has(focus.id)} onClick={() => {
+                    if (!reserveResource(focus.id)) return;
+                    try {
+                      setCharacter(current => {
+                        const level = current.classLevels.find(entry => entry.classId === "monk")?.level ?? 0;
+                        if ((current.monkSuperiorDefenseRounds ?? 0) > 0) return current;
+                        const remaining = current.resources?.featureUses?.[focus.id] ?? focus.max;
+                        const result = monkResolveSuperiorDefense(level, remaining, current.fighterChampionTurnStarted === true, hasIncapacitatingCondition(current.conditions));
+                        if (!result) return current;
+                        return { ...current, monkSuperiorDefenseRounds: result.roundsRemaining, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: result.focusRemaining } } };
+                      });
+                      setSpellCastNotice("Felsőbbrendű védelem aktiválása megkísérelve. A körkezdés, a 3 fókuszpont és a harcképtelenség ellenőrzése megtörténik.");
+                    } finally { releaseResource(focus.id); }
+                  }}>Felsőbbrendű védelem aktiválása · 3 fókuszpont</button>
+                  {(character.monkSuperiorDefenseRounds ?? 0) > 0 && <button type="button" className="ddb-secondary-button" onClick={() => setCharacter(current => ({ ...current, monkSuperiorDefenseRounds: 0 }))}>Hatás megszüntetése</button>}
+                </div>}
                 <div className="ddb-inline-edit" aria-label="Fókuszképességek">
                   {([
                     ["Csapások sorozata · " + (monkLevel >= 10 ? 3 : 2) + " csapás", 1],
@@ -9756,7 +9781,7 @@ function Index() {
                   setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
                   setSupportNotice("");
                   setSupportConfirmed(false);
-                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined, monkStunningStrikeUsedThisTurn: false, monkSelfRestorationUsedThisTurn: false }));
+                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined, monkStunningStrikeUsedThisTurn: false, monkSelfRestorationUsedThisTurn: false, monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1) }));
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});
                   setReactionAttacksOnOwnTurn({});
