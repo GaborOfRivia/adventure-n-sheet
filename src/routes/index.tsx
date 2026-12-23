@@ -4790,20 +4790,27 @@ function Index() {
               onClick={async () => {
                 setCharacterTokenBusy(true);
                 try {
-                  if (obr) await unlinkCharacterTokenOnMap(obr, character.linkedToken);
+                  // Local unlink must succeed even if the old scene is unavailable.
+                  let cleanupFailed = false;
+                  if (obr) {
+                    try { await unlinkCharacterTokenOnMap(obr, character.linkedToken); }
+                    catch { cleanupFailed = true; }
+                  }
                   setCharacter(current => unlinkCharacterToken(current));
                   setCharacterTokenPreferredId(null);
                   setCharacterTokenMatches([]);
                   setCharacterTokenSceneState("missing");
                   setMonkMapTargetToken(null);
                   setMonkMapDistanceFeet(null);
-                  setCharacterTokenNotice("Token hozzárendelése megszüntetve. A jelenlegi térkép egyező tokenjeinek jelölése is törölve.");
+                  setMonkShadowTeleportTarget(null);
+                  setMonkShadowTeleportDistance(null);
+                  setCharacterTokenNotice(cleanupFailed ? "A token leválasztva. A régi térképi jelölés törlése nem sikerült." : "A token leválasztva. Új token bármikor hozzárendelhető.");
                 } catch (error) {
                   setCharacterTokenNotice(error instanceof Error ? error.message : "A token leválasztása sikertelen, a kapcsolat megmaradt.");
                 } finally {
                   setCharacterTokenBusy(false);
                 }
-              }}>Hozzárendelés törlése</button>}
+              }}>Token leválasztása</button>}
             {!obr && <small>A token hozzárendeléséhez az Owlbear Rodeón belül nyisd meg a karakterlapot.</small>}
             <small>Az állandó karakterazonosító a tokennel együtt másolódhat új térképre. Térképváltáskor automatikusan megkeressük a tokent. Leválasztáskor csak a megnyitott térkép tokenjeinek jelölése törölhető.</small>
             {character.linkedToken && <button type="button" className="ddb-secondary-button" disabled={!obr || characterTokenBusy} onClick={async () => {
