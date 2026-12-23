@@ -1,4 +1,5 @@
-import { captureSelectedMapToken, readMapTargetDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
+import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
+import { pickMapPoint, cancelMapPointPicker } from "@/lib/map-point-picker";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
 import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowSphereDiameterPixels, monkShadowCanRelocate, monkShadowStepAllowed, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
@@ -462,6 +463,7 @@ function Index() {
   const [monkEvasionRemainingDamage, setMonkEvasionRemainingDamage] = useState<number | null>(null);
   const [monkShadowMapBusy, setMonkShadowMapBusy] = useState(false);
   const [monkShadowMapNotice, setMonkShadowMapNotice] = useState("");
+  const [monkShadowMapPoint, setMonkShadowMapPoint] = useState<{sceneId: string; position: {x:number;y:number}} | null>(null);
   const [monkShadowStartDim, setMonkShadowStartDim] = useState(false);
   const [monkShadowDestinationDim, setMonkShadowDestinationDim] = useState(false);
   const [monkShadowDestinationVisible, setMonkShadowDestinationVisible] = useState(false);
@@ -719,6 +721,10 @@ function Index() {
     if (!character.monkShadowDarknessActive || !hasIncapacitatingCondition(character.conditions)) return;
     setCharacter(current => ({ ...current, monkShadowDarknessActive: false, monkShadowDarknessMoveAvailable: false, concentrationSpell: current.concentrationSpell?.spellId === "darkness" ? undefined : current.concentrationSpell }));
   }, [character.monkShadowDarknessActive, character.conditions]);
+  useEffect(() => {
+    if (!obr) return;
+    return () => { cancelMapPointPicker(obr); };
+  }, [obr]);
   // Remove only this character's drawing, and only on its original scene.
   useEffect(() => {
     if (!hydrated || !obr || !character.monkShadowDarknessMapMarkerId || !character.monkShadowDarknessMapSceneId) return;
@@ -5191,7 +5197,7 @@ function Index() {
                 {monkLevel >= 3 && character.subclasses?.monk === "warrior-of-shadow" && <div className="ddb-inline-edit" aria-label="Árnyművészet" style={{ borderColor: featureSourceColors.subclass }}>
                   <strong style={{ color: featureSourceColors.subclass }}>✦ Árnyművészet · 3. szint</strong>
                   <small>Sötétség varázslat · 1 fókuszpont · összetevők nélkül; a saját Sötétséged területén látsz. A varázslat összpontosítást igényel, legfeljebb 10 percig tart.</small>
-                  <small>A gömb középpontja kezdetben a saját tokened közepe. A mozgatás térképen kijelölt helyjelölővel történik.</small>
+                  <small>A gömb középpontja kezdetben a saját tokened közepe. A mozgatás térképkattintással is megadható.</small>
                   <button type="button" className="ddb-secondary-button"
                     disabled={!obr || monkShadowMapBusy || !!character.monkShadowDarknessMapMarkerId || !character.linkedToken || characterTokenSceneState !== "ready" || focus.current < 1 || character.turnActionUsage?.action === true || hasIncapacitatingCondition(character.conditions) || reservedResources.current.has(focus.id)}
                     onClick={async () => {
@@ -5203,14 +5209,16 @@ function Index() {
                         const feetPerCell = /^(m|meter|meters|metre|metres)$/i.test(scale.parsed.unit) ? scale.parsed.multiplier * 3.280839895 : /^(ft|foot|feet)$/i.test(scale.parsed.unit) ? scale.parsed.multiplier : NaN;
                         const diameter = monkShadowSphereDiameterPixels(15, dpi, feetPerCell);
                         if (!diameter || !sceneId) throw new Error("A gömbhöz láb/méter alapú térképrács szükséges.");
-                        // Drawing visible to the entire scene.
-                        const marker = {
-                          id: crypto.randomUUID(), type: "SHAPE" as const, layer: "DRAWING" as const, name: "Árnyművészet · Sötétség (15 láb sugár)",
-                          visible: true, locked: false, position: { x: bounds.center.x - diameter/2, y: bounds.center.y - diameter/2 },
-                          rotation: 0, scale: { x: 1, y: 1 }, metadata: { "hu.dnd5e-karakterlap/shadow-darkness-owner": character.linkedToken.characterId ?? character.linkedToken.id },
-                          shapeType: "ELLIPSE" as const, width: diameter, height: diameter,
-                          style: { fillColor: "#18142b", fillOpacity: 0.6, strokeColor: "#a18cff", strokeOpacity: 0.95, strokeWidth: 3, strokeDash: [] },
-                        };
+                        // Build a valid SDK shape with all required item fields.
+                        const sdk = await import("@owlbear-rodeo/sdk");
+                        const marker = sdk.buildShape()
+                          .name("Árnyművészet · Sötétség (15 láb sugár)")
+                          .position({ x: bounds.center.x - diameter/2, y: bounds.center.y - diameter/2 })
+                          .width(diameter).height(diameter).shapeType("CIRCLE")
+                          .fillColor("#18142b").fillOpacity(0.6)
+                          .strokeColor("#a18cff").strokeOpacity(0.95).strokeWidth(3)
+                          .metadata({ "hu.dnd5e-karakterlap/shadow-darkness-owner": character.linkedToken.characterId ?? character.linkedToken.id })
+                          .disableHit(true).build();
                         await obr.scene.items.addItems([marker]);
                         setCharacter(current => {
                           const uses = current.resources?.featureUses ?? {};
@@ -5225,28 +5233,42 @@ function Index() {
                     }}>Sötétség létrehozása · 1 fókuszpont</button>
                   {character.monkShadowDarknessActive && character.concentrationSpell?.spellId === "darkness" && <>
                     <small>Sötétség aktív: {remainingSpellDurationLabel(character.concentrationSpell.remainingSeconds ?? 600)}. A saját Sötétséged területén látsz.</small>
-                    <small>A köröd kezdetén egyszer, legfeljebb 60 lábon belülre mozgathatod a gömböt. Jelölj ki egy célhelytokent.</small>
+                    <small>A köröd kezdetén egyszer, legfeljebb 60 lábon belülre mozgathatod a gömböt. A középpontot közvetlen térképkattintással jelöld ki.</small>
+                    <button type="button" className="ddb-secondary-button" disabled={!obr || monkShadowMapBusy || !character.monkShadowDarknessMoveAvailable} onClick={async () => {
+                      if (!obr) return;
+                      setMonkShadowMapPoint(null);
+                      setMonkShadowMapNotice("Kattints az Owlbear térképre a Sötétség új középpontjának kiválasztásához.");
+                      try {
+                        const point = await pickMapPoint(obr);
+                        setMonkShadowMapPoint(point);
+                        setMonkShadowMapNotice("Középpont kijelölve. Erősítsd meg a mozgatást.");
+                      } catch (error) {
+                        setMonkShadowMapNotice(error instanceof Error ? error.message : "A térképi kijelölés megszakadt.");
+                      }
+                    }}>Középpont kijelölése a térképen</button>
+                    {monkShadowMapPoint && <small>Kijelölt középpont: {Math.round(monkShadowMapPoint.position.x)}, {Math.round(monkShadowMapPoint.position.y)}</small>}
                     <button type="button" className="ddb-secondary-button" disabled={!obr || monkShadowMapBusy || !character.monkShadowDarknessMoveAvailable || characterTokenSceneState !== "ready"} onClick={async () => {
                       if (!obr || !character.linkedToken || !character.monkShadowDarknessMapMarkerId || !character.monkShadowDarknessMapSceneId) return;
                       setMonkShadowMapBusy(true);
                       try {
-                        const token = await captureSelectedMapToken(obr);
-                        const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenPreferredId ?? undefined);
-                        const pair = await readMapTargetDistance(obr, source.id, token.id);
-                        if (!monkShadowCanRelocate(monkLevel, character.concentrationSpell?.spellId === "darkness", character.fighterChampionTurnStarted === true, !character.monkShadowDarknessMoveAvailable, pair.distanceFeet)) throw new Error("A gömb csak a kör kezdetén, legfeljebb 60 lábon belül mozgatható.");
+                        if (!monkShadowMapPoint) throw new Error("Előbb jelölj ki egy térképi középpontot.");
                         const sceneId = await obr.scene.getId();
-                        if (sceneId !== character.monkShadowDarknessMapSceneId) throw new Error("A Sötétség egy másik térképen jött létre.");
-                        const bounds = await obr.scene.items.getItemBounds([token.id]);
+                        if (sceneId !== monkShadowMapPoint.sceneId || sceneId !== character.monkShadowDarknessMapSceneId) throw new Error("A kijelölt pont egy másik térképen van.");
+                        const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenPreferredId ?? undefined);
+                        const distance = await readMapPointDistance(obr, source.id, monkShadowMapPoint.position);
+                        if (!monkShadowCanRelocate(monkLevel, character.concentrationSpell?.spellId === "darkness", character.fighterChampionTurnStarted === true, !character.monkShadowDarknessMoveAvailable, distance)) throw new Error("A gömb csak a kör kezdetén, legfeljebb 60 lábon belül mozgatható.");
                         const existing = (await obr.scene.items.getItems([character.monkShadowDarknessMapMarkerId]))[0];
                         if (!existing || existing.type !== "SHAPE") throw new Error("A Sötétség térképi jelölője nem található.");
+                        const point = monkShadowMapPoint.position;
                         await obr.scene.items.updateItems([existing.id], items => {
-                          for (const item of items) if (item.id === existing.id) item.position = { x: bounds.center.x - existing.width/2, y: bounds.center.y - existing.height/2 };
+                          for (const item of items) if (item.id === existing.id && item.type === "SHAPE") item.position = { x: point.x - item.width/2, y: point.y - item.height/2 };
                         });
                         setCharacter(current => ({ ...current, monkShadowDarknessMoveAvailable: false }));
-                        setMonkShadowMapNotice(`Sötétség áthelyezve: ${pair.distanceFeet.toFixed(1)} láb távolságra.`);
+                        setMonkShadowMapPoint(null);
+                        setMonkShadowMapNotice(`Sötétség áthelyezve: ${distance.toFixed(1)} láb távolságra.`);
                       } catch (error) { setMonkShadowMapNotice(error instanceof Error ? error.message : "Nem sikerült a Sötétség mozgatása."); }
                       finally { setMonkShadowMapBusy(false); }
-                    }}>Sötétség mozgatása a kijelölt helyre</button>
+                    }}>Sötétség mozgatásának megerősítése</button>
                     <button type="button" className="ddb-secondary-button" onClick={() => setCharacter(current => ({ ...current, monkShadowDarknessActive: false, monkShadowDarknessMoveAvailable: false, concentrationSpell: current.concentrationSpell?.spellId === "darkness" ? undefined : current.concentrationSpell }))}>Sötétség megszüntetése</button>
                   </>}
                   {character.monkShadowDarknessMapMarkerId && !character.monkShadowDarknessActive && <small>A korábbi jelölő eltávolításához térj vissza az eredeti térképre. Addig új Sötétség nem hozható létre.</small>}
