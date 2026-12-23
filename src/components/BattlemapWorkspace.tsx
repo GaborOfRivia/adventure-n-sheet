@@ -51,6 +51,8 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
   const [lightingOpen,setLightingOpen]=useState(false);
   const [lighting,setLighting]=useState<"day"|"dusk"|"night">("day");
   const [lightStrength,setLightStrength]=useState(65);
+  const [shadows,setShadows]=useState(true);
+  const [shadowAngle,setShadowAngle]=useState(135);
   const [gridOpen,setGridOpen] = useState(false);
   const [status,setStatus] = useState("A helyi térkép betöltése…");
   const [error,setError] = useState("");
@@ -224,7 +226,7 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
       <label>Maketthatás <input type="range" min={0} max={100} value={miniature} onChange={event=>setMiniature(Number(event.target.value))} /> <span>{miniature}%</span></label>
       <button type="button" className="ans-map-button" onClick={()=>{updateCamera({tilt:DEFAULT_CAMERA.tilt,yaw:DEFAULT_CAMERA.yaw});setMiniature(0);}}>Kamera alaphelyzet</button>
     </div>}
-    {lightingOpen&&<div className="ans-map-grid-controls"><label>Napszak <select value={lighting} onChange={event=>setLighting(event.target.value as typeof lighting)}><option value="day">Nappal</option><option value="dusk">Alkonyat</option><option value="night">Éjszaka</option></select></label><label>Hatás erőssége <input type="range" min={0} max={100} value={lightStrength} onChange={event=>setLightStrength(Number(event.target.value))}/> <span>{lightStrength}%</span></label></div>}
+    {lightingOpen&&<div className="ans-map-grid-controls"><label>Napszak <select value={lighting} onChange={event=>setLighting(event.target.value as typeof lighting)}><option value="day">Nappal</option><option value="dusk">Alkonyat</option><option value="night">Éjszaka</option></select></label><label>Hatás erőssége <input type="range" min={0} max={100} value={lightStrength} onChange={event=>setLightStrength(Number(event.target.value))}/> <span>{lightStrength}%</span></label><label><input type="checkbox" checked={shadows} onChange={e=>setShadows(e.target.checked)}/> Vetett árnyékok</label><label>Árnyékirány <input type="range" min={0} max={360} value={shadowAngle} onChange={e=>setShadowAngle(Number(e.target.value))}/> {shadowAngle}°</label></div>}
     {tokenOpen&&size&&<TokenPanel control={tokenControl} size={size}/>}
     {size&&vfxOpen&&<VfxPanel control={vfx}/>}
     {terrainOpen&&size&&<TerrainPanel control={terrain}/>}
@@ -239,7 +241,7 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
         {size&&<MapGrid grid={grid} size={size}/>}
         </div>
       </div>}
-      {size&&<TerrainLayer control={terrain} size={size} camera={camera} view={view} grid={grid} viewport={viewport} editing={terrainOpen}/>}
+      {size&&<TerrainLayer control={terrain} size={size} camera={camera} view={view} grid={grid} viewport={viewport} editing={terrainOpen} shadowAngle={shadowAngle} shadowLength={lighting==="dusk"?2:lighting==="day"?.65:0} shadowOpacity={shadows&&lighting!=="night"?.35*lightStrength/100:0}/>}
       {size&&<TokenLayer control={tokenControl} size={size} grid={grid} camera={camera} view={view} viewport={viewport} onSelect={()=>setTokenOpen(true)}/>}
       {size&&<BattlemapVfxLayer control={vfx} size={size} camera={camera} view={view}/>}
       {size&&lighting!=="day"&&<div aria-hidden="true" style={{position:"absolute",inset:0,pointerEvents:"none",zIndex:25,background:lighting==="night"?"#081633":"#8a401c",mixBlendMode:"multiply",opacity:lightStrength/100}}/>}
