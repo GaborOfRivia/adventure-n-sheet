@@ -1,7 +1,7 @@
 import { captureSelectedMapToken, readMapTargetDistance, type MapToken } from "@/lib/map-targeting";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
-import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
+import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowStepAllowed, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -460,6 +460,15 @@ function Index() {
   const [monkEvasionIncomingDamage, setMonkEvasionIncomingDamage] = useState(0);
   const [monkEvasionSaveSuccess, setMonkEvasionSaveSuccess] = useState(true);
   const [monkEvasionRemainingDamage, setMonkEvasionRemainingDamage] = useState<number | null>(null);
+  const [monkShadowStartDim, setMonkShadowStartDim] = useState(false);
+  const [monkShadowDestinationDim, setMonkShadowDestinationDim] = useState(false);
+  const [monkShadowDestinationVisible, setMonkShadowDestinationVisible] = useState(false);
+  const [monkShadowDestinationFree, setMonkShadowDestinationFree] = useState(false);
+  const [monkShadowImprovedStep, setMonkShadowImprovedStep] = useState(false);
+  const [monkShadowTeleportTarget, setMonkShadowTeleportTarget] = useState<MapToken | null>(null);
+  const [monkShadowTeleportDistance, setMonkShadowTeleportDistance] = useState<number | null>(null);
+  const [monkShadowNotice, setMonkShadowNotice] = useState("");
+  const [monkShadowBusy, setMonkShadowBusy] = useState(false);
   const [monkMercyDeathHours, setMonkMercyDeathHours] = useState("0");
   const [monkMercyDeathConfirmed, setMonkMercyDeathConfirmed] = useState(false);
   const [monkMercyHealSelf, setMonkMercyHealSelf] = useState(false);
@@ -1752,6 +1761,7 @@ function Index() {
     setMonkMercyHarmFromFlurry(false);
     setMonkMercyHarmHitConfirmed(false);
     setMonkStunningHitConfirmed(false);
+    setMonkShadowImprovedStep(false);
     setMonkStunningPendingSave(false);
     setPsiStrikeOpportunity(null);
     setPsiThrustPending(false);
@@ -1779,6 +1789,7 @@ function Index() {
       monkMercyFlurryHealingAvailable: false,
       monkMercyFlurryHealingRemaining: 0,
       monkMercyFlurryHarmWindowActive: false,
+      monkShadowStepMeleeAdvantage: false,
       monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1),
       psiWarriorGuardedMindAvailable: isPsiWarrior && fighterLevel >= 10 && current.conditions.some(condition => condition === "charmed" || condition === "frightened"),
       psiWarriorLeapActive: false,
@@ -1800,7 +1811,7 @@ function Index() {
     if (hasWarMagic && pendingRolls > 0) return;
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
-    setCharacter((current) => ({ ...current, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
+    setCharacter((current) => ({ ...current, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     setMonkMercyHarmFromFlurry(false);
     setMonkMercyHarmHitConfirmed(false);
     setPsiStrikeOpportunity(null);
@@ -5172,6 +5183,71 @@ function Index() {
                   </>}
                   <small>Árnylátás: {monkShadowArtsDarkvisionRange(monkLevel, 0)} láb, vagy a meglévő sötétlátásod hatótávolsága +60 láb.</small>
                   <small>Kisebb illúzió: ismert varázstrükk, varázslási tulajdonságod a Bölcsesség.</small>
+                </div>}
+                {monkLevel >= 6 && character.subclasses?.monk === "warrior-of-shadow" && <div className="ddb-inline-edit" aria-label="Árnylépés" style={{ borderColor: featureSourceColors.subclass }}>
+                  <strong style={{ color: featureSourceColors.subclass }}>✦ Árnylépés · 6. szint</strong>
+                  <small>Bónuszakció: legfeljebb 60 láb teleportálás szabad, látható helyre. Alapesetben indulás és érkezés is félhomályban vagy sötétségben történik.</small>
+                  <small>A célhely kijelöléséhez válassz egy szabad célhelyre helyezett karaktertokent vagy jelölőtokent, majd vedd át. A kijelölt token kizárólag helymegjelölésre szolgál, nem lesz elmozgatva.</small>
+                  <button type="button" className="ddb-secondary-button" disabled={!obr || monkShadowBusy || !character.linkedToken || characterTokenSceneState !== "ready"} onClick={async () => {
+                    if (!obr || !character.linkedToken || characterTokenSceneState !== "ready") return;
+                    setMonkShadowBusy(true);
+                    setMonkShadowNotice("");
+                    try {
+                      const token = await captureSelectedMapToken(obr);
+                      const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenPreferredId ?? undefined);
+                      const pair = await readMapTargetDistance(obr, source.id, token.id);
+                      setMonkShadowTeleportTarget(pair.target);
+                      setMonkShadowTeleportDistance(pair.distanceFeet);
+                      setMonkShadowNotice(`Célhelyjelölő: ${pair.target.name} · ${pair.distanceFeet.toFixed(1)} láb`);
+                    } catch (error) {
+                      setMonkShadowTeleportTarget(null);
+                      setMonkShadowTeleportDistance(null);
+                      setMonkShadowNotice(error instanceof Error ? error.message : "A célhelyjelölő nem érhető el.");
+                    } finally { setMonkShadowBusy(false); }
+                  }}>Célhelyjelölő kiválasztása</button>
+                  <small>{monkShadowNotice || "Válaszd ki a kívánt hely jelölőtokenjét a térképen."}</small>
+                  <label><input type="checkbox" checked={monkShadowStartDim} onChange={event => setMonkShadowStartDim(event.currentTarget.checked)} /> Kiindulási pont: félhomály vagy sötétség</label>
+                  <label><input type="checkbox" checked={monkShadowDestinationDim} onChange={event => setMonkShadowDestinationDim(event.currentTarget.checked)} /> Érkezési pont: félhomály vagy sötétség</label>
+                  <label><input type="checkbox" checked={monkShadowDestinationVisible} onChange={event => setMonkShadowDestinationVisible(event.currentTarget.checked)} /> A célhely látható</label>
+                  <label><input type="checkbox" checked={monkShadowDestinationFree} onChange={event => setMonkShadowDestinationFree(event.currentTarget.checked)} /> A célhely szabad (a jelölő nem foglalja el)</label>
+                  {monkLevel >= 11 && <label><input type="checkbox" checked={monkShadowImprovedStep} onChange={event => setMonkShadowImprovedStep(event.currentTarget.checked)} /> Fejlesztett árnylépés: 1 fókuszpontért nem szükséges félhomály/sötétség</label>}
+                  <button type="button" className="ddb-secondary-button" disabled={!obr || monkShadowBusy || !monkShadowTeleportTarget || monkShadowTeleportDistance === null || characterTokenSceneState !== "ready" || !character.linkedToken || reservedResources.current.has(focus.id) || !monkShadowStepAllowed(monkLevel, character.turnActionUsage?.bonusAction === true, hasIncapacitatingCondition(character.conditions), monkShadowStartDim, monkShadowDestinationDim, monkShadowTeleportDistance ?? Infinity, monkShadowDestinationVisible, monkShadowDestinationFree, monkShadowImprovedStep, focus.current)} onClick={async () => {
+                    if (!obr || !character.linkedToken || !monkShadowTeleportTarget || characterTokenSceneState !== "ready" || !reserveResource(focus.id)) return;
+                    setMonkShadowBusy(true);
+                    try {
+                      const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenPreferredId ?? undefined);
+                      const pair = await readMapTargetDistance(obr, source.id, monkShadowTeleportTarget.id);
+                      setMonkShadowTeleportDistance(pair.distanceFeet);
+                      const focusCost = monkShadowImprovedStep ? 1 : 0;
+                      if (!monkShadowStepAllowed(monkLevel, character.turnActionUsage?.bonusAction === true, hasIncapacitatingCondition(character.conditions), monkShadowStartDim, monkShadowDestinationDim, pair.distanceFeet, monkShadowDestinationVisible, monkShadowDestinationFree, monkShadowImprovedStep, focus.current)) {
+                        setMonkShadowNotice("Nem teljesülnek az Árnylépés feltételei, vagy a célhely távolabb van 60 lábnál.");
+                        return;
+                      }
+                      const [sourceItem, markerItem] = await Promise.all([obr.scene.items.getItems([source.id]), obr.scene.items.getItems([pair.target.id])]);
+                      const moving = sourceItem.find(item => item.id === source.id);
+                      const marker = markerItem.find(item => item.id === pair.target.id);
+                      if (!moving || !marker || moving.type !== "IMAGE" || marker.type !== "IMAGE") throw new Error("A forrás- vagy jelölőtoken már nem található.");
+                      const targetPosition = { x: marker.position.x, y: marker.position.y };
+                      await obr.scene.items.updateItems([source.id], items => {
+                        for (const item of items) if (item.id === source.id) item.position = { ...targetPosition };
+                      });
+                      setCharacter(current => {
+                        const uses = current.resources?.featureUses ?? {};
+                        const remaining = uses[focus.id] ?? focus.max;
+                        if (current.turnActionUsage?.bonusAction || remaining < focusCost) return current;
+                        return { ...current, monkShadowStepMeleeAdvantage: true, resources: { ...current.resources, featureUses: { ...uses, [focus.id]: remaining - focusCost } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true } };
+                      });
+                      setMonkShadowNotice(`Árnylépés: áthelyezve ${pair.distanceFeet.toFixed(1)} lábra.`);
+                      setSpellCastNotice(`Árnylépés: ${focusCost} fókuszpont. A következő közelharci támadásod Előnnyel történik a köröd végéig.${monkShadowImprovedStep ? " Fejlesztett árnylépés: a teleportálás után azonnal végrehajthatsz egy pusztakezes csapást." : ""}`);
+                      setMonkShadowImprovedStep(false);
+                    } catch (error) {
+                      setMonkShadowNotice(error instanceof Error ? error.message : "A teleportálás nem sikerült.");
+                    } finally { setMonkShadowBusy(false); releaseResource(focus.id); }
+                  }}>Árnylépés végrehajtása · {monkShadowImprovedStep ? 1 : 0} fókuszpont</button>
+                  {character.monkShadowStepMeleeAdvantage && <div className="ddb-inline-edit">
+                    <small>A következő közelharci támadás Előnnyel történik. A kör végén lejár.</small>
+                    <button type="button" className="ddb-secondary-button" onClick={() => setCharacter(current => ({ ...current, monkShadowStepMeleeAdvantage: false }))}>Előny felhasználva</button>
+                  </div>}
                 </div>}
                 <div className="ddb-inline-edit" aria-label="Fókuszképességek">
                   {([
