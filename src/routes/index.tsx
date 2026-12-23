@@ -219,6 +219,7 @@ const activationLabels: Record<DerivedFeature["feature"]["activation"], string> 
   reaction: "Reakció",
   free: "Ingyenes",
 };
+const featureSourceColors: Record<DerivedFeature["ownerType"], string> = ({ class: "#C9A05B", subclass: "#A78BFA", species: "#5FBF91", feat: "#6495ED", item: "#D99060", background: "#A8A29E", spell: "#67C8D0" });
 const featureOwnerLabels: Record<DerivedFeature["ownerType"], string> = {
   class: "Kaszt",
   subclass: "Alkaszt",
@@ -4925,8 +4926,8 @@ function Index() {
                 const spent = current.resources?.featureUses?.[focus.id] ?? focus.max;
                 return { ...current, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: Math.max(0, Math.min(focus.max, spent - delta)) } } };
               });
-              return <section className="ddb-panel ddb-monk-focus-panel" aria-label="Fókuszpontok">
-                <div className="ddb-panel-heading"><h3>Fókuszpontok</h3><strong>{focus.current} / {focus.max}</strong></div>
+              return <section className="ddb-panel ddb-monk-focus-panel" aria-label="Kasztképességek · Fókuszpontok" style={{ borderColor: featureSourceColors.class, minWidth: 0 }}>
+                <div className="ddb-panel-heading"><h3 style={{ color: featureSourceColors.class }}>⚔ Kasztképességek · Fókuszpontok</h3><strong>{focus.current} / {focus.max}</strong></div>
                 <progress aria-label="Elérhető fókuszpontok" max={Math.max(1, focus.max)} value={focus.current} />
                 <p>Rövid vagy hosszú pihenő végén minden elköltött pont visszatér.</p>
                 {(() => {
@@ -6017,8 +6018,8 @@ function Index() {
                   const groupFeatures = derived.features.filter((entry) => entry.ownerType === ownerType);
                   if (groupFeatures.length === 0) return null;
                   return (
-                    <details open className="ddb-feature-group" key={ownerType} style={{ border: `1px solid ${({ class: "#C9A05B", subclass: "#A78BFA", species: "#5FBF91", feat: "#6495ED", item: "#D99060", background: "#A8A29E", spell: "#67C8D0" })[ownerType]}`, borderRadius: 12, padding: 12, minWidth: 0 }}>
-                      <summary style={{ cursor: "pointer", fontWeight: 700, color: ({ class: "#C9A05B", subclass: "#A78BFA", species: "#5FBF91", feat: "#6495ED", item: "#D99060", background: "#A8A29E", spell: "#67C8D0" })[ownerType], marginBottom: 8 }}>
+                    <details open className="ddb-feature-group" key={ownerType} style={{ border: `1px solid ${featureSourceColors[ownerType]}`, borderRadius: 12, padding: 12, minWidth: 0 }}>
+                      <summary style={{ cursor: "pointer", fontWeight: 700, color: featureSourceColors[ownerType], marginBottom: 8 }}>
                         <span aria-hidden="true">{({ class: "⚔", subclass: "✦", species: "❖", feat: "★", item: "◆", background: "▤", spell: "✧" })[ownerType]} </span>{groupLabel} · {groupFeatures.length}
                       </summary>
                       <div className="ddb-content-list">
@@ -6036,7 +6037,7 @@ function Index() {
                       <div>
                         <strong>{entry.feature.name}</strong>
                         <small>
-                          {featureOwnerLabels[entry.ownerType]} ·{" "}
+                          <span style={{ color: featureSourceColors[entry.ownerType], fontWeight: 700 }}>{featureOwnerLabels[entry.ownerType]}</span> ·{" "}
                           {activationLabels[entry.feature.activation]}
                           {resource ? ` · ${resource.current}/${resource.max}` : ""}
                           {entry.scalingValue ? ` · Kockaméret: ${entry.scalingValue}` : ""}
