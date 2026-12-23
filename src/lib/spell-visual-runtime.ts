@@ -123,11 +123,40 @@ export async function createDarknessVfxRings(
   if (missing.length) await obr.scene.items.addItems(missing);
 }
 
-/** Remove only the two visual rings of the caster's own darkness sphere. */
-export async function removeDarknessVfxRings(obr: OBR, target: DarknessVisualTarget): Promise<void> {
-  if (!await obr.scene.isReady() || await obr.scene.getId() !== target.sceneId) return;
+/** Remove cosmetic rings first, then the owned rules marker. The final marker
+ * removal is independent from decorative cleanup failures. A later call can
+ * safely retry orphaned rings, including after returning to the original scene. */
+export async function removeOwnedDarknessEffect(
+  obr: OBR,
+  target: DarknessVisualTarget,
+): Promise<{ removedMarker: boolean; removedRings: number }> {
+  if (!target.markerId || !target.ownerId || !target.sceneId ||
+      !await obr.scene.isReady() || await obr.scene.getId() !== target.sceneId) {
+    return { removedMarker: false, removedRings: 0 };
+  }
   const items = await obr.scene.items.getItems();
-  const rings = items.filter(item => item.metadata?.[SHADOW_VFX_PARENT_KEY] === target.markerId &&
+  const marker = items.find(item => item.id === target.markerId);
+  // Only an authenticated, owned parent marker authorizes deletion.
+  if (marker && !isOwnedDarknessVfxItem(marker, target)) {
+    return { removedMarker: false, removedRings: 0 };
+  }
+  const rings = items.filter(item => item.id !== target.markerId &&
+    item.metadata?.[SHADOW_VFX_PARENT_KEY] === target.markerId &&
+    isOwnedDarknessVfxItem(item, target));
+  if (rings.length) await obr.scene.items.deleteItems(rings.map(item => item.id));
+  if (marker) await obr.scene.items.deleteItems([marker.id]);
+  return { removedMarker: !!marker, removedRings: rings.length };
+}
+
+/** Remove only the decorative rings of the caster's own darkness sphere. */
+export async function removeDarknessVfxRings(obr: OBR, target: DarknessVisualTarget): Promise<void> {
+  if (!target.markerId || !target.ownerId || !target.sceneId ||
+      !await obr.scene.isReady() || await obr.scene.getId() !== target.sceneId) return;
+  const items = await obr.scene.items.getItems();
+  const marker = items.find(item => item.id === target.markerId);
+  if (!marker || !isOwnedDarknessVfxItem(marker, target)) return;
+  const rings = items.filter(item => item.id !== target.markerId &&
+    item.metadata?.[SHADOW_VFX_PARENT_KEY] === target.markerId &&
     isOwnedDarknessVfxItem(item, target));
   if (rings.length) await obr.scene.items.deleteItems(rings.map(item => item.id));
 }
