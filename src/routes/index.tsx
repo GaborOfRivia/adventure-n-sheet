@@ -1,7 +1,7 @@
 import { captureSelectedMapToken, readMapTargetDistance, type MapToken } from "@/lib/map-targeting";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
-import { monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration } from "@/lib/monk";
+import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -5144,10 +5144,10 @@ function Index() {
                     </select>
                   </label>
                   <button type="button" className="ddb-secondary-button"
-                    disabled={!rollReady || pendingRolls > 0 || character.turnActionUsage?.reaction === true || hasIncapacitatingCondition(character.conditions) || (monkLevel < 13 && !["bludgeoning", "piercing", "slashing"].includes(monkDeflectDamageType))}
+                    disabled={!rollReady || pendingRolls > 0 || character.turnActionUsage?.reaction === true || hasIncapacitatingCondition(character.conditions) || !monkDeflectDamageTypeEligible(monkLevel, monkDeflectDamageType)}
                     onClick={async () => {
                       if (character.turnActionUsage?.reaction === true || hasIncapacitatingCondition(character.conditions)) return;
-                      const damageAllowed = monkLevel >= 13 || ["bludgeoning", "piercing", "slashing"].includes(monkDeflectDamageType);
+                      const damageAllowed = monkDeflectDamageTypeEligible(monkLevel, monkDeflectDamageType);
                       if (!damageAllowed || !rollReady || pendingRolls > 0 || !reserveResource("monk.deflect-attacks")) return;
                       try {
                         const result = await performRoll(monkDeflectReductionFormula(monkLevel, derived.abilities.dex.modifier), "Támadások eltérítése · sebzéscsökkentés", "damage", false, "monk.deflect-attacks", "normal");
