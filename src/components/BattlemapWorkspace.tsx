@@ -7,6 +7,7 @@ import { BattlemapVfxLayer, VfxPanel, useBattlemapVfx } from "./BattlemapVfx";
 import { unprojectMapPoint } from "./battlemapTokens";
 import {TerrainLayer,TerrainPanel,useTerrain} from "./TerrainWorkspace";
 import {LightingLayer,LocalLightPanel,useMapLighting} from "./LightingWorkspace";
+import {useVision,VisionPanel,VisionLayer} from "./VisionWorkspace";
 import "./BattlemapWorkspace.css";
 
 const GRID_KEY = "ans.vtt.grid";
@@ -53,6 +54,8 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
   const [lighting,setLighting]=useState<"day"|"dusk"|"night">("day");
   const [lightStrength,setLightStrength]=useState(65);
   const localLights=useMapLighting(asset ? asset.id ?? JSON.stringify([asset.name,asset.blob.size,asset.blob.type]) : null,grid.size);
+  const [visionOpen,setVisionOpen]=useState(false);
+  const vision=useVision({key:asset?asset.id??JSON.stringify([asset.name,asset.blob.size,asset.blob.type]):null,tokens:tokenControl.tokens,terrain:terrain.objects,lights:localLights.lights,size,grid:grid.size,mode:lighting});
   const [gridOpen,setGridOpen] = useState(false);
   const [status,setStatus] = useState("A helyi térkép betöltése…");
   const [error,setError] = useState("");
@@ -206,10 +209,11 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
       <button type="button" className="ans-map-button" aria-expanded={gridOpen} onClick={()=>setGridOpen(!gridOpen)}><Grid2X2 size={17} aria-hidden="true" /> Rács</button>
       <button type="button" className="ans-map-button ans-map-view-toggle" aria-pressed={camera.mode==="tilted"} onClick={()=>{updateCamera({mode:camera.mode==="tilted"?"top":"tilted"});setCameraOpen(false);}}>2.5D</button>
       {camera.mode==="tilted"&&<button type="button" className="ans-map-button" aria-expanded={cameraOpen} onClick={()=>setCameraOpen(!cameraOpen)}>Kamera</button>}
-      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={tokenOpen} onClick={()=>{setTokenOpen(!tokenOpen);setLightingOpen(false);localLights.cancel();setTerrainOpen(false);terrain.cancel();vfx.cancel();setVfxOpen(false);}}>Tokenek</button>
-      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={vfxOpen} onClick={()=>{setVfxOpen(!vfxOpen);setLightingOpen(false);localLights.cancel();vfx.cancel();terrain.cancel();setTerrainOpen(false);setTokenOpen(false);}}>Effektek</button>
-      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={terrainOpen} onClick={()=>{setTerrainOpen(!terrainOpen);setLightingOpen(false);localLights.cancel();terrain.cancel();vfx.cancel();setVfxOpen(false);setTokenOpen(false);}}>Tereptárgyak</button>
-      <button type="button" className="ans-map-button" aria-expanded={lightingOpen} onClick={()=>{setLightingOpen(!lightingOpen);localLights.cancel();terrain.cancel();vfx.cancel();setTerrainOpen(false);setVfxOpen(false);setTokenOpen(false);}}>Világítás</button>
+      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={tokenOpen} onClick={()=>{setTokenOpen(!tokenOpen);setVisionOpen(false);setLightingOpen(false);localLights.cancel();setTerrainOpen(false);terrain.cancel();vfx.cancel();setVfxOpen(false);}}>Tokenek</button>
+      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={vfxOpen} onClick={()=>{setVfxOpen(!vfxOpen);setVisionOpen(false);setLightingOpen(false);localLights.cancel();vfx.cancel();terrain.cancel();setTerrainOpen(false);setTokenOpen(false);}}>Effektek</button>
+      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={terrainOpen} onClick={()=>{setTerrainOpen(!terrainOpen);setVisionOpen(false);setLightingOpen(false);localLights.cancel();terrain.cancel();vfx.cancel();setVfxOpen(false);setTokenOpen(false);}}>Tereptárgyak</button>
+      <button type="button" className="ans-map-button" aria-expanded={lightingOpen} onClick={()=>{setLightingOpen(!lightingOpen);setVisionOpen(false);localLights.cancel();terrain.cancel();vfx.cancel();setTerrainOpen(false);setVfxOpen(false);setTokenOpen(false);}}>Világítás</button>
+      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={visionOpen} onClick={()=>{setVisionOpen(!visionOpen);setTokenOpen(false);setLightingOpen(false);localLights.cancel();terrain.cancel();vfx.cancel();setTerrainOpen(false);setVfxOpen(false);}}>Látótér</button>
       {asset?.kind==="video"&&<button type="button" className="ans-map-button" disabled={!size} onClick={toggleVideo}>{videoPlaying?<Pause size={18} aria-hidden="true" />:<Play size={18} aria-hidden="true" />}{videoPlaying?"Szünet":"Lejátszás"}</button>}
       {asset&&<span className="ans-map-file" title={asset.name}>{asset.name}</span>}
     </div>
@@ -230,6 +234,7 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
     {lightingOpen&&size&&<LocalLightPanel control={localLights} tokens={tokenControl.tokens} gridSize={grid.size}/>}
     {tokenOpen&&size&&<TokenPanel control={tokenControl} size={size}/>}
     {size&&vfxOpen&&<VfxPanel control={vfx}/>}
+    {visionOpen&&size&&<VisionPanel control={vision} tokens={tokenControl.tokens} patch={tokenControl.patch}/>}
     {terrainOpen&&size&&<TerrainPanel control={terrain}/>}
     <div ref={viewport} className="ans-map-viewport" data-light-armed={!!localLights.action} data-terrain-armed={terrain.armed} data-terrain-editing={terrainOpen} data-vfx-armed={vfx.armed} data-mode={camera.mode} data-loaded={!!size} tabIndex={0} aria-label="Térkép nézet"
       onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd}
@@ -243,9 +248,10 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
         </div>
       </div>}
       {size&&<TerrainLayer control={terrain} size={size} camera={camera} view={view} grid={grid} viewport={viewport} editing={terrainOpen}/>}
-      {size&&<TokenLayer control={tokenControl} size={size} grid={grid} camera={camera} view={view} viewport={viewport} onSelect={()=>setTokenOpen(true)}/>}
+      {size&&<TokenLayer control={tokenControl} size={size} grid={grid} camera={camera} view={view} viewport={viewport} onSelect={()=>{if(!visionOpen)setTokenOpen(true);}} visible={vision.vision?t=>{const d=vision.vision?.detections.get(t.id);return !!d&&d!=="tremorsense";}:undefined}/>}
       {size&&<BattlemapVfxLayer control={vfx} size={size} camera={camera} view={view}/>}
-      {size&&<LightingLayer control={localLights} tokens={tokenControl.tokens} terrain={terrain.objects} size={size} camera={camera} view={view} mode={lighting} strength={lightStrength} editing={lightingOpen}/> }
+      {size&&<LightingLayer control={localLights} tokens={tokenControl.tokens} terrain={terrain.objects} size={size} camera={camera} view={view} mode={lighting} strength={lightStrength} editing={lightingOpen} sight={vision.vision?.special}/> }
+      {size&&vision.vision&&<VisionLayer vision={vision.vision} cells={vision.remember?vision.cells:[]} tokens={tokenControl.tokens} size={size} camera={camera} view={view}/> }
       {size&&camera.mode==="tilted"&&miniature>0&&<div aria-hidden="true" className="ans-map-miniature" style={{opacity:miniature/100}}><div/><div/></div>}
       {!size&&<div className="ans-map-empty">
         <ImagePlus size={42} aria-hidden="true" />

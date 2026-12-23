@@ -147,6 +147,29 @@ describe("battlemap workspace",()=>{
       expect(JSON.parse(localStorage.getItem(key)!)).toEqual([]);
     }finally{context.mockRestore();}
   });
+  it("previews a token's vision in both camera modes and persists sense edits",async()=>{
+    vi.mocked(readTokens).mockResolvedValueOnce([{id:"hero",name:"Hős",x:300,y:400,scale:1,rotation:0,style:"topdown"},{id:"hidden",name:"Rejtett",x:350,y:400,scale:1,rotation:0,style:"topdown",invisible:true}]);
+    await mount();await upload(new File(["gif"],"map.gif",{type:"image/gif"}));
+    const img=container.querySelector(".ans-map-plane img")!;
+    Object.defineProperty(img,"naturalWidth",{value:1000});Object.defineProperty(img,"naturalHeight",{value:800});
+    await act(async()=>img.dispatchEvent(new Event("load")));
+    const context=vi.spyOn(HTMLCanvasElement.prototype,"getContext").mockReturnValue(null);
+    const click=async(name:string)=>{await act(async()=>[...container.querySelectorAll("button")].find(b=>b.textContent===name)!.click());};
+    try{
+      await click("Látótér");
+      const choose=container.querySelector<HTMLSelectElement>('select[aria-label="Nézőpont"]')!;
+      choose.value="hero";await act(async()=>choose.dispatchEvent(new Event("change",{bubbles:true})));
+      expect(container.querySelector(".ans-vision-layer")).not.toBeNull();
+      expect(container.querySelector('[data-token-id="hidden"]')).toBeNull();
+      const sense=container.querySelector<HTMLInputElement>('input[aria-label="Igazlátás"]')!;
+      const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value")!.set!;
+      await act(async()=>{setter.call(sense,"30");sense.dispatchEvent(new Event("input",{bubbles:true}));sense.dispatchEvent(new Event("change",{bubbles:true}));});
+      expect(container.querySelector('[data-sense="truesight"]')).not.toBeNull();
+      expect(container.querySelector('[data-token-id="hidden"]')).not.toBeNull();
+      expect(saveTokens).toHaveBeenCalledWith(expect.any(String),expect.arrayContaining([expect.objectContaining({id:"hero",senses:expect.objectContaining({truesight:30})})]));
+      await click("2.5D");expect(container.querySelector(".ans-vision-layer")).not.toBeNull();
+    }finally{context.mockRestore();}
+  });
   it("shows a clear error for unsupported files",async()=>{
     await mount();await upload(new File(["test"],"bad.svg",{type:"image/svg+xml"}));
     expect(container.querySelector('[role="alert"]')?.textContent).toContain("Nem támogatott");

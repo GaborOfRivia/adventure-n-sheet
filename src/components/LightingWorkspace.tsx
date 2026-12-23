@@ -54,7 +54,7 @@ export function LocalLightPanel({control:c,tokens,gridSize}:{control:Control;tok
     {c.message&&<div role="alert">{c.message}</div>}
   </section>;
 }
-export function LightingLayer({control:c,tokens,terrain,size,camera,view,mode,strength,editing}:{control:Control;tokens:MapToken[];terrain:TerrainObject[];size:Dimensions;camera:MapCamera;view:View;mode:"day"|"dusk"|"night";strength:number;editing:boolean}){
+export function LightingLayer({control:c,tokens,terrain,size,camera,view,mode,strength,editing,sight}:{control:Control;tokens:MapToken[];terrain:TerrainObject[];size:Dimensions;camera:MapCamera;view:View;mode:"day"|"dusk"|"night";strength:number;editing:boolean;sight?:Point[][]}){
   const canvas=useRef<HTMLCanvasElement>(null);
   const lights=useMemo(()=>c.lights.map(l=>resolveLight(l,tokens)),[c.lights,tokens]);
   const blockers=useMemo(()=>lightBlockers(terrain,size),[terrain,size]);
@@ -70,6 +70,7 @@ export function LightingLayer({control:c,tokens,terrain,size,camera,view,mode,st
       if(el.width!==Math.round(w*ratio)||el.height!==Math.round(h*ratio)){el.width=Math.round(w*ratio);el.height=Math.round(h*ratio);}
       ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
       if(mode!=="day"){ctx.globalAlpha=strength/100;ctx.fillStyle=ambientColor(mode);ctx.fillRect(0,0,w,h);ctx.globalAlpha=1;}
+      if(mode==="night"&&sight?.length){ctx.save();ctx.globalCompositeOperation="destination-out";ctx.fillStyle="rgba(0,0,0,.8)";for(const poly of sight){const pts=poly.map(project);if(!pts.length)continue;ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(const q of pts.slice(1))ctx.lineTo(q.x,q.y);ctx.closePath();ctx.fill();}ctx.restore();}
       // Use projected world polygons as clips: an opaque wall cannot leak a radial gradient through its far side.
       function paint(light:MapLight,points:Point[],cut:boolean){
         if(!ctx||points.length<3)return;
@@ -99,7 +100,7 @@ export function LightingLayer({control:c,tokens,terrain,size,camera,view,mode,st
     render();const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(render):null;observer?.observe(el);
     const timer=!reduced&&polygons.some(p=>p.light.flicker)?window.setInterval(render,100):undefined;
     return()=>{observer?.disconnect();if(timer!==undefined)clearInterval(timer);ctx?.clearRect(0,0,el.width,el.height);};
-  },[polygons,size,camera,view,mode,strength]);
+  },[polygons,size,camera,view,mode,strength,sight]);
   return <div className="ans-light-layer"><canvas ref={canvas} aria-hidden="true"/>
     {editing&&!c.action&&lights.map(l=>{const p=projectMapPoint(l,size,camera);return <button type="button" key={l.id} className="ans-light-marker" aria-label={l.name} aria-pressed={c.selection===l.id} style={{left:view.x+p.x*view.scale,top:view.y+p.y*view.scale,borderColor:l.color,opacity:l.enabled?1:.5}} onPointerDown={e=>e.stopPropagation()} onClick={()=>c.select(l.id)}>✦</button>;})}
   </div>;
