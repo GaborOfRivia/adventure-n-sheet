@@ -1,7 +1,7 @@
 import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
 import { pickMapPoint, cancelMapPointPicker } from "@/lib/map-point-picker";
 import { resolveSpellEffectStyle } from "@/lib/spell-visual-effects";
-import { createDarknessVfxRings, removeDarknessVfxRings, updateDarknessVfxFrame } from "@/lib/spell-visual-runtime";
+import { removeOwnedDarknessEffect, createDarknessVfxRings, removeDarknessVfxRings, updateDarknessVfxFrame } from "@/lib/spell-visual-runtime";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
 import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowSeesOwnDarkness, monkShadowSphereDiameterPixels, monkShadowCanRelocate, monkShadowStepAllowed, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
@@ -840,11 +840,9 @@ function Index() {
     void (async () => {
       try {
         if (!await obr.scene.isReady() || await obr.scene.getId() !== originalSceneId) return;
-        const item = (await obr.scene.items.getItems([markerId])).find(item => item.id === markerId);
-        if (item?.type === "SHAPE" && item.metadata?.["hu.dnd5e-karakterlap/shadow-darkness-owner"] === (character.linkedToken?.characterId ?? character.linkedToken?.id)) {
-          await removeDarknessVfxRings(obr, { markerId, sceneId: originalSceneId, ownerId: character.linkedToken?.characterId ?? character.linkedToken?.id ?? "" });
-          await obr.scene.items.deleteItems([markerId]);
-        }
+        // Retry orphaned decorations if the main marker was already deleted.
+        const target = { markerId, sceneId: originalSceneId, ownerId: character.linkedToken?.characterId ?? character.linkedToken?.id ?? "" };
+        await removeOwnedDarknessEffect(obr, target);
         if (!cancelled) setCharacter(current => current.monkShadowDarknessMapMarkerId === markerId ? { ...current, monkShadowDarknessActive: false, monkShadowDarknessMoveAvailable: false, monkShadowDarknessMapMarkerId: undefined, monkShadowDarknessMapSceneId: undefined } : current);
       } catch (error) {
         console.error("Sötétség területének eltávolítása sikertelen.", error);
