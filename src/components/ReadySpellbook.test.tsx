@@ -68,3 +68,32 @@ it("matches Hungarian names without accents", () => {
   expect(host.querySelectorAll("article")).toHaveLength(1);
   expect(host.textContent).toContain("Gyógyító szó");
 });
+
+const darkness = { ...spell, id: "darkness", name: "Sötétség", level: 2, concentration: true };
+
+it("casts Shadow Arts Darkness with Focus instead of demanding a spell slot", () => {
+  const cast = vi.fn();
+  act(() => root.render(<ReadySpellbook spells={[darkness]} slots={[]} ready
+    free={() => false} available={() => []} ritualOnly={() => false}
+    featureCast={() => ({ label: "Árnyművészet · 1 fókuszpont", available: true })}
+    cast={cast} />));
+  const button = host.querySelector<HTMLButtonElement>(".ready-actions button")!;
+  expect(button.disabled).toBe(false);
+  expect(host.textContent).toContain("Árnyművészet · 1 fókuszpont");
+  expect(host.textContent).not.toContain("Nincs varázslathely");
+  act(() => button.click());
+  expect(cast).toHaveBeenCalledWith(darkness, false, undefined);
+});
+
+it("disables Shadow Arts casting when Focus or map is unavailable", () => {
+  const cast = vi.fn();
+  act(() => root.render(<ReadySpellbook spells={[darkness]} slots={[]} ready
+    free={() => false} available={() => []} ritualOnly={() => false}
+    featureCast={() => ({ label: "Árnyművészet · 1 fókuszpont", available: false })}
+    cast={cast} />));
+  const button = host.querySelector<HTMLButtonElement>(".ready-actions button")!;
+  expect(button.disabled).toBe(true);
+  expect(button.textContent).toContain("A kasztképesség most nem használható");
+  act(() => button.click());
+  expect(cast).not.toHaveBeenCalled();
+});
