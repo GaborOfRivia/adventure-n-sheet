@@ -4891,13 +4891,32 @@ function Index() {
               {(character.activeSpellEffects ?? []).map((effect, index) => <span key={effect.spellId + index}>{effect.name}</span>)}
             </div>
             {page === "combat" && derived.resources.length > 0 && (
-              <div className="combat-pools" aria-label="Kasztképességek használatai">
-                {derived.resources.map(resource => (
-                  <div key={resource.id}>
-                    <span>{resource.name}</span><strong>{resource.current} / {resource.max}</strong>
-                    <progress aria-label={resource.name} max={Math.max(1, resource.max)} value={resource.current} />
-                  </div>
-                ))}
+              <div aria-label="Képességek használatai" style={{ display: "grid", gap: 8, minWidth: 0 }}>
+                {([
+                  ["class", "⚔ Kasztképességek", "#C9A05B"],
+                  ["subclass", "✦ Alosztályképességek", "#A78BFA"],
+                  ["species", "❖ Faji képességek", "#5FBF91"],
+                  ["background", "▤ Háttérképességek", "#A8A29E"],
+                  ["feat", "★ Választott adottságok", "#6495ED"],
+                  ["item", "◆ Tárgyak képességei", "#D99060"],
+                  ["spell", "✧ Varázslatok", "#67C8D0"],
+                  ["other", "Egyéb erőforrások", "#A8A29E"],
+                ] as const).map(([source, label, color]) => {
+                  const resources = derived.resources.filter(resource => {
+                    const owner = derived.features.find(entry => featureResource(entry)?.id === resource.id)?.ownerType ?? "other";
+                    return owner === source;
+                  });
+                  if (!resources.length) return null;
+                  return <details open key={source} style={{ border: `1px solid ${color}`, borderRadius: 12, padding: 8, minWidth: 0 }}>
+                    <summary style={{ color, fontWeight: 700, cursor: "pointer" }}>{label}</summary>
+                    <div className="combat-pools">
+                      {resources.map(resource => <div key={resource.id}>
+                        <span>{resource.name}</span><strong>{resource.current} / {resource.max}</strong>
+                        <progress style={{ accentColor: color }} aria-label={resource.name} max={Math.max(1, resource.max)} value={resource.current} />
+                      </div>)}
+                    </div>
+                  </details>;
+                })}
               </div>
             )}            {page === "combat" && monkLevel >= 2 && (() => {
               const focus = derived.resources.find(resource => resource.id === "monk.monks-focus");
