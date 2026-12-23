@@ -1,7 +1,7 @@
 import { captureSelectedMapToken, readMapTargetDistance, type MapToken } from "@/lib/map-targeting";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
-import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmFocusCost, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
+import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -462,6 +462,7 @@ function Index() {
   const [monkEvasionRemainingDamage, setMonkEvasionRemainingDamage] = useState<number | null>(null);
   const [monkMercyDeathHours, setMonkMercyDeathHours] = useState("0");
   const [monkMercyDeathConfirmed, setMonkMercyDeathConfirmed] = useState(false);
+  const [monkMercyHealSelf, setMonkMercyHealSelf] = useState(false);
   const [monkMercyCure, setMonkMercyCure] = useState("");
   const [monkMercyPoison, setMonkMercyPoison] = useState(false);
   const [monkMercyHarmFromFlurry, setMonkMercyHarmFromFlurry] = useState(false);
@@ -1748,6 +1749,8 @@ function Index() {
     }
     setMonkSlowFallRemainingDamage(null);
     setMonkEvasionRemainingDamage(null);
+    setMonkMercyHarmFromFlurry(false);
+    setMonkMercyHarmHitConfirmed(false);
     setMonkStunningHitConfirmed(false);
     setMonkStunningPendingSave(false);
     setPsiStrikeOpportunity(null);
@@ -1798,6 +1801,8 @@ function Index() {
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
     setCharacter((current) => ({ ...current, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
+    setMonkMercyHarmFromFlurry(false);
+    setMonkMercyHarmHitConfirmed(false);
     setPsiStrikeOpportunity(null);
     setPsiThrustPending(false);
     setSpellCastNotice("A kör lezárva. A következő kör kezdetét most már rögzítheted.");
@@ -5046,33 +5051,42 @@ function Index() {
                       setMonkMapTargetNotice(error instanceof Error ? error.message : "A célpont nem olvasható.");
                     } finally { setMonkMapTargetBusy(false); }
                   }}>Kijelölt célpont átvétele</button>
+                  <label><input type="checkbox" checked={monkMercyHealSelf} onChange={event => setMonkMercyHealSelf(event.currentTarget.checked)} /> Saját karakter gyógyítása (nincs szükség térképes célpontra)</label>
                   <small>{monkMapTargetNotice ?? "Jelölj ki egy érinthető célpontot a térképen."}</small>
                   {monkLevel >= 6 && <label>Gyógyító érintés · egy fennálló állapot megszüntetése<select value={monkMercyCure} onChange={event => setMonkMercyCure(event.currentTarget.value)}><option value="">Nincs</option>{["Vak", "Süket", "Bénult", "Mérgezett", "Kábult"].map(condition => <option key={condition} value={condition}>{condition}</option>)}</select></label>}
-                  <button type="button" className="ddb-secondary-button" disabled={!rollReady || pendingRolls > 0 || focus.current < 1 || character.turnActionUsage?.action === true || hasIncapacitatingCondition(character.conditions) || !monkMapTargetToken || monkMapDistanceFeet === null || monkMapDistanceFeet > 5 || monkMapTargetBusy} onClick={async () => {
-                    const target = monkMapTargetToken;
+                  <button type="button" className="ddb-secondary-button" disabled={!rollReady || pendingRolls > 0 || focus.current < 1 || character.turnActionUsage?.action === true || hasIncapacitatingCondition(character.conditions) || (!monkMercyHealSelf && (!monkMapTargetToken || monkMapDistanceFeet === null || monkMapDistanceFeet > 5 || monkMapTargetBusy))} onClick={async () => {
+                    const targetName = monkMercyHealSelf ? character.name : monkMapTargetToken?.name;
                     const formula = monkMercyHandFormula(monkLevel, derived.abilities.wis.modifier);
-                    if (!target || !formula || monkMapDistanceFeet === null || monkMapDistanceFeet > 5 || focus.current < 1 || character.turnActionUsage?.action || !reserveResource(focus.id)) return;
+                    if (!targetName || !formula || (!monkMercyHealSelf && (monkMapDistanceFeet === null || monkMapDistanceFeet > 5)) || focus.current < 1 || character.turnActionUsage?.action || !reserveResource(focus.id)) return;
                     try {
-                      const result = await performRoll(formula, `Gyógyító kéz · ${target.name}`, "heal", false);
+                      const result = await performRoll(formula, `Gyógyító kéz · ${targetName}`, "heal", false);
                       if (!result) return;
-                      spendFeatureResource(focus);
-                      setCharacter(current => ({ ...current, turnActionUsage: { ...current.turnActionUsage, action: true, bonusAction: current.turnActionUsage?.bonusAction ?? false, reaction: current.turnActionUsage?.reaction ?? false } }));
-                      setSpellCastNotice(`Gyógyító kéz: ${target.name} · ${Math.max(0, result.total)} ÉP gyógyítás. A célpont karakterlapján alkalmazandó.${monkLevel >= 6 && monkMercyCure ? ` Megszüntethető állapot: ${monkMercyCure} (ha fennáll).` : ""}`);
+                      setCharacter(current => {
+                        const uses = current.resources?.featureUses ?? {};
+                        const remaining = uses[focus.id] ?? focus.max;
+                        if (remaining < 1 || current.turnActionUsage?.action) return current;
+                        const updated = monkMercyHealSelf ? adjustHitPoints(current, derived.hitPoints.max, "heal", Math.max(0, result.total)) : current;
+                        return { ...updated, resources: { ...updated.resources, featureUses: { ...uses, [focus.id]: remaining - 1 } }, turnActionUsage: { ...(updated.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), action: true } };
+                      });
+                      setSpellCastNotice(`Gyógyító kéz: ${targetName} · ${Math.max(0, result.total)} ÉP gyógyítás.${monkMercyHealSelf ? " A gyógyulást a saját ÉP-re átvezettem." : " A célpont karakterlapján alkalmazandó."}${monkLevel >= 6 && monkMercyCure ? ` Megszüntethető állapot: ${monkMercyCure} (ha fennáll).` : ""}`);
                       setMonkMercyCure("");
                     } finally { releaseResource(focus.id); }
                   }}>Gyógyítás dobása · 1 fókuszpont</button>
-                  {(character.monkMercyFlurryHealingRemaining ?? (character.monkMercyFlurryHealingAvailable ? 1 : 0)) > 0 && <button type="button" className="ddb-secondary-button" disabled={!rollReady || pendingRolls > 0 || !monkMapTargetToken || monkMapDistanceFeet === null || monkMapDistanceFeet > 5 || hasIncapacitatingCondition(character.conditions)} onClick={async () => {
-                    const target = monkMapTargetToken;
+                  {(character.monkMercyFlurryHealingRemaining ?? (character.monkMercyFlurryHealingAvailable ? 1 : 0)) > 0 && <button type="button" className="ddb-secondary-button" disabled={!rollReady || pendingRolls > 0 || (!monkMercyHealSelf && (!monkMapTargetToken || monkMapDistanceFeet === null || monkMapDistanceFeet > 5)) || hasIncapacitatingCondition(character.conditions)} onClick={async () => {
+                    const targetName = monkMercyHealSelf ? character.name : monkMapTargetToken?.name;
                     const formula = monkMercyHandFormula(monkLevel, derived.abilities.wis.modifier);
-                    if (!target || !formula || (character.monkMercyFlurryHealingRemaining ?? (character.monkMercyFlurryHealingAvailable ? 1 : 0)) < 1 || monkMapDistanceFeet === null || monkMapDistanceFeet > 5 || !reserveResource(focus.id)) return;
+                    if (!targetName || !formula || (character.monkMercyFlurryHealingRemaining ?? (character.monkMercyFlurryHealingAvailable ? 1 : 0)) < 1 || (!monkMercyHealSelf && (monkMapDistanceFeet === null || monkMapDistanceFeet > 5)) || !reserveResource(focus.id)) return;
                     try {
-                      const result = await performRoll(formula, `Gyógyító kéz · Csapások sorozata · ${target.name}`, "heal", false);
+                      const result = await performRoll(formula, `Gyógyító kéz · Csapások sorozata · ${targetName}`, "heal", false);
                       if (!result) return;
                       setCharacter(current => {
                         const remaining = current.monkMercyFlurryHealingRemaining ?? (current.monkMercyFlurryHealingAvailable ? 1 : 0);
-                        return remaining < 1 ? current : { ...current, monkMercyFlurryHealingRemaining: remaining - 1, monkMercyFlurryHealingAvailable: remaining > 1 };
+                        const next = monkMercyConsumeFlurryHealing(remaining);
+                        if (next === null) return current;
+                        const updated = monkMercyHealSelf ? adjustHitPoints(current, derived.hitPoints.max, "heal", Math.max(0, result.total)) : current;
+                        return { ...updated, monkMercyFlurryHealingRemaining: next, monkMercyFlurryHealingAvailable: next > 0 };
                       });
-                      setSpellCastNotice(`Gyógyító kéz: ${target.name} · ${Math.max(0, result.total)} ÉP. Egy sorozatütés helyett, további fókuszpont nélkül. A gyógyítást a célpont lapján rögzítsd.${monkLevel >= 6 && monkMercyCure ? ` Megszüntethető állapot: ${monkMercyCure} (ha fennáll).` : ""}`);
+                      setSpellCastNotice(`Gyógyító kéz: ${targetName} · ${Math.max(0, result.total)} ÉP. Egy sorozatütés helyett, további fókuszpont nélkül.${monkMercyHealSelf ? " A gyógyulást a saját ÉP-re átvezettem." : " A gyógyítást a célpont lapján rögzítsd."}${monkLevel >= 6 && monkMercyCure ? ` Megszüntethető állapot: ${monkMercyCure} (ha fennáll).` : ""}`);
                       setMonkMercyCure("");
                     } finally { releaseResource(focus.id); }
                   }}>Egy sorozatütés helyett gyógyítás · 0 további pont (marad: {character.monkMercyFlurryHealingRemaining ?? (character.monkMercyFlurryHealingAvailable ? 1 : 0)})</button>}
@@ -5085,10 +5099,10 @@ function Index() {
                   <label><input type="checkbox" checked={monkMercyHarmHitConfirmed} disabled={character.monkMercyHandOfHarmUsedThisTurn === true} onChange={(event) => setMonkMercyHarmHitConfirmed(event.currentTarget.checked)} /> Sikeres pusztakezes találat megerősítve</label>
                   {monkLevel >= 6 && <label><input type="checkbox" checked={monkMercyPoison} onChange={event => setMonkMercyPoison(event.currentTarget.checked)} /> Gyógyító érintés: Mérgezett a következő saját kör végéig</label>}
                   <button type="button" className="ddb-secondary-button"
-                    disabled={!rollReady || pendingRolls > 0 || !monkMercyHarmHitConfirmed || character.monkMercyHandOfHarmUsedThisTurn === true || focus.current < (monkMercyHarmFocusCost(monkLevel, monkMercyHarmFromFlurry && character.monkMercyFlurryHarmWindowActive === true) ?? 1) || reservedResources.current.has(focus.id) || hasIncapacitatingCondition(character.conditions)}
+                    disabled={!rollReady || pendingRolls > 0 || !monkMercyHarmHitConfirmed || character.monkMercyHandOfHarmUsedThisTurn === true || focus.current < (monkMercyHarmCostDuringTurn(monkLevel, monkMercyHarmFromFlurry, character.monkMercyFlurryHarmWindowActive === true) ?? 1) || reservedResources.current.has(focus.id) || hasIncapacitatingCondition(character.conditions)}
                     onClick={async () => {
                       const formula = monkMercyHandFormula(monkLevel, derived.abilities.wis.modifier);
-                      const cost = monkMercyHarmFocusCost(monkLevel, monkMercyHarmFromFlurry && character.turnActionUsage?.bonusAction === true);
+                      const cost = monkMercyHarmCostDuringTurn(monkLevel, monkMercyHarmFromFlurry, character.monkMercyFlurryHarmWindowActive === true);
                       if (!formula || cost === null || !monkMercyHarmHitConfirmed || character.monkMercyHandOfHarmUsedThisTurn || focus.current < cost || !reserveResource(focus.id)) return;
                       try {
                         const result = await performRoll(formula, "Ártó kéz · nekrotikus többletsebzés", "damage", false);
@@ -5104,7 +5118,7 @@ function Index() {
                         setSpellCastNotice(`Ártó kéz: ${Math.max(0, result.total)} nekrotikus többletsebzés. A célpont sebzéséhez add hozzá; ezen a körön már nem használható.${monkLevel >= 6 && monkMercyPoison ? " A célpont Mérgezett a következő saját köröd végéig; jelöld az állapotot." : ""}`);
                         setMonkMercyPoison(false);
                       } finally { releaseResource(focus.id); }
-                    }}>Ártó kéz sebzésdobás · {monkMercyHarmFocusCost(monkLevel, monkMercyHarmFromFlurry && character.turnActionUsage?.bonusAction === true)} fókuszpont</button>
+                    }}>Ártó kéz sebzésdobás · {monkMercyHarmCostDuringTurn(monkLevel, monkMercyHarmFromFlurry, character.monkMercyFlurryHarmWindowActive === true)} fókuszpont</button>
                   {character.monkMercyHandOfHarmUsedThisTurn && <small>Ezen a körön felhasználva. A következő saját kör kezdetén ismét elérhető.</small>}
                 </div>}
                 {monkLevel >= 17 && character.subclasses?.monk === "warrior-of-mercy" && <div className="ddb-inline-edit" aria-label="Végső irgalom keze" style={{ borderColor: featureSourceColors.subclass }}>
