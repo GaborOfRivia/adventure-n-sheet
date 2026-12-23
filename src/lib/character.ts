@@ -195,6 +195,8 @@ export interface Character {
   /** Remaining full turn intervals of Monk Superior Defense. */
   monkSuperiorDefenseRounds?: number;
   monkMercyFlurryHealingAvailable?: boolean;
+  /** Flurry strikes remaining available as free Hand of Healing substitutions. */
+  monkMercyFlurryHealingRemaining?: number;
   heroicInspiration?: boolean;
   /** Per-round action economy markers; manually adjustable and reset at the start of a new turn. */
   turnActionUsage?: { action: boolean; bonusAction: boolean; reaction: boolean };
@@ -499,6 +501,7 @@ export function defaultCharacter(): Character {
     monkSelfRestorationUsedThisTurn: false,
     monkSuperiorDefenseRounds: 0,
     monkMercyFlurryHealingAvailable: false,
+    monkMercyFlurryHealingRemaining: 0,
     heroicInspiration: false,
     turnActionUsage: { action: false, bonusAction: false, reaction: false },
     resources: {
@@ -1194,6 +1197,7 @@ export function normalizeCharacter(
     monkMercyHandOfHarmUsedThisTurn: r.monkMercyHandOfHarmUsedThisTurn === true,
     monkSelfRestorationUsedThisTurn: r.monkSelfRestorationUsedThisTurn === true,
     monkMercyFlurryHealingAvailable: r.monkMercyFlurryHealingAvailable === true,
+    monkMercyFlurryHealingRemaining: Number.isSafeInteger(r.monkMercyFlurryHealingRemaining) ? Math.min(3, Math.max(0, r.monkMercyFlurryHealingRemaining ?? 0)) : (r.monkMercyFlurryHealingAvailable === true ? 1 : 0),
     monkSuperiorDefenseRounds: Number.isSafeInteger(r.monkSuperiorDefenseRounds) ? Math.min(10, Math.max(0, r.monkSuperiorDefenseRounds ?? 0)) : 0,
     psiWarriorStrikeUsedThisTurn: r.psiWarriorStrikeUsedThisTurn === true,
     psiWarriorGuardedMindAvailable: r.psiWarriorGuardedMindAvailable === true,
