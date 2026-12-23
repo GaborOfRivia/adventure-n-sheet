@@ -1,5 +1,6 @@
 import { useEffect, useState, type RefObject } from "react";
 import { ArrowLeft, BookOpen, Map } from "lucide-react";
+import { BattlemapWorkspace } from "./BattlemapWorkspace";
 
 const tools = [
   { id: "campaign", label: "Kampányjegyzetek", icon: BookOpen, hint: "Jegyezd fel a helyszíneket, szereplőket és a történet alakulását." },
@@ -9,6 +10,7 @@ type Tool = typeof tools[number]["id"];
 const storageKey = (id: Tool) => "ans.dm." + id;
 
 export function GameMasterRoom({ heading, onBack }: { heading: RefObject<HTMLHeadingElement | null>; onBack: () => void }) {
+  const [showMap,setShowMap] = useState(false);
   const [active, setActive] = useState<Tool>("campaign");
   const [notes, setNotes] = useState<Record<Tool,string>>({ campaign: "", encounter: "" });
   const [notice, setNotice] = useState("");
@@ -22,9 +24,11 @@ export function GameMasterRoom({ heading, onBack }: { heading: RefObject<HTMLHea
     try { localStorage.setItem(storageKey(active), value); setNotice("Mentve ezen az eszközön."); }
     catch { setNotice("A jegyzet nem menthető ezen az eszközön."); }
   }
+  if (showMap) return <BattlemapWorkspace onBack={()=>setShowMap(false)} />;
   return <section className="ans-hall ans-role-hall ans-dm-hall" aria-label="Játékmester főmenü">
     <button className="ans-role-return" type="button" onClick={onBack}><ArrowLeft size={17} aria-hidden="true" /> Vissza a pulthoz</button>
     <header className="ans-hall-header"><h1 ref={heading} tabIndex={-1}>A játékmester szobája</h1></header>
+    <button type="button" className="ans-terrain-entry" onClick={()=>setShowMap(true)}><Map size={23} aria-hidden="true" /> Terepasztal megnyitása</button>
     <div className="ans-dm-workspace">
       <nav className="ans-dm-tools" aria-label="Játékmester eszközei">
         {tools.map(({id,label,icon:Icon}) => <button key={id} type="button" aria-pressed={id === active} onClick={() => {setActive(id);setNotice("");}}><Icon size={20} aria-hidden="true" />{label}</button>)}
