@@ -47,6 +47,7 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
   const [terrainOpen,setTerrainOpen]=useState(false);
   const terrain=useTerrain(asset ? asset.id ?? JSON.stringify([asset.name,asset.blob.size,asset.blob.type]) : null,grid);
   const [cameraOpen,setCameraOpen] = useState(false);
+  const [miniature,setMiniature] = useState(0);
   const [gridOpen,setGridOpen] = useState(false);
   const [status,setStatus] = useState("A helyi térkép betöltése…");
   const [error,setError] = useState("");
@@ -216,7 +217,8 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
     {camera.mode==="tilted"&&cameraOpen&&<div className="ans-map-grid-controls ans-map-camera-controls">
       <label>Dőlésszög <input type="range" min={20} max={70} value={camera.tilt} onChange={event=>updateCamera({tilt:Number(event.target.value)})} /> <span>{camera.tilt}°</span></label>
       <label>Forgatás <input type="range" min={-180} max={180} value={camera.yaw} onChange={event=>updateCamera({yaw:Number(event.target.value)})} /> <span>{camera.yaw}°</span></label>
-      <button type="button" className="ans-map-button" onClick={()=>updateCamera({tilt:DEFAULT_CAMERA.tilt,yaw:DEFAULT_CAMERA.yaw})}>Kamera alaphelyzet</button>
+      <label>Maketthatás <input type="range" min={0} max={100} value={miniature} onChange={event=>setMiniature(Number(event.target.value))} /> <span>{miniature}%</span></label>
+      <button type="button" className="ans-map-button" onClick={()=>{updateCamera({tilt:DEFAULT_CAMERA.tilt,yaw:DEFAULT_CAMERA.yaw});setMiniature(0);}}>Kamera alaphelyzet</button>
     </div>}
     {tokenOpen&&size&&<TokenPanel control={tokenControl} size={size}/>}
     {size&&vfxOpen&&<VfxPanel control={vfx}/>}
@@ -235,6 +237,7 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
       {size&&<TerrainLayer control={terrain} size={size} camera={camera} view={view} grid={grid} viewport={viewport} editing={terrainOpen}/>}
       {size&&<TokenLayer control={tokenControl} size={size} grid={grid} camera={camera} view={view} viewport={viewport} onSelect={()=>setTokenOpen(true)}/>}
       {size&&<BattlemapVfxLayer control={vfx} size={size} camera={camera} view={view}/>}
+      {size&&camera.mode==="tilted"&&miniature>0&&<div aria-hidden="true" className="ans-map-miniature" style={{opacity:miniature/100}}><div/><div/></div>}
       {!size&&<div className="ans-map-empty">
         <ImagePlus size={42} aria-hidden="true" />
         <h2>{asset&&!error?"A térkép betöltése…":"Nincs megnyitott térkép"}</h2>
