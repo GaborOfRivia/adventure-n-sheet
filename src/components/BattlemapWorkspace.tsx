@@ -38,7 +38,7 @@ function MapGrid({ grid, size }: { grid: Grid; size: Dimensions }) {
   </svg>;
 }
 
-export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
+export function BattlemapWorkspace({ onBack,initialTool }: { onBack: () => void;initialTool?:"effects" }) {
   const [asset,setAsset] = useState<StoredMap | null>(null);
   const [book,setBook]=useState<FloorBook>(emptyBook);
   const bookRef=useRef(book);bookRef.current=book;
@@ -59,7 +59,7 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
   });
   const [tokenOpen,setTokenOpen] = useState(false);
   const tokenControl=useMapTokens(asset ? asset.id ?? JSON.stringify([asset.name,asset.blob.size,asset.blob.type]) : null);
-  const [vfxOpen,setVfxOpen]=useState(false);
+  const [vfxOpen,setVfxOpen]=useState(initialTool==="effects");
   const vfx=useBattlemapVfx(asset ? asset.id ?? JSON.stringify([asset.name,asset.blob.size,asset.blob.type]) : null,grid.size);
   const [terrainOpen,setTerrainOpen]=useState(false);
   const terrain=useTerrain(asset ? asset.id ?? JSON.stringify([asset.name,asset.blob.size,asset.blob.type]) : null,grid);
@@ -184,7 +184,7 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
       pending.current=null;
       const floor:Floor={blob:loaded.blob,name:loaded.name,kind:loaded.kind,id:mapIdentity(loaded),level:pendingLevel.current,label:floorLabel(pendingLevel.current),width,height,offsetX:0,offsetY:0};
       commitBook({...b,activeId:floor.id,floors:[...b.floors,floor].sort((a,b)=>a.level-b.level)});
-      setStatus(floor.label+" betöltve.");
+      setStatus(floor.label+" betöltve.");if(initialTool==="effects")setVfxOpen(true);
     } else {
       const current=b.floors.find(f=>f.id===mapIdentity(loaded));
       if(current&&(current.width!==width||current.height!==height))commitBook({...b,floors:b.floors.map(f=>f.id===current.id?{...f,width,height}:f)});
