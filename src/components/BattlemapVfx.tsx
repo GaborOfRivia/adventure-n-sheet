@@ -1,6 +1,8 @@
 
 import {useEffect,useRef,useState} from "react";
 import {createVfx,effectProgress,isVfxActive,MAX_ACTIVE_VFX,projectVfxPoint,randomVfx,VFX_BY_ID,VFX_PRESETS,type VfxInstance} from "./battlemapVfx";
+import {CustomVfxLayer,useCustomVfxLibrary} from "./CustomVfxLayer";
+import {customPreset,CUSTOM_VFX_ACCEPT,DEFAULT_CUSTOM_PLACEMENT,type CustomVfxPlacement} from "./battlemapCustomVfx";
 import type {Dimensions,MapCamera,Point,View} from "./battlemapMath";
 
 export function useBattlemapVfx(mapKey:string|null,gridSize:number){
@@ -12,7 +14,11 @@ export function useBattlemapVfx(mapKey:string|null,gridSize:number){
   const [persistent,setPersistent]=useState(false);
   const [durationScale,setDurationScale]=useState(1);
   const [quality,setQuality]=useState<"low"|"high">("high");
-  const preset=VFX_BY_ID[presetId]??VFX_PRESETS[0];
+  const library=useCustomVfxLibrary();
+  const [customOptions,setCustomOptions]=useState<CustomVfxPlacement>(DEFAULT_CUSTOM_PLACEMENT);
+  const selectedAsset=library.assets.find(a=>a.id===presetId);
+  const preset=selectedAsset?customPreset(selectedAsset,customOptions):VFX_BY_ID[presetId]??VFX_PRESETS[0];
+  function updateCustom(patch:Partial<CustomVfxPlacement>){setCustomOptions(prev=>({...prev,...patch}));cancel();}
   const cancel=()=>{setArmed(false);setSource(null);};
   useEffect(()=>{setInstances([]);setArmed(false);setSource(null);},[mapKey]);
   function choose(id:string){setPresetId(id);cancel();}
@@ -21,18 +27,27 @@ export function useBattlemapVfx(mapKey:string|null,gridSize:number){
     if(preset.aim==="line"&&!source){setSource(point);return;}
     const now=performance.now();
     const item=createVfx(preset,source??point,point,gridSize,multiplier,persistent&&preset.aim==="point",now,crypto.randomUUID(),Math.random()*10000);
-    setInstances(prev=>[...prev.filter(i=>isVfxActive(i,now)),{...item,duration:Math.round(item.duration*durationScale)}].slice(-MAX_ACTIVE_VFX));
+    setInstances(prev=>[...prev.filter(i=>isVfxActive(i,now)),{...item,duration:Math.round(item.duration*durationScale),...(selectedAsset?{custom:{asset:selectedAsset,options:{...customOptions}}}:{})}].slice(-MAX_ACTIVE_VFX));
     cancel();
   }
   function arm(){setSource(null);setArmed(true);}
   function clear(){setInstances([]);cancel();}
-  return {instances,presetId,preset,choose,armed,source,place,arm,cancel,clear,multiplier,setMultiplier,persistent,setPersistent,durationScale,setDurationScale,quality,setQuality};
+  return {instances,presetId,preset,choose,armed,source,place,arm,cancel,clear,multiplier,setMultiplier,persistent,setPersistent,durationScale,setDurationScale,quality,setQuality,library,selectedAsset,customOptions,updateCustom};
 }
 type VfxControl=ReturnType<typeof useBattlemapVfx>;
 export function VfxPanel({control:c}:{control:VfxControl}){
   const groups=[...new Set(VFX_PRESETS.map(p=>p.group))];
   return <section className="ans-vfx-panel" aria-label="Varázslateffektek">
-    <label>Varázslat <select value={c.presetId} onChange={e=>c.choose(e.target.value)}>{groups.map(g=><optgroup key={g} label={g}>{VFX_PRESETS.filter(p=>p.group===g).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>)}</select></label>
+    <label>Varázslat <select value={c.presetId} onChange={e=>c.choose(e.target.value)}>{groups.map(g=><optgroup key={g} label={g}>{VFX_PRESETS.filter(p=>p.group===g).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>)}{c.library.assets.length>0&&<optgroup label="Saját effektek">{c.library.assets.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</optgroup>}</select></label>
+    <label className="ans-vfx-upload">Saját effekt feltöltése <input type="file" aria-label="Saját effekt feltöltése" disabled={!c.library.ready} accept={CUSTOM_VFX_ACCEPT} onChange={e=>{const a=c.library.upload(e.target.files?.[0]);if(a)c.choose(a.id);e.target.value="";}}/></label>
+    {c.selectedAsset&&<>
+      <label>Megjelenítés <select value={c.customOptions.orientation} onChange={e=>c.updateCustom({orientation:e.target.value==="upright"?"upright":"ground"})}><option value="ground">Térképre fektetve</option><option value="upright">Kamera felé fordulva</option></select></label>
+      <label>Animáció útvonala <select value={c.customOptions.aim} onChange={e=>c.updateCustom({aim:e.target.value==="line"?"line":"point"})}><option value="point">Helyben</option><option value="line">Kiindulóponttól célig</option></select></label>
+      <label>Átlátszóság {Math.round(c.customOptions.opacity*100)}% <input type="range" min={.1} max={1} step={.1} value={c.customOptions.opacity} onChange={e=>c.updateCustom({opacity:Number(e.target.value)})}/></label>
+      <label>Forgatás {c.customOptions.rotation}° <input type="range" min={-180} max={180} step={5} value={c.customOptions.rotation} onChange={e=>c.updateCustom({rotation:Number(e.target.value)})}/></label>
+      <button className="ans-map-button" type="button" onClick={()=>{c.library.remove(c.selectedAsset!.id);c.choose("fireball");}}>Saját effekt eltávolítása</button>
+    </>}
+    {c.library.message&&<span role="alert">{c.library.message}</span>}
     <label>Méret: {c.multiplier.toFixed(1)}× <input type="range" min={.5} max={3} step={.25} value={c.multiplier} onChange={e=>c.setMultiplier(Number(e.target.value))}/></label>
     <label>Időtartam: {c.durationScale.toFixed(1)}× <input type="range" min={.5} max={3} step={.5} value={c.durationScale} onChange={e=>c.setDurationScale(Number(e.target.value))}/></label>
     <label>Részecskék <select value={c.quality} onChange={e=>c.setQuality(e.target.value==="low"?"low":"high")}><option value="high">Normál</option><option value="low">Takarékos</option></select></label>
@@ -44,7 +59,7 @@ export function VfxPanel({control:c}:{control:VfxControl}){
 }
 type Scene={size:Dimensions;camera:MapCamera;view:View;quality:"low"|"high";source:Point|null};
 function drawEffect(ctx:CanvasRenderingContext2D,e:VfxInstance,scene:Scene,now:number,reduced:boolean){
-  const p=VFX_BY_ID[e.presetId];if(!p)return;
+  const p=VFX_BY_ID[e.presetId];if(!p||e.custom)return;
   const {size,camera,view}=scene, t=effectProgress(e,now), r=e.radius, count=scene.quality==="low"?20:48;
   const screen=(q:Point,z=0)=>{const a=projectVfxPoint(q,z,size,camera);return {x:view.x+a.x*view.scale,y:view.y+a.y*view.scale};};
   const pos=(center:Point,a:number,d:number)=>({x:center.x+Math.cos(a)*d,y:center.y+Math.sin(a)*d});
@@ -131,5 +146,5 @@ export function BattlemapVfxLayer({control:c,size,camera,view}:{control:VfxContr
     }
     raf=requestAnimationFrame(frame);return()=>{cancelAnimationFrame(raf);ctx?.clearRect(0,0,el.width,el.height);};
   },[c.instances,c.source]);
-  return <canvas ref={canvas} className="ans-vfx-canvas" aria-hidden="true"/>;
+  return <><canvas ref={canvas} className="ans-vfx-canvas" aria-hidden="true"/><CustomVfxLayer instances={c.instances} size={size} camera={camera} view={view}/></>;
 }
