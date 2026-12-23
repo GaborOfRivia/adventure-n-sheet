@@ -19,6 +19,7 @@ afterEach(() => {
   container.remove();
   localStorage.removeItem("ans.dm.campaign");
   localStorage.removeItem("ans.dm.encounter");
+  for(const key of ["rules","loot","journal"])localStorage.removeItem("ans.dm."+key);
   vi.restoreAllMocks();
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -103,6 +104,41 @@ describe("Cinematic adventure entrance", () => {
     expect(container.querySelector(".ans-role-stage")).not.toBeNull();
     click(".ans-role-button--player");
     expect(container.querySelector('nav[aria-label="Kalandor főmenü"]')).not.toBeNull();
+  });
+  it("plays the uploaded DM portal until its end rather than the old timed zoom", () => {
+    vi.useFakeTimers();
+    mount(vi.fn());
+    click(".ans-door-target");click(".ans-skip");click(".ans-guest");click(".ans-role-button--dm");
+    const clip=container.querySelector<HTMLVideoElement>(".ans-dm-portal-video")!;
+    expect(clip).not.toBeNull();expect(clip.getAttribute("src")).toBe("/adventure-dm-portal.mp4");
+    expect(clip.muted).toBe(true);expect(clip.playsInline).toBe(true);expect(clip.play).toHaveBeenCalled();
+    act(()=>vi.advanceTimersByTime(2000));
+    expect(container.querySelector("main")?.dataset.phase).toBe("to-dm");
+    act(()=>clip.dispatchEvent(new Event("ended")));
+    expect(container.querySelector('section[aria-label="Játékmester főmenü"]')).not.toBeNull();
+    expect(container.querySelector(".ans-dm-portal-video")).toBeNull();
+  });
+  it("skips a DM portal immediately or opens the room after a media error", () => {
+    mount(vi.fn());click(".ans-door-target");click(".ans-skip");click(".ans-guest");click(".ans-role-button--dm");
+    click(".ans-skip");
+    expect(container.querySelector("main")?.dataset.phase).toBe("dm");
+    click(".ans-role-return");click(".ans-role-button--dm");
+    const clip=container.querySelector(".ans-dm-portal-video")!;
+    act(()=>clip.dispatchEvent(new Event("error")));
+    expect(container.querySelector("main")?.dataset.phase).toBe("dm");
+  });
+  it("opens the DM room when portal media stalls", () => {
+    vi.useFakeTimers();mount(vi.fn());click(".ans-door-target");click(".ans-skip");click(".ans-guest");click(".ans-role-button--dm");
+    act(()=>vi.advanceTimersByTime(18001));
+    expect(container.querySelector("main")?.dataset.phase).toBe("dm");
+  });
+  it("offers separate DM reference, loot and journal notes", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    localStorage.setItem("ans.dm.loot","Aranykulcs");
+    mount(vi.fn());click(".ans-door-target");click(".ans-guest");click(".ans-role-button--dm");
+    const loot=[...container.querySelectorAll<HTMLButtonElement>(".ans-dm-tools button")].find(b=>b.textContent==="Kincsesláda")!;
+    act(()=>loot.click());expect(container.querySelector("textarea")?.value).toBe("Aranykulcs");
+    expect(container.querySelectorAll(".ans-dm-actions button")).toHaveLength(2);
   });
   it("returns directly to the menu without loading the intro video", () => {
     const onSelect = vi.fn();

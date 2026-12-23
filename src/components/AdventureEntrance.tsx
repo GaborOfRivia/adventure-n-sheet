@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Backpack, BookOpen, Dices, DoorOpen, Swords } from "lucide-react";
 import { GameMasterRoom } from "./GameMasterRoom";
+import { DMPortalTransition } from "./DMPortalTransition";
 import "./AdventureEntrance.css";
 
 export type AdventureDestination = "overview" | "combat" | "equipment" | "log";
@@ -32,14 +33,14 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
   }, [phase]);
 
   useEffect(() => {
-    if (phase !== "to-player" && phase !== "to-dm") return;
-    const timer = window.setTimeout(() => setPhase(phase === "to-player" ? "player" : "dm"), 1250);
+    if (phase !== "to-player") return;
+    const timer = window.setTimeout(() => setPhase("player"), 1250);
     return () => window.clearTimeout(timer);
   }, [phase]);
 
   useEffect(() => {
     if (phase !== "checkpoint" && phase !== "counter") return;
-    for (const src of ["/adventure-role-counter.webp", "/adventure-dungeon.webp", "/adventure-dm-room.webp"]) {
+    for (const src of ["/adventure-role-counter.webp", "/adventure-dungeon.webp", "/adventure-dm-portal-room.webp"]) {
       const image = new Image(); image.src = src;
     }
   }, [phase]);
@@ -151,7 +152,7 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
             <button type="button" className="ans-guest" onClick={continueAsGuest}>Belépés vendégként <ArrowRight size={19} aria-hidden="true" /></button>
           </section>
         )}
-        {(phase === "counter" || phase === "to-player" || phase === "to-dm") && (
+        {(phase === "counter" || phase === "to-player") && (
           <section className="ans-role-picker" aria-label="Szerepválasztás">
             <h1 ref={heading} tabIndex={-1}>Melyik utat választod?</h1>
             <div className="ans-role-stage">
@@ -163,8 +164,8 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
                 <span>Játékmester <ArrowRight size={17} aria-hidden="true" /></span>
               </button>
             </div>
-            {phase !== "counter" && <button className="ans-skip" type="button" onClick={() => setPhase(phase === "to-player" ? "player" : "dm")}>Átugrás</button>}
-            <span className="ans-sr-only" role="status">{phase === "to-player" ? "Útban a kazamatába…" : phase === "to-dm" ? "Útban a játékmester szobájába…" : ""}</span>
+            {phase !== "counter" && <button className="ans-skip" type="button" onClick={() => setPhase("player")}>Átugrás</button>}
+            <span className="ans-sr-only" role="status">{phase === "to-player" ? "Útban a kazamatába…" : ""}</span>
           </section>
         )}
         {phase === "player" && <div className="ans-hall ans-role-hall">
@@ -183,6 +184,7 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
             ))}
           </nav>
         </div>}
+        {phase === "to-dm" && <DMPortalTransition onFinish={()=>setPhase("dm")} />}
         {phase === "dm" && <GameMasterRoom heading={heading} onBack={returnToCounter} />}
       </div>
     </main>

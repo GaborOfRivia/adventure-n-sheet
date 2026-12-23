@@ -1,21 +1,24 @@
 import { useEffect, useState, type RefObject } from "react";
-import { ArrowLeft, BookOpen, Map } from "lucide-react";
+import { ArrowLeft, BookOpen, Map, LibraryBig, Gem, ScrollText, Sparkles } from "lucide-react";
 import { BattlemapWorkspace } from "./BattlemapWorkspace";
 
 const tools = [
   { id: "campaign", label: "Kampányjegyzetek", icon: BookOpen, hint: "Jegyezd fel a helyszíneket, szereplőket és a történet alakulását." },
+  { id: "rules", label: "Könyvespolc", icon: LibraryBig, hint: "Szörnyekkel, szabályokkal és hivatkozásokkal kapcsolatos saját jegyzetek." },
+  { id: "loot", label: "Kincsesláda", icon: Gem, hint: "A felhasználható tárgyak, jutalmak és zsákmány saját listája." },
+  { id: "journal", label: "Napló", icon: ScrollText, hint: "Játékmesteri emlékeztető és játékülés-jegyzetek." },
   { id: "encounter", label: "Találkozástervező", icon: Map, hint: "Tervezd meg a következő jelenet helyszínét, szereplőit és céljait." },
 ] as const;
 type Tool = typeof tools[number]["id"];
 const storageKey = (id: Tool) => "ans.dm." + id;
 
 export function GameMasterRoom({ heading, onBack }: { heading: RefObject<HTMLHeadingElement | null>; onBack: () => void }) {
-  const [showMap,setShowMap] = useState(false);
+  const [showMap,setShowMap] = useState<"map"|"effects"|null>(null);
   const [active, setActive] = useState<Tool>("campaign");
-  const [notes, setNotes] = useState<Record<Tool,string>>({ campaign: "", encounter: "" });
+  const [notes, setNotes] = useState<Record<Tool,string>>({ campaign: "",rules:"",loot:"",journal:"",encounter: "" });
   const [notice, setNotice] = useState("");
   useEffect(() => {
-    try { setNotes({ campaign: localStorage.getItem(storageKey("campaign")) ?? "", encounter: localStorage.getItem(storageKey("encounter")) ?? "" }); }
+    try { setNotes(Object.fromEntries(tools.map(t=>[t.id,localStorage.getItem(storageKey(t.id))??""])) as Record<Tool,string>); }
     catch { setNotice("A helyi mentés nem érhető el ezen az eszközön."); }
   }, []);
   const selected = tools.find(t => t.id === active)!;
@@ -24,11 +27,11 @@ export function GameMasterRoom({ heading, onBack }: { heading: RefObject<HTMLHea
     try { localStorage.setItem(storageKey(active), value); setNotice("Mentve ezen az eszközön."); }
     catch { setNotice("A jegyzet nem menthető ezen az eszközön."); }
   }
-  if (showMap) return <BattlemapWorkspace onBack={()=>setShowMap(false)} />;
+  if (showMap) return <BattlemapWorkspace initialTool={showMap==="effects"?"effects":undefined} onBack={()=>setShowMap(null)} />;
   return <section className="ans-hall ans-role-hall ans-dm-hall" aria-label="Játékmester főmenü">
     <button className="ans-role-return" type="button" onClick={onBack}><ArrowLeft size={17} aria-hidden="true" /> Vissza a pulthoz</button>
     <header className="ans-hall-header"><h1 ref={heading} tabIndex={-1}>A játékmester szobája</h1></header>
-    <button type="button" className="ans-terrain-entry" onClick={()=>setShowMap(true)}><Map size={23} aria-hidden="true" /> Terepasztal megnyitása</button>
+    <div className="ans-dm-actions"><button type="button" className="ans-terrain-entry" onClick={()=>setShowMap("map")}><Map size={23} aria-hidden="true" /> Terepasztal megnyitása</button><button type="button" className="ans-terrain-entry" onClick={()=>setShowMap("effects")}><Sparkles size={23} aria-hidden="true" /> Kristálygömb – effektek</button></div>
     <div className="ans-dm-workspace">
       <nav className="ans-dm-tools" aria-label="Játékmester eszközei">
         {tools.map(({id,label,icon:Icon}) => <button key={id} type="button" aria-pressed={id === active} onClick={() => {setActive(id);setNotice("");}}><Icon size={20} aria-hidden="true" />{label}</button>)}

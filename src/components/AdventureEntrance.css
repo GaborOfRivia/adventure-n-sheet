@@ -21,7 +21,7 @@
 .ans-home[data-phase='checkpoint'],.ans-home[data-phase='walking']{--ans-frame:url('/adventure-guard-frame.webp')}
 .ans-home[data-phase='counter'],.ans-home[data-phase='to-player'],.ans-home[data-phase='to-dm']{--ans-frame:url('/adventure-role-counter.webp')}
 .ans-home[data-phase='player']{--ans-frame:url('/adventure-dungeon.webp')}
-.ans-home[data-phase='dm']{--ans-frame:url('/adventure-dm-room.webp')}
+.ans-home[data-phase='dm']{--ans-frame:url('/adventure-dm-portal-room.webp')}
 .ans-cinema{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:100vh;min-height:100svh;overflow:hidden;background:#1a110b}
 .ans-cinema-backdrop{position:absolute;inset:-28px;background:var(--ans-frame) center 38%/cover no-repeat;filter:blur(20px) brightness(.42);z-index:-2}
 .ans-cinema-frame{position:absolute;inset:0;z-index:-1;pointer-events:none;display:grid;place-items:center}
@@ -99,3 +99,15 @@
 .ans-terrain-entry:hover,.ans-terrain-entry:focus-visible{background:#7a5232;outline:2px solid #ffe6aa;outline-offset:3px}
 @media(min-width:900px) and (min-aspect-ratio:6/5){.ans-terrain-entry{position:absolute;left:30%;top:58%;transform:translate(-50%,-50%)}}
 @media(max-width:899px){.ans-terrain-entry{width:min(100%,640px)}}
+
+/* Native landscape video: retain the portal's full frame on phones and desktops. */
+.ans-dm-portal-transition{position:relative;width:100%;min-height:100vh;min-height:100svh;display:grid;place-items:center;isolation:isolate;background:#110d09}
+.ans-dm-portal-video{display:block;width:100%;height:100vh;height:100svh;object-fit:contain;object-position:center;background:#110d09;pointer-events:none}
+.ans-dm-portal-transition .ans-skip{top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));min-height:44px}
+.ans-home[data-phase='dm'] .ans-cinema-still{background-size:contain;background-position:center;animation:none}
+.ans-home[data-phase='dm'] .ans-dm-hall{animation:ans-menu-in .35s ease-out both}
+@media(max-width:899px){.ans-home[data-phase='dm'] .ans-cinema-still{background-size:100% auto;background-position:center 12%}}
+
+.ans-dm-actions{display:grid;gap:8px;width:min(100%,640px);z-index:2}
+.ans-dm-actions .ans-terrain-entry{position:static;transform:none;width:100%}
+@media(min-width:900px) and (min-aspect-ratio:6/5){.ans-dm-actions{position:absolute;left:30%;top:58%;transform:translate(-50%,-50%);width:min(35%,420px)}}
