@@ -417,7 +417,7 @@
           "name": "Árnyköpeny",
           "level": 17,
           "activation": "action",
-          "description": "Mágikus cselekvés, sötétség/félhomály és 5 Fókuszpont: 1 perc láthatatlanság; foglalt tereken nehéz terepként haladsz. Cselekvőképtelenség vagy fényes helyen köröd lezárása véget vet. A Csapások sorozata díjmentes.",
+          "description": "Mágikus cselekvés, sötétség/félhomály és 3 Fókuszpont: 1 perc láthatatlanság; foglalt tereken nehéz terepként haladsz. Cselekvőképtelenség vagy fényes helyen köröd lezárása véget vet. A Csapások sorozata díjmentes.",
           "effects": []
         }
       ]
