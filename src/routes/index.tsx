@@ -2734,44 +2734,48 @@ function Index() {
       setRollError("Az Árnyművészet Sötétségéhez 1 fókuszpont, egy szabad akció és aktív, hozzárendelt térképi karaktertoken szükséges.");
       return;
     }
-  if (!obr || !character.linkedToken || character.monkShadowDarknessMapMarkerId || !reserveResource(focus.id)) return;
-  setMonkShadowMapBusy(true);
-  try {
-    const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenPreferredId ?? undefined);
-    setMonkShadowMapNotice("Kattints a térképre a Sötétség középpontjához.");
-    const choice = await pickMapPoint(obr);
-    const [sceneId, scale, dpi] = await Promise.all([obr.scene.getId(), obr.scene.grid.getScale(), obr.scene.grid.getDpi()]);
-    if (choice.sceneId !== sceneId) throw new Error("A térkép megváltozott.");
-    const distance = await readMapPointDistance(obr, source.id, choice.position);
-    if (distance > 60) throw new Error("A Sötétség középpontja legfeljebb 60 lábra lehet.");
-    const feetPerCell = /^(m|meter|meters|metre|metres)$/i.test(scale.parsed.unit) ? scale.parsed.multiplier * 3.280839895 : /^(ft|foot|feet)$/i.test(scale.parsed.unit) ? scale.parsed.multiplier : NaN;
-    const diameter = monkShadowSphereDiameterPixels(15, dpi, feetPerCell);
-    if (!diameter || !sceneId) throw new Error("A gömbhöz láb/méter alapú térképrács szükséges.");
-    // Build a valid SDK shape with all required item fields.
-    const sdk = await import("@owlbear-rodeo/sdk");
-    const darknessVfx = resolveSpellEffectStyle("darkness", spellVisualEffectsEnabled);
-    const marker = sdk.buildShape()
-      .name("Árnyművészet · Sötétség (15 láb sugár)")
-      .position({ x: choice.position.x - diameter/2, y: choice.position.y - diameter/2 })
-      .width(diameter).height(diameter).shapeType("CIRCLE")
-      .fillColor(darknessVfx.color).fillOpacity(darknessVfx.opacity)
-      .strokeColor(darknessVfx.glowColor).strokeOpacity(0.95).strokeWidth(3)
-      .metadata({ "hu.dnd5e-karakterlap/shadow-darkness-owner": character.linkedToken.characterId ?? character.linkedToken.id })
-      .disableHit(true).build();
-    await obr.scene.items.addItems([marker]);
-    if (spellVisualEffectsEnabled && !spellVisualEffectsReduceMotion) {
-      void createDarknessVfxRings(obr, { markerId: marker.id, sceneId, ownerId: character.linkedToken.characterId ?? character.linkedToken.id }).catch(error => console.warn("Sötétség díszítő effektje nem hozható létre.", error));
-    }
-    setCharacter(current => {
-      const uses = current.resources?.featureUses ?? {};
-      const remaining = uses[focus.id] ?? focus.max;
-      if (remaining < 1 || current.turnActionUsage?.action || hasIncapacitatingCondition(current.conditions)) return current;
-      return { ...current, monkShadowDarknessActive: true, monkShadowDarknessMapMarkerId: marker.id, monkShadowDarknessMapSceneId: sceneId, monkShadowDarknessMoveAvailable: false, concentrationSpell: { spellId: "darkness", name: "Sötétség", duration: "Összpontosítás, legfeljebb 10 perc", remainingSeconds: 600 }, resources: { ...current.resources, featureUses: { ...uses, [focus.id]: remaining - 1 } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), action: true } };
-    });
-    setMonkShadowMapNotice("Sötétség-gömb létrehozva a térképen (15 láb sugár).");
-  } catch (error) {
-    setMonkShadowMapNotice(error instanceof Error ? error.message : "A Sötétség térképes létrehozása sikertelen.");
-  } finally { setMonkShadowMapBusy(false); releaseResource(focus.id); }
+    if (!obr || !character.linkedToken || character.monkShadowDarknessMapMarkerId || !reserveResource(focus.id)) return;
+    setMonkShadowMapBusy(true);
+    try {
+      const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenPreferredId ?? undefined);
+      setMonkShadowMapNotice("Kattints a térképre a Sötétség középpontjához.");
+      setSpellCastNotice("Árnyművészet: kattints a térképre a Sötétség középpontjának kijelöléséhez.");
+      const choice = await pickMapPoint(obr);
+      const [sceneId, scale, dpi] = await Promise.all([obr.scene.getId(), obr.scene.grid.getScale(), obr.scene.grid.getDpi()]);
+      if (choice.sceneId !== sceneId) throw new Error("A térkép megváltozott.");
+      const distance = await readMapPointDistance(obr, source.id, choice.position);
+      if (distance > 60) throw new Error("A Sötétség középpontja legfeljebb 60 lábra lehet.");
+      const feetPerCell = /^(m|meter|meters|metre|metres)$/i.test(scale.parsed.unit) ? scale.parsed.multiplier * 3.280839895 : /^(ft|foot|feet)$/i.test(scale.parsed.unit) ? scale.parsed.multiplier : NaN;
+      const diameter = monkShadowSphereDiameterPixels(15, dpi, feetPerCell);
+      if (!diameter || !sceneId) throw new Error("A gömbhöz láb/méter alapú térképrács szükséges.");
+      // Build a valid SDK shape with all required item fields.
+      const sdk = await import("@owlbear-rodeo/sdk");
+      const darknessVfx = resolveSpellEffectStyle("darkness", spellVisualEffectsEnabled);
+      const marker = sdk.buildShape()
+        .name("Árnyművészet · Sötétség (15 láb sugár)")
+        .position({ x: choice.position.x - diameter/2, y: choice.position.y - diameter/2 })
+        .width(diameter).height(diameter).shapeType("CIRCLE")
+        .fillColor(darknessVfx.color).fillOpacity(darknessVfx.opacity)
+        .strokeColor(darknessVfx.glowColor).strokeOpacity(0.95).strokeWidth(3)
+        .metadata({ "hu.dnd5e-karakterlap/shadow-darkness-owner": character.linkedToken.characterId ?? character.linkedToken.id })
+        .disableHit(true).build();
+      await obr.scene.items.addItems([marker]);
+      if (spellVisualEffectsEnabled && !spellVisualEffectsReduceMotion) {
+        void createDarknessVfxRings(obr, { markerId: marker.id, sceneId, ownerId: character.linkedToken.characterId ?? character.linkedToken.id }).catch(error => console.warn("Sötétség díszítő effektje nem hozható létre.", error));
+      }
+      setCharacter(current => {
+        const uses = current.resources?.featureUses ?? {};
+        const remaining = uses[focus.id] ?? focus.max;
+        if (remaining < 1 || current.turnActionUsage?.action || hasIncapacitatingCondition(current.conditions)) return current;
+        return { ...current, monkShadowDarknessActive: true, monkShadowDarknessMapMarkerId: marker.id, monkShadowDarknessMapSceneId: sceneId, monkShadowDarknessMoveAvailable: false, concentrationSpell: { spellId: "darkness", name: "Sötétség", duration: "Összpontosítás, legfeljebb 10 perc", remainingSeconds: 600 }, resources: { ...current.resources, featureUses: { ...uses, [focus.id]: remaining - 1 } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), action: true } };
+      });
+      setMonkShadowMapNotice("Sötétség-gömb létrehozva a térképen (15 láb sugár).");
+      setSpellCastNotice("Sötétség elmondva Árnyművészettel: 1 fókuszpont felhasználva, 15 láb sugarú terület, legfeljebb 10 perc összpontosítás.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "A Sötétség térképes létrehozása sikertelen.";
+      setMonkShadowMapNotice(message);
+      setRollError(message);
+    } finally { setMonkShadowMapBusy(false); releaseResource(focus.id); }
 
   }
 
