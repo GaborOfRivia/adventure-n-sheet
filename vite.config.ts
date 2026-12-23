@@ -7,6 +7,9 @@
 // the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+// Hosted builds may invoke Vite directly, skipping package lifecycle scripts.
+// Apply the idempotent SDK browser fix before Vite resolves client modules.
+import "./scripts/ensure-owlbear-browser-sdk.mjs";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
