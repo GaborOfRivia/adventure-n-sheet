@@ -404,6 +404,7 @@ function Index() {
   const [selectedHeroicRerollDie, setSelectedHeroicRerollDie] = useState<{ dieIndex: number; valueIndex: number } | null>(null);
   const [fighterTacticalMindDc, setFighterTacticalMindDc] = useState("10");
   const [fighterIndomitableDc, setFighterIndomitableDc] = useState("10");
+  const [monkSurvivorDc, setMonkSurvivorDc] = useState("10");
   const [peerlessTargetDraft, setPeerlessTargetDraft] = useState<{ result: RollResult; targetNumber: string } | null>(null);
   const [peerlessSkillMessage, setPeerlessSkillMessage] = useState<string | null>(null);
   const [psiNotice, setPsiNotice] = useState("");
@@ -5086,6 +5087,22 @@ function Index() {
                     }}>Sebzés alkalmazása az ÉP-re</button>
                     <button type="button" className="ddb-secondary-button" onClick={() => setMonkEvasionRemainingDamage(null)}>A sebzést már kezeltem</button>
                   </div>}
+                </div>}
+                {monkLevel >= 14 && <div className="ddb-inline-edit" aria-label="Fegyelmezett túlélő">
+                  <strong>Fegyelmezett túlélő · 14. szint</strong>
+                  <small>Sikertelen mentődobás újradobása 1 fókuszpontért. Az új eredményt kell használni.</small>
+                  <label>Mentődobás célszáma <input type="number" min="1" max="100" value={monkSurvivorDc} onChange={event => setMonkSurvivorDc(event.currentTarget.value)} /></label>
+                  <button type="button" className="ddb-secondary-button" disabled={!rollReady || pendingRolls > 0 || focus.current < 1 || reservedResources.current.has(focus.id) || rollLog[0]?.kind !== "save" || !rollLog[0]?.target?.startsWith("save.") || rollLog[0]?.natural === undefined || rollLog[0]?.label.startsWith("Fegyelmezett túlélő ·") || !Number.isFinite(Number(monkSurvivorDc)) || Number(monkSurvivorDc) < 1 || Number(monkSurvivorDc) > 100 || (rollLog[0]?.total ?? 0) >= Number(monkSurvivorDc)} onClick={async () => {
+                    const prior = rollLog[0];
+                    const dc = Number(monkSurvivorDc);
+                    if (!prior || prior.kind !== "save" || !prior.target?.startsWith("save.") || prior.natural === undefined || prior.label.startsWith("Fegyelmezett túlélő ·") || !Number.isFinite(dc) || dc < 1 || dc > 100 || prior.total >= dc || focus.current < 1 || !rollReady || pendingRolls > 0 || !reserveResource(focus.id)) return;
+                    try {
+                      const reroll = await performRoll(`1d20${signed(prior.modifier)}`, `Fegyelmezett túlélő · ${prior.label}`, "save", false, prior.target, prior.mode);
+                      if (!reroll) return;
+                      spendFeatureResource(focus);
+                      setSpellCastNotice(`Fegyelmezett túlélő: ${reroll.total} (DC ${dc}) · ${reroll.total >= dc ? "sikeres" : "sikertelen"}. Az új eredmény érvényes, 1 fókuszpont elköltve.`);
+                    } finally { releaseResource(focus.id); }
+                  }}>Mentődobás újradobása · 1 fókuszpont</button>
                 </div>}
                 {monkLevel >= 10 && <div className="ddb-inline-edit" aria-label="Önhelyreállítás">
                   <strong>Önhelyreállítás · 10. szint</strong>
