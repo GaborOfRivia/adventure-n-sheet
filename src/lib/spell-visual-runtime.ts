@@ -95,7 +95,11 @@ export async function createDarknessVfxRings(
   const marker = (await obr.scene.items.getItems([target.markerId]))[0];
   if (!marker || marker.type !== "SHAPE" || !isOwnedDarknessVfxItem(marker, target)) return;
   const existing = await obr.scene.items.getItems();
-  if (existing.some(item => item.metadata?.[SHADOW_VFX_PARENT_KEY] === target.markerId && item.metadata?.[SHADOW_VFX_OWNER_KEY] === target.ownerId)) return;
+  const ownedRings = existing.filter(item => item.type === "SHAPE" &&
+    item.metadata?.[SHADOW_VFX_PARENT_KEY] === target.markerId &&
+    item.metadata?.[SHADOW_VFX_OWNER_KEY] === target.ownerId);
+  const existingNames = new Set(ownedRings.map(item => item.metadata?.[`${NS}/shadow-vfx-ring`]));
+  if (existingNames.has("a") && existingNames.has("b")) return;
   const makeRing = (ring: "a" | "b") => {
     const fraction = ring === "a" ? 0.68 : 0.86;
     const width = marker.width * fraction;
@@ -115,7 +119,8 @@ export async function createDarknessVfxRings(
       })
       .disableHit(true).build();
   };
-  await obr.scene.items.addItems([makeRing("a"), makeRing("b")]);
+  const missing = (["a", "b"] as const).filter(ring => !existingNames.has(ring)).map(makeRing);
+  if (missing.length) await obr.scene.items.addItems(missing);
 }
 
 /** Remove only the two visual rings of the caster's own darkness sphere. */
