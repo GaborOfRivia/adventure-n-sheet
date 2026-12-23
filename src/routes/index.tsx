@@ -3359,7 +3359,15 @@ function Index() {
       }
       if (kind === "initiative") {
         const monkMetabolism = derived.resources.find((resource) => resource.id === "monk.uncanny-metabolism");
-        setMonkUncannyMetabolismOffered(monkCanOfferUncannyMetabolism(monkLevel, monkMetabolism?.current ?? 0, true));
+        const offered = monkCanOfferUncannyMetabolism(monkLevel, monkMetabolism?.current ?? 0, true);
+        setMonkUncannyMetabolismOffered(offered);
+        const focus = derived.resources.find(resource => resource.id === "monk.monks-focus");
+        if (!offered && monkLevel >= 15 && focus && focus.current < 4) {
+          setCharacter(current => {
+            const uses = current.resources?.featureUses ?? {};
+            return { ...current, resources: { ...current.resources, featureUses: { ...uses, [focus.id]: Math.max(4, uses[focus.id] ?? focus.current) } } };
+          });
+        }
       }
       const bardLevelForSuperiorInspiration = bardClassLevel(character);
       const bardInspirationResource = derived.resources.find((item) => item.id === "bard.bardic-inspiration");
@@ -4967,7 +4975,16 @@ function Index() {
                         }
                       }}>Rendkívüli anyagcsere · {metabolism.current}/{metabolism.max} használat</button>
                     <small>{monkUncannyMetabolismOffered && metabolism.current > 0 ? "Kezdeményezést dobtál: most választhatod a képesség használatát, vagy elhagyhatod." : "A képesség az új kezdeményezésdobás után ajánlható fel."} Visszatölti az összes Fókuszpontot, és 1 Harcművészet-kocka + szerzetesi szint ÉP-t gyógyít. Hosszú pihenésenként egyszer.</small>
-                    {monkUncannyMetabolismOffered && <button type="button" className="ddb-secondary-button" onClick={() => setMonkUncannyMetabolismOffered(false)}>Most nem használom</button>}
+                    {monkUncannyMetabolismOffered && <button type="button" className="ddb-secondary-button" onClick={() => {
+                      setMonkUncannyMetabolismOffered(false);
+                      if (monkLevel >= 15 && focus.current < 4) {
+                        setCharacter(current => {
+                          const uses = current.resources?.featureUses ?? {};
+                          return { ...current, resources: { ...current.resources, featureUses: { ...uses, [focus.id]: Math.max(4, uses[focus.id] ?? focus.current) } } };
+                        });
+                        setSpellCastNotice("Tökéletes fókusz: a Fókuszpontok 4-re visszatöltve.");
+                      }
+                    }}>Most nem használom</button>}
                   </div>;
                 })()}
                 <div className="ddb-inline-edit">
