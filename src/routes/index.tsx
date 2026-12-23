@@ -5987,9 +5987,9 @@ function Index() {
               )}
               <div className="ddb-feature-groups">
                 {([
-                  ["species", "Faji képességek"],
                   ["class", "Kasztképességek"],
-                  ["subclass", "Alkaszt képességek"],
+                  ["subclass", "Alosztályképességek"],
+                  ["species", "Faji képességek"],
                   ["background", "Háttérből származó képességek"],
                   ["feat", "Választott adottságok"],
                   ["item", "Tárgyakból eredő képességek"],
@@ -5998,8 +5998,10 @@ function Index() {
                   const groupFeatures = derived.features.filter((entry) => entry.ownerType === ownerType);
                   if (groupFeatures.length === 0) return null;
                   return (
-                    <section className="ddb-feature-group" key={ownerType}>
-                      <h4>{groupLabel}</h4>
+                    <details open className="ddb-feature-group" key={ownerType} style={{ border: `1px solid ${({ class: "#C9A05B", subclass: "#A78BFA", species: "#5FBF91", feat: "#6495ED", item: "#D99060", background: "#A8A29E", spell: "#67C8D0" })[ownerType]}`, borderRadius: 12, padding: 12, minWidth: 0 }}>
+                      <summary style={{ cursor: "pointer", fontWeight: 700, color: ({ class: "#C9A05B", subclass: "#A78BFA", species: "#5FBF91", feat: "#6495ED", item: "#D99060", background: "#A8A29E", spell: "#67C8D0" })[ownerType], marginBottom: 8 }}>
+                        <span aria-hidden="true">{({ class: "⚔", subclass: "✦", species: "❖", feat: "★", item: "◆", background: "▤", spell: "✧" })[ownerType]} </span>{groupLabel} · {groupFeatures.length}
+                      </summary>
                       <div className="ddb-content-list">
                 {groupFeatures.map((entry) => {
                   const resource = featureResource(entry);
@@ -8431,7 +8433,7 @@ function Index() {
                   );
                 })}
                       </div>
-                    </section>
+                    </details>
                   );
                 })}
               </div>
