@@ -1,7 +1,7 @@
 import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
 import { pickMapPoint, cancelMapPointPicker } from "@/lib/map-point-picker";
 import { resolveSpellEffectStyle } from "@/lib/spell-visual-effects";
-import { updateDarknessVfxFrame } from "@/lib/spell-visual-runtime";
+import { createDarknessVfxRings, removeDarknessVfxRings, updateDarknessVfxFrame } from "@/lib/spell-visual-runtime";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
 import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowSeesOwnDarkness, monkShadowSphereDiameterPixels, monkShadowCanRelocate, monkShadowStepAllowed, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
@@ -824,6 +824,7 @@ function Index() {
         if (!await obr.scene.isReady() || await obr.scene.getId() !== originalSceneId) return;
         const item = (await obr.scene.items.getItems([markerId])).find(item => item.id === markerId);
         if (item?.type === "SHAPE" && item.metadata?.["hu.dnd5e-karakterlap/shadow-darkness-owner"] === (character.linkedToken?.characterId ?? character.linkedToken?.id)) {
+          await removeDarknessVfxRings(obr, { markerId, sceneId: originalSceneId, ownerId: character.linkedToken?.characterId ?? character.linkedToken?.id ?? "" });
           await obr.scene.items.deleteItems([markerId]);
         }
         if (!cancelled) setCharacter(current => current.monkShadowDarknessMapMarkerId === markerId ? { ...current, monkShadowDarknessActive: false, monkShadowDarknessMoveAvailable: false, monkShadowDarknessMapMarkerId: undefined, monkShadowDarknessMapSceneId: undefined } : current);
@@ -5287,7 +5288,7 @@ function Index() {
                   <small>A gömb középpontját a térképen választhatod ki, legfeljebb 60 lábra.</small>
                   <label><input type="checkbox" checked={spellVisualEffectsEnabled} onChange={event => setSpellVisualEffectsEnabled(event.currentTarget.checked)} /> Térképes varázslateffektek bekapcsolva (az alap hatásterület-jelölő kikapcsolva is látható)</label>
                   <label><input type="checkbox" checked={spellVisualEffectsReduceMotion} onChange={event => setSpellVisualEffectsReduceMotion(event.currentTarget.checked)} /> Csökkentett mozgás: statikus hatásterület-jelölő</label>
-                  <small>A Sötétség jelölőjének áttetszősége és lila körvonala lassan pulzál. A térképen nincs külön animált ködtextúra; az effekt látvány, a szabályokat nem változtatja.</small>
+                  <small>A Sötétség körvonala pulzál, és két finom, forgó lila díszgyűrű jelzi az energiaörvényt. Ez nem valódi ködtextúra; az effekt kizárólag látványelem.</small>
                   <button type="button" className="ddb-secondary-button"
                     disabled={!obr || monkShadowMapBusy || !!character.monkShadowDarknessMapMarkerId || !character.linkedToken || characterTokenSceneState !== "ready" || focus.current < 1 || character.turnActionUsage?.action === true || hasIncapacitatingCondition(character.conditions) || reservedResources.current.has(focus.id)}
                     onClick={async () => {
@@ -5316,6 +5317,9 @@ function Index() {
                           .metadata({ "hu.dnd5e-karakterlap/shadow-darkness-owner": character.linkedToken.characterId ?? character.linkedToken.id })
                           .disableHit(true).build();
                         await obr.scene.items.addItems([marker]);
+                        if (spellVisualEffectsEnabled && !spellVisualEffectsReduceMotion) {
+                          void createDarknessVfxRings(obr, { markerId: marker.id, sceneId, ownerId: character.linkedToken.characterId ?? character.linkedToken.id }).catch(error => console.warn("Sötétség díszítő effektje nem hozható létre.", error));
+                        }
                         setCharacter(current => {
                           const uses = current.resources?.featureUses ?? {};
                           const remaining = uses[focus.id] ?? focus.max;
@@ -5361,6 +5365,12 @@ function Index() {
                         await obr.scene.items.updateItems([existing.id], items => {
                           for (const item of items) if (item.id === existing.id && item.type === "SHAPE") item.position = { x: point.x - item.width/2, y: point.y - item.height/2 };
                         });
+                        // Recreate cosmetic rings at the moved center without affecting spell mechanics.
+                        if (spellVisualEffectsEnabled && !spellVisualEffectsReduceMotion) {
+                          const ownerId = character.linkedToken.characterId ?? character.linkedToken.id;
+                          await removeDarknessVfxRings(obr, { markerId: existing.id, sceneId, ownerId });
+                          void createDarknessVfxRings(obr, { markerId: existing.id, sceneId, ownerId }).catch(error => console.warn("Sötétség díszítő effektje nem hozható létre.", error));
+                        }
                         setCharacter(current => ({ ...current, monkShadowDarknessMoveAvailable: false }));
                         setMonkShadowMapPoint(null);
                         setMonkShadowMapNotice(`Sötétség áthelyezve: ${distance.toFixed(1)} láb távolságra.`);
