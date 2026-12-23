@@ -4765,10 +4765,12 @@ function Index() {
           <div className="ddb-inline-edit" aria-label="Karaktertoken hozzárendelése">
             <strong>Karaktertoken</strong>
             <small>{character.linkedToken ? `Hozzárendelve: ${character.linkedToken.name}` : "Nincs token hozzárendelve."}</small>
+            <small>Jelöld ki a térképen a tokent, majd kattints a hozzárendelésre. Csak a Karakterek réteg látható képtokenjei használhatók.</small>
             <button type="button" className="ddb-secondary-button" disabled={!obr || characterTokenBusy || !hydrated}
               onClick={async () => {
                 if (!obr) return;
                 setCharacterTokenBusy(true);
+                setCharacterTokenNotice("Token kijelölésének ellenőrzése…");
                 try {
                   const token = await captureSelectedMapToken(obr);
                   const sceneId = await obr.scene.getId();
@@ -4840,7 +4842,7 @@ function Index() {
               setCharacterTokenSceneState("ready");
               setCharacterTokenNotice(`Aktív token kiválasztva: ${token.name}. A karakterlap megjegyzi ezt a tokent ezen a térképen.`);
             }}>{token.name} ({token.id.slice(0, 8)})</button>)}</div>}
-            {characterTokenNotice && <small role="status">{characterTokenNotice}</small>}
+            {characterTokenNotice && <small role="alert" style={{ fontWeight: 600 }}>{characterTokenNotice}</small>}
           </div>
           <div className="portrait-actions">
             <button type="button" className="ddb-secondary-button" disabled={!hydrated || portraitBusy}
