@@ -151,3 +151,13 @@ export function monkResolveSelfRestoration<T extends string>(level: number, cond
 export function monkDeflectDamageTypeEligible(level: number, damageType: string): boolean {
   return level >= 3 && (level >= 13 || ["bludgeoning", "piercing", "slashing"].includes(damageType));
 }
+
+/** Superior Defense starts on the Monk's turn and lasts up to ten rounds. */
+export function monkResolveSuperiorDefense(level: number, focusRemaining: number, atTurnStart: boolean, incapacitated: boolean) {
+  if (level < 18 || focusRemaining < 3 || !atTurnStart || incapacitated) return null;
+  return { focusRemaining: focusRemaining - 3, roundsRemaining: 10 };
+}
+
+export function monkSuperiorDefenseResists(roundsRemaining: number, incapacitated: boolean, damageType: string): boolean {
+  return roundsRemaining > 0 && !incapacitated && damageType !== "force";
+}
