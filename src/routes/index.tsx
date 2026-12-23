@@ -1765,6 +1765,7 @@ function Index() {
       psiWarriorStrikeUsedThisTurn: false,
       monkStunningStrikeUsedThisTurn: false,
       monkSelfRestorationUsedThisTurn: false,
+      monkMercyFlurryHealingAvailable: false,
       monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1),
       psiWarriorGuardedMindAvailable: isPsiWarrior && fighterLevel >= 10 && current.conditions.some(condition => condition === "charmed" || condition === "frightened"),
       psiWarriorLeapActive: false,
@@ -5048,6 +5049,17 @@ function Index() {
                       setSpellCastNotice(`Gyógyító kéz: ${target.name} · ${Math.max(0, result.total)} ÉP gyógyítás. A célpont karakterlapján alkalmazandó.`);
                     } finally { releaseResource(focus.id); }
                   }}>Gyógyítás dobása · 1 fókuszpont</button>
+                  {character.monkMercyFlurryHealingAvailable && <button type="button" className="ddb-secondary-button" disabled={!rollReady || pendingRolls > 0 || !monkMapTargetToken || monkMapDistanceFeet === null || monkMapDistanceFeet > 5 || hasIncapacitatingCondition(character.conditions)} onClick={async () => {
+                    const target = monkMapTargetToken;
+                    const formula = monkMercyHandFormula(monkLevel, derived.abilities.wis.modifier);
+                    if (!target || !formula || !character.monkMercyFlurryHealingAvailable || monkMapDistanceFeet === null || monkMapDistanceFeet > 5 || !reserveResource(focus.id)) return;
+                    try {
+                      const result = await performRoll(formula, `Gyógyító kéz · Csapások sorozata · ${target.name}`, "heal", false);
+                      if (!result) return;
+                      setCharacter(current => ({ ...current, monkMercyFlurryHealingAvailable: false }));
+                      setSpellCastNotice(`Gyógyító kéz: ${target.name} · ${Math.max(0, result.total)} ÉP. Egy sorozatütés helyett, további fókuszpont nélkül. A gyógyítást a célpont lapján rögzítsd.`);
+                    } finally { releaseResource(focus.id); }
+                  }}>Egy sorozatütés helyett gyógyítás · 0 további pont</button>}
                 </div>}
                 <div className="ddb-inline-edit" aria-label="Fókuszképességek">
                   {([
@@ -5071,7 +5083,7 @@ function Index() {
                             const remaining = current.resources?.featureUses?.[focus.id] ?? focus.max;
                             const resolved = monkResolveFocusBonusAction(remaining, cost, current.turnActionUsage?.bonusAction === true, hasIncapacitatingCondition(current.conditions), current.hp.temp, result?.total ?? null, grantsTempHp);
                             if (!resolved) return current;
-                            return { ...current, hp: { ...current.hp, temp: resolved.tempHp }, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: resolved.remaining } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true } };
+                            return { ...current, monkMercyFlurryHealingAvailable: label.startsWith("Csapások sorozata") && current.subclasses?.monk === "warrior-of-mercy" && monkLevel >= 3, hp: { ...current.hp, temp: resolved.tempHp }, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: resolved.remaining } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true } };
                           });
                           if (stepEffects) {
                             setSpellCastNotice(stepEffects.carryWillingCreature
@@ -9814,7 +9826,7 @@ function Index() {
                   setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
                   setSupportNotice("");
                   setSupportConfirmed(false);
-                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined, monkStunningStrikeUsedThisTurn: false, monkSelfRestorationUsedThisTurn: false, monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1) }));
+                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined, monkStunningStrikeUsedThisTurn: false, monkSelfRestorationUsedThisTurn: false, monkMercyFlurryHealingAvailable: false, monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1) }));
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});
                   setReactionAttacksOnOwnTurn({});
