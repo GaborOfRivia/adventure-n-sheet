@@ -46,7 +46,9 @@ describe("Adventure entrance", () => {
     act(() => { vi.advanceTimersByTime(1800); });
     expect(container.querySelector(".ans-guard-panel")).not.toBeNull();
     expect(container.querySelector("nav")).toBeNull();
+    expect(container.querySelector(".ans-guard-portrait img")?.getAttribute("src")).toBe("/adventure-orc-bouncer.jpg");
     click(".ans-guest");
+    expect(container.querySelector(".ans-guard-portrait")).toBeNull();
     click(".ans-portal:last-child");
     expect(onSelect).toHaveBeenCalledWith("log");
   });

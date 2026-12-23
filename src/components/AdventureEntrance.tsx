@@ -66,6 +66,9 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
       ) : (
         <div className="ans-world">
           <TavernScene view={phase === "walking" || phase === "menu" ? "bar" : "guard"} onArrived={arrive} />
+          {phase !== "menu" && <div className="ans-guard-portrait" aria-hidden="true">
+            <img src="/adventure-orc-bouncer.jpg" alt="" width={1152} height={1536} />
+          </div>}
           {(phase === "arriving" || phase === "walking") && <button type="button" className="ans-skip" onClick={arrive}>Átugrás</button>}
           {phase === "checkpoint" && (
             <section className="ans-guard-panel" aria-label="Fogadó kidobója">
