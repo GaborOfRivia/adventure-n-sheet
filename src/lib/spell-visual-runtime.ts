@@ -8,11 +8,7 @@ export type DarknessVisualTarget = {
   ownerId: string;
 };
 
-/**
- * Visual layers use an already existing area-marker circle and up to two
- * lightweight, noninteractive decorative rings. The area marker is ALWAYS
- * the rules source of truth; these rings never change range or concentration.
- */
+/** Cosmetic visual rings are associated with the existing rules marker. */
 export const SHADOW_VFX_PARENT_KEY = `${NS}/shadow-vfx-parent`;
 export const SHADOW_VFX_OWNER_KEY = `${NS}/shadow-darkness-owner`;
 
@@ -98,6 +94,8 @@ export async function createDarknessVfxRings(
   const sdk = await import("@owlbear-rodeo/sdk");
   const marker = (await obr.scene.items.getItems([target.markerId]))[0];
   if (!marker || marker.type !== "SHAPE" || !isOwnedDarknessVfxItem(marker, target)) return;
+  const existing = await obr.scene.items.getItems();
+  if (existing.some(item => item.metadata?.[SHADOW_VFX_PARENT_KEY] === target.markerId && item.metadata?.[SHADOW_VFX_OWNER_KEY] === target.ownerId)) return;
   const makeRing = (ring: "a" | "b") => {
     const fraction = ring === "a" ? 0.68 : 0.86;
     const width = marker.width * fraction;
