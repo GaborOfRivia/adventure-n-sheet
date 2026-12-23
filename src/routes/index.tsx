@@ -1,4 +1,4 @@
-import { captureSelectedMapToken, readMapTargetDistance, type MapToken } from "@/lib/map-targeting";
+import { captureSelectedMapToken, readMapTargetDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
 import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowStepAllowed, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
@@ -5227,7 +5227,8 @@ function Index() {
                       const moving = sourceItem.find(item => item.id === source.id);
                       const marker = markerItem.find(item => item.id === pair.target.id);
                       if (!moving || !marker || moving.type !== "IMAGE" || marker.type !== "IMAGE") throw new Error("A forrás- vagy jelölőtoken már nem található.");
-                      const targetPosition = { x: marker.position.x, y: marker.position.y };
+                      const [sourceBounds, markerBounds] = await Promise.all([obr.scene.items.getItemBounds([source.id]), obr.scene.items.getItemBounds([marker.id])]);
+                      const targetPosition = tokenTopLeftForCenter(moving.position, sourceBounds.center, markerBounds.center);
                       await obr.scene.items.updateItems([source.id], items => {
                         for (const item of items) if (item.id === source.id) item.position = { ...targetPosition };
                       });
