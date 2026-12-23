@@ -118,3 +118,8 @@
 .ans-sense-marker{animation:ans-sense-pulse 2s ease-in-out infinite}
 @keyframes ans-sense-pulse{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.ans-sense-marker{animation:none}}
+
+.ans-door-controls{position:absolute;inset:0;pointer-events:none;z-index:7}
+.ans-door-button{position:absolute;transform:translate(-50%,calc(-100% - 8px));pointer-events:auto;min-width:36px;min-height:36px;touch-action:manipulation;border:1px solid #e6c087;border-radius:8px;color:#ffe7bd;background:#292119ed;box-shadow:0 2px 6px #0009;font-size:23px;cursor:pointer}
+.ans-door-button[aria-pressed=true]{color:#a7e9bc;border-color:#82cda0}
+.ans-door-button:focus-visible{outline:2px solid #fff3da;outline-offset:2px}

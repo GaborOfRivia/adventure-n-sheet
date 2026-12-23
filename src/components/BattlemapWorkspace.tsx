@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowLeft, ImagePlus, Maximize, Minus, Plus, Pause, Play, Grid2X2 } from "lucide-react";
 import { DEFAULT_GRID, DEFAULT_CAMERA, MAX_MAP_BYTES, fitCameraView, normalizeCamera, planeTransform, mediaKind, normalizeGrid, zoomAt, type Dimensions, type MapCamera, type Grid, type Point, type View } from "./battlemapMath";
 import { readLocalMap, saveLocalMap, type StoredMap } from "./battlemapStorage";
 import { TokenLayer, TokenPanel, useMapTokens } from "./BattlemapTokens";
 import { BattlemapVfxLayer, VfxPanel, useBattlemapVfx } from "./BattlemapVfx";
 import { unprojectMapPoint } from "./battlemapTokens";
-import {TerrainLayer,TerrainPanel,useTerrain} from "./TerrainWorkspace";
+import {DoorControls,TerrainLayer,TerrainPanel,useTerrain} from "./TerrainWorkspace";
 import {LightingLayer,LocalLightPanel,useMapLighting} from "./LightingWorkspace";
 import {useVision,VisionPanel,VisionLayer} from "./VisionWorkspace";
+import {footprintRadius,overlapsBarrier,terrainBarriers} from "./battlemapCollision";
+import {inRegion} from "./battlemapVision";
+import type {TerrainObject} from "./battlemapTerrain";
 import "./BattlemapWorkspace.css";
 
 const GRID_KEY = "ans.vtt.grid";
@@ -48,6 +51,8 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
   const vfx=useBattlemapVfx(asset ? asset.id ?? JSON.stringify([asset.name,asset.blob.size,asset.blob.type]) : null,grid.size);
   const [terrainOpen,setTerrainOpen]=useState(false);
   const terrain=useTerrain(asset ? asset.id ?? JSON.stringify([asset.name,asset.blob.size,asset.blob.type]) : null,grid);
+  const [collisionEnabled,setCollisionEnabled]=useState(true);
+  const barriers=useMemo(()=>collisionEnabled?terrainBarriers(terrain.objects):[],[collisionEnabled,terrain.objects]);
   const [cameraOpen,setCameraOpen] = useState(false);
   const [miniature,setMiniature] = useState(0);
   const [lightingOpen,setLightingOpen]=useState(false);
@@ -187,6 +192,19 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
     } else setView(prev=>({...prev,x:prev.x+next.x-previous.x,y:prev.y+next.y-previous.y}));
   }
   function pointerEnd(event: ReactPointerEvent<HTMLDivElement>) { pointers.current.delete(event.pointerId); }
+  function toggleDoor(door:TerrainObject){
+    const next={...door,open:!door.open};
+    const leaf=terrainBarriers([next])[0];
+    if(collisionEnabled&&leaf&&tokenControl.tokens.some(t=>overlapsBarrier(t,footprintRadius(grid.size,t.scale),leaf))){
+      setStatus("Az ajtó útjában token áll. Mozgasd el, vagy kapcsold ki az ütközést.");return;
+    }
+    terrain.patch(door.id,{open:next.open});setStatus(next.open?"Ajtó kinyitva.":"Ajtó becsukva.");
+  }
+  function doorVisible(door:TerrainObject){
+    if(!vision.vision)return true;
+    const a=door.rotation*Math.PI/180,offset=door.unit*door.scale*.18;
+    return [door,{x:door.x-Math.sin(a)*offset,y:door.y+Math.cos(a)*offset},{x:door.x+Math.sin(a)*offset,y:door.y-Math.cos(a)*offset}].some(p=>vision.vision?.regions.some(r=>inRegion(p,r)));
+  }
   function toggleVideo() {
     const element=video.current;
     if (!element) return;
@@ -214,6 +232,7 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
       <button type="button" className="ans-map-button" disabled={!size} aria-expanded={terrainOpen} onClick={()=>{setTerrainOpen(!terrainOpen);setVisionOpen(false);setLightingOpen(false);localLights.cancel();terrain.cancel();vfx.cancel();setVfxOpen(false);setTokenOpen(false);}}>Tereptárgyak</button>
       <button type="button" className="ans-map-button" aria-expanded={lightingOpen} onClick={()=>{setLightingOpen(!lightingOpen);setVisionOpen(false);localLights.cancel();terrain.cancel();vfx.cancel();setTerrainOpen(false);setVfxOpen(false);setTokenOpen(false);}}>Világítás</button>
       <button type="button" className="ans-map-button" disabled={!size} aria-expanded={visionOpen} onClick={()=>{setVisionOpen(!visionOpen);setTokenOpen(false);setLightingOpen(false);localLights.cancel();terrain.cancel();vfx.cancel();setTerrainOpen(false);setVfxOpen(false);}}>Látótér</button>
+      <button type="button" className="ans-map-button" disabled={!size} aria-pressed={collisionEnabled} onClick={()=>{setCollisionEnabled(!collisionEnabled);setStatus(collisionEnabled?"Ütközés kikapcsolva (DM felülbírálás).":"Ütközés bekapcsolva.");}}>Ütközés: {collisionEnabled?"be":"ki"}</button>
       {asset?.kind==="video"&&<button type="button" className="ans-map-button" disabled={!size} onClick={toggleVideo}>{videoPlaying?<Pause size={18} aria-hidden="true" />:<Play size={18} aria-hidden="true" />}{videoPlaying?"Szünet":"Lejátszás"}</button>}
       {asset&&<span className="ans-map-file" title={asset.name}>{asset.name}</span>}
     </div>
@@ -235,7 +254,7 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
     {tokenOpen&&size&&<TokenPanel control={tokenControl} size={size}/>}
     {size&&vfxOpen&&<VfxPanel control={vfx}/>}
     {visionOpen&&size&&<VisionPanel control={vision} tokens={tokenControl.tokens} patch={tokenControl.patch}/>}
-    {terrainOpen&&size&&<TerrainPanel control={terrain}/>}
+    {terrainOpen&&size&&<TerrainPanel control={terrain} toggleDoor={toggleDoor}/>}
     <div ref={viewport} className="ans-map-viewport" data-light-armed={!!localLights.action} data-terrain-armed={terrain.armed} data-terrain-editing={terrainOpen} data-vfx-armed={vfx.armed} data-mode={camera.mode} data-loaded={!!size} tabIndex={0} aria-label="Térkép nézet"
       onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd}
       onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();loadFile(event.dataTransfer.files[0]);}}
@@ -248,10 +267,11 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
         </div>
       </div>}
       {size&&<TerrainLayer control={terrain} size={size} camera={camera} view={view} grid={grid} viewport={viewport} editing={terrainOpen}/>}
-      {size&&<TokenLayer control={tokenControl} size={size} grid={grid} camera={camera} view={view} viewport={viewport} onSelect={()=>{if(!visionOpen)setTokenOpen(true);}} visible={vision.vision?t=>{const d=vision.vision?.detections.get(t.id);return !!d&&d!=="tremorsense";}:undefined}/>}
+      {size&&<TokenLayer control={tokenControl} size={size} grid={grid} camera={camera} view={view} viewport={viewport} onSelect={()=>{if(!visionOpen)setTokenOpen(true);}} barriers={barriers} visible={vision.vision?t=>{const d=vision.vision?.detections.get(t.id);return !!d&&d!=="tremorsense";}:undefined}/>}
       {size&&<BattlemapVfxLayer control={vfx} size={size} camera={camera} view={view}/>}
       {size&&<LightingLayer control={localLights} tokens={tokenControl.tokens} terrain={terrain.objects} size={size} camera={camera} view={view} mode={lighting} strength={lightStrength} editing={lightingOpen} sight={vision.vision?.special}/> }
       {size&&vision.vision&&<VisionLayer vision={vision.vision} cells={vision.remember?vision.cells:[]} tokens={tokenControl.tokens} size={size} camera={camera} view={view}/> }
+      {size&&!terrainOpen&&!vfxOpen&&!lightingOpen&&<DoorControls doors={terrain.objects.filter(o=>o.kind==="door"&&doorVisible(o))} size={size} camera={camera} view={view} toggle={toggleDoor}/>}
       {size&&camera.mode==="tilted"&&miniature>0&&<div aria-hidden="true" className="ans-map-miniature" style={{opacity:miniature/100}}><div/><div/></div>}
       {!size&&<div className="ans-map-empty">
         <ImagePlus size={42} aria-hidden="true" />

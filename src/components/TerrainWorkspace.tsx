@@ -3,7 +3,7 @@ import {useEffect,useMemo,useRef,useState,type PointerEvent,type RefObject} from
 import {createTerrain,MAX_TERRAIN,sanitizeTerrain,snapTerrain,terrainBounds,terrainDepth,terrainFaces,TERRAIN_BY_KIND,TERRAIN_PRESETS,type TerrainKind,type TerrainObject} from "./battlemapTerrain";
 import {projectVfxPoint} from "./battlemapVfx";
 import {unprojectMapPoint} from "./battlemapTokens";
-import type {Dimensions,Grid,MapCamera,Point,View} from "./battlemapMath";
+import {projectMapPoint,type Dimensions,type Grid,type MapCamera,type Point,type View} from "./battlemapMath";
 
 export function useTerrain(mapKey:string|null,grid:Grid){
   const [record,setRecord]=useState<{key:string|null;objects:TerrainObject[]}>({key:null,objects:[]});
@@ -36,7 +36,7 @@ export function useTerrain(mapKey:string|null,grid:Grid){
   return {objects,kind,choose,armed,start,arm:()=>{setArmed(true);setStart(null);},cancel,place,snap,setSnap,selection,select,selected:objects.find(o=>o.id===selection),change,patch,save,message};
 }
 type Control=ReturnType<typeof useTerrain>;
-export function TerrainPanel({control:c}:{control:Control}){
+export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?:(o:TerrainObject)=>void}){
   const groups=[...new Set(TERRAIN_PRESETS.map(p=>p.group))],o=c.selected;
   return <section className="ans-terrain-panel" aria-label="DM tereptár eszköztár">
     <div className="ans-terrain-presets" aria-label="Tereptárgyak">{groups.map(group=><div key={group} className="ans-terrain-group"><span>{group}</span><div>{TERRAIN_PRESETS.filter(p=>p.group===group).map(p=><button type="button" className="ans-map-button" key={p.kind} aria-pressed={c.kind===p.kind} onClick={()=>c.choose(p.kind)}>{p.name}</button>)}</div></div>)}</div>
@@ -48,7 +48,7 @@ export function TerrainPanel({control:c}:{control:Control}){
         <label>Méret {o.scale.toFixed(2)}× <input type="range" min={.25} max={4} step={.25} value={o.scale} onChange={e=>c.patch(o.id,{scale:Number(e.target.value)})}/></label>
         <label>Magasság {o.height.toFixed(1)} mező <input type="range" min={.15} max={6} step={.15} value={o.height} onChange={e=>c.patch(o.id,{height:Number(e.target.value)})}/></label>
         <label>Forgatás {Math.round(o.rotation)}° <input type="range" min={-180} max={180} step={5} value={o.rotation} onChange={e=>c.patch(o.id,{rotation:Number(e.target.value)})}/></label>
-        {o.kind==="door"&&<button type="button" className="ans-map-button" onClick={()=>c.patch(o.id,{open:!o.open})}>{o.open?"Ajtó becsukása":"Ajtó kinyitása"}</button>}
+        {o.kind==="door"&&<button type="button" className="ans-map-button" onClick={()=>toggleDoor?toggleDoor(o):c.patch(o.id,{open:!o.open})}>{o.open?"Ajtó becsukása":"Ajtó kinyitása"}</button>}
         <button type="button" className="ans-map-button" onClick={()=>{c.change(items=>items.filter(item=>item.id!==o.id));c.select("");}}>Tereptárgy törlése</button>
       </>}
     </div>
@@ -87,4 +87,11 @@ export function TerrainLayer({control:c,size,camera,view,grid,viewport,editing}:
       onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
       onKeyDown={e=>{const delta:Record<string,Point>={ArrowLeft:{x:-grid.size,y:0},ArrowRight:{x:grid.size,y:0},ArrowUp:{x:0,y:-grid.size},ArrowDown:{x:0,y:grid.size}};if(delta[e.key]){e.preventDefault();e.stopPropagation();const p=delta[e.key];c.patch(o.id,snapTerrain({x:o.x+p.x,y:o.y+p.y},grid,size,c.snap));}}}/>;})}
   </div>;
+}
+
+export function DoorControls({doors,size,camera,view,toggle}:{doors:TerrainObject[];size:Dimensions;camera:MapCamera;view:View;toggle:(door:TerrainObject)=>void}){
+  return <div className="ans-door-controls" aria-label="Interaktív ajtók">{doors.map(o=>{
+    const p=projectMapPoint(o,size,camera),label=o.open?"Ajtó becsukása":"Ajtó kinyitása";
+    return <button key={o.id} type="button" className="ans-door-button" data-door-id={o.id} aria-label={label} aria-pressed={o.open} title={label} style={{left:view.x+p.x*view.scale,top:view.y+p.y*view.scale}} onPointerDown={e=>e.stopPropagation()} onClick={()=>toggle(o)}><span aria-hidden="true">{o.open?"↗":"▯"}</span></button>;
+  })}</div>;
 }
