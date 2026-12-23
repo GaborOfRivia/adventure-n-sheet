@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monkMercyHandFormula, monkMercyHealingCost, monkUltimateMercyFormula, monkCanUseUltimateMercy, monkMercyFlurryHealingSlots, monkMercyHarmFocusCost } from "./monk";
+import { monkMercyHandFormula, monkMercyHealingCost, monkUltimateMercyFormula, monkCanUseUltimateMercy, monkMercyFlurryHealingSlots, monkMercyHarmFocusCost, monkMercyConsumeFlurryHealing, monkMercyHarmCostDuringTurn } from "./monk";
 describe("Warrior of Mercy", () => {
   it("scales the hand roll with Monk level and Wisdom", () => {
     expect(monkMercyHandFormula(2, 3)).toBeNull();
@@ -42,5 +42,23 @@ describe("Mercy level 11 and 17 PHB rules", () => {
     expect(can(5, false, false, false, 24.01)).toBe(false);
     expect(can(5, false, false, false, -1)).toBe(false);
     expect(can(5, false, false, false, Number.NaN)).toBe(false);
+  });
+});
+
+describe("Mercy combat tracking", () => {
+  it("consumes at most three replacements from an active Flurry", () => {
+    expect(monkMercyConsumeFlurryHealing(3)).toBe(2);
+    expect(monkMercyConsumeFlurryHealing(2)).toBe(1);
+    expect(monkMercyConsumeFlurryHealing(1)).toBe(0);
+    expect(monkMercyConsumeFlurryHealing(0)).toBeNull();
+    expect(monkMercyConsumeFlurryHealing(-1)).toBeNull();
+    expect(monkMercyConsumeFlurryHealing(4)).toBeNull();
+  });
+  it("charges for Hand of Harm unless a valid level 11 Flurry is active", () => {
+    expect(monkMercyHarmCostDuringTurn(10, true, true)).toBe(1);
+    expect(monkMercyHarmCostDuringTurn(11, true, true)).toBe(0);
+    expect(monkMercyHarmCostDuringTurn(11, false, true)).toBe(1);
+    expect(monkMercyHarmCostDuringTurn(11, true, false)).toBe(1);
+    expect(monkMercyHarmCostDuringTurn(17, true, true)).toBe(0);
   });
 });
