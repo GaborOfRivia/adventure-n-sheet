@@ -5383,10 +5383,11 @@ function Index() {
                         await obr.scene.items.updateItems([existing.id], items => {
                           for (const item of items) if (item.id === existing.id && item.type === "SHAPE") item.position = { x: point.x - item.width/2, y: point.y - item.height/2 };
                         });
-                        // Recreate cosmetic rings at the moved center without affecting spell mechanics.
+                        // Decorative rings follow their parent even if animation is paused.
+                        // Their positions change with the spell area; resource and concentration rules do not.
+                        const ownerId = character.linkedToken.characterId ?? character.linkedToken.id;
+                        await removeDarknessVfxRings(obr, { markerId: existing.id, sceneId, ownerId });
                         if (spellVisualEffectsEnabled && !spellVisualEffectsReduceMotion) {
-                          const ownerId = character.linkedToken.characterId ?? character.linkedToken.id;
-                          await removeDarknessVfxRings(obr, { markerId: existing.id, sceneId, ownerId });
                           void createDarknessVfxRings(obr, { markerId: existing.id, sceneId, ownerId }).catch(error => console.warn("Sötétség díszítő effektje nem hozható létre.", error));
                         }
                         setCharacter(current => ({ ...current, monkShadowDarknessMoveAvailable: false }));
