@@ -1,7 +1,7 @@
 import { captureSelectedMapToken, readMapTargetDistance, type MapToken } from "@/lib/map-targeting";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
-import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmFocusCost } from "@/lib/monk";
+import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmFocusCost, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -460,6 +460,8 @@ function Index() {
   const [monkEvasionIncomingDamage, setMonkEvasionIncomingDamage] = useState(0);
   const [monkEvasionSaveSuccess, setMonkEvasionSaveSuccess] = useState(true);
   const [monkEvasionRemainingDamage, setMonkEvasionRemainingDamage] = useState<number | null>(null);
+  const [monkMercyDeathHours, setMonkMercyDeathHours] = useState("0");
+  const [monkMercyDeathConfirmed, setMonkMercyDeathConfirmed] = useState(false);
   const [monkMercyCure, setMonkMercyCure] = useState("");
   const [monkMercyPoison, setMonkMercyPoison] = useState(false);
   const [monkMercyHarmFromFlurry, setMonkMercyHarmFromFlurry] = useState(false);
@@ -1628,6 +1630,7 @@ function Index() {
           : 0,
       } : {}),
       ...(rest === "long" ? {
+        monkMercyUltimateUsedSinceLongRest: false,
         druidNaturalRecoveryAvailable: false,
         druidNaturalRecoveryUsedSinceLongRest: false,
         druidNaturalRecoveryLevelsRecovered: 0,
@@ -5101,6 +5104,34 @@ function Index() {
                       } finally { releaseResource(focus.id); }
                     }}>Ártó kéz sebzésdobás · {monkMercyHarmFocusCost(monkLevel, monkMercyHarmFromFlurry && character.turnActionUsage?.bonusAction === true)} fókuszpont</button>
                   {character.monkMercyHandOfHarmUsedThisTurn && <small>Ezen a körön felhasználva. A következő saját kör kezdetén ismét elérhető.</small>}
+                </div>}
+                {monkLevel >= 17 && character.subclasses?.monk === "warrior-of-mercy" && <div className="ddb-inline-edit" aria-label="Végső irgalom keze" style={{ borderColor: featureSourceColors.subclass }}>
+                  <strong style={{ color: featureSourceColors.subclass }}>✦ Végső irgalom keze · 17. szint</strong>
+                  <small>Mágikus akció · 5 fókuszpont · hosszú pihenésenként egyszer. Egy legfeljebb 24 órája elhunyt lényt érintve visszahozhatsz az életbe: {monkUltimateMercyFormula(monkLevel, derived.abilities.wis.modifier)} ÉP.</small>
+                  <label>Hány órája hunyt el a célpont?
+                    <input type="number" min={0} max={24} step="any" value={monkMercyDeathHours} onChange={event => { setMonkMercyDeathHours(event.currentTarget.value); setMonkMercyDeathConfirmed(false); }} />
+                  </label>
+                  <label><input type="checkbox" checked={monkMercyDeathConfirmed} onChange={event => setMonkMercyDeathConfirmed(event.currentTarget.checked)} /> Megerősítem, hogy a célpont elhunyt, legfeljebb 24 órája, és érintési távolságban van</label>
+                  <button type="button" className="ddb-secondary-button"
+                    disabled={!rollReady || pendingRolls > 0 || !monkMercyDeathConfirmed || monkMercyDeathHours.trim() === "" || !monkCanUseUltimateMercy(monkLevel, focus.current, character.monkMercyUltimateUsedSinceLongRest === true, character.turnActionUsage?.action === true, hasIncapacitatingCondition(character.conditions), Number(monkMercyDeathHours)) || reservedResources.current.has(focus.id)}
+                    onClick={async () => {
+                      const hours = Number(monkMercyDeathHours);
+                      const formula = monkUltimateMercyFormula(monkLevel, derived.abilities.wis.modifier);
+                      if (!monkMercyDeathConfirmed || monkMercyDeathHours.trim() === "" || !formula || !monkCanUseUltimateMercy(monkLevel, focus.current, character.monkMercyUltimateUsedSinceLongRest === true, character.turnActionUsage?.action === true, hasIncapacitatingCondition(character.conditions), hours) || !reserveResource(focus.id)) return;
+                      try {
+                        const result = await performRoll(formula, "Végső irgalom keze · feltámasztás ÉP", "heal", false);
+                        if (!result) return;
+                        setCharacter(current => {
+                          const uses = current.resources?.featureUses ?? {};
+                          const remaining = uses[focus.id] ?? focus.max;
+                          if (!monkCanUseUltimateMercy(monkLevel, remaining, current.monkMercyUltimateUsedSinceLongRest === true, current.turnActionUsage?.action === true, hasIncapacitatingCondition(current.conditions), hours)) return current;
+                          return { ...current, monkMercyUltimateUsedSinceLongRest: true, resources: { ...current.resources, featureUses: { ...uses, [focus.id]: remaining - 5 } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), action: true } };
+                        });
+                        setMonkMercyDeathConfirmed(false);
+                        setSpellCastNotice(`Végső irgalom keze: a célpont ${Math.max(0, result.total)} ÉP-vel visszatér az életbe. Eltűnik a Vak, Süket, Bénult, Mérgezett és Kábult állapota, ha volt ilyen. A célpont karakterlapján kézzel vezesd át.`);
+                      } finally { releaseResource(focus.id); }
+                    }}>Végső irgalom keze · feltámasztás (5 fókuszpont)</button>
+                  {character.monkMercyUltimateUsedSinceLongRest && <small>Már felhasználva. Hosszú pihenés után ismét elérhető.</small>}
                 </div>}
                 <div className="ddb-inline-edit" aria-label="Fókuszképességek">
                   {([
