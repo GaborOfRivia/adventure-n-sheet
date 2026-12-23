@@ -353,7 +353,7 @@
           "name": "Gyógyítás és ártás rohama",
           "level": 11,
           "activation": "free",
-          "description": "Csapások sorozata ütéseit díjmentesen Gyógyító kézzé alakíthatod; egy találó ütéshez díjmentes Ártó kezet adhatsz, körönként továbbra is csak egyszer. A két előny napi használatainak száma max(1, Bölcsességmódosító); hosszú pihenőkor visszatér.",
+          "description": "Csapások sorozata ütéseit díjmentesen Gyógyító kézzé alakíthatod; egy találó ütéshez díjmentes Ártó kezet adhatsz, körönként továbbra is csak egyszer. Ezekhez a sorozat közben nem kell további fókuszpont; az Ártó kéz továbbra is csak körönként egyszer használható, de nincs külön napi használati korlát.",
           "effects": []
         },
         {
