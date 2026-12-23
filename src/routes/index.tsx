@@ -781,18 +781,36 @@ function Index() {
       if (stopped || pending || !document.visibilityState || document.visibilityState === "hidden") return;
       pending = true;
       try {
-        const updated = await updateDarknessVfxFrame(obr, target, elapsedMs, spellVisualEffectsEnabled, spellVisualEffectsReduceMotion);
-        if (!updated) { stopped = true; window.clearInterval(timer); }
+        const updated = await updateDarknessVfxFrame(obr, target, elapsedMs, spellVisualEffectsEnabled, spellVisualEffectsReduceMotion || motionPreference.matches);
+        if (!updated) { stopped = true; stopTimer(); }
       } catch (error) {
         console.warn("Sötétség vizuális animációjának frissítése nem sikerült.", error);
         stopped = true;
-        window.clearInterval(timer);
+        stopTimer();
       } finally { pending = false; }
       elapsedMs += 500;
     };
-    const timer = window.setInterval(() => { void frame(); }, 500);
-    void frame();
-    return () => { stopped = true; window.clearInterval(timer); };
+    // Static preferences need a single update, not continuous scene traffic.
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: number | undefined;
+    const stopTimer = () => { if (timer !== undefined) window.clearInterval(timer); timer = undefined; };
+    const refresh = () => {
+      stopTimer();
+      if (stopped || document.visibilityState === "hidden") return;
+      void frame();
+      if (spellVisualEffectsEnabled && !spellVisualEffectsReduceMotion && !motionPreference.matches) {
+        timer = window.setInterval(() => { void frame(); }, 500);
+      }
+    };
+    motionPreference.addEventListener("change", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    refresh();
+    return () => {
+      stopped = true;
+      stopTimer();
+      motionPreference.removeEventListener("change", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [obr, hydrated, character.monkShadowDarknessActive,
       character.monkShadowDarknessMapMarkerId, character.monkShadowDarknessMapSceneId,
       character.concentrationSpell?.spellId, character.linkedToken, character.conditions,
