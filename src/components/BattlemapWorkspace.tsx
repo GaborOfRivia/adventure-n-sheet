@@ -6,6 +6,7 @@ import { TokenLayer, TokenPanel, useMapTokens } from "./BattlemapTokens";
 import { BattlemapVfxLayer, VfxPanel, useBattlemapVfx } from "./BattlemapVfx";
 import { unprojectMapPoint } from "./battlemapTokens";
 import {TerrainLayer,TerrainPanel,useTerrain} from "./TerrainWorkspace";
+import {LightingLayer,LocalLightPanel,useMapLighting} from "./LightingWorkspace";
 import "./BattlemapWorkspace.css";
 
 const GRID_KEY = "ans.vtt.grid";
@@ -51,6 +52,7 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
   const [lightingOpen,setLightingOpen]=useState(false);
   const [lighting,setLighting]=useState<"day"|"dusk"|"night">("day");
   const [lightStrength,setLightStrength]=useState(65);
+  const localLights=useMapLighting(asset ? asset.id ?? JSON.stringify([asset.name,asset.blob.size,asset.blob.type]) : null,grid.size);
   const [gridOpen,setGridOpen] = useState(false);
   const [status,setStatus] = useState("A helyi térkép betöltése…");
   const [error,setError] = useState("");
@@ -156,10 +158,10 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
 
   function pointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (!size || event.button !== 0 || pointers.current.size>=2) return;
-    if(vfx.armed||terrain.armed){
+    if(vfx.armed||terrain.armed||localLights.action){
       const bounds=event.currentTarget.getBoundingClientRect();
       const p=unprojectMapPoint({x:(event.clientX-bounds.left-view.x)/view.scale,y:(event.clientY-bounds.top-view.y)/view.scale},size,camera);
-      if(p&&p.x>=0&&p.x<=size.width&&p.y>=0&&p.y<=size.height){if(terrain.armed)terrain.place(p,size);else vfx.place(p);}
+      if(p&&p.x>=0&&p.x<=size.width&&p.y>=0&&p.y<=size.height){if(localLights.action)localLights.place(p);else if(terrain.armed)terrain.place(p,size);else vfx.place(p);}
       return;
     }
     const bounds=event.currentTarget.getBoundingClientRect();
@@ -204,10 +206,10 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
       <button type="button" className="ans-map-button" aria-expanded={gridOpen} onClick={()=>setGridOpen(!gridOpen)}><Grid2X2 size={17} aria-hidden="true" /> Rács</button>
       <button type="button" className="ans-map-button ans-map-view-toggle" aria-pressed={camera.mode==="tilted"} onClick={()=>{updateCamera({mode:camera.mode==="tilted"?"top":"tilted"});setCameraOpen(false);}}>2.5D</button>
       {camera.mode==="tilted"&&<button type="button" className="ans-map-button" aria-expanded={cameraOpen} onClick={()=>setCameraOpen(!cameraOpen)}>Kamera</button>}
-      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={tokenOpen} onClick={()=>{setTokenOpen(!tokenOpen);setTerrainOpen(false);terrain.cancel();vfx.cancel();setVfxOpen(false);}}>Tokenek</button>
-      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={vfxOpen} onClick={()=>{setVfxOpen(!vfxOpen);vfx.cancel();terrain.cancel();setTerrainOpen(false);setTokenOpen(false);}}>Effektek</button>
-      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={terrainOpen} onClick={()=>{setTerrainOpen(!terrainOpen);terrain.cancel();vfx.cancel();setVfxOpen(false);setTokenOpen(false);}}>Tereptárgyak</button>
-      <button type="button" className="ans-map-button" aria-expanded={lightingOpen} onClick={()=>setLightingOpen(!lightingOpen)}>Világítás</button>
+      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={tokenOpen} onClick={()=>{setTokenOpen(!tokenOpen);setLightingOpen(false);localLights.cancel();setTerrainOpen(false);terrain.cancel();vfx.cancel();setVfxOpen(false);}}>Tokenek</button>
+      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={vfxOpen} onClick={()=>{setVfxOpen(!vfxOpen);setLightingOpen(false);localLights.cancel();vfx.cancel();terrain.cancel();setTerrainOpen(false);setTokenOpen(false);}}>Effektek</button>
+      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={terrainOpen} onClick={()=>{setTerrainOpen(!terrainOpen);setLightingOpen(false);localLights.cancel();terrain.cancel();vfx.cancel();setVfxOpen(false);setTokenOpen(false);}}>Tereptárgyak</button>
+      <button type="button" className="ans-map-button" aria-expanded={lightingOpen} onClick={()=>{setLightingOpen(!lightingOpen);localLights.cancel();terrain.cancel();vfx.cancel();setTerrainOpen(false);setVfxOpen(false);setTokenOpen(false);}}>Világítás</button>
       {asset?.kind==="video"&&<button type="button" className="ans-map-button" disabled={!size} onClick={toggleVideo}>{videoPlaying?<Pause size={18} aria-hidden="true" />:<Play size={18} aria-hidden="true" />}{videoPlaying?"Szünet":"Lejátszás"}</button>}
       {asset&&<span className="ans-map-file" title={asset.name}>{asset.name}</span>}
     </div>
@@ -225,10 +227,11 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
       <button type="button" className="ans-map-button" onClick={()=>{updateCamera({tilt:DEFAULT_CAMERA.tilt,yaw:DEFAULT_CAMERA.yaw});setMiniature(0);}}>Kamera alaphelyzet</button>
     </div>}
     {lightingOpen&&<div className="ans-map-grid-controls"><label>Napszak <select value={lighting} onChange={event=>setLighting(event.target.value as typeof lighting)}><option value="day">Nappal</option><option value="dusk">Alkonyat</option><option value="night">Éjszaka</option></select></label><label>Hatás erőssége <input type="range" min={0} max={100} value={lightStrength} onChange={event=>setLightStrength(Number(event.target.value))}/> <span>{lightStrength}%</span></label></div>}
+    {lightingOpen&&size&&<LocalLightPanel control={localLights} tokens={tokenControl.tokens} gridSize={grid.size}/>}
     {tokenOpen&&size&&<TokenPanel control={tokenControl} size={size}/>}
     {size&&vfxOpen&&<VfxPanel control={vfx}/>}
     {terrainOpen&&size&&<TerrainPanel control={terrain}/>}
-    <div ref={viewport} className="ans-map-viewport" data-terrain-armed={terrain.armed} data-terrain-editing={terrainOpen} data-vfx-armed={vfx.armed} data-mode={camera.mode} data-loaded={!!size} tabIndex={0} aria-label="Térkép nézet"
+    <div ref={viewport} className="ans-map-viewport" data-light-armed={!!localLights.action} data-terrain-armed={terrain.armed} data-terrain-editing={terrainOpen} data-vfx-armed={vfx.armed} data-mode={camera.mode} data-loaded={!!size} tabIndex={0} aria-label="Térkép nézet"
       onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd}
       onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();loadFile(event.dataTransfer.files[0]);}}
       onKeyDown={event=>{if(!size)return;const shifts:Record<string,Point>={ArrowLeft:{x:40,y:0},ArrowRight:{x:-40,y:0},ArrowUp:{x:0,y:40},ArrowDown:{x:0,y:-40}};if(shifts[event.key]){event.preventDefault();const p=shifts[event.key];setView(v=>({...v,x:v.x+p.x,y:v.y+p.y}));}else if(event.key==="+"||event.key==="="){event.preventDefault();zoom(1.2);}else if(event.key==="-"){event.preventDefault();zoom(1/1.2);}}}>
@@ -242,7 +245,7 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
       {size&&<TerrainLayer control={terrain} size={size} camera={camera} view={view} grid={grid} viewport={viewport} editing={terrainOpen}/>}
       {size&&<TokenLayer control={tokenControl} size={size} grid={grid} camera={camera} view={view} viewport={viewport} onSelect={()=>setTokenOpen(true)}/>}
       {size&&<BattlemapVfxLayer control={vfx} size={size} camera={camera} view={view}/>}
-      {size&&lighting!=="day"&&<div aria-hidden="true" style={{position:"absolute",inset:0,pointerEvents:"none",zIndex:25,background:lighting==="night"?"#081633":"#8a401c",mixBlendMode:"multiply",opacity:lightStrength/100}}/>}
+      {size&&<LightingLayer control={localLights} tokens={tokenControl.tokens} terrain={terrain.objects} size={size} camera={camera} view={view} mode={lighting} strength={lightStrength} editing={lightingOpen}/> }
       {size&&camera.mode==="tilted"&&miniature>0&&<div aria-hidden="true" className="ans-map-miniature" style={{opacity:miniature/100}}><div/><div/></div>}
       {!size&&<div className="ans-map-empty">
         <ImagePlus size={42} aria-hidden="true" />

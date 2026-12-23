@@ -123,6 +123,30 @@ describe("battlemap workspace",()=>{
       expect(JSON.parse(localStorage.getItem(key)!)).toEqual([]);
     }finally{context.mockRestore();}
   });
+  it("places local lights through the lighting toolbar and saves shared coordinates across camera modes",async()=>{
+    await mount();await upload(new File(["gif"],"map.gif",{type:"image/gif"}));
+    const img=container.querySelector(".ans-map-plane img")!;
+    Object.defineProperty(img,"naturalWidth",{value:1000});Object.defineProperty(img,"naturalHeight",{value:800});
+    await act(async()=>img.dispatchEvent(new Event("load")));
+    const buttons=()=>[...container.querySelectorAll("button")];
+    const click=async(name:string)=>{await act(async()=>buttons().find(b=>b.textContent===name)!.click());};
+    await click("Világítás");
+    await click("Fényforrás elhelyezése");
+    const viewport=container.querySelector(".ans-map-viewport")!;
+    const context=vi.spyOn(HTMLCanvasElement.prototype,"getContext").mockReturnValue(null);
+    try{
+      await act(async()=>viewport.dispatchEvent(new MouseEvent("pointerdown",{bubbles:true,button:0,clientX:0,clientY:0})));
+      expect(container.querySelectorAll(".ans-light-marker")).toHaveLength(1);
+      const key=Object.keys(localStorage).find(k=>k.startsWith("ans.vtt.lights."))!;
+      const saved=localStorage.getItem(key);
+      expect(JSON.parse(saved!)[0].kind).toBe("torch");
+      await click("2.5D");
+      expect(container.querySelectorAll(".ans-light-marker")).toHaveLength(1);
+      expect(localStorage.getItem(key)).toBe(saved);
+      await click("Fényforrás törlése");
+      expect(JSON.parse(localStorage.getItem(key)!)).toEqual([]);
+    }finally{context.mockRestore();}
+  });
   it("shows a clear error for unsupported files",async()=>{
     await mount();await upload(new File(["test"],"bad.svg",{type:"image/svg+xml"}));
     expect(container.querySelector('[role="alert"]')?.textContent).toContain("Nem támogatott");
