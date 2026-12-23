@@ -76,6 +76,27 @@ describe("battlemap workspace",()=>{
     await act(async()=>toggle.click());
     expect(token.dataset.style).toBe("topdown");expect(token.querySelector("img")).not.toBeNull();
   });
+  it("offers a large spell library and supports two-point visual targeting",async()=>{
+    await mount();await upload(new File(["gif"],"map.gif",{type:"image/gif"}));
+    const img=container.querySelector(".ans-map-plane img")!;
+    Object.defineProperty(img,"naturalWidth",{value:1000});Object.defineProperty(img,"naturalHeight",{value:800});
+    await act(async()=>img.dispatchEvent(new Event("load")));
+    const buttons=()=>[...container.querySelectorAll("button")];
+    const click=async(name:string)=>{await act(async()=>buttons().find(b=>b.textContent===name)!.click());};
+    await click("Effektek");
+    expect(container.querySelectorAll(".ans-vfx-panel option[value]").length).toBeGreaterThan(40);
+    await click("Elhelyezés");
+    expect(container.querySelector(".ans-vfx-status")?.textContent).toContain("kiindulópontot");
+    const viewport=container.querySelector(".ans-map-viewport")!;
+    const context=vi.spyOn(HTMLCanvasElement.prototype,"getContext").mockReturnValue(null);
+    try {
+      await act(async()=>viewport.dispatchEvent(new MouseEvent("pointerdown",{bubbles:true,button:0,clientX:0,clientY:0})));
+      expect(container.querySelector(".ans-vfx-status")?.textContent).toContain("célpontot");
+      await act(async()=>viewport.dispatchEvent(new MouseEvent("pointerdown",{bubbles:true,button:0,clientX:1,clientY:1})));
+      expect(viewport.getAttribute("data-vfx-armed")).toBe("false");
+      await click("Effektek törlése");
+    }finally{context.mockRestore();}
+  });
   it("shows a clear error for unsupported files",async()=>{
     await mount();await upload(new File(["test"],"bad.svg",{type:"image/svg+xml"}));
     expect(container.querySelector('[role="alert"]')?.textContent).toContain("Nem támogatott");

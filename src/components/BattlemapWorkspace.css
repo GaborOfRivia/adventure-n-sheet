@@ -56,3 +56,14 @@
 .ans-token:focus-visible{outline:2px solid #f5ce78}
 .ans-token-placeholder{display:grid;place-items:center;width:100%;height:100%;background:#674b2c;color:#ffe9bc;font-weight:700;border-radius:50%;font-size:clamp(12px,2vw,28px)}
 @media(max-width:600px){.ans-token-panel{padding:7px;max-height:35vh}.ans-token-fields label{flex:1 1 43%;max-width:100%}.ans-token-tools select{flex:1;min-width:0}.ans-token-panel input[type=file]{width:100%}}
+
+.ans-vfx-panel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0;max-height:34vh;overflow:auto;background:#292119;padding:9px 14px;border-bottom:1px solid #816442;font-size:13px}
+.ans-vfx-panel label{display:flex;align-items:center;gap:6px;color:#edcf9f}
+.ans-vfx-panel select{min-height:40px;max-width:100%;background:#15100b;color:#f5e1be;border:1px solid #806346;border-radius:4px;padding:5px;font:inherit}
+.ans-vfx-panel input[type=range]{width:100px;accent-color:#d6ad70}
+.ans-vfx-panel input[type=checkbox]{accent-color:#d6ad70}
+.ans-vfx-status{flex-basis:100%;color:#e4cda7}
+.ans-vfx-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.ans-map-viewport[data-vfx-armed=true],.ans-map-viewport[data-vfx-armed=true]:active{cursor:crosshair}
+.ans-map-viewport[data-vfx-armed=true] .ans-token{pointer-events:none}
+@media(max-width:600px){.ans-vfx-panel{padding:7px;gap:6px}.ans-vfx-panel label:first-child{width:100%}.ans-vfx-panel label:first-child select{flex:1;min-width:0}}
