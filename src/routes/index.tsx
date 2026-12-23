@@ -715,6 +715,27 @@ function Index() {
   const background =
     backgrounds.find((item) => item.id === character.backgroundId) ?? backgrounds[0]!;
   const derived = deriveSheet(character, loadedContent);
+  // Remove only this character's drawing, and only on its original scene.
+  useEffect(() => {
+    if (!hydrated || !obr || !character.monkShadowDarknessMapMarkerId || !character.monkShadowDarknessMapSceneId) return;
+    if (character.concentrationSpell?.spellId === "darkness" && character.monkShadowDarknessActive === true && !hasIncapacitatingCondition(character.conditions)) return;
+    let cancelled = false;
+    const markerId = character.monkShadowDarknessMapMarkerId;
+    const originalSceneId = character.monkShadowDarknessMapSceneId;
+    void (async () => {
+      try {
+        if (!await obr.scene.isReady() || await obr.scene.getId() !== originalSceneId) return;
+        const item = (await obr.scene.items.getItems([markerId])).find(item => item.id === markerId);
+        if (item?.type === "SHAPE" && item.metadata?.["hu.dnd5e-karakterlap/shadow-darkness-owner"] === (character.linkedToken?.characterId ?? character.linkedToken?.id)) {
+          await obr.scene.items.deleteItems([markerId]);
+        }
+        if (!cancelled) setCharacter(current => current.monkShadowDarknessMapMarkerId === markerId ? { ...current, monkShadowDarknessActive: false, monkShadowDarknessMoveAvailable: false, monkShadowDarknessMapMarkerId: undefined, monkShadowDarknessMapSceneId: undefined } : current);
+      } catch (error) {
+        console.error("Sötétség területének eltávolítása sikertelen.", error);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [obr, hydrated, character.monkShadowDarknessActive, character.monkShadowDarknessMapMarkerId, character.monkShadowDarknessMapSceneId, character.concentrationSpell?.spellId, character.conditions, character.linkedToken]);
   useEffect(() => {
     if (!character.activeWildShapeFormId || !shouldEndWildShapeOnCondition(character.conditions)) return;
     setCharacter((current) => ({
