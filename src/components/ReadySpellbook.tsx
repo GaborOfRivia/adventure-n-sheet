@@ -30,13 +30,15 @@ interface Props {
   slots: DerivedSpellSlot[];
   ready: boolean;
   free: (spell: SpellRule) => boolean;
+  /** A class feature that casts without spending a spell slot (but may use another resource). */
+  featureCast?: (spell: SpellRule) => { label: string; available: boolean } | undefined;
   ritualOnly: (spell: SpellRule) => boolean;
   available: (spell: SpellRule) => DerivedSpellSlot[];
   targetCount?: (spell: SpellRule, level: number) => number | undefined;
   cast: (spell: SpellRule, ritual: boolean, level?: number) => void;
 }
 
-export function ReadySpellbook({ spells, slots, ready, free, ritualOnly, available, targetCount, cast }: Props) {
+export function ReadySpellbook({ spells, slots, ready, free, featureCast, ritualOnly, available, targetCount, cast }: Props) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("");
   const [levels, setLevels] = useState<Record<string, number>>({});
@@ -78,7 +80,8 @@ export function ReadySpellbook({ spells, slots, ready, free, ritualOnly, availab
           const Icon = school?.icon ?? BookOpen;
           const ritual = spell.ritual && level > 0;
           const only = ritualOnly(spell);
-          const noSlot = !level || free(spell);
+          const feature = featureCast?.(spell);
+          const noSlot = !level || free(spell) || !!feature;
           const options = only || noSlot ? [] : available(spell);
           const chosen = options.find(slot => slot.level === levels[spell.id]) ?? options[0];
           const count = targetCount?.(spell, chosen?.level ?? level);
@@ -94,13 +97,14 @@ export function ReadySpellbook({ spells, slots, ready, free, ritualOnly, availab
             </details>
             <div className="ready-actions">
               {count !== undefined && <small>Legfeljebb {count} célpont</small>}
+              {feature && <small>{feature.label} · varázshely nélkül</small>}
               {options.length > 0 && <select aria-label={spellDisplayName(spell) + " varázslathelye"} value={chosen?.level}
                 onChange={event => { const value = Number(event.target.value); setLevels(old => ({ ...old, [spell.id]: value })); }}>
                 {options.map(slot => <option key={slot.id} value={slot.level}>{slot.level}. szint · {slot.current}/{slot.max}</option>)}
               </select>}
-              {!only && <button type="button" className="ddb-primary-button" disabled={!ready || (!noSlot && !chosen)}
+              {!only && <button type="button" className="ddb-primary-button" disabled={!ready || (!noSlot && !chosen) || (feature !== undefined && !feature.available)}
                 onClick={() => cast(spell, false, chosen?.level)}>
-                {!noSlot && !chosen ? "Nincs varázslathely" : kind === "Elmondás" ? kind : "Elmondás · " + kind}
+                {feature && !feature.available ? "A kasztképesség most nem használható" : !noSlot && !chosen ? "Nincs varázslathely" : kind === "Elmondás" ? kind : "Elmondás · " + kind}
               </button>}
               {ritual && <button type="button" className="ddb-secondary-button" disabled={!ready} onClick={() => cast(spell, true)}>Rituálé · +10 perc</button>}
             </div>
