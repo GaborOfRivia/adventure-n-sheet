@@ -817,9 +817,18 @@ function Index() {
       characterTokenActiveSceneId, spellVisualEffectsEnabled, spellVisualEffectsReduceMotion]);
 
   useEffect(() => {
-    if (!character.monkShadowDarknessActive || !hasIncapacitatingCondition(character.conditions)) return;
-    setCharacter(current => ({ ...current, monkShadowDarknessActive: false, monkShadowDarknessMoveAvailable: false, concentrationSpell: current.concentrationSpell?.spellId === "darkness" ? undefined : current.concentrationSpell }));
-  }, [character.monkShadowDarknessActive, character.conditions]);
+    if (!character.monkShadowDarknessActive ||
+        (character.concentrationSpell?.spellId === "darkness" &&
+         !hasIncapacitatingCondition(character.conditions))) return;
+    // Keep the rules-only cast in sync when another spell replaces concentration,
+    // a duration expires, or the character becomes incapacitated.
+    setCharacter(current => current.monkShadowDarknessActive &&
+      (current.concentrationSpell?.spellId !== "darkness" ||
+       hasIncapacitatingCondition(current.conditions))
+      ? { ...current, monkShadowDarknessActive: false, monkShadowDarknessMoveAvailable: false,
+          concentrationSpell: current.concentrationSpell?.spellId === "darkness" ? undefined : current.concentrationSpell }
+      : current);
+  }, [character.monkShadowDarknessActive, character.concentrationSpell?.spellId, character.conditions]);
   useEffect(() => {
     if (!obr) return;
     const offReady = obr.scene.onReadyChange(ready => {
@@ -1927,7 +1936,7 @@ function Index() {
       monkMercyFlurryHealingRemaining: 0,
       monkMercyFlurryHarmWindowActive: false,
       monkShadowStepMeleeAdvantage: false,
-      monkShadowDarknessMoveAvailable: current.concentrationSpell?.spellId === "darkness" && current.monkShadowDarknessActive === true,
+      monkShadowDarknessMoveAvailable: current.concentrationSpell?.spellId === "darkness" && current.monkShadowDarknessActive === true && !!current.monkShadowDarknessMapMarkerId,
       monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1),
       psiWarriorGuardedMindAvailable: isPsiWarrior && fighterLevel >= 10 && current.conditions.some(condition => condition === "charmed" || condition === "frightened"),
       psiWarriorLeapActive: false,
@@ -5402,7 +5411,7 @@ function Index() {
                   {character.monkShadowDarknessActive && character.concentrationSpell?.spellId === "darkness" && <>
                     <small>Sötétség aktív: {remainingSpellDurationLabel(character.concentrationSpell.remainingSeconds ?? 600)}.</small>
                     <small role="status">{!character.monkShadowDarknessMapMarkerId ? "Token nélküli Sötétség: a saját varázslatodon átlátsz a szabály szerint, de a területet kézzel kell kezelni." : monkShadowOwnDarknessSight ? "Saját Sötétség: a szabály szerint átlátsz rajta. A jelölő tulajdonosa és térképe ellenőrizve." : "A saját Sötétségen átlátás szabálya csak a jelenlegi térképen igazolt, aktív saját jelölőnél alkalmazható."} A térképi látómező és köd automatikus módosítása nincs bekapcsolva.</small>
-                    <small>A köröd kezdetén egyszer, legfeljebb 60 lábon belülre mozgathatod a gömböt. A középpontot közvetlen térképkattintással jelöld ki.</small>
+                    {character.monkShadowDarknessMapMarkerId && <small>A köröd kezdetén egyszer, legfeljebb 60 lábon belülre mozgathatod a gömböt. A középpontot közvetlen térképkattintással jelöld ki.</small>}
                     <button type="button" className="ddb-secondary-button" disabled={!obr || monkShadowMapBusy || !character.monkShadowDarknessMapMarkerId || !character.monkShadowDarknessMoveAvailable} onClick={async () => {
                       if (!obr) return;
                       setMonkShadowMapPoint(null);
