@@ -1,7 +1,7 @@
 import { captureSelectedMapToken, readMapTargetDistance, type MapToken } from "@/lib/map-targeting";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
-import { monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC } from "@/lib/monk";
+import { monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -455,6 +455,9 @@ function Index() {
   const [monkUncannyMetabolismOffered, setMonkUncannyMetabolismOffered] = useState(false);
   const [monkDeflectIncomingDamage, setMonkDeflectIncomingDamage] = useState(0);
   const [monkSlowFallIncomingDamage, setMonkSlowFallIncomingDamage] = useState(0);
+  const [monkEvasionIncomingDamage, setMonkEvasionIncomingDamage] = useState(0);
+  const [monkEvasionSaveSuccess, setMonkEvasionSaveSuccess] = useState(true);
+  const [monkEvasionRemainingDamage, setMonkEvasionRemainingDamage] = useState<number | null>(null);
   const [monkStunningHitConfirmed, setMonkStunningHitConfirmed] = useState(false);
   const [monkStunningPendingSave, setMonkStunningPendingSave] = useState(false);
   const [monkSlowFallRemainingDamage, setMonkSlowFallRemainingDamage] = useState<number | null>(null);
@@ -1735,6 +1738,7 @@ function Index() {
       return;
     }
     setMonkSlowFallRemainingDamage(null);
+    setMonkEvasionRemainingDamage(null);
     setMonkStunningHitConfirmed(false);
     setMonkStunningPendingSave(false);
     setPsiStrikeOpportunity(null);
@@ -5024,6 +5028,43 @@ function Index() {
                     }}>Sikerült · felezett sebesség, következő támadás előnyös</button>
                   </div>}
                   {character.monkStunningStrikeUsedThisTurn && !monkStunningPendingSave && <small>Ezen a körön már használtad. A következő saját kör kezdetekor újra használható.</small>}
+                </div>}
+                {monkLevel >= 7 && <div className="ddb-inline-edit" aria-label="Szerzetes Kitérés">
+                  <strong>Kitérés · 7. szint · passzív</strong>
+                  <small>Csak olyan hatásra, amelynél egy sikeres Ügyesség mentődobás normálisan felezné a sebzést. Sikeres mentő: 0 sebzés; sikertelen mentő: fele sebzés. Cselekvőképtelenül nem működik.</small>
+                  <label>Beérkező teljes sebzés
+                    <input type="number" min={0} step={1} value={monkEvasionIncomingDamage} onChange={(event) => {
+                      setMonkEvasionIncomingDamage(Math.max(0, Math.trunc(Number(event.currentTarget.value) || 0)));
+                      setMonkEvasionRemainingDamage(null);
+                    }} />
+                  </label>
+                  <label>Ügyesség mentődobás eredménye
+                    <select value={monkEvasionSaveSuccess ? "success" : "failure"} onChange={(event) => {
+                      setMonkEvasionSaveSuccess(event.currentTarget.value === "success");
+                      setMonkEvasionRemainingDamage(null);
+                    }}>
+                      <option value="success">Sikerült</option>
+                      <option value="failure">Elbukta</option>
+                    </select>
+                  </label>
+                  <button type="button" className="ddb-secondary-button" onClick={() => {
+                    const result = monkResolveEvasion(monkLevel, monkEvasionIncomingDamage, monkEvasionSaveSuccess, hasIncapacitatingCondition(character.conditions), true);
+                    if (!result) return;
+                    setMonkEvasionRemainingDamage(result.damageTaken);
+                    setSpellCastNotice(result.evasionApplied
+                      ? `Kitérés: ${result.damagePrevented} sebzést elkerültél; ${result.damageTaken} maradt.`
+                      : `Kitérés jelenleg nem használható (cselekvőképtelen állapot); a mentődobás alapján ${result.damageTaken} sebzés maradt.`);
+                  }}>Kitérés kiszámítása</button>
+                  {monkEvasionRemainingDamage !== null && <div className="ddb-inline-edit">
+                    <strong>Alkalmazandó sebzés: {monkEvasionRemainingDamage}</strong>
+                    <button type="button" className="ddb-secondary-button" disabled={monkEvasionRemainingDamage === 0} onClick={() => {
+                      const amount = monkEvasionRemainingDamage;
+                      setCharacter(current => adjustHitPoints(current, derived.hitPoints.max, "damage", amount));
+                      setMonkEvasionRemainingDamage(null);
+                      setSpellCastNotice(`Kitérés után ${amount} sebzés ÉP-re átvezetve.`);
+                    }}>Sebzés alkalmazása az ÉP-re</button>
+                    <button type="button" className="ddb-secondary-button" onClick={() => setMonkEvasionRemainingDamage(null)}>A sebzést már kezeltem</button>
+                  </div>}
                 </div>}
                 {monkLevel >= 4 && <div className="ddb-inline-edit" aria-label="Lassú zuhanás">
                   <strong>Lassú zuhanás · reakció</strong>
