@@ -1,26 +1,5 @@
 .ans-home{--ans-gold:#e9c78b;--ans-dark:#1b120d;min-height:100vh;min-height:100svh;background:#120d09;color:#f5e5c7;font-family:Inter,system-ui,sans-serif}
-.ans-entrance{position:relative;display:grid;place-items:center;min-height:100vh;min-height:100svh;overflow:hidden;isolation:isolate;background:#1a110b}
-.ans-entrance-backdrop{position:absolute;inset:-35px;background:url('/adventure-entrance.webp') center 53%/cover no-repeat;filter:blur(19px) brightness(.46);z-index:-1}
-.ans-entrance-photo{position:relative;isolation:isolate;width:min(100vw,75vh);width:min(100vw,75svh);aspect-ratio:3/4;background:url('/adventure-entrance.webp') center/100% 100% no-repeat;transform-origin:47.8% 62%;perspective:1100px;box-shadow:0 0 90px 20px #0009}
-.ans-doorway,.ans-door-leaf,.ans-door-target{position:absolute;left:30.2%;top:35.4%;width:35.2%;height:47.6%;border-radius:50% 50% 0 0 / 28% 28% 0 0}
-.ans-doorway{background:radial-gradient(ellipse at 48% 39%,#d89a4c 0%,#63391c 32%,#231109 65%,#0d0806 100%);opacity:0;box-shadow:inset 0 0 25px 10px #0e0805}
-.ans-door-leaf{background-image:url('/adventure-entrance.webp');background-repeat:no-repeat;background-size:284.0909% 210.084%;background-position:46.6049% 67.5573%;transform-origin:right center;backface-visibility:hidden;visibility:hidden;will-change:transform}
-.ans-door-target{z-index:2;display:flex;align-items:flex-end;justify-content:center;padding:0 3px 8%;border:0;background:transparent;cursor:pointer;color:#ffe7b6;-webkit-tap-highlight-color:transparent}
-.ans-door-target span{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:8px 13px;border:1px solid #d5ad70;border-radius:4px;background:linear-gradient(180deg,#49301cfa,#211309fa);box-shadow:0 4px 18px #000b;font-weight:650;font-size:clamp(12px,2.7vw,16px);white-space:nowrap;transition:box-shadow .2s,transform .2s}
-.ans-door-target:hover span,.ans-door-target:focus-visible span{box-shadow:0 0 24px #e6a650aa;transform:translateY(-3px)}
-.ans-door-target:focus-visible,.ans-portal:focus-visible,.ans-skip:focus-visible{outline:2px solid #ffe6aa;outline-offset:3px}
-.ans-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,#09060366 100%)}
-.ans-home[data-phase='opening'] .ans-doorway{opacity:1}
-.ans-home[data-phase='opening'] .ans-door-leaf{visibility:visible;animation:ans-open-door 1s cubic-bezier(.15,.55,.3,1) forwards}
-.ans-home[data-phase='opening'] .ans-door-target{visibility:hidden}
-.ans-home[data-phase='opening'] .ans-entrance-photo{animation:ans-camera 1.8s cubic-bezier(.55,.02,.7,1) forwards}
-.ans-home[data-phase='opening'] .ans-vignette{animation:ans-fade 1.8s ease-in forwards}
 .ans-skip{position:absolute;z-index:5;right:18px;top:18px;border:1px solid #c29965;background:#120d09d9;color:#ffe1b3;padding:10px 14px;border-radius:5px;cursor:pointer}
-@keyframes ans-open-door{from{transform:rotateY(0)}to{transform:rotateY(105deg)}}
-@keyframes ans-camera{0%,20%{transform:scale(1)}100%{transform:scale(6.6)}}
-@keyframes ans-fade{0%,66%{background-color:transparent}100%{background-color:#120d09}}
-.ans-hall{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:clamp(25px,6vw,72px);position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 12%,#7b492b66,transparent 58%),linear-gradient(145deg,#24170f,#100b08 72%);animation:ans-menu-in .55s ease-out both}
-.ans-hall::before{content:'';position:absolute;inset:12px;border:1px solid #bb8b5255;pointer-events:none;z-index:-1}
 .ans-hall-header{text-align:center;margin:0 0 34px}
 .ans-hall-brand{font-family:Cinzel,Georgia,serif;color:#d4a970;font-size:clamp(18px,4vw,27px);margin:0 0 14px;letter-spacing:.045em}
 .ans-hall h1{color:#f5e2c1;font-family:Cinzel,Georgia,serif;font-size:clamp(26px,5.2vw,52px);line-height:1.2;font-weight:600;margin:0;outline:none}
@@ -30,43 +9,41 @@
 .ans-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ans-sheet-return{display:inline-flex!important;align-items:center;gap:5px;min-height:44px;background:transparent;color:inherit;padding:5px 8px;border:1px solid currentColor;border-radius:5px;cursor:pointer;font-size:12px}
 @keyframes ans-menu-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
-@media(max-width:600px){.ans-portal-grid{grid-template-columns:1fr;gap:10px}.ans-portal{min-height:78px;padding:15px}.ans-hall-header{margin-bottom:24px}.ans-hall::before{inset:7px}.ans-door-target span{gap:4px;padding:8px}.ans-door-target span svg:last-child{display:none}}
 @media(prefers-reduced-motion:reduce){.ans-home *,.ans-home *::before,.ans-home *::after{animation:none!important;transition:none!important}}
-
-/* The canvas stays mounted as the camera travels from the guard to the bar. */
-.ans-world{min-height:100vh;min-height:100svh;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#7f4826,#211309 72%)}
-.ans-world-scene{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 30%,#7f4826,#211309 72%)}
-.ans-world-canvas{width:100%;height:100%;display:block;touch-action:pan-y;opacity:0;transition:opacity .55s}
-.ans-world-scene[data-status='ready'] .ans-world-canvas{opacity:1}
-.ans-world-loading,.ans-world-fallback{position:absolute;top:20px;left:50%;transform:translateX(-50%);margin:0;padding:8px 14px;text-align:center;background:#20150de8;color:#f5deb8;border:1px solid #a87b4c;border-radius:4px;font-size:13px;max-width:90%;width:max-content}
 .ans-guard-panel{position:relative;z-index:1;align-self:center;width:min(92%,660px);padding:clamp(18px,3vw,30px);margin:0 0 max(24px,env(safe-area-inset-bottom));border:1px solid #c69b61;border-radius:8px;background:linear-gradient(145deg,#2c1c12f5,#140d09f5);box-shadow:0 15px 65px #000b;text-align:center;animation:ans-menu-in .35s ease-out both}
 .ans-guard-name{font-family:Cinzel,Georgia,serif;color:#d9af72;font-size:clamp(14px,3vw,19px);margin:0 0 7px}
 .ans-guard-panel h1{font-family:Cinzel,Georgia,serif;font-size:clamp(24px,5vw,36px);color:#f9e3bc;margin:0 0 12px;outline:none}
 .ans-guard-panel>p:not(.ans-guard-name){max-width:470px;margin:0 auto 18px;font-size:14px;line-height:1.55;color:#dec8ab}
 .ans-guest{display:inline-flex;gap:12px;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;font-weight:650;font-size:15px;cursor:pointer;background:linear-gradient(#78512e,#48301c);border:1px solid #dfb475;border-radius:5px;color:#ffebc5;width:min(100%,360px)}
 .ans-guest:hover,.ans-guest:focus-visible{background:#845b35;outline:2px solid #f5d399;outline-offset:3px}
-.ans-hall--in-world{width:100%;background:linear-gradient(180deg,#100a0638,#100a0670 42%,#100a06cc 100%);justify-content:flex-end;padding-bottom:clamp(36px,7vh,86px)}
-.ans-hall--in-world .ans-hall-header{text-shadow:0 2px 8px #000;margin-bottom:20px}
-.ans-hall--in-world .ans-portal{background:linear-gradient(140deg,#49301ef2,#24170ff5)}
-@media(max-width:600px){.ans-guard-panel{margin-bottom:20px;padding:16px}.ans-hall--in-world{padding-bottom:22px}.ans-world .ans-hall h1{font-size:clamp(21px,5vw,34px)}}
-
-
-/* Full-size reference portrait during dialogue, without interrupting the mounted camera. */
-.ans-guard-portrait{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .55s ease,transform .8s ease;transform:scale(1.025);background:#20150d}
-.ans-guard-portrait::before{content:"";position:absolute;inset:-22px;background:url('/adventure-orc-bouncer.jpg') center 35%/cover no-repeat;filter:blur(20px) brightness(.42)}
-.ans-guard-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center top}
-.ans-guard-portrait::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,#120d0955 72%,#120d09c4 100%);box-shadow:inset 0 0 85px #0005}
-.ans-home[data-phase='checkpoint'] .ans-guard-portrait{opacity:1;transform:scale(1)}
-.ans-home[data-phase='checkpoint'] .ans-guard-panel{background:linear-gradient(145deg,#2c1c12f2,#140d09f5)}
-@media(min-width:761px) and (min-aspect-ratio:6/5){
-  .ans-home[data-phase='checkpoint'] .ans-world{justify-content:center;align-items:flex-end}
-  .ans-guard-portrait img{width:63%;object-fit:contain;object-position:center center}
-  .ans-guard-portrait::after{background:linear-gradient(90deg,transparent 28%,#120d0938 58%,#120d09b8 100%)}
-  .ans-home[data-phase='checkpoint'] .ans-guard-panel{align-self:flex-end;width:min(37%,500px);margin:24px clamp(22px,5vw,88px) 24px 0}
+/* A single real video, with matching keyframes for reduced-motion and media-error fallback. */
+.ans-home{--ans-frame:url('/adventure-intro-poster.webp');--ans-frame-width:min(100vw,56.25vh);--ans-frame-width:min(100vw,56.25svh)}
+.ans-home[data-phase='checkpoint'],.ans-home[data-phase='walking']{--ans-frame:url('/adventure-guard-frame.webp')}
+.ans-home[data-phase='menu']{--ans-frame:url('/adventure-bar-frame.webp')}
+.ans-cinema{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:100vh;min-height:100svh;overflow:hidden;background:#1a110b}
+.ans-cinema-backdrop{position:absolute;inset:-28px;background:var(--ans-frame) center 38%/cover no-repeat;filter:blur(20px) brightness(.42);z-index:-2}
+.ans-cinema-frame{position:absolute;inset:0;z-index:-1;pointer-events:none;display:grid;place-items:center}
+.ans-cinema-frame::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 65px #0005}
+.ans-cinema-video,.ans-cinema-still{position:absolute;inset:0;margin:auto;width:var(--ans-frame-width);height:100%;object-fit:cover;object-position:center;background:var(--ans-frame) center/cover no-repeat}
+.ans-home[data-static='true'] .ans-cinema-video,.ans-home[data-phase='door'] .ans-cinema-video{visibility:hidden}
+.ans-door-target{z-index:2;position:absolute;bottom:20%;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;min-width:132px;min-height:48px;color:#ffe7b6;background:linear-gradient(180deg,#49301cfa,#211309fa);border:1px solid #d5ad70;border-radius:4px;box-shadow:0 4px 18px #000b;cursor:pointer;padding:9px 16px}
+.ans-door-target span{display:flex;align-items:center;gap:7px;white-space:nowrap;font-weight:650;font-size:16px}
+.ans-door-target:hover,.ans-door-target:focus-visible{box-shadow:0 0 24px #e6a650aa}
+.ans-door-target:focus-visible,.ans-portal:focus-visible,.ans-skip:focus-visible{outline:2px solid #ffe6aa;outline-offset:3px}
+.ans-guard-panel{width:min(92%,660px);background:linear-gradient(145deg,#2c1c12f2,#140d09f5);margin:0 0 max(18px,env(safe-area-inset-bottom))}
+.ans-hall{width:100%;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:clamp(20px,5vw,56px);min-height:100vh;min-height:100svh;background:linear-gradient(180deg,transparent 22%,#100a0650 48%,#100a06ed 100%);animation:ans-menu-in .5s ease-out both}
+.ans-hall-header{text-shadow:0 2px 8px #000;margin-bottom:20px}
+.ans-portal{background:linear-gradient(140deg,#49301ef2,#24170ff5)}
+@media(min-width:900px) and (min-aspect-ratio:6/5){
+  .ans-home[data-phase='checkpoint'] .ans-cinema{justify-content:center;align-items:flex-end}
+  .ans-home[data-phase='checkpoint'] .ans-guard-panel{align-self:flex-end;width:min(34%,500px);margin:24px clamp(18px,3vw,60px) 24px 0}
 }
-@media(max-width:760px),(max-aspect-ratio:6/5){
-  .ans-guard-portrait img{object-fit:cover;object-position:center 20%}
-  .ans-home[data-phase='checkpoint'] .ans-world{min-height:max(100svh,510px)}
-  .ans-home[data-phase='checkpoint'] .ans-guard-panel{margin-bottom:max(12px,env(safe-area-inset-bottom))}
+@media(max-width:600px){
+  .ans-home{--ans-frame-width:100vw}
+  .ans-portal-grid{grid-template-columns:1fr;gap:10px}
+  .ans-portal{min-height:70px;padding:13px}
+  .ans-hall-header{margin-bottom:18px}
+  .ans-guard-panel{padding:16px}
   .ans-guest{width:100%}
+  .ans-home[data-phase='checkpoint'] .ans-cinema{min-height:max(100svh,510px)}
 }
