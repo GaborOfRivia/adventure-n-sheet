@@ -4,7 +4,7 @@ import { resolveSpellEffectStyle } from "@/lib/spell-visual-effects";
 import { removeOwnedDarknessEffect, createDarknessVfxRings, removeDarknessVfxRings, updateDarknessVfxFrame } from "@/lib/spell-visual-runtime";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
-import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowSeesOwnDarkness, monkShadowSphereDiameterPixels, monkShadowCanRelocate, monkShadowStepAllowed, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
+import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkShadowDarknessCastMode, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowSeesOwnDarkness, monkShadowSphereDiameterPixels, monkShadowCanRelocate, monkShadowStepAllowed, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -2735,11 +2735,14 @@ function Index() {
 
   async function castMonkShadowDarkness() {
     const focus = derived.resources.find(resource => resource.id === "monk.monks-focus");
-    if (monkLevel < 3 || character.subclasses?.monk !== "warrior-of-shadow" || !focus ||
-        focus.current < 1 || !rollReady || monkShadowMapBusy ||
-        character.monkShadowDarknessActive || !!character.monkShadowDarknessMapMarkerId ||
-        character.turnActionUsage?.action === true ||
-        hasIncapacitatingCondition(character.conditions) || reservedResources.current.has(focus.id)) {
+    const mode = monkShadowDarknessCastMode(
+      monkLevel, character.subclasses?.monk === "warrior-of-shadow",
+      focus?.current ?? 0, character.turnActionUsage?.action === true,
+      hasIncapacitatingCondition(character.conditions),
+      character.monkShadowDarknessActive === true, !!character.monkShadowDarknessMapMarkerId,
+      !!obr && !!character.linkedToken && characterTokenSceneState === "ready",
+    );
+    if (!focus || !rollReady || monkShadowMapBusy || reservedResources.current.has(focus.id) || mode === "unavailable") {
       setRollError("A Sötétséghez 1 fókuszpont és egy szabad akció szükséges; aktív Sötétség mellett nem kezdhető újabb.");
       return;
     }
@@ -2748,8 +2751,7 @@ function Index() {
     try {
       // A linked token is optional. No token means rules-only casting with
       // concentration and Focus, without creating any shared map item.
-      const linkedOnCurrentScene = !!obr && !!character.linkedToken && characterTokenSceneState === "ready";
-      if (!linkedOnCurrentScene) {
+      if (mode === "rules-only") {
         setCharacter(current => {
           const uses = current.resources?.featureUses ?? {};
           const remaining = uses[focus.id] ?? focus.max;
@@ -9072,12 +9074,16 @@ function Index() {
                 targetCount={spellTargetCountForSlot}
                 free={spell => spell.id === "guiding-bolt" && !!starMap && (featureResource(starMap)?.current ?? 0) > 0}
                 featureCast={spell => spell.id === "darkness" && monkLevel >= 3 && character.subclasses?.monk === "warrior-of-shadow"
-                  ? { label: "Árnyművészet · 1 fókuszpont" +
-                    (!character.linkedToken || characterTokenSceneState !== "ready" ? " · token nélkül" : " · térképen"),
-                    available: !monkShadowMapBusy && !character.monkShadowDarknessActive &&
-                    !character.monkShadowDarknessMapMarkerId && !character.turnActionUsage?.action &&
-                    !hasIncapacitatingCondition(character.conditions) &&
-                    (derived.resources.find(resource => resource.id === "monk.monks-focus")?.current ?? 0) >= 1 }
+                  ? (() => {
+                    const mode = monkShadowDarknessCastMode(
+                      monkLevel, true, derived.resources.find(resource => resource.id === "monk.monks-focus")?.current ?? 0,
+                      character.turnActionUsage?.action === true, hasIncapacitatingCondition(character.conditions),
+                      character.monkShadowDarknessActive === true, !!character.monkShadowDarknessMapMarkerId,
+                      !!obr && !!character.linkedToken && characterTokenSceneState === "ready",
+                    );
+                    return { label: "Árnyművészet · 1 fókuszpont" + (mode === "map" ? " · térképen" : " · token nélkül"),
+                      available: mode !== "unavailable" && !monkShadowMapBusy };
+                  })()
                   : undefined}
                 ritualOnly={ritualOnly}
                 cast={(spell, ritual, level) => void castSpell(spell, false, ritual, level)}
