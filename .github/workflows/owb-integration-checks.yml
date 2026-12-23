@@ -19,5 +19,13 @@ jobs:
         with:
           node-version: 22
       - run: npm install --legacy-peer-deps
-      - run: npm run build
+      - name: Build and verify Owlbear browser dependencies
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee /tmp/owlbear-build.log
+          if grep -E 'Module "(node:)?events" has been externalized for browser compatibility' /tmp/owlbear-build.log; then
+            echo "Owlbear EventEmitter is missing from the browser bundle"
+            exit 1
+          fi
       - run: npm test
