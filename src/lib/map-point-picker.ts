@@ -31,9 +31,18 @@ export async function registerMapPointPicker(obr: OBR): Promise<void> {
       const current = PENDING.get(obr);
       if (!current) return false;
       if (!Number.isFinite(event.pointerPosition.x) || !Number.isFinite(event.pointerPosition.y)) return false;
-      PENDING.delete(obr);
-      current.resolve({ sceneId: current.sceneId, position: { x: event.pointerPosition.x, y: event.pointerPosition.y } });
-      void obr.tool.activateTool(current.oldTool).catch(() => undefined);
+      // Do not accept clicks if the scene changed while the picker was active.
+      void obr.scene.getId().then(sceneId => {
+        if (PENDING.get(obr) !== current) return;
+        PENDING.delete(obr);
+        if (sceneId !== current.sceneId) current.reject(new Error("A térkép megváltozott; válassz új célpontot."));
+        else current.resolve({ sceneId: current.sceneId, position: { x: event.pointerPosition.x, y: event.pointerPosition.y } });
+        void obr.tool.activateTool(current.oldTool).catch(() => undefined);
+      }).catch(() => {
+        if (PENDING.get(obr) !== current) return;
+        PENDING.delete(obr);
+        current.reject(new Error("A célpont térképe nem ellenőrizhető."));
+      });
       return false;
     },
   });
