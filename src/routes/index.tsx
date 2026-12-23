@@ -715,6 +715,10 @@ function Index() {
   const background =
     backgrounds.find((item) => item.id === character.backgroundId) ?? backgrounds[0]!;
   const derived = deriveSheet(character, loadedContent);
+  useEffect(() => {
+    if (!character.monkShadowDarknessActive || !hasIncapacitatingCondition(character.conditions)) return;
+    setCharacter(current => ({ ...current, monkShadowDarknessActive: false, monkShadowDarknessMoveAvailable: false, concentrationSpell: current.concentrationSpell?.spellId === "darkness" ? undefined : current.concentrationSpell }));
+  }, [character.monkShadowDarknessActive, character.conditions]);
   // Remove only this character's drawing, and only on its original scene.
   useEffect(() => {
     if (!hydrated || !obr || !character.monkShadowDarknessMapMarkerId || !character.monkShadowDarknessMapSceneId) return;
@@ -735,7 +739,7 @@ function Index() {
       }
     })();
     return () => { cancelled = true; };
-  }, [obr, hydrated, character.monkShadowDarknessActive, character.monkShadowDarknessMapMarkerId, character.monkShadowDarknessMapSceneId, character.concentrationSpell?.spellId, character.conditions, character.linkedToken]);
+  }, [obr, hydrated, character.monkShadowDarknessActive, character.monkShadowDarknessMapMarkerId, character.monkShadowDarknessMapSceneId, character.concentrationSpell?.spellId, character.conditions, character.linkedToken, characterTokenActiveSceneId]);
   useEffect(() => {
     if (!character.activeWildShapeFormId || !shouldEndWildShapeOnCondition(character.conditions)) return;
     setCharacter((current) => ({
@@ -5189,9 +5193,9 @@ function Index() {
                   <small>Sötétség varázslat · 1 fókuszpont · összetevők nélkül; a saját Sötétséged területén látsz. A varázslat összpontosítást igényel, legfeljebb 10 percig tart.</small>
                   <small>A gömb középpontja kezdetben a saját tokened közepe. A mozgatás térképen kijelölt helyjelölővel történik.</small>
                   <button type="button" className="ddb-secondary-button"
-                    disabled={!obr || monkShadowMapBusy || !character.linkedToken || characterTokenSceneState !== "ready" || focus.current < 1 || character.turnActionUsage?.action === true || hasIncapacitatingCondition(character.conditions) || reservedResources.current.has(focus.id)}
+                    disabled={!obr || monkShadowMapBusy || !!character.monkShadowDarknessMapMarkerId || !character.linkedToken || characterTokenSceneState !== "ready" || focus.current < 1 || character.turnActionUsage?.action === true || hasIncapacitatingCondition(character.conditions) || reservedResources.current.has(focus.id)}
                     onClick={async () => {
-                      if (!obr || !character.linkedToken || !reserveResource(focus.id)) return;
+                      if (!obr || !character.linkedToken || character.monkShadowDarknessMapMarkerId || !reserveResource(focus.id)) return;
                       setMonkShadowMapBusy(true);
                       try {
                         const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenPreferredId ?? undefined);
@@ -5245,6 +5249,7 @@ function Index() {
                     }}>Sötétség mozgatása a kijelölt helyre</button>
                     <button type="button" className="ddb-secondary-button" onClick={() => setCharacter(current => ({ ...current, monkShadowDarknessActive: false, monkShadowDarknessMoveAvailable: false, concentrationSpell: current.concentrationSpell?.spellId === "darkness" ? undefined : current.concentrationSpell }))}>Sötétség megszüntetése</button>
                   </>}
+                  {character.monkShadowDarknessMapMarkerId && !character.monkShadowDarknessActive && <small>A korábbi jelölő eltávolításához térj vissza az eredeti térképre. Addig új Sötétség nem hozható létre.</small>}
                   {monkShadowMapNotice && <small role="status">{monkShadowMapNotice}</small>}
                   <small>Sötétlátás: {derived.darkvisionFeet} láb (automatikusan számítva az érzékeknél).</small>
                   <small>Kisebb illúzió: ismert varázstrükk, varázslási tulajdonságod a Bölcsesség.</small>
