@@ -190,6 +190,8 @@ export interface Character {
   /** Once per turn limit of the Monk Stunning Strike option. */
   monkStunningStrikeUsedThisTurn?: boolean;
   monkSelfRestorationUsedThisTurn?: boolean;
+  /** Remaining full turn intervals of Monk Superior Defense. */
+  monkSuperiorDefenseRounds?: number;
   heroicInspiration?: boolean;
   /** Per-round action economy markers; manually adjustable and reset at the start of a new turn. */
   turnActionUsage?: { action: boolean; bonusAction: boolean; reaction: boolean };
@@ -491,6 +493,7 @@ export function defaultCharacter(): Character {
     fighterChampionTurnStarted: false,
     monkStunningStrikeUsedThisTurn: false,
     monkSelfRestorationUsedThisTurn: false,
+    monkSuperiorDefenseRounds: 0,
     heroicInspiration: false,
     turnActionUsage: { action: false, bonusAction: false, reaction: false },
     resources: {
@@ -1184,6 +1187,7 @@ export function normalizeCharacter(
     fighterWeaponMasteryChangedSinceLongRest: r.fighterWeaponMasteryChangedSinceLongRest === true,
     monkStunningStrikeUsedThisTurn: r.monkStunningStrikeUsedThisTurn === true,
     monkSelfRestorationUsedThisTurn: r.monkSelfRestorationUsedThisTurn === true,
+    monkSuperiorDefenseRounds: Number.isSafeInteger(r.monkSuperiorDefenseRounds) ? Math.min(10, Math.max(0, r.monkSuperiorDefenseRounds ?? 0)) : 0,
     psiWarriorStrikeUsedThisTurn: r.psiWarriorStrikeUsedThisTurn === true,
     psiWarriorGuardedMindAvailable: r.psiWarriorGuardedMindAvailable === true,
     psiWarriorLeapActive: r.psiWarriorLeapActive === true,
