@@ -189,6 +189,8 @@ export interface Character {
   fighterChampionTurnStarted?: boolean;
   /** Once per turn limit of the Monk Stunning Strike option. */
   monkStunningStrikeUsedThisTurn?: boolean;
+  /** Once per Monk turn, Warrior of Mercy may add Hand of Harm to a hit. */
+  monkMercyHandOfHarmUsedThisTurn?: boolean;
   monkSelfRestorationUsedThisTurn?: boolean;
   /** Remaining full turn intervals of Monk Superior Defense. */
   monkSuperiorDefenseRounds?: number;
@@ -493,6 +495,7 @@ export function defaultCharacter(): Character {
     combatActive: false,
     fighterChampionTurnStarted: false,
     monkStunningStrikeUsedThisTurn: false,
+    monkMercyHandOfHarmUsedThisTurn: false,
     monkSelfRestorationUsedThisTurn: false,
     monkSuperiorDefenseRounds: 0,
     monkMercyFlurryHealingAvailable: false,
@@ -1188,6 +1191,7 @@ export function normalizeCharacter(
       : [],
     fighterWeaponMasteryChangedSinceLongRest: r.fighterWeaponMasteryChangedSinceLongRest === true,
     monkStunningStrikeUsedThisTurn: r.monkStunningStrikeUsedThisTurn === true,
+    monkMercyHandOfHarmUsedThisTurn: r.monkMercyHandOfHarmUsedThisTurn === true,
     monkSelfRestorationUsedThisTurn: r.monkSelfRestorationUsedThisTurn === true,
     monkMercyFlurryHealingAvailable: r.monkMercyFlurryHealingAvailable === true,
     monkSuperiorDefenseRounds: Number.isSafeInteger(r.monkSuperiorDefenseRounds) ? Math.min(10, Math.max(0, r.monkSuperiorDefenseRounds ?? 0)) : 0,
