@@ -2,8 +2,6 @@ import type { OBR } from "./obr";
 import { NS } from "./obr";
 import { resolveSpellEffectStyle } from "./spell-visual-effects";
 
-export const DARKNESS_VFX_KEY = `${NS}/shadow-darkness-vfx`;
-
 /** Passive, cosmetic updates of an existing Shadow Arts sphere. No extra scene items are created. */
 export function darknessVfxFrame(elapsedMs: number, enabled = true, reducedMotion = false): { fillOpacity: number; strokeOpacity: number; strokeWidth: number } {
   const style = resolveSpellEffectStyle("darkness", enabled, reducedMotion);
