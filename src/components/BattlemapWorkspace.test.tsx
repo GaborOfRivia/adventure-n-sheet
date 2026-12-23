@@ -3,8 +3,13 @@ import { act } from "react";
 import { createRoot,type Root } from "react-dom/client";
 import { afterEach,beforeEach,describe,expect,it,vi } from "vitest";
 import { BattlemapWorkspace } from "./BattlemapWorkspace";
+import { readTokens,saveTokens } from "./battlemapTokens";
 import { saveLocalMap } from "./battlemapStorage";
 vi.mock("./battlemapStorage",()=>({readLocalMap:vi.fn(async()=>undefined),saveLocalMap:vi.fn(async()=>undefined)}));
+vi.mock("./battlemapTokens",async(importOriginal)=>{
+  const actual=await importOriginal<typeof import("./battlemapTokens")>();
+  return {...actual,readTokens:vi.fn(async()=>[]),saveTokens:vi.fn(async()=>{})};
+});
 let container:HTMLDivElement,root:Root;
 beforeEach(()=>{
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
@@ -54,6 +59,22 @@ describe("battlemap workspace",()=>{
     expect(toggle.getAttribute("aria-pressed")).toBe("false");
     expect(container.querySelector("video")).toBe(v);
     expect(container.querySelector(".ans-map-plane")?.getAttribute("style")).toContain("transform: none");
+  });
+  it("switches the same saved token between top-down and standee and preserves coordinates",async()=>{
+    vi.mocked(readTokens).mockResolvedValueOnce([{id:"hero",name:"Hős",x:300,y:500,scale:1,rotation:0,style:"topdown",top:{name:"top.gif",blob:new Blob(["gif"]),kind:"image"},standee:{name:"standee.webm",blob:new Blob(["webm"]),kind:"video"}}]);
+    await mount();await upload(new File(["gif"],"map.gif",{type:"image/gif"}));
+    const img=container.querySelector(".ans-map-plane img")!;
+    Object.defineProperty(img,"naturalWidth",{value:1000});Object.defineProperty(img,"naturalHeight",{value:800});
+    await act(async()=>img.dispatchEvent(new Event("load")));
+    const token=container.querySelector<HTMLButtonElement>('[data-token-id="hero"]')!;
+    expect(token.dataset.style).toBe("topdown");expect(token.querySelector("img")).not.toBeNull();
+    const toggle=container.querySelector<HTMLButtonElement>(".ans-map-view-toggle")!;
+    await act(async()=>toggle.click());
+    expect(container.querySelector('[data-token-id="hero"]')).toBe(token);
+    expect(token.dataset.style).toBe("standee");expect(token.querySelector("video")?.loop).toBe(true);
+    expect(saveTokens).not.toHaveBeenCalled();
+    await act(async()=>toggle.click());
+    expect(token.dataset.style).toBe("topdown");expect(token.querySelector("img")).not.toBeNull();
   });
   it("shows a clear error for unsupported files",async()=>{
     await mount();await upload(new File(["test"],"bad.svg",{type:"image/svg+xml"}));
