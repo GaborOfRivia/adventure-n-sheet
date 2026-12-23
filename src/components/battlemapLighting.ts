@@ -1,6 +1,7 @@
 
 import type {Dimensions,Point} from "./battlemapMath";
 import type {TerrainObject} from "./battlemapTerrain";
+import {terrainBarriers} from "./battlemapCollision";
 
 export type LightKind="torch"|"lantern"|"campfire"|"magic";
 export type MapLight=Point&{id:string;kind:LightKind;name:string;radius:number;intensity:number;color:string;flicker:boolean;enabled:boolean;tokenId?:string};
@@ -29,14 +30,7 @@ export function resolveLight(light:MapLight,tokens:readonly (Point&{id:string})[
 // The door leaf blocks light only in its current rotated position. Fences are not opaque.
 export function lightBlockers(objects:readonly TerrainObject[],size:Dimensions):Segment[]{
   const result:Segment[]=[{a:{x:0,y:0},b:{x:size.width,y:0}},{a:{x:size.width,y:0},b:{x:size.width,y:size.height}},{a:{x:size.width,y:size.height},b:{x:0,y:size.height}},{a:{x:0,y:size.height},b:{x:0,y:0}}];
-  for(const o of objects){
-    if(o.kind!=="wall"&&o.kind!=="door")continue;
-    const a=o.rotation*Math.PI/180,len=o.length*o.scale;
-    const half=o.kind==="door"?len*.45:len*.5;
-    const p={x:o.x-Math.cos(a)*half,y:o.y-Math.sin(a)*half};
-    const dir=o.kind==="door"&&o.open?a+Math.PI/2:a;
-    result.push({a:p,b:{x:p.x+Math.cos(dir)*half*2,y:p.y+Math.sin(dir)*half*2}});
-  }
+  for(const b of terrainBarriers(objects))if(b.opaque)result.push({a:b.a,b:b.b});
   return result;
 }
 const cross=(a:Point,b:Point)=>a.x*b.y-a.y*b.x;

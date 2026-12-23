@@ -4,7 +4,7 @@ import { createRoot,type Root } from "react-dom/client";
 import { afterEach,beforeEach,describe,expect,it,vi } from "vitest";
 import { BattlemapWorkspace } from "./BattlemapWorkspace";
 import { readTokens,saveTokens } from "./battlemapTokens";
-import { saveLocalMap } from "./battlemapStorage";
+import { readLocalMap,saveLocalMap } from "./battlemapStorage";
 vi.mock("./battlemapStorage",()=>({readLocalMap:vi.fn(async()=>undefined),saveLocalMap:vi.fn(async()=>undefined)}));
 vi.mock("./battlemapTokens",async(importOriginal)=>{
   const actual=await importOriginal<typeof import("./battlemapTokens")>();
@@ -168,6 +168,30 @@ describe("battlemap workspace",()=>{
       expect(container.querySelector('[data-token-id="hidden"]')).not.toBeNull();
       expect(saveTokens).toHaveBeenCalledWith(expect.any(String),expect.arrayContaining([expect.objectContaining({id:"hero",senses:expect.objectContaining({truesight:30})})]));
       await click("2.5D");expect(container.querySelector(".ans-vision-layer")).not.toBeNull();
+    }finally{context.mockRestore();}
+  });
+  it("blocks keyboard movement at a closed door, allows motion through the opened door and saves its state",async()=>{
+    vi.mocked(readLocalMap).mockResolvedValueOnce({id:"door-map",name:"map.gif",kind:"image",blob:new Blob(["gif"],{type:"image/gif"})});
+    vi.mocked(readTokens).mockResolvedValueOnce([{id:"hero",name:"Hős",x:450,y:400,scale:1,rotation:0,style:"topdown"}]);
+    localStorage.setItem("ans.vtt.terrain.door-map",JSON.stringify([{id:"door",kind:"door",x:500,y:400,unit:70,scale:1,height:2,rotation:90,length:70,open:false}]));
+    const context=vi.spyOn(HTMLCanvasElement.prototype,"getContext").mockReturnValue(null);
+    try{
+      await mount();
+      const img=container.querySelector(".ans-map-plane img")!;
+      Object.defineProperty(img,"naturalWidth",{value:1000});Object.defineProperty(img,"naturalHeight",{value:800});
+      await act(async()=>img.dispatchEvent(new Event("load")));
+      const hero=container.querySelector<HTMLButtonElement>('[data-token-id="hero"]')!;
+      const move=async()=>await act(async()=>hero.dispatchEvent(new KeyboardEvent("keydown",{bubbles:true,key:"ArrowRight"})));
+      await move();
+      const after=()=>vi.mocked(saveTokens).mock.calls.at(-1)?.[1][0].x??0;
+      expect(after()).toBeLessThan(500);expect(after()).toBeGreaterThan(450);
+      const door=container.querySelector<HTMLButtonElement>('[data-door-id="door"]')!;
+      await act(async()=>door.click());
+      expect(JSON.parse(localStorage.getItem("ans.vtt.terrain.door-map")!)[0].open).toBe(true);
+      await move();expect(after()).toBeGreaterThan(500);
+      const toggle=container.querySelector<HTMLButtonElement>(".ans-map-view-toggle")!;
+      await act(async()=>toggle.click());
+      expect(container.querySelector('[data-door-id="door"]')?.getAttribute("aria-pressed")).toBe("true");
     }finally{context.mockRestore();}
   });
   it("shows a clear error for unsupported files",async()=>{
