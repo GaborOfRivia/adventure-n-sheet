@@ -203,6 +203,9 @@ export interface Character {
   monkMercyUltimateUsedSinceLongRest?: boolean;
   /** Shadow Arts Darkness cast is currently active (manual concentration tracking). */
   monkShadowDarknessActive?: boolean;
+  monkShadowDarknessMapMarkerId?: string;
+  monkShadowDarknessMapSceneId?: string;
+  monkShadowDarknessMoveAvailable?: boolean;
   /** Shadow Step's next melee attack roll has Advantage until the end of this turn. */
   monkShadowStepMeleeAdvantage?: boolean;
   heroicInspiration?: boolean;
@@ -513,6 +516,9 @@ export function defaultCharacter(): Character {
     monkMercyFlurryHarmWindowActive: false,
     monkMercyUltimateUsedSinceLongRest: false,
     monkShadowDarknessActive: false,
+    monkShadowDarknessMapMarkerId: undefined,
+    monkShadowDarknessMapSceneId: undefined,
+    monkShadowDarknessMoveAvailable: false,
     monkShadowStepMeleeAdvantage: false,
     heroicInspiration: false,
     turnActionUsage: { action: false, bonusAction: false, reaction: false },
@@ -1213,6 +1219,9 @@ export function normalizeCharacter(
     monkMercyFlurryHarmWindowActive: r.monkMercyFlurryHarmWindowActive === true,
     monkMercyUltimateUsedSinceLongRest: r.monkMercyUltimateUsedSinceLongRest === true,
     monkShadowDarknessActive: r.monkShadowDarknessActive === true,
+    monkShadowDarknessMapMarkerId: typeof r.monkShadowDarknessMapMarkerId === "string" && r.monkShadowDarknessMapMarkerId.trim() ? r.monkShadowDarknessMapMarkerId : undefined,
+    monkShadowDarknessMapSceneId: typeof r.monkShadowDarknessMapSceneId === "string" && r.monkShadowDarknessMapSceneId.trim() ? r.monkShadowDarknessMapSceneId : undefined,
+    monkShadowDarknessMoveAvailable: r.monkShadowDarknessMoveAvailable === true,
     monkShadowStepMeleeAdvantage: r.monkShadowStepMeleeAdvantage === true,
     monkSuperiorDefenseRounds: Number.isSafeInteger(r.monkSuperiorDefenseRounds) ? Math.min(10, Math.max(0, r.monkSuperiorDefenseRounds ?? 0)) : 0,
     psiWarriorStrikeUsedThisTurn: r.psiWarriorStrikeUsedThisTurn === true,
