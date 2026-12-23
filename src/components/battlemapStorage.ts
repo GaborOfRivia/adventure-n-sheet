@@ -1,5 +1,5 @@
-import type { MapMediaKind } from "./battlemapMath";
-export type StoredMap = { blob: Blob; name: string; kind: MapMediaKind; id?: string };
+import type { FloorAsset,FloorBook } from "./battlemapFloors";
+export type StoredMap = FloorAsset & {book?:FloorBook};
 const databaseName = "ans-vtt-local";
 const storeName = "maps";
 

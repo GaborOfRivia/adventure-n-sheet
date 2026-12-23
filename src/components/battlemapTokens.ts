@@ -61,3 +61,19 @@ export async function saveTokens(key:string,tokens:MapToken[]):Promise<void>{
     tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
   });}finally{db.close();}
 }
+
+/** Move a token identity and its media in a single IndexedDB transaction. */
+export async function transferStoredToken(source:string,destination:string,sourceTokens:MapToken[],token:MapToken):Promise<void>{
+  if(source===destination)throw new Error("Azonos emelet.");
+  const db=await openTokens();
+  try{await new Promise<void>((resolve,reject)=>{
+    const tx=db.transaction("tokens","readwrite"),store=tx.objectStore("tokens"),req=store.get(destination);
+    req.onsuccess=()=>{
+      const tokens:MapToken[]=Array.isArray(req.result)?req.result:[];
+      store.put(sourceTokens.filter(t=>t.id!==token.id),source);
+      store.put([...tokens.filter(t=>t.id!==token.id),token],destination);
+    };
+    tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+    req.onerror=()=>reject(req.error);
+  });}finally{db.close();}
+}

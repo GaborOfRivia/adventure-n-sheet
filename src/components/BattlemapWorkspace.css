@@ -123,3 +123,27 @@
 .ans-door-button{position:absolute;transform:translate(-50%,calc(-100% - 8px));pointer-events:auto;min-width:36px;min-height:36px;touch-action:manipulation;border:1px solid #e6c087;border-radius:8px;color:#ffe7bd;background:#292119ed;box-shadow:0 2px 6px #0009;font-size:23px;cursor:pointer}
 .ans-door-button[aria-pressed=true]{color:#a7e9bc;border-color:#82cda0}
 .ans-door-button:focus-visible{outline:2px solid #fff3da;outline-offset:2px}
+
+.ans-floor-panel{max-height:34vh;overflow:auto;flex-shrink:0;background:#292119;color:#ecd1a3;font-size:13px;border-bottom:1px solid #816442;padding:9px 14px}
+.ans-floor-list,.ans-floor-fields{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:8px}
+.ans-floor-list button[aria-pressed=true]{border-color:#e6c087;background:#654329}
+.ans-floor-fields label{display:flex;gap:5px;align-items:center}
+.ans-floor-fields input:not([type=checkbox]):not([type=range]),.ans-floor-fields select{background:#15100b;color:#f5e1be;border:1px solid #806346;border-radius:4px;padding:7px;max-width:160px;min-height:40px;font:inherit}
+.ans-floor-fields input[type=number]{width:75px}
+.ans-floor-fields input[type=range]{width:80px;accent-color:#d6ad70}
+.ans-floor-hint{font-size:12px;color:#c9b394}
+.ans-floor-active{font-weight:600;color:#f5ce78;font-size:13px}
+.ans-map-plane{position:relative}
+.ans-map-plane>img,.ans-map-plane>video{position:relative;z-index:1}
+.ans-map-plane>.ans-map-grid{z-index:2}
+.ans-floor-backdrop{position:absolute;pointer-events:none;z-index:0;transform-origin:top left}
+.ans-floor-backdrop>img,.ans-floor-backdrop>video{display:block;width:100%;height:100%;object-fit:fill;max-width:none}
+.ans-map-plane[data-floor-transition=ascend]>img,.ans-map-plane[data-floor-transition=ascend]>video{animation:ans-floor-ascend var(--ans-floor-duration,1.2s) ease-out both}
+.ans-map-plane[data-floor-transition=fade]>img,.ans-map-plane[data-floor-transition=fade]>video{animation:ans-floor-fade var(--ans-floor-duration,1.2s) ease-out both}
+@keyframes ans-floor-ascend{from{opacity:0;transform:translateY(var(--ans-floor-distance,40px)) scale(.98)}to{opacity:1;transform:none}}
+@keyframes ans-floor-fade{from{opacity:0}to{opacity:1}}
+.ans-portal-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.ans-map-viewport[data-portal-armed=true],.ans-map-viewport[data-portal-armed=true]:active{cursor:crosshair}
+.ans-map-viewport[data-portal-armed=true] .ans-token,.ans-map-viewport[data-portal-armed=true] .ans-door-button,.ans-map-viewport[data-floor-moving=true] .ans-token{pointer-events:none}
+@media(max-width:600px){.ans-floor-panel{padding:7px}.ans-floor-fields label{flex:1 1 43%}}
+@media(prefers-reduced-motion:reduce){.ans-map-plane[data-floor-transition]>img,.ans-map-plane[data-floor-transition]>video{animation:none}}

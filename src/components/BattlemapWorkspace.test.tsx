@@ -3,12 +3,12 @@ import { act } from "react";
 import { createRoot,type Root } from "react-dom/client";
 import { afterEach,beforeEach,describe,expect,it,vi } from "vitest";
 import { BattlemapWorkspace } from "./BattlemapWorkspace";
-import { readTokens,saveTokens } from "./battlemapTokens";
+import { readTokens,saveTokens,transferStoredToken } from "./battlemapTokens";
 import { readLocalMap,saveLocalMap } from "./battlemapStorage";
 vi.mock("./battlemapStorage",()=>({readLocalMap:vi.fn(async()=>undefined),saveLocalMap:vi.fn(async()=>undefined)}));
 vi.mock("./battlemapTokens",async(importOriginal)=>{
   const actual=await importOriginal<typeof import("./battlemapTokens")>();
-  return {...actual,readTokens:vi.fn(async()=>[]),saveTokens:vi.fn(async()=>{})};
+  return {...actual,readTokens:vi.fn(async()=>[]),saveTokens:vi.fn(async()=>{}),transferStoredToken:vi.fn(async()=>{})};
 });
 let container:HTMLDivElement,root:Root;
 beforeEach(()=>{
@@ -193,6 +193,43 @@ describe("battlemap workspace",()=>{
       await act(async()=>toggle.click());
       expect(container.querySelector('[data-door-id="door"]')?.getAttribute("aria-pressed")).toBe("true");
     }finally{context.mockRestore();}
+  });
+  it("adds a separate upper floor and remembers both maps when switching",async()=>{
+    await mount();await upload(new File(["base"],"base.png",{type:"image/png"}));
+    const ready=async()=>{
+      const img=container.querySelector(".ans-map-plane>img")!;
+      Object.defineProperty(img,"naturalWidth",{configurable:true,value:1000});Object.defineProperty(img,"naturalHeight",{configurable:true,value:800});
+      await act(async()=>img.dispatchEvent(new Event("load")));
+    };
+    await ready();
+    await upload(new File(["upper"],"upper.png",{type:"image/png"}));await ready();
+    expect(container.querySelector(".ans-floor-active")?.textContent).toBe("1. emelet");
+    expect(container.querySelector('[data-floor-level="0"]')).not.toBeNull();
+    expect(vi.mocked(saveLocalMap).mock.calls.at(-1)?.[0].book?.floors.map(f=>f.name)).toEqual(["base.png","upper.png"]);
+    const down=container.querySelector<HTMLButtonElement>('[aria-label="Lefelé egy emeletet"]')!;
+    await act(async()=>down.click());await ready();
+    expect(container.querySelector(".ans-floor-active")?.textContent).toBe("Földszint");
+    expect(container.querySelector('[data-floor-level="0"]')).toBeNull();
+  });
+  it("transfers the original token when keyboard movement enters a portal",async()=>{
+    const base={id:"lower",level:0,label:"Földszint",blob:new Blob(["base"]),name:"base.png",kind:"image" as const,width:1000,height:800,offsetX:0,offsetY:0};
+    const upper={...base,id:"upper",level:1,label:"Emelet",name:"upper.png"};
+    const hero={id:"hero",name:"Hős",x:35,y:105,scale:1,rotation:0,style:"topdown" as const};
+    vi.mocked(readLocalMap).mockResolvedValueOnce({...base,book:{floors:[base,upper],activeId:"lower",portals:[{id:"stairs",name:"Lépcső",from:"lower",to:"upper",entry:{x:105,y:105,size:70},exit:{x:245,y:105,size:70},bidirectional:true}],depth:{mode:"instant",duration:1,drop:40,blur:4,darkness:35,desaturation:60,showBelow:true}}});
+    vi.mocked(readTokens).mockResolvedValueOnce([hero]).mockResolvedValueOnce([{...hero,x:245,y:105}]);
+    await mount();
+    const ready=async()=>{
+      const img=container.querySelector(".ans-map-plane>img")!;
+      Object.defineProperty(img,"naturalWidth",{configurable:true,value:1000});Object.defineProperty(img,"naturalHeight",{configurable:true,value:800});
+      await act(async()=>img.dispatchEvent(new Event("load")));
+    };
+    await ready();
+    const token=container.querySelector<HTMLButtonElement>('[data-token-id="hero"]')!;
+    await act(async()=>token.dispatchEvent(new KeyboardEvent("keydown",{bubbles:true,key:"ArrowRight"})));
+    expect(transferStoredToken).toHaveBeenCalledWith("lower","upper",expect.any(Array),expect.objectContaining({id:"hero",x:245,y:105}));
+    await ready();
+    expect(container.querySelector(".ans-floor-active")?.textContent).toBe("Emelet");
+    expect(container.querySelector('[data-token-id="hero"]')).not.toBeNull();
   });
   it("shows a clear error for unsupported files",async()=>{
     await mount();await upload(new File(["test"],"bad.svg",{type:"image/svg+xml"}));
