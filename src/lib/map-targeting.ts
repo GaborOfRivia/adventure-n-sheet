@@ -64,3 +64,16 @@ export async function readMapTargetDistance(obr: OBR, sourceId: string, targetId
   if (distanceFeet === null) throw new Error("A térkép méretaránya nem váltható lábra. Állíts be láb vagy méter alapú léptéket.");
   return { source, target, distanceFeet };
 }
+
+
+/** Teleport near a chosen destination marker without placing a token on top of it. */
+export function tokenTopLeftForCenter(
+  sourcePosition: { x: number; y: number },
+  sourceBoundsCenter: { x: number; y: number },
+  desiredCenter: { x: number; y: number },
+): { x: number; y: number } {
+  if (![sourcePosition.x, sourcePosition.y, sourceBoundsCenter.x, sourceBoundsCenter.y, desiredCenter.x, desiredCenter.y].every(Number.isFinite)) {
+    throw new Error("Érvénytelen térképi pozíció.");
+  }
+  return { x: sourcePosition.x + desiredCenter.x - sourceBoundsCenter.x, y: sourcePosition.y + desiredCenter.y - sourceBoundsCenter.y };
+}
