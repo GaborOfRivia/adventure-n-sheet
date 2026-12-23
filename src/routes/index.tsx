@@ -701,7 +701,7 @@ function Index() {
   const barbarianClassLevel = character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
   const brutalStrikeUsedThisTurn = character.barbarianBrutalStrikeUsedThisTurn === true;
   const hasWildHeartRitualSpells = character.subclasses?.barbarian === "path-of-the-wild-heart" && barbarianClassLevel >= 3;
-  const canUseSpellbook = hasWildHeartRitualSpells ||
+  const canUseSpellbook = (character.subclasses?.monk === "warrior-of-shadow" && (character.classLevels.find(entry => entry.classId === "monk")?.level ?? 0) >= 3) || hasWildHeartRitualSpells ||
     (character.subclasses?.fighter === "psi-warrior" && (character.classLevels.find(entry => entry.classId === "fighter")?.level ?? 0) >= 18) ||
     (character.subclasses?.fighter === "eldritch-knight" && (character.classLevels.find(entry => entry.classId === "fighter")?.level ?? 0) >= 3) ||
     character.classLevels.some(entry => entry.level > 0 && classes.some(rule => rule.id === entry.classId && rule.casterType !== "none"));
@@ -5181,7 +5181,7 @@ function Index() {
                     <small>Sötétség aktív. Saját köröd kezdetén a terület középpontját 60 lábon belülre mozgathatod.</small>
                     <button type="button" className="ddb-secondary-button" onClick={() => setCharacter(current => ({ ...current, monkShadowDarknessActive: false }))}>Sötétség megszüntetése</button>
                   </>}
-                  <small>Árnylátás: {monkShadowArtsDarkvisionRange(monkLevel, 0)} láb, vagy a meglévő sötétlátásod hatótávolsága +60 láb.</small>
+                  <small>Sötétlátás: {derived.darkvisionFeet} láb (automatikusan számítva az érzékeknél).</small>
                   <small>Kisebb illúzió: ismert varázstrükk, varázslási tulajdonságod a Bölcsesség.</small>
                 </div>}
                 {monkLevel >= 6 && character.subclasses?.monk === "warrior-of-shadow" && <div className="ddb-inline-edit" aria-label="Árnylépés" style={{ borderColor: featureSourceColors.subclass }}>
@@ -5626,6 +5626,7 @@ function Index() {
           </div>
 
           <section className="ddb-overview-panel" aria-label="Passzív értékek, védelmek és mentődobások">
+            {derived.darkvisionFeet > 0 && <div className="ddb-inline-edit" aria-label="Érzékek · Sötétlátás"><strong>Sötétlátás: {derived.darkvisionFeet} láb</strong><small>Számított érzék; az Árnyék harcosa képessége automatikusan növeli az értéket.</small></div>}
             <div className="overview-passives">
               {([["perception", "Észlelés", "BÖL"], ["insight", "Megérzés", "BÖL"], ["investigation", "Nyomozás", "INT"]] as const).map(([id, name, ability]) => (
                 <div key={id}><span>Passzív {name}</span><b>{derived.passiveScores[id]}</b><small>{ability}</small></div>
