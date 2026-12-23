@@ -460,6 +460,7 @@ function Index() {
   const [monkEvasionIncomingDamage, setMonkEvasionIncomingDamage] = useState(0);
   const [monkEvasionSaveSuccess, setMonkEvasionSaveSuccess] = useState(true);
   const [monkEvasionRemainingDamage, setMonkEvasionRemainingDamage] = useState<number | null>(null);
+  const [monkMercyHarmHitConfirmed, setMonkMercyHarmHitConfirmed] = useState(false);
   const [monkStunningHitConfirmed, setMonkStunningHitConfirmed] = useState(false);
   const [monkStunningPendingSave, setMonkStunningPendingSave] = useState(false);
   const [monkSlowFallRemainingDamage, setMonkSlowFallRemainingDamage] = useState<number | null>(null);
@@ -1764,6 +1765,7 @@ function Index() {
       fighterEldritchStrikeTargets: (current.fighterEldritchStrikeTargets ?? []).map(mark => ({ ...mark, turnStartsRemaining: mark.turnStartsRemaining - 1 })).filter(mark => mark.turnStartsRemaining > 0),
       psiWarriorStrikeUsedThisTurn: false,
       monkStunningStrikeUsedThisTurn: false,
+      monkMercyHandOfHarmUsedThisTurn: false,
       monkSelfRestorationUsedThisTurn: false,
       monkMercyFlurryHealingAvailable: false,
       monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1),
@@ -5060,6 +5062,30 @@ function Index() {
                       setSpellCastNotice(`Gyógyító kéz: ${target.name} · ${Math.max(0, result.total)} ÉP. Egy sorozatütés helyett, további fókuszpont nélkül. A gyógyítást a célpont lapján rögzítsd.`);
                     } finally { releaseResource(focus.id); }
                   }}>Egy sorozatütés helyett gyógyítás · 0 további pont</button>}
+                </div>}
+                {monkLevel >= 3 && character.subclasses?.monk === "warrior-of-mercy" && <div className="ddb-inline-edit" aria-label="Ártó kéz" style={{ borderColor: featureSourceColors.subclass }}>
+                  <strong style={{ color: featureSourceColors.subclass }}>✦ Ártó kéz · 3. szint</strong>
+                  <small>Sikeres pusztakezes találat után, körönként egyszer: 1 fókuszpontért {monkMercyHandFormula(monkLevel, derived.abilities.wis.modifier)} nekrotikus többletsebzés.</small>
+                  <label><input type="checkbox" checked={monkMercyHarmHitConfirmed} disabled={character.monkMercyHandOfHarmUsedThisTurn === true} onChange={(event) => setMonkMercyHarmHitConfirmed(event.currentTarget.checked)} /> Sikeres pusztakezes találat megerősítve</label>
+                  <button type="button" className="ddb-secondary-button"
+                    disabled={!rollReady || pendingRolls > 0 || !monkMercyHarmHitConfirmed || character.monkMercyHandOfHarmUsedThisTurn === true || focus.current < 1 || reservedResources.current.has(focus.id) || hasIncapacitatingCondition(character.conditions)}
+                    onClick={async () => {
+                      const formula = monkMercyHandFormula(monkLevel, derived.abilities.wis.modifier);
+                      if (!formula || !monkMercyHarmHitConfirmed || character.monkMercyHandOfHarmUsedThisTurn || focus.current < 1 || !reserveResource(focus.id)) return;
+                      try {
+                        const result = await performRoll(formula, "Ártó kéz · nekrotikus többletsebzés", "damage", false);
+                        if (!result) return;
+                        setCharacter(current => {
+                          const uses = current.resources?.featureUses ?? {};
+                          const remaining = uses[focus.id] ?? focus.max;
+                          if (current.monkMercyHandOfHarmUsedThisTurn || remaining < 1) return current;
+                          return { ...current, monkMercyHandOfHarmUsedThisTurn: true, resources: { ...current.resources, featureUses: { ...uses, [focus.id]: remaining - 1 } } };
+                        });
+                        setMonkMercyHarmHitConfirmed(false);
+                        setSpellCastNotice(`Ártó kéz: ${Math.max(0, result.total)} nekrotikus többletsebzés. A célpont sebzéséhez add hozzá; ezen a körön már nem használható.`);
+                      } finally { releaseResource(focus.id); }
+                    }}>Ártó kéz sebzésdobás · 1 fókuszpont</button>
+                  {character.monkMercyHandOfHarmUsedThisTurn && <small>Ezen a körön felhasználva. A következő saját kör kezdetén ismét elérhető.</small>}
                 </div>}
                 <div className="ddb-inline-edit" aria-label="Fókuszképességek">
                   {([
@@ -9826,7 +9852,7 @@ function Index() {
                   setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
                   setSupportNotice("");
                   setSupportConfirmed(false);
-                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined, monkStunningStrikeUsedThisTurn: false, monkSelfRestorationUsedThisTurn: false, monkMercyFlurryHealingAvailable: false, monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1) }));
+                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined, monkStunningStrikeUsedThisTurn: false, monkMercyHandOfHarmUsedThisTurn: false, monkSelfRestorationUsedThisTurn: false, monkMercyFlurryHealingAvailable: false, monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1) }));
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});
                   setReactionAttacksOnOwnTurn({});
