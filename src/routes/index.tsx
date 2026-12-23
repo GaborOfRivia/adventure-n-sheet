@@ -1,7 +1,7 @@
 import { captureSelectedMapToken, readMapTargetDistance, type MapToken } from "@/lib/map-targeting";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
-import { monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion } from "@/lib/monk";
+import { monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -1763,6 +1763,7 @@ function Index() {
       fighterEldritchStrikeTargets: (current.fighterEldritchStrikeTargets ?? []).map(mark => ({ ...mark, turnStartsRemaining: mark.turnStartsRemaining - 1 })).filter(mark => mark.turnStartsRemaining > 0),
       psiWarriorStrikeUsedThisTurn: false,
       monkStunningStrikeUsedThisTurn: false,
+      monkSelfRestorationUsedThisTurn: false,
       psiWarriorGuardedMindAvailable: isPsiWarrior && fighterLevel >= 10 && current.conditions.some(condition => condition === "charmed" || condition === "frightened"),
       psiWarriorLeapActive: false,
       psiWarriorBulwarkRounds: Math.max(0, (current.psiWarriorBulwarkRounds ?? 0) - 1),
@@ -5085,6 +5086,16 @@ function Index() {
                     }}>Sebzés alkalmazása az ÉP-re</button>
                     <button type="button" className="ddb-secondary-button" onClick={() => setMonkEvasionRemainingDamage(null)}>A sebzést már kezeltem</button>
                   </div>}
+                </div>}
+                {monkLevel >= 10 && <div className="ddb-inline-edit" aria-label="Önhelyreállítás">
+                  <strong>Önhelyreállítás · 10. szint</strong>
+                  <small>Saját köröd végén egy jogosult állapotot megszüntethetsz, fókuszpont nélkül.</small>
+                  {monkSelfRestorationOptions(monkLevel, character.conditions ?? []).map(condition => <button key={condition} type="button" className="ddb-secondary-button" disabled={character.monkSelfRestorationUsedThisTurn === true} onClick={() => setCharacter(current => {
+                    if (current.monkSelfRestorationUsedThisTurn) return current;
+                    const conditions = monkResolveSelfRestoration(monkLevel, current.conditions ?? [], condition, true);
+                    return conditions ? { ...current, conditions, monkSelfRestorationUsedThisTurn: true } : current;
+                  })}>Saját kör vége · {condition === "charmed" ? "Bűvölt" : condition === "frightened" ? "Rémült" : "Mérgezett"} megszüntetése</button>)}
+                  {character.monkSelfRestorationUsedThisTurn ? <small>Ebben a körben már használtad.</small> : monkSelfRestorationOptions(monkLevel, character.conditions ?? []).length === 0 && <small>Nincs megszüntethető állapot.</small>}
                 </div>}
                 {monkLevel >= 4 && <div className="ddb-inline-edit" aria-label="Lassú zuhanás">
                   <strong>Lassú zuhanás · reakció</strong>
@@ -9711,7 +9722,7 @@ function Index() {
                   setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
                   setSupportNotice("");
                   setSupportConfirmed(false);
-                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined }));
+                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined, monkStunningStrikeUsedThisTurn: false, monkSelfRestorationUsedThisTurn: false }));
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});
                   setReactionAttacksOnOwnTurn({});
