@@ -5203,7 +5203,7 @@ function Index() {
                 {monkLevel >= 3 && character.subclasses?.monk === "warrior-of-shadow" && <div className="ddb-inline-edit" aria-label="Árnyművészet" style={{ borderColor: featureSourceColors.subclass }}>
                   <strong style={{ color: featureSourceColors.subclass }}>✦ Árnyművészet · 3. szint</strong>
                   <small>Sötétség varázslat · 1 fókuszpont · összetevők nélkül; a saját Sötétséged területén látsz. A varázslat összpontosítást igényel, legfeljebb 10 percig tart.</small>
-                  <small>A gömb középpontja kezdetben a saját tokened közepe. A mozgatás térképkattintással is megadható.</small>
+                  <small>A gömb középpontját a térképen választhatod ki, legfeljebb 60 lábra.</small>
                   <button type="button" className="ddb-secondary-button"
                     disabled={!obr || monkShadowMapBusy || !!character.monkShadowDarknessMapMarkerId || !character.linkedToken || characterTokenSceneState !== "ready" || focus.current < 1 || character.turnActionUsage?.action === true || hasIncapacitatingCondition(character.conditions) || reservedResources.current.has(focus.id)}
                     onClick={async () => {
@@ -5211,7 +5211,12 @@ function Index() {
                       setMonkShadowMapBusy(true);
                       try {
                         const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenPreferredId ?? undefined);
-                        const [bounds, sceneId, scale, dpi] = await Promise.all([obr.scene.items.getItemBounds([source.id]), obr.scene.getId(), obr.scene.grid.getScale(), obr.scene.grid.getDpi()]);
+                        setMonkShadowMapNotice("Kattints a térképre a Sötétség középpontjához.");
+                        const choice = await pickMapPoint(obr);
+                        const [sceneId, scale, dpi] = await Promise.all([obr.scene.getId(), obr.scene.grid.getScale(), obr.scene.grid.getDpi()]);
+                        if (choice.sceneId !== sceneId) throw new Error("A térkép megváltozott.");
+                        const distance = await readMapPointDistance(obr, source.id, choice.position);
+                        if (distance > 60) throw new Error("A Sötétség középpontja legfeljebb 60 lábra lehet.");
                         const feetPerCell = /^(m|meter|meters|metre|metres)$/i.test(scale.parsed.unit) ? scale.parsed.multiplier * 3.280839895 : /^(ft|foot|feet)$/i.test(scale.parsed.unit) ? scale.parsed.multiplier : NaN;
                         const diameter = monkShadowSphereDiameterPixels(15, dpi, feetPerCell);
                         if (!diameter || !sceneId) throw new Error("A gömbhöz láb/méter alapú térképrács szükséges.");
@@ -5219,7 +5224,7 @@ function Index() {
                         const sdk = await import("@owlbear-rodeo/sdk");
                         const marker = sdk.buildShape()
                           .name("Árnyművészet · Sötétség (15 láb sugár)")
-                          .position({ x: bounds.center.x - diameter/2, y: bounds.center.y - diameter/2 })
+                          .position({ x: choice.position.x - diameter/2, y: choice.position.y - diameter/2 })
                           .width(diameter).height(diameter).shapeType("CIRCLE")
                           .fillColor("#18142b").fillOpacity(0.6)
                           .strokeColor("#a18cff").strokeOpacity(0.95).strokeWidth(3)
@@ -5237,6 +5242,7 @@ function Index() {
                         setMonkShadowMapNotice(error instanceof Error ? error.message : "A Sötétség térképes létrehozása sikertelen.");
                       } finally { setMonkShadowMapBusy(false); releaseResource(focus.id); }
                     }}>Sötétség létrehozása · 1 fókuszpont</button>
+                  {monkShadowMapBusy && <button type="button" className="ddb-secondary-button" onClick={() => { if (obr) cancelMapPointPicker(obr); }}>Célpontválasztás megszakítása</button>}
                   {character.monkShadowDarknessActive && character.concentrationSpell?.spellId === "darkness" && <>
                     <small>Sötétség aktív: {remainingSpellDurationLabel(character.concentrationSpell.remainingSeconds ?? 600)}. A saját Sötétséged területén látsz.</small>
                     <small>A köröd kezdetén egyszer, legfeljebb 60 lábon belülre mozgathatod a gömböt. A középpontot közvetlen térképkattintással jelöld ki.</small>
