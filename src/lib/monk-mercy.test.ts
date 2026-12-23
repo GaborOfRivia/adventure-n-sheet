@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monkShadowStepAllowed, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowCanMoveDarkness, monkMercyHandFormula, monkMercyHealingCost, monkUltimateMercyFormula, monkCanUseUltimateMercy, monkMercyFlurryHealingSlots, monkMercyHarmFocusCost, monkMercyConsumeFlurryHealing, monkMercyHarmCostDuringTurn } from "./monk";
+import { monkShadowSeesOwnDarkness, monkShadowStepAllowed, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowCanMoveDarkness, monkMercyHandFormula, monkMercyHealingCost, monkUltimateMercyFormula, monkCanUseUltimateMercy, monkMercyFlurryHealingSlots, monkMercyHarmFocusCost, monkMercyConsumeFlurryHealing, monkMercyHarmCostDuringTurn } from "./monk";
 describe("Warrior of Mercy", () => {
   it("scales the hand roll with Monk level and Wisdom", () => {
     expect(monkMercyHandFormula(2, 3)).toBeNull();
@@ -104,5 +104,27 @@ describe("Shadow Step 2024 PHB", () => {
     expect(valid(11, false, false, false, false, 30, true, true, true, 0)).toBe(false);
     expect(valid(11, false, false, false, false, 30, true, true, true, 1)).toBe(true);
     expect(valid(17, false, false, false, false, 30, true, true, true, 1)).toBe(true);
+  });
+});
+
+describe("Shadow Arts magical darkness visibility exception", () => {
+  const sees = (level: number, subclass: boolean, active: boolean, spell: string | null, scene: string | null, markerScene: string | null, marker: string | null, owner: string | null, characterOwner: string | null) =>
+    monkShadowSeesOwnDarkness(level, subclass, active, spell, scene, markerScene, marker, owner, characterOwner);
+
+  it("allows sight in own active Darkness on the original scene", () => {
+    expect(sees(3, true, true, "darkness", "scene-1", "scene-1", "sphere-1", "hero-1", "hero-1")).toBe(true);
+    expect(sees(20, true, true, "darkness", "scene-1", "scene-1", "sphere-1", "hero-1", "hero-1")).toBe(true);
+  });
+
+  it("rejects foreign darkness, missing concentration, and scene/owner mismatches", () => {
+    expect(sees(2, true, true, "darkness", "scene-1", "scene-1", "sphere-1", "hero-1", "hero-1")).toBe(false);
+    expect(sees(3, false, true, "darkness", "scene-1", "scene-1", "sphere-1", "hero-1", "hero-1")).toBe(false);
+    expect(sees(3, true, false, "darkness", "scene-1", "scene-1", "sphere-1", "hero-1", "hero-1")).toBe(false);
+    expect(sees(3, true, true, "fog-cloud", "scene-1", "scene-1", "sphere-1", "hero-1", "hero-1")).toBe(false);
+    expect(sees(3, true, true, null, "scene-1", "scene-1", "sphere-1", "hero-1", "hero-1")).toBe(false);
+    expect(sees(3, true, true, "darkness", "scene-2", "scene-1", "sphere-1", "hero-1", "hero-1")).toBe(false);
+    expect(sees(3, true, true, "darkness", "scene-1", "scene-1", "sphere-1", "other-hero", "hero-1")).toBe(false);
+    expect(sees(3, true, true, "darkness", "scene-1", "scene-1", null, "hero-1", "hero-1")).toBe(false);
+    expect(sees(3, true, true, "darkness", "scene-1", "scene-1", "sphere-1", null, "hero-1")).toBe(false);
   });
 });
