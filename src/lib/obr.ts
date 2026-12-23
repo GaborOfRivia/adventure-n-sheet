@@ -99,7 +99,12 @@ export function initializeOwlbear(obr: OBR): void {
 
 export function getOBR(): Promise<OBR | null> {
   if (typeof window === "undefined") return Promise.resolve(null);
-  ready ??= import("@owlbear-rodeo/sdk").then(mod => waitForOwlbear(mod.default));
+  ready ??= import("@owlbear-rodeo/sdk")
+    .then(mod => waitForOwlbear(mod.default))
+    .catch(error => {
+      console.error("Owlbear SDK initialization failed; continuing in standalone mode.", error);
+      return null;
+    });
   return ready;
 }
 
