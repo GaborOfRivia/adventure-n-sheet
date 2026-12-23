@@ -92,3 +92,9 @@
 .ans-map-viewport[data-terrain-armed=true],.ans-map-viewport[data-terrain-armed=true]:active{cursor:crosshair}
 .ans-map-viewport[data-terrain-editing=true] .ans-token{pointer-events:none}
 @media(max-width:600px){.ans-terrain-panel{padding:7px;max-height:36vh}.ans-terrain-presets{gap:7px}.ans-terrain-group>div{gap:4px}.ans-terrain-controls label{flex:1 1 43%}}
+
+/* Screen-space tilt-shift approximation; never intercept map interactions. */
+.ans-map-miniature{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.ans-map-miniature>div{position:absolute;left:0;right:0;height:28%;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);background:#20170d22}
+.ans-map-miniature>div:first-child{top:0;mask-image:linear-gradient(#000,transparent)}
+.ans-map-miniature>div:last-child{bottom:0;mask-image:linear-gradient(transparent,#000)}
