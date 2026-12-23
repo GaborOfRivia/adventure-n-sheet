@@ -4,6 +4,7 @@ import type { ClassRule, ContentPack, FeatureEffect, RuleFeature, SpellRule } fr
 import { clericDomainSpellIds } from "./cleric-spellbook";
 import { druidNatureWardResistance } from "./wild-shape";
 import { eldritchKnightSpellSlots } from "./eldritch-knight-spellbook";
+import { monkShadowArtsDarkvisionRange, monkUnarmoredMovementBonus } from "./monk";
 
 export interface FormulaContext {
   abilities: Record<AbilityId, number>;
@@ -480,6 +481,8 @@ export interface DerivedSheet {
   armorClass: number;
   initiative: number;
   speed: number;
+  /** Darkvision in feet, including subclass improvements. */
+  darkvisionFeet: number;
   swimSpeed?: number;
   flySpeed?: number;
   canHover?: boolean;
@@ -773,6 +776,7 @@ export function deriveSheet(
   const proficiencyBonus = 2 + Math.floor((level - 1) / 4);
   const classLevelMap = Object.fromEntries(classLevels.map((item) => [item.classId, item.level]));
   const barbarianLevel = classLevelMap.barbarian ?? 0;
+  const monkLevel = classLevelMap.monk ?? 0;
   const fighterLevel = classLevelMap.fighter ?? 0;
   const bardLevel = classLevelMap.bard ?? 0;
   const classRules: Array<{ classLevel: ClassLevel; rule: ClassRule }> = classLevels.map(
@@ -784,10 +788,26 @@ export function deriveSheet(
   const species = findRule(rules.species, character.speciesId, "faj");
   const background = findRule(rules.backgrounds, character.backgroundId, "háttér");
   const baseAbilities = deriveAbilities(character, background.abilityOptions);
+  const baseDarkvision = species.features.reduce((range, feature) => {
+    const description = `${feature.name} ${feature.description ?? ""}`;
+    if (!/darkvision|sötétlátás|árnylátás/i.test(description)) return range;
+    const match = description.match(/(?:darkvision|sötétlátás|árnylátás)[^\d]{0,80}(\d+)\s*(?:feet|foot|ft|láb)/i);
+    return match ? Math.max(range, Number(match[1])) : range;
+  }, 0);
+  const shadowDarkvision = character.subclasses?.monk === "warrior-of-shadow"
+    ? monkShadowArtsDarkvisionRange(monkLevel, baseDarkvision)
+    : null;
+  const darkvisionFeet = shadowDarkvision ?? baseDarkvision;
   const activeWildShapeForm = character.activeWildShapeFormId
     ? character.wildShapeForms?.find((form) => form.id === character.activeWildShapeFormId)
     : undefined;
   const abilities: ReturnType<typeof deriveAbilities> = { ...baseAbilities };
+  if (monkLevel >= 20) {
+    for (const ability of ["dex", "wis"] as const) {
+      const score = Math.min(25, abilities[ability].score + 4);
+      abilities[ability] = { score, modifier: Math.floor((score - 10) / 2) };
+    }
+  }
   for (const ability of ["str", "dex", "con"] as const) {
     const score = activeWildShapeForm?.abilityScores?.[ability];
     if (score !== undefined) abilities[ability] = { score, modifier: Math.floor((score - 10) / 2) };
@@ -878,7 +898,8 @@ export function deriveSheet(
   for (let featureIndex = 0; featureIndex < features.length; featureIndex += 1) {
     for (const effect of features[featureIndex]!.feature.effects) {
       if (effect.type === "grantSpell") {
-        addSpell(findRule(rules.spells, effect.spellId, "varázslat"));
+        const granted = rules.spells.find((spell) => spell.id === effect.spellId);
+        if (granted) addSpell(granted);
       }
     }
   }
@@ -1007,6 +1028,9 @@ export function deriveSheet(
       saveProficiencies[key] = Math.max(saveProficiencies[key] ?? 0, 1) as ProfLevel;
     }
   }
+  if (monkLevel >= 14) {
+    for (const ability of ABILITY_IDS) saveProficiencies[ability] = 1;
+  }
   for (const featureEntry of features) {
     const { feature, ownerId } = featureEntry;
     if (feature.uses) {
@@ -1079,6 +1103,7 @@ export function deriveSheet(
     : character.wearingHeavyArmor === true || (character.wearingHeavyArmor === undefined && character.wearingArmor === true);
   const barbarianUsesUnarmoredDefense =
     (classLevelMap.barbarian ?? 0) >= 1 && !wearingArmor;
+  const monkUsesUnarmoredDefense = monkLevel >= 1 && !wearingArmor && !usingShield;
   const bardDanceArmorClass = bardDanceUnarmoredArmorClass(
     classLevelMap.bard ?? 0,
     character.subclasses?.bard,
@@ -1091,8 +1116,12 @@ export function deriveSheet(
     ? equipmentState.armorClass + (modifiers["ac"] ?? 0)
     : bardDanceArmorClass !== undefined
       ? bardDanceArmorClass + (modifiers["ac"] ?? 0)
-      : barbarianUsesUnarmoredDefense
-        ? 10 + abilities.dex.modifier + abilities.con.modifier + (modifiers["ac"] ?? 0)
+      : monkUsesUnarmoredDefense || barbarianUsesUnarmoredDefense
+        ? Math.max(
+            10 + abilities.dex.modifier,
+            barbarianUsesUnarmoredDefense ? 10 + abilities.dex.modifier + abilities.con.modifier : 0,
+            monkUsesUnarmoredDefense ? 10 + abilities.dex.modifier + abilities.wis.modifier : 0,
+          ) + (modifiers["ac"] ?? 0)
         : 10 + abilities.dex.modifier + (modifiers["ac"] ?? 0);
   const moonCircleArmorClass = (classLevelMap.druid ?? 0) >= 3 &&
     character.subclasses?.druid === "circle-of-the-moon"
@@ -1120,9 +1149,10 @@ export function deriveSheet(
   const initiative =
     setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0);
   const fastMovementBonus = barbarianLevel >= 5 && !wearingHeavyArmor ? 10 : 0;
+  const monkMovementBonus = monkUnarmoredMovementBonus(monkLevel, wearingArmor, usingShield);
   const speed = activeWildShapeForm
     ? setValues["speed"] === 0 ? 0 : activeWildShapeForm.speeds.walk ?? species.speed
-    : setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus;
+    : setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus + monkMovementBonus;
   const swimSpeedValue = activeWildShapeForm
     ? Math.max(activeWildShapeForm.speeds.swim ?? 0, isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0)
     : isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0;
@@ -1217,6 +1247,7 @@ export function deriveSheet(
     armorClass,
     initiative,
     speed,
+    darkvisionFeet,
     swimSpeed,
     flySpeed,
     canHover,

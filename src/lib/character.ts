@@ -180,9 +180,34 @@ export interface EldritchKnightAttackAction { used: number; warMagicUsed: boolea
 
 export interface Character {
   portraitId?: string;
+  /** Persisted Owlbear Rodeo CHARACTER image token assigned to this sheet. */
+  linkedToken?: { id: string; name: string; sceneId: string; characterId?: string };
+  /** Preferred active token copies by scene ID, persisted with the character. */
+  linkedTokenSceneChoices?: Record<string, string>;
   /** Manual combat/turn tracking for turn-start class features. */
   combatActive?: boolean;
   fighterChampionTurnStarted?: boolean;
+  /** Once per turn limit of the Monk Stunning Strike option. */
+  monkStunningStrikeUsedThisTurn?: boolean;
+  /** Once per Monk turn, Warrior of Mercy may add Hand of Harm to a hit. */
+  monkMercyHandOfHarmUsedThisTurn?: boolean;
+  monkSelfRestorationUsedThisTurn?: boolean;
+  /** Remaining full turn intervals of Monk Superior Defense. */
+  monkSuperiorDefenseRounds?: number;
+  monkMercyFlurryHealingAvailable?: boolean;
+  /** Flurry strikes remaining available as free Hand of Healing substitutions. */
+  monkMercyFlurryHealingRemaining?: number;
+  /** Whether the current Flurry attack sequence can waive Hand of Harm's Focus cost. */
+  monkMercyFlurryHarmWindowActive?: boolean;
+  /** Hand of Ultimate Mercy: once per long rest. */
+  monkMercyUltimateUsedSinceLongRest?: boolean;
+  /** Shadow Arts Darkness cast is currently active (manual concentration tracking). */
+  monkShadowDarknessActive?: boolean;
+  monkShadowDarknessMapMarkerId?: string;
+  monkShadowDarknessMapSceneId?: string;
+  monkShadowDarknessMoveAvailable?: boolean;
+  /** Shadow Step's next melee attack roll has Advantage until the end of this turn. */
+  monkShadowStepMeleeAdvantage?: boolean;
   heroicInspiration?: boolean;
   /** Per-round action economy markers; manually adjustable and reset at the start of a new turn. */
   turnActionUsage?: { action: boolean; bonusAction: boolean; reaction: boolean };
@@ -482,6 +507,19 @@ export function defaultCharacter(): Character {
     activeDefenses: [],
     combatActive: false,
     fighterChampionTurnStarted: false,
+    monkStunningStrikeUsedThisTurn: false,
+    monkMercyHandOfHarmUsedThisTurn: false,
+    monkSelfRestorationUsedThisTurn: false,
+    monkSuperiorDefenseRounds: 0,
+    monkMercyFlurryHealingAvailable: false,
+    monkMercyFlurryHealingRemaining: 0,
+    monkMercyFlurryHarmWindowActive: false,
+    monkMercyUltimateUsedSinceLongRest: false,
+    monkShadowDarknessActive: false,
+    monkShadowDarknessMapMarkerId: undefined,
+    monkShadowDarknessMapSceneId: undefined,
+    monkShadowDarknessMoveAvailable: false,
+    monkShadowStepMeleeAdvantage: false,
     heroicInspiration: false,
     turnActionUsage: { action: false, bonusAction: false, reaction: false },
     resources: {
@@ -863,6 +901,16 @@ export function normalizeCharacter(
     ...d,
     ...r,
     portraitId: typeof r.portraitId === "string" && /^[a-f0-9-]{36}$/.test(r.portraitId) ? r.portraitId : undefined,
+    linkedToken: r.linkedToken && typeof r.linkedToken === "object" &&
+      typeof r.linkedToken.id === "string" && r.linkedToken.id.trim().length > 0 &&
+      typeof r.linkedToken.name === "string" &&
+      typeof r.linkedToken.sceneId === "string" && r.linkedToken.sceneId.trim().length > 0
+      ? { id: r.linkedToken.id, name: r.linkedToken.name, sceneId: r.linkedToken.sceneId, ...(typeof r.linkedToken.characterId === "string" && /^[a-f0-9-]{36}$/i.test(r.linkedToken.characterId) ? { characterId: r.linkedToken.characterId } : {}) }
+      : undefined,
+    linkedTokenSceneChoices: r.linkedTokenSceneChoices && typeof r.linkedTokenSceneChoices === "object" && !Array.isArray(r.linkedTokenSceneChoices) &&
+      typeof r.linkedToken?.characterId === "string" && /^[a-f0-9-]{36}$/i.test(r.linkedToken.characterId)
+      ? Object.fromEntries(Object.entries(r.linkedTokenSceneChoices).slice(0, 100).filter(([sceneId, tokenId]) => sceneId.length > 0 && sceneId.length <= 256 && typeof tokenId === "string" && tokenId.length > 0 && tokenId.length <= 256))
+      : undefined,
     version: 1,
     name: typeof r.name === "string" ? r.name : d.name,
     alignment: typeof r.alignment === "string" ? r.alignment : d.alignment,
@@ -1163,6 +1211,19 @@ export function normalizeCharacter(
           typeof choice === "string" && WEAPON_CATALOG.some((weapon) => weapon.id === choice) && all.indexOf(choice) === index ? choice : "")
       : [],
     fighterWeaponMasteryChangedSinceLongRest: r.fighterWeaponMasteryChangedSinceLongRest === true,
+    monkStunningStrikeUsedThisTurn: r.monkStunningStrikeUsedThisTurn === true,
+    monkMercyHandOfHarmUsedThisTurn: r.monkMercyHandOfHarmUsedThisTurn === true,
+    monkSelfRestorationUsedThisTurn: r.monkSelfRestorationUsedThisTurn === true,
+    monkMercyFlurryHealingAvailable: r.monkMercyFlurryHealingAvailable === true,
+    monkMercyFlurryHealingRemaining: Number.isSafeInteger(r.monkMercyFlurryHealingRemaining) ? Math.min(3, Math.max(0, r.monkMercyFlurryHealingRemaining ?? 0)) : (r.monkMercyFlurryHealingAvailable === true ? 1 : 0),
+    monkMercyFlurryHarmWindowActive: r.monkMercyFlurryHarmWindowActive === true,
+    monkMercyUltimateUsedSinceLongRest: r.monkMercyUltimateUsedSinceLongRest === true,
+    monkShadowDarknessActive: r.monkShadowDarknessActive === true,
+    monkShadowDarknessMapMarkerId: typeof r.monkShadowDarknessMapMarkerId === "string" && r.monkShadowDarknessMapMarkerId.trim() ? r.monkShadowDarknessMapMarkerId : undefined,
+    monkShadowDarknessMapSceneId: typeof r.monkShadowDarknessMapSceneId === "string" && r.monkShadowDarknessMapSceneId.trim() ? r.monkShadowDarknessMapSceneId : undefined,
+    monkShadowDarknessMoveAvailable: r.monkShadowDarknessMoveAvailable === true,
+    monkShadowStepMeleeAdvantage: r.monkShadowStepMeleeAdvantage === true,
+    monkSuperiorDefenseRounds: Number.isSafeInteger(r.monkSuperiorDefenseRounds) ? Math.min(10, Math.max(0, r.monkSuperiorDefenseRounds ?? 0)) : 0,
     psiWarriorStrikeUsedThisTurn: r.psiWarriorStrikeUsedThisTurn === true,
     psiWarriorGuardedMindAvailable: r.psiWarriorGuardedMindAvailable === true,
     psiWarriorLeapActive: r.psiWarriorLeapActive === true,

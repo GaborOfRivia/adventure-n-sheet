@@ -46,6 +46,37 @@
         "wizard"
       ],
       "features": []
+    },
+    {
+      "id": "darkness",
+      "name": "Sötétség",
+      "englishName": "Darkness",
+      "source": "PHB2024",
+      "level": 2,
+      "school": "Evocation",
+      "description": "Mágikus sötétség tölti ki a választott pont körüli 15 láb sugarú gömböt. A közönséges sötétlátás nem hatol át rajta, és nem mágikus fény nem világítja meg.",
+      "castingTime": "1 action",
+      "range": "60 feet",
+      "duration": "Concentration, up to 10 minutes",
+      "concentration": true,
+      "ritual": false,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": true,
+        "materialDescription": "denevérszőr és egy csepp szurok vagy egy darab szén"
+      },
+      "classes": [
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "features": []
     }
   ]
 }

@@ -64,7 +64,7 @@ import {
   spellTargetCountAtLevel,
   spellRollOptionFormulaAtLevel,
 } from "./engine";
-import { ABILITY_IDS, SRD_CONTENT, type AbilityId } from "./rules";
+import { ABILITY_IDS, SRD_CONTENT, SPELLS, type AbilityId } from "./rules";
 import bardPhbContent from "@/data/rules/bard-phb-2024.json";
 import druidPhbContent from "@/data/rules/druid-phb-2024.json";
 import { contentPackSchema, type ContentPack, type SpellRule } from "@/types/rules";
@@ -2773,5 +2773,29 @@ describe("Psi Warrior PHB 2024 sheet effects", () => {
     expect(expired.armorClass).toBe(baseline.armorClass);
     const incapacitated = deriveSheet({ ...character, psiWarriorBulwarkSelf: true, psiWarriorBulwarkRounds: 10, conditions: ["incapacitated"] }, SRD_CONTENT);
     expect(incapacitated.armorClass).toBe(baseline.armorClass);
+  });
+});
+
+
+describe("Warrior of Shadow level 3 derived abilities", () => {
+  it("automatically grants Minor Illusion and 60-foot Darkvision at level 3", () => {
+    const character = characterWithClass("monk", 3);
+    character.subclasses = { monk: "warrior-of-shadow" };
+    const sheet = deriveSheet(character, [{ ...SRD_CONTENT, spells: SPELLS }]);
+    expect(sheet.spells.map(spell => spell.id)).toContain("minor-illusion");
+    expect(sheet.darkvisionFeet).toBe(60);
+  });
+  it("does not grant Shadow Arts before level 3", () => {
+    const character = characterWithClass("monk", 2);
+    const sheet = deriveSheet(character, SRD_CONTENT);
+    expect(sheet.darkvisionFeet).toBe(0);
+  });
+  it("extends a species' existing 60-foot Darkvision to 120 feet", () => {
+    const character = characterWithClass("monk", 3);
+    character.subclasses = { monk: "warrior-of-shadow" };
+    character.speciesId = "human";
+    const content = { ...SRD_CONTENT, species: SRD_CONTENT.species.map(species =>
+      species.id === "human" ? { ...species, features: [...species.features, { id: "darkvision-feature", name: "Darkvision", description: "Darkvision 60 feet", level: 1, activation: "passive" as const, effects: [] }] } : species) };
+    expect(deriveSheet(character, { ...content, spells: SPELLS }).darkvisionFeet).toBe(120);
   });
 });
