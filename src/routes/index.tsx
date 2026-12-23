@@ -5,6 +5,7 @@ import { playShadowStepVfx } from "@/lib/shadow-step-vfx";
 import { removeOwnedDarknessEffect, createDarknessVfxRings, removeDarknessVfxRings, updateDarknessVfxFrame } from "@/lib/spell-visual-runtime";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, listAssignableCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
+import { applyPlayerTokenRecord, readPlayerTokenRecord, savePlayerTokenRecord, PLAYER_TOKEN_LINK_KEY } from "@/lib/character-token-menu";
 import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkShadowDarknessCastMode, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowSeesOwnDarkness, monkShadowSphereDiameterPixels, monkShadowCanRelocate, monkShadowStepAllowed, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
@@ -69,7 +70,7 @@ import { advanceDruidNatureSanctuaryDuration, advanceDruidStarryFormDuration, ad
 import { loadCharacter, loadContentPacks, saveCharacter, saveContentPacks } from "@/lib/storage";
 import { WEAPON_CATALOG } from "@/lib/weapons";
 import { parseFormula, replaceRolledDie, type RollRequest, type RollResult as DiceRollResult } from "@/lib/dice";
-import { appendRoomLog, createOwlbearIdentity, getSceneIdentity, getOBR, getPlayerName, loadPlayerCharacter, openDiceModal, ROLL_CHANNEL, savePlayerCharacter, type OBR } from "@/lib/obr";
+import { appendRoomLog, createOwlbearIdentity, getSceneIdentity, getOBR, getPlayerName, PLAYER_CHARACTER_KEY, openDiceModal, ROLL_CHANNEL, savePlayerCharacter, type OBR } from "@/lib/obr";
 import {
   ABILITIES,
   ABILITY_IDS,
@@ -574,16 +575,14 @@ function Index() {
       const allPacks = [BUILTIN_CONTENT, ...stored.packs];
       const OBR = await getOBR();
       if (cancelled) return;
-      setObr(OBR);
-      if (OBR) {
-        await OBR.action.setWidth(440);
-        await OBR.action.setHeight(720);
-      }
+      // Window sizing is optional: don't let a failed resize prevent the integration from loading.
+      if (OBR) void Promise.all([OBR.action.setWidth(440), OBR.action.setHeight(720)]).catch(error => console.warn("Az Owlbear ablakméret nem állítható be.", error));
       setContentPacks(stored.packs);
       setContentErrors(stored.errors);
-      const playerCharacter = OBR ? await loadPlayerCharacter<Character>(OBR) : null;
+      const metadata = OBR ? await OBR.player.getMetadata() : null;
       if (cancelled) return;
-      setCharacter(OBR ? (playerCharacter ? normalizeCharacter(playerCharacter, allPacks) ?? defaultCharacter() : defaultCharacter()) : loadCharacter(allPacks) ?? defaultCharacter());
+      setObr(OBR);
+      setCharacter(metadata ? applyPlayerTokenRecord(normalizeCharacter(metadata[PLAYER_CHARACTER_KEY], allPacks) ?? defaultCharacter(), readPlayerTokenRecord(metadata)) : loadCharacter(allPacks) ?? defaultCharacter());
       const editorPack = stored.packs.at(-1) ?? EMPTY_CONTENT_PACK;
       setEditingPackId(stored.packs.at(-1)?.id ?? null);
       setContentJson(JSON.stringify(editorPack, null, 2));
@@ -606,6 +605,32 @@ function Index() {
   }, []);
 
   useEffect(() => subscribeToDiceStatus(setDiceStatus), []);
+
+  // The token context menu is in another iframe. Merge only the token link,
+  // never replace HP, spell resources or in-progress sheet edits.
+  useEffect(() => {
+    if (!obr || !hydrated) return;
+    let cancelled = false;
+    let previousRecord: string | undefined;
+    const syncLink = (metadata: Record<string, unknown>) => {
+      if (cancelled || !(PLAYER_TOKEN_LINK_KEY in metadata)) return;
+      const record = readPlayerTokenRecord(metadata);
+      setCharacter(current => applyPlayerTokenRecord(current, record));
+      setDraft(current => current ? applyPlayerTokenRecord(current, record) : current);
+      const serialized = JSON.stringify(record);
+      if (serialized !== previousRecord) {
+        previousRecord = serialized;
+        setCharacterTokenNotice(record?.linkedToken ? `Hozzárendelve: ${record.linkedToken.name}.` : "A token leválasztva.");
+        setMonkMapTargetToken(null);
+        setMonkMapDistanceFeet(null);
+        setMonkShadowTeleportTarget(null);
+        setMonkShadowTeleportDistance(null);
+      }
+    };
+    const off = obr.player.onChange(player => syncLink(player.metadata));
+    void obr.player.getMetadata().then(syncLink).catch(error => console.warn("A tokenkapcsolat szinkronizálása sikertelen.", error));
+    return () => { cancelled = true; off(); };
+  }, [obr, hydrated]);
 
   // A scene can be unloaded and replaced while the sheet remains mounted.
   // Refresh from Owlbear rather than relying on a token ID cached in React.
@@ -1138,6 +1163,7 @@ function Index() {
       const assigned = await assignCharacterTokenOnMap(obr, character, token,
         character.linkedToken?.characterId ?? createOwlbearIdentity(), sceneId);
       const chosen = selectTokenForScene(assigned, sceneId, token, [token]);
+      await savePlayerTokenRecord(obr, chosen);
       setCharacter(current => ({
         ...current,
         linkedToken: chosen.linkedToken,
@@ -1198,6 +1224,8 @@ function Index() {
     const newMax = deriveSheet(draft, loadedContent).hitPoints.max;
     setCharacter({
       ...draft,
+      linkedToken: character.linkedToken,
+      linkedTokenSceneChoices: character.linkedTokenSceneChoices,
       speed: speciesRules.find((item) => item.id === draft.speciesId)?.speed ?? 30,
       hp: {
         ...draft.hp,
@@ -4435,6 +4463,7 @@ function Index() {
       setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
       setSupportNotice("");
       setSupportConfirmed(false);
+      if (obr) await savePlayerTokenRecord(obr, imported);
       setCharacter(imported);
       setImportMessage(message);
     } catch (error) {
@@ -4829,7 +4858,7 @@ function Index() {
           <div className="ddb-character-token-panel" role="group" aria-label="Karaktertoken hozzárendelése" aria-busy={characterTokenBusy}>
             <strong>Karaktertoken</strong>
             <small className="ddb-token-status">{character.linkedToken ? `Hozzárendelve: ${character.linkedToken.name}` : "Nincs token hozzárendelve."}</small>
-            <small>Jelöld ki a térképen a tokent, majd kattints a hozzárendelésre, vagy válassz a listából. Csak a Karakterek réteg látható képtokenjei használhatók.</small>
+            <small>A térképen a token menüjében válaszd a „Karakterlaphoz rendelés” lehetőséget, vagy használd az alábbi gombokat. Csak a Karakterek réteg látható képtokenjei használhatók.</small>
             <button type="button" className="ddb-secondary-button" disabled={!obr || characterTokenBusy || !hydrated}
               onClick={() => void assignCharacterMapToken()}>{character.linkedToken ? "Kijelölt tokenre cserélés" : "Kijelölt token hozzárendelése"}</button>
             <button type="button" className="ddb-secondary-button" disabled={!obr || characterTokenBusy || !hydrated}
@@ -4858,9 +4887,11 @@ function Index() {
                     try { await unlinkCharacterTokenOnMap(obr, character.linkedToken); }
                     catch { cleanupFailed = true; }
                   }
+                  const unlinked = unlinkCharacterToken(character);
+                  if (obr) await savePlayerTokenRecord(obr, unlinked);
                   setCharacter(current => unlinkCharacterToken(current));
-                   setAssignableTokens(null);
-                   setAssignableTokenId("");
+                  setAssignableTokens(null);
+                  setAssignableTokenId("");
                   setCharacterTokenPreferredId(null);
                   setCharacterTokenMatches([]);
                   setCharacterTokenSceneState("missing");
@@ -4894,14 +4925,21 @@ function Index() {
               finally { setCharacterTokenBusy(false); }
             }}>Tokenek keresése ezen a térképen</button>}
             {character.linkedToken && <small role="status">{characterTokenSceneState === "loading" ? "Térképi tokenek keresése…" : characterTokenSceneState === "missing" ? "Ezen a térképen nem található hozzárendelt token." : characterTokenSceneState === "ambiguous" ? "Több egyező token van. Válassz egyet." : `Aktív token: ${characterTokenMatches.find(token => token.id === characterTokenPreferredId)?.name ?? "felismerve"}`}</small>}
-            {character.linkedToken && characterTokenMatches.length > 1 && <div className="ddb-token-copy-picker"><strong>Válassz aktív tokent</strong>{characterTokenMatches.map(token => <button key={token.id} type="button" className="ddb-secondary-button" disabled={characterTokenBusy} onClick={() => {
-              if (!characterTokenActiveSceneId) return;
-              setCharacter(current => selectTokenForScene(current, characterTokenActiveSceneId, token, characterTokenMatches));
-              setCharacterTokenPreferredId(token.id);
-              setMonkMapTargetToken(null);
-              setMonkMapDistanceFeet(null);
-              setCharacterTokenSceneState("ready");
-              setCharacterTokenNotice(`Aktív token kiválasztva: ${token.name}. A karakterlap megjegyzi ezt a tokent ezen a térképen.`);
+            {character.linkedToken && characterTokenMatches.length > 1 && <div className="ddb-token-copy-picker"><strong>Válassz aktív tokent</strong>{characterTokenMatches.map(token => <button key={token.id} type="button" className="ddb-secondary-button" disabled={characterTokenBusy} onClick={async () => {
+              if (!characterTokenActiveSceneId || !obr) return;
+              setCharacterTokenBusy(true);
+              try {
+                const chosen = selectTokenForScene(character, characterTokenActiveSceneId, token, characterTokenMatches);
+                await savePlayerTokenRecord(obr, chosen);
+                setCharacter(current => ({ ...current, linkedTokenSceneChoices: chosen.linkedTokenSceneChoices }));
+                setCharacterTokenPreferredId(token.id);
+                setMonkMapTargetToken(null);
+                setMonkMapDistanceFeet(null);
+                setCharacterTokenSceneState("ready");
+                setCharacterTokenNotice(`Aktív token kiválasztva: ${token.name}. A karakterlap megjegyzi ezt a tokent ezen a térképen.`);
+              } catch (error) {
+                setCharacterTokenNotice(error instanceof Error ? error.message : "A token választása sikertelen.");
+              } finally { setCharacterTokenBusy(false); }
             }}>{token.name} ({token.id.slice(0, 8)})</button>)}</div>}
           </div>
           <div className="portrait-actions">
