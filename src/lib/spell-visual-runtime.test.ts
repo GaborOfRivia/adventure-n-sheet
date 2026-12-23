@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { OBR } from "./obr";
-import { darknessVfxFrame, isOwnedDarknessVfxItem, updateDarknessVfxFrame } from "./spell-visual-runtime";
+import { darknessVfxFrame, isOwnedDarknessVfxItem, updateDarknessVfxFrame, removeOwnedDarknessEffect, removeDarknessVfxRings } from "./spell-visual-runtime";
 import { NS } from "./obr";
 
 describe("Darkness cosmetic animation", () => {
@@ -70,5 +70,65 @@ describe("Sötétség díszgyűrűk", () => {
     expect(reduced.ringAOpacity).toBe(0);
     expect(reduced.ringBOpacity).toBe(0);
     expect(darknessVfxFrame(500, false).ringAOpacity).toBe(0);
+  });
+});
+
+describe("Sötétség effektjeinek biztonságos eltávolítása", () => {
+  const marker = {
+    id: "sphere", type: "SHAPE",
+    metadata: { [`${NS}/shadow-darkness-owner`]: "caster" },
+  };
+  const ring = {
+    id: "ring-a", type: "SHAPE",
+    metadata: {
+      [`${NS}/shadow-darkness-owner`]: "caster",
+      [`${NS}/shadow-vfx-parent`]: "sphere",
+      [`${NS}/shadow-vfx-ring`]: "a",
+    },
+  };
+  const target = { markerId: "sphere", sceneId: "scene-a", ownerId: "caster" };
+  function scene(items: Array<typeof marker | typeof ring>, sceneId = "scene-a") {
+    const deleted: string[] = [];
+    const obr = {
+      scene: {
+        isReady: vi.fn().mockResolvedValue(true),
+        getId: vi.fn().mockResolvedValue(sceneId),
+        items: {
+          getItems: vi.fn().mockImplementation(async () => items.filter(item => !deleted.includes(item.id))),
+          deleteItems: vi.fn().mockImplementation(async (ids: string[]) => { deleted.push(...ids); }),
+        },
+      },
+    } as unknown as OBR;
+    return { obr, deleted };
+  }
+
+  it("deletes owned rings and then parent marker", async () => {
+    const current = scene([marker, ring]);
+    await expect(removeOwnedDarknessEffect(current.obr, target))
+      .resolves.toEqual({ removedMarker: true, removedRings: 1 });
+    expect(current.deleted).toEqual(["ring-a", "sphere"]);
+  });
+
+  it("removes orphaned decorations after the parent has already vanished", async () => {
+    const current = scene([ring]);
+    await expect(removeOwnedDarknessEffect(current.obr, target))
+      .resolves.toEqual({ removedMarker: false, removedRings: 1 });
+    expect(current.deleted).toEqual(["ring-a"]);
+  });
+
+  it("never deletes another player's marker or decorations", async () => {
+    const foreign = { ...marker, metadata: { [`${NS}/shadow-darkness-owner`]: "other" } };
+    const current = scene([foreign, ring]);
+    expect(await removeOwnedDarknessEffect(current.obr, target))
+      .toEqual({ removedMarker: false, removedRings: 0 });
+    await removeDarknessVfxRings(current.obr, target);
+    expect(current.deleted).toEqual([]);
+  });
+
+  it("skips cleanup on another scene", async () => {
+    const current = scene([marker, ring], "scene-b");
+    expect(await removeOwnedDarknessEffect(current.obr, target))
+      .toEqual({ removedMarker: false, removedRings: 0 });
+    expect(current.deleted).toEqual([]);
   });
 });
