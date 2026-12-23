@@ -93,10 +93,12 @@ export async function playShadowStepVfx(
   const cloudIds = [departure.id, arrival.id];
   let cloudsPublished = false;
   let moved = false;
+  let cloudIdsForCleanup: string[] = [];
   try {
     try {
       await obr.scene.items.addItems([departure, arrival]);
       cloudsPublished = true;
+      cloudIdsForCleanup = cloudIds;
     } catch (error) {
       // Cosmetic creation failures must not block a valid teleport.
       console.warn("Árnylépés vizuális effektje nem hozható létre.", error);
@@ -118,7 +120,6 @@ export async function playShadowStepVfx(
         });
       } catch (error) {
         console.warn("Árnylépés köd-animációja nem frissíthető.", error);
-        cloudsPublished = false;
       }
     };
     await updateClouds(200);
@@ -147,7 +148,7 @@ export async function playShadowStepVfx(
       throw error;
     }
   } finally {
-    if (cloudsPublished && await verifyScene()) {
+    if (cloudIdsForCleanup.length && await verifyScene()) {
       try {
         const existing = await obr.scene.items.getItems(cloudIds);
         const ownedIds = existing.filter(item => isOwnedShadowStepVfxItem(item, castId, ownerId)).map(item => item.id);
