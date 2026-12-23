@@ -5,6 +5,7 @@ import { readLocalMap, saveLocalMap, type StoredMap } from "./battlemapStorage";
 import { TokenLayer, TokenPanel, useMapTokens } from "./BattlemapTokens";
 import { BattlemapVfxLayer, VfxPanel, useBattlemapVfx } from "./BattlemapVfx";
 import { unprojectMapPoint } from "./battlemapTokens";
+import {TerrainLayer,TerrainPanel,useTerrain} from "./TerrainWorkspace";
 import "./BattlemapWorkspace.css";
 
 const GRID_KEY = "ans.vtt.grid";
@@ -43,6 +44,8 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
   const tokenControl=useMapTokens(asset ? asset.id ?? JSON.stringify([asset.name,asset.blob.size,asset.blob.type]) : null);
   const [vfxOpen,setVfxOpen]=useState(false);
   const vfx=useBattlemapVfx(asset ? asset.id ?? JSON.stringify([asset.name,asset.blob.size,asset.blob.type]) : null,grid.size);
+  const [terrainOpen,setTerrainOpen]=useState(false);
+  const terrain=useTerrain(asset ? asset.id ?? JSON.stringify([asset.name,asset.blob.size,asset.blob.type]) : null,grid);
   const [cameraOpen,setCameraOpen] = useState(false);
   const [gridOpen,setGridOpen] = useState(false);
   const [status,setStatus] = useState("A helyi térkép betöltése…");
@@ -149,10 +152,10 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
 
   function pointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (!size || event.button !== 0 || pointers.current.size>=2) return;
-    if(vfx.armed){
+    if(vfx.armed||terrain.armed){
       const bounds=event.currentTarget.getBoundingClientRect();
       const p=unprojectMapPoint({x:(event.clientX-bounds.left-view.x)/view.scale,y:(event.clientY-bounds.top-view.y)/view.scale},size,camera);
-      if(p&&p.x>=0&&p.x<=size.width&&p.y>=0&&p.y<=size.height)vfx.place(p);
+      if(p&&p.x>=0&&p.x<=size.width&&p.y>=0&&p.y<=size.height){if(terrain.armed)terrain.place(p,size);else vfx.place(p);}
       return;
     }
     const bounds=event.currentTarget.getBoundingClientRect();
@@ -197,8 +200,9 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
       <button type="button" className="ans-map-button" aria-expanded={gridOpen} onClick={()=>setGridOpen(!gridOpen)}><Grid2X2 size={17} aria-hidden="true" /> Rács</button>
       <button type="button" className="ans-map-button ans-map-view-toggle" aria-pressed={camera.mode==="tilted"} onClick={()=>{updateCamera({mode:camera.mode==="tilted"?"top":"tilted"});setCameraOpen(false);}}>2.5D</button>
       {camera.mode==="tilted"&&<button type="button" className="ans-map-button" aria-expanded={cameraOpen} onClick={()=>setCameraOpen(!cameraOpen)}>Kamera</button>}
-      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={tokenOpen} onClick={()=>setTokenOpen(!tokenOpen)}>Tokenek</button>
-      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={vfxOpen} onClick={()=>{setVfxOpen(!vfxOpen);vfx.cancel();}}>Effektek</button>
+      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={tokenOpen} onClick={()=>{setTokenOpen(!tokenOpen);setTerrainOpen(false);terrain.cancel();vfx.cancel();setVfxOpen(false);}}>Tokenek</button>
+      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={vfxOpen} onClick={()=>{setVfxOpen(!vfxOpen);vfx.cancel();terrain.cancel();setTerrainOpen(false);setTokenOpen(false);}}>Effektek</button>
+      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={terrainOpen} onClick={()=>{setTerrainOpen(!terrainOpen);terrain.cancel();vfx.cancel();setVfxOpen(false);setTokenOpen(false);}}>Tereptárgyak</button>
       {asset?.kind==="video"&&<button type="button" className="ans-map-button" disabled={!size} onClick={toggleVideo}>{videoPlaying?<Pause size={18} aria-hidden="true" />:<Play size={18} aria-hidden="true" />}{videoPlaying?"Szünet":"Lejátszás"}</button>}
       {asset&&<span className="ans-map-file" title={asset.name}>{asset.name}</span>}
     </div>
@@ -216,7 +220,8 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
     </div>}
     {tokenOpen&&size&&<TokenPanel control={tokenControl} size={size}/>}
     {size&&vfxOpen&&<VfxPanel control={vfx}/>}
-    <div ref={viewport} className="ans-map-viewport" data-vfx-armed={vfx.armed} data-mode={camera.mode} data-loaded={!!size} tabIndex={0} aria-label="Térkép nézet"
+    {terrainOpen&&size&&<TerrainPanel control={terrain}/>}
+    <div ref={viewport} className="ans-map-viewport" data-terrain-armed={terrain.armed} data-terrain-editing={terrainOpen} data-vfx-armed={vfx.armed} data-mode={camera.mode} data-loaded={!!size} tabIndex={0} aria-label="Térkép nézet"
       onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd}
       onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();loadFile(event.dataTransfer.files[0]);}}
       onKeyDown={event=>{if(!size)return;const shifts:Record<string,Point>={ArrowLeft:{x:40,y:0},ArrowRight:{x:-40,y:0},ArrowUp:{x:0,y:40},ArrowDown:{x:0,y:-40}};if(shifts[event.key]){event.preventDefault();const p=shifts[event.key];setView(v=>({...v,x:v.x+p.x,y:v.y+p.y}));}else if(event.key==="+"||event.key==="="){event.preventDefault();zoom(1.2);}else if(event.key==="-"){event.preventDefault();zoom(1/1.2);}}}>
@@ -227,6 +232,7 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
         {size&&<MapGrid grid={grid} size={size}/>}
         </div>
       </div>}
+      {size&&<TerrainLayer control={terrain} size={size} camera={camera} view={view} grid={grid} viewport={viewport} editing={terrainOpen}/>}
       {size&&<TokenLayer control={tokenControl} size={size} grid={grid} camera={camera} view={view} viewport={viewport} onSelect={()=>setTokenOpen(true)}/>}
       {size&&<BattlemapVfxLayer control={vfx} size={size} camera={camera} view={view}/>}
       {!size&&<div className="ans-map-empty">
