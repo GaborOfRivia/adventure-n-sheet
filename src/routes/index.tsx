@@ -1,7 +1,7 @@
 import { captureSelectedMapToken, readMapTargetDistance, type MapToken } from "@/lib/map-targeting";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
-import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists } from "@/lib/monk";
+import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -5015,6 +5015,39 @@ function Index() {
                     } finally { releaseResource(focus.id); }
                   }}>Felsőbbrendű védelem aktiválása · 3 fókuszpont</button>
                   {(character.monkSuperiorDefenseRounds ?? 0) > 0 && <button type="button" className="ddb-secondary-button" onClick={() => setCharacter(current => ({ ...current, monkSuperiorDefenseRounds: 0 }))}>Hatás megszüntetése</button>}
+                </div>}
+                {monkLevel >= 3 && character.subclasses?.monk === "warrior-of-mercy" && <div className="ddb-inline-edit" aria-label="Gyógyító kéz" style={{ borderColor: featureSourceColors.subclass }}>
+                  <strong style={{ color: featureSourceColors.subclass }}>✦ Gyógyító kéz · 3. szint</strong>
+                  <small>Mágikus akció · 1 fókuszpont · {monkMercyHandFormula(monkLevel, derived.abilities.wis.modifier)} ÉP</small>
+                  <button type="button" className="ddb-secondary-button" disabled={!obr || monkMapTargetBusy || !character.linkedToken || characterTokenSceneState !== "ready"} onClick={async () => {
+                    if (!obr || !character.linkedToken) return;
+                    setMonkMapTargetBusy(true);
+                    try {
+                      const token = await captureSelectedMapToken(obr);
+                      const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenPreferredId ?? undefined);
+                      const pair = await readMapTargetDistance(obr, source.id, token.id);
+                      setMonkMapTargetToken(pair.target);
+                      setMonkMapDistanceFeet(pair.distanceFeet);
+                      setMonkMapTargetNotice(`Célpont: ${pair.target.name} · ${pair.distanceFeet.toFixed(1)} láb`);
+                    } catch (error) {
+                      setMonkMapTargetToken(null);
+                      setMonkMapDistanceFeet(null);
+                      setMonkMapTargetNotice(error instanceof Error ? error.message : "A célpont nem olvasható.");
+                    } finally { setMonkMapTargetBusy(false); }
+                  }}>Kijelölt célpont átvétele</button>
+                  <small>{monkMapTargetNotice ?? "Jelölj ki egy érinthető célpontot a térképen."}</small>
+                  <button type="button" className="ddb-secondary-button" disabled={!rollReady || pendingRolls > 0 || focus.current < 1 || character.turnActionUsage?.action === true || hasIncapacitatingCondition(character.conditions) || !monkMapTargetToken || monkMapDistanceFeet === null || monkMapDistanceFeet > 5 || monkMapTargetBusy} onClick={async () => {
+                    const target = monkMapTargetToken;
+                    const formula = monkMercyHandFormula(monkLevel, derived.abilities.wis.modifier);
+                    if (!target || !formula || monkMapDistanceFeet === null || monkMapDistanceFeet > 5 || focus.current < 1 || character.turnActionUsage?.action || !reserveResource(focus.id)) return;
+                    try {
+                      const result = await performRoll(formula, `Gyógyító kéz · ${target.name}`, "heal", false);
+                      if (!result) return;
+                      spendFeatureResource(focus);
+                      setCharacter(current => ({ ...current, turnActionUsage: { ...current.turnActionUsage, action: true, bonusAction: current.turnActionUsage?.bonusAction ?? false, reaction: current.turnActionUsage?.reaction ?? false } }));
+                      setSpellCastNotice(`Gyógyító kéz: ${target.name} · ${Math.max(0, result.total)} ÉP gyógyítás. A célpont karakterlapján alkalmazandó.`);
+                    } finally { releaseResource(focus.id); }
+                  }}>Gyógyítás dobása · 1 fókuszpont</button>
                 </div>}
                 <div className="ddb-inline-edit" aria-label="Fókuszképességek">
                   {([
