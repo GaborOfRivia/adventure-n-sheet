@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { OBR } from "./obr";
-import { captureSelectedMapToken, gridDistanceInFeet, onlyOneSelectedCharacter, readMapTargetDistance } from "./map-targeting";
+import { captureSelectedMapToken, tokenTopLeftForCenter, gridDistanceInFeet, onlyOneSelectedCharacter, readMapTargetDistance } from "./map-targeting";
 
 const scale = { parsed: { multiplier: 5, unit: "ft" } };
 const source = { id: "self", name: "Szerzetes", layer: "CHARACTER", type: "IMAGE", visible: true };
@@ -56,5 +56,15 @@ describe("Owlbear map targeting", () => {
   it("rejects self-targeting and unsupported map scales", async () => {
     await expect(readMapTargetDistance(mapMock(), "self", "self")).rejects.toThrow("Külön");
     await expect(readMapTargetDistance(mapMock(undefined, 1, { parsed: { multiplier: 1, unit: "km" } }), "self", "enemy")).rejects.toThrow("léptéket");
+  });
+});
+
+describe("Shadow Step position alignment", () => {
+  it("moves token bounds center to marker center without assuming matching image origins", () => {
+    expect(tokenTopLeftForCenter({ x: 10, y: 20 }, { x: 60, y: 70 }, { x: 300, y: 350 }))
+      .toEqual({ x: 250, y: 300 });
+  });
+  it("rejects malformed grid coordinates", () => {
+    expect(() => tokenTopLeftForCenter({ x: 0, y: 0 }, { x: 1, y: 1 }, { x: Number.NaN, y: 2 })).toThrow();
   });
 });
