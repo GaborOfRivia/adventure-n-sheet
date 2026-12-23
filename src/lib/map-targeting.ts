@@ -77,3 +77,18 @@ export function tokenTopLeftForCenter(
   }
   return { x: sourcePosition.x + desiredCenter.x - sourceBoundsCenter.x, y: sourcePosition.y + desiredCenter.y - sourceBoundsCenter.y };
 }
+
+/** Measure a directly clicked scene point from the linked character token. */
+export async function readMapPointDistance(obr: OBR, sourceId: string, point: { x: number; y: number }): Promise<number> {
+  if (!await obr.scene.isReady()) throw new Error("A térkép már nem elérhető.");
+  if (!sourceId || !Number.isFinite(point.x) || !Number.isFinite(point.y)) throw new Error("Érvénytelen térképi célpont.");
+  const source = onlyOneSelectedCharacter([sourceId], await obr.scene.items.getItems([sourceId]));
+  if (!source) throw new Error("A saját karaktertoken már nem található a térképen.");
+  const [bounds, measurement, dpi, scale] = await Promise.all([
+    obr.scene.items.getItemBounds([sourceId]), obr.scene.grid.getMeasurement(), obr.scene.grid.getDpi(), obr.scene.grid.getScale(),
+  ]);
+  const measured = await obr.scene.grid.getDistance(bounds.center, point);
+  const feet = gridDistanceInFeet(measured, measurement, dpi, scale);
+  if (feet === null) throw new Error("A térkép méretaránya nem váltható lábra.");
+  return feet;
+}
