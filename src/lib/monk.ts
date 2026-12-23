@@ -270,3 +270,19 @@ export function monkShadowSeesOwnDarkness(
     typeof characterOwnerId === "string" && characterOwnerId.length > 0 &&
     markerOwnerId === characterOwnerId;
 }
+
+/** A linked token is optional for Shadow Arts; map visual effects are not. */
+export function monkShadowDarknessCastMode(
+  level: number,
+  isShadowWarrior: boolean,
+  focusRemaining: number,
+  actionSpent: boolean,
+  incapacitated: boolean,
+  darknessActive: boolean,
+  markerPendingCleanup: boolean,
+  tokenLinkedOnCurrentScene: boolean,
+): "unavailable" | "rules-only" | "map" {
+  if (level < 3 || !isShadowWarrior || focusRemaining < 1 ||
+      actionSpent || incapacitated || darknessActive || markerPendingCleanup) return "unavailable";
+  return tokenLinkedOnCurrentScene ? "map" : "rules-only";
+}

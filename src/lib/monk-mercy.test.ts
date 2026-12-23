@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monkShadowSeesOwnDarkness, monkShadowStepAllowed, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowCanMoveDarkness, monkMercyHandFormula, monkMercyHealingCost, monkUltimateMercyFormula, monkCanUseUltimateMercy, monkMercyFlurryHealingSlots, monkMercyHarmFocusCost, monkMercyConsumeFlurryHealing, monkMercyHarmCostDuringTurn } from "./monk";
+import { monkShadowDarknessCastMode, monkShadowSeesOwnDarkness, monkShadowStepAllowed, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowCanMoveDarkness, monkMercyHandFormula, monkMercyHealingCost, monkUltimateMercyFormula, monkCanUseUltimateMercy, monkMercyFlurryHealingSlots, monkMercyHarmFocusCost, monkMercyConsumeFlurryHealing, monkMercyHarmCostDuringTurn } from "./monk";
 describe("Warrior of Mercy", () => {
   it("scales the hand roll with Monk level and Wisdom", () => {
     expect(monkMercyHandFormula(2, 3)).toBeNull();
@@ -126,5 +126,24 @@ describe("Shadow Arts magical darkness visibility exception", () => {
     expect(sees(3, true, true, "darkness", "scene-1", "scene-1", "sphere-1", "other-hero", "hero-1")).toBe(false);
     expect(sees(3, true, true, "darkness", "scene-1", "scene-1", null, "hero-1", "hero-1")).toBe(false);
     expect(sees(3, true, true, "darkness", "scene-1", "scene-1", "sphere-1", null, "hero-1")).toBe(false);
+  });
+});
+
+describe("Shadow Arts with and without a linked token", () => {
+  const available = (linked: boolean) => monkShadowDarknessCastMode(3, true, 1, false, false, false, false, linked);
+  it("allows rules-only casting without a token", () => {
+    expect(available(false)).toBe("rules-only");
+  });
+  it("retains map targeting when the linked token is in the scene", () => {
+    expect(available(true)).toBe("map");
+  });
+  it("blocks depleted Focus, spent action, incapacitation, or active Darkness", () => {
+    expect(monkShadowDarknessCastMode(3, true, 0, false, false, false, false, false)).toBe("unavailable");
+    expect(monkShadowDarknessCastMode(3, true, 1, true, false, false, false, false)).toBe("unavailable");
+    expect(monkShadowDarknessCastMode(3, true, 1, false, true, false, false, false)).toBe("unavailable");
+    expect(monkShadowDarknessCastMode(3, true, 1, false, false, true, false, false)).toBe("unavailable");
+    expect(monkShadowDarknessCastMode(3, true, 1, false, false, false, true, false)).toBe("unavailable");
+    expect(monkShadowDarknessCastMode(2, true, 1, false, false, false, false, false)).toBe("unavailable");
+    expect(monkShadowDarknessCastMode(3, false, 1, false, false, false, false, false)).toBe("unavailable");
   });
 });
