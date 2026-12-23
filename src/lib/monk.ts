@@ -244,3 +244,29 @@ export function monkShadowSphereDiameterPixels(radiusFeet: number, gridDpi: numb
 export function monkShadowCanRelocate(level: number, concentrating: boolean, atTurnStart: boolean, alreadyMoved: boolean, distanceFeet: number) {
   return !alreadyMoved && monkShadowCanMoveDarkness(level,concentrating,atTurnStart,distanceFeet);
 }
+
+
+/**
+ * Shadow Arts grants sight through the caster's own Darkness only.
+ * A marker on another scene, an expired concentration effect, or a marker
+ * belonging to another character must never grant this exception.
+ */
+export function monkShadowSeesOwnDarkness(
+  monkLevel: number,
+  isShadowWarrior: boolean,
+  darknessActive: boolean,
+  concentrationSpellId: string | null | undefined,
+  activeSceneId: string | null | undefined,
+  markerSceneId: string | null | undefined,
+  markerId: string | null | undefined,
+  markerOwnerId: string | null | undefined,
+  characterOwnerId: string | null | undefined,
+): boolean {
+  return monkLevel >= 3 && isShadowWarrior && darknessActive &&
+    concentrationSpellId === "darkness" &&
+    typeof markerId === "string" && markerId.length > 0 &&
+    typeof activeSceneId === "string" && activeSceneId.length > 0 &&
+    activeSceneId === markerSceneId &&
+    typeof characterOwnerId === "string" && characterOwnerId.length > 0 &&
+    markerOwnerId === characterOwnerId;
+}
