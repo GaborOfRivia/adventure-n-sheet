@@ -1,5 +1,5 @@
 import type { OBR } from "./obr";
-import { NS } from "./obr";
+import { NS, getSceneIdentity } from "./obr";
 
 /** Cosmetic, shared scene items. Never change the character's rules state here. */
 export const SHADOW_STEP_VFX_OWNER_KEY = `${NS}/shadow-step-vfx-owner`;
@@ -65,7 +65,7 @@ export async function playShadowStepVfx(
   options: ShadowStepVisualOptions,
 ): Promise<void> {
   const { source, destination, sceneId, ownerId, reducedMotion } = options;
-  const verifyScene = async () => await obr.scene.isReady() && await obr.scene.getId() === sceneId;
+  const verifyScene = async () => await obr.scene.isReady() && await getSceneIdentity(obr) === sceneId;
   if (!await verifyScene()) throw new Error("A térkép megváltozott.");
   if (reducedMotion) {
     await obr.scene.items.updateItems([tokenId], items => {

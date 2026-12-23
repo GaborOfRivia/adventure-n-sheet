@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
+import { webcrypto } from "node:crypto";
 import { defaultCharacter, normalizeCharacter } from "./character";
 import { SRD_CONTENT } from "./rules";
 import {
   CHARACTER_TOKEN_KEY, assignCharacterToken, assignCharacterTokenOnMap, findAssignedCharacterTokens,
-  findCharacterTokenMatches, resolveCharacterToken, unlinkCharacterTokenOnMap,
+  findCharacterTokenMatches, listAssignableCharacterTokens, resolveCharacterToken, unlinkCharacterTokenOnMap,
 } from "./character-token";
-import type { OBR } from "./obr";
+import { SCENE_ID_KEY, type OBR } from "./obr";
 
 const characterId = "11111111-2222-4333-8444-555555555555";
 const token = { id: "token-a", name: "Kék sárkányszülött" };
@@ -39,6 +40,42 @@ describe("character metadata linking across Owlbear scenes", () => {
     expect(await obr.scene.items.getItems(["token-a"])).toEqual([
       expect.objectContaining({ metadata: { [CHARACTER_TOKEN_KEY]: characterId } }),
     ]);
+  });
+
+  it("assigns successfully with SDK 3.1, which has no scene.getId method", async () => {
+    const mock = mapMock("map-one", [valid("token-a", null)]);
+    const obr = { scene: {
+      isReady: mock.scene.isReady,
+      items: mock.scene.items,
+      getMetadata: vi.fn().mockResolvedValue({ [SCENE_ID_KEY]: "map-one" }),
+      setMetadata: vi.fn(),
+      onReadyChange: vi.fn(() => () => {}),
+    } } as unknown as OBR;
+    vi.stubGlobal("crypto", webcrypto);
+    try {
+      const next = await assignCharacterTokenOnMap(obr, defaultCharacter(), token, characterId);
+      expect(next.linkedToken).toEqual({ ...token, sceneId: "map-one", characterId });
+      await expect(resolveCharacterToken(obr, next.linkedToken)).resolves.toEqual(token);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("lists only visible, unclaimed or own character tokens for explicit mobile selection", async () => {
+    const obr = mapMock("map-one", [valid("free", null), valid("own"), valid("other", "other-character"),
+      { ...valid("hidden", null), visible: false }, { ...valid("prop", null), layer: "PROP" }]);
+    expect((await listAssignableCharacterTokens(obr, undefined)).tokens.map(t => t.id)).toEqual(["free"]);
+    expect((await listAssignableCharacterTokens(obr, { ...token, sceneId: "map-one", characterId })).tokens.map(t => t.id)).toEqual(["free", "own"]);
+  });
+
+  it("rejects a stale picker after a scene change before updating metadata", async () => {
+    const obr = mapMock("map-two", [valid("token-a", null)]);
+    await expect(assignCharacterTokenOnMap(obr, defaultCharacter(), token, characterId, "map-one")).rejects.toThrow("térkép megváltozott");
+    expect(obr.scene.items.updateItems).not.toHaveBeenCalled();
+  });
+
+  it("does not claim success when Owlbear silently ignores a token update", async () => {
+    const obr = mapMock("map-one", [valid("token-a", null)]);
+    vi.mocked(obr.scene.items.updateItems).mockResolvedValue(undefined);
+    await expect(assignCharacterTokenOnMap(obr, defaultCharacter(), token, characterId)).rejects.toThrow("nem mentette");
   });
 
   it("finds copied tokens on other scenes when metadata survives copying", async () => {

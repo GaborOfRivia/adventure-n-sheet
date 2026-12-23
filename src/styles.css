@@ -1768,3 +1768,67 @@ body {
 .ddb-app .journal li>:is(button,form,.ddb-feature-controls) {grid-column:1/-1;min-width:0;flex-wrap:wrap}
 .ddb-app .journal button {white-space:normal;min-height:44px}
 @media(max-width:580px){.journal-tools {grid-template-columns:minmax(0,1fr)}.ddb-app .journal li {padding:10px}.journal-kind time {margin-left:0}}
+
+
+/* Character-token controls must fit the narrow Owlbear action window. */
+.ddb-app .sheet-profile .ddb-character-token-panel,
+.ddb-app .sheet-profile .ddb-token-copy-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.ddb-app .sheet-profile .ddb-character-token-panel {
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--hairline, #465462);
+  border-radius: 10px;
+  color: var(--ct-text, #e5e7eb);
+  background: var(--ink, #131820);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ddb-app .sheet-profile .ddb-character-token-panel :is(button, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  text-align: center;
+}
+.ddb-app .sheet-profile .ddb-character-token-panel select {
+  color: var(--ct-text, #e5e7eb);
+  background: var(--ct-surface, #252d37);
+  border: 1px solid var(--hairline, #465462);
+  border-radius: 4px;
+  padding: 8px;
+}
+.ddb-app .sheet-profile .ddb-character-token-panel button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+.ddb-app .sheet-profile .ddb-character-token-panel small {
+  color: var(--ct-text, #e5e7eb);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.ddb-app .sheet-profile .ddb-token-status { font-weight: 600; }
+.ddb-app .sheet-profile .ddb-token-feedback {
+  padding: 10px;
+  border: 1px solid var(--hairline, #465462);
+  border-radius: 6px;
+  background: var(--ct-surface, #252d37);
+  color: var(--ct-text, #e5e7eb);
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

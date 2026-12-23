@@ -13,6 +13,75 @@ export const ROLL_ACK_CHANNEL = `${NS}/roll-ack`;
 export const PLAYER_CHARACTER_KEY = `${NS}/player-character`;
 const LOG_LIMIT = 25;
 
+export const SCENE_ID_KEY = `${NS}/scene-id`;
+type SceneIdentityState = { fallbackId: string; generation: number; pending?: Promise<string>; triedWrite: boolean };
+const sceneIdentities = new WeakMap<OBR, SceneIdentityState>();
+
+export function createOwlbearIdentity(): string {
+  const crypto = globalThis.crypto;
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+/**
+ * SDK 3.1 has no scene.getId(). Store a namespaced ID in scene metadata.
+ * If the host forbids scene metadata writes, keep a fresh ID for this loaded
+ * scene only. Token metadata still identifies copies across scenes.
+ */
+export async function getSceneIdentity(obr: OBR): Promise<string> {
+  const scene = obr.scene;
+  // Accept a native ID if a future SDK exposes one (also used by legacy mocks).
+  const nativeGetId = (scene as typeof scene & { getId?: () => Promise<string> }).getId;
+  if (typeof nativeGetId === "function") return nativeGetId.call(scene);
+  if (!await scene.isReady()) throw new Error("Nincs aktív térkép.");
+  let state = sceneIdentities.get(obr);
+  if (!state) {
+    const created: SceneIdentityState = { fallbackId: createOwlbearIdentity(), generation: 0, triedWrite: false };
+    sceneIdentities.set(obr, created);
+    scene.onReadyChange(() => {
+      created.generation++;
+      created.fallbackId = createOwlbearIdentity();
+      created.pending = undefined;
+      created.triedWrite = false;
+    });
+    state = created;
+  }
+  if (state.pending) return state.pending;
+  const current = state;
+  const generation = current.generation;
+  const fallback = current.fallbackId;
+  const checkScene = () => {
+    if (current.generation !== generation) throw new Error("A térkép megváltozott. Próbáld újra.");
+  };
+  const read = async () => {
+    let metadata = await scene.getMetadata();
+    checkScene();
+    let id = metadata[SCENE_ID_KEY];
+    if (typeof id === "string" && id.trim()) return id;
+    if (!current.triedWrite) {
+      current.triedWrite = true;
+      // The SDK merges metadata updates, so preserve other extensions' keys.
+      try { await scene.setMetadata({ [SCENE_ID_KEY]: fallback }); }
+      catch { /* Players may lack scene metadata write permission. */ }
+      checkScene();
+      metadata = await scene.getMetadata();
+      checkScene();
+      id = metadata[SCENE_ID_KEY];
+      if (typeof id === "string" && id.trim()) return id;
+    }
+    return fallback;
+  };
+  const pending = read();
+  current.pending = pending;
+  try { return await pending; }
+  finally { if (current.pending === pending) current.pending = undefined; }
+}
+
+
 let ready: Promise<OBR | null> | null = null;
 
 export function getOBR(): Promise<OBR | null> {
