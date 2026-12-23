@@ -112,3 +112,9 @@
 .ans-map-viewport[data-light-armed=true],.ans-map-viewport[data-light-armed=true]:active{cursor:crosshair}
 .ans-map-viewport[data-light-armed=true] .ans-token{pointer-events:none}
 @media(max-width:600px){.ans-light-panel{padding:7px}.ans-light-controls label{flex:1 1 43%}}
+
+.ans-vision-layer{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+.ans-light-controls input[type=number]{width:76px;background:#15100b;color:#f5e1be;border:1px solid #806346;border-radius:4px;padding:8px;font:inherit}
+.ans-sense-marker{animation:ans-sense-pulse 2s ease-in-out infinite}
+@keyframes ans-sense-pulse{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.ans-sense-marker{animation:none}}

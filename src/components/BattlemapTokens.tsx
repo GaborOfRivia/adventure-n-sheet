@@ -63,6 +63,9 @@ export function TokenPanel({control,size}:{control:Controller;size:Dimensions}){
       <label>Standee kép <input aria-label="Standee kép" type="file" accept={TOKEN_ACCEPT} onChange={e=>{upload(e.target.files?.[0],"standee");e.target.value="";}}/><small>{t.standee?.name??"A 2D képet használja"}</small></label>
       <label>Méret ({t.scale.toFixed(1)} mező) <input type="range" min={.5} max={4} step={.5} value={t.scale} onChange={e=>control.patch(t.id,{scale:Number(e.target.value)})}/></label>
       <label>2D forgatás ({t.rotation}°) <input type="range" min={-180} max={180} value={t.rotation} onChange={e=>control.patch(t.id,{rotation:Number(e.target.value)})}/></label>
+      <label><input type="checkbox" checked={t.invisible===true} onChange={e=>control.patch(t.id,{invisible:e.target.checked})}/> Láthatatlan</label>
+      <label><input type="checkbox" checked={t.illusion===true} onChange={e=>control.patch(t.id,{illusion:e.target.checked})}/> Illúzió</label>
+      <label><input type="checkbox" checked={t.grounded!==false} onChange={e=>control.patch(t.id,{grounded:e.target.checked})}/> Talajjal érintkezik</label>
       <button type="button" className="ans-map-button" onClick={()=>{control.change(prev=>prev.filter(token=>token.id!==t.id));control.select("");}}>Token eltávolítása</button>
     </div>}
     {control.message&&<span role="alert">{control.message}</span>}
@@ -79,7 +82,7 @@ function TokenPicture({media,name}:{media:TokenMedia|undefined;name:string}){
   if(!url||failed)return <span className="ans-token-placeholder">{name.trim().slice(0,1).toUpperCase()||"?"}</span>;
   return media?.kind==="video"?<video src={url} autoPlay loop muted playsInline onError={()=>setFailed(true)} />:<img src={url} draggable={false} alt="" onError={()=>setFailed(true)} />;
 }
-export function TokenLayer({control,size,grid,camera,view,viewport,onSelect}:{control:Controller;size:Dimensions;grid:Grid;camera:MapCamera;view:View;viewport:RefObject<HTMLDivElement|null>;onSelect:()=>void}){
+export function TokenLayer({control,size,grid,camera,view,viewport,onSelect,visible}:{control:Controller;size:Dimensions;grid:Grid;camera:MapCamera;view:View;viewport:RefObject<HTMLDivElement|null>;onSelect:()=>void;visible?:(token:MapToken)=>boolean}){
   const drag=useRef<{id:string;pointer:number;start:Point;anchor:Point}|null>(null);
   const moved=useRef(false);
   function point(event:PointerEvent):Point|null{
@@ -88,7 +91,7 @@ export function TokenLayer({control,size,grid,camera,view,viewport,onSelect}:{co
   }
   function end(e:PointerEvent){e.stopPropagation();if(drag.current?.pointer!==e.pointerId)return;drag.current=null;control.persist();}
   const tilted=camera.mode==="tilted";
-  const sorted=[...control.tokens].sort((a,b)=>tokenProjection(a,size,camera).anchor.y-tokenProjection(b,size,camera).anchor.y);
+  const sorted=control.tokens.filter(t=>!visible||visible(t)).sort((a,b)=>tokenProjection(a,size,camera).anchor.y-tokenProjection(b,size,camera).anchor.y);
   return <div className="ans-token-layer" aria-label="Térképtokenek">
     {sorted.map(token=>{
       const {anchor,depth}=tokenProjection(token,size,camera);
