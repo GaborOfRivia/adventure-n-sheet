@@ -1,7 +1,7 @@
 import { captureSelectedMapToken, readMapTargetDistance, type MapToken } from "@/lib/map-targeting";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
-import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
+import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -5148,6 +5148,30 @@ function Index() {
                       } finally { releaseResource(focus.id); }
                     }}>Végső irgalom keze · feltámasztás (5 fókuszpont)</button>
                   {character.monkMercyUltimateUsedSinceLongRest && <small>Már felhasználva. Hosszú pihenés után ismét elérhető.</small>}
+                </div>}
+                {monkLevel >= 3 && character.subclasses?.monk === "warrior-of-shadow" && <div className="ddb-inline-edit" aria-label="Árnyművészet" style={{ borderColor: featureSourceColors.subclass }}>
+                  <strong style={{ color: featureSourceColors.subclass }}>✦ Árnyművészet · 3. szint</strong>
+                  <small>Sötétség varázslat · 1 fókuszpont · összetevők nélkül; a saját Sötétséged területén látsz. A varázslat összpontosítást igényel, legfeljebb 10 percig tart.</small>
+                  <button type="button" className="ddb-secondary-button"
+                    disabled={focus.current < (monkShadowArtsDarknessCost(monkLevel) ?? 1) || character.turnActionUsage?.action === true || hasIncapacitatingCondition(character.conditions) || reservedResources.current.has(focus.id)}
+                    onClick={() => {
+                      if (!reserveResource(focus.id)) return;
+                      try {
+                        setCharacter(current => {
+                          const uses = current.resources?.featureUses ?? {};
+                          const remaining = uses[focus.id] ?? focus.max;
+                          if (remaining < 1 || current.turnActionUsage?.action || hasIncapacitatingCondition(current.conditions)) return current;
+                          return { ...current, monkShadowDarknessActive: true, resources: { ...current.resources, featureUses: { ...uses, [focus.id]: remaining - 1 } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), action: true } };
+                        });
+                        setSpellCastNotice("Árnyművészet: Sötétség létrehozva 1 fókuszpontért. Jelöld a 15 láb sugarú területet a térképen; összpontosítás és legfeljebb 10 perc. A varázslat területén látsz.");
+                      } finally { releaseResource(focus.id); }
+                    }}>Sötétség létrehozása · 1 fókuszpont</button>
+                  {character.monkShadowDarknessActive && <>
+                    <small>Sötétség aktív. Saját köröd kezdetén a terület középpontját 60 lábon belülre mozgathatod.</small>
+                    <button type="button" className="ddb-secondary-button" onClick={() => setCharacter(current => ({ ...current, monkShadowDarknessActive: false }))}>Sötétség megszüntetése</button>
+                  </>}
+                  <small>Árnylátás: {monkShadowArtsDarkvisionRange(monkLevel, 0)} láb, vagy a meglévő sötétlátásod hatótávolsága +60 láb.</small>
+                  <small>Kisebb illúzió: ismert varázstrükk, varázslási tulajdonságod a Bölcsesség.</small>
                 </div>}
                 <div className="ddb-inline-edit" aria-label="Fókuszképességek">
                   {([
