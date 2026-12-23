@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monkMercyHandFormula, monkMercyHealingCost, monkUltimateMercyFormula, monkCanUseUltimateMercy, monkMercyFlurryHealingSlots, monkMercyHarmFocusCost, monkMercyConsumeFlurryHealing, monkMercyHarmCostDuringTurn } from "./monk";
+import { monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowCanMoveDarkness, monkMercyHandFormula, monkMercyHealingCost, monkUltimateMercyFormula, monkCanUseUltimateMercy, monkMercyFlurryHealingSlots, monkMercyHarmFocusCost, monkMercyConsumeFlurryHealing, monkMercyHarmCostDuringTurn } from "./monk";
 describe("Warrior of Mercy", () => {
   it("scales the hand roll with Monk level and Wisdom", () => {
     expect(monkMercyHandFormula(2, 3)).toBeNull();
@@ -60,5 +60,27 @@ describe("Mercy combat tracking", () => {
     expect(monkMercyHarmCostDuringTurn(11, false, true)).toBe(1);
     expect(monkMercyHarmCostDuringTurn(11, true, false)).toBe(1);
     expect(monkMercyHarmCostDuringTurn(17, true, true)).toBe(0);
+  });
+});
+
+
+describe("Shadow Arts 2024 PHB", () => {
+  it("allows component-free Darkness from level 3 for one Focus", () => {
+    expect(monkShadowArtsDarknessCost(2)).toBeNull();
+    expect(monkShadowArtsDarknessCost(3)).toBe(1);
+    expect(monkShadowArtsDarknessCost(20)).toBe(1);
+  });
+  it("adds 60 feet of Darkvision without replacing an existing range", () => {
+    expect(monkShadowArtsDarkvisionRange(2, 0)).toBeNull();
+    expect(monkShadowArtsDarkvisionRange(3, 0)).toBe(60);
+    expect(monkShadowArtsDarkvisionRange(3, 60)).toBe(120);
+    expect(monkShadowArtsDarkvisionRange(3, -1)).toBeNull();
+  });
+  it("allows moving an active Darkness area only at turn start, within 60 feet", () => {
+    expect(monkShadowCanMoveDarkness(3, true, true, 60)).toBe(true);
+    expect(monkShadowCanMoveDarkness(3, true, true, 61)).toBe(false);
+    expect(monkShadowCanMoveDarkness(3, false, true, 30)).toBe(false);
+    expect(monkShadowCanMoveDarkness(3, true, false, 30)).toBe(false);
+    expect(monkShadowCanMoveDarkness(2, true, true, 20)).toBe(false);
   });
 });
