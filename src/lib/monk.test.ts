@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monkResolveStunningStrike, monkStunningStrikeOutcome, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkFlurryStrikeCount, monkFocusPoints, monkFocusSaveDC, monkMartialArtsDieSides, monkSlowFallReduction, monkResolveSlowFall, monkUnarmoredMovementBonus } from "./monk";
+import { monkResolveEvasion, monkResolveStunningStrike, monkStunningStrikeOutcome, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkFlurryStrikeCount, monkFocusPoints, monkFocusSaveDC, monkMartialArtsDieSides, monkSlowFallReduction, monkResolveSlowFall, monkUnarmoredMovementBonus } from "./monk";
 describe("Monk progression helpers", () => {
   it.each([[1, 6], [4, 6], [5, 8], [10, 8], [11, 10], [16, 10], [17, 12], [20, 12]])("Monk %i uses d%i", (level, die) => { expect(monkMartialArtsDieSides(level)).toBe(die); });
   it("scales Focus, save DC, and Flurry", () => { expect(monkFocusPoints(0)).toBe(0); expect(monkFocusPoints(1)).toBe(0); for (let level = 2; level <= 20; level++) expect(monkFocusPoints(level)).toBe(level); expect(monkFocusSaveDC(4, 3)).toBe(15); expect(monkFlurryStrikeCount(9)).toBe(2); expect(monkFlurryStrikeCount(10)).toBe(3); });
@@ -168,5 +168,25 @@ describe("Stunning Strike PHB 2024 level-five on-hit option", () => {
   it("distinguishes a failed save's Stunned from successful save movement and next attack", () => {
     expect(monkStunningStrikeOutcome(false)).toEqual({ stunned: true, speedHalved: false, nextAttackAdvantage: false });
     expect(monkStunningStrikeOutcome(true)).toEqual({ stunned: false, speedHalved: true, nextAttackAdvantage: true });
+  });
+});
+
+describe("Monk Evasion PHB 2024 level-seven Dexterity saves", () => {
+  it("reduces qualifying save-for-half damage to zero on success or half on failure", () => {
+    expect(monkResolveEvasion(7, 25, true, false, true)).toEqual({ damageTaken: 0, damagePrevented: 25, evasionApplied: true });
+    expect(monkResolveEvasion(7, 25, false, false, true)).toEqual({ damageTaken: 12, damagePrevented: 13, evasionApplied: true });
+    expect(monkResolveEvasion(20, 0, false, false, true)).toEqual({ damageTaken: 0, damagePrevented: 0, evasionApplied: true });
+  });
+  it("does not grant Evasion under level seven, when incapacitated, or for noneligible saves", () => {
+    expect(monkResolveEvasion(6, 25, true, false, true)).toEqual({ damageTaken: 12, damagePrevented: 13, evasionApplied: false });
+    expect(monkResolveEvasion(7, 25, false, true, true)).toEqual({ damageTaken: 25, damagePrevented: 0, evasionApplied: false });
+    expect(monkResolveEvasion(7, 25, true, true, true)).toEqual({ damageTaken: 12, damagePrevented: 13, evasionApplied: false });
+    expect(monkResolveEvasion(7, 25, true, false, false)).toEqual({ damageTaken: 25, damagePrevented: 0, evasionApplied: false });
+    expect(monkResolveEvasion(7, 25, false, false, false)).toEqual({ damageTaken: 25, damagePrevented: 0, evasionApplied: false });
+  });
+  it("rejects fractional, negative, and nonfinite incoming damage", () => {
+    expect(monkResolveEvasion(7, -1, true, false, true)).toBeNull();
+    expect(monkResolveEvasion(7, 5.5, true, false, true)).toBeNull();
+    expect(monkResolveEvasion(7, Number.NaN, true, false, true)).toBeNull();
   });
 });
