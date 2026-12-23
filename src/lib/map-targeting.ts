@@ -40,8 +40,13 @@ export async function captureSelectedMapToken(obr: OBR): Promise<MapToken> {
   if (selection?.length !== 1) throw new Error("Jelölj ki pontosan egy karaktertokent a térképen.");
   const items = await obr.scene.items.getItems(selection);
   const token = onlyOneSelectedCharacter(selection, items);
-  if (!token) throw new Error("A kijelölt elemnek látható karaktertokennek kell lennie.");
-  return token;
+  if (token) return token;
+  const item = items.find((value) => value.id === selection[0]);
+  if (!item) throw new Error("A kijelölt token nem érhető el ezen a térképen.");
+  if (item.type !== "IMAGE") throw new Error("A kijelölt elem nem képtoken. Kérlek, egy tokent válassz.");
+  if (!item.visible) throw new Error("A kijelölt token rejtett. Tedd láthatóvá a hozzárendeléshez.");
+  if (item.layer !== "CHARACTER") throw new Error("A kijelölt token nem a Karakterek rétegen van. Helyezd oda, majd rendeld hozzá.");
+  throw new Error("A kijelölt token nem használható.");
 }
 
 /** Re-read both tokens and scene scale before authorizing a distance-dependent ability. */
