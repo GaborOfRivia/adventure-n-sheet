@@ -2727,16 +2727,42 @@ function Index() {
   async function castMonkShadowDarkness() {
     const focus = derived.resources.find(resource => resource.id === "monk.monks-focus");
     if (monkLevel < 3 || character.subclasses?.monk !== "warrior-of-shadow" || !focus ||
-        focus.current < 1 || !rollReady || monkShadowMapBusy || !obr ||
-        !character.linkedToken || characterTokenSceneState !== "ready" ||
-        !!character.monkShadowDarknessMapMarkerId || character.turnActionUsage?.action === true ||
+        focus.current < 1 || !rollReady || monkShadowMapBusy ||
+        character.monkShadowDarknessActive || !!character.monkShadowDarknessMapMarkerId ||
+        character.turnActionUsage?.action === true ||
         hasIncapacitatingCondition(character.conditions) || reservedResources.current.has(focus.id)) {
-      setRollError("Az Árnyművészet Sötétségéhez 1 fókuszpont, egy szabad akció és aktív, hozzárendelt térképi karaktertoken szükséges.");
+      setRollError("A Sötétséghez 1 fókuszpont és egy szabad akció szükséges; aktív Sötétség mellett nem kezdhető újabb.");
       return;
     }
-    if (!obr || !character.linkedToken || character.monkShadowDarknessMapMarkerId || !reserveResource(focus.id)) return;
+    if (!reserveResource(focus.id)) return;
     setMonkShadowMapBusy(true);
     try {
+      // A linked token is optional. No token means rules-only casting with
+      // concentration and Focus, without creating any shared map item.
+      const linkedOnCurrentScene = !!obr && !!character.linkedToken && characterTokenSceneState === "ready";
+      if (!linkedOnCurrentScene) {
+        setCharacter(current => {
+          const uses = current.resources?.featureUses ?? {};
+          const remaining = uses[focus.id] ?? focus.max;
+          if (remaining < 1 || current.turnActionUsage?.action ||
+              current.monkShadowDarknessActive || !!current.monkShadowDarknessMapMarkerId ||
+              hasIncapacitatingCondition(current.conditions)) return current;
+          return {
+            ...current,
+            monkShadowDarknessActive: true,
+            monkShadowDarknessMapMarkerId: undefined,
+            monkShadowDarknessMapSceneId: undefined,
+            monkShadowDarknessMoveAvailable: false,
+            concentrationSpell: { spellId: "darkness", name: "Sötétség", duration: "Összpontosítás, legfeljebb 10 perc", remainingSeconds: 600 },
+            resources: { ...current.resources, featureUses: { ...uses, [focus.id]: remaining - 1 } },
+            turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), action: true },
+          };
+        });
+        setMonkShadowMapNotice("Sötétség elmondva token nélkül. A területet a mesélővel egyeztesd; nem készült térképes jelölő.");
+        setSpellCastNotice("Sötétség · Árnyművészet: 1 fókuszpont, összpontosítás legfeljebb 10 percig. Token nélkül nincs automatikus térképes effekt.");
+        return;
+      }
+      if (!obr || !character.linkedToken) return;
       const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenPreferredId ?? undefined);
       setMonkShadowMapNotice("Kattints a térképre a Sötétség középpontjához.");
       setSpellCastNotice("Árnyművészet: kattints a térképre a Sötétség középpontjának kijelöléséhez.");
@@ -5365,19 +5391,19 @@ function Index() {
                 {monkLevel >= 3 && character.subclasses?.monk === "warrior-of-shadow" && <div className="ddb-inline-edit" aria-label="Árnyművészet" style={{ borderColor: featureSourceColors.subclass }}>
                   <strong style={{ color: featureSourceColors.subclass }}>✦ Árnyművészet · 3. szint</strong>
                   <small>Sötétség varázslat · 1 fókuszpont · összetevők nélkül; a saját Sötétséged területén látsz. A varázslat összpontosítást igényel, legfeljebb 10 percig tart.</small>
-                  <small>A gömb középpontját a térképen választhatod ki, legfeljebb 60 lábra.</small>
+                  <small>Hozzárendelt tokennel a gömb középpontját a térképen választhatod ki (legfeljebb 60 lábra). Token nélkül a varázslat és az összpontosítás a karakterlapon működik, térképes jelölő nélkül.</small>
                   <label><input type="checkbox" checked={spellVisualEffectsEnabled} onChange={event => setSpellVisualEffectsEnabled(event.currentTarget.checked)} /> Térképes varázslateffektek bekapcsolva (az alap hatásterület-jelölő kikapcsolva is látható)</label>
                   <label><input type="checkbox" checked={spellVisualEffectsReduceMotion} onChange={event => setSpellVisualEffectsReduceMotion(event.currentTarget.checked)} /> Csökkentett mozgás: statikus hatásterület-jelölő</label>
                   <small>A Sötétség körvonala pulzál, és két finom, forgó lila díszgyűrű jelzi az energiaörvényt. Ez nem valódi ködtextúra; az effekt kizárólag látványelem.</small>
                   <button type="button" className="ddb-secondary-button"
-                    disabled={!obr || monkShadowMapBusy || !!character.monkShadowDarknessMapMarkerId || !character.linkedToken || characterTokenSceneState !== "ready" || focus.current < 1 || character.turnActionUsage?.action === true || hasIncapacitatingCondition(character.conditions) || reservedResources.current.has(focus.id)}
+                    disabled={monkShadowMapBusy || character.monkShadowDarknessActive || !!character.monkShadowDarknessMapMarkerId || focus.current < 1 || character.turnActionUsage?.action === true || hasIncapacitatingCondition(character.conditions) || reservedResources.current.has(focus.id)}
                     onClick={() => void castMonkShadowDarkness()}>Sötétség létrehozása · 1 fókuszpont</button>
                   {monkShadowMapBusy && <button type="button" className="ddb-secondary-button" onClick={() => { if (obr) cancelMapPointPicker(obr); }}>Célpontválasztás megszakítása</button>}
                   {character.monkShadowDarknessActive && character.concentrationSpell?.spellId === "darkness" && <>
                     <small>Sötétség aktív: {remainingSpellDurationLabel(character.concentrationSpell.remainingSeconds ?? 600)}.</small>
-                    <small role="status">{monkShadowOwnDarknessSight ? "Saját Sötétség: a szabály szerint átlátsz rajta. A jelölő tulajdonosa és térképe ellenőrizve." : "A saját Sötétségen átlátás szabálya csak a jelenlegi térképen igazolt, aktív saját jelölőnél alkalmazható."} A térképi látómező és köd automatikus módosítása nincs bekapcsolva.</small>
+                    <small role="status">{!character.monkShadowDarknessMapMarkerId ? "Token nélküli Sötétség: a saját varázslatodon átlátsz a szabály szerint, de a területet kézzel kell kezelni." : monkShadowOwnDarknessSight ? "Saját Sötétség: a szabály szerint átlátsz rajta. A jelölő tulajdonosa és térképe ellenőrizve." : "A saját Sötétségen átlátás szabálya csak a jelenlegi térképen igazolt, aktív saját jelölőnél alkalmazható."} A térképi látómező és köd automatikus módosítása nincs bekapcsolva.</small>
                     <small>A köröd kezdetén egyszer, legfeljebb 60 lábon belülre mozgathatod a gömböt. A középpontot közvetlen térképkattintással jelöld ki.</small>
-                    <button type="button" className="ddb-secondary-button" disabled={!obr || monkShadowMapBusy || !character.monkShadowDarknessMoveAvailable} onClick={async () => {
+                    <button type="button" className="ddb-secondary-button" disabled={!obr || monkShadowMapBusy || !character.monkShadowDarknessMapMarkerId || !character.monkShadowDarknessMoveAvailable} onClick={async () => {
                       if (!obr) return;
                       setMonkShadowMapPoint(null);
                       setMonkShadowMapNotice("Kattints az Owlbear térképre a Sötétség új középpontjának kiválasztásához.");
@@ -9037,8 +9063,9 @@ function Index() {
                 targetCount={spellTargetCountForSlot}
                 free={spell => spell.id === "guiding-bolt" && !!starMap && (featureResource(starMap)?.current ?? 0) > 0}
                 featureCast={spell => spell.id === "darkness" && monkLevel >= 3 && character.subclasses?.monk === "warrior-of-shadow"
-                  ? { label: "Árnyművészet · 1 fókuszpont", available: !!obr && !!character.linkedToken &&
-                    characterTokenSceneState === "ready" && !monkShadowMapBusy &&
+                  ? { label: "Árnyművészet · 1 fókuszpont" +
+                    (!character.linkedToken || characterTokenSceneState !== "ready" ? " · token nélkül" : " · térképen"),
+                    available: !monkShadowMapBusy && !character.monkShadowDarknessActive &&
                     !character.monkShadowDarknessMapMarkerId && !character.turnActionUsage?.action &&
                     !hasIncapacitatingCondition(character.conditions) &&
                     (derived.resources.find(resource => resource.id === "monk.monks-focus")?.current ?? 0) >= 1 }
