@@ -182,3 +182,18 @@ export function monkMercyFlurryHealingSlots(level: number): number {
 export function monkMercyHarmFocusCost(level: number, fromFlurry: boolean): number | null {
   return level < 3 ? null : level >= 11 && fromFlurry ? 0 : 1;
 }
+
+
+/** 2024 PHB: revive a creature dead for at most 24 hours, for 5 Focus and a Magic action. */
+export function monkUltimateMercyFormula(level: number, wisdomModifier: number): string | null {
+  if (level < 17 || !Number.isInteger(wisdomModifier)) return null;
+  return `4d10${wisdomModifier < 0 ? "-" : "+"}${Math.abs(wisdomModifier)}`;
+}
+
+export function monkCanUseUltimateMercy(
+  level: number, focusRemaining: number, usedSinceLongRest: boolean,
+  actionUsed: boolean, incapacitated: boolean, hoursSinceDeath: number,
+): boolean {
+  return level >= 17 && focusRemaining >= 5 && !usedSinceLongRest && !actionUsed && !incapacitated &&
+    Number.isFinite(hoursSinceDeath) && hoursSinceDeath >= 0 && hoursSinceDeath <= 24;
+}
