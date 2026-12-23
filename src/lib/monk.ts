@@ -147,3 +147,7 @@ export function monkResolveSelfRestoration<T extends string>(level: number, cond
   if (!atEndOfTurn || !monkSelfRestorationOptions(level, conditions).includes(selected)) return null;
   return conditions.filter(condition => condition !== selected);
 }
+
+export function monkDeflectDamageTypeEligible(level: number, damageType: string): boolean {
+  return level >= 3 && (level >= 13 || ["bludgeoning", "piercing", "slashing"].includes(damageType));
+}
