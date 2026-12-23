@@ -98,21 +98,25 @@ export async function createDarknessVfxRings(
   const sdk = await import("@owlbear-rodeo/sdk");
   const marker = (await obr.scene.items.getItems([target.markerId]))[0];
   if (!marker || marker.type !== "SHAPE" || !isOwnedDarknessVfxItem(marker, target)) return;
-  const makeRing = (ring: "a" | "b") => sdk.buildShape()
-    .name(ring === "a" ? "Sötétség · belső energiaörvény" : "Sötétség · külső energiaörvény")
-    .position({ x: marker.position.x, y: marker.position.y })
-    .width(marker.width * (ring === "a" ? 0.68 : 0.86))
-    .height(marker.height * (ring === "a" ? 0.68 : 0.86))
-    .shapeType("CIRCLE")
-    .fillColor("#18142b").fillOpacity(0)
-    .strokeColor(ring === "a" ? "#a18cff" : "#6f5c99")
-    .strokeOpacity(0).strokeWidth(ring === "a" ? 3 : 2)
-    .metadata({
-      [SHADOW_VFX_OWNER_KEY]: target.ownerId,
-      [SHADOW_VFX_PARENT_KEY]: target.markerId,
-      [`${NS}/shadow-vfx-ring`]: ring,
-    })
-    .disableHit(true).build();
+  const makeRing = (ring: "a" | "b") => {
+    const fraction = ring === "a" ? 0.68 : 0.86;
+    const width = marker.width * fraction;
+    const height = marker.height * fraction;
+    return sdk.buildShape()
+      .name(ring === "a" ? "Sötétség · belső energiaörvény" : "Sötétség · külső energiaörvény")
+      .position({ x: marker.position.x + (marker.width - width) / 2, y: marker.position.y + (marker.height - height) / 2 })
+      .width(width).height(height)
+      .shapeType("CIRCLE")
+      .fillColor("#18142b").fillOpacity(0)
+      .strokeColor(ring === "a" ? "#a18cff" : "#6f5c99")
+      .strokeOpacity(0).strokeWidth(ring === "a" ? 3 : 2)
+      .metadata({
+        [SHADOW_VFX_OWNER_KEY]: target.ownerId,
+        [SHADOW_VFX_PARENT_KEY]: target.markerId,
+        [`${NS}/shadow-vfx-ring`]: ring,
+      })
+      .disableHit(true).build();
+  };
   await obr.scene.items.addItems([makeRing("a"), makeRing("b")]);
 }
 
