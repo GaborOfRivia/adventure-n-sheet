@@ -125,3 +125,16 @@ export function monkStunningStrikeOutcome(saveSucceeded: boolean): {
     ? { stunned: false, speedHalved: true, nextAttackAdvantage: true }
     : { stunned: true, speedHalved: false, nextAttackAdvantage: false };
 }
+
+/** Evasion affects only effects which normally offer a Dexterity save for half damage. */
+export function monkResolveEvasion(
+  level: number, incomingDamage: number, savingThrowSucceeded: boolean,
+  incapacitated: boolean, halfOnSuccessfulSave: boolean,
+): { damageTaken: number; damagePrevented: number; evasionApplied: boolean } | null {
+  if (!Number.isSafeInteger(incomingDamage) || incomingDamage < 0) return null;
+  const evasionApplied = level >= 7 && !incapacitated && halfOnSuccessfulSave;
+  const damageTaken = evasionApplied
+    ? savingThrowSucceeded ? 0 : Math.floor(incomingDamage / 2)
+    : halfOnSuccessfulSave && savingThrowSucceeded ? Math.floor(incomingDamage / 2) : incomingDamage;
+  return { damageTaken, damagePrevented: incomingDamage - damageTaken, evasionApplied };
+}
