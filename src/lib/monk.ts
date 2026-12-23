@@ -138,3 +138,12 @@ export function monkResolveEvasion(
     : halfOnSuccessfulSave && savingThrowSucceeded ? Math.floor(incomingDamage / 2) : incomingDamage;
   return { damageTaken, damagePrevented: incomingDamage - damageTaken, evasionApplied };
 }
+
+export function monkSelfRestorationOptions<T extends string>(level: number, conditions: readonly T[]): T[] {
+  return level >= 10 ? [...new Set(conditions.filter(condition => condition === "charmed" || condition === "frightened" || condition === "poisoned"))] : [];
+}
+
+export function monkResolveSelfRestoration<T extends string>(level: number, conditions: readonly T[], selected: T, atEndOfTurn: boolean): T[] | null {
+  if (!atEndOfTurn || !monkSelfRestorationOptions(level, conditions).includes(selected)) return null;
+  return conditions.filter(condition => condition !== selected);
+}
