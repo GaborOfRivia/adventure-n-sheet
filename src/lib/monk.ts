@@ -161,3 +161,13 @@ export function monkResolveSuperiorDefense(level: number, focusRemaining: number
 export function monkSuperiorDefenseResists(roundsRemaining: number, incapacitated: boolean, damageType: string): boolean {
   return roundsRemaining > 0 && !incapacitated && damageType !== "force";
 }
+
+/** Shared roll for the Warrior of Mercy's healing and harm features. */
+export function monkMercyHandFormula(level: number, wisdomModifier: number): string | null {
+  if (level < 3) return null;
+  return `1d${monkMartialArtsDieSides(level)}${wisdomModifier < 0 ? "-" : "+"}${Math.abs(wisdomModifier)}`;
+}
+
+export function monkMercyHealingCost(level: number, replacesFlurryStrike: boolean): number | null {
+  return level < 3 ? null : replacesFlurryStrike ? 0 : 1;
+}
