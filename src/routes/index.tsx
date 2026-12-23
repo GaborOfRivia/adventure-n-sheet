@@ -469,6 +469,7 @@ function Index() {
   const [monkShadowMapNotice, setMonkShadowMapNotice] = useState("");
   const [monkShadowMapPoint, setMonkShadowMapPoint] = useState<{sceneId: string; position: {x:number;y:number}} | null>(null);
   const [monkShadowStartDim, setMonkShadowStartDim] = useState(false);
+  const [monkShadowManualDistance, setMonkShadowManualDistance] = useState("");
   const [monkShadowDestinationDim, setMonkShadowDestinationDim] = useState(false);
   const [monkShadowDestinationVisible, setMonkShadowDestinationVisible] = useState(false);
   const [monkShadowDestinationFree, setMonkShadowDestinationFree] = useState(false);
@@ -5529,6 +5530,27 @@ function Index() {
                       setMonkShadowNotice(error instanceof Error ? error.message : "A teleportálás nem sikerült.");
                     } finally { setMonkShadowBusy(false); releaseResource(focus.id); }
                   }}>Árnylépés végrehajtása · {monkShadowImprovedStep ? 1 : 0} fókuszpont</button>
+                  {(!obr || !character.linkedToken || characterTokenSceneState !== "ready") && <div className="ddb-inline-edit">
+                    <small>Token nélküli használat: a helyváltoztatást kézzel kezeld.</small>
+                    <label>Távolság (láb) <input type="number" min={0} max={60} value={monkShadowManualDistance} onChange={event => setMonkShadowManualDistance(event.currentTarget.value)} /></label>
+                    <button type="button" className="ddb-secondary-button" disabled={monkShadowBusy || !monkShadowManualDistance.trim() || Number(monkShadowManualDistance) < 0 || !Number.isFinite(Number(monkShadowManualDistance)) || !monkShadowStepAllowed(monkLevel, character.turnActionUsage?.bonusAction === true, hasIncapacitatingCondition(character.conditions), monkShadowStartDim, monkShadowDestinationDim, Number(monkShadowManualDistance), monkShadowDestinationVisible, monkShadowDestinationFree, monkShadowImprovedStep, focus.current)} onClick={() => {
+                      if (!reserveResource(focus.id)) return;
+                      const distance = Number(monkShadowManualDistance);
+                      const cost = monkShadowImprovedStep ? 1 : 0;
+                      try {
+                        if (!monkShadowManualDistance.trim() || !Number.isFinite(distance) || distance < 0 || !monkShadowStepAllowed(monkLevel, character.turnActionUsage?.bonusAction === true, hasIncapacitatingCondition(character.conditions), monkShadowStartDim, monkShadowDestinationDim, distance, monkShadowDestinationVisible, monkShadowDestinationFree, monkShadowImprovedStep, focus.current)) return;
+                        setCharacter(current => {
+                          const uses = current.resources?.featureUses ?? {};
+                          const remaining = uses[focus.id] ?? focus.max;
+                          if (current.turnActionUsage?.bonusAction || remaining < cost) return current;
+                          return { ...current, monkShadowStepMeleeAdvantage: true, resources: { ...current.resources, featureUses: { ...uses, [focus.id]: remaining - cost } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true } };
+                        });
+                        setMonkShadowNotice(`Árnylépés: ${distance} láb, kézi helyváltoztatás.`);
+                        setMonkShadowImprovedStep(false);
+                        setMonkShadowManualDistance("");
+                      } finally { releaseResource(focus.id); }
+                    }}>Árnylépés token nélkül · {monkShadowImprovedStep ? 1 : 0} fókuszpont</button>
+                  </div>}
                   {character.monkShadowStepMeleeAdvantage && <div className="ddb-inline-edit">
                     <small>A következő közelharci támadás Előnnyel történik. A kör végén lejár.</small>
                     <button type="button" className="ddb-secondary-button" onClick={() => setCharacter(current => ({ ...current, monkShadowStepMeleeAdvantage: false }))}>Előny felhasználva</button>
