@@ -208,3 +208,20 @@ export function monkMercyConsumeFlurryHealing(remaining: number): number | null 
 export function monkMercyHarmCostDuringTurn(level: number, confirmedFlurryHit: boolean, flurryActive: boolean): number | null {
   return monkMercyHarmFocusCost(level, confirmedFlurryHit && flurryActive);
 }
+
+
+/** Shadow Arts can cast Darkness once Monk reaches level 3. */
+export function monkShadowArtsDarknessCost(level: number): number | null {
+  return level >= 3 ? 1 : null;
+}
+
+/** Shadow Arts: Darkvision is 60 feet, or extends existing Darkvision by 60 feet. */
+export function monkShadowArtsDarkvisionRange(level: number, originalFeet: number): number | null {
+  if (level < 3 || !Number.isFinite(originalFeet) || originalFeet < 0) return null;
+  return originalFeet > 0 ? originalFeet + 60 : 60;
+}
+
+/** Move the Darkness area at the beginning of a turn, up to 60 feet away. */
+export function monkShadowCanMoveDarkness(level: number, spellActive: boolean, atTurnStart: boolean, distanceFeet: number): boolean {
+  return level >= 3 && spellActive && atTurnStart && Number.isFinite(distanceFeet) && distanceFeet >= 0 && distanceFeet <= 60;
+}
