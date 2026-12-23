@@ -723,7 +723,13 @@ function Index() {
   }, [character.monkShadowDarknessActive, character.conditions]);
   useEffect(() => {
     if (!obr) return;
-    return () => { cancelMapPointPicker(obr); };
+    const offReady = obr.scene.onReadyChange(ready => {
+      if (!ready) {
+        cancelMapPointPicker(obr);
+        setMonkShadowMapPoint(null);
+      }
+    });
+    return () => { offReady(); cancelMapPointPicker(obr); };
   }, [obr]);
   // Remove only this character's drawing, and only on its original scene.
   useEffect(() => {
@@ -5247,7 +5253,7 @@ function Index() {
                       }
                     }}>Középpont kijelölése a térképen</button>
                     {monkShadowMapPoint && <small>Kijelölt középpont: {Math.round(monkShadowMapPoint.position.x)}, {Math.round(monkShadowMapPoint.position.y)}</small>}
-                    <button type="button" className="ddb-secondary-button" disabled={!obr || monkShadowMapBusy || !character.monkShadowDarknessMoveAvailable || characterTokenSceneState !== "ready"} onClick={async () => {
+                    <button type="button" className="ddb-secondary-button" disabled={!obr || monkShadowMapBusy || !monkShadowMapPoint || !character.monkShadowDarknessMoveAvailable || characterTokenSceneState !== "ready"} onClick={async () => {
                       if (!obr || !character.linkedToken || !character.monkShadowDarknessMapMarkerId || !character.monkShadowDarknessMapSceneId) return;
                       setMonkShadowMapBusy(true);
                       try {
