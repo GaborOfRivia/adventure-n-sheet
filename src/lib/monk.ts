@@ -171,3 +171,14 @@ export function monkMercyHandFormula(level: number, wisdomModifier: number): str
 export function monkMercyHealingCost(level: number, replacesFlurryStrike: boolean): number | null {
   return level < 3 ? null : replacesFlurryStrike ? 0 : 1;
 }
+
+
+/** Number of Flurry attacks that may instead become free Hand of Healing uses. */
+export function monkMercyFlurryHealingSlots(level: number): number {
+  return level < 3 ? 0 : level >= 11 ? 3 : 1;
+}
+
+/** Flurry of Healing and Harm removes the additional Focus cost of Hand of Harm at level 11. */
+export function monkMercyHarmFocusCost(level: number, fromFlurry: boolean): number | null {
+  return level < 3 ? null : level >= 11 && fromFlurry ? 0 : 1;
+}
