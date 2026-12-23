@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowLeft, ImagePlus, Maximize, Minus, Plus, Pause, Play, Grid2X2 } from "lucide-react";
-import { DEFAULT_GRID, MAX_MAP_BYTES, fitView, mediaKind, normalizeGrid, zoomAt, type Dimensions, type Grid, type Point, type View } from "./battlemapMath";
+import { DEFAULT_GRID, DEFAULT_CAMERA, MAX_MAP_BYTES, fitCameraView, normalizeCamera, planeTransform, mediaKind, normalizeGrid, zoomAt, type Dimensions, type MapCamera, type Grid, type Point, type View } from "./battlemapMath";
 import { readLocalMap, saveLocalMap, type StoredMap } from "./battlemapStorage";
 import "./BattlemapWorkspace.css";
 
 const GRID_KEY = "ans.vtt.grid";
+const CAMERA_KEY = "ans.vtt.camera";
 const ACCEPT = "image/png,image/jpeg,image/webp,image/gif,video/webm,video/mp4,.png,.jpg,.jpeg,.webp,.gif,.webm,.mp4";
 
 function MapGrid({ grid, size }: { grid: Grid; size: Dimensions }) {
@@ -31,6 +32,11 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
   const [size,setSize] = useState<Dimensions | null>(null);
   const [view,setView] = useState<View>({x:0,y:0,scale:1});
   const [grid,setGrid] = useState<Grid>(DEFAULT_GRID);
+  const [camera,setCamera] = useState<MapCamera>(()=> {
+    try { return normalizeCamera(JSON.parse(localStorage.getItem(CAMERA_KEY) || "null")); }
+    catch { return DEFAULT_CAMERA; }
+  });
+  const [cameraOpen,setCameraOpen] = useState(false);
   const [gridOpen,setGridOpen] = useState(false);
   const [status,setStatus] = useState("A helyi térkép betöltése…");
   const [error,setError] = useState("");
@@ -67,6 +73,11 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
     try { localStorage.setItem(GRID_KEY,JSON.stringify(next)); } catch { /* current session still works */ }
   }
 
+  function updateCamera(patch: Partial<MapCamera>) {
+    const next = normalizeCamera({...camera,...patch}); setCamera(next);
+    try { localStorage.setItem(CAMERA_KEY,JSON.stringify(next)); } catch { /* current session still works */ }
+  }
+
   function loadFile(file?: File) {
     if (!file) return;
     const kind = mediaKind(file);
@@ -83,7 +94,7 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
   function fit(dimensions = size) {
     const element = viewport.current;
     if (!element || !dimensions) return;
-    setView(fitView({width:element.clientWidth,height:element.clientHeight},dimensions));
+    setView(fitCameraView({width:element.clientWidth,height:element.clientHeight},dimensions,camera));
   }
 
   function mediaReady(loaded: StoredMap, width: number, height: number) {
@@ -171,6 +182,8 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
       <button type="button" className="ans-map-button" disabled={!size} aria-label="Nagyítás" onClick={()=>zoom(1.2)}><Plus size={20} aria-hidden="true" /></button>
       <button type="button" className="ans-map-button" disabled={!size} onClick={()=>fit()}><Maximize size={17} aria-hidden="true" /> Illesztés</button>
       <button type="button" className="ans-map-button" aria-expanded={gridOpen} onClick={()=>setGridOpen(!gridOpen)}><Grid2X2 size={17} aria-hidden="true" /> Rács</button>
+      <button type="button" className="ans-map-button ans-map-view-toggle" aria-pressed={camera.mode==="tilted"} onClick={()=>{updateCamera({mode:camera.mode==="tilted"?"top":"tilted"});setCameraOpen(false);}}>2.5D</button>
+      {camera.mode==="tilted"&&<button type="button" className="ans-map-button" aria-expanded={cameraOpen} onClick={()=>setCameraOpen(!cameraOpen)}>Kamera</button>}
       {asset?.kind==="video"&&<button type="button" className="ans-map-button" disabled={!size} onClick={toggleVideo}>{videoPlaying?<Pause size={18} aria-hidden="true" />:<Play size={18} aria-hidden="true" />}{videoPlaying?"Szünet":"Lejátszás"}</button>}
       {asset&&<span className="ans-map-file" title={asset.name}>{asset.name}</span>}
     </div>
@@ -181,14 +194,21 @@ export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
       <label>X eltolás <input type="number" min={-300} max={300} value={grid.x} onChange={event=>updateGrid({x:Number(event.target.value)})} /></label>
       <label>Y eltolás <input type="number" min={-300} max={300} value={grid.y} onChange={event=>updateGrid({y:Number(event.target.value)})} /></label>
     </div>}
-    <div ref={viewport} className="ans-map-viewport" data-loaded={!!size} tabIndex={0} aria-label="Térkép nézet"
+    {camera.mode==="tilted"&&cameraOpen&&<div className="ans-map-grid-controls ans-map-camera-controls">
+      <label>Dőlésszög <input type="range" min={20} max={70} value={camera.tilt} onChange={event=>updateCamera({tilt:Number(event.target.value)})} /> <span>{camera.tilt}°</span></label>
+      <label>Forgatás <input type="range" min={-180} max={180} value={camera.yaw} onChange={event=>updateCamera({yaw:Number(event.target.value)})} /> <span>{camera.yaw}°</span></label>
+      <button type="button" className="ans-map-button" onClick={()=>updateCamera({tilt:DEFAULT_CAMERA.tilt,yaw:DEFAULT_CAMERA.yaw})}>Kamera alaphelyzet</button>
+    </div>}
+    <div ref={viewport} className="ans-map-viewport" data-mode={camera.mode} data-loaded={!!size} tabIndex={0} aria-label="Térkép nézet"
       onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd}
       onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();loadFile(event.dataTransfer.files[0]);}}
       onKeyDown={event=>{if(!size)return;const shifts:Record<string,Point>={ArrowLeft:{x:40,y:0},ArrowRight:{x:-40,y:0},ArrowUp:{x:0,y:40},ArrowDown:{x:0,y:-40}};if(shifts[event.key]){event.preventDefault();const p=shifts[event.key];setView(v=>({...v,x:v.x+p.x,y:v.y+p.y}));}else if(event.key==="+"||event.key==="="){event.preventDefault();zoom(1.2);}else if(event.key==="-"){event.preventDefault();zoom(1/1.2);}}}>
       {asset&&url&&<div className="ans-map-layer" style={{width:size?.width??1,height:size?.height??1,transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`}}>
+        <div className="ans-map-plane" data-mode={camera.mode} style={{transform:planeTransform(camera,size)}}>
         {asset.kind==="image"?<img key={url} src={url} alt="Feltöltött térkép" draggable={false} onLoad={event=>mediaReady(asset,event.currentTarget.naturalWidth,event.currentTarget.naturalHeight)} onError={()=>mediaError(asset)} />
         :<video key={url} ref={video} src={url} autoPlay loop muted playsInline disablePictureInPicture onLoadedMetadata={event=>mediaReady(asset,event.currentTarget.videoWidth,event.currentTarget.videoHeight)} onPlay={()=>setVideoPlaying(true)} onPause={()=>setVideoPlaying(false)} onError={()=>mediaError(asset)} />}
         {size&&<MapGrid grid={grid} size={size}/>}
+        </div>
       </div>}
       {!size&&<div className="ans-map-empty">
         <ImagePlus size={42} aria-hidden="true" />

@@ -1,5 +1,5 @@
 import { describe,expect,it } from "vitest";
-import { mediaKind,zoomAt,fitView,normalizeGrid } from "./battlemapMath";
+import { mediaKind,zoomAt,fitView,normalizeGrid,DEFAULT_CAMERA,normalizeCamera,planeTransform,fitCameraView,projectMapPoint } from "./battlemapMath";
 describe("battlemap media",()=>{
   it("supports GIF and WebM and falls back to extension if MIME is missing",()=>{
     expect(mediaKind({name:"forest.gif",type:"image/gif"})).toBe("image");
@@ -18,5 +18,27 @@ describe("battlemap media",()=>{
   });
   it("sanitizes grid settings",()=>{
     expect(normalizeGrid({kind:"hex",size:500,opacity:-1,x:500,y:-500})).toEqual({kind:"hex",size:300,opacity:0,x:300,y:-300});
+  });
+});
+
+describe("native map camera",()=>{
+  const media={width:1600,height:1000},viewport={width:600,height:400};
+  it("uses the original fit in 2D and clamps camera angles",()=>{
+    expect(fitCameraView(viewport,media,DEFAULT_CAMERA)).toEqual(fitView(viewport,media));
+    expect(planeTransform(DEFAULT_CAMERA,media)).toBe("none");
+    expect(normalizeCamera({mode:"tilted",tilt:90,yaw:-200})).toEqual({mode:"tilted",tilt:70,yaw:-180});
+  });
+  it("centers the projected map within the viewport after rotation and tilt",()=>{
+    for(const yaw of [-180,-75,0,45,90,180]){
+      const camera={mode:"tilted" as const,tilt:60,yaw};
+      const view=fitCameraView(viewport,media,camera);
+      const points=[{x:0,y:0},{x:media.width,y:0},{x:0,y:media.height},{x:media.width,y:media.height}]
+        .map(p=>projectMapPoint(p,media,camera)).map(p=>({x:p.x*view.scale+view.x,y:p.y*view.scale+view.y}));
+      const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+      expect(Math.min(...xs)).toBeGreaterThan(0);expect(Math.max(...xs)).toBeLessThan(viewport.width);
+      expect(Math.min(...ys)).toBeGreaterThan(0);expect(Math.max(...ys)).toBeLessThan(viewport.height);
+      expect((Math.min(...xs)+Math.max(...xs))/2).toBeCloseTo(viewport.width/2);
+      expect((Math.min(...ys)+Math.max(...ys))/2).toBeCloseTo(viewport.height/2);
+    }
   });
 });

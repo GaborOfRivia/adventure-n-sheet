@@ -36,3 +36,38 @@ export function normalizeGrid(value: unknown): Grid {
     size: number(g.size, 10, 300, 70), opacity: number(g.opacity, 0, 1, .45),
     x: number(g.x, -300, 300, 0), y: number(g.y, -300, 300, 0) };
 }
+
+export type MapCamera = { mode: "top" | "tilted"; tilt: number; yaw: number };
+export const DEFAULT_CAMERA: MapCamera = { mode: "top", tilt: 48, yaw: 0 };
+export function normalizeCamera(value: unknown): MapCamera {
+  if (!value || typeof value !== "object") return {...DEFAULT_CAMERA};
+  const c = value as Partial<MapCamera>;
+  const bounded = (v: unknown, min: number, max: number, fallback: number) =>
+    typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+  return { mode: c.mode === "tilted" ? "tilted" : "top",
+    tilt: bounded(c.tilt, 20, 70, 48), yaw: bounded(c.yaw, -180, 180, 0) };
+}
+const perspectiveDistance = (media: Dimensions) => Math.max(media.width, media.height) * 2;
+export function planeTransform(camera: MapCamera, media: Dimensions | null): string {
+  return camera.mode === "tilted" && media
+    ? `perspective(${perspectiveDistance(media)}px) rotateX(${camera.tilt}deg) rotateZ(${camera.yaw}deg)` : "none";
+}
+// Match CSS perspective/rotateX/rotateZ (rightmost transform first).
+export function projectMapPoint(point: Point, media: Dimensions, camera: MapCamera): Point {
+  if (camera.mode === "top") return point;
+  const yaw = camera.yaw * Math.PI / 180, tilt = camera.tilt * Math.PI / 180;
+  const x = point.x - media.width / 2, y = point.y - media.height / 2;
+  const rx = x * Math.cos(yaw) - y * Math.sin(yaw);
+  const ry = x * Math.sin(yaw) + y * Math.cos(yaw);
+  const d = perspectiveDistance(media), factor = d / (d - ry * Math.sin(tilt));
+  return {x: media.width / 2 + rx * factor, y: media.height / 2 + ry * Math.cos(tilt) * factor};
+}
+export function fitCameraView(viewport: Dimensions, media: Dimensions, camera: MapCamera): View {
+  if (camera.mode === "top") return fitView(viewport, media);
+  const points = [{x:0,y:0},{x:media.width,y:0},{x:0,y:media.height},{x:media.width,y:media.height}]
+    .map(point => projectMapPoint(point, media, camera));
+  const minX = Math.min(...points.map(p=>p.x)), maxX = Math.max(...points.map(p=>p.x));
+  const minY = Math.min(...points.map(p=>p.y)), maxY = Math.max(...points.map(p=>p.y));
+  const scale = clampScale(Math.min(viewport.width/(maxX-minX),viewport.height/(maxY-minY),1)*.94);
+  return {scale, x: viewport.width/2-(minX+maxX)/2*scale, y: viewport.height/2-(minY+maxY)/2*scale};
+}
