@@ -17,6 +17,8 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+  localStorage.removeItem("ans.dm.campaign");
+  localStorage.removeItem("ans.dm.encounter");
   vi.restoreAllMocks();
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -34,6 +36,7 @@ function video() { return container.querySelector("video")!; }
 
 describe("Cinematic adventure entrance", () => {
   it("pauses at the orc and resumes the same video on guest entry", () => {
+    vi.useFakeTimers();
     const onSelect = vi.fn();
     mount(onSelect);
     const element = video();
@@ -51,6 +54,10 @@ describe("Cinematic adventure entrance", () => {
     expect(video()).toBe(element);
     expect(element.play).toHaveBeenCalledTimes(2);
     act(() => element.dispatchEvent(new Event("ended")));
+    expect(container.querySelector(".ans-role-stage")).not.toBeNull();
+    click(".ans-role-button--player");
+    expect(container.querySelector("main")?.dataset.phase).toBe("to-player");
+    act(() => vi.advanceTimersByTime(1250));
     click(".ans-portal:last-child");
     expect(onSelect).toHaveBeenCalledWith("log");
   });
@@ -61,7 +68,8 @@ describe("Cinematic adventure entrance", () => {
     expect(video().play).not.toHaveBeenCalled();
     expect(container.querySelector('main')?.dataset.static).toBe("true");
     click(".ans-guest");
-    expect(container.querySelector('nav[aria-label="Főmenü"]')).not.toBeNull();
+    click(".ans-role-button--player");
+    expect(container.querySelector('nav[aria-label="Kalandor főmenü"]')).not.toBeNull();
   });
   it("keeps the checkpoint and menu usable after a media error", () => {
     mount(vi.fn());
@@ -69,7 +77,7 @@ describe("Cinematic adventure entrance", () => {
     act(() => video().dispatchEvent(new Event("error")));
     expect(container.querySelector(".ans-guard-panel")).not.toBeNull();
     click(".ans-guest");
-    expect(container.querySelector("nav")).not.toBeNull();
+    expect(container.querySelector(".ans-role-stage")).not.toBeNull();
   });
   it("allows skipping the opening without waiting for media", () => {
     mount(vi.fn());
@@ -77,7 +85,24 @@ describe("Cinematic adventure entrance", () => {
     click(".ans-skip");
     expect(container.querySelector(".ans-guard-panel")).not.toBeNull();
     click(".ans-guest");
-    expect(container.querySelector("nav")).not.toBeNull();
+    expect(container.querySelector(".ans-role-stage")).not.toBeNull();
+  });
+  it("branches into the DM room and restores the local independent notes", () => {
+    localStorage.setItem("ans.dm.campaign", "Első kampány");
+    localStorage.setItem("ans.dm.encounter", "Őrség");
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    mount(vi.fn());
+    click(".ans-door-target");
+    click(".ans-guest");
+    click(".ans-role-button--dm");
+    expect(container.querySelector('section[aria-label="Játékmester főmenü"]')).not.toBeNull();
+    expect(container.querySelector("textarea")?.value).toBe("Első kampány");
+    click(".ans-dm-tools button:last-child");
+    expect(container.querySelector("textarea")?.value).toBe("Őrség");
+    click(".ans-role-return");
+    expect(container.querySelector(".ans-role-stage")).not.toBeNull();
+    click(".ans-role-button--player");
+    expect(container.querySelector('nav[aria-label="Kalandor főmenü"]')).not.toBeNull();
   });
   it("returns directly to the menu without loading the intro video", () => {
     const onSelect = vi.fn();
