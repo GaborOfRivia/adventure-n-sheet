@@ -203,6 +203,8 @@ export interface Character {
   monkMercyUltimateUsedSinceLongRest?: boolean;
   /** Shadow Arts Darkness cast is currently active (manual concentration tracking). */
   monkShadowDarknessActive?: boolean;
+  /** Shadow Step's next melee attack roll has Advantage until the end of this turn. */
+  monkShadowStepMeleeAdvantage?: boolean;
   heroicInspiration?: boolean;
   /** Per-round action economy markers; manually adjustable and reset at the start of a new turn. */
   turnActionUsage?: { action: boolean; bonusAction: boolean; reaction: boolean };
@@ -511,6 +513,7 @@ export function defaultCharacter(): Character {
     monkMercyFlurryHarmWindowActive: false,
     monkMercyUltimateUsedSinceLongRest: false,
     monkShadowDarknessActive: false,
+    monkShadowStepMeleeAdvantage: false,
     heroicInspiration: false,
     turnActionUsage: { action: false, bonusAction: false, reaction: false },
     resources: {
@@ -1210,6 +1213,7 @@ export function normalizeCharacter(
     monkMercyFlurryHarmWindowActive: r.monkMercyFlurryHarmWindowActive === true,
     monkMercyUltimateUsedSinceLongRest: r.monkMercyUltimateUsedSinceLongRest === true,
     monkShadowDarknessActive: r.monkShadowDarknessActive === true,
+    monkShadowStepMeleeAdvantage: r.monkShadowStepMeleeAdvantage === true,
     monkSuperiorDefenseRounds: Number.isSafeInteger(r.monkSuperiorDefenseRounds) ? Math.min(10, Math.max(0, r.monkSuperiorDefenseRounds ?? 0)) : 0,
     psiWarriorStrikeUsedThisTurn: r.psiWarriorStrikeUsedThisTurn === true,
     psiWarriorGuardedMindAvailable: r.psiWarriorGuardedMindAvailable === true,
