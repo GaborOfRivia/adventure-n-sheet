@@ -201,6 +201,8 @@ export interface Character {
   monkMercyFlurryHarmWindowActive?: boolean;
   /** Hand of Ultimate Mercy: once per long rest. */
   monkMercyUltimateUsedSinceLongRest?: boolean;
+  /** Shadow Arts Darkness cast is currently active (manual concentration tracking). */
+  monkShadowDarknessActive?: boolean;
   heroicInspiration?: boolean;
   /** Per-round action economy markers; manually adjustable and reset at the start of a new turn. */
   turnActionUsage?: { action: boolean; bonusAction: boolean; reaction: boolean };
@@ -508,6 +510,7 @@ export function defaultCharacter(): Character {
     monkMercyFlurryHealingRemaining: 0,
     monkMercyFlurryHarmWindowActive: false,
     monkMercyUltimateUsedSinceLongRest: false,
+    monkShadowDarknessActive: false,
     heroicInspiration: false,
     turnActionUsage: { action: false, bonusAction: false, reaction: false },
     resources: {
@@ -1206,6 +1209,7 @@ export function normalizeCharacter(
     monkMercyFlurryHealingRemaining: Number.isSafeInteger(r.monkMercyFlurryHealingRemaining) ? Math.min(3, Math.max(0, r.monkMercyFlurryHealingRemaining ?? 0)) : (r.monkMercyFlurryHealingAvailable === true ? 1 : 0),
     monkMercyFlurryHarmWindowActive: r.monkMercyFlurryHarmWindowActive === true,
     monkMercyUltimateUsedSinceLongRest: r.monkMercyUltimateUsedSinceLongRest === true,
+    monkShadowDarknessActive: r.monkShadowDarknessActive === true,
     monkSuperiorDefenseRounds: Number.isSafeInteger(r.monkSuperiorDefenseRounds) ? Math.min(10, Math.max(0, r.monkSuperiorDefenseRounds ?? 0)) : 0,
     psiWarriorStrikeUsedThisTurn: r.psiWarriorStrikeUsedThisTurn === true,
     psiWarriorGuardedMindAvailable: r.psiWarriorGuardedMindAvailable === true,
