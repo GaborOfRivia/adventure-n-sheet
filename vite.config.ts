@@ -8,19 +8,8 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-import { createRequire } from "node:module";
-
-const require = createRequire(import.meta.url);
 
 export default defineConfig({
-  vite: {
-    resolve: {
-      // Owlbear SDK 3.1 imports EventEmitter via node:events. Vite otherwise
-      // externalizes it for browsers, crashing before the app can hydrate.
-      // Resolve the installed browser-compatible events package, not Node's builtin.
-      alias: [{ find: /^(node:)?events$/, replacement: require.resolve("events/") }],
-    },
-  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
