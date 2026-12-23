@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { OBR } from "./obr";
-import { darknessVfxFrame, updateDarknessVfxFrame } from "./spell-visual-runtime";
+import { darknessVfxFrame, isOwnedDarknessVfxItem, updateDarknessVfxFrame } from "./spell-visual-runtime";
 import { NS } from "./obr";
 
 describe("Darkness cosmetic animation", () => {
@@ -46,5 +46,29 @@ describe("Darkness cosmetic animation", () => {
     expect(await updateDarknessVfxFrame(scene.obr, { markerId: "sphere", sceneId: "scene-b", ownerId: "someone-else" }, 500, true, false)).toBe(false);
     expect(await updateDarknessVfxFrame(scene.obr, { markerId: "", sceneId: "scene-a", ownerId: "someone-else" }, 500, true, false)).toBe(false);
     expect(scene.updateItems).not.toHaveBeenCalled();
+  });
+});
+
+describe("Sötétség díszgyűrűk", () => {
+  const target = { markerId: "sphere", sceneId: "scene-a", ownerId: "caster" };
+  it("only identifies the caster's own marker or associated decoration", () => {
+    const marker = { id: "sphere", type: "SHAPE", metadata: { [`${NS}/shadow-darkness-owner`]: "caster" } };
+    const ring = { id: "ring-a", type: "SHAPE", metadata: { [`${NS}/shadow-darkness-owner`]: "caster", [`${NS}/shadow-vfx-parent`]: "sphere" } };
+    expect(isOwnedDarknessVfxItem(marker, target)).toBe(true);
+    expect(isOwnedDarknessVfxItem(ring, target)).toBe(true);
+    expect(isOwnedDarknessVfxItem({ ...ring, metadata: { ...ring.metadata, [`${NS}/shadow-darkness-owner`]: "other" } }, target)).toBe(false);
+    expect(isOwnedDarknessVfxItem({ ...ring, type: "IMAGE" }, target)).toBe(false);
+    expect(isOwnedDarknessVfxItem({ ...ring, metadata: { ...ring.metadata, [`${NS}/shadow-vfx-parent`]: "elsewhere" } }, target)).toBe(false);
+  });
+
+  it("rotates decorative rings and keeps them hidden when motion is reduced", () => {
+    const a = darknessVfxFrame(0);
+    const b = darknessVfxFrame(500);
+    expect(a.ringARotation).not.toBe(b.ringARotation);
+    expect(a.ringBRotation).not.toBe(b.ringBRotation);
+    const reduced = darknessVfxFrame(500, true, true);
+    expect(reduced.ringAOpacity).toBe(0);
+    expect(reduced.ringBOpacity).toBe(0);
+    expect(darknessVfxFrame(500, false).ringAOpacity).toBe(0);
   });
 });
