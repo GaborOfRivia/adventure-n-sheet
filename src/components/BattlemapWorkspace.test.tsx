@@ -1,0 +1,48 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot,type Root } from "react-dom/client";
+import { afterEach,beforeEach,describe,expect,it,vi } from "vitest";
+import { BattlemapWorkspace } from "./BattlemapWorkspace";
+import { saveLocalMap } from "./battlemapStorage";
+vi.mock("./battlemapStorage",()=>({readLocalMap:vi.fn(async()=>undefined),saveLocalMap:vi.fn(async()=>undefined)}));
+let container:HTMLDivElement,root:Root;
+beforeEach(()=>{
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
+  Object.defineProperty(URL,"createObjectURL",{configurable:true,value:vi.fn(()=> "blob:map")});
+  Object.defineProperty(URL,"revokeObjectURL",{configurable:true,value:vi.fn()});
+  container=document.createElement("div");document.body.append(container);root=createRoot(container);
+});
+afterEach(()=>{
+  act(()=>root.unmount());container.remove();vi.clearAllMocks();vi.unstubAllGlobals();
+});
+async function mount(){await act(async()=>root.render(<BattlemapWorkspace onBack={()=>{}}/>));}
+async function upload(file:File){
+  const input=container.querySelector<HTMLInputElement>("input[type=file]")!;
+  Object.defineProperty(input,"files",{configurable:true,value:[file]});
+  await act(async()=>input.dispatchEvent(new Event("change",{bubbles:true})));
+}
+describe("battlemap workspace",()=>{
+  it("renders a GIF as an image and saves the original only after decoding",async()=>{
+    await mount();await upload(new File(["gif"],"map.gif",{type:"image/gif"}));
+    const img=container.querySelector("img")!;
+    expect(img).not.toBeNull();expect(container.querySelector("video")).toBeNull();
+    expect(saveLocalMap).not.toHaveBeenCalled();
+    Object.defineProperty(img,"naturalWidth",{value:1000});Object.defineProperty(img,"naturalHeight",{value:800});
+    await act(async()=>img.dispatchEvent(new Event("load")));
+    expect(saveLocalMap).toHaveBeenCalledWith(expect.objectContaining({name:"map.gif",kind:"image"}));
+    expect(container.querySelector(".ans-map-grid")).not.toBeNull();
+  });
+  it("renders WebM as a muted looping inline video",async()=>{
+    await mount();await upload(new File(["webm"],"water.webm",{type:"video/webm"}));
+    const v=container.querySelector("video")!;
+    expect(v).not.toBeNull();expect(v.loop).toBe(true);expect(v.muted).toBe(true);expect(v.playsInline).toBe(true);
+    Object.defineProperty(v,"videoWidth",{value:1280});Object.defineProperty(v,"videoHeight",{value:720});
+    await act(async()=>v.dispatchEvent(new Event("loadedmetadata")));
+    expect(saveLocalMap).toHaveBeenCalledWith(expect.objectContaining({name:"water.webm",kind:"video"}));
+  });
+  it("shows a clear error for unsupported files",async()=>{
+    await mount();await upload(new File(["test"],"bad.svg",{type:"image/svg+xml"}));
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain("Nem támogatott");
+    expect(saveLocalMap).not.toHaveBeenCalled();
+  });
+});

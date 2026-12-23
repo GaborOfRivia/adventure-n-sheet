@@ -94,3 +94,8 @@
   .ans-dm-hall{background:linear-gradient(90deg,transparent 30%,#100a0638 57%,#100a06a8 100%)}
 }
 @media(max-width:899px){.ans-dm-hall{padding-top:max(48svh,200px)}}
+
+.ans-terrain-entry{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:12px 18px;font:600 16px Cinzel,Georgia,serif;color:#ffebc4;background:linear-gradient(180deg,#654329f5,#24170ff5);border:1px solid #dcb87c;border-radius:6px;box-shadow:0 6px 24px #000b;cursor:pointer;z-index:2}
+.ans-terrain-entry:hover,.ans-terrain-entry:focus-visible{background:#7a5232;outline:2px solid #ffe6aa;outline-offset:3px}
+@media(min-width:900px) and (min-aspect-ratio:6/5){.ans-terrain-entry{position:absolute;left:30%;top:58%;transform:translate(-50%,-50%)}}
+@media(max-width:899px){.ans-terrain-entry{width:min(100%,640px)}}

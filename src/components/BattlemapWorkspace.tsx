@@ -1,0 +1,202 @@
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { ArrowLeft, ImagePlus, Maximize, Minus, Plus, Pause, Play, Grid2X2 } from "lucide-react";
+import { DEFAULT_GRID, MAX_MAP_BYTES, fitView, mediaKind, normalizeGrid, zoomAt, type Dimensions, type Grid, type Point, type View } from "./battlemapMath";
+import { readLocalMap, saveLocalMap, type StoredMap } from "./battlemapStorage";
+import "./BattlemapWorkspace.css";
+
+const GRID_KEY = "ans.vtt.grid";
+const ACCEPT = "image/png,image/jpeg,image/webp,image/gif,video/webm,video/mp4,.png,.jpg,.jpeg,.webp,.gif,.webm,.mp4";
+
+function MapGrid({ grid, size }: { grid: Grid; size: Dimensions }) {
+  if (grid.kind === "none") return null;
+  const cell = grid.size;
+  const r = cell / Math.sqrt(3);
+  const hex = (x: number,y: number) => [
+    [x,y-r],[x+cell/2,y-r/2],[x+cell/2,y+r/2],[x,y+r],[x-cell/2,y+r/2],[x-cell/2,y-r/2],
+  ].map(p => p.join(",")).join(" ");
+  return <svg className="ans-map-grid" aria-hidden="true" width={size.width} height={size.height}>
+    <defs>
+      <pattern id="ans-map-grid-pattern" x={grid.x} y={grid.y} width={cell} height={grid.kind === "hex" ? r*3 : cell} patternUnits="userSpaceOnUse">
+        {grid.kind === "square" ? <path d={`M ${cell} 0 H 0 V ${cell}`} fill="none" stroke="#f3e5c4" strokeWidth="1.5" />
+          : <g fill="none" stroke="#f3e5c4" strokeWidth="1.2"><polygon points={hex(cell/2,r)} /><polygon points={hex(0,2.5*r)} /><polygon points={hex(cell,2.5*r)} /></g>}
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#ans-map-grid-pattern)" opacity={grid.opacity} />
+  </svg>;
+}
+
+export function BattlemapWorkspace({ onBack }: { onBack: () => void }) {
+  const [asset,setAsset] = useState<StoredMap | null>(null);
+  const [url,setUrl] = useState("");
+  const [size,setSize] = useState<Dimensions | null>(null);
+  const [view,setView] = useState<View>({x:0,y:0,scale:1});
+  const [grid,setGrid] = useState<Grid>(DEFAULT_GRID);
+  const [gridOpen,setGridOpen] = useState(false);
+  const [status,setStatus] = useState("A helyi térkép betöltése…");
+  const [error,setError] = useState("");
+  const [videoPlaying,setVideoPlaying] = useState(false);
+  const viewport = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const selected = useRef(false);
+  const pending = useRef<StoredMap | null>(null);
+  const currentAsset = useRef(asset); currentAsset.current = asset;
+  const pointers = useRef(new Map<number,Point>());
+
+  useEffect(() => {
+    let alive = true;
+    try { setGrid(normalizeGrid(JSON.parse(localStorage.getItem(GRID_KEY) || "null"))); } catch { /* use defaults */ }
+    void readLocalMap().then(saved => {
+      if (!alive || selected.current) return;
+      if (saved && saved.blob instanceof Blob && (saved.kind === "image" || saved.kind === "video")) {
+        setAsset(saved); setStatus("Térkép betöltése…");
+      } else setStatus("Válassz térképfájlt a kezdéshez.");
+    }).catch(() => { if (alive && !selected.current) setStatus("A helyi térképtár nem elérhető. Új térképet továbbra is megnyithatsz."); });
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!asset) return;
+    const next = URL.createObjectURL(asset.blob);
+    setUrl(next); setSize(null);
+    return () => URL.revokeObjectURL(next);
+  }, [asset]);
+
+  function updateGrid(patch: Partial<Grid>) {
+    const next = normalizeGrid({...grid,...patch});setGrid(next);
+    try { localStorage.setItem(GRID_KEY,JSON.stringify(next)); } catch { /* current session still works */ }
+  }
+
+  function loadFile(file?: File) {
+    if (!file) return;
+    const kind = mediaKind(file);
+    if (!kind || file.size === 0 || file.size > MAX_MAP_BYTES) {
+      setError(!kind ? "Nem támogatott fájl. PNG, JPG, WebP, GIF, WebM vagy MP4 választható." : file.size === 0 ? "A fájl üres." : "A fájl meghaladja a 100 MB-os helyi korlátot.");
+      return;
+    }
+    selected.current = true;
+    const next = { blob:file, name:file.name, kind };
+    pending.current = next;
+    setError(""); setStatus("Térkép betöltése…"); setUrl(""); setSize(null); setAsset(next);
+  }
+
+  function fit(dimensions = size) {
+    const element = viewport.current;
+    if (!element || !dimensions) return;
+    setView(fitView({width:element.clientWidth,height:element.clientHeight},dimensions));
+  }
+
+  function mediaReady(loaded: StoredMap, width: number, height: number) {
+    if (loaded !== currentAsset.current || !width || !height) return;
+    const dimensions = {width,height};
+    setSize(dimensions); fit(dimensions);
+    setError(""); setStatus("Térkép betöltve.");
+    if (pending.current === loaded) {
+      pending.current = null;
+      void saveLocalMap(loaded).then(() => {
+        if (currentAsset.current === loaded) setStatus("Térkép mentve ezen az eszközön.");
+      }).catch(() => {
+        if (currentAsset.current === loaded) setStatus("A térkép megnyílt, de a helyi mentés nem sikerült.");
+      });
+    }
+  }
+
+  function mediaError(loaded: StoredMap) {
+    if (currentAsset.current !== loaded) return;
+    if (pending.current === loaded) pending.current = null;
+    setError("A böngésző nem tudja megjeleníteni ezt a fájlt vagy videókodeket. Válassz másik térképet.");
+    setStatus("A betöltés nem sikerült.");setSize(null);
+  }
+
+  function zoom(factor: number) {
+    const element = viewport.current;
+    if (!element || !size) return;
+    const center = {x:element.clientWidth/2,y:element.clientHeight/2};
+    setView(prev => zoomAt(prev,factor,center));
+  }
+
+  useEffect(() => {
+    const element = viewport.current;
+    if (!element || !size) return;
+    const handle = (event: WheelEvent) => {
+      event.preventDefault();
+      const bounds=element.getBoundingClientRect();
+      const anchor={x:event.clientX-bounds.left,y:event.clientY-bounds.top};
+      const factor=Math.exp(-Math.max(-120,Math.min(120,event.deltaY))*.003);
+      setView(prev=>zoomAt(prev,factor,anchor));
+    };
+    element.addEventListener("wheel",handle,{passive:false});
+    return () => element.removeEventListener("wheel",handle);
+  }, [size]);
+
+  function pointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!size || event.button !== 0 || pointers.current.size>=2) return;
+    const bounds=event.currentTarget.getBoundingClientRect();
+    pointers.current.set(event.pointerId,{x:event.clientX-bounds.left,y:event.clientY-bounds.top});
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function pointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    const previous=pointers.current.get(event.pointerId);
+    if (!previous) return;
+    const bounds=event.currentTarget.getBoundingClientRect();
+    const next={x:event.clientX-bounds.left,y:event.clientY-bounds.top};
+    const other=[...pointers.current].find(([id])=>id!==event.pointerId)?.[1];
+    pointers.current.set(event.pointerId,next);
+    if (other) {
+      const oldDist=Math.hypot(previous.x-other.x,previous.y-other.y);
+      const newDist=Math.hypot(next.x-other.x,next.y-other.y);
+      const oldCenter={x:(previous.x+other.x)/2,y:(previous.y+other.y)/2};
+      const newCenter={x:(next.x+other.x)/2,y:(next.y+other.y)/2};
+      if(oldDist>1&&newDist>1) setView(prev=>zoomAt(prev,newDist/oldDist,oldCenter,newCenter));
+    } else setView(prev=>({...prev,x:prev.x+next.x-previous.x,y:prev.y+next.y-previous.y}));
+  }
+  function pointerEnd(event: ReactPointerEvent<HTMLDivElement>) { pointers.current.delete(event.pointerId); }
+  function toggleVideo() {
+    const element=video.current;
+    if (!element) return;
+    if(!element.paused) element.pause();
+    else void element.play().catch(()=>setError("A videó lejátszása nem indítható el."));
+  }
+
+  return <section className="ans-battlemap" aria-label="Virtuális játékasztal">
+    <header className="ans-map-top">
+      <button type="button" className="ans-map-button" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" /> <span>Vissza</span></button>
+      <h1>Virtuális játékasztal</h1>
+      <button type="button" className="ans-map-button ans-map-upload" onClick={()=>input.current?.click()}><ImagePlus size={19} aria-hidden="true" /> Térkép feltöltése</button>
+      <input ref={input} aria-label="Térképfájl" type="file" accept={ACCEPT} hidden onChange={event=>{loadFile(event.currentTarget.files?.[0]);event.currentTarget.value="";}} />
+    </header>
+    <div className="ans-map-toolbar" aria-label="Térképeszközök">
+      <button type="button" className="ans-map-button" disabled={!size} aria-label="Kicsinyítés" onClick={()=>zoom(1/1.2)}><Minus size={20} aria-hidden="true" /></button>
+      <span className="ans-map-scale">{Math.round(view.scale*100)}%</span>
+      <button type="button" className="ans-map-button" disabled={!size} aria-label="Nagyítás" onClick={()=>zoom(1.2)}><Plus size={20} aria-hidden="true" /></button>
+      <button type="button" className="ans-map-button" disabled={!size} onClick={()=>fit()}><Maximize size={17} aria-hidden="true" /> Illesztés</button>
+      <button type="button" className="ans-map-button" aria-expanded={gridOpen} onClick={()=>setGridOpen(!gridOpen)}><Grid2X2 size={17} aria-hidden="true" /> Rács</button>
+      {asset?.kind==="video"&&<button type="button" className="ans-map-button" disabled={!size} onClick={toggleVideo}>{videoPlaying?<Pause size={18} aria-hidden="true" />:<Play size={18} aria-hidden="true" />}{videoPlaying?"Szünet":"Lejátszás"}</button>}
+      {asset&&<span className="ans-map-file" title={asset.name}>{asset.name}</span>}
+    </div>
+    {gridOpen&&<div className="ans-map-grid-controls">
+      <label>Rács típusa <select value={grid.kind} onChange={event=>updateGrid({kind:event.target.value as Grid["kind"]})}><option value="square">Négyzet</option><option value="hex">Hatszög</option><option value="none">Nincs</option></select></label>
+      <label>Mezőméret (px) <input type="number" min={10} max={300} value={grid.size} onChange={event=>updateGrid({size:Number(event.target.value)})} /></label>
+      <label>Átlátszóság <input type="range" min={0} max={1} step={.05} value={grid.opacity} onChange={event=>updateGrid({opacity:Number(event.target.value)})} /></label>
+      <label>X eltolás <input type="number" min={-300} max={300} value={grid.x} onChange={event=>updateGrid({x:Number(event.target.value)})} /></label>
+      <label>Y eltolás <input type="number" min={-300} max={300} value={grid.y} onChange={event=>updateGrid({y:Number(event.target.value)})} /></label>
+    </div>}
+    <div ref={viewport} className="ans-map-viewport" data-loaded={!!size} tabIndex={0} aria-label="Térkép nézet"
+      onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd}
+      onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();loadFile(event.dataTransfer.files[0]);}}
+      onKeyDown={event=>{if(!size)return;const shifts:Record<string,Point>={ArrowLeft:{x:40,y:0},ArrowRight:{x:-40,y:0},ArrowUp:{x:0,y:40},ArrowDown:{x:0,y:-40}};if(shifts[event.key]){event.preventDefault();const p=shifts[event.key];setView(v=>({...v,x:v.x+p.x,y:v.y+p.y}));}else if(event.key==="+"||event.key==="="){event.preventDefault();zoom(1.2);}else if(event.key==="-"){event.preventDefault();zoom(1/1.2);}}}>
+      {asset&&url&&<div className="ans-map-layer" style={{width:size?.width??1,height:size?.height??1,transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`}}>
+        {asset.kind==="image"?<img key={url} src={url} alt="Feltöltött térkép" draggable={false} onLoad={event=>mediaReady(asset,event.currentTarget.naturalWidth,event.currentTarget.naturalHeight)} onError={()=>mediaError(asset)} />
+        :<video key={url} ref={video} src={url} autoPlay loop muted playsInline disablePictureInPicture onLoadedMetadata={event=>mediaReady(asset,event.currentTarget.videoWidth,event.currentTarget.videoHeight)} onPlay={()=>setVideoPlaying(true)} onPause={()=>setVideoPlaying(false)} onError={()=>mediaError(asset)} />}
+        {size&&<MapGrid grid={grid} size={size}/>}
+      </div>}
+      {!size&&<div className="ans-map-empty">
+        <ImagePlus size={42} aria-hidden="true" />
+        <h2>{asset&&!error?"A térkép betöltése…":"Nincs megnyitott térkép"}</h2>
+        <p>PNG, JPG, WebP, animált GIF, WebM vagy MP4 · legfeljebb 100 MB</p>
+        <button type="button" className="ans-map-button ans-map-upload" onClick={()=>input.current?.click()}>Térkép kiválasztása</button>
+      </div>}
+    </div>
+    <footer className="ans-map-footer"><span role="status">{status}</span>{error&&<span role="alert" className="ans-map-error">{error}</span>}<span>Helyi játékmesteri nézet · húzással mozgatható, két ujjal vagy görgetéssel nagyítható</span></footer>
+  </section>;
+}
