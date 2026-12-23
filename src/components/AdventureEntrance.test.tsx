@@ -4,6 +4,14 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AdventureEntrance, type AdventureDestination } from "./AdventureEntrance";
 
+vi.mock("./TavernScene", async () => {
+  const { useEffect } = await import("react");
+  return { TavernScene: ({ view, onArrived }: { view: string; onArrived: () => void }) => {
+    useEffect(() => { onArrived(); }, [view]);
+    return null;
+  } };
+});
+
 let container: HTMLDivElement;
 let root: Root;
 beforeEach(() => {
@@ -29,13 +37,16 @@ function click(selector: string) {
 }
 
 describe("Adventure entrance", () => {
-  it("opens the door before revealing working destination buttons", () => {
+  it("opens the door, stops at the guard, and continues as a guest to the menu", () => {
     vi.useFakeTimers();
     const onSelect = vi.fn();
     mount(onSelect);
     click(".ans-door-target");
     expect(container.querySelector("nav")).toBeNull();
     act(() => { vi.advanceTimersByTime(1800); });
+    expect(container.querySelector(".ans-guard-panel")).not.toBeNull();
+    expect(container.querySelector("nav")).toBeNull();
+    click(".ans-guest");
     click(".ans-portal:last-child");
     expect(onSelect).toHaveBeenCalledWith("log");
   });
@@ -43,6 +54,8 @@ describe("Adventure entrance", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     mount(vi.fn());
     click(".ans-door-target");
+    expect(container.querySelector(".ans-guard-panel")).not.toBeNull();
+    click(".ans-guest");
     expect(container.querySelector('nav[aria-label="Főmenü"]')).not.toBeNull();
   });
   it("returns directly to the menu after leaving the character sheet", () => {
