@@ -41,6 +41,17 @@ describe("Monk unarmored defenses and movement", () => {
     expect(perfected.abilities.dex.score).toBe(21);
     expect(perfected.abilities.wis.score).toBe(22);
   });
+  it("applies Body and Mind only at Monk 20, without changing stored scores", () => {
+    const c = monk(20, { abilities: { ...defaultCharacter().abilities, dex: 20, wis: 20 } });
+    const before = deriveSheet(monk(19, { abilities: c.abilities }), [BUILTIN_CONTENT]);
+    const after = deriveSheet(c, [BUILTIN_CONTENT]);
+    expect(before.abilities.dex.score).toBe(20);
+    expect(after.abilities.dex).toMatchObject({ score: 24, modifier: 7 });
+    expect(after.abilities.wis).toMatchObject({ score: 24, modifier: 7 });
+    expect(after.armorClass).toBe(24);
+    expect(c.abilities.dex).toBe(20);
+    expect(deriveSheet(c, [BUILTIN_CONTENT]).abilities.dex.score).toBe(24);
+  });
   it("uses the higher unarmored defense when multiclassed with Barbarian", () => {
     const c = { ...monk(6), classLevels: [{ classId: "monk", level: 6 }, { classId: "barbarian", level: 1 }] };
     expect(deriveSheet(c, [BUILTIN_CONTENT]).armorClass).toBe(17);
