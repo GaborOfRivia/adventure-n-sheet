@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowCanMoveDarkness, monkMercyHandFormula, monkMercyHealingCost, monkUltimateMercyFormula, monkCanUseUltimateMercy, monkMercyFlurryHealingSlots, monkMercyHarmFocusCost, monkMercyConsumeFlurryHealing, monkMercyHarmCostDuringTurn } from "./monk";
+import { monkShadowStepAllowed, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowCanMoveDarkness, monkMercyHandFormula, monkMercyHealingCost, monkUltimateMercyFormula, monkCanUseUltimateMercy, monkMercyFlurryHealingSlots, monkMercyHarmFocusCost, monkMercyConsumeFlurryHealing, monkMercyHarmCostDuringTurn } from "./monk";
 describe("Warrior of Mercy", () => {
   it("scales the hand roll with Monk level and Wisdom", () => {
     expect(monkMercyHandFormula(2, 3)).toBeNull();
@@ -82,5 +82,27 @@ describe("Shadow Arts 2024 PHB", () => {
     expect(monkShadowCanMoveDarkness(3, false, true, 30)).toBe(false);
     expect(monkShadowCanMoveDarkness(3, true, false, 30)).toBe(false);
     expect(monkShadowCanMoveDarkness(2, true, true, 20)).toBe(false);
+  });
+});
+
+describe("Shadow Step 2024 PHB", () => {
+  const valid = (level: number, bonusSpent: boolean, incapacitated: boolean, fromShadow: boolean, toShadow: boolean, distance: number, visible: boolean, unoccupied: boolean, improved: boolean, focus: number) =>
+    monkShadowStepAllowed(level, bonusSpent, incapacitated, fromShadow, toShadow, distance, visible, unoccupied, improved, focus);
+  it("allows free bonus-action teleport only between dim or dark locations", () => {
+    expect(valid(5, false, false, true, true, 30, true, true, false, 0)).toBe(false);
+    expect(valid(6, false, false, true, true, 60, true, true, false, 0)).toBe(true);
+    expect(valid(6, false, false, true, false, 60, true, true, false, 0)).toBe(false);
+    expect(valid(6, false, false, false, true, 30, true, true, false, 0)).toBe(false);
+    expect(valid(6, false, false, true, true, 61, true, true, false, 0)).toBe(false);
+    expect(valid(6, false, false, true, true, 30, false, true, false, 0)).toBe(false);
+    expect(valid(6, false, false, true, true, 30, true, false, false, 0)).toBe(false);
+    expect(valid(6, true, false, true, true, 30, true, true, false, 0)).toBe(false);
+    expect(valid(6, false, true, true, true, 30, true, true, false, 0)).toBe(false);
+  });
+  it("permits improved Shadow Step at level 11 by spending one Focus", () => {
+    expect(valid(10, false, false, false, false, 30, true, true, true, 1)).toBe(false);
+    expect(valid(11, false, false, false, false, 30, true, true, true, 0)).toBe(false);
+    expect(valid(11, false, false, false, false, 30, true, true, true, 1)).toBe(true);
+    expect(valid(17, false, false, false, false, 30, true, true, true, 1)).toBe(true);
   });
 });
