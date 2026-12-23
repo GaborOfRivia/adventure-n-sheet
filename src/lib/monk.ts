@@ -197,3 +197,14 @@ export function monkCanUseUltimateMercy(
   return level >= 17 && focusRemaining >= 5 && !usedSinceLongRest && !actionUsed && !incapacitated &&
     Number.isFinite(hoursSinceDeath) && hoursSinceDeath >= 0 && hoursSinceDeath <= 24;
 }
+
+
+/** Resolve one free Flurry healing substitution, never exceeding the active sequence. */
+export function monkMercyConsumeFlurryHealing(remaining: number): number | null {
+  return Number.isSafeInteger(remaining) && remaining > 0 && remaining <= 3 ? remaining - 1 : null;
+}
+
+/** All Mercy free-harm checks share the active Flurry window, not any Bonus Action. */
+export function monkMercyHarmCostDuringTurn(level: number, confirmedFlurryHit: boolean, flurryActive: boolean): number | null {
+  return monkMercyHarmFocusCost(level, confirmedFlurryHit && flurryActive);
+}
