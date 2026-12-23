@@ -38,6 +38,18 @@ describe("Owlbear map targeting", () => {
     await expect(captureSelectedMapToken(mapMock([]))).rejects.toThrow("pontosan egy");
   });
 
+  it("explains invalid layer, visibility and item type during assignment", async () => {
+    const mock = mapMock();
+    vi.mocked(mock.scene.items.getItems).mockResolvedValue([{ ...enemy, layer: "PROP" }] as never);
+    await expect(captureSelectedMapToken(mock)).rejects.toThrow("Karakterek rétegen");
+
+    vi.mocked(mock.scene.items.getItems).mockResolvedValue([{ ...enemy, visible: false }] as never);
+    await expect(captureSelectedMapToken(mock)).rejects.toThrow("rejtett");
+
+    vi.mocked(mock.scene.items.getItems).mockResolvedValue([{ ...enemy, type: "SHAPE" }] as never);
+    await expect(captureSelectedMapToken(mock)).rejects.toThrow("nem képtoken");
+  });
+
   it("converts grid cells and Euclidean pixels to feet, including metres", () => {
     expect(gridDistanceInFeet(12, "CHEBYSHEV", 100, scale)).toBe(60);
     expect(gridDistanceInFeet(1200, "EUCLIDEAN", 100, scale)).toBe(60);
