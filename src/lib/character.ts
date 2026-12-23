@@ -504,7 +504,7 @@ export function defaultCharacter(): Character {
     monkSuperiorDefenseRounds: 0,
     monkMercyFlurryHealingAvailable: false,
     monkMercyFlurryHealingRemaining: 0,
-    monkMercyUltimateUsedSinceLongRest: false;
+    monkMercyUltimateUsedSinceLongRest: false,
     heroicInspiration: false,
     turnActionUsage: { action: false, bonusAction: false, reaction: false },
     resources: {
@@ -1201,7 +1201,7 @@ export function normalizeCharacter(
     monkSelfRestorationUsedThisTurn: r.monkSelfRestorationUsedThisTurn === true,
     monkMercyFlurryHealingAvailable: r.monkMercyFlurryHealingAvailable === true,
     monkMercyFlurryHealingRemaining: Number.isSafeInteger(r.monkMercyFlurryHealingRemaining) ? Math.min(3, Math.max(0, r.monkMercyFlurryHealingRemaining ?? 0)) : (r.monkMercyFlurryHealingAvailable === true ? 1 : 0),
-    monkMercyUltimateUsedSinceLongRest: r.monkMercyUltimateUsedSinceLongRest === true;
+    monkMercyUltimateUsedSinceLongRest: r.monkMercyUltimateUsedSinceLongRest === true,
     monkSuperiorDefenseRounds: Number.isSafeInteger(r.monkSuperiorDefenseRounds) ? Math.min(10, Math.max(0, r.monkSuperiorDefenseRounds ?? 0)) : 0,
     psiWarriorStrikeUsedThisTurn: r.psiWarriorStrikeUsedThisTurn === true,
     psiWarriorGuardedMindAvailable: r.psiWarriorGuardedMindAvailable === true,
