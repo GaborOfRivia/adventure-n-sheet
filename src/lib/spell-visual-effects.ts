@@ -14,7 +14,7 @@ const EFFECT_STYLES: Record<SpellEffectKind, SpellEffectStyle> = {
   lightning: { color: "#38bdf8", glowColor: "#d8f6ff", opacity: 0.85, animation: "flash", durationMs: 800 },
   healing: { color: "#38a169", glowColor: "#ffe59b", opacity: 0.64, animation: "pulse", durationMs: 1500 },
   shield: { color: "#547cf8", glowColor: "#c5e0ff", opacity: 0.50, animation: "pulse", durationMs: 900 },
-  "shadow-step": { color: "#2b1848", glowColor: "#bf97ff", opacity: 0.80, animation: "swirl", durationMs: 850 },
+  "shadow-step": { color: "#08080d", glowColor: "#242331", opacity: 0.82, animation: "swirl", durationMs: 1800 },
 };
 
 /** Resolves appearance independently of mechanics. Disabled motion retains a static indicator. */
