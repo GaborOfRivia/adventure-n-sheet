@@ -225,3 +225,11 @@ export function monkShadowArtsDarkvisionRange(level: number, originalFeet: numbe
 export function monkShadowCanMoveDarkness(level: number, spellActive: boolean, atTurnStart: boolean, distanceFeet: number): boolean {
   return level >= 3 && spellActive && atTurnStart && Number.isFinite(distanceFeet) && distanceFeet >= 0 && distanceFeet <= 60;
 }
+
+
+/** Shadow Step is a Bonus Action with no Focus cost at level 6. */
+export function monkShadowStepAllowed(level: number, bonusActionSpent: boolean, incapacitated: boolean, startInShadow: boolean, destinationInShadow: boolean, distanceFeet: number, canSeeDestination: boolean, destinationUnoccupied: boolean, improved: boolean, focusRemaining: number): boolean {
+  if (level < 6 || bonusActionSpent || incapacitated || !canSeeDestination || !destinationUnoccupied || !Number.isFinite(distanceFeet) || distanceFeet < 0 || distanceFeet > 60) return false;
+  if (improved) return level >= 11 && focusRemaining >= 1;
+  return startInShadow && destinationInShadow;
+}
