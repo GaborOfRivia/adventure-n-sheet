@@ -64,7 +64,7 @@ import {
   spellTargetCountAtLevel,
   spellRollOptionFormulaAtLevel,
 } from "./engine";
-import { ABILITY_IDS, SRD_CONTENT, type AbilityId } from "./rules";
+import { ABILITY_IDS, SRD_CONTENT, SPELLS, type AbilityId } from "./rules";
 import bardPhbContent from "@/data/rules/bard-phb-2024.json";
 import druidPhbContent from "@/data/rules/druid-phb-2024.json";
 import { contentPackSchema, type ContentPack, type SpellRule } from "@/types/rules";
@@ -2781,7 +2781,7 @@ describe("Warrior of Shadow level 3 derived abilities", () => {
   it("automatically grants Minor Illusion and 60-foot Darkvision at level 3", () => {
     const character = characterWithClass("monk", 3);
     character.subclasses = { monk: "warrior-of-shadow" };
-    const sheet = deriveSheet(character, [{ ...SRD_CONTENT, spells: [...SRD_CONTENT.spells, ...bardPhbContent.spells] }]);
+    const sheet = deriveSheet(character, [{ ...SRD_CONTENT, spells: SPELLS }]);
     expect(sheet.spells.map(spell => spell.id)).toContain("minor-illusion");
     expect(sheet.darkvisionFeet).toBe(60);
   });
@@ -2796,6 +2796,6 @@ describe("Warrior of Shadow level 3 derived abilities", () => {
     character.speciesId = "human";
     const content = { ...SRD_CONTENT, species: SRD_CONTENT.species.map(species =>
       species.id === "human" ? { ...species, features: [...species.features, { id: "darkvision-feature", name: "Darkvision", description: "Darkvision 60 feet", level: 1, activation: "passive" as const, effects: [] }] } : species) };
-    expect(deriveSheet(character, content).darkvisionFeet).toBe(120);
+    expect(deriveSheet(character, { ...content, spells: SPELLS }).darkvisionFeet).toBe(120);
   });
 });
