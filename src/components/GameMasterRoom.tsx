@@ -1,0 +1,37 @@
+import { useEffect, useState, type RefObject } from "react";
+import { ArrowLeft, BookOpen, Map } from "lucide-react";
+
+const tools = [
+  { id: "campaign", label: "Kampányjegyzetek", icon: BookOpen, hint: "Jegyezd fel a helyszíneket, szereplőket és a történet alakulását." },
+  { id: "encounter", label: "Találkozástervező", icon: Map, hint: "Tervezd meg a következő jelenet helyszínét, szereplőit és céljait." },
+] as const;
+type Tool = typeof tools[number]["id"];
+const storageKey = (id: Tool) => "ans.dm." + id;
+
+export function GameMasterRoom({ heading, onBack }: { heading: RefObject<HTMLHeadingElement | null>; onBack: () => void }) {
+  const [active, setActive] = useState<Tool>("campaign");
+  const [notes, setNotes] = useState<Record<Tool,string>>({ campaign: "", encounter: "" });
+  const [notice, setNotice] = useState("");
+  useEffect(() => {
+    try { setNotes({ campaign: localStorage.getItem(storageKey("campaign")) ?? "", encounter: localStorage.getItem(storageKey("encounter")) ?? "" }); }
+    catch { setNotice("A helyi mentés nem érhető el ezen az eszközön."); }
+  }, []);
+  const selected = tools.find(t => t.id === active)!;
+  function edit(value: string) {
+    setNotes(previous => ({ ...previous, [active]: value }));
+    try { localStorage.setItem(storageKey(active), value); setNotice("Mentve ezen az eszközön."); }
+    catch { setNotice("A jegyzet nem menthető ezen az eszközön."); }
+  }
+  return <section className="ans-hall ans-role-hall ans-dm-hall" aria-label="Játékmester főmenü">
+    <button className="ans-role-return" type="button" onClick={onBack}><ArrowLeft size={17} aria-hidden="true" /> Vissza a pulthoz</button>
+    <header className="ans-hall-header"><h1 ref={heading} tabIndex={-1}>A játékmester szobája</h1></header>
+    <div className="ans-dm-workspace">
+      <nav className="ans-dm-tools" aria-label="Játékmester eszközei">
+        {tools.map(({id,label,icon:Icon}) => <button key={id} type="button" aria-pressed={id === active} onClick={() => {setActive(id);setNotice("");}}><Icon size={20} aria-hidden="true" />{label}</button>)}
+      </nav>
+      <label htmlFor="ans-dm-notes">{selected.label}</label>
+      <textarea id="ans-dm-notes" value={notes[active]} onChange={event => edit(event.target.value)} placeholder={selected.hint} rows={4} />
+      <p className="ans-dm-status" role="status">{notice || "A jegyzetek ezen az eszközön tárolódnak, fiókszinkronizálás nélkül."}</p>
+    </div>
+  </section>;
+}

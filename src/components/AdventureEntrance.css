@@ -19,7 +19,9 @@
 /* A single real video, with matching keyframes for reduced-motion and media-error fallback. */
 .ans-home{--ans-frame:url('/adventure-intro-poster.webp');--ans-frame-width:min(100vw,56.25vh);--ans-frame-width:min(100vw,56.25svh)}
 .ans-home[data-phase='checkpoint'],.ans-home[data-phase='walking']{--ans-frame:url('/adventure-guard-frame.webp')}
-.ans-home[data-phase='menu']{--ans-frame:url('/adventure-bar-frame.webp')}
+.ans-home[data-phase='counter'],.ans-home[data-phase='to-player'],.ans-home[data-phase='to-dm']{--ans-frame:url('/adventure-role-counter.webp')}
+.ans-home[data-phase='player']{--ans-frame:url('/adventure-dungeon.webp')}
+.ans-home[data-phase='dm']{--ans-frame:url('/adventure-dm-room.webp')}
 .ans-cinema{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:100vh;min-height:100svh;overflow:hidden;background:#1a110b}
 .ans-cinema-backdrop{position:absolute;inset:-28px;background:var(--ans-frame) center 38%/cover no-repeat;filter:blur(20px) brightness(.42);z-index:-2}
 .ans-cinema-frame{position:absolute;inset:0;z-index:-1;pointer-events:none;display:grid;place-items:center}
@@ -47,3 +49,48 @@
   .ans-guest{width:100%}
   .ans-home[data-phase='checkpoint'] .ans-cinema{min-height:max(100svh,510px)}
 }
+
+/* The role selector is a single illustrated 4:3 scene, with large accessible hotspots. */
+.ans-home:is([data-phase='counter'],[data-phase='to-player'],[data-phase='to-dm'],[data-phase='player'],[data-phase='dm']) .ans-cinema-video{display:none}
+.ans-home:is([data-phase='counter'],[data-phase='to-player'],[data-phase='to-dm']) .ans-cinema-still{display:none}
+.ans-home:is([data-phase='player'],[data-phase='dm']) .ans-cinema-still{width:100%;height:100%;background-size:cover;background-position:center 42%;animation:ans-room-arrive .9s ease-out both}
+.ans-role-picker{width:100%;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:clamp(16px,3vw,34px);position:relative;overflow:hidden;isolation:isolate;animation:ans-menu-in .55s ease-out both}
+.ans-role-picker h1{font-family:Cinzel,Georgia,serif;font-size:clamp(23px,4.4vw,40px);font-weight:600;color:#f5e2c1;text-align:center;text-shadow:0 2px 8px #000;margin:0 0 16px;outline:none}
+.ans-role-stage{width:min(100%,calc((100svh - 110px)*1.333),1100px);position:relative;isolation:isolate;overflow:hidden;border:1px solid #9a7046;border-radius:9px;box-shadow:0 18px 70px #000a}
+.ans-role-stage img{width:100%;height:auto;display:block}
+.ans-role-button{position:absolute;top:20%;bottom:3%;width:48%;background:transparent;border:0;border-radius:10%;color:#ffe7bd;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;padding:7px;touch-action:manipulation}
+.ans-role-button--player{left:1%}.ans-role-button--dm{right:1%}
+.ans-role-button span{display:flex;align-items:center;justify-content:center;gap:7px;width:min(90%,290px);min-height:48px;padding:8px 10px;background:linear-gradient(180deg,#654329f5,#24170ff5);border:1px solid #dcb87c;border-radius:5px;font:600 clamp(14px,2.1vw,22px) Cinzel,Georgia,serif;box-shadow:0 5px 18px #000b}
+.ans-role-button:hover span,.ans-role-button:focus-visible span{background:#7a5232;box-shadow:0 0 25px #e6a65088}
+.ans-role-button:focus-visible,.ans-role-return:focus-visible,.ans-dm-tools button:focus-visible{outline:2px solid #ffe6aa;outline-offset:3px}
+.ans-home[data-phase='to-player'] .ans-role-stage{transform-origin:30% 55%;animation:ans-role-depart 1.25s ease-in-out both}
+.ans-home[data-phase='to-dm'] .ans-role-stage{transform-origin:70% 55%;animation:ans-role-depart 1.25s ease-in-out both}
+.ans-home:is([data-phase='to-player'],[data-phase='to-dm']) .ans-role-picker h1{animation:ans-role-depart 1.25s ease-in-out both}
+@keyframes ans-role-depart{0%{opacity:1;transform:scale(1)}65%{opacity:1}100%{opacity:0;transform:scale(2.15)}}
+@keyframes ans-room-arrive{from{opacity:0;transform:scale(1.09)}to{opacity:1;transform:scale(1)}}
+.ans-role-hall{gap:10px;padding-top:74px;background:linear-gradient(180deg,#100a0615 0%,#100a0630 36%,#100a06ed 100%)}
+.ans-role-return{position:absolute;top:clamp(14px,3vw,28px);left:clamp(14px,3vw,28px);z-index:2;display:flex;align-items:center;gap:7px;min-height:44px;padding:8px 13px;border:1px solid #b68b54;border-radius:5px;background:#1b120ddd;color:#f5e2c1;cursor:pointer;font-size:14px}
+.ans-dm-workspace{width:min(100%,640px);padding:16px;border:1px solid #a87b4c;border-radius:8px;background:#1b120ded;box-shadow:0 10px 40px #0009}
+.ans-dm-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.ans-dm-tools button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid #977144;border-radius:5px;padding:9px 12px;color:#e8c794;background:#332318;cursor:pointer}
+.ans-dm-tools button[aria-pressed='true']{background:#654329;border-color:#e2bb7b;color:#fff0d0}
+.ans-dm-workspace label{display:block;color:#f5e2c1;font-weight:600;margin-bottom:8px}
+.ans-dm-workspace textarea{width:100%;min-height:118px;padding:10px;border:1px solid #7d6245;border-radius:5px;background:#130d09;color:#ffebc5;font:inherit;resize:vertical;box-sizing:border-box}
+.ans-dm-status{color:#d2bda1;font-size:12px;margin:6px 0 0}
+@media(max-width:600px){
+  .ans-role-picker{padding:10px}
+  .ans-role-stage{width:100%}
+  .ans-role-button span{width:100%;font-size:clamp(12px,3.8vw,15px);gap:3px}
+  .ans-role-button span svg{width:14px}
+  .ans-role-hall{padding-bottom:18px}
+  .ans-dm-tools button{font-size:12px;padding:7px 4px;gap:4px}
+  .ans-dm-workspace{padding:12px}
+}
+
+@media(min-width:900px) and (min-aspect-ratio:6/5){
+  .ans-dm-hall{justify-content:center;align-items:flex-end;padding-right:clamp(24px,4vw,70px)}
+  .ans-dm-hall .ans-hall-header,.ans-dm-workspace{width:min(39%,520px)}
+  .ans-dm-hall .ans-hall-header h1{font-size:clamp(25px,3vw,42px)}
+  .ans-dm-hall{background:linear-gradient(90deg,transparent 30%,#100a0638 57%,#100a06a8 100%)}
+}
+@media(max-width:899px){.ans-dm-hall{padding-top:max(48svh,200px)}}

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Backpack, BookOpen, Dices, DoorOpen, Swords } from "lucide-react";
+import { ArrowLeft, ArrowRight, Backpack, BookOpen, Dices, DoorOpen, Swords } from "lucide-react";
+import { GameMasterRoom } from "./GameMasterRoom";
 import "./AdventureEntrance.css";
 
 export type AdventureDestination = "overview" | "combat" | "equipment" | "log";
-type Phase = "door" | "arriving" | "checkpoint" | "walking" | "menu";
+type Phase = "door" | "arriving" | "checkpoint" | "walking" | "counter" | "to-player" | "to-dm" | "player" | "dm";
+type Role = "player" | "dm";
 const CHECKPOINT = 5;
 const destinations = [
   { id: "overview", label: "Karakterlap", subtitle: "Képességek és karakteralkotó", icon: BookOpen },
@@ -17,7 +19,7 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
   initiallyEntered?: boolean;
   onSelect: (destination: AdventureDestination) => void;
 }) {
-  const [phase, setPhase] = useState<Phase>(initiallyEntered ? "menu" : "door");
+  const [phase, setPhase] = useState<Phase>(initiallyEntered ? "player" : "door");
   const [staticMode, setStaticMode] = useState(initiallyEntered);
   const video = useRef<HTMLVideoElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -26,13 +28,32 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
   currentPhase.current = phase;
 
   useEffect(() => {
-    if (phase === "menu" || phase === "checkpoint") heading.current?.focus();
+    if (phase === "counter" || phase === "player" || phase === "dm" || phase === "checkpoint") heading.current?.focus();
   }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "to-player" && phase !== "to-dm") return;
+    const timer = window.setTimeout(() => setPhase(phase === "to-player" ? "player" : "dm"), 1250);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "checkpoint" && phase !== "counter") return;
+    for (const src of ["/adventure-role-counter.webp", "/adventure-dungeon.webp", "/adventure-dm-room.webp"]) {
+      const image = new Image(); image.src = src;
+    }
+  }, [phase]);
+
+  function chooseRole(role: Role) {
+    if (phase !== "counter") return;
+    setPhase(reducedMotion() ? role : role === "player" ? "to-player" : "to-dm");
+  }
+  function returnToCounter() { setPhase("counter"); }
 
   function finishWithoutVideo() {
     setStaticMode(true);
     video.current?.pause();
-    setPhase(current => current === "arriving" ? "checkpoint" : current === "walking" ? "menu" : current);
+    setPhase(current => current === "arriving" ? "checkpoint" : current === "walking" ? "counter" : current);
   }
   useEffect(() => {
     if (phase !== "arriving" && phase !== "walking") return;
@@ -73,7 +94,7 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
   function continueAsGuest() {
     if (staticMode || reducedMotion()) {
       setStaticMode(true);
-      setPhase("menu");
+      setPhase("counter");
       return;
     }
     setPhase("walking");
@@ -86,7 +107,7 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
 
   function handleEnded() {
     if (currentPhase.current === "arriving") checkpoint();
-    else if (currentPhase.current === "walking") setPhase("menu");
+    else if (currentPhase.current === "walking") setPhase("counter");
   }
 
   function skip() {
@@ -98,7 +119,7 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
     } else if (phase === "walking") {
       video.current?.pause();
       setStaticMode(true);
-      setPhase("menu");
+      setPhase("counter");
     }
   }
 
@@ -130,12 +151,29 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
             <button type="button" className="ans-guest" onClick={continueAsGuest}>Belépés vendégként <ArrowRight size={19} aria-hidden="true" /></button>
           </section>
         )}
-        {phase === "menu" && <div className="ans-hall">
+        {(phase === "counter" || phase === "to-player" || phase === "to-dm") && (
+          <section className="ans-role-picker" aria-label="Szerepválasztás">
+            <h1 ref={heading} tabIndex={-1}>Melyik utat választod?</h1>
+            <div className="ans-role-stage">
+              <img src="/adventure-role-counter.webp" alt="" width={1280} height={960} />
+              <button type="button" className="ans-role-button ans-role-button--player" disabled={phase !== "counter"} onClick={() => chooseRole("player")}>
+                <span>Kalandor <ArrowRight size={17} aria-hidden="true" /></span>
+              </button>
+              <button type="button" className="ans-role-button ans-role-button--dm" disabled={phase !== "counter"} onClick={() => chooseRole("dm")}>
+                <span>Játékmester <ArrowRight size={17} aria-hidden="true" /></span>
+              </button>
+            </div>
+            {phase !== "counter" && <button className="ans-skip" type="button" onClick={() => setPhase(phase === "to-player" ? "player" : "dm")}>Átugrás</button>}
+            <span className="ans-sr-only" role="status">{phase === "to-player" ? "Útban a kazamatába…" : phase === "to-dm" ? "Útban a játékmester szobájába…" : ""}</span>
+          </section>
+        )}
+        {phase === "player" && <div className="ans-hall ans-role-hall">
+          <button type="button" className="ans-role-return" onClick={returnToCounter}><ArrowLeft size={17} aria-hidden="true" /> Vissza a pulthoz</button>
           <header className="ans-hall-header">
             <p className="ans-hall-brand">Adventure’n’Sheet</p>
-            <h1 ref={heading} tabIndex={-1}>A kaland itt kezdődik.</h1>
+            <h1 ref={heading} tabIndex={-1}>Kalandorok kazamatája</h1>
           </header>
-          <nav className="ans-portal-grid" aria-label="Főmenü">
+          <nav className="ans-portal-grid" aria-label="Kalandor főmenü">
             {destinations.map(({ id, label, subtitle, icon: Icon }) => (
               <button type="button" className="ans-portal" key={id} onClick={() => onSelect(id)}>
                 <Icon size={28} aria-hidden="true" />
@@ -145,6 +183,7 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
             ))}
           </nav>
         </div>}
+        {phase === "dm" && <GameMasterRoom heading={heading} onBack={returnToCounter} />}
       </div>
     </main>
   );
