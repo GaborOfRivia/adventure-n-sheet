@@ -1,5 +1,6 @@
 
 import { resolveSpellEffectStyle } from "../lib/spell-visual-effects";
+import type { CustomVfxAsset,CustomVfxPlacement } from "./battlemapCustomVfx";
 import type { Dimensions, MapCamera, Point } from "./battlemapMath";
 
 export type VfxShape = "burst" | "projectile" | "lightning" | "beam" | "cloud" | "aura" | "shield" | "wave" | "vines" | "ice" | "portal" | "cone" | "rain";
@@ -54,7 +55,7 @@ export const VFX_PRESETS:VfxPreset[]=[
   preset("poison-spray","Méregpermet","Sav és méreg","cone","#639340","#c6e56a",1.7,1800,"line"),
 ];
 export const VFX_BY_ID=Object.fromEntries(VFX_PRESETS.map(p=>[p.id,p]));
-export type VfxInstance={id:string;presetId:string;source:Point;target:Point;radius:number;duration:number;createdAt:number;persistent:boolean;seed:number};
+export type VfxInstance={id:string;presetId:string;source:Point;target:Point;radius:number;duration:number;createdAt:number;persistent:boolean;seed:number;custom?:{asset:CustomVfxAsset;options:CustomVfxPlacement}};
 export const MAX_ACTIVE_VFX=8;
 export function isVfxActive(instance:VfxInstance,now:number){return instance.persistent||now-instance.createdAt<instance.duration;}
 export function effectProgress(instance:VfxInstance,now:number){const elapsed=Math.max(0,now-instance.createdAt);return instance.persistent?(elapsed%instance.duration)/instance.duration:Math.min(1,elapsed/instance.duration);}
