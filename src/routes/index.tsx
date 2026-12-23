@@ -1,6 +1,7 @@
 import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
 import { pickMapPoint, cancelMapPointPicker } from "@/lib/map-point-picker";
 import { resolveSpellEffectStyle } from "@/lib/spell-visual-effects";
+import { playShadowStepVfx } from "@/lib/shadow-step-vfx";
 import { removeOwnedDarknessEffect, createDarknessVfxRings, removeDarknessVfxRings, updateDarknessVfxFrame } from "@/lib/spell-visual-runtime";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
@@ -5514,9 +5515,22 @@ function Index() {
                       if (!moving || !marker || moving.type !== "IMAGE" || marker.type !== "IMAGE") throw new Error("A forrás- vagy jelölőtoken már nem található.");
                       const [sourceBounds, markerBounds] = await Promise.all([obr.scene.items.getItemBounds([source.id]), obr.scene.items.getItemBounds([marker.id])]);
                       const targetPosition = tokenTopLeftForCenter(moving.position, sourceBounds.center, markerBounds.center);
-                      await obr.scene.items.updateItems([source.id], items => {
-                        for (const item of items) if (item.id === source.id) item.position = { ...targetPosition };
-                      });
+                      const sceneId = await obr.scene.getId();
+                      if (!sceneId) throw new Error("A térkép már nem elérhető.");
+                      const reduceShadowMotion = spellVisualEffectsReduceMotion || (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+                      if (spellVisualEffectsEnabled) {
+                        await playShadowStepVfx(obr, source.id, targetPosition, {
+                          sceneId,
+                          ownerId: character.linkedToken.characterId ?? character.linkedToken.id,
+                          source: { x: sourceBounds.center.x, y: sourceBounds.center.y, width: sourceBounds.width, height: sourceBounds.height },
+                          destination: { x: markerBounds.center.x, y: markerBounds.center.y, width: sourceBounds.width, height: sourceBounds.height },
+                          reducedMotion: reduceShadowMotion,
+                        });
+                      } else {
+                        await obr.scene.items.updateItems([source.id], items => {
+                          for (const item of items) if (item.id === source.id) item.position = { ...targetPosition };
+                        });
+                      }
                       setCharacter(current => {
                         const uses = current.resources?.featureUses ?? {};
                         const remaining = uses[focus.id] ?? focus.max;
