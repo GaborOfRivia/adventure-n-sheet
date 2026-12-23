@@ -1,0 +1,90 @@
+
+import {useEffect,useMemo,useRef,useState,type PointerEvent,type RefObject} from "react";
+import {createTerrain,MAX_TERRAIN,sanitizeTerrain,snapTerrain,terrainBounds,terrainDepth,terrainFaces,TERRAIN_BY_KIND,TERRAIN_PRESETS,type TerrainKind,type TerrainObject} from "./battlemapTerrain";
+import {projectVfxPoint} from "./battlemapVfx";
+import {unprojectMapPoint} from "./battlemapTokens";
+import type {Dimensions,Grid,MapCamera,Point,View} from "./battlemapMath";
+
+export function useTerrain(mapKey:string|null,grid:Grid){
+  const [record,setRecord]=useState<{key:string|null;objects:TerrainObject[]}>({key:null,objects:[]});
+  const current=useRef(record);current.current=record;
+  const [kind,setKind]=useState<TerrainKind>("tree"),[armed,setArmed]=useState(false),[start,setStart]=useState<Point|null>(null);
+  const [snap,setSnap]=useState(true),[selection,select]=useState(""),[message,setMessage]=useState("");
+  useEffect(()=>{
+    let objects:TerrainObject[]=[];
+    try{if(mapKey)objects=sanitizeTerrain(JSON.parse(localStorage.getItem("ans.vtt.terrain."+mapKey)||"[]"));}catch{setMessage("A tereptárgyak helyi mentése nem elérhető.");}
+    const next={key:mapKey,objects};current.current=next;setRecord(next);setArmed(false);setStart(null);select("");
+  },[mapKey]);
+  function save(){const r=current.current;if(r.key!==mapKey||!mapKey)return;try{localStorage.setItem("ans.vtt.terrain."+mapKey,JSON.stringify(r.objects));}catch{setMessage("A tereptárgyak helyi mentése nem sikerült.");}}
+  function change(fn:(items:TerrainObject[])=>TerrainObject[],persist=true){
+    if(current.current.key!==mapKey||!mapKey)return;
+    const next={key:mapKey,objects:fn(current.current.objects)};current.current=next;setRecord(next);if(persist)save();
+  }
+  function patch(id:string,patch:Partial<TerrainObject>,persist=true){change(items=>items.map(o=>o.id===id?{...o,...patch}:o),persist);}
+  function cancel(){setArmed(false);setStart(null);}
+  function choose(value:TerrainKind){setKind(value);cancel();}
+  function place(p:Point,size:Dimensions){
+    if(!armed||current.current.key!==mapKey)return;
+    if(current.current.objects.length>=MAX_TERRAIN){setMessage("Elérted a 200 tereptárgyas térképlimitet.");cancel();return;}
+    const target=snapTerrain(p,grid,size,snap);
+    if(TERRAIN_BY_KIND[kind].line&&!start){setStart(target);return;}
+    const object=createTerrain(kind,start??target,start?target:null,grid.size,crypto.randomUUID());
+    if(!object){setMessage("Válassz távolabbi végpontot.");return;}
+    setMessage("");change(items=>[...items,object]);select(object.id);setStart(null);
+  }
+  const objects=record.key===mapKey?record.objects:[];
+  return {objects,kind,choose,armed,start,arm:()=>{setArmed(true);setStart(null);},cancel,place,snap,setSnap,selection,select,selected:objects.find(o=>o.id===selection),change,patch,save,message};
+}
+type Control=ReturnType<typeof useTerrain>;
+export function TerrainPanel({control:c}:{control:Control}){
+  const groups=[...new Set(TERRAIN_PRESETS.map(p=>p.group))],o=c.selected;
+  return <section className="ans-terrain-panel" aria-label="DM tereptár eszköztár">
+    <div className="ans-terrain-presets" aria-label="Tereptárgyak">{groups.map(group=><div key={group} className="ans-terrain-group"><span>{group}</span><div>{TERRAIN_PRESETS.filter(p=>p.group===group).map(p=><button type="button" className="ans-map-button" key={p.kind} aria-pressed={c.kind===p.kind} onClick={()=>c.choose(p.kind)}>{p.name}</button>)}</div></div>)}</div>
+    <div className="ans-terrain-controls">
+      <button type="button" className="ans-map-button" onClick={c.armed?c.cancel:c.arm}>{c.armed?"Elhelyezés befejezése":"Tereptárgy elhelyezése"}</button>
+      <label><input type="checkbox" checked={c.snap} onChange={e=>c.setSnap(e.target.checked)}/> Rácshoz igazítás (négyzet)</label>
+      <select aria-label="Elhelyezett tereptárgy kiválasztása" value={c.selection} onChange={e=>c.select(e.target.value)}><option value="">Tereptárgy kiválasztása</option>{c.objects.map((item,i)=><option key={item.id} value={item.id}>{TERRAIN_BY_KIND[item.kind].name} {i+1}</option>)}</select>
+      {o&&<>
+        <label>Méret {o.scale.toFixed(2)}× <input type="range" min={.25} max={4} step={.25} value={o.scale} onChange={e=>c.patch(o.id,{scale:Number(e.target.value)})}/></label>
+        <label>Magasság {o.height.toFixed(1)} mező <input type="range" min={.15} max={6} step={.15} value={o.height} onChange={e=>c.patch(o.id,{height:Number(e.target.value)})}/></label>
+        <label>Forgatás {Math.round(o.rotation)}° <input type="range" min={-180} max={180} step={5} value={o.rotation} onChange={e=>c.patch(o.id,{rotation:Number(e.target.value)})}/></label>
+        {o.kind==="door"&&<button type="button" className="ans-map-button" onClick={()=>c.patch(o.id,{open:!o.open})}>{o.open?"Ajtó becsukása":"Ajtó kinyitása"}</button>}
+        <button type="button" className="ans-map-button" onClick={()=>{c.change(items=>items.filter(item=>item.id!==o.id));c.select("");}}>Tereptárgy törlése</button>
+      </>}
+    </div>
+    <div role="status">{c.armed?(TERRAIN_BY_KIND[c.kind].line?(c.start?"Jelöld ki a végpontot.":"Jelöld ki a kezdőpontot."):"Érints a térképre. Több tárgyat is letehetsz."):"Válassz egy tárgyat, majd helyezd el vagy mozgasd a térképen."}</div>
+    {c.message&&<div role="alert">{c.message}</div>}
+  </section>;
+}
+export function TerrainLayer({control:c,size,camera,view,grid,viewport,editing}:{control:Control;size:Dimensions;camera:MapCamera;view:View;grid:Grid;viewport:RefObject<HTMLDivElement|null>;editing:boolean}){
+  const canvas=useRef<HTMLCanvasElement>(null);
+  const drag=useRef<{id:string;pointer:number;start:Point;anchor:Point;moved:boolean}|null>(null);
+  const faces=useMemo(()=>c.objects.flatMap(terrainFaces).map(f=>({...f,depth:f.vertices.reduce((sum,v)=>sum+terrainDepth(v,size,camera),0)/f.vertices.length})).sort((a,b)=>a.depth-b.depth),[c.objects,size,camera]);
+  useEffect(()=>{
+    const el=canvas.current;if(!el||(!c.objects.length&&!c.start))return;
+    let ctx:CanvasRenderingContext2D|null;try{ctx=el.getContext("2d");}catch{return;}if(!ctx)return;
+    const render=()=>{
+      if(!ctx)return;
+      const ratio=Math.min(1.5,window.devicePixelRatio||1),w=el.clientWidth,h=el.clientHeight;
+      el.width=Math.round(w*ratio);el.height=Math.round(h*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);
+      const screen=(p:Point,z:number)=>{const a=projectVfxPoint(p,z,size,camera);return {x:view.x+a.x*view.scale,y:view.y+a.y*view.scale};};
+
+      for(const f of faces){
+        const pts=f.vertices.map(v=>screen(v,v.z));ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(const q of pts.slice(1))ctx.lineTo(q.x,q.y);ctx.closePath();
+        ctx.fillStyle=f.color;ctx.fill();if(f.edge){ctx.strokeStyle=f.edge;ctx.lineWidth=Math.max(.4,Math.min(1.2,view.scale));ctx.stroke();}
+      }
+      if(c.start){const q=screen(c.start,0);ctx.beginPath();ctx.arc(q.x,q.y,8,0,2*Math.PI);ctx.strokeStyle="#f5ce78";ctx.lineWidth=2;ctx.stroke();}
+    };
+    render();const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(render):null;observer?.observe(el);
+    return()=>{observer?.disconnect();ctx?.clearRect(0,0,el.width,el.height);};
+  },[faces,c.objects.length,c.start,size,camera,view]);
+  const point=(e:PointerEvent)=>{const bounds=viewport.current?.getBoundingClientRect();return bounds?unprojectMapPoint({x:(e.clientX-bounds.left-view.x)/view.scale,y:(e.clientY-bounds.top-view.y)/view.scale},size,camera):null;};
+  function end(e:PointerEvent){e.stopPropagation();if(drag.current?.pointer===e.pointerId){const {id,moved}=drag.current;drag.current=null;if(!moved)return;const o=c.objects.find(o=>o.id===id);if(o)c.patch(id,snapTerrain(o,grid,size,c.snap));else c.save();}}
+  return <div className="ans-terrain-layer"><canvas ref={canvas} aria-hidden="true"/>
+    {editing&&!c.armed&&c.objects.map(o=>{const b=terrainBounds(o,size,camera);return <button key={o.id} type="button" aria-label={TERRAIN_BY_KIND[o.kind].name} aria-pressed={c.selection===o.id} className="ans-terrain-hit" data-terrain-id={o.id} style={{left:view.x+b.left*view.scale,top:view.y+b.top*view.scale,width:Math.max(22,b.width*view.scale),height:Math.max(22,b.height*view.scale)}}
+      onClick={()=>c.select(o.id)} onPointerDown={e=>{e.stopPropagation();if(e.button!==0||drag.current)return;const p=point(e);if(!p)return;c.select(o.id);drag.current={id:o.id,pointer:e.pointerId,start:p,anchor:{x:o.x,y:o.y},moved:false};e.currentTarget.setPointerCapture?.(e.pointerId);}}
+      onPointerMove={e=>{e.stopPropagation();const d=drag.current,p=point(e);if(!p||!d||d.id!==o.id||d.pointer!==e.pointerId)return;d.moved=true;c.patch(o.id,snapTerrain({x:d.anchor.x+p.x-d.start.x,y:d.anchor.y+p.y-d.start.y},grid,size,false),false);}}
+      onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
+      onKeyDown={e=>{const delta:Record<string,Point>={ArrowLeft:{x:-grid.size,y:0},ArrowRight:{x:grid.size,y:0},ArrowUp:{x:0,y:-grid.size},ArrowDown:{x:0,y:grid.size}};if(delta[e.key]){e.preventDefault();e.stopPropagation();const p=delta[e.key];c.patch(o.id,snapTerrain({x:o.x+p.x,y:o.y+p.y},grid,size,c.snap));}}}/>;})}
+  </div>;
+}
