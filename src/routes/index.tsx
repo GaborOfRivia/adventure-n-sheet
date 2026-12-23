@@ -460,6 +460,8 @@ function Index() {
   const [monkEvasionIncomingDamage, setMonkEvasionIncomingDamage] = useState(0);
   const [monkEvasionSaveSuccess, setMonkEvasionSaveSuccess] = useState(true);
   const [monkEvasionRemainingDamage, setMonkEvasionRemainingDamage] = useState<number | null>(null);
+  const [monkMercyCure, setMonkMercyCure] = useState("");
+  const [monkMercyPoison, setMonkMercyPoison] = useState(false);
   const [monkMercyHarmHitConfirmed, setMonkMercyHarmHitConfirmed] = useState(false);
   const [monkStunningHitConfirmed, setMonkStunningHitConfirmed] = useState(false);
   const [monkStunningPendingSave, setMonkStunningPendingSave] = useState(false);
@@ -5039,6 +5041,7 @@ function Index() {
                     } finally { setMonkMapTargetBusy(false); }
                   }}>Kijelölt célpont átvétele</button>
                   <small>{monkMapTargetNotice ?? "Jelölj ki egy érinthető célpontot a térképen."}</small>
+                  {monkLevel >= 6 && <label>Gyógyító érintés · egy fennálló állapot megszüntetése<select value={monkMercyCure} onChange={event => setMonkMercyCure(event.currentTarget.value)}><option value="">Nincs</option>{["Vak", "Süket", "Bénult", "Mérgezett", "Kábult"].map(condition => <option key={condition} value={condition}>{condition}</option>)}</select></label>}
                   <button type="button" className="ddb-secondary-button" disabled={!rollReady || pendingRolls > 0 || focus.current < 1 || character.turnActionUsage?.action === true || hasIncapacitatingCondition(character.conditions) || !monkMapTargetToken || monkMapDistanceFeet === null || monkMapDistanceFeet > 5 || monkMapTargetBusy} onClick={async () => {
                     const target = monkMapTargetToken;
                     const formula = monkMercyHandFormula(monkLevel, derived.abilities.wis.modifier);
@@ -5048,7 +5051,8 @@ function Index() {
                       if (!result) return;
                       spendFeatureResource(focus);
                       setCharacter(current => ({ ...current, turnActionUsage: { ...current.turnActionUsage, action: true, bonusAction: current.turnActionUsage?.bonusAction ?? false, reaction: current.turnActionUsage?.reaction ?? false } }));
-                      setSpellCastNotice(`Gyógyító kéz: ${target.name} · ${Math.max(0, result.total)} ÉP gyógyítás. A célpont karakterlapján alkalmazandó.`);
+                      setSpellCastNotice(`Gyógyító kéz: ${target.name} · ${Math.max(0, result.total)} ÉP gyógyítás. A célpont karakterlapján alkalmazandó.${monkLevel >= 6 && monkMercyCure ? ` Megszüntethető állapot: ${monkMercyCure} (ha fennáll).` : ""}`);
+                      setMonkMercyCure("");
                     } finally { releaseResource(focus.id); }
                   }}>Gyógyítás dobása · 1 fókuszpont</button>
                   {character.monkMercyFlurryHealingAvailable && <button type="button" className="ddb-secondary-button" disabled={!rollReady || pendingRolls > 0 || !monkMapTargetToken || monkMapDistanceFeet === null || monkMapDistanceFeet > 5 || hasIncapacitatingCondition(character.conditions)} onClick={async () => {
@@ -5059,7 +5063,8 @@ function Index() {
                       const result = await performRoll(formula, `Gyógyító kéz · Csapások sorozata · ${target.name}`, "heal", false);
                       if (!result) return;
                       setCharacter(current => ({ ...current, monkMercyFlurryHealingAvailable: false }));
-                      setSpellCastNotice(`Gyógyító kéz: ${target.name} · ${Math.max(0, result.total)} ÉP. Egy sorozatütés helyett, további fókuszpont nélkül. A gyógyítást a célpont lapján rögzítsd.`);
+                      setSpellCastNotice(`Gyógyító kéz: ${target.name} · ${Math.max(0, result.total)} ÉP. Egy sorozatütés helyett, további fókuszpont nélkül. A gyógyítást a célpont lapján rögzítsd.${monkLevel >= 6 && monkMercyCure ? ` Megszüntethető állapot: ${monkMercyCure} (ha fennáll).` : ""}`);
+                      setMonkMercyCure("");
                     } finally { releaseResource(focus.id); }
                   }}>Egy sorozatütés helyett gyógyítás · 0 további pont</button>}
                 </div>}
@@ -5067,6 +5072,7 @@ function Index() {
                   <strong style={{ color: featureSourceColors.subclass }}>✦ Ártó kéz · 3. szint</strong>
                   <small>Sikeres pusztakezes találat után, körönként egyszer: 1 fókuszpontért {monkMercyHandFormula(monkLevel, derived.abilities.wis.modifier)} nekrotikus többletsebzés.</small>
                   <label><input type="checkbox" checked={monkMercyHarmHitConfirmed} disabled={character.monkMercyHandOfHarmUsedThisTurn === true} onChange={(event) => setMonkMercyHarmHitConfirmed(event.currentTarget.checked)} /> Sikeres pusztakezes találat megerősítve</label>
+                  {monkLevel >= 6 && <label><input type="checkbox" checked={monkMercyPoison} onChange={event => setMonkMercyPoison(event.currentTarget.checked)} /> Gyógyító érintés: Mérgezett a következő saját kör végéig</label>}
                   <button type="button" className="ddb-secondary-button"
                     disabled={!rollReady || pendingRolls > 0 || !monkMercyHarmHitConfirmed || character.monkMercyHandOfHarmUsedThisTurn === true || focus.current < 1 || reservedResources.current.has(focus.id) || hasIncapacitatingCondition(character.conditions)}
                     onClick={async () => {
@@ -5082,7 +5088,8 @@ function Index() {
                           return { ...current, monkMercyHandOfHarmUsedThisTurn: true, resources: { ...current.resources, featureUses: { ...uses, [focus.id]: remaining - 1 } } };
                         });
                         setMonkMercyHarmHitConfirmed(false);
-                        setSpellCastNotice(`Ártó kéz: ${Math.max(0, result.total)} nekrotikus többletsebzés. A célpont sebzéséhez add hozzá; ezen a körön már nem használható.`);
+                        setSpellCastNotice(`Ártó kéz: ${Math.max(0, result.total)} nekrotikus többletsebzés. A célpont sebzéséhez add hozzá; ezen a körön már nem használható.${monkLevel >= 6 && monkMercyPoison ? " A célpont Mérgezett a következő saját köröd végéig; jelöld az állapotot." : ""}`);
+                        setMonkMercyPoison(false);
                       } finally { releaseResource(focus.id); }
                     }}>Ártó kéz sebzésdobás · 1 fókuszpont</button>
                   {character.monkMercyHandOfHarmUsedThisTurn && <small>Ezen a körön felhasználva. A következő saját kör kezdetén ismét elérhető.</small>}
