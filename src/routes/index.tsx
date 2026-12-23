@@ -2,7 +2,7 @@ import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, t
 import { pickMapPoint, cancelMapPointPicker } from "@/lib/map-point-picker";
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
-import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowSphereDiameterPixels, monkShadowCanRelocate, monkShadowStepAllowed, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
+import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowSeesOwnDarkness, monkShadowSphereDiameterPixels, monkShadowCanRelocate, monkShadowStepAllowed, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -717,6 +717,47 @@ function Index() {
   const background =
     backgrounds.find((item) => item.id === character.backgroundId) ?? backgrounds[0]!;
   const derived = deriveSheet(character, loadedContent);
+  // The exception is rule-scoped: it never changes the map's shared fog or
+  // grants visibility to any other player. Verify ownership against the live
+  // Owlbear marker rather than trusting persisted character flags alone.
+  const [monkShadowMarkerVerified, setMonkShadowMarkerVerified] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    setMonkShadowMarkerVerified(false);
+    if (!obr || !hydrated || !character.monkShadowDarknessActive ||
+        character.concentrationSpell?.spellId !== "darkness" ||
+        !character.monkShadowDarknessMapMarkerId || !character.monkShadowDarknessMapSceneId ||
+        !character.linkedToken) return;
+    const expectedOwner = character.linkedToken.characterId ?? character.linkedToken.id;
+    void (async () => {
+      try {
+        if (!await obr.scene.isReady() || await obr.scene.getId() !== character.monkShadowDarknessMapSceneId) return;
+        const marker = (await obr.scene.items.getItems([character.monkShadowDarknessMapMarkerId!]))
+          .find(item => item.id === character.monkShadowDarknessMapMarkerId);
+        if (!cancelled) setMonkShadowMarkerVerified(
+          !!marker && marker.type === "SHAPE" &&
+          marker.metadata?.["hu.dnd5e-karakterlap/shadow-darkness-owner"] === expectedOwner
+        );
+      } catch {
+        if (!cancelled) setMonkShadowMarkerVerified(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [obr, hydrated, character.monkShadowDarknessActive,
+      character.monkShadowDarknessMapMarkerId, character.monkShadowDarknessMapSceneId,
+      character.concentrationSpell?.spellId, character.linkedToken, characterTokenActiveSceneId]);
+  const monkShadowOwnDarknessSight = monkShadowMarkerVerified && monkShadowSeesOwnDarkness(
+    character.classLevels.find(entry => entry.classId === "monk")?.level ?? 0,
+    character.subclasses?.monk === "warrior-of-shadow",
+    character.monkShadowDarknessActive === true && !hasIncapacitatingCondition(character.conditions),
+    character.concentrationSpell?.spellId,
+    characterTokenActiveSceneId,
+    character.monkShadowDarknessMapSceneId,
+    character.monkShadowDarknessMapMarkerId,
+    character.linkedToken?.characterId ?? character.linkedToken?.id,
+    character.linkedToken?.characterId ?? character.linkedToken?.id,
+  );
+
   useEffect(() => {
     if (!character.monkShadowDarknessActive || !hasIncapacitatingCondition(character.conditions)) return;
     setCharacter(current => ({ ...current, monkShadowDarknessActive: false, monkShadowDarknessMoveAvailable: false, concentrationSpell: current.concentrationSpell?.spellId === "darkness" ? undefined : current.concentrationSpell }));
@@ -5244,7 +5285,8 @@ function Index() {
                     }}>Sötétség létrehozása · 1 fókuszpont</button>
                   {monkShadowMapBusy && <button type="button" className="ddb-secondary-button" onClick={() => { if (obr) cancelMapPointPicker(obr); }}>Célpontválasztás megszakítása</button>}
                   {character.monkShadowDarknessActive && character.concentrationSpell?.spellId === "darkness" && <>
-                    <small>Sötétség aktív: {remainingSpellDurationLabel(character.concentrationSpell.remainingSeconds ?? 600)}. A saját Sötétséged területén látsz.</small>
+                    <small>Sötétség aktív: {remainingSpellDurationLabel(character.concentrationSpell.remainingSeconds ?? 600)}.</small>
+                    <small role="status">{monkShadowOwnDarknessSight ? "Saját Sötétség: a szabály szerint átlátsz rajta. A jelölő tulajdonosa és térképe ellenőrizve." : "A saját Sötétségen átlátás szabálya csak a jelenlegi térképen igazolt, aktív saját jelölőnél alkalmazható."} A térképi látómező és köd automatikus módosítása nincs bekapcsolva.</small>
                     <small>A köröd kezdetén egyszer, legfeljebb 60 lábon belülre mozgathatod a gömböt. A középpontot közvetlen térképkattintással jelöld ki.</small>
                     <button type="button" className="ddb-secondary-button" disabled={!obr || monkShadowMapBusy || !character.monkShadowDarknessMoveAvailable} onClick={async () => {
                       if (!obr) return;
