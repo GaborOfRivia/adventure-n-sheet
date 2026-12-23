@@ -4,7 +4,7 @@ import type { ClassRule, ContentPack, FeatureEffect, RuleFeature, SpellRule } fr
 import { clericDomainSpellIds } from "./cleric-spellbook";
 import { druidNatureWardResistance } from "./wild-shape";
 import { eldritchKnightSpellSlots } from "./eldritch-knight-spellbook";
-import { monkUnarmoredMovementBonus } from "./monk";
+import { monkShadowArtsDarkvisionRange, monkUnarmoredMovementBonus } from "./monk";
 
 export interface FormulaContext {
   abilities: Record<AbilityId, number>;
@@ -481,6 +481,8 @@ export interface DerivedSheet {
   armorClass: number;
   initiative: number;
   speed: number;
+  /** Darkvision in feet, including subclass improvements. */
+  darkvisionFeet: number;
   swimSpeed?: number;
   flySpeed?: number;
   canHover?: boolean;
@@ -786,6 +788,16 @@ export function deriveSheet(
   const species = findRule(rules.species, character.speciesId, "faj");
   const background = findRule(rules.backgrounds, character.backgroundId, "háttér");
   const baseAbilities = deriveAbilities(character, background.abilityOptions);
+  const baseDarkvision = species.features.reduce((range, feature) => {
+    const description = `${feature.name} ${feature.description ?? ""}`;
+    if (!/darkvision|sötétlátás|árnylátás/i.test(description)) return range;
+    const match = description.match(/(?:darkvision|sötétlátás|árnylátás)[^\d]{0,80}(\d+)\s*(?:feet|foot|ft|láb)/i);
+    return match ? Math.max(range, Number(match[1])) : range;
+  }, 0);
+  const shadowDarkvision = character.subclasses?.monk === "warrior-of-shadow"
+    ? monkShadowArtsDarkvisionRange(monkLevel, baseDarkvision)
+    : null;
+  const darkvisionFeet = shadowDarkvision ?? baseDarkvision;
   const activeWildShapeForm = character.activeWildShapeFormId
     ? character.wildShapeForms?.find((form) => form.id === character.activeWildShapeFormId)
     : undefined;
@@ -1234,6 +1246,7 @@ export function deriveSheet(
     armorClass,
     initiative,
     speed,
+    darkvisionFeet,
     swimSpeed,
     flySpeed,
     canHover,
