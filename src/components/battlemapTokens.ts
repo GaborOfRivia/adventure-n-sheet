@@ -1,10 +1,11 @@
 
 import { mediaKind, projectMapPoint, type Dimensions, type MapCamera, type MapMediaKind, type Point } from "./battlemapMath";
 
+import {elevationPixels,type ElevationMode} from "./battlemapElevation";
 import type {Senses} from "./battlemapVision";
 
 export type TokenMedia = { blob: Blob; name: string; kind: MapMediaKind };
-export type MapToken = Point & { id: string; name: string; style: "portrait" | "topdown"; scale: number; rotation: number; top?: TokenMedia; standee?: TokenMedia; senses?:Senses; invisible?:boolean; illusion?:boolean; grounded?:boolean };
+export type MapToken = Point & { id: string; name: string; style: "portrait" | "topdown"; scale: number; rotation: number; top?: TokenMedia; standee?: TokenMedia; senses?:Senses; invisible?:boolean; illusion?:boolean; grounded?:boolean; elevation?:number; movementMode?:ElevationMode };
 export const MAX_TOKEN_BYTES = 20 * 1024 * 1024;
 export const TOKEN_ACCEPT = "image/png,image/jpeg,image/webp,image/gif,video/webm,video/mp4,.png,.jpg,.jpeg,.webp,.gif,.webm,.mp4";
 
@@ -19,22 +20,27 @@ export function boundToken(point: Point, size: Dimensions): Point {
   return {x:Math.min(size.width,Math.max(0,point.x)),y:Math.min(size.height,Math.max(0,point.y))};
 }
 // Inverse of the same perspective projection used by the map plane.
-export function unprojectMapPoint(point: Point, size: Dimensions, camera: MapCamera): Point | null {
+export function unprojectMapPoint(point: Point, size: Dimensions, camera: MapCamera,z=0): Point | null {
   if(camera.mode==="top") return point;
   const yaw=camera.yaw*Math.PI/180, tilt=camera.tilt*Math.PI/180;
   const d=Math.max(size.width,size.height)*2;
   const x=point.x-size.width/2,y=point.y-size.height/2;
   const denominator=d*Math.cos(tilt)+y*Math.sin(tilt);
   if(denominator<=1e-6) return null;
-  const ry=y*d/denominator, rx=x*(d-ry*Math.sin(tilt))/d;
+  const ry=(y*(d-z*Math.cos(tilt))+d*z*Math.sin(tilt))/denominator, rx=x*(d-ry*Math.sin(tilt)-z*Math.cos(tilt))/d;
   return {x:size.width/2+rx*Math.cos(yaw)+ry*Math.sin(yaw),y:size.height/2-rx*Math.sin(yaw)+ry*Math.cos(yaw)};
 }
-export function tokenProjection(token: MapToken,size: Dimensions,camera: MapCamera) {
-  const anchor=projectMapPoint(token,size,camera);
-  const a=camera.yaw*Math.PI/180, t=camera.tilt*Math.PI/180;
-  const d=Math.max(size.width,size.height)*2;
-  const y=(token.x-size.width/2)*Math.sin(a)+(token.y-size.height/2)*Math.cos(a);
-  return {anchor,depth:camera.mode==="top"?1:d/(d-y*Math.sin(t))};
+export function tokenProjection(token: MapToken,size: Dimensions,camera: MapCamera,grid=70) {
+  const groundAnchor=projectMapPoint(token,size,camera);
+  if(camera.mode==="top")return {anchor:groundAnchor,depth:1,groundAnchor,groundDepth:1,z:0};
+  const a=camera.yaw*Math.PI/180,t=camera.tilt*Math.PI/180,d=Math.max(size.width,size.height)*2;
+  const x=token.x-size.width/2,y=token.y-size.height/2;
+  const rx=x*Math.cos(a)-y*Math.sin(a),ry=x*Math.sin(a)+y*Math.cos(a);
+  // Cap visual height before the perspective plane; stored height remains exact.
+  const z=Math.min(elevationPixels(token,grid),d*.3);
+  const groundDepth=d/(d-ry*Math.sin(t)),depth=d/(d-ry*Math.sin(t)-z*Math.cos(t));
+  const anchor={x:size.width/2+rx*depth,y:size.height/2+(ry*Math.cos(t)-z*Math.sin(t))*depth};
+  return {anchor,depth,groundAnchor,groundDepth,z};
 }
 
 function openTokens(): Promise<IDBDatabase> {

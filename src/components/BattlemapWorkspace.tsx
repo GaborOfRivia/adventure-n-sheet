@@ -8,7 +8,8 @@ import { unprojectMapPoint } from "./battlemapTokens";
 import {DoorControls,TerrainLayer,TerrainPanel,useTerrain} from "./TerrainWorkspace";
 import {LightingLayer,LocalLightPanel,useMapLighting} from "./LightingWorkspace";
 import {useVision,VisionPanel,VisionLayer} from "./VisionWorkspace";
-import {footprintRadius,overlapsBarrier,terrainBarriers} from "./battlemapCollision";
+import {elevationPixels,tokenGrounded} from "./battlemapElevation";
+import {barriersAtElevation,footprintRadius,overlapsBarrier,terrainBarriers} from "./battlemapCollision";
 import {inRegion} from "./battlemapVision";
 import type {TerrainObject} from "./battlemapTerrain";
 import {emptyBook,floorLabel,findPortal,mapIdentity,MAX_FLOORS,normalizeBook,normalizeDepth,nextLevel,portalCell,type Floor,type FloorBook,type DepthSettings} from "./battlemapFloors";
@@ -230,6 +231,7 @@ export function BattlemapWorkspace({ onBack,initialTool }: { onBack: () => void;
   }
   async function portalMove(id:string,from:Point,to:Point){
     if(!activeFloor||draft||transferRef.current)return;
+    const moving=tokenControl.tokens.find(t=>t.id===id);if(!moving||!tokenGrounded(moving))return;
     const hit=findPortal(bookRef.current.portals,activeFloor.id,from,to);if(!hit)return;
     const target=bookRef.current.floors.find(f=>f.id===hit.target);if(!target)return;
     transferRef.current=true;setTransferring(true);setStatus("Átlépés: "+target.label+"…");
@@ -281,7 +283,7 @@ export function BattlemapWorkspace({ onBack,initialTool }: { onBack: () => void;
   function toggleDoor(door:TerrainObject){
     const next={...door,open:!door.open};
     const leaf=terrainBarriers([next])[0];
-    if(collisionEnabled&&leaf&&tokenControl.tokens.some(t=>overlapsBarrier(t,footprintRadius(grid.size,t.scale),leaf))){
+    if(collisionEnabled&&leaf&&tokenControl.tokens.some(t=>barriersAtElevation([leaf],elevationPixels(t,grid.size)).some(b=>overlapsBarrier(t,footprintRadius(grid.size,t.scale),b)))){
       setStatus("Az ajtó útjában token áll. Mozgasd el, vagy kapcsold ki az ütközést.");return;
     }
     terrain.patch(door.id,{open:next.open});setStatus(next.open?"Ajtó kinyitva.":"Ajtó becsukva.");
@@ -342,7 +344,7 @@ export function BattlemapWorkspace({ onBack,initialTool }: { onBack: () => void;
     </div>}
     {lightingOpen&&<div className="ans-map-grid-controls"><label>Napszak <select value={lighting} onChange={event=>updateAmbient(event.target.value as typeof lighting,lightStrength)}><option value="day">Nappal</option><option value="dusk">Alkonyat</option><option value="night">Éjszaka</option></select></label><label>Hatás erőssége <input type="range" min={0} max={100} value={lightStrength} onChange={event=>updateAmbient(lighting,Number(event.target.value))}/> <span>{lightStrength}%</span></label></div>}
     {lightingOpen&&size&&<LocalLightPanel control={localLights} tokens={tokenControl.tokens} gridSize={grid.size}/>}
-    {tokenOpen&&size&&<TokenPanel control={tokenControl} size={size}/>}
+    {tokenOpen&&size&&<TokenPanel control={tokenControl} size={size} grid={grid} barriers={barriers}/>}
     {size&&vfxOpen&&<VfxPanel control={vfx}/>}
     {visionOpen&&size&&<VisionPanel control={vision} tokens={tokenControl.tokens} patch={tokenControl.patch}/>}
     {terrainOpen&&size&&<TerrainPanel control={terrain} toggleDoor={toggleDoor}/>}
