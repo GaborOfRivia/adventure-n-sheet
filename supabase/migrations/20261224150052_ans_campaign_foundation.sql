@@ -1,0 +1,17 @@
+create table public.profiles (id uuid primary key references auth.users(id) on delete cascade, display_name text not null check (char_length(btrim(display_name)) between 1 and 80), created_at timestamptz not null default now());
+create table public.campaigns (id uuid primary key default gen_random_uuid(), owner_id uuid not null references auth.users(id) on delete restrict, name text not null check (char_length(btrim(name)) between 1 and 120), created_at timestamptz not null default now());
+create table public.campaign_members (campaign_id uuid not null references public.campaigns(id) on delete cascade, user_id uuid not null references auth.users(id) on delete cascade, role text not null check (role in ('dm','player')), primary key(campaign_id,user_id));
+create index campaign_members_user_idx on public.campaign_members(user_id);
+create index campaigns_owner_idx on public.campaigns(owner_id);
+alter table public.profiles enable row level security;
+alter table public.campaigns enable row level security;
+alter table public.campaign_members enable row level security;
+revoke all on public.profiles,public.campaigns,public.campaign_members from public,anon,authenticated;
+grant select,insert on public.profiles to authenticated;
+grant update(display_name) on public.profiles to authenticated;
+grant select on public.campaigns,public.campaign_members to authenticated;
+create policy profile_read on public.profiles for select to authenticated using (id=(select auth.uid()));
+create policy profile_insert on public.profiles for insert to authenticated with check (id=(select auth.uid()));
+create policy profile_update on public.profiles for update to authenticated using (id=(select auth.uid())) with check (id=(select auth.uid()));
+create policy membership_self_read on public.campaign_members for select to authenticated using (user_id=(select auth.uid()));
+create policy campaign_read on public.campaigns for select to authenticated using (owner_id=(select auth.uid()) or exists(select 1 from public.campaign_members m where m.campaign_id=campaigns.id and m.user_id=(select auth.uid())));
