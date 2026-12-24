@@ -15,8 +15,7 @@ Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
 connected, `send_message` asks Lovable to do it; otherwise ask the user to
 use the editor.
 
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
+- **Database.** The independently managed Adventure'n'Sheet Supabase backend is excluded from Lovable schema management. See the project rules below.
 - **Generated files.** Do not edit a file whose header says it is automatically
   generated.
 - **AI gateway.** Keep model calls on Lovable's gateway, and keep
@@ -28,3 +27,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Adventure'n'Sheet backend ownership
+
+The owner has approved independent Supabase database management. Keep schema changes versioned in GitHub, reviewed and tested before production deployment. Do not let Lovable apply schema changes to this backend. Keep automatic production migrations disabled until a verified deployment workflow exists. Use separate development/test environments where possible. Enable RLS and deny access by default; never commit database passwords or privileged keys. Preserve existing frontend integration and local play.
