@@ -136,9 +136,10 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
             onTimeUpdate={handleTimeUpdate} onEnded={handleEnded} onError={finishWithoutVideo} />}
         </div>
         {phase === "door" && (
+          <><button type="button" className="ans-skip" onClick={() => { setStaticMode(true); setPhase("checkpoint"); }}>Gyors belépés</button>
           <button type="button" className="ans-door-target" onClick={enter} aria-label="Nyisd ki az ajtót – belépés">
             <span><DoorOpen size={19} aria-hidden="true" /> Belépés <ArrowRight size={17} aria-hidden="true" /></span>
-          </button>
+          </button></>
         )}
         {(phase === "arriving" || phase === "walking") && (
           <><button type="button" className="ans-skip" onClick={skip}>Átugrás</button>
@@ -148,7 +149,7 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
           <section className="ans-guard-panel" aria-label="Fogadó kidobója">
             <p className="ans-guard-name">A fogadó kidobója</p>
             <h1 ref={heading} tabIndex={-1}>„Állj, idegen!”</h1>
-            <p>Jártál már nálunk, vagy új kalandor vagy? A fiókos belépés még készül, addig vendégként fogadlak.</p>
+            <p>Jártál már nálunk? A vendégkönyvet épp egy goblin rendezgeti. Addig vendégként fogadlak.</p>
             <button type="button" className="ans-guest" onClick={continueAsGuest}>Belépés vendégként <ArrowRight size={19} aria-hidden="true" /></button>
           </section>
         )}
