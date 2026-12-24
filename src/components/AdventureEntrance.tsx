@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Backpack, BookOpen, Dices, DoorOpen, Swords } from "lucide-react";
+import { TavernScene } from "./TavernScene";
 import { GameMasterRoom } from "./GameMasterRoom";
 import { DMPortalTransition } from "./DMPortalTransition";
 import "./AdventureEntrance.css";
@@ -22,6 +23,7 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
 }) {
   const [phase, setPhase] = useState<Phase>(initiallyEntered ? "player" : "door");
   const [staticMode, setStaticMode] = useState(initiallyEntered);
+  const [liveTavern, setLiveTavern] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   // Keep the exact same video element alive from the opening through the checkpoint.
@@ -135,8 +137,9 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
             preload="auto" muted playsInline disablePictureInPicture
             onTimeUpdate={handleTimeUpdate} onEnded={handleEnded} onError={finishWithoutVideo} />}
         </div>
+        {liveTavern && (phase === "checkpoint" || phase === "counter") && <div style={{ position: "absolute", inset: 0, zIndex: -1, overflow: "hidden" }}><TavernScene view={phase === "checkpoint" ? "guard" : "bar"} onArrived={() => {}} /></div>}
         {phase === "door" && (
-          <><button type="button" className="ans-skip" onClick={() => { setStaticMode(true); setPhase("checkpoint"); }}>Gyors belépés</button>
+          <><button type="button" className="ans-skip" style={{ top: 72 }} onClick={() => { setLiveTavern(true); setStaticMode(true); setPhase("checkpoint"); }}>Élő fogadó (próba)</button><button type="button" className="ans-skip" onClick={() => { setStaticMode(true); setPhase("checkpoint"); }}>Gyors belépés</button>
           <button type="button" className="ans-door-target" onClick={enter} aria-label="Nyisd ki az ajtót – belépés">
             <span><DoorOpen size={19} aria-hidden="true" /> Belépés <ArrowRight size={17} aria-hidden="true" /></span>
           </button></>
@@ -157,7 +160,7 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
           <section className="ans-role-picker" aria-label="Szerepválasztás">
             <h1 ref={heading} tabIndex={-1}>Melyik utat választod?</h1>
             <div className="ans-role-stage">
-              <img src="/adventure-role-counter.webp" alt="" width={1280} height={960} />
+              <img src="/adventure-role-counter.webp" alt="" width={1280} height={960} style={liveTavern ? { opacity: 0 } : undefined} />
               <button type="button" className="ans-role-button ans-role-button--player" disabled={phase !== "counter"} onClick={() => chooseRole("player")}>
                 <span>Kalandor <ArrowRight size={17} aria-hidden="true" /></span>
               </button>
