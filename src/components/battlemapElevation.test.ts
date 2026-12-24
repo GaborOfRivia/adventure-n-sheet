@@ -17,7 +17,7 @@ describe("native VTT elevation",()=>{
     expect(tokenDistance(token,{...token,x:920,elevation:40},grid)).toEqual({horizontal:30,vertical:40,spatial:50});
   });
   it("raises standees while preserving the map coordinates and drag inversion",()=>{
-    const fly={...token,elevation:10};
+    const fly={...token,x:530,y:440,elevation:10};
     const camera={mode:"tilted",yaw:35,tilt:45} as const;
     const p=tokenProjection(fly,size,camera,grid);
     expect(p.anchor.y).toBeLessThan(p.groundAnchor.y);

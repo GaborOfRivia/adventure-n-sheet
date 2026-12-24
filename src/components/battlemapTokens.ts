@@ -31,7 +31,7 @@ export function unprojectMapPoint(point: Point, size: Dimensions, camera: MapCam
   return {x:size.width/2+rx*Math.cos(yaw)+ry*Math.sin(yaw),y:size.height/2-rx*Math.sin(yaw)+ry*Math.cos(yaw)};
 }
 export function tokenProjection(token: MapToken,size: Dimensions,camera: MapCamera,grid=70) {
-  const groundAnchor=projectMapPoint(token,size,camera);
+  const groundAnchor=projectMapPoint({x:token.x,y:token.y},size,camera);
   if(camera.mode==="top")return {anchor:groundAnchor,depth:1,groundAnchor,groundDepth:1,z:0};
   const a=camera.yaw*Math.PI/180,t=camera.tilt*Math.PI/180,d=Math.max(size.width,size.height)*2;
   const x=token.x-size.width/2,y=token.y-size.height/2;
