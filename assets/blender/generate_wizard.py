@@ -97,10 +97,12 @@ for j in range(12):
 # Save model before adding preview lighting.
 bpy.ops.wm.save_as_mainfile(filepath=out+'/wizard.blend')
 bpy.ops.export_scene.gltf(filepath=out+'/wizard.glb',export_format='GLB',export_yup=True)
-def aim(o,p):o.rotation_euler=(Vector(p)-o.location).to_track_quat('-Z','Y').to_euler()
-bpy.ops.object.camera_add(location=(3,-7,3));cam=bpy.context.object;aim(cam,(0,0,1.35));cam.data.type='ORTHO';cam.data.ortho_scale=3.2;bpy.context.scene.camera=cam
-for loc,power,color in [((-3,-4,5),600,(1,.8,.65)),((3,1,4),500,(.6,.65,1))]:
-    bpy.ops.object.light_add(type='AREA',location=loc);o=bpy.context.object;o.data.energy=power;o.data.color=color;o.data.shape='DISK';o.data.size=4;aim(o,(0,0,1.4))
-scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=48;scene.cycles.use_denoising=False
-scene.render.resolution_x=800;scene.render.resolution_y=1000;scene.render.resolution_percentage=100
-scene.render.filepath=out+'/wizard.png';bpy.ops.render.render(write_still=True)
+import sys
+if '--runtime-only' not in sys.argv:
+    def aim(o,p):o.rotation_euler=(Vector(p)-o.location).to_track_quat('-Z','Y').to_euler()
+    bpy.ops.object.camera_add(location=(3,-7,3));cam=bpy.context.object;aim(cam,(0,0,1.35));cam.data.type='ORTHO';cam.data.ortho_scale=3.2;bpy.context.scene.camera=cam
+    for loc,power,color in [((-3,-4,5),600,(1,.8,.65)),((3,1,4),500,(.6,.65,1))]:
+        bpy.ops.object.light_add(type='AREA',location=loc);o=bpy.context.object;o.data.energy=power;o.data.color=color;o.data.shape='DISK';o.data.size=4;aim(o,(0,0,1.4))
+    scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=48;scene.cycles.use_denoising=False
+    scene.render.resolution_x=800;scene.render.resolution_y=1000;scene.render.resolution_percentage=100
+    scene.render.filepath=out+'/wizard.png';bpy.ops.render.render(write_still=True)

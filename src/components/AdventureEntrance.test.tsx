@@ -3,61 +3,151 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AdventureEntrance } from "./AdventureEntrance";
-const auth=vi.hoisted(()=>({getSession:vi.fn(),onAuthStateChange:vi.fn(),signInWithPassword:vi.fn(),unsubscribe:vi.fn()}));
-vi.mock("@/lib/onlineAuthClient",()=>({getOnlineAuthClient:()=>({auth})}));
-vi.mock("./PortalCanvas",()=>({PortalCanvas:({active}:{active:boolean})=><div data-active={String(active)}/>}));
-let container:HTMLDivElement;let root:Root;
-beforeEach(()=>{
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
+
+const auth = vi.hoisted(() => ({
+  getSession: vi.fn(), onAuthStateChange: vi.fn(), signInWithPassword: vi.fn(),
+  signOut: vi.fn(), unsubscribe: vi.fn(),
+}));
+vi.mock("@/lib/onlineAuthClient", () => ({ getOnlineAuthClient: () => ({ auth }) }));
+vi.mock("./PortalCanvas", () => ({
+  PortalCanvas: ({ active }: { active: boolean }) => <div data-active={String(active)} />,
+}));
+vi.mock("./BattlemapWorkspace", () => ({
+  BattlemapWorkspace: ({ initialTool, onBack }: { initialTool?: string; onBack: () => void }) =>
+    <div data-map-tool={initialTool ?? "map"}><button onClick={onBack}>Vissza a szobába</button></div>,
+}));
+
+let container: HTMLDivElement;
+let root: Root;
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.useFakeTimers();
-  auth.getSession.mockResolvedValue({data:{session:null}});
-  auth.onAuthStateChange.mockReturnValue({data:{subscription:{unsubscribe:auth.unsubscribe}}});
-  container=document.createElement("div");document.body.append(container);root=createRoot(container);
+  auth.getSession.mockResolvedValue({ data: { session: null } });
+  auth.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: auth.unsubscribe } } });
+  auth.signOut.mockResolvedValue({ error: null });
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
 });
-afterEach(()=>{
-  act(()=>root.unmount());container.remove();
-  for(const key of ["campaign","encounter","rules","loot","journal"])localStorage.removeItem("ans.dm."+key);
-  vi.clearAllMocks();vi.useRealTimers();vi.unstubAllGlobals();
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+  for (const key of ["campaign", "encounter", "rules", "loot", "journal"])
+    localStorage.removeItem("ans.dm." + key);
+  vi.clearAllMocks();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
-async function mount(onSelect=vi.fn(),initiallyEntered=false){
-  await act(async()=>root.render(<AdventureEntrance onSelect={onSelect} initiallyEntered={initiallyEntered}/>));
+
+async function mount(onSelect = vi.fn(), initiallyEntered = false) {
+  await act(async () => root.render(<AdventureEntrance onSelect={onSelect} initiallyEntered={initiallyEntered} />));
   return onSelect;
 }
-function click(selector:string){const button=container.querySelector<HTMLButtonElement>(selector);expect(button).not.toBeNull();act(()=>button!.click());}
-describe("Authenticated portal entrance",()=>{
-  it("keeps the portal closed without a session",async()=>{
-    await mount();expect(container.querySelector("[data-active]")?.getAttribute("data-active")).toBe("false");
+function click(selector: string) {
+  const button = container.querySelector<HTMLButtonElement>(selector);
+  expect(button).not.toBeNull();
+  act(() => button!.click());
+}
+function toDm() {
+  click(".ans-role-return");
+  click(".ans-role-card--dm");
+}
+
+describe("Authenticated portal and complete role menu", () => {
+  it("keeps the portal closed without a session", async () => {
+    await mount();
+    expect(container.querySelector("[data-active]")?.getAttribute("data-active")).toBe("false");
     expect(container.querySelector("form")).not.toBeNull();
-    act(()=>vi.advanceTimersByTime(10000));
-    expect(container.querySelector(".ans-dm-hall")).toBeNull();
+    act(() => vi.advanceTimersByTime(10000));
+    expect(container.querySelector(".ans-role-hub")).toBeNull();
   });
-  it("activates only after a session and enters after transition fallback",async()=>{
-    auth.getSession.mockResolvedValue({data:{session:{user:{id:"test"}}}});
-    await mount();expect(container.querySelector("[data-active]")?.getAttribute("data-active")).toBe("true");
-    act(()=>vi.advanceTimersByTime(3500));expect(container.querySelector(".ans-dm-hall")).not.toBeNull();
-  });
-  it("reacts to auth session changes",async()=>{
-    await mount();const callback=auth.onAuthStateChange.mock.calls[0][0];
-    act(()=>callback("SIGNED_IN",{user:{id:"test"}}));
+  it("activates only after a session and enters the role hub after transition fallback", async () => {
+    auth.getSession.mockResolvedValue({ data: { session: { user: { id: "test" } } } });
+    await mount();
     expect(container.querySelector("[data-active]")?.getAttribute("data-active")).toBe("true");
-    act(()=>callback("SIGNED_OUT",null));act(()=>vi.advanceTimersByTime(4000));
+    act(() => vi.advanceTimersByTime(3500));
+    expect(container.querySelector(".ans-role-hub")).not.toBeNull();
     expect(container.querySelector(".ans-dm-hall")).toBeNull();
+    expect(container.querySelector(".ans-role-cards")?.querySelectorAll("button")).toHaveLength(2);
+    expect(document.activeElement).toBe(container.querySelector("h1"));
   });
-  it("restores independent room notes",async()=>{
-    localStorage.setItem("ans.dm.campaign","Első kampány");localStorage.setItem("ans.dm.encounter","Őrség");
-    await mount(vi.fn(),true);expect(container.querySelector("textarea")?.value).toBe("Első kampány");
-    click(".ans-dm-tools button:last-child");expect(container.querySelector("textarea")?.value).toBe("Őrség");
+  it("can skip the portal animation after authentication, not before", async () => {
+    await mount();
+    expect(container.querySelector(".portal-login-continue")).toBeNull();
+    const callback = auth.onAuthStateChange.mock.calls[0][0];
+    act(() => callback("SIGNED_IN", { user: { id: "test" } }));
+    click(".portal-login-continue");
+    expect(container.querySelector(".ans-role-hub")).not.toBeNull();
   });
-  it("preserves loot and map tools",async()=>{
-    localStorage.setItem("ans.dm.loot","Aranykulcs");await mount(vi.fn(),true);
-    const loot=[...container.querySelectorAll<HTMLButtonElement>(".ans-dm-tools button")].find(b=>b.textContent==="Kincsesláda")!;
-    act(()=>loot.click());expect(container.querySelector("textarea")?.value).toBe("Aranykulcs");
-    expect(container.querySelectorAll(".ans-dm-actions button")).toHaveLength(2);
+  it("cancels the transition when the auth session ends", async () => {
+    await mount();
+    const callback = auth.onAuthStateChange.mock.calls[0][0];
+    act(() => callback("SIGNED_IN", { user: { id: "test" } }));
+    expect(container.querySelector("[data-active]")?.getAttribute("data-active")).toBe("true");
+    act(() => callback("SIGNED_OUT", null));
+    act(() => vi.advanceTimersByTime(4000));
+    expect(container.querySelector(".ans-role-hub")).toBeNull();
   });
-  it("opens character sheet from player seat",async()=>{
-    const select=await mount(vi.fn(),true);
-    click('nav[aria-label="Játékos helye"] button:first-child');
-    click('nav[aria-label="Játékos helye"] button:nth-child(2)');
-    expect(select).toHaveBeenCalledWith("overview");
+  it("opens each real character sheet destination and returns to the role hub", async () => {
+    const select = await mount(vi.fn(), true);
+    expect(container.querySelector(".ans-player-hall")).not.toBeNull();
+    click(".ans-role-return");
+    click(".ans-role-card--player");
+    const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>(".ans-player-destinations button"));
+    expect(buttons).toHaveLength(4);
+    for (const button of buttons) act(() => button.click());
+    expect(select.mock.calls.map(([id]) => id)).toEqual(["overview", "combat", "equipment", "log"]);
+    click(".ans-role-return");
+    expect(container.querySelector(".ans-role-hub")).not.toBeNull();
+  });
+  it("restores independent room notes", async () => {
+    localStorage.setItem("ans.dm.campaign", "Első kampány");
+    localStorage.setItem("ans.dm.encounter", "Őrség");
+    await mount(vi.fn(), true);
+    toDm();
+    expect(container.querySelector("textarea")?.value).toBe("Első kampány");
+    click(".ans-dm-tools button:last-child");
+    expect(container.querySelector("textarea")?.value).toBe("Őrség");
+    click(".ans-role-return");
+    expect(container.querySelector(".ans-role-hub")).not.toBeNull();
+  });
+  it("preserves loot and both real map entry points", async () => {
+    localStorage.setItem("ans.dm.loot", "Aranykulcs");
+    await mount(vi.fn(), true);
+    toDm();
+    const loot = Array.from(container.querySelectorAll<HTMLButtonElement>(".ans-dm-tools button"))
+      .find(button => button.textContent === "Kincsesláda")!;
+    act(() => loot.click());
+    expect(container.querySelector("textarea")?.value).toBe("Aranykulcs");
+    click(".ans-dm-actions button:first-child");
+    expect(container.querySelector("[data-map-tool]")?.getAttribute("data-map-tool")).toBe("map");
+    click("[data-map-tool] button");
+    click(".ans-dm-actions button:last-child");
+    expect(container.querySelector("[data-map-tool]")?.getAttribute("data-map-tool")).toBe("effects");
+    click("[data-map-tool] button");
+    expect(container.querySelector("textarea")?.value).toBe("Aranykulcs");
+  });
+  it("logs out from the role hub and returns to the portal", async () => {
+    await mount(vi.fn(), true);
+    click(".ans-role-return");
+    await act(async () => container.querySelector<HTMLButtonElement>(".ans-menu-signout")!.click());
+    expect(auth.signOut).toHaveBeenCalledOnce();
+    expect(container.querySelector("form")).not.toBeNull();
+  });
+  it("stays in the menu if sign-out fails", async () => {
+    auth.signOut.mockResolvedValue({ error: new Error("offline") });
+    await mount(vi.fn(), true);
+    click(".ans-role-return");
+    await act(async () => container.querySelector<HTMLButtonElement>(".ans-menu-signout")!.click());
+    expect(container.querySelector(".ans-role-hub")).not.toBeNull();
+    expect(container.querySelector('[role="status"]')?.textContent).toContain("nem sikerült");
+  });
+  it("closes the room when authentication ends externally", async () => {
+    await mount(vi.fn(), true);
+    toDm();
+    const callback = auth.onAuthStateChange.mock.calls[0][0];
+    act(() => callback("SIGNED_OUT", null));
+    expect(container.querySelector(".ans-dm-hall")).toBeNull();
+    expect(container.querySelector("form")).not.toBeNull();
   });
 });

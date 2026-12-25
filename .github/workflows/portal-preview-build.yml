@@ -6,6 +6,9 @@ on:
       - '.github/workflows/portal-preview-build.yml'
       - 'assets/blender/**'
       - 'src/components/portalSceneWorld.ts'
+      - 'src/components/AdventureEntrance*'
+      - 'src/components/PortalLogin*'
+      - 'src/components/GameMasterRoom.tsx'
 permissions:
   contents: read
 jobs:
@@ -20,11 +23,13 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: sudo apt-get update && sudo apt-get install -y blender python3-numpy
       - run: blender --background --factory-startup --python-exit-code 1 --python assets/blender/generate_portal.py
+      - run: blender --background --factory-startup --python-exit-code 1 --python assets/blender/generate_wizard.py -- --runtime-only
       - run: |
           mkdir -p public/assets/portal
-          cp build/assets/portal.glb build/assets/forest.glb public/assets/portal/
+          cp build/assets/portal.glb build/assets/forest.glb build/assets/wizard.glb public/assets/portal/
           test -s public/assets/portal/portal.glb
           test -s public/assets/portal/forest.glb
+          test -s public/assets/portal/wizard.glb
       - run: bun install --frozen-lockfile
       - run: bun run build
       - uses: actions/upload-artifact@v4

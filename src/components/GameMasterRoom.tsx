@@ -21,6 +21,7 @@ export function GameMasterRoom({ heading, onBack }: { heading: RefObject<HTMLHea
     try { setNotes(Object.fromEntries(tools.map(t=>[t.id,localStorage.getItem(storageKey(t.id))??""])) as Record<Tool,string>); }
     catch { setNotice("A helyi mentés nem érhető el ezen az eszközön."); }
   }, []);
+  useEffect(() => { if (!showMap) heading.current?.focus(); }, [showMap, heading]);
   const selected = tools.find(t => t.id === active)!;
   function edit(value: string) {
     setNotes(previous => ({ ...previous, [active]: value }));
@@ -29,7 +30,7 @@ export function GameMasterRoom({ heading, onBack }: { heading: RefObject<HTMLHea
   }
   if (showMap) return <BattlemapWorkspace initialTool={showMap==="effects"?"effects":undefined} onBack={()=>setShowMap(null)} />;
   return <section className="ans-hall ans-role-hall ans-dm-hall" aria-label="Játékmester főmenü">
-    <button className="ans-role-return" type="button" onClick={onBack}><ArrowLeft size={17} aria-hidden="true" /> Vissza a pulthoz</button>
+    <button className="ans-role-return" type="button" onClick={onBack}><ArrowLeft size={17} aria-hidden="true" /> Szerepválasztás</button>
     <header className="ans-hall-header"><h1 ref={heading} tabIndex={-1}>A játékmester szobája</h1></header>
     <div className="ans-dm-actions"><button type="button" className="ans-terrain-entry" onClick={()=>setShowMap("map")}><Map size={23} aria-hidden="true" /> Terepasztal megnyitása</button><button type="button" className="ans-terrain-entry" onClick={()=>setShowMap("effects")}><Sparkles size={23} aria-hidden="true" /> Kristálygömb – effektek</button></div>
     <div className="ans-dm-workspace">
