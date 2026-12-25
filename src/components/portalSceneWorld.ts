@@ -17,7 +17,7 @@ export function createPortalSceneWorld() {
     object.position.set(x,y,z);object.castShadow=true;object.receiveShadow=true;parent.add(object);
     return object;
   }
-  mesh(new THREE.BoxGeometry(16,.25,14),floor,0,-.15,0);
+  const fallbackFloor=mesh(new THREE.BoxGeometry(16,.25,14),floor,0,-.15,0);
   const portal=createRuinedPortal();group.add(portal.group);
   const energy=createPortalEnergy(2.7,3.8);
   energy.group.position.set(0,1.95,0);
@@ -47,15 +47,15 @@ export function createPortalSceneWorld() {
     loader.load(url,gltf=>{
       const model=gltf.scene;
       if(disposed){release(model);return;}
-      model.position.copy(fallback.position);
+      if(fallback!==fallbackFloor)model.position.copy(fallback.position);
       model.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true;}});
       group.add(model);models.push(model);fallback.visible=false;
       if(animate&&gltf.animations.length){mixer=new THREE.AnimationMixer(model);mixer.clipAction(gltf.animations[0]).play();}
     },undefined,()=>{ /* keep fallback if asset unavailable */ });
   }
-  load(import.meta.env.VITE_PORTAL_MODEL_URL,portal.group);
+  load(import.meta.env.VITE_PORTAL_MODEL_URL || '/assets/portal/portal.glb',portal.group);
   load(import.meta.env.VITE_WIZARD_MODEL_URL,wizard,true);
-  load(import.meta.env.VITE_PORTAL_ENVIRONMENT_URL,new THREE.Group());
+  load(import.meta.env.VITE_PORTAL_ENVIRONMENT_URL || '/assets/portal/forest.glb',fallbackFloor);
   key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-7;key.shadow.camera.right=7;key.shadow.camera.top=7;key.shadow.camera.bottom=-7;key.shadow.bias=-.0005;
   return {
     group,
