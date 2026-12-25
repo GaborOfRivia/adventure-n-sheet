@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { createPortalEnergy } from "./portalEnergy";
+import { createRuinedPortal } from "./ruinedPortal";
 
 export function createPortalSceneWorld() {
   const group = new THREE.Group();
@@ -16,17 +17,7 @@ export function createPortalSceneWorld() {
     return object;
   }
   mesh(new THREE.BoxGeometry(16,.25,14),floor,0,-.15,0);
-  for(const side of [-1,1]) {
-    for(let i=0;i<5;i++) {
-      mesh(new THREE.BoxGeometry(.62,.48,.7),stone,side*1.65,.25+i*.5,0);
-    }
-  }
-  for(let i=0;i<13;i++) {
-    const angle=Math.PI*i/12;
-    const block=mesh(new THREE.BoxGeometry(.62,.46,.7),stone,Math.cos(angle)*1.65,2.5+Math.sin(angle)*1.65,0);
-    block.rotation.z=angle-Math.PI/2;
-    mesh(new THREE.BoxGeometry(.13,.22,.025),rune,Math.cos(angle)*1.65,2.5+Math.sin(angle)*1.65,.365);
-  }
+  const portal=createRuinedPortal();group.add(portal.group);
   const energy=createPortalEnergy(2.7,3.8);
   energy.group.position.set(0,1.95,0);
   group.add(energy.group);
@@ -44,11 +35,11 @@ export function createPortalSceneWorld() {
     update(seconds:number,progress:number,reducedMotion=false) {
       const amount=THREE.MathUtils.clamp(progress,0,1);
       energy.update(seconds,amount,reducedMotion);
-      rune.emissiveIntensity=amount*2;
+      portal.update(amount);
       wizard.rotation.y=reducedMotion?0:Math.sin(seconds*.8)*.16;
     },
     dispose(){
-      energy.dispose();group.removeFromParent();
+      energy.dispose();portal.dispose();group.removeFromParent();
       geometries.forEach(g=>g.dispose());
       [stone,floor,rune,cloth,skin].forEach(m=>m.dispose());
     }
