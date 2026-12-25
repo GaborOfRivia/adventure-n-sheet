@@ -105,11 +105,77 @@ for side in [-1,1]:
 # Save and export only model objects before preview setup.
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out+'/portal.blend'))
 bpy.ops.export_scene.gltf(filepath=os.path.abspath(out+'/portal.glb'),export_format='GLB',export_yup=True)
+# Separate reusable woodland environment, exported without the portal.
+portal_objects=set(bpy.context.scene.objects)
+soil=material('Forest earth',(.065,.049,.032),.98)
+bark=material('Old oak bark',(.09,.065,.038),.96)
+foliage=[material('Fern %d'%i,(.035+i*.018,.12+i*.025,.035),.85) for i in range(3)]
+def tube(name,points,radii,mat,sides=10):
+    verts=[];faces=[]
+    for i,(p,r) in enumerate(zip(points,radii)):
+        direction=Vector(points[min(i+1,len(points)-1)])-Vector(points[max(0,i-1)])
+        q=direction.normalized().to_track_quat('Z','Y')
+        for j in range(sides):
+            a=2*pi*j/sides
+            verts.append(tuple(Vector(p)+q@Vector((r*cos(a),r*sin(a),0))))
+        if i:
+            for j in range(sides):
+                k=(i-1)*sides+j;l=(i-1)*sides+(j+1)%sides
+                faces.append((k,l,l+sides,k+sides))
+    faces.extend([tuple(reversed(range(sides))),tuple(range(len(verts)-sides,len(verts)))])
+    mesh=bpy.data.meshes.new(name);mesh.from_pydata(verts,[],faces);mesh.update()
+    ob=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(ob);mesh.materials.append(mat)
+    for p in mesh.polygons:p.use_smooth=True
+    return ob
+# Uneven terrain with a clear approach to the gateway.
+verts=[];faces=[];N=65
+for j in range(N):
+    for i in range(N):
+        x=(i-32)*.4;y=(j-32)*.4
+        z=-.05+.14*sin(x*1.1)*cos(y*.8)*min(1,abs(x)/4)
+        verts.append((x,y,z))
+for j in range(N-1):
+    for i in range(N-1):
+        k=j*N+i;faces.append((k,k+1,k+N+1,k+N))
+mesh=bpy.data.meshes.new('Woodland terrain');mesh.from_pydata(verts,[],faces);mesh.update()
+ob=bpy.data.objects.new('Woodland terrain',mesh);bpy.context.collection.objects.link(ob);mesh.materials.append(soil)
+for side in [-1,1]:
+    for j in range(5):
+        x=side*random.uniform(4.2,9);y=random.uniform(-2,9);h=random.uniform(5,8);r=random.uniform(.25,.55)
+        tube('Ancient trunk',[(x,y,0),(x+.15,y,.9),(x-.25,y+.2,h*.55),(x+.3,y,h)],[r*1.4,r,r*.65,.06],bark,14)
+        for k in range(5):
+            a=k*2*pi/5+random.uniform(-.3,.3)
+            tube('Exposed root',[(x,y,.45),(x+cos(a)*.6,y+sin(a)*.6,.18),(x+cos(a)*1.5,y+sin(a)*1.5,.015)],[r*.5,r*.28,.025],bark)
+            tube('Twisted branch',[(x,y,h*.55),(x+cos(a)*1.1,y+sin(a)*1.1,h*.75),(x+cos(a)*2,y+sin(a)*2,h*.9)],[r*.45,r*.22,.025],bark)
+    for j in range(3):
+        x=side*(3.4+j*.65)
+        for k in range(random.randint(1,4)):
+            block('Broken ruin wall',(x,2.1,.23+k*.46),(.62,.65,.44),random.uniform(-.08,.08))
+# Fern leaflets combined in one mesh per material.
+for mat in foliage:
+    verts=[];faces=[]
+    for j in range(30):
+        x=random.choice([-1,1])*random.uniform(2.7,9);y=random.uniform(-5,7)
+        for k in range(7):
+            a=k*2*pi/7;length=random.uniform(.35,.8)
+            for l in range(1,9):
+                t=l/9;d=length*t;z=.08+length*.65*sin(pi*t*.8)
+                for side in [-1,1]:
+                    w=.11*sin(pi*t)*side;idx=len(verts)
+                    verts.extend([(x+d*cos(a),y+d*sin(a),z),(x+(d+.06)*cos(a)-w*sin(a),y+(d+.06)*sin(a)+w*cos(a),z+.025),(x+(d+.1)*cos(a),y+(d+.1)*sin(a),z)])
+                    faces.append((idx,idx+1,idx+2))
+    mesh=bpy.data.meshes.new('Fern foliage');mesh.from_pydata(verts,[],faces);mesh.update()
+    ob=bpy.data.objects.new('Fern foliage',mesh);bpy.context.collection.objects.link(ob);mesh.materials.append(mat)
+bpy.ops.object.select_all(action='DESELECT')
+for ob in bpy.context.scene.objects:
+    if ob not in portal_objects:ob.select_set(True)
+bpy.ops.export_scene.gltf(filepath=os.path.abspath(out+'/forest.glb'),export_format='GLB',export_yup=True,use_selection=True)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out+'/forest.blend'))
 # Preview-only ground plane.
-bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-.04))
+bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-.3))
 bpy.context.object.data.materials.append(material('Preview ground',(.055,.065,.045),.95))
 def aim(o,target):o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
-bpy.ops.object.camera_add(location=(6,-11,5.4));cam=bpy.context.object;aim(cam,(0,0,2));bpy.context.scene.camera=cam
+bpy.ops.object.camera_add(location=(3,-12,4.5));cam=bpy.context.object;aim(cam,(0,0,2));bpy.context.scene.camera=cam
 for loc,power,color,size in [((-4,-5,7),1800,(.65,.78,1),5),((4,2,5),1100,(.8,.65,1),4)]:
     bpy.ops.object.light_add(type='AREA',location=loc);o=bpy.context.object;o.data.energy=power;o.data.color=color;o.data.shape='DISK';o.data.size=size;aim(o,(0,0,2))
 scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=96;scene.cycles.use_denoising=False
