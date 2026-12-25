@@ -37,6 +37,8 @@ export function createPortalSceneWorld() {
   mesh(new THREE.CylinderGeometry(.48,.48,.07,32),cloth,0,1.79,0,wizard);
   mesh(new THREE.ConeGeometry(.34,.7,24),cloth,0,2.12,0,wizard);
   const ambient=new THREE.HemisphereLight(0x9ca9cc,0x302438,1.4);group.add(ambient);
+  const key=new THREE.DirectionalLight(0xffdfb5,2.8);key.position.set(-4,7,5);group.add(key);
+  const fill=new THREE.DirectionalLight(0x9caaff,1.3);fill.position.set(5,3,-2);group.add(fill);
   return {
     group,
     update(seconds:number,progress:number,reducedMotion=false) {

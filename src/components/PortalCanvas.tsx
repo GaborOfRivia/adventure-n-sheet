@@ -29,7 +29,8 @@ export function PortalCanvas({ active, onArrived }: { active: boolean; onArrived
       const elapsed=start===null?0:(ms-start)/1000;
       const progress=start===null?0:reduced?1:Math.min(1,elapsed/1.5);
       const travel=reduced?0:Math.max(0,Math.min(1,(elapsed-1.5)/1.5));
-      camera.position.set(0,2.1,7.5-7.3*travel);camera.lookAt(0,2.1,-1);
+      const distance=Math.max(7.5, 6.4/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
+      camera.position.set(-.65*(1-travel),2.1,distance*(1-travel)+.2*travel);camera.lookAt(-.65*(1-travel),2.1,-1);
       world.update(ms/1000,progress,reduced);renderer.render(scene,camera);
       if(start!==null&&(reduced||elapsed>=3)&&!arrived){arrived=true;state.current.onArrived();}
       frame=requestAnimationFrame(tick);
