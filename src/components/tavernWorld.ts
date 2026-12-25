@@ -1,60 +1,29 @@
-import { Engine } from "@babylonjs/core/Engines/engine";
-import { Scene } from "@babylonjs/core/scene";
-import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
-import { Vector3 } from "@babylonjs/core/Maths/math.vector";
-import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
-import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
-import { PointLight } from "@babylonjs/core/Lights/pointLight";
-import { MeshBuilder } from "@babylonjs/core/Meshes/meshBuilder";
-import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
-import { DynamicTexture } from "@babylonjs/core/Materials/Textures/dynamicTexture";
-import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
-import type { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
-
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { environmentProfile, initialEnvironmentQuality } from "../lib/environmentQuality";
 export type TavernView = "guard" | "bar";
-const position = (x: number, y: number, z: number) => new Vector3(x, y, z);
-const ease = (n: number) => n * n * (3 - 2 * n);
-
-export function createTavernWorld(canvas: HTMLCanvasElement, firstView: TavernView, reducedMotion: boolean, arrived: () => void) {
-  const engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: false });
-  // Keep the number of pixels modest on high-DPI phones.
-  engine.setHardwareScalingLevel(Math.max(1, (window.devicePixelRatio || 1) / 1.4));
-  const scene = new Scene(engine);
-  scene.clearColor = new Color4(.065, .035, .02, 1);
-  scene.ambientColor = new Color3(.36, .27, .19);
-  const camera = new FreeCamera("camera", position(0, 1.7, -0.5), scene);
-  camera.fov = .98;
-  camera.minZ = .08;
-  camera.maxZ = 32;
-  scene.activeCamera = camera;
-  const ambient = new HemisphericLight("ambient", position(0, 1, 0), scene);
-  ambient.intensity = .82;
-  ambient.diffuse = new Color3(1, .83, .60);
-  ambient.groundColor = new Color3(.26, .18, .13);
-  function light(name: string, x: number, y: number, z: number, intensity: number) {
-    const lamp = new PointLight(name, position(x, y, z), scene);
-    lamp.diffuse = new Color3(1, .64, .30);
-    lamp.intensity = intensity;
-    lamp.range = 12;
-    return lamp;
-  }
-  light("entrance-light", 0, 3.1, 1.5, 1.25);
-  light("hall-light", -3.2, 2.8, 7.3, 1.8);
-  light("bar-light", 2.2, 3.3, 12.4, 2.1);
-  const fireplaceLight = light("fireplace-light", -4, 1.6, 10.1, 2.4);
-  function mat(name: string, hex: string, glow?: string) {
-    const m = new StandardMaterial(name, scene);
-    m.diffuseColor = Color3.FromHexString(hex);
-    m.specularColor = new Color3(.14, .11, .08);
-    if (glow) m.emissiveColor = Color3.FromHexString(glow);
-    return m;
-  }
+const position=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z);
+const lerp=(a:THREE.Vector3,b:THREE.Vector3,t:number)=>a.clone().lerp(b,t);
+const ease=(n:number)=>n*n*(3-2*n);
+export function createTavernWorld(canvas:HTMLCanvasElement,firstView:TavernView,reducedMotion:boolean,arrived:()=>void){
+  const profile=environmentProfile(initialEnvironmentQuality(window.matchMedia("(pointer: coarse)").matches),reducedMotion);
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,profile.pixelRatioCap));
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled=profile.shadows;
+  const scene=new THREE.Scene();scene.background=new THREE.Color("#20130b");
+  const camera=new THREE.PerspectiveCamera(56,1,.08,32);
+  scene.add(new THREE.HemisphereLight("#ffdfb0","#514031",1.5));
+  function light(name:string,x:number,y:number,z:number,intensity:number){const l=new THREE.PointLight("#ffb76a",intensity*12,12);l.name=name;l.position.set(x,y,z);scene.add(l);return l;}
+  light("entrance",0,3.1,1.5,1.25);light("hall",-3.2,2.8,7.3,1.8);light("bar",2.2,3.3,12.4,2.1);
+  const fireplaceLight=light("hearth",-4,1.6,10.1,2.4);
+  function mat(name:string,hex:string,glow?:string){return new THREE.MeshStandardMaterial({name,color:hex,roughness:.85,emissive:glow??"#000000",emissiveIntensity:glow?1:0});}
   let seed = 92;
   const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   function textured(name: string, base: string, stone = false) {
     const material = mat(name, "#ffffff");
-    const texture = new DynamicTexture(name + "-texture", { width: 512, height: 512 }, scene, true);
-    const ctx = texture.getContext();
+    const image = document.createElement("canvas"); image.width = image.height = 512;
+    const ctx = image.getContext("2d")!;
     ctx.fillStyle = base; ctx.fillRect(0, 0, 512, 512);
     if (stone) {
       for (let row = 0; row < 8; row++) {
@@ -79,8 +48,8 @@ export function createTavernWorld(canvas: HTMLCanvasElement, firstView: TavernVi
       ctx.fillStyle = i % 2 ? "#ffffff0b" : "#00000015";
       ctx.fillRect(random() * 512, random() * 512, 1 + random() * 3, 1 + random() * 3);
     }
-    texture.update();
-    material.diffuseTexture = texture;
+    const texture = new THREE.CanvasTexture(image); texture.colorSpace = THREE.SRGBColorSpace;
+    material.map = texture;
     return material;
   }
   const wood = textured("oak", "#65412b");
@@ -97,19 +66,14 @@ export function createTavernWorld(canvas: HTMLCanvasElement, firstView: TavernVi
   const flame = mat("flame", "#ffaa35", "#ff8c17");
   const cloth = mat("cloth", "#503830");
   const glass = mat("bottle", "#34614e");
-  function place(mesh: AbstractMesh, x: number, y: number, z: number, material: StandardMaterial, parent?: TransformNode) {
-    if (parent) mesh.parent = parent;
-    mesh.position.set(x, y, z); mesh.material = material;
-    return mesh;
+  function place(name: string, geometry: THREE.BufferGeometry, x: number, y: number, z: number, material: THREE.MeshStandardMaterial, parent?: THREE.Group) {
+    const mesh = new THREE.Mesh(geometry, material); mesh.name = name;
+    mesh.position.set(x,y,z); mesh.castShadow = mesh.receiveShadow = true;
+    (parent ?? scene).add(mesh); return mesh;
   }
-  const box = (name: string, x: number, y: number, z: number, w: number, h: number, d: number, material: StandardMaterial, parent?: TransformNode) =>
-    place(MeshBuilder.CreateBox(name, { width: w, height: h, depth: d }, scene), x, y, z, material, parent);
-  const cylinder = (name: string, x: number, y: number, z: number, h: number, top: number, bottom: number, material: StandardMaterial, parent?: TransformNode) =>
-    place(MeshBuilder.CreateCylinder(name, { height: h, diameterTop: top, diameterBottom: bottom, tessellation: 12 }, scene), x, y, z, material, parent);
-  const ball = (name: string, x: number, y: number, z: number, sx: number, sy: number, sz: number, material: StandardMaterial, parent?: TransformNode) => {
-    const mesh = place(MeshBuilder.CreateSphere(name, { diameter: 1, segments: 12 }, scene), x, y, z, material, parent);
-    mesh.scaling.set(sx, sy, sz); return mesh;
-  };
+  const box = (name:string,x:number,y:number,z:number,w:number,h:number,d:number,m:THREE.MeshStandardMaterial,parent?:THREE.Group) => place(name,new THREE.BoxGeometry(w,h,d),x,y,z,m,parent);
+  const cylinder = (name:string,x:number,y:number,z:number,h:number,top:number,bottom:number,m:THREE.MeshStandardMaterial,parent?:THREE.Group) => place(name,new THREE.CylinderGeometry(top/2,bottom/2,h,16),x,y,z,m,parent);
+  const ball = (name:string,x:number,y:number,z:number,sx:number,sy:number,sz:number,m:THREE.MeshStandardMaterial,parent?:THREE.Group) => {const mesh=place(name,new THREE.SphereGeometry(.5,16,12),x,y,z,m,parent);mesh.scale.set(sx,sy,sz);return mesh;};
   // One connected room: entry lane, tables, timber frame, hearth and serving bar.
   for (let i = 0; i < 17; i++) box("floor plank", -4.8 + i * .6, -.08, 7.2, .585, .15, 15, floorMats[i % floorMats.length]);
   box("ceiling", 0, 4.65, 7.3, 10.6, .28, 15.5, darkWood);
@@ -171,7 +135,7 @@ export function createTavernWorld(canvas: HTMLCanvasElement, firstView: TavernVi
     }
   }
   // Original stylized orc, built from meshes; replaceable with a rigged GLB later.
-  const orc = new TransformNode("orc-bouncer", scene);
+  const orc = new THREE.Group(); scene.add(orc); orc.name = "orc-bouncer";
   orc.position.set(0,0,4.0);
   for(const x of [-.31,.31]){
     cylinder("leg",x,.51,0,.7,.40,.37,cloth,orc);
@@ -188,7 +152,7 @@ export function createTavernWorld(canvas: HTMLCanvasElement, firstView: TavernVi
     cylinder("bracer",sign*.83,1.12,-.03,.22,.43,.4,leather,orc);
   }
   cylinder("neck",0,1.86,0,.24,.38,.45,green,orc);
-  const head = new TransformNode("orc-head",scene); head.parent=orc; head.position.set(0,2.12,-.02);
+  const head = new THREE.Group(); orc.add(head); head.name="orc-head"; head.position.set(0,2.12,-.02);
   ball("head",0,0,0,.68,.72,.60,green,head);
   ball("jaw",0,-.17,-.10,.64,.34,.56,greenDark,head);
   ball("nose",0,-.035,-.31,.23,.17,.19,green,head);
@@ -202,6 +166,26 @@ export function createTavernWorld(canvas: HTMLCanvasElement, firstView: TavernVi
     const tusk=cylinder("tusk",sign*.167,-.184,-.334,.22,.018,.09,ivory,head); tusk.rotation.z=sign*.15;
   }
   ball("hair",0,.28,.015,.57,.23,.54,darkWood,head);
+  // Optional authored environment. Keep procedural fallback until a model loads.
+  let disposed = false;
+  const fallbackMeshes = scene.children.filter(o => o instanceof THREE.Mesh);
+  const modelUrl = import.meta.env.VITE_TAVERN_MODEL_URL;
+  const disposeMesh = (o: THREE.Object3D) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    o.geometry.dispose();
+    for (const material of Array.isArray(o.material) ? o.material : [o.material]) {
+      for (const value of Object.values(material)) if (value instanceof THREE.Texture) value.dispose();
+      material.dispose();
+    }
+  };
+  if (modelUrl) {
+    new GLTFLoader().load(modelUrl, gltf => {
+      if (disposed) { gltf.scene.traverse(disposeMesh); return; }
+      gltf.scene.traverse(o => { if (o instanceof THREE.Mesh) { o.castShadow = true; o.receiveShadow = true; } });
+      scene.add(gltf.scene);
+      for (const mesh of fallbackMeshes) mesh.visible = false;
+    }, undefined, error => console.warn("A fogadó modellje nem tölthető be.", error));
+  }
   let currentView = firstView;
   let startTime = performance.now();
   let startPos = firstView==="bar" ? position(0,1.72,10.15) : position(0,1.7,-.5);
@@ -213,7 +197,7 @@ export function createTavernWorld(canvas: HTMLCanvasElement, firstView: TavernVi
   const barLook = position(0,1.48,12.5);
   let look = firstView==="bar" ? barLook.clone() : guardLook.clone();
   let startLook=look.clone();
-  camera.position.copyFrom(startPos);camera.setTarget(look);
+  camera.position.copy(startPos);camera.lookAt(look);
   function moveTo(view:TavernView){
     if(view===currentView)return;
     currentView=view;startTime=performance.now();startPos=camera.position.clone();startLook=look.clone();startOrc=orc.position.x;moving=true;
@@ -225,17 +209,17 @@ export function createTavernWorld(canvas: HTMLCanvasElement, firstView: TavernVi
       const t=reducedMotion?1:Math.min(1,(now-startTime)/duration); const f=ease(t);
       const dest=currentView==="guard"?guardPosition:barPosition;
       const target=currentView==="guard"?guardLook:barLook;
-      camera.position.copyFrom(Vector3.Lerp(startPos,dest,f));
+      camera.position.copy(lerp(startPos,dest,f));
       if(currentView==="bar" && startPos.z<4.2) camera.position.x -= Math.sin(t*Math.PI)*1.8;
-      look=Vector3.Lerp(startLook,target,f);camera.setTarget(look);
+      look=lerp(startLook,target,f);camera.lookAt(look);
       orc.position.x=startOrc+((currentView==="bar"?2.25:0)-startOrc)*ease(Math.min(1,t*1.7));
       if(t>=1){moving=false;arrived();}
     }
-    if(!reducedMotion){head.rotation.x=Math.sin(now*.0018)*.015;orc.scaling.y=1+Math.sin(now*.002)*.005;fireplaceLight.intensity=2.3+Math.sin(now*.006)*.15;}
-    scene.render();
+    if(!reducedMotion){head.rotation.x=Math.sin(now*.0018)*.015;orc.scale.y=1+Math.sin(now*.002)*.005;fireplaceLight.intensity=27.6+Math.sin(now*.006)*1.8;}
+    renderer.render(scene,camera);
   }
-  const resize=()=>engine.resize();
-  window.addEventListener("resize",resize);
-  engine.runRenderLoop(render);
-  return { moveTo, dispose(){window.removeEventListener("resize",resize);engine.stopRenderLoop();scene.dispose();engine.dispose();} };
+  const resize=()=>{const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
+  const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
+  renderer.setAnimationLoop(render);
+  return {moveTo,dispose(){disposed=true;observer.disconnect();renderer.setAnimationLoop(null);scene.traverse(disposeMesh);renderer.dispose();}};
 }
