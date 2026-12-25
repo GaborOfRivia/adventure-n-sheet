@@ -113,3 +113,58 @@
 @media(min-width:900px) and (min-aspect-ratio:6/5){.ans-dm-actions{position:absolute;left:30%;top:58%;transform:translate(-50%,-50%);width:min(35%,420px)}}
 
 .ans-world-scene,.ans-world-canvas{width:100%;height:100%;display:block}.ans-world-canvas{outline:none}.ans-world-loading,.ans-world-fallback{position:absolute;top:16px;left:16px;padding:8px;background:#1b120d;color:#f5e2c1}
+
+
+/* Authenticated role hub: distinct, readable doors to the two real workspaces. */
+.ans-menu{--ans-menu-border:#927c60;--ans-menu-gold:#e7c796;background:#13121c}
+.ans-menu .ans-cinema{background:#13121c;min-height:100svh}
+.ans-role-hub{box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;width:100%;min-height:100svh;padding:clamp(16px,4vw,48px);background:radial-gradient(ellipse at 50% 30%,#302941 0%,#171522 50%,#100e16 100%)}
+.ans-menu-topbar{width:min(100%,1080px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ans-menu-brand{color:var(--ans-menu-gold);font:600 clamp(17px,3vw,25px) Cinzel,Georgia,serif;letter-spacing:.025em}
+.ans-menu-signout{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 13px;border:1px solid #82738f;border-radius:6px;color:#f5e5c7;background:#201b2b;cursor:pointer;font-size:14px}
+.ans-menu-signout:disabled{opacity:.6;cursor:wait}
+.ans-role-choice{display:flex;flex:1;flex-direction:column;justify-content:center;align-items:center;width:min(100%,920px);padding:clamp(30px,7vh,80px) 0}
+.ans-role-choice h1{font:600 clamp(27px,4vw,46px)/1.2 Cinzel,Georgia,serif;text-align:center;color:#f6e5c7;margin:0 0 clamp(20px,4vw,36px);outline:none}
+.ans-role-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.4vw,26px);width:100%}
+.ans-role-card{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:clamp(280px,44vh,460px);overflow:hidden;border:1px solid var(--ans-menu-border);border-radius:12px;padding:0;text-align:left;background:#211b28;color:#f9e8ca;box-shadow:0 24px 75px #0007;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
+.ans-role-card-art{position:absolute;inset:0;z-index:-1;background-position:center;background-size:cover;transition:transform .35s ease}
+.ans-role-card--player .ans-role-card-art{background-image:linear-gradient(180deg,#0b0a1608 15%,#171220a0 57%,#15111efb 100%),url('/adventure-dungeon.webp')}
+.ans-role-card--dm .ans-role-card-art{background-image:linear-gradient(180deg,#0b0a1608 15%,#1d1518a0 57%,#17111afb 100%),url('/adventure-dm-portal-room.webp')}
+.ans-role-card-body{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:clamp(18px,3vw,34px);width:100%}
+.ans-role-card-body>svg{color:var(--ans-menu-gold)}
+.ans-role-card strong{font:600 clamp(24px,3vw,34px)/1.2 Cinzel,Georgia,serif}
+.ans-role-card small{font-size:14px;color:#e0d4c7;line-height:1.55}
+.ans-role-card-enter{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ans-menu-gold);font-size:14px;font-weight:650}
+.ans-role-card:hover{border-color:#e7c796;box-shadow:0 24px 85px #0009;transform:translateY(-3px)}
+.ans-role-card:hover .ans-role-card-art{transform:scale(1.035)}
+.ans-role-card:focus-visible,.ans-menu-signout:focus-visible,.ans-menu textarea:focus-visible{outline:2px solid #f5d399;outline-offset:3px}
+.ans-menu-notice{margin:18px 0 0;color:#ffddbe;text-align:center}
+.ans-room-art{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;pointer-events:none}
+.ans-room-art--player{background-image:linear-gradient(180deg,#100c1410,#100c1450 46%,#17121eee),url('/adventure-dungeon.webp')}
+.ans-room-art--dm{background-image:linear-gradient(180deg,#130e1510,#130e1545 42%,#130e15bb),url('/adventure-dm-portal-room.webp')}
+.ans-menu .ans-role-hall{box-sizing:border-box;width:100%;min-height:100svh;padding:88px clamp(16px,4vw,60px) clamp(24px,5vw,56px);gap:14px}
+.ans-menu .ans-player-hall{justify-content:flex-end;background:linear-gradient(180deg,transparent 15%,#100c1460 45%,#100c14ed 100%)}
+.ans-menu .ans-player-destinations{width:min(100%,840px)}
+.ans-menu .ans-player-destinations .ans-portal{background:linear-gradient(140deg,#33283cf5,#17121ef5);border-color:#927c60;min-height:96px}
+.ans-menu .ans-player-destinations .ans-portal:hover{border-color:#e7c796;background:#44364f}
+.ans-menu .ans-role-return{top:max(18px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left))}
+.ans-menu .ans-dm-actions{width:min(100%,640px);position:static;transform:none}
+.ans-menu .ans-dm-hall{justify-content:flex-end;align-items:center;background:linear-gradient(180deg,transparent 14%,#100a0650 43%,#100a06ed 100%)}
+.ans-menu .ans-dm-hall .ans-hall-header,.ans-menu .ans-dm-workspace{width:min(100%,640px);box-sizing:border-box}
+.ans-menu .ans-dm-tools button{min-width:0;overflow-wrap:anywhere}
+@media(min-width:1000px) and (min-aspect-ratio:6/5){
+  .ans-menu .ans-dm-hall{justify-content:center;align-items:flex-end;background:linear-gradient(90deg,transparent 20%,#100a0690 54%,#100a06e0 100%)}
+  .ans-menu .ans-dm-hall .ans-hall-header,.ans-menu .ans-dm-workspace,.ans-menu .ans-dm-actions{width:min(46%,560px)}
+}
+@media(max-width:600px){
+  .ans-role-cards{grid-template-columns:1fr}
+  .ans-role-card{min-height:210px}
+  .ans-role-card-body{padding:18px;gap:5px}
+  .ans-role-card-body>svg{width:24px;height:24px}
+  .ans-role-card small{font-size:13px}
+  .ans-role-card-enter{min-height:38px}
+  .ans-role-choice{padding:28px 0 12px}
+  .ans-menu .ans-role-hall{padding-top:88px}
+  .ans-menu .ans-player-destinations .ans-portal{min-height:74px}
+  .ans-room-art{background-position:center top}
+}

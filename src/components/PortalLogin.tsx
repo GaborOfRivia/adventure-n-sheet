@@ -21,7 +21,7 @@ export function PortalLogin({onEnter}:{onEnter:()=>void}) {
     return ()=>{alive=false;subscription.unsubscribe();};
   },[]);
   useEffect(()=>{if(active)return;const timer=window.setInterval(()=>setLine(nextWizardLine),4500);return ()=>window.clearInterval(timer);},[active]);
-  useEffect(()=>{if(!active)return;const timer=window.setTimeout(onEnter,3500);return ()=>window.clearTimeout(timer);},[active,onEnter]);
+  useEffect(()=>{if(!active)return;const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;const timer=window.setTimeout(onEnter,reduced?0:3500);return ()=>window.clearTimeout(timer);},[active,onEnter]);
   async function login(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
     const client=getOnlineAuthClient();if(!client||busy)return;
@@ -39,6 +39,7 @@ export function PortalLogin({onEnter}:{onEnter:()=>void}) {
     <section className="portal-login-panel">
       <h1>A kaland itt kezdődik</h1>
       <p aria-live="polite">{active?"Na végre! Tudtam, hogy működni fog!":WIZARD_LINES[line]}</p>
+      {active&&<button type="button" className="portal-login-continue" onClick={onEnter}>Tovább a menübe</button>}
       {!active&&<form onSubmit={login} className="portal-login-form">
         <label>E-mail<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
         <label>Jelszó<input type="password" autoComplete={register?"new-password":"current-password"} minLength={register?8:undefined} required value={password} onChange={e=>setPassword(e.target.value)}/></label>

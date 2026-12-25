@@ -34,6 +34,7 @@ export function createPortalSceneWorld() {
   let disposed=false;
   const models:THREE.Object3D[]=[];
   let mixer:THREE.AnimationMixer|undefined;
+  let loadedWizard:THREE.Object3D|undefined;
   let previousTime:number|undefined;
   function release(model:THREE.Object3D){
     const materials=new Set<THREE.Material>(),textures=new Set<THREE.Texture>(),geometries=new Set<THREE.BufferGeometry>();
@@ -50,11 +51,11 @@ export function createPortalSceneWorld() {
       if(fallback!==fallbackFloor)model.position.copy(fallback.position);
       model.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true;}});
       group.add(model);models.push(model);fallback.visible=false;
-      if(animate&&gltf.animations.length){mixer=new THREE.AnimationMixer(model);mixer.clipAction(gltf.animations[0]).play();}
+      if(animate){loadedWizard=model;if(gltf.animations.length){mixer=new THREE.AnimationMixer(model);mixer.clipAction(gltf.animations[0]).play();}}
     },undefined,()=>{ /* keep fallback if asset unavailable */ });
   }
   load(import.meta.env.VITE_PORTAL_MODEL_URL || '/assets/portal/portal.glb',portal.group);
-  load(import.meta.env.VITE_WIZARD_MODEL_URL,wizard,true);
+  load(import.meta.env.VITE_WIZARD_MODEL_URL || '/assets/portal/wizard.glb',wizard,true);
   load(import.meta.env.VITE_PORTAL_ENVIRONMENT_URL || '/assets/portal/forest.glb',fallbackFloor);
   key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-7;key.shadow.camera.right=7;key.shadow.camera.top=7;key.shadow.camera.bottom=-7;key.shadow.bias=-.0005;
   return {
@@ -64,6 +65,7 @@ export function createPortalSceneWorld() {
       energy.update(seconds,amount,reducedMotion);
       portal.update(amount);
       wizard.rotation.y=reducedMotion?0:Math.sin(seconds*.8)*.16;
+      if(loadedWizard&&!mixer)loadedWizard.rotation.y=wizard.rotation.y;
       if(!reducedMotion&&previousTime!==undefined)mixer?.update(Math.min(.1,Math.max(0,seconds-previousTime)));previousTime=seconds;
     },
     dispose(){
