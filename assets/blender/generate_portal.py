@@ -11,6 +11,35 @@ def material(name,color,roughness):
     p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*color,1);p.inputs['Roughness'].default_value=roughness
     return m
 stones=[material('Limestone %d'%i,(.18+i*.025,.17+i*.022,.15+i*.02),.91) for i in range(5)]
+# Generate portable PBR image textures, shared by all masonry.
+import numpy as np
+rng=np.random.default_rng(42)
+n=512
+def noise_grid(k):
+    grid=rng.random((k,k))
+    x=np.arange(n)*k/n
+    i=x.astype(int); f=x-i
+    f=f*f*(3-2*f)
+    a=grid[i[:,None],i[None,:]];b=grid[i[:,None],(i+1)[None,:]%k]
+    c=grid[(i+1)[:,None]%k,i[None,:]];d=grid[(i+1)[:,None]%k,(i+1)[None,:]%k]
+    return (a*(1-f[None,:])+b*f[None,:])*(1-f[:,None])+(c*(1-f[None,:])+d*f[None,:])*f[:,None]
+height=.5*noise_grid(8)+.3*noise_grid(32)+.2*noise_grid(128)
+def image(name,rgb,noncolor=False):
+    im=bpy.data.images.new(name,width=n,height=n,alpha=True)
+    if noncolor:im.colorspace_settings.name='Non-Color'
+    rgba=np.ones((n,n,4),dtype=np.float32);rgba[:,:,:3]=rgb
+    im.pixels.foreach_set(rgba.ravel());im.update();im.pack()
+    return im
+albedo=image('Weathered limestone',np.clip(height[:,:,None]*np.array([.32,.30,.26])+np.array([.12,.115,.10]),0,1))
+dy,dx=np.gradient(height);normal=np.stack([-dx*8,-dy*8,np.ones_like(height)],axis=-1)
+normal/=np.linalg.norm(normal,axis=-1,keepdims=True)
+normal_image=image('Limestone normal',normal*.5+.5,True)
+for m in stones:
+    nodes=m.node_tree.nodes;links=m.node_tree.links;p=nodes.get('Principled BSDF')
+    tex=nodes.new('ShaderNodeTexImage');tex.image=albedo;links.new(tex.outputs['Color'],p.inputs['Base Color'])
+    tex=nodes.new('ShaderNodeTexImage');tex.image=normal_image
+    norm=nodes.new('ShaderNodeNormalMap');norm.inputs['Strength'].default_value=.65
+    links.new(tex.outputs['Color'],norm.inputs['Color']);links.new(norm.outputs['Normal'],p.inputs['Normal'])
 moss=material('Moss',(.09,.16,.045),.96)
 def block(name,loc,scale,rot=0):
     bpy.ops.mesh.primitive_cube_add(size=1,location=loc)
@@ -63,6 +92,16 @@ for side in [-1,1]:
             faces.append((i,i+1,i+2,i+3))
     mesh=bpy.data.meshes.new('Ivy foliage');mesh.from_pydata(verts,[],faces);mesh.update()
     ob=bpy.data.objects.new('Ivy foliage',mesh);bpy.context.collection.objects.link(ob);mesh.materials.append(leaf)
+# Dark inlaid fictional glyphs on the front faces of the piers.
+glyphmat=material('Ancient glyph inlay',(.045,.065,.08),.86)
+glyphs=[[(0,0),(.07,.17),(.14,0),(.035,.07),(.105,.07)],[(0,0),(0,.17),(.14,.08),(0,0)],[(0,.17),(.14,.17),(.07,0),(.07,.17)]]
+for side in [-1,1]:
+    for j in range(3):
+        c=bpy.data.curves.new('Ancient glyph','CURVE');c.dimensions='3D';c.bevel_depth=.012;c.bevel_resolution=1
+        sp=c.splines.new('POLY');g=glyphs[j];sp.points.add(len(g)-1)
+        for p,(x,z) in zip(sp.points,g):p.co=(side*1.65+x-.07,-.445,.75+j*.47+z,1)
+        ob=bpy.data.objects.new('Ancient glyph',c);bpy.context.collection.objects.link(ob);c.materials.append(glyphmat)
+        bpy.ops.object.select_all(action='DESELECT');ob.select_set(True);bpy.context.view_layer.objects.active=ob;bpy.ops.object.convert(target='MESH')
 # Save and export only model objects before preview setup.
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out+'/portal.blend'))
 bpy.ops.export_scene.gltf(filepath=os.path.abspath(out+'/portal.glb'),export_format='GLB',export_yup=True)
