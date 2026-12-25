@@ -4,6 +4,7 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { createPortalFireflies } from "./portalFireflies";
 import { createPortalSceneWorld } from "./portalSceneWorld";
 
 export function PortalCanvas({ active, onArrived }: { active: boolean; onArrived: () => void }) {
@@ -33,6 +34,7 @@ export function PortalCanvas({ active, onArrived }: { active: boolean; onArrived
     const output=new OutputPass();
     composer.addPass(renderPass);composer.addPass(bloom);composer.addPass(output);
     composer.setPixelRatio(mobile?1:Math.min(window.devicePixelRatio,1.5));
+    const fireflies=createPortalFireflies(mobile?35:160);scene.add(fireflies.points);
     const count=mobile?100:350;
     const positions=new Float32Array(count*3);
     for(let i=0;i<count;i++){positions[i*3]=(Math.random()-.5)*12;positions[i*3+1]=Math.random()*6;positions[i*3+2]=(Math.random()-.5)*8;}
@@ -51,12 +53,12 @@ export function PortalCanvas({ active, onArrived }: { active: boolean; onArrived
       const travel=reduced?0:Math.max(0,Math.min(1,(elapsed-1.5)/1.5));
       const distance=Math.max(7.5, 6.4/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
       camera.position.set(-.65*(1-travel),2.1,distance*(1-travel)+.2*travel);camera.lookAt(-.65*(1-travel),2.1,-1);
-      world.update(ms/1000,progress,reduced);dust.rotation.y=reduced?0:ms*.000025;dustMaterial.color.setHex(progress>0?0xa78bff:0xc2cfff);bloom.strength=.35+progress*.65;composer.render();
+      world.update(ms/1000,progress,reduced);fireflies.update(ms/1000,progress,reduced);dust.rotation.y=reduced?0:ms*.000025;dustMaterial.color.setHex(progress>0?0xa78bff:0xc2cfff);bloom.strength=.35+progress*.65;composer.render();
       if(start!==null&&(reduced||elapsed>=3)&&!arrived){arrived=true;state.current.onArrived();}
       frame=requestAnimationFrame(tick);
     };
     frame=requestAnimationFrame(tick);
-    return ()=>{cancelAnimationFrame(frame);observer.disconnect();world.dispose();dustGeometry.dispose();dustMaterial.dispose();bloom.dispose();output.dispose();composer.dispose();renderer.dispose();renderer.domElement.remove();};
+    return ()=>{cancelAnimationFrame(frame);observer.disconnect();world.dispose();fireflies.dispose();dustGeometry.dispose();dustMaterial.dispose();bloom.dispose();output.dispose();composer.dispose();renderer.dispose();renderer.domElement.remove();};
   },[]);
   return <div ref={host} aria-hidden="true" style={{position:"absolute",inset:0,overflow:"hidden",background:"#151321"}}/>;
 }
