@@ -4,6 +4,7 @@ import { WIZARD_LINES, nextWizardLine } from "@/lib/portalEntrance";
 import { PortalCanvas } from "./PortalCanvas";
 
 export function PortalLogin({onEnter}:{onEnter:()=>void}) {
+  const [register,setRegister]=useState(false);
   const [email,setEmail]=useState("");
   const [password,setPassword]=useState("");
   const [active,setActive]=useState(false);
@@ -24,7 +25,11 @@ export function PortalLogin({onEnter}:{onEnter:()=>void}) {
     event.preventDefault();
     const client=getOnlineAuthClient();if(!client||busy)return;
     setBusy(true);setMessage("");
-    try{const {error}=await client.auth.signInWithPassword({email,password});if(error)setMessage("A bejelentkezés sikertelen. Ellenőrizd az adatokat.");}
+    try{
+      if(register){const {data,error}=await client.auth.signUp({email,password});if(error)setMessage("A regisztráció sikertelen.");else if(!data.session)setMessage("Ellenőrizd az e-mail-fiókodat a megerősítéshez.");}
+      else {const {error}=await client.auth.signInWithPassword({email,password});if(error)setMessage("A bejelentkezés sikertelen. Ellenőrizd az adatokat.");}
+      setPassword("");
+    }
     catch{setMessage("A kapcsolat nem érhető el.");}
     finally{setBusy(false);}
   }
@@ -35,8 +40,9 @@ export function PortalLogin({onEnter}:{onEnter:()=>void}) {
       <p aria-live="polite">{active?"Na végre! Tudtam, hogy működni fog!":WIZARD_LINES[line]}</p>
       {!active&&<form onSubmit={login} style={{display:"grid",gap:8}}>
         <label>E-mail<input style={{display:"block",width:"100%"}} type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
-        <label>Jelszó<input style={{display:"block",width:"100%"}} type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label>
-        <button type="submit" disabled={busy}>{busy?"Belépés…":"Portál aktiválása"}</button>
+        <label>Jelszó<input style={{display:"block",width:"100%"}} type="password" autoComplete={register?"new-password":"current-password"} minLength={register?8:undefined} required value={password} onChange={e=>setPassword(e.target.value)}/></label>
+        <button type="submit" disabled={busy}>{busy?"Folyamatban…":register?"Regisztráció":"Portál aktiválása"}</button>
+      <button type="button" disabled={busy} onClick={()=>{setRegister(!register);setMessage("");setPassword("");}}>{register?"Már van fiókom":"Új fiók létrehozása"}</button>
       </form>}
       <p role="status">{message}</p>
     </section>
