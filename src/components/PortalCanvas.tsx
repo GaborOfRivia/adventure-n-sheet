@@ -1,5 +1,9 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createPortalSceneWorld } from "./portalSceneWorld";
 
 export function PortalCanvas({ active, onArrived }: { active: boolean; onArrived: () => void }) {
@@ -15,11 +19,27 @@ export function PortalCanvas({ active, onArrived }: { active: boolean; onArrived
     renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     const scene=new THREE.Scene();
-    scene.background=new THREE.Color(0x151321);
+    scene.background=new THREE.Color(0x151e2b);
+    scene.fog=new THREE.FogExp2(0x151e2b,.035);
+    renderer.shadowMap.enabled=true;
+    renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     const camera=new THREE.PerspectiveCamera(48,1,.05,60);
     const world=createPortalSceneWorld();scene.add(world.group);
     node.appendChild(renderer.domElement);
-    const resize=()=>{const w=Math.max(1,node.clientWidth),h=Math.max(1,node.clientHeight);renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();};
+    const mobile=window.matchMedia("(pointer: coarse)").matches;
+    const composer=new EffectComposer(renderer);
+    const renderPass=new RenderPass(scene,camera);
+    const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.65,.5,.8);
+    const output=new OutputPass();
+    composer.addPass(renderPass);composer.addPass(bloom);composer.addPass(output);
+    composer.setPixelRatio(mobile?1:Math.min(window.devicePixelRatio,1.5));
+    const count=mobile?100:350;
+    const positions=new Float32Array(count*3);
+    for(let i=0;i<count;i++){positions[i*3]=(Math.random()-.5)*12;positions[i*3+1]=Math.random()*6;positions[i*3+2]=(Math.random()-.5)*8;}
+    const dustGeometry=new THREE.BufferGeometry();dustGeometry.setAttribute("position",new THREE.BufferAttribute(positions,3));
+    const dustMaterial=new THREE.PointsMaterial({color:0xc2cfff,size:.035,transparent:true,opacity:.65,depthWrite:false,blending:THREE.AdditiveBlending});
+    const dust=new THREE.Points(dustGeometry,dustMaterial);scene.add(dust);
+    const resize=()=>{const w=Math.max(1,node.clientWidth),h=Math.max(1,node.clientHeight);renderer.setSize(w,h);composer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();};
     const observer=new ResizeObserver(resize);observer.observe(node);resize();
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let start:number|null=null,frame=0,arrived=false;
@@ -31,12 +51,12 @@ export function PortalCanvas({ active, onArrived }: { active: boolean; onArrived
       const travel=reduced?0:Math.max(0,Math.min(1,(elapsed-1.5)/1.5));
       const distance=Math.max(7.5, 6.4/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
       camera.position.set(-.65*(1-travel),2.1,distance*(1-travel)+.2*travel);camera.lookAt(-.65*(1-travel),2.1,-1);
-      world.update(ms/1000,progress,reduced);renderer.render(scene,camera);
+      world.update(ms/1000,progress,reduced);dust.rotation.y=reduced?0:ms*.000025;dustMaterial.color.setHex(progress>0?0xa78bff:0xc2cfff);bloom.strength=.35+progress*.65;composer.render();
       if(start!==null&&(reduced||elapsed>=3)&&!arrived){arrived=true;state.current.onArrived();}
       frame=requestAnimationFrame(tick);
     };
     frame=requestAnimationFrame(tick);
-    return ()=>{cancelAnimationFrame(frame);observer.disconnect();world.dispose();renderer.dispose();renderer.domElement.remove();};
+    return ()=>{cancelAnimationFrame(frame);observer.disconnect();world.dispose();dustGeometry.dispose();dustMaterial.dispose();bloom.dispose();output.dispose();composer.dispose();renderer.dispose();renderer.domElement.remove();};
   },[]);
   return <div ref={host} aria-hidden="true" style={{position:"absolute",inset:0,overflow:"hidden",background:"#151321"}}/>;
 }
