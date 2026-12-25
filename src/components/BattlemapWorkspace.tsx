@@ -342,7 +342,7 @@ export function BattlemapWorkspace({ onBack,initialTool }: { onBack: () => void;
       <label>Maketthatás <input type="range" min={0} max={100} value={miniature} onChange={event=>setMiniature(Number(event.target.value))} /> <span>{miniature}%</span></label>
       <button type="button" className="ans-map-button" onClick={()=>{updateCamera({tilt:DEFAULT_CAMERA.tilt,yaw:DEFAULT_CAMERA.yaw});setMiniature(0);}}>Kamera alaphelyzet</button>
     </div>}
-    {lightingOpen&&<div className="ans-map-grid-controls"><label>Napszak <select value={lighting} onChange={event=>updateAmbient(event.target.value as typeof lighting,lightStrength)}><option value="day">Nappal</option><option value="dusk">Alkonyat</option><option value="night">Éjszaka</option></select></label><label>Hatás erőssége <input type="range" min={0} max={100} value={lightStrength} onChange={event=>updateAmbient(lighting,Number(event.target.value))}/> <span>{lightStrength}%</span></label></div>}
+    {lightingOpen&&<div className="ans-map-grid-controls"><label>Napszak <select value={lighting} onChange={event=>updateAmbient(event.target.value as typeof lighting,lightStrength)}><option value="day">Nappal</option><option value="dusk">Alkonyat</option><option value="night">Éjszaka</option></select></label><label>Hatás erőssége <input type="range" min={0} max={100} value={lightStrength} onChange={event=>updateAmbient(lighting,Number(event.target.value))}/> <span>{lightStrength}%</span></label><label><input type="checkbox" checked={shadows} onChange={e=>setShadows(e.target.checked)}/> Vetett árnyékok</label><label>Árnyékirány <input type="range" min={0} max={360} value={shadowAngle} onChange={e=>setShadowAngle(Number(e.target.value))}/> {shadowAngle}°</label></div>}
     {lightingOpen&&size&&<LocalLightPanel control={localLights} tokens={tokenControl.tokens} gridSize={grid.size}/>}
     {tokenOpen&&size&&<TokenPanel control={tokenControl} size={size} grid={grid} barriers={barriers}/>}
     {size&&vfxOpen&&<VfxPanel control={vfx}/>}
@@ -360,7 +360,7 @@ export function BattlemapWorkspace({ onBack,initialTool }: { onBack: () => void;
         {size&&<MapGrid grid={grid} size={size}/>}
         </div>
       </div>}
-      {size&&<TerrainLayer control={terrain} size={size} camera={camera} view={view} grid={grid} viewport={viewport} editing={terrainOpen}/>}
+      {size&&<TerrainLayer control={terrain} size={size} camera={camera} view={view} grid={grid} viewport={viewport} editing={terrainOpen} shadowAngle={shadowAngle} shadowLength={lighting==="dusk"?2:lighting==="day"?.65:0} shadowOpacity={shadows&&lighting!=="night"?.35*lightStrength/100:0}/>}
       {size&&<TokenLayer control={tokenControl} size={size} grid={grid} camera={camera} view={view} viewport={viewport} onSelect={()=>{if(!visionOpen&&!floorOpen)setTokenOpen(true);}} barriers={barriers} locked={transferring||!!draft} onMoveEnd={portalMove} visible={vision.vision?t=>{const d=vision.vision?.detections.get(t.id);return !!d&&d!=="tremorsense";}:undefined}/>}
       {size&&<BattlemapVfxLayer control={vfx} size={size} camera={camera} view={view}/>}
       {size&&<LightingLayer control={localLights} tokens={tokenControl.tokens} terrain={terrain.objects} size={size} camera={camera} view={view} mode={lighting} strength={lightStrength} editing={lightingOpen} sight={vision.vision?.special}/> }
