@@ -3,7 +3,9 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createPortalEnergy } from "./portalEnergy";
 import { createRuinedPortal } from "./ruinedPortal";
 
-export function createPortalSceneWorld() {
+export type PortalAssetStatus = "loading" | "ready" | "fallback";
+
+export function createPortalSceneWorld(onStatus?: (status: PortalAssetStatus) => void) {
   const group = new THREE.Group();
   const stone = new THREE.MeshStandardMaterial({color:0x555366,roughness:.92});
   const floor = new THREE.MeshStandardMaterial({color:0x34313e,roughness:.85});
@@ -43,8 +45,14 @@ export function createPortalSceneWorld() {
     textures.forEach(t=>t.dispose());geometries.forEach(g=>g.dispose());model.removeFromParent();
   }
   const loader=new GLTFLoader();
-  function load(url:string|undefined,fallback:THREE.Object3D,animate=false){
-    if(!url)return;
+  let pending=3, failed=false;
+  function settle(success:boolean) {
+    if(disposed)return;
+    failed ||= !success;
+    pending--;
+    if(pending===0)onStatus?.(failed?"fallback":"ready");
+  }
+  function load(url:string,fallback:THREE.Object3D,animate=false){
     loader.load(url,gltf=>{
       const model=gltf.scene;
       if(disposed){release(model);return;}
@@ -52,7 +60,8 @@ export function createPortalSceneWorld() {
       model.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true;}});
       group.add(model);models.push(model);fallback.visible=false;
       if(animate){loadedWizard=model;if(gltf.animations.length){mixer=new THREE.AnimationMixer(model);mixer.clipAction(gltf.animations[0]).play();}}
-    },undefined,()=>{ /* keep fallback if asset unavailable */ });
+      settle(true);
+    },undefined,()=>settle(false));
   }
   load(import.meta.env.VITE_PORTAL_MODEL_URL || '/assets/portal/portal.glb',portal.group);
   load(import.meta.env.VITE_WIZARD_MODEL_URL || '/assets/portal/wizard.glb',wizard,true);

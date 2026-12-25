@@ -1,14 +1,15 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createPortalFireflies } from "./portalFireflies";
-import { createPortalSceneWorld } from "./portalSceneWorld";
+import { createPortalSceneWorld, type PortalAssetStatus } from "./portalSceneWorld";
 
 export function PortalCanvas({ active, onArrived }: { active: boolean; onArrived: () => void }) {
   const host=useRef<HTMLDivElement>(null);
+  const [assetStatus,setAssetStatus]=useState<PortalAssetStatus>("loading");
   const state=useRef({active,onArrived});
   state.current={active,onArrived};
   useEffect(()=>{
@@ -16,8 +17,9 @@ export function PortalCanvas({ active, onArrived }: { active: boolean; onArrived
     if(!node)return;
     let renderer:THREE.WebGLRenderer;
     try { renderer=new THREE.WebGLRenderer({antialias:true}); }
-    catch { return; }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
+    catch { setAssetStatus("fallback"); return; }
+    const mobile=window.matchMedia("(pointer: coarse)").matches;
+    renderer.setPixelRatio(mobile?1:Math.min(window.devicePixelRatio,1.5));
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     const scene=new THREE.Scene();
     scene.background=new THREE.Color(0x151e2b);
@@ -25,9 +27,8 @@ export function PortalCanvas({ active, onArrived }: { active: boolean; onArrived
     renderer.shadowMap.enabled=true;
     renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     const camera=new THREE.PerspectiveCamera(48,1,.05,60);
-    const world=createPortalSceneWorld();scene.add(world.group);
+    const world=createPortalSceneWorld(setAssetStatus);scene.add(world.group);
     node.appendChild(renderer.domElement);
-    const mobile=window.matchMedia("(pointer: coarse)").matches;
     const composer=new EffectComposer(renderer);
     const renderPass=new RenderPass(scene,camera);
     const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.65,.5,.8);
@@ -60,5 +61,10 @@ export function PortalCanvas({ active, onArrived }: { active: boolean; onArrived
     frame=requestAnimationFrame(tick);
     return ()=>{cancelAnimationFrame(frame);observer.disconnect();world.dispose();fireflies.dispose();dustGeometry.dispose();dustMaterial.dispose();bloom.dispose();output.dispose();composer.dispose();renderer.dispose();renderer.domElement.remove();};
   },[]);
-  return <div ref={host} aria-hidden="true" style={{position:"absolute",inset:0,overflow:"hidden",background:"#151321"}}/>;
+  return <div className="portal-scene">
+    <div ref={host} className="portal-scene-canvas" aria-hidden="true" />
+    {assetStatus!=="ready" && <p className="portal-scene-status" role="status">
+      {assetStatus==="loading"?"A részletes 3D jelenet betöltése…":"Egyszerűsített 3D nézet – a teljes jelenet nem érhető el."}
+    </p>}
+  </div>;
 }
