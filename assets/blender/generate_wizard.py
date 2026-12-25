@@ -67,6 +67,33 @@ strand('Hat band',[(.25*cos(a*2*pi/32),.21*sin(a*2*pi/32),2.13) for a in range(3
 strand('Staff',[(.57,-.2,.05),(.55,-.2,.9),(.62,-.2,1.65),(.53,-.2,2.1),(.67,-.2,2.35)],.045,wood)
 ell('Amethyst focus',(.67,-.2,2.42),(.085,.085,.15),gem)
 ell('Satchel',(-.34,-.12,.91),(.19,.13,.22),leather)
+# Costume detailing: embroidered motifs, belt accessories and facial creases.
+for s in [-1,1]:
+    for j in range(3):
+        z=1.89+j*.022
+        strand('Forehead crease',[(s*.025,-.174,z),(s*.08,-.178,z+.008),(s*.13,-.145,z)],.004,skin)
+    strand('Moustache',[(0,-.257,1.735),(s*.075,-.255,1.72),(s*.14,-.23,1.68)],.033,hair)
+    for j in range(5):
+        z=.28+j*.12;x=s*(.24-.015*j)
+        strand('Embroidered leaf',[(x,-.27,z),(x+s*.04,-.29,z+.035),(x,-.28,z+.07),(x-s*.025,-.29,z+.035),(x,-.27,z)],.007,trim)
+# Belt and small leather-bound spellbook.
+strand('Leather belt',[(.31*cos(a*2*pi/48),.24*sin(a*2*pi/48),1.1) for a in range(49)],.037,leather)
+def box(name,p,scale,m):
+    bpy.ops.mesh.primitive_cube_add(size=1,location=p);o=bpy.context.object;o.scale=scale
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    finish(o,name,m);b=o.modifiers.new('Rounded edges','BEVEL');b.width=.012;b.segments=3
+    return o
+box('Spellbook cover',(.23,-.26,.94),(.19,.09,.26),leather)
+box('Spellbook pages',(.23,-.31,.94),(.16,.035,.23),hair)
+for j in range(3):
+    ell('Potion flask',(-.25+j*.09,-.28,1.04),(.035,.035,.065),gem)
+    box('Cork',(-.25+j*.09,-.28,1.105),(.035,.035,.025),wood)
+# Feather ornament, layered with a curved central quill.
+strand('Feather quill',[(.22,.04,2.14),(.43,.05,2.29),(.48,.04,2.49)],.009,trim)
+for j in range(12):
+    t=j/12;x=.25+.23*t;z=2.16+.33*t
+    for s in [-1,1]:
+        strand('Feather barb',[(x,.04,z),(x+s*.055*sin(pi*t),.04,z+.055)],.006,hair)
 # Save model before adding preview lighting.
 bpy.ops.wm.save_as_mainfile(filepath=out+'/wizard.blend')
 bpy.ops.export_scene.gltf(filepath=out+'/wizard.glb',export_format='GLB',export_yup=True)
