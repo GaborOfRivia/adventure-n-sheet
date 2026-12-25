@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { environmentProfile, initialEnvironmentQuality } from "../lib/environmentQuality";
 export type TavernView = "guard" | "bar";
 const position=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z);
@@ -165,6 +166,26 @@ export function createTavernWorld(canvas:HTMLCanvasElement,firstView:TavernView,
     const tusk=cylinder("tusk",sign*.167,-.184,-.334,.22,.018,.09,ivory,head); tusk.rotation.z=sign*.15;
   }
   ball("hair",0,.28,.015,.57,.23,.54,darkWood,head);
+  // Optional authored environment. Keep procedural fallback until a model loads.
+  let disposed = false;
+  const fallbackMeshes = scene.children.filter(o => o instanceof THREE.Mesh);
+  const modelUrl = import.meta.env.VITE_TAVERN_MODEL_URL;
+  const disposeMesh = (o: THREE.Object3D) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    o.geometry.dispose();
+    for (const material of Array.isArray(o.material) ? o.material : [o.material]) {
+      for (const value of Object.values(material)) if (value instanceof THREE.Texture) value.dispose();
+      material.dispose();
+    }
+  };
+  if (modelUrl) {
+    new GLTFLoader().load(modelUrl, gltf => {
+      if (disposed) { gltf.scene.traverse(disposeMesh); return; }
+      gltf.scene.traverse(o => { if (o instanceof THREE.Mesh) { o.castShadow = true; o.receiveShadow = true; } });
+      scene.add(gltf.scene);
+      for (const mesh of fallbackMeshes) mesh.visible = false;
+    }, undefined, error => console.warn("A fogadó modellje nem tölthető be.", error));
+  }
   let currentView = firstView;
   let startTime = performance.now();
   let startPos = firstView==="bar" ? position(0,1.72,10.15) : position(0,1.7,-.5);
@@ -200,5 +221,5 @@ export function createTavernWorld(canvas:HTMLCanvasElement,firstView:TavernView,
   const resize=()=>{const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
   renderer.setAnimationLoop(render);
-  return {moveTo,dispose(){observer.disconnect();renderer.setAnimationLoop(null);scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material as THREE.MeshStandardMaterial;m.map?.dispose();m.dispose();}});renderer.dispose();}};
+  return {moveTo,dispose(){disposed=true;observer.disconnect();renderer.setAnimationLoop(null);scene.traverse(disposeMesh);renderer.dispose();}};
 }
