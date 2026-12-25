@@ -1,0 +1,75 @@
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { createPortalEnergy } from "./portalEnergy";
+import { createRuinedPortal } from "./ruinedPortal";
+
+export function createPortalSceneWorld() {
+  const group = new THREE.Group();
+  const stone = new THREE.MeshStandardMaterial({color:0x555366,roughness:.92});
+  const floor = new THREE.MeshStandardMaterial({color:0x34313e,roughness:.85});
+  const rune = new THREE.MeshStandardMaterial({color:0x65538e,emissive:0x8355ff,emissiveIntensity:0});
+  const cloth = new THREE.MeshStandardMaterial({color:0x403060,roughness:.9});
+  const skin = new THREE.MeshStandardMaterial({color:0xbba18b,roughness:.9});
+  const geometries: THREE.BufferGeometry[] = [];
+  function mesh(geometry: THREE.BufferGeometry, material: THREE.Material, x:number,y:number,z:number,parent:THREE.Object3D=group) {
+    geometries.push(geometry);
+    const object=new THREE.Mesh(geometry,material);
+    object.position.set(x,y,z);object.castShadow=true;object.receiveShadow=true;parent.add(object);
+    return object;
+  }
+  const fallbackFloor=mesh(new THREE.BoxGeometry(16,.25,14),floor,0,-.15,0);
+  const portal=createRuinedPortal();group.add(portal.group);
+  const energy=createPortalEnergy(2.7,3.8);
+  energy.group.position.set(0,1.95,0);
+  group.add(energy.group);
+  const wizard=new THREE.Group();
+  wizard.position.set(-2.8,0,.7);group.add(wizard);
+  mesh(new THREE.ConeGeometry(.48,1.45,24),cloth,0,.73,0,wizard);
+  mesh(new THREE.SphereGeometry(.24,24,16),skin,0,1.55,0,wizard);
+  mesh(new THREE.CylinderGeometry(.48,.48,.07,32),cloth,0,1.79,0,wizard);
+  mesh(new THREE.ConeGeometry(.34,.7,24),cloth,0,2.12,0,wizard);
+  const ambient=new THREE.HemisphereLight(0x9ca9cc,0x302438,1.4);group.add(ambient);
+  const key=new THREE.DirectionalLight(0xffdfb5,2.8);key.position.set(-4,7,5);group.add(key);
+  const fill=new THREE.DirectionalLight(0x9caaff,1.3);fill.position.set(5,3,-2);group.add(fill);
+  let disposed=false;
+  const models:THREE.Object3D[]=[];
+  let mixer:THREE.AnimationMixer|undefined;
+  let previousTime:number|undefined;
+  function release(model:THREE.Object3D){
+    const materials=new Set<THREE.Material>(),textures=new Set<THREE.Texture>(),geometries=new Set<THREE.BufferGeometry>();
+    model.traverse(o=>{if(o instanceof THREE.Mesh){geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});
+    materials.forEach(m=>{for(const value of Object.values(m))if(value instanceof THREE.Texture)textures.add(value);m.dispose();});
+    textures.forEach(t=>t.dispose());geometries.forEach(g=>g.dispose());model.removeFromParent();
+  }
+  const loader=new GLTFLoader();
+  function load(url:string|undefined,fallback:THREE.Object3D,animate=false){
+    if(!url)return;
+    loader.load(url,gltf=>{
+      const model=gltf.scene;
+      if(disposed){release(model);return;}
+      if(fallback!==fallbackFloor)model.position.copy(fallback.position);
+      model.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true;}});
+      group.add(model);models.push(model);fallback.visible=false;
+      if(animate&&gltf.animations.length){mixer=new THREE.AnimationMixer(model);mixer.clipAction(gltf.animations[0]).play();}
+    },undefined,()=>{ /* keep fallback if asset unavailable */ });
+  }
+  load(import.meta.env.VITE_PORTAL_MODEL_URL || '/assets/portal/portal.glb',portal.group);
+  load(import.meta.env.VITE_WIZARD_MODEL_URL,wizard,true);
+  load(import.meta.env.VITE_PORTAL_ENVIRONMENT_URL || '/assets/portal/forest.glb',fallbackFloor);
+  key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-7;key.shadow.camera.right=7;key.shadow.camera.top=7;key.shadow.camera.bottom=-7;key.shadow.bias=-.0005;
+  return {
+    group,
+    update(seconds:number,progress:number,reducedMotion=false) {
+      const amount=THREE.MathUtils.clamp(progress,0,1);
+      energy.update(seconds,amount,reducedMotion);
+      portal.update(amount);
+      wizard.rotation.y=reducedMotion?0:Math.sin(seconds*.8)*.16;
+      if(!reducedMotion&&previousTime!==undefined)mixer?.update(Math.min(.1,Math.max(0,seconds-previousTime)));previousTime=seconds;
+    },
+    dispose(){
+      disposed=true;mixer?.stopAllAction();models.forEach(release);energy.dispose();portal.dispose();group.removeFromParent();
+      geometries.forEach(g=>g.dispose());
+      [stone,floor,rune,cloth,skin].forEach(m=>m.dispose());
+    }
+  };
+}
