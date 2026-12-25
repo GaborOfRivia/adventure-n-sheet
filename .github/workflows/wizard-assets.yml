@@ -1,0 +1,23 @@
+name: Wizard assets
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'assets/blender/generate_wizard.py'
+      - '.github/workflows/wizard-assets.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y blender python3-numpy
+      - run: blender --background --factory-startup --python-exit-code 1 --python assets/blender/generate_wizard.py
+      - run: test -s build/assets/wizard.png && test -s build/assets/wizard.glb && test -s build/assets/wizard.blend
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wizard-v1
+          path: build/assets/wizard.*
+          if-no-files-found: error
