@@ -1,0 +1,3 @@
+# Portal art asset contract
+
+Use original or appropriately licensed GLB assets. Keep license and attribution with each asset. Configure VITE_PORTAL_MODEL_URL, VITE_WIZARD_MODEL_URL and VITE_PORTAL_ENVIRONMENT_URL at build time. Models use Y-up, meters, front toward +Z. Portal origin at floor center, opening centered at y=1.95, width 2.7 and height 3.8. Wizard origin at feet, height approximately 2.4, first animation idle. Environment origin at floor center. Use PBR base color, roughness and normal maps; avoid baked directional highlights. Target mobile-friendly texture sizes and mesh complexity. No production assets are included yet; existing procedural meshes are fallback only.
