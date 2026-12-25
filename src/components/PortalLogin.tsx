@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { getOnlineAuthClient } from "@/lib/onlineAuthClient";
 import { WIZARD_LINES, nextWizardLine } from "@/lib/portalEntrance";
 import { PortalCanvas } from "./PortalCanvas";
+import "./PortalLogin.css";
 
 export function PortalLogin({onEnter}:{onEnter:()=>void}) {
   const [register,setRegister]=useState(false);
@@ -33,14 +34,14 @@ export function PortalLogin({onEnter}:{onEnter:()=>void}) {
     catch{setMessage("A kapcsolat nem érhető el.");}
     finally{setBusy(false);}
   }
-  return <main style={{position:"relative",minHeight:"100dvh",display:"grid",alignItems:"end",background:"#151321",color:"white"}}>
+  return <main className="portal-login">
     <PortalCanvas active={active} onArrived={onEnter}/>
-    <section style={{position:"relative",margin:"1rem auto",padding:"1rem",width:"min(92%,380px)",background:"#181326e8",borderRadius:12}}>
+    <section className="portal-login-panel">
       <h1>A kaland itt kezdődik</h1>
       <p aria-live="polite">{active?"Na végre! Tudtam, hogy működni fog!":WIZARD_LINES[line]}</p>
-      {!active&&<form onSubmit={login} style={{display:"grid",gap:8}}>
-        <label>E-mail<input style={{display:"block",width:"100%"}} type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
-        <label>Jelszó<input style={{display:"block",width:"100%"}} type="password" autoComplete={register?"new-password":"current-password"} minLength={register?8:undefined} required value={password} onChange={e=>setPassword(e.target.value)}/></label>
+      {!active&&<form onSubmit={login} className="portal-login-form">
+        <label>E-mail<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
+        <label>Jelszó<input type="password" autoComplete={register?"new-password":"current-password"} minLength={register?8:undefined} required value={password} onChange={e=>setPassword(e.target.value)}/></label>
         <button type="submit" disabled={busy}>{busy?"Folyamatban…":register?"Regisztráció":"Portál aktiválása"}</button>
       <button type="button" disabled={busy} onClick={()=>{setRegister(!register);setMessage("");setPassword("");}}>{register?"Már van fiókom":"Új fiók létrehozása"}</button>
       </form>}
