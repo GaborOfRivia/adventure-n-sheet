@@ -13,11 +13,16 @@ export function createPortalEnergy(width: number, height: number) {
       void main(){
         vec2 p=vUv*2.-1.; float r=length(p);
         float a=atan(p.y,p.x);
-        float wave=sin(a*5.-r*17.+time*1.6+sin(r*9.-time)*1.3);
+        float twist=a*5.-r*19.+time*1.6;
+        float wave=sin(twist+sin(r*9.-time)*1.3);
+        float filament=pow(.5+.5*sin(twist+sin(a*3.+time*.4)),9.);
+        float ring=exp(-pow((r-.86)/.045,2.));
         float ripple=sin(r*25.-time*2.5+wave);
         float energy=smoothstep(-.7,.9,wave*.65+ripple*.35);
         vec3 col=mix(vec3(.12,.22,.95),vec3(.69,.17,1.),energy);
         col+=vec3(.25,.45,.65)*pow(energy,5.);
+        col+=vec3(.35,.65,1.4)*filament+vec3(.65,.25,1.2)*ring;
+        col*=.6+.4*smoothstep(0.,.65,r);
         float edge=1.-smoothstep(.82,1.,r);
         gl_FragColor=vec4(col,edge*activation*(.65+.35*energy));
         #include <tonemapping_fragment>
@@ -36,13 +41,13 @@ export function createPortalEnergy(width: number, height: number) {
   return {
     group,
     update(seconds: number, progress: number, reducedMotion=false) {
-      const amount=THREE.MathUtils.clamp(progress,0,1);
+      const amount=THREE.MathUtils.smoothstep(progress,0,1);
       const t=reducedMotion?0:seconds;
       group.visible=amount>0;
       material.uniforms.time.value=t;
       material.uniforms.activation.value=amount;
-      blue.intensity=amount*(12+2*Math.sin(t*1.4));
-      violet.intensity=amount*(10+2*Math.cos(t*1.1));
+      blue.intensity=amount*(20+3*Math.sin(t*1.4));
+      violet.intensity=amount*(17+3*Math.cos(t*1.1));
     },
     dispose(){group.removeFromParent();geometry.dispose();material.dispose();}
   };
