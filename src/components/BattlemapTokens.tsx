@@ -1,7 +1,8 @@
 
-import { useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
+import { Fragment, useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { displayedMedia, readTokens, saveTokens, transferStoredToken, tokenMedia, tokenProjection, unprojectMapPoint, TOKEN_ACCEPT, type MapToken, type TokenMedia } from "./battlemapTokens";
-import {footprintRadius,moveWithCollision,type Barrier} from "./battlemapCollision";
+import {barriersAtElevation,footprintRadius,moveWithCollision,overlapsBarrier,type Barrier} from "./battlemapCollision";
+import {elevationPatch,elevationPixels,tokenDistance,tokenElevation,tokenMovementMode,MAX_ELEVATION,type ElevationMode} from "./battlemapElevation";
 import type { Dimensions, Grid, MapCamera, Point, View } from "./battlemapMath";
 
 export function useMapTokens(key:string|null) {
@@ -44,8 +45,17 @@ export function useMapTokens(key:string|null) {
   return {tokens,transfer,ready:state.key===key&&state.ready,selected:tokens.find(t=>t.id===selection),selection,select,change,patch,persist,message,setMessage};
 }
 type Controller=ReturnType<typeof useMapTokens>;
-export function TokenPanel({control,size}:{control:Controller;size:Dimensions}){
+export function TokenPanel({control,size,grid,barriers=[]}:{control:Controller;size:Dimensions;grid:Grid;barriers?:readonly Barrier[]}){
   const t=control.selected;
+  const [targetId,setTargetId]=useState("");
+  const target=control.tokens.find(other=>other.id===targetId&&other.id!==t?.id);
+  const distance=t&&target?tokenDistance(t,target,grid.size):null;
+  function setHeight(feet:number,mode:ElevationMode){
+    if(!t)return;
+    const patch=elevationPatch(feet,mode);
+    if(patch.elevation<tokenElevation(t)&&barriersAtElevation(barriers,elevationPixels(patch,grid.size)).some(b=>overlapsBarrier(t,footprintRadius(grid.size,t.scale),b))){control.setMessage("Itt akadály van: előbb mozgasd a tokent szabad mezőre.");return;}
+    control.setMessage("");control.patch(t.id,patch);
+  }
   function add(){
     const id=crypto.randomUUID();
     control.change(prev=>[...prev,{id,name:"Új token",style:"topdown",scale:1,rotation:0,x:size.width/2,y:size.height/2}]);
@@ -74,7 +84,11 @@ export function TokenPanel({control,size}:{control:Controller;size:Dimensions}){
       <label>2D forgatás ({t.rotation}°) <input type="range" min={-180} max={180} value={t.rotation} onChange={e=>control.patch(t.id,{rotation:Number(e.target.value)})}/></label>
       <label><input type="checkbox" checked={t.invisible===true} onChange={e=>control.patch(t.id,{invisible:e.target.checked})}/> Láthatatlan</label>
       <label><input type="checkbox" checked={t.illusion===true} onChange={e=>control.patch(t.id,{illusion:e.target.checked})}/> Illúzió</label>
-      <label><input type="checkbox" checked={t.grounded!==false} onChange={e=>control.patch(t.id,{grounded:e.target.checked})}/> Talajjal érintkezik</label>
+      <label>Mozgásmód <select value={tokenMovementMode(t)} onChange={e=>{const mode=e.target.value as ElevationMode;setHeight(mode==="ground"?0:tokenElevation(t)||5,mode);}}><option value="ground">Talajon</option><option value="flying">Repül</option><option value="hovering">Lebeg</option></select></label>
+      <label>Magasság (láb) <input aria-label="Magasság (láb)" type="number" min={0} max={MAX_ELEVATION} step={1} value={tokenElevation(t)} onChange={e=>setHeight(Number(e.target.value),tokenMovementMode(t)==="hovering"?"hovering":"flying")}/></label>
+      <div className="ans-altitude-controls"><button type="button" className="ans-map-button" onClick={()=>setHeight(tokenElevation(t)+5,tokenMovementMode(t)==="hovering"?"hovering":"flying")}>+5 láb</button><button type="button" className="ans-map-button" onClick={()=>setHeight(tokenElevation(t)-5,tokenMovementMode(t)==="hovering"?"hovering":"flying")}>−5 láb</button><button type="button" className="ans-map-button" onClick={()=>setHeight(0,"ground")}>Leszállás</button></div>
+      <label>Távolság mérése <select value={target?.id??""} onChange={e=>setTargetId(e.target.value)}><option value="">Célpont kiválasztása</option>{control.tokens.filter(other=>other.id!==t.id).map(other=><option key={other.id} value={other.id}>{other.name}</option>)}</select></label>
+      {distance&&<output className="ans-distance">Vízszintes: {distance.horizontal.toFixed(1)} láb · Függőleges: {distance.vertical.toFixed(1)} láb · Térbeli: {distance.spatial.toFixed(1)} láb <small>(5 láb/mező, geometriai távolság)</small></output>}
       <button type="button" className="ans-map-button" onClick={()=>{control.change(prev=>prev.filter(token=>token.id!==t.id));control.select("");}}>Token eltávolítása</button>
     </div>}
     {control.message&&<span role="alert">{control.message}</span>}
@@ -92,28 +106,34 @@ function TokenPicture({media,name}:{media:TokenMedia|undefined;name:string}){
   return media?.kind==="video"?<video src={url} autoPlay loop muted playsInline onError={()=>setFailed(true)} />:<img src={url} draggable={false} alt="" onError={()=>setFailed(true)} />;
 }
 export function TokenLayer({control,size,grid,camera,view,viewport,onSelect,visible,barriers=[],onMoveEnd,locked=false}:{control:Controller;size:Dimensions;grid:Grid;camera:MapCamera;view:View;viewport:RefObject<HTMLDivElement|null>;onSelect:()=>void;visible?:(token:MapToken)=>boolean;barriers?:readonly Barrier[];onMoveEnd?:(id:string,from:Point,to:Point)=>void;locked?:boolean}){
-  const drag=useRef<{id:string;pointer:number;start:Point;anchor:Point;last:Point}|null>(null);
+  const drag=useRef<{id:string;pointer:number;start:Point;anchor:Point;last:Point;z:number}|null>(null);
   const moved=useRef(false);
-  function point(event:PointerEvent):Point|null{
+  function point(event:PointerEvent,z=0):Point|null{
     const rect=viewport.current?.getBoundingClientRect();if(!rect)return null;
-    return unprojectMapPoint({x:(event.clientX-rect.left-view.x)/view.scale,y:(event.clientY-rect.top-view.y)/view.scale},size,camera);
+    return unprojectMapPoint({x:(event.clientX-rect.left-view.x)/view.scale,y:(event.clientY-rect.top-view.y)/view.scale},size,camera,z);
   }
   function end(e:PointerEvent){e.stopPropagation();const d=drag.current;if(!d||d.pointer!==e.pointerId)return;drag.current=null;control.persist();if(e.type==="pointerup"&&moved.current)onMoveEnd?.(d.id,d.anchor,d.last); }
   const tilted=camera.mode==="tilted";
-  const sorted=control.tokens.filter(t=>!visible||visible(t)).sort((a,b)=>tokenProjection(a,size,camera).anchor.y-tokenProjection(b,size,camera).anchor.y);
+  const sorted=control.tokens.filter(t=>!visible||visible(t)).sort((a,b)=>tokenProjection(a,size,camera,grid.size).groundAnchor.y-tokenProjection(b,size,camera,grid.size).groundAnchor.y);
   return <div className="ans-token-layer" aria-label="Térképtokenek">
     {sorted.map(token=>{
-      const {anchor,depth}=tokenProjection(token,size,camera);
+      const {anchor,depth,groundAnchor,groundDepth,z}=tokenProjection(token,size,camera,grid.size);
+      const altitude=tokenElevation(token),elevated=altitude>0;
+      const left=view.x+anchor.x*view.scale,top=view.y+anchor.y*view.scale;
+      const groundLeft=view.x+groundAnchor.x*view.scale,groundTop=view.y+groundAnchor.y*view.scale;
+      const shadowWidth=grid.size*token.scale*groundDepth*view.scale;
       const width=grid.size*token.scale*depth*view.scale;
-      return <button key={token.id} type="button" className="ans-token" data-style={tilted?"standee":token.style} aria-label={token.name||"Névtelen token"} aria-pressed={control.selection===token.id} data-token-id={token.id}
+      return <Fragment key={token.id}>
+        {elevated&&tilted&&<><span data-token-shadow={token.id} className="ans-flight-shadow" style={{left:groundLeft,top:groundTop,width:shadowWidth,height:shadowWidth*.32}}/><span className="ans-flight-line" style={{left:groundLeft,top:groundTop,width:Math.hypot(left-groundLeft,top-groundTop),transform:`rotate(${Math.atan2(top-groundTop,left-groundLeft)}rad)`}}/></>}
+        <button type="button" className="ans-token" data-elevated={elevated} data-style={tilted?"standee":token.style} aria-label={token.name||"Névtelen token"} aria-pressed={control.selection===token.id} data-token-id={token.id}
         style={{left:view.x+anchor.x*view.scale,top:view.y+anchor.y*view.scale,width,height:tilted?width*1.65:width,transform:tilted?"translate(-50%,-100%)":`translate(-50%,-50%) rotate(${token.rotation}deg)`}}
         onClick={()=>{if(!moved.current){control.select(token.id);onSelect();}moved.current=false;}}
-        onPointerDown={e=>{e.stopPropagation();if(locked||e.button!==0||drag.current)return;const start=point(e);if(!start)return;moved.current=false;control.select(token.id);drag.current={id:token.id,pointer:e.pointerId,start,anchor:{x:token.x,y:token.y},last:{x:token.x,y:token.y}};e.currentTarget.setPointerCapture?.(e.pointerId);}}
-        onPointerMove={e=>{e.stopPropagation();const d=drag.current,p=point(e);if(locked||!d||d.pointer!==e.pointerId||d.id!==token.id||!p)return;if(Math.hypot(p.x-d.start.x,p.y-d.start.y)*view.scale>4)moved.current=true;const next=moveWithCollision(d.last,{x:d.anchor.x+p.x-d.start.x,y:d.anchor.y+p.y-d.start.y},footprintRadius(grid.size,token.scale),barriers,size);d.last=next.point;control.patch(token.id,next.point,false);}}
+        onPointerDown={e=>{e.stopPropagation();if(locked||e.button!==0||drag.current)return;const start=point(e,z);if(!start)return;moved.current=false;control.select(token.id);drag.current={id:token.id,pointer:e.pointerId,start,anchor:{x:token.x,y:token.y},last:{x:token.x,y:token.y},z};e.currentTarget.setPointerCapture?.(e.pointerId);}}
+        onPointerMove={e=>{e.stopPropagation();const d=drag.current,p=point(e,d?.z);if(locked||!d||d.pointer!==e.pointerId||d.id!==token.id||!p)return;if(Math.hypot(p.x-d.start.x,p.y-d.start.y)*view.scale>4)moved.current=true;const next=moveWithCollision(d.last,{x:d.anchor.x+p.x-d.start.x,y:d.anchor.y+p.y-d.start.y},footprintRadius(grid.size,token.scale),barriers,size,elevationPixels(token,grid.size));d.last=next.point;control.patch(token.id,next.point,false);}}
         onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
-        onKeyDown={e=>{const delta:Record<string,Point>={ArrowLeft:{x:-grid.size,y:0},ArrowRight:{x:grid.size,y:0},ArrowUp:{x:0,y:-grid.size},ArrowDown:{x:0,y:grid.size}};if(locked)return;if(delta[e.key]){e.preventDefault();e.stopPropagation();const p=delta[e.key];const next=moveWithCollision(token,{x:token.x+p.x,y:token.y+p.y},footprintRadius(grid.size,token.scale),barriers,size);control.patch(token.id,next.point);onMoveEnd?.(token.id,token,next.point);}}}>
+        onKeyDown={e=>{const delta:Record<string,Point>={ArrowLeft:{x:-grid.size,y:0},ArrowRight:{x:grid.size,y:0},ArrowUp:{x:0,y:-grid.size},ArrowDown:{x:0,y:grid.size}};if(locked)return;if(delta[e.key]){e.preventDefault();e.stopPropagation();const p=delta[e.key];const next=moveWithCollision(token,{x:token.x+p.x,y:token.y+p.y},footprintRadius(grid.size,token.scale),barriers,size,elevationPixels(token,grid.size));control.patch(token.id,next.point);onMoveEnd?.(token.id,token,next.point);}}}>
         <TokenPicture media={displayedMedia(token,camera)} name={token.name}/>
-      </button>;
+      </button>{elevated&&<span className="ans-altitude-badge" data-token-altitude={token.id} style={{left,top:top+(tilted?0:width*.55)}}>{altitude} láb · {tokenMovementMode(token)==="hovering"?"lebeg":"repül"}</span>}</Fragment>;
     })}
   </div>;
 }

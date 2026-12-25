@@ -76,6 +76,24 @@ describe("battlemap workspace",()=>{
     await act(async()=>toggle.click());
     expect(token.dataset.style).toBe("topdown");expect(token.querySelector("img")).not.toBeNull();
   });
+  it("shows altitude in both views and keeps the ground shadow in tilted mode",async()=>{
+    vi.mocked(readTokens).mockResolvedValueOnce([{id:"flyer",name:"Repülő",x:500,y:400,scale:1,rotation:0,style:"topdown",elevation:15,movementMode:"flying",grounded:false}]);
+    await mount();await upload(new File(["gif"],"map.gif",{type:"image/gif"}));
+    const img=container.querySelector(".ans-map-plane img")!;
+    Object.defineProperty(img,"naturalWidth",{value:1000});Object.defineProperty(img,"naturalHeight",{value:800});
+    await act(async()=>img.dispatchEvent(new Event("load")));
+    const token=container.querySelector<HTMLButtonElement>('[data-token-id="flyer"]')!;
+    expect(token.dataset.elevated).toBe("true");
+    expect(container.querySelector('[data-token-altitude="flyer"]')?.textContent).toContain("15 láb");
+    expect(container.querySelector('[data-token-shadow="flyer"]')).toBeNull();
+    await act(async()=>container.querySelector<HTMLButtonElement>(".ans-map-view-toggle")!.click());
+    expect(container.querySelector('[data-token-id="flyer"]')).toBe(token);
+    expect(container.querySelector('[data-token-shadow="flyer"]')).not.toBeNull();
+    await act(async()=>token.click());
+    await act(async()=>[...container.querySelectorAll("button")].find(b=>b.textContent==="Leszállás")!.click());
+    expect(container.querySelector('[data-token-shadow="flyer"]')).toBeNull();
+    expect(saveTokens).toHaveBeenCalledWith(expect.any(String),[expect.objectContaining({id:"flyer",elevation:0,movementMode:"ground",grounded:true,x:500,y:400})]);
+  });
   it("offers a large spell library and supports two-point visual targeting",async()=>{
     await mount();await upload(new File(["gif"],"map.gif",{type:"image/gif"}));
     const img=container.querySelector(".ans-map-plane img")!;

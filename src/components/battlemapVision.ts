@@ -1,5 +1,6 @@
 
 import type {Dimensions,Point} from "./battlemapMath";
+import {tokenGrounded} from "./battlemapElevation";
 import type {MapToken} from "./battlemapTokens";
 import {lightBlockers,resolveLight,visibilityPolygon,type MapLight} from "./battlemapLighting";
 import type {TerrainObject} from "./battlemapTerrain";
@@ -46,7 +47,7 @@ export function computeVision(observer:MapToken,tokens:MapToken[],terrain:Terrai
     if(within(blind)&&t.invisible){detections.set(t.id,"blindsight");continue;}
     if(!t.invisible&&regions.some(r=>inRegion(t,r))){detections.set(t.id,"normal");continue;}
     if(within(blind)){detections.set(t.id,"blindsight");continue;}
-    if(observer.grounded!==false&&t.grounded!==false&&!t.illusion&&senses.tremorsense>0&&Math.hypot(t.x-observer.x,t.y-observer.y)<=px(senses.tremorsense))detections.set(t.id,"tremorsense");
+    if(tokenGrounded(observer)&&tokenGrounded(t)&&!t.illusion&&senses.tremorsense>0&&Math.hypot(t.x-observer.x,t.y-observer.y)<=px(senses.tremorsense))detections.set(t.id,"tremorsense");
   }
   return {regions,special:[dark,blind,trueSight].filter(p=>p.length>0),detections};
 }
