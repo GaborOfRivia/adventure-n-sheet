@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createPortalEnergy } from "./portalEnergy";
 import { createRuinedPortal } from "./ruinedPortal";
 
@@ -30,6 +31,32 @@ export function createPortalSceneWorld() {
   const ambient=new THREE.HemisphereLight(0x9ca9cc,0x302438,1.4);group.add(ambient);
   const key=new THREE.DirectionalLight(0xffdfb5,2.8);key.position.set(-4,7,5);group.add(key);
   const fill=new THREE.DirectionalLight(0x9caaff,1.3);fill.position.set(5,3,-2);group.add(fill);
+  let disposed=false;
+  const models:THREE.Object3D[]=[];
+  let mixer:THREE.AnimationMixer|undefined;
+  let previousTime:number|undefined;
+  function release(model:THREE.Object3D){
+    const materials=new Set<THREE.Material>(),textures=new Set<THREE.Texture>(),geometries=new Set<THREE.BufferGeometry>();
+    model.traverse(o=>{if(o instanceof THREE.Mesh){geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});
+    materials.forEach(m=>{for(const value of Object.values(m))if(value instanceof THREE.Texture)textures.add(value);m.dispose();});
+    textures.forEach(t=>t.dispose());geometries.forEach(g=>g.dispose());model.removeFromParent();
+  }
+  const loader=new GLTFLoader();
+  function load(url:string|undefined,fallback:THREE.Object3D,animate=false){
+    if(!url)return;
+    loader.load(url,gltf=>{
+      const model=gltf.scene;
+      if(disposed){release(model);return;}
+      model.position.copy(fallback.position);
+      model.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true;}});
+      group.add(model);models.push(model);fallback.visible=false;
+      if(animate&&gltf.animations.length){mixer=new THREE.AnimationMixer(model);mixer.clipAction(gltf.animations[0]).play();}
+    },undefined,()=>{ /* keep fallback if asset unavailable */ });
+  }
+  load(import.meta.env.VITE_PORTAL_MODEL_URL,portal.group);
+  load(import.meta.env.VITE_WIZARD_MODEL_URL,wizard,true);
+  load(import.meta.env.VITE_PORTAL_ENVIRONMENT_URL,new THREE.Group());
+  key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-7;key.shadow.camera.right=7;key.shadow.camera.top=7;key.shadow.camera.bottom=-7;key.shadow.bias=-.0005;
   return {
     group,
     update(seconds:number,progress:number,reducedMotion=false) {
@@ -37,9 +64,10 @@ export function createPortalSceneWorld() {
       energy.update(seconds,amount,reducedMotion);
       portal.update(amount);
       wizard.rotation.y=reducedMotion?0:Math.sin(seconds*.8)*.16;
+      if(!reducedMotion&&previousTime!==undefined)mixer?.update(Math.min(.1,Math.max(0,seconds-previousTime)));previousTime=seconds;
     },
     dispose(){
-      energy.dispose();portal.dispose();group.removeFromParent();
+      disposed=true;mixer?.stopAllAction();models.forEach(release);energy.dispose();portal.dispose();group.removeFromParent();
       geometries.forEach(g=>g.dispose());
       [stone,floor,rune,cloth,skin].forEach(m=>m.dispose());
     }
