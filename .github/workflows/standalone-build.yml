@@ -19,3 +19,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run test
       - run: bun run build
+      - name: Verify deployable portal assets
+        run: |
+          for model in portal forest wizard; do
+            cmp "public/assets/portal/$model.glb" ".output/public/assets/portal/$model.glb"
+          done

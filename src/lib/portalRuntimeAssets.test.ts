@@ -1,0 +1,28 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const directory = resolve(process.cwd(), "public/assets/portal");
+const assets = [
+  ["portal.glb", 20 * 1024 * 1024],
+  ["forest.glb", 8 * 1024 * 1024],
+  ["wizard.glb", 4 * 1024 * 1024],
+] as const;
+
+describe("Production portal assets", () => {
+  for (const [file, budget] of assets) {
+    it(`${file} ships as a valid detailed GLB within its size budget`, () => {
+      const bytes = readFileSync(resolve(directory, file));
+      expect(bytes.toString("ascii", 0, 4)).toBe("glTF");
+      expect(bytes.readUInt32LE(4)).toBe(2);
+      expect(bytes.readUInt32LE(8)).toBe(bytes.length);
+      expect(bytes.length).toBeLessThanOrEqual(budget);
+      const jsonLength = bytes.readUInt32LE(12);
+      expect(bytes.toString("ascii", 16, 20)).toBe("JSON");
+      expect(jsonLength + 20).toBeLessThan(bytes.length);
+      const document = JSON.parse(bytes.toString("utf8", 20, 20 + jsonLength));
+      expect(document.asset.version).toBe("2.0");
+      expect(document.meshes.length).toBeGreaterThan(50);
+    });
+  }
+});
