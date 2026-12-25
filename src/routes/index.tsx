@@ -126,6 +126,7 @@ import {
   bardicInspirationDieAtLevel,
   canUsePeerlessSkill,
   valorExtraAttackCount,
+  canReplaceValorAttackWithCantrip,
   canUseValorBattleMagic,
   peerlessSkillTotal,
   danceUnarmedDamageFormula,
@@ -7318,10 +7319,26 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                             {(() => {
                               const bardLevel = character.classLevels.find((item) => item.classId === "bard")?.level ?? 0;
                               const attackCount = valorExtraAttackCount(bardLevel, character.subclasses?.bard);
+                              const eligibleCantrips = selectedBardCantrips(character, bardSpellList)
+                                .map((spellId) => bardSpellList.find((spell) => spell.id === spellId))
+                                .filter((spell): spell is SpellRule => !!spell && canReplaceValorAttackWithCantrip(
+                                  bardLevel,
+                                  character.subclasses?.bard,
+                                  spell.level === 0,
+                                  spell.castingTime,
+                                ));
                               return (
-                                <p>
-                                  A Támadás akcióddal {attackCount} támadást hajthatsz végre. Használd a fegyvered támadásgombját kétszer; az egyik támadás helyett egy, 1 akció varázslási idejű bárd cantripet is elvarázsolhatsz.
-                                </p>
+                                <>
+                                  <p>A Támadás akcióddal {attackCount} támadást hajthatsz végre. Az egyik támadás helyett egy ismert bárd varázstrükköt mondhatsz el, ha annak varázslási ideje 1 akció.</p>
+                                  <div className="ddb-feature-actions">
+                                    {eligibleCantrips.map((spell) => (
+                                      <button key={spell.id} type="button" className="ddb-secondary-button" disabled={!rollReady} onClick={() => void castSpell(spell)}>
+                                        {spellDisplayName(spell)} · Extra támadásként
+                                      </button>
+                                    ))}
+                                  </div>
+                                  <small>A varázstrükk aktiválása nem vonja le automatikusan a támadásaid számát; az adott körben egy támadást helyettesít.</small>
+                                </>
                               );
                             })()}
                           </div>
