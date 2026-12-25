@@ -17,6 +17,7 @@ jobs:
       - run: blender --background --python-expr "import numpy; print(numpy.__version__)" --python-exit-code 1
       - run: blender --background --factory-startup --python-exit-code 1 --python assets/blender/generate_portal.py
       - run: test -s build/assets/portal.glb && test -s build/assets/portal.blend && test -s build/assets/portal.png && test -s build/assets/forest.glb && test -s build/assets/forest.blend
+      - run: python3 assets/blender/report_assets.py
       - uses: actions/upload-artifact@v4
         with:
           name: blender-portal
