@@ -151,6 +151,17 @@ for side in [-1,1]:
         x=side*(3.4+j*.65)
         for k in range(random.randint(1,4)):
             block('Broken ruin wall',(x,2.1,.23+k*.46),(.62,.65,.44),random.uniform(-.08,.08))
+# Layered canopy clusters: irregular low-poly foliage with varied tones.
+canopy=[material('Canopy %d'%i,(.025+i*.009,.065+i*.018,.022+i*.004),.94) for i in range(4)]
+for ob in list(bpy.context.scene.objects):
+    if not ob.name.startswith('Twisted branch'):continue
+    tip=Vector(ob.data.vertices[-1].co)
+    for k in range(3):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=1,location=tip+Vector((random.uniform(-.65,.65),random.uniform(-.65,.65),random.uniform(-.15,.5))))
+        crown=bpy.context.object;crown.name='Oak canopy cluster'
+        crown.scale=(random.uniform(.65,1.3),random.uniform(.65,1.3),random.uniform(.35,.8))
+        for v in crown.data.vertices:v.co*=random.uniform(.82,1.18)
+        crown.data.materials.append(random.choice(canopy))
 # Fern leaflets combined in one mesh per material.
 for mat in foliage:
     verts=[];faces=[]
@@ -178,6 +189,15 @@ def aim(o,target):o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z
 bpy.ops.object.camera_add(location=(3,-12,4.5));cam=bpy.context.object;aim(cam,(0,0,2));bpy.context.scene.camera=cam
 for loc,power,color,size in [((-4,-5,7),1800,(.65,.78,1),5),((4,2,5),1100,(.8,.65,1),4)]:
     bpy.ops.object.light_add(type='AREA',location=loc);o=bpy.context.object;o.data.energy=power;o.data.color=color;o.data.shape='DISK';o.data.size=size;aim(o,(0,0,2))
+# Preview-only moonlight and thin volumetric haze.
+bpy.ops.object.light_add(type='SUN',location=(-4,3,9))
+moon=bpy.context.object;moon.name='Moonlight';moon.data.energy=1.2;moon.data.color=(.55,.68,1);moon.data.angle=.045;aim(moon,(0,0,0))
+bpy.ops.mesh.primitive_cube_add(size=1,location=(0,0,4))
+fog=bpy.context.object;fog.name='Preview atmospheric haze';fog.scale=(25,25,9)
+fm=bpy.data.materials.new('Atmospheric haze');fm.use_nodes=True
+nodes=fm.node_tree.nodes;nodes.clear()
+volume=nodes.new('ShaderNodeVolumePrincipled');volume.inputs['Density'].default_value=.018;volume.inputs['Anisotropy'].default_value=.35
+output=nodes.new('ShaderNodeOutputMaterial');fm.node_tree.links.new(volume.outputs['Volume'],output.inputs['Volume']);fog.data.materials.append(fm)
 scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=96;scene.cycles.use_denoising=False
 scene.render.resolution_x=900;scene.render.resolution_y=900;scene.render.resolution_percentage=100
 scene.render.filepath=os.path.abspath(out+'/portal.png');bpy.ops.render.render(write_still=True)
