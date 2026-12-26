@@ -16,6 +16,30 @@ const RAILS:readonly (readonly RoomPoint[])[]=[
 ];
 // Silhouette traced in full-image coordinates from integrated-study.jpg.
 const TOWER:readonly RoomPoint[]=[[787,323],[794,323],[794,330],[801,330],[801,326],[808,329],[808,337],[815,337],[815,343],[824,343],[824,337],[832,337],[836,349],[836,374],[849,374],[855,380],[865,376],[876,379],[886,386],[891,399],[891,416],[878,416],[878,396],[873,389],[866,390],[862,398],[862,415],[851,415],[851,397],[846,390],[840,391],[836,400],[836,418],[822,421],[810,413],[801,420],[789,416],[789,379],[787,369]];
+// Wick positions measured on the 1536 × 864 room artwork.
+const CANDLES:readonly (readonly [number,number,number])[]=[
+ [140,114,10],[157,117,9],[185,127,7],[209,106,12],[237,130,8],[268,117,10],[285,136,7],[302,125,10],
+ [742,167,8],[758,170,7],[782,174,6],[791,166,9],[808,180,5],[825,172,8],[840,173,7],
+ [1088,128,9],[1106,122,10],[1122,139,7],[1152,112,12],[1174,137,7],[1204,118,10],[1218,136,7],[1232,120,10],
+ [389,232,10],[419,237,9],[604,247,6],[621,248,7],[965,249,8],[1285,235,10],
+ [255,347,7],[267,339,9],[285,335,11],[299,343,8],[312,345,8],[1139,473,13]
+];
+function drawCandles(ctx:CanvasRenderingContext2D,background:HTMLImageElement,time:number){
+  CANDLES.forEach(([x,y,h],i)=>{
+    const phase=i*2.399, sway=Math.sin(time*5.1+phase)*h*.11+Math.sin(time*9.3+phase*2)*h*.05;
+    const stretch=1+Math.sin(time*7.2+phase)*.12+Math.sin(time*3.1+phase)*.08;
+    const w=h*.65;
+    ctx.save();
+    // Warp only the photographed flame, with a soft edge and anchored wick.
+    ctx.beginPath();ctx.ellipse(x,y-h*.45,w,h*.75,0,0,Math.PI*2);ctx.clip();
+    ctx.drawImage(background,x-w,y-h*1.25,w*2,h*1.3,x-w+sway,y-h*1.25*stretch,w*2,h*1.3*stretch);
+    ctx.restore();
+    const radius=h*3.5, glow=ctx.createRadialGradient(x,y-h*.45,0,x,y-h*.45,radius);
+    glow.addColorStop(0,"rgba(255,179,73,"+(.045+.025*Math.sin(time*4.3+phase))+")");
+    glow.addColorStop(1,"rgba(255,179,73,0)");
+    ctx.save();ctx.globalCompositeOperation="screen";ctx.fillStyle=glow;ctx.fillRect(x-radius,y-h*.45-radius,radius*2,radius*2);ctx.restore();
+  });
+}
 function loadImage(src:string):Promise<HTMLImageElement>{return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});}
 export function IntegratedRoomParty(){
   const ref=useRef<HTMLCanvasElement>(null),[live,setLive]=useState(false);
@@ -44,6 +68,7 @@ export function IntegratedRoomParty(){
         // A live flow field and damped elastic canopies are independent of
         // the static photograph and never modify the VTT or room state.
         nature.render(natureState);ctx.drawImage(nature.canvas,0,0);
+        drawCandles(ctx,background,elapsed);
         // Subtle, fleeting rune in the ruin: an actual ambient easter egg.
         const pulse=Math.max(0,Math.sin((elapsed%19)/19*Math.PI*2))**16;
         if(pulse>.03){
