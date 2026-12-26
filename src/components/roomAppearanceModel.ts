@@ -26,8 +26,8 @@ export const defaultRoomAppearance: RoomAppearance = {
 export function normalizeRoomAppearance(value: unknown): RoomAppearance {
   const input = value && typeof value === "object" ? value as Record<string, unknown> : {};
   return {
-    environment: environments.find(([id]) => id === input.environment)?.[0] ?? defaultRoomAppearance.environment,
-    background: backgrounds.find(([id]) => id === input.background)?.[0] ?? defaultRoomAppearance.background,
-    table: tables.find(([id]) => id === input.table)?.[0] ?? defaultRoomAppearance.table,
+    environment: environments.find(([id]) => id === input["environment"])?.[0] ?? defaultRoomAppearance.environment,
+    background: backgrounds.find(([id]) => id === input["background"])?.[0] ?? defaultRoomAppearance.background,
+    table: tables.find(([id]) => id === input["table"])?.[0] ?? defaultRoomAppearance.table,
   };
 }

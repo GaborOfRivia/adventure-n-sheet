@@ -42,7 +42,7 @@ export function GameMasterRoom({ heading, onBack }: { heading: RefObject<HTMLHea
     try { localStorage.setItem(storageKey(active), value); setNotice("Mentve ezen az eszközön."); }
     catch { setNotice("A jegyzet nem menthető ezen az eszközön."); }
   }
-  if (showMap) return <BattlemapWorkspace initialTool={showMap==="effects"?"effects":undefined} onBack={()=>setShowMap(null)} roomAppearance={appearance} roomControls={roomControls} />;
+  if (showMap) return <BattlemapWorkspace {...(showMap==="effects"?{initialTool:"effects" as const}:{})} onBack={()=>setShowMap(null)} roomAppearance={appearance} roomControls={roomControls} />;
   return <section className="ans-hall ans-role-hall ans-dm-hall ans-modular-room" aria-label="Játékmester főmenü">
     <button className="ans-role-return" type="button" onClick={onBack}><ArrowLeft size={17} aria-hidden="true" /> Szerepválasztás</button>
     <header className="ans-hall-header"><h1 ref={heading} tabIndex={-1}>A játékmester szobája</h1></header>

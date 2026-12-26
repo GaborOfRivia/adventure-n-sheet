@@ -57,9 +57,9 @@ describe("battlemap workspace",()=>{
     ]){
       await render(appearance);
       const scenery=container.querySelector<HTMLElement>(".ans-room-scenery")!;
-      expect(scenery.dataset.environment).toBe(appearance.environment);
-      expect(scenery.dataset.background).toBe(appearance.background);
-      expect(scenery.dataset.table).toBe(appearance.table);
+      expect(scenery.dataset["environment"]).toBe(appearance.environment);
+      expect(scenery.dataset["background"]).toBe(appearance.background);
+      expect(scenery.dataset["table"]).toBe(appearance.table);
       expect(container.querySelector(".ans-map-viewport")).toBe(viewport);
       expect(container.querySelector(".ans-map-plane img")).toBe(img);
       expect(container.querySelector(".ans-map-layer")).toBe(mapLayer);

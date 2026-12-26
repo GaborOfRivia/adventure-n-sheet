@@ -121,7 +121,7 @@ describe("Authenticated portal and complete role menu", () => {
     toDm();
     click(".ans-room-toggle");
     const select = (index: number, value: string) => {
-      const field = container.querySelectorAll<HTMLSelectElement>(".ans-room-fields select")[index];
+      const field = container.querySelectorAll<HTMLSelectElement>(".ans-room-fields select")[index]!;
       act(() => { field.value = value; field.dispatchEvent(new Event("change", { bubbles: true })); });
     };
     select(0, "stone");
@@ -132,12 +132,12 @@ describe("Authenticated portal and complete role menu", () => {
     select(2, "obsidian");
     click("[data-map-tool] button");
     const scenery = container.querySelector<HTMLElement>(".ans-room-scenery")!;
-    expect(scenery.dataset.environment).toBe("stone");
-    expect(scenery.dataset.background).toBe("moon");
-    expect(scenery.dataset.table).toBe("obsidian");
+    expect(scenery.dataset["environment"]).toBe("stone");
+    expect(scenery.dataset["background"]).toBe("moon");
+    expect(scenery.dataset["table"]).toBe("obsidian");
     click(".ans-role-return");
     click(".ans-role-card--dm");
-    expect(container.querySelector<HTMLElement>(".ans-room-scenery")?.dataset.table).toBe("obsidian");
+    expect(container.querySelector<HTMLElement>(".ans-room-scenery")?.dataset["table"]).toBe("obsidian");
     click(".ans-room-toggle");
     click(".ans-room-fields button");
     expect(JSON.parse(localStorage.getItem(DM_ROOM_KEY)!)).toEqual({environment:"study",background:"amber",table:"oak"});
