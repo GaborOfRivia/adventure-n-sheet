@@ -24,40 +24,26 @@ type DragonFlight = { start:number; duration:number; direction:number; lane:numb
 export function nextDragon(now:number):DragonFlight {
   return {start:now+(now===0?3:18+Math.random()*20),duration:9+Math.random()*4,direction:Math.random()<.5?1:-1,lane:105+Math.random()*65};
 }
-export function drawDragon(ctx:CanvasRenderingContext2D,flight:DragonFlight,elapsed:number){
+export const DRAGON_SPRITE=ROOT+"1798322523235.png";
+export function drawDragon(ctx:CanvasRenderingContext2D,flight:DragonFlight,elapsed:number,sprite:HTMLImageElement|null){
   const t=(elapsed-flight.start)/flight.duration;
-  if(t<0||t>1)return;
+  if(t<0||t>1||!sprite||!sprite.naturalWidth)return;
   const x=flight.direction===1?-100+1100*t:1000-1100*t;
   const y=flight.lane+Math.sin(t*Math.PI)*28+Math.sin(t*12)*3;
-  const flap=Math.sin((elapsed-flight.start)*Math.PI*2*1.35);
   const scale=.75+.2*Math.sin(t*Math.PI);
+  const frame=Math.floor((elapsed-flight.start)*10)%8;
+  const fw=sprite.naturalWidth/4,fh=sprite.naturalHeight/2;
   ctx.save();
   ctx.fillStyle="rgba(12,10,8,.13)";
   ctx.beginPath();ctx.ellipse(x+20,y+125,39*scale,9*scale,0,0,Math.PI*2);ctx.fill();
-  ctx.restore();
-  ctx.save();ctx.translate(x,y);ctx.scale(scale*flight.direction,scale);
+  ctx.translate(x,y);ctx.scale(scale*flight.direction,scale);
   ctx.rotate(Math.cos(t*Math.PI)*.07);
-  // Articulated membrane wings, with curved spars and a separate body silhouette.
-  for(const side of [-1,1]){
-    ctx.save();ctx.scale(1,side);
-    const lift=24+flap*13+side*3;
-    ctx.beginPath();ctx.moveTo(6,0);ctx.quadraticCurveTo(-3,lift*.8,-24,lift);
-    ctx.lineTo(-42,lift*.74);ctx.quadraticCurveTo(-29,lift*.45,-31,lift*.27);
-    ctx.quadraticCurveTo(-18,lift*.38,-19,lift*.12);ctx.lineTo(-7,1);ctx.closePath();
-    ctx.fillStyle=side===1?"#574439":"#796052";ctx.fill();
-    ctx.strokeStyle="#342a25";ctx.lineWidth=1.2;ctx.stroke();
-    ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-24,lift);ctx.moveTo(6,0);ctx.lineTo(-31,lift*.27);ctx.stroke();ctx.restore();
-  }
-  ctx.beginPath();ctx.moveTo(-12,0);ctx.bezierCurveTo(-30,5,-39,-9+flap*3,-58,2);ctx.strokeStyle="#40352c";ctx.lineWidth=4;ctx.lineCap="round";ctx.stroke();
-  ctx.fillStyle="#554638";ctx.beginPath();ctx.ellipse(-3,0,16,5.5,0,0,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.moveTo(5,-3);ctx.quadraticCurveTo(15,-9,21,-4);ctx.lineTo(29,-2);ctx.lineTo(27,2);ctx.lineTo(17,3);ctx.lineTo(7,4);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#b49b70";ctx.beginPath();ctx.moveTo(17,-4);ctx.lineTo(12,-10);ctx.lineTo(21,-5);ctx.fill();
+  ctx.drawImage(sprite,(frame%4)*fw,Math.floor(frame/4)*fh,fw,fh,-72,-72,144,144);
   ctx.restore();
 }
-
 export async function createLiveDiorama(canvas:HTMLCanvasElement,onReady:()=>void){
   const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw Error("Canvas unavailable");
-  const [background,...sprites]=await Promise.all([image(DIORAMA_BACKGROUND),...DIORAMA_SPRITES.map(image)]);
+  const [background,dragonSprite,...sprites]=await Promise.all([image(DIORAMA_BACKGROUND),image(DRAGON_SPRITE).catch(()=>null),...DIORAMA_SPRITES.map(image)]);
   if(!background)throw Error("Background unavailable");
   canvas.width=W;canvas.height=H;
   let state=initialDioramaState(),elapsed=0,frame=0,last=0,disposed=false;
@@ -104,7 +90,7 @@ export async function createLiveDiorama(canvas:HTMLCanvasElement,onReady:()=>voi
       }
     }
     occluders.forEach(shape=>{ctx.save();polygon(ctx,shape);ctx.clip();ctx.drawImage(background!,0,0,W,H);ctx.restore();});
-    drawDragon(ctx,dragon,elapsed);
+    drawDragon(ctx,dragon,elapsed,dragonSprite);
   }
   function tick(now:number){frame=0;if(disposed||motion.matches||document.hidden)return;
     if(!last||now-last>=33){const dt=last?Math.min(.2,(now-last)/1000):0;last=now;elapsed+=dt;if(elapsed>dragon.start+dragon.duration)dragon=nextDragon(elapsed);state=stepDiorama(state,dt);draw();}
