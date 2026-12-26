@@ -20,24 +20,48 @@ const occluders:readonly (readonly DioramaPoint[])[]=[
 function polygon(ctx:CanvasRenderingContext2D,points:readonly DioramaPoint[]){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();}
 function image(src:string):Promise<HTMLImageElement>{return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});}
 
-type DragonFlight = { start:number; duration:number; direction:number; lane:number };
-export function nextDragon(now:number):DragonFlight {
-  return {start:now+(now===0?3:18+Math.random()*20),duration:9+Math.random()*4,direction:Math.random()<.5?1:-1,lane:105+Math.random()*65};
+// Cubic flight corridors in the miniature's local coordinates. Interior
+// endpoints fade into cover rather than visibly popping into existence.
+export const DRAGON_ROUTES = [
+  [[-100,105],[200,35],[680,220],[1000,90]],
+  [[1000,175],[720,45],[230,60],[-100,220]],
+  [[560,80],[650,30],[780,110],[1000,160]],
+  [[-100,160],[100,70],[210,140],[240,240]],
+  [[1000,100],[850,55],[690,180],[805,285]],
+  [[210,210],[300,45],[620,15],[1000,70]],
+  [[1000,230],[760,330],[320,45],[-100,75]],
+  [[-100,65],[250,180],[650,15],[560,80]],
+] as const;
+type DragonFlight = { start:number; duration:number; route:number; visited:readonly number[]; drift:number; size:number };
+export function nextDragon(now:number,previous?:DragonFlight,random:()=>number=Math.random):DragonFlight {
+  const remaining=DRAGON_ROUTES.map((_,i)=>i).filter(i=>!previous?.visited.includes(i));
+  const options=remaining.length?remaining:DRAGON_ROUTES.map((_,i)=>i).filter(i=>i!==previous?.route);
+  const route=options[Math.min(options.length-1,Math.floor(random()*options.length))]!;
+  return {start:now+(now===0?3:18+random()*20),duration:8+random()*6,route,visited:remaining.length?[...(previous?.visited??[]),route]:[route],drift:(random()-.5)*36,size:.8+random()*.25};
+}
+export function dragonPose(flight:DragonFlight,t:number){
+  const [a,b,c,d]=DRAGON_ROUTES[flight.route]!;
+  const u=1-t;
+  const x=u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0];
+  const y=u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1]+Math.sin(t*Math.PI)*flight.drift;
+  const dx=3*u*u*(b[0]-a[0])+6*u*t*(c[0]-b[0])+3*t*t*(d[0]-c[0]);
+  const dy=3*u*u*(b[1]-a[1])+6*u*t*(c[1]-b[1])+3*t*t*(d[1]-c[1])+Math.cos(t*Math.PI)*Math.PI*flight.drift;
+  const fade=Math.min(1,t*9,(1-t)*9);
+  return {x,y,facing:dx>=0?1:-1,bank:Math.max(-.25,Math.min(.25,Math.atan2(dy,Math.max(1,Math.abs(dx)))*.35)),alpha:Math.max(0,fade),scale:flight.size*(.75+.2*Math.sin(t*Math.PI))};
 }
 export const DRAGON_SPRITE=ROOT+"1798322523235.png";
 export function drawDragon(ctx:CanvasRenderingContext2D,flight:DragonFlight,elapsed:number,sprite:HTMLImageElement|null){
   const t=(elapsed-flight.start)/flight.duration;
   if(t<0||t>1||!sprite||!sprite.naturalWidth)return;
-  const x=flight.direction===1?-100+1100*t:1000-1100*t;
-  const y=flight.lane+Math.sin(t*Math.PI)*28+Math.sin(t*12)*3;
-  const scale=.75+.2*Math.sin(t*Math.PI);
+  const {x,y,scale,facing,bank,alpha}=dragonPose(flight,t);
   const frame=Math.floor((elapsed-flight.start)*10)%8;
   const fw=sprite.naturalWidth/4,fh=sprite.naturalHeight/2;
   ctx.save();
+  ctx.globalAlpha=alpha;
   ctx.fillStyle="rgba(12,10,8,.13)";
   ctx.beginPath();ctx.ellipse(x+20,y+125,39*scale,9*scale,0,0,Math.PI*2);ctx.fill();
-  ctx.translate(x,y);ctx.scale(scale*flight.direction,scale);
-  ctx.rotate(Math.cos(t*Math.PI)*.07);
+  ctx.translate(x,y);ctx.scale(scale*facing,scale);
+  ctx.rotate(bank*facing);
   ctx.drawImage(sprite,(frame%4)*fw,Math.floor(frame/4)*fh,fw,fh,-72,-72,144,144);
   ctx.restore();
 }
@@ -93,7 +117,7 @@ export async function createLiveDiorama(canvas:HTMLCanvasElement,onReady:()=>voi
     drawDragon(ctx,dragon,elapsed,dragonSprite);
   }
   function tick(now:number){frame=0;if(disposed||motion.matches||document.hidden)return;
-    if(!last||now-last>=33){const dt=last?Math.min(.2,(now-last)/1000):0;last=now;elapsed+=dt;if(elapsed>dragon.start+dragon.duration)dragon=nextDragon(elapsed);state=stepDiorama(state,dt);draw();}
+    if(!last||now-last>=33){const dt=last?Math.min(.2,(now-last)/1000):0;last=now;elapsed+=dt;if(elapsed>dragon.start+dragon.duration)dragon=nextDragon(elapsed,dragon);state=stepDiorama(state,dt);draw();}
     frame=requestAnimationFrame(tick);
   }
   function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(!disposed&&!motion.matches&&!document.hidden)frame=requestAnimationFrame(tick);}
