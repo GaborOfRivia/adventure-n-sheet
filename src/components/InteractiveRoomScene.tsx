@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { OriginalDiorama } from "./OriginalDiorama";
 import { MINIATURE_PLACEMENT, PORTRAIT_PLACEMENT, MINIATURE_SHAPE, MINIATURE_FOOTPRINT, roomTargets, portraitTargets, shapeClip, shapeOutline, type RoomAction } from "./roomInteractionModel";
 import type { RoomAppearance } from "./roomAppearanceModel";
-export const PORTRAIT_ART="/assets/dm-room/interactive-study-portrait.webp";
+export const PORTRAIT_ART="/assets/dm-room/interactive-study-portrait-aligned.webp";
 export const ROOM_ART="/assets/dm-room/interactive-study.webp";
 
 export function InteractiveRoomScene({appearance,onAction}:{appearance:RoomAppearance;onAction:(action:RoomAction)=>void}){

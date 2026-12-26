@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { MINIATURE_PLACEMENT, PORTRAIT_PLACEMENT, miniatureShapeAt, roomTargets, portraitTargets, shapeClip, shapeOutline } from "./roomInteractionModel";
+import { MINIATURE_ASPECT, MINIATURE_PLACEMENT, PORTRAIT_PLACEMENT, miniatureShapeAt, roomTargets, portraitTargets, shapeClip, shapeOutline } from "./roomInteractionModel";
 describe("interactive room geometry",()=>{
+  it("preserves the original image projection on desktop and mobile, without stretching",()=>{
+    expect((MINIATURE_PLACEMENT.width/ MINIATURE_PLACEMENT.height)*(16/9)).toBeCloseTo(MINIATURE_ASPECT,10);
+    expect((PORTRAIT_PLACEMENT.width/PORTRAIT_PLACEMENT.height)*(2/3)).toBeCloseTo(MINIATURE_ASPECT,10);
+  });
   for(const [layout,targets,placement] of [
     ["landscape",roomTargets,MINIATURE_PLACEMENT],
     ["portrait",portraitTargets,PORTRAIT_PLACEMENT],
