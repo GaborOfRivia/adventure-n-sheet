@@ -75,9 +75,10 @@ describe("battlemap workspace",()=>{
     expect(JSON.stringify(localStorage)).toBe(initialStorage);
   });
 
-  it("applies a saved room preset through the real DM workspace without changing the open map or selected token", async () => {
+  it("ignores old room presets in the real DM workspace without changing the map or selected token", async () => {
     const appearance = { environment: "astral", background: "stars", table: "obsidian" };
     localStorage.setItem(DM_ROOM_PRESETS_KEY, JSON.stringify([{ name: "Csillagok", appearance }]));
+    localStorage.setItem(DM_ROOM_KEY,JSON.stringify(appearance));
     vi.mocked(readTokens).mockResolvedValueOnce([{ id: "hero", name: "Hős", x: 300, y: 500, scale: 1, rotation: 0, style: "topdown" }]);
     await act(async () => root.render(<GameMasterRoom heading={{ current: null }} onBack={() => {}} onOpenCharacter={()=>{}} />));
     await act(async () => container.querySelector<HTMLButtonElement>('[data-target="miniature"]')!.click());
@@ -89,15 +90,14 @@ describe("battlemap workspace",()=>{
     await act(async () => container.querySelector<HTMLButtonElement>(".ans-map-view-toggle")!.click());
     const token = container.querySelector<HTMLButtonElement>('[data-token-id="hero"]')!;
     await act(async () => token.click());
-    await act(async () => container.querySelector<HTMLButtonElement>(".ans-room-toggle")!.click());
     const mapLayer = container.querySelector(".ans-map-layer")!;
     const position = token.getAttribute("style");
     const camera = mapLayer.getAttribute("style");
     const before = Object.entries(localStorage).filter(([key]) => key !== DM_ROOM_KEY);
     const mapWrites = vi.mocked(saveLocalMap).mock.calls.length;
     const tokenWrites = vi.mocked(saveTokens).mock.calls.length;
-    const select = container.querySelector<HTMLSelectElement>('[aria-label="Mentett összeállítások"]')!;
-    await act(async () => { select.value = "Csillagok"; select.dispatchEvent(new Event("change", { bubbles: true })); });
+    expect(container.querySelector('.ans-map-room-controls,.ans-room-toggle,[aria-label="Mentett összeállítások"]')).toBeNull();
+    expect(container.querySelector<HTMLElement>(".ans-room-scenery")?.dataset).toMatchObject({environment:"study",background:"daylight",table:"oak"});
     expect(JSON.parse(localStorage.getItem(DM_ROOM_KEY)!)).toEqual(appearance);
     expect(container.querySelector(".ans-map-plane img")).toBe(img);
     expect(container.querySelector(".ans-map-layer")).toBe(mapLayer);

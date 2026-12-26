@@ -1,15 +1,20 @@
 import { ROOM_IMAGE_WIDTH,ROOM_IMAGE_HEIGHT,type RoomPoint } from "@/lib/integratedRoomParty";
-import { WATER_REACHES,WIND_TREES,bendAt,flowOffset,positiveMod,type NatureState } from "@/lib/roomNature";
+import { ROOM_WATER_OCCLUDERS } from "@/lib/roomLife";
+import { WATER_REACHES,WIND_TREES,bendAt,positiveMod,type NatureState } from "@/lib/roomNature";
 
 function surface(w:number,h:number){const c=document.createElement("canvas");c.width=w;c.height=h;return c;}
 type Patch=ReturnType<typeof makePatch>;
-function makePatch(shape:readonly RoomPoint[]){
+function makePatch(shape:readonly RoomPoint[],occluders:readonly (readonly RoomPoint[])[]=[]){
   const x=Math.floor(Math.min(...shape.map(p=>p[0])))-5,y=Math.floor(Math.min(...shape.map(p=>p[1])))-5;
   const w=Math.ceil(Math.max(...shape.map(p=>p[0])))-x+5,h=Math.ceil(Math.max(...shape.map(p=>p[1])))-y+5;
   const canvas=surface(w,h),ctx=canvas.getContext("2d")!,mask=surface(w,h),m=mask.getContext("2d")!;
   m.beginPath();shape.forEach(([px,py],i)=>i?m.lineTo(px-x,py-y):m.moveTo(px-x,py-y));m.closePath();m.clip();
   // Blur *inside* the outline only: no changed pixels outside the authored mask.
   m.filter="blur(2px)";m.fillStyle="white";m.fill();m.filter="none";
+  // Hard exclusion of solid objects with a small safety margin. Applied to
+  // the mask, not the photograph, so the exact stone pixels remain unmodified.
+  m.globalCompositeOperation="destination-out";m.fillStyle="black";m.strokeStyle="black";m.lineWidth=3;m.lineJoin="round";
+  for(const hole of occluders){m.beginPath();hole.forEach(([px,py],i)=>i?m.lineTo(px-x,py-y):m.moveTo(px-x,py-y));m.closePath();m.fill();m.stroke();}
   return {x,y,w,h,canvas,ctx,mask};
 }
 function finish(p:Patch,ctx:CanvasRenderingContext2D){
@@ -20,9 +25,9 @@ function randomFor(seed:number){let n=seed;return ()=>{n=(n*1664525+1013904223)>
 export function createRoomNatureRenderer(background:HTMLImageElement){
   const canvas=surface(ROOM_IMAGE_WIDTH,ROOM_IMAGE_HEIGHT),ctx=canvas.getContext("2d")!;
   const waters=WATER_REACHES.map((reach,i)=>{
-    const p=makePatch(reach.shape),rand=randomFor(391+i*29);
-    const streaks=Array.from({length:Math.max(14,Math.floor(p.w*p.h/105))},()=>({
-      x:rand()*p.w,y:rand()*p.h,speed:.65+rand()*.65,length:4+rand()*11,alpha:.09+rand()*.19,phase:rand()*Math.PI*2,
+    const p=makePatch(reach.shape,ROOM_WATER_OCCLUDERS),rand=randomFor(391+i*29);
+    const streaks=Array.from({length:Math.max(14,Math.floor(p.w*p.h/80))},()=>({
+      x:rand()*p.w,y:rand()*p.h,speed:.65+rand()*.65,length:5+rand()*12,alpha:.13+rand()*.24,phase:rand()*Math.PI*2,
     }));
     return {p,reach,streaks};
   });
@@ -33,13 +38,9 @@ export function createRoomNatureRenderer(background:HTMLImageElement){
     for(const {p,reach,streaks} of waters){
       const c=p.ctx, t=state.time; c.clearRect(0,0,p.w,p.h);
       const [vx,vy]=reach.velocity, v=Math.hypot(vx,vy),ux=vx/v,uy=vy/v;
-      // Small image-space refractive cells travel in the same direction as
-      // the surface flow. Sampling the supplied art retains its reflections.
-      for(let y=0;y<p.h;y+=4)for(let x=0;x<p.w;x+=8){
-        const w=Math.min(8,p.w-x),h=Math.min(4,p.h-y);
-        const [dx,dy]=flowOffset(t,p.x+x,p.y+y,reach.velocity,reach.foam);
-        c.drawImage(background,p.x+x-dx,p.y+y-dy,w,h,x,y,w,h);
-      }
+      // Never resample or warp the photograph in the water pass. Only the
+      // independent moving specular/foam layer is rendered over open water.
+      // This keeps rock silhouettes, reeds, and the riverbed perfectly fixed.
       // Advected glints / foam flecks follow the current; staggered seeds,
       // tapering ends and edge fading prevent a visible reset at the banks.
       c.lineCap="round";
