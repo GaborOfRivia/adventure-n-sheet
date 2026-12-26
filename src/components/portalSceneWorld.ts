@@ -30,10 +30,13 @@ export function createPortalSceneWorld(onStatus?: (status: PortalAssetStatus) =>
   mesh(new THREE.SphereGeometry(.24,24,16),skin,0,1.55,0,wizard);
   mesh(new THREE.CylinderGeometry(.48,.48,.07,32),cloth,0,1.79,0,wizard);
   mesh(new THREE.ConeGeometry(.34,.7,24),cloth,0,2.12,0,wizard);
-  const ambient=new THREE.HemisphereLight(0xb7c7e4,0x665041,1.85);group.add(ambient);
-  const key=new THREE.DirectionalLight(0xffe1b8,2.05);key.position.set(-4,7,5);group.add(key);
-  const fill=new THREE.DirectionalLight(0xa6c8ff,1.6);fill.position.set(5,3,-2);group.add(fill);
-  const staffGlow=new THREE.PointLight(0xb18aff,2.2,3.8,2);
+  const ambient=new THREE.HemisphereLight(0xc3d4f0,0x8c755e,2.38);group.add(ambient);
+  const key=new THREE.DirectionalLight(0xffe1b8,2.85);key.position.set(-4,7,5);group.add(key);
+  const fill=new THREE.DirectionalLight(0xa6c8ff,1.85);fill.position.set(5,3,-2);group.add(fill);
+  // A soft frontal fill reveals robe folds and embroidery without flattening the forest.
+  const characterFill=new THREE.PointLight(0xffe4c8,11,8,2);
+  characterFill.position.set(-3.2,2.75,3.15);group.add(characterFill);
+  const staffGlow=new THREE.PointLight(0xb18aff,1.65,3.8,2);
   staffGlow.position.set(-2.13,2.42,.9);group.add(staffGlow);
   let disposed=false;
   const models:THREE.Object3D[]=[];
@@ -74,7 +77,7 @@ export function createPortalSceneWorld(onStatus?: (status: PortalAssetStatus) =>
     update(seconds:number,progress:number,reducedMotion=false) {
       const amount=THREE.MathUtils.clamp(progress,0,1);
       energy.update(seconds,amount,reducedMotion);
-      staffGlow.intensity=2.2+amount*1.5;
+      staffGlow.intensity=1.65+amount*1.5;
       portal.update(amount);
       wizard.rotation.y=reducedMotion?0:Math.sin(seconds*.8)*.16;
       if(loadedWizard&&!mixer)loadedWizard.rotation.y=wizard.rotation.y;
