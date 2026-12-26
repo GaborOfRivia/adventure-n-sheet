@@ -42,8 +42,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function mount(onSelect = vi.fn(), initiallyEntered = false) {
-  await act(async () => root.render(<AdventureEntrance onSelect={onSelect} initiallyEntered={initiallyEntered} />));
+async function mount(onSelect = vi.fn(), initiallyEntered = false, initialRoom: "player"|"dm"="player") {
+  await act(async () => root.render(<AdventureEntrance onSelect={onSelect} initiallyEntered={initiallyEntered} initialRoom={initialRoom} />));
   return onSelect;
 }
 function click(selector: string) {
@@ -120,7 +120,7 @@ describe("Authenticated portal and complete role menu", () => {
   it("persists independent cosmetic selections and keeps them when navigating between room and map", async () => {
     await mount(vi.fn(), true);
     toDm();
-    click(".ans-room-toggle");
+    click(".ans-room-settings");
     const select = (index: number, value: string) => {
       const field = container.querySelectorAll<HTMLSelectElement>(".ans-room-fields select")[index]!;
       act(() => { field.value = value; field.dispatchEvent(new Event("change", { bubbles: true })); });
@@ -128,7 +128,7 @@ describe("Authenticated portal and complete role menu", () => {
     select(0, "stone");
     select(1, "moon");
     expect(JSON.parse(localStorage.getItem(DM_ROOM_KEY)!)).toEqual({environment:"stone",background:"moon",table:"oak"});
-    click(".ans-dm-actions button:first-child");
+    click('[data-target="miniature"]');
     click(".ans-room-toggle");
     select(2, "obsidian");
     click("[data-map-tool] button");
@@ -139,14 +139,14 @@ describe("Authenticated portal and complete role menu", () => {
     click(".ans-role-return");
     click(".ans-role-card--dm");
     expect(container.querySelector<HTMLElement>(".ans-room-scenery")?.dataset["table"]).toBe("obsidian");
-    click(".ans-room-toggle");
+    click(".ans-room-settings");
     click(".ans-room-fields button");
     expect(JSON.parse(localStorage.getItem(DM_ROOM_KEY)!)).toEqual({environment:"study",background:"daylight",table:"oak"});
   });
   it("saves named presets, prevents duplicate names, and restores them across room navigation", async () => {
     await mount(vi.fn(), true);
     toDm();
-    click(".ans-room-toggle");
+    click(".ans-room-settings");
     const choose = (label: string, value: string) => {
       const field = container.querySelector<HTMLSelectElement>('select[aria-label="' + label + '"]')!;
       act(() => { field.value = value; field.dispatchEvent(new Event("change", { bubbles: true })); });
@@ -168,7 +168,7 @@ describe("Authenticated portal and complete role menu", () => {
     expect(save().disabled).toBe(true);
     click(".ans-room-fields button");
     expect(JSON.parse(localStorage.getItem(DM_ROOM_PRESETS_KEY)!)).toEqual(saved);
-    click(".ans-dm-actions button:first-child");
+    click('[data-target="miniature"]');
     click(".ans-room-toggle");
     choose("Mentett összeállítások", "Éjszakai erőd");
     expect(JSON.parse(localStorage.getItem(DM_ROOM_KEY)!)).toEqual(saved[0]!.appearance);
@@ -179,7 +179,7 @@ describe("Authenticated portal and complete role menu", () => {
     click("[data-map-tool] button");
     click(".ans-role-return");
     click(".ans-role-card--dm");
-    click(".ans-room-toggle");
+    click(".ans-room-settings");
     choose("Mentett összeállítások", "Éjszakai erőd");
     click('[aria-label="Kijelölt összeállítás törlése"]');
     expect(JSON.parse(localStorage.getItem(DM_ROOM_PRESETS_KEY)!)).toEqual([]);
@@ -190,8 +190,9 @@ describe("Authenticated portal and complete role menu", () => {
     localStorage.setItem("ans.dm.encounter", "Őrség");
     await mount(vi.fn(), true);
     toDm();
+    click('[data-target="dm-screen"]');
     expect(container.querySelector("textarea")?.value).toBe("Első kampány");
-    click(".ans-dm-tools button:last-child");
+    click(".ans-room-drawer-tools button:nth-child(5)");
     expect(container.querySelector("textarea")?.value).toBe("Őrség");
     click(".ans-role-return");
     expect(container.querySelector(".ans-role-hub")).not.toBeNull();
@@ -200,17 +201,39 @@ describe("Authenticated portal and complete role menu", () => {
     localStorage.setItem("ans.dm.loot", "Aranykulcs");
     await mount(vi.fn(), true);
     toDm();
-    const loot = Array.from(container.querySelectorAll<HTMLButtonElement>(".ans-dm-tools button"))
+    click('[data-target="dm-screen"]');
+    const loot = Array.from(container.querySelectorAll<HTMLButtonElement>(".ans-room-drawer-tools button"))
       .find(button => button.textContent === "Kincsesláda")!;
     act(() => loot.click());
     expect(container.querySelector("textarea")?.value).toBe("Aranykulcs");
-    click(".ans-dm-actions button:first-child");
+    click('[data-target="miniature"]');
     expect(container.querySelector("[data-map-tool]")?.getAttribute("data-map-tool")).toBe("map");
     click("[data-map-tool] button");
-    click(".ans-dm-actions button:last-child");
+    click('[data-target="dm-screen"]');
+    click(".ans-room-drawer-tools button:last-child");
     expect(container.querySelector("[data-map-tool]")?.getAttribute("data-map-tool")).toBe("effects");
     click("[data-map-tool] button");
+    click('[data-target="dm-screen"]');
     expect(container.querySelector("textarea")?.value).toBe("Aranykulcs");
+  });
+  it("uses chair, DM screen and miniature as the actual menu and supports returning to the room", async () => {
+    const select=await mount(vi.fn(),true,"dm");
+    expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
+    expect(container.querySelector(".ans-room-drawer")).toBeNull();
+    expect(container.querySelector(".ans-dm-actions")).toBeNull();
+    expect(container.querySelectorAll(".ans-scene-target--player").length).toBeGreaterThanOrEqual(2);
+    click('[data-target="chair-left"]');
+    expect(select).toHaveBeenLastCalledWith("overview","dm");
+    const canvas=container.querySelector(".ans-original-diorama canvas");
+    click('[data-target="dm-screen"]');
+    expect(container.querySelector(".ans-room-drawer h2")?.textContent).toBe("Játékmesteri eszközök");
+    expect(container.querySelector(".ans-original-diorama canvas")).toBe(canvas);
+    click('[aria-label="Panel bezárása"]');
+    click('[data-target="miniature"]');
+    expect(container.querySelector("[data-map-tool]")?.getAttribute("data-map-tool")).toBe("map");
+    expect(container.querySelector(".ans-interactive-scene")).toBeNull();
+    click("[data-map-tool] button");
+    expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
   });
   it("logs out from the role hub and returns to the portal", async () => {
     await mount(vi.fn(), true);

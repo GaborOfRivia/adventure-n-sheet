@@ -16,9 +16,9 @@ export function DMRoomScenery({ appearance, preview = false }: { appearance: Roo
   </div>;
 }
 
-export function DMRoomControls({ appearance, onChange, notice, presets, onPresetsChange, presetNotice }: {
+export function DMRoomControls({ appearance, onChange, notice, presets, onPresetsChange, presetNotice, alwaysOpen=false }: {
   appearance: RoomAppearance; onChange: (value: RoomAppearance) => void; notice?: string;
-  presets: RoomPreset[]; onPresetsChange: (value: RoomPreset[]) => void; presetNotice?: string;
+  presets: RoomPreset[]; onPresetsChange: (value: RoomPreset[]) => void; presetNotice?: string; alwaysOpen?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -45,10 +45,10 @@ export function DMRoomControls({ appearance, onChange, notice, presets, onPreset
     setSelected(""); setFeedback("Összeállítás törölve. A jelenlegi szoba nem változott.");
   }
   return <div className="ans-room-controls">
-    <button className="ans-room-toggle" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+    {!alwaysOpen && <button className="ans-room-toggle" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
       <SlidersHorizontal size={17} aria-hidden="true" /> Szoba testreszabása
-    </button>
-    {open && <div className="ans-room-fields" aria-label="Szoba megjelenése">
+    </button>}
+    {(alwaysOpen||open) && <div className="ans-room-fields" aria-label="Szoba megjelenése">
       {([
         ["environment", "Környezet", environments],
         ["background", "Háttér", backgrounds],
@@ -62,7 +62,7 @@ export function DMRoomControls({ appearance, onChange, notice, presets, onPreset
       )}
       <button className="ans-room-toggle" type="button" onClick={() => onChange(defaultRoomAppearance)}>Alaphelyzet</button>
     </div>}
-    {open && <div className="ans-room-presets" aria-label="Mentett szobaösszeállítások">
+    {(alwaysOpen||open) && <div className="ans-room-presets" aria-label="Mentett szobaösszeállítások">
       <label>Mentett összeállítások
         <select aria-label="Mentett összeállítások" value={selectedPreset?.name ?? ""} onChange={event => apply(event.target.value)}>
           <option value="">Válassz összeállítást</option>

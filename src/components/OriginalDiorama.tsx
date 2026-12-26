@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { defaultRoomAppearance, type RoomAppearance } from "./roomAppearanceModel";
 import { DIORAMA_BACKGROUND } from "./liveDioramaRenderer";
 
@@ -6,7 +6,7 @@ export function usesOriginalRoom(appearance: RoomAppearance) {
   return appearance.environment === defaultRoomAppearance.environment && appearance.background === defaultRoomAppearance.background && appearance.table === defaultRoomAppearance.table;
 }
 /** Original empty miniature and original sprite art; all motion is rendered locally. */
-export function OriginalDiorama({ appearance }: { appearance: RoomAppearance }) {
+export function OriginalDiorama({ appearance, embedded=false, style }: { appearance: RoomAppearance; embedded?: boolean; style?: CSSProperties }) {
   const canvas=useRef<HTMLCanvasElement>(null);
   const [ready,setReady]=useState(false);
   useEffect(()=>{
@@ -16,7 +16,7 @@ export function OriginalDiorama({ appearance }: { appearance: RoomAppearance }) 
     void import("./liveDioramaRenderer").then(({createLiveDiorama})=>createLiveDiorama(element,()=>{if(active)setReady(true);})).then(result=>{if(active)renderer=result;else result.dispose();}).catch(()=>{/* Original still remains if Canvas fails. */});
     return ()=>{active=false;renderer?.dispose();};
   },[]);
-  return <div className="ans-original-diorama" data-original-room={usesOriginalRoom(appearance)} data-live={ready} aria-hidden="true">
+  return <div className="ans-original-diorama" data-original-room={!embedded&&usesOriginalRoom(appearance)} data-embedded={embedded} data-live={ready} style={style} aria-hidden="true">
     <img src={DIORAMA_BACKGROUND} alt="" decoding="async"/>
     <canvas ref={canvas} width={900} height={506}/>
   </div>;
