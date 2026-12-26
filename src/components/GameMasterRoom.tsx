@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { ArrowLeft, BookOpen, Map, LibraryBig, Gem, ScrollText, Sparkles, X, HelpCircle } from "lucide-react";
+import { LogOut, BookOpen, Map, LibraryBig, Gem, ScrollText, Sparkles, X, HelpCircle } from "lucide-react";
 import { BattlemapWorkspace } from "./BattlemapWorkspace";
 import { InteractiveRoomScene } from "./InteractiveRoomScene";
 import type { RoomAction } from "./roomInteractionModel";
@@ -47,7 +47,7 @@ export function GameMasterRoom({ heading, onBack, onOpenCharacter }: { heading: 
     <div className="ans-room-atmosphere" aria-hidden="true"/>
     <div className="ans-room-frame"><InteractiveRoomScene appearance={defaultRoomAppearance} onAction={actOnRoom}/></div>
     <header className="ans-room-topbar">
-      <button className="ans-room-edge ans-role-return" type="button" title="Szerepválasztás" aria-label="Szerepválasztás" onClick={onBack}><ArrowLeft size={21} aria-hidden="true"/></button>
+      <button className="ans-room-edge ans-role-return" type="button" title="Kijelentkezés" aria-label="Kijelentkezés" onClick={onBack}><LogOut size={21} aria-hidden="true"/></button>
       <h1 ref={heading} tabIndex={-1}>Játékmester szobája</h1>
     </header>
     <button className="ans-room-edge ans-room-help" type="button" title="A szoba használata" aria-label="A szoba használata" aria-expanded={panel==="help"} onClick={()=>setPanel(p=>p==="help"?null:"help")}><HelpCircle size={21} aria-hidden="true"/></button>
