@@ -16,7 +16,7 @@ const destinations = [
   { id: "log", label: "Dobásnapló", hint: "Korábbi kockadobások", icon: ScrollText },
 ] as const;
 
-export function AdventureEntrance({ initiallyEntered = false, initialRoom = "player", onSelect }: {
+export function AdventureEntrance({ initiallyEntered = false, initialRoom = "dm", onSelect }: {
   initiallyEntered?: boolean;
   initialRoom?: AdventureRoom;
   onSelect: (destination: AdventureDestination, room?: AdventureRoom) => void;
@@ -88,7 +88,7 @@ export function AdventureEntrance({ initiallyEntered = false, initialRoom = "pla
         </>}
         {notice && <p className="ans-menu-notice" role="status">{notice}</p>}
         {phase === "dm" && <>
-          <GameMasterRoom heading={heading} onBack={() => setPhase("roles")} onOpenCharacter={()=>onSelect("overview","dm")} />
+          <GameMasterRoom heading={heading} onBack={signOut} onOpenCharacter={()=>onSelect("overview","dm")} />
         </>}
       </div>
     </main>
