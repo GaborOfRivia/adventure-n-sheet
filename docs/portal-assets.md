@@ -23,3 +23,9 @@ The original stylized character uses an articulated Blender object hierarchy and
 The character's nose, cheekbones, brow and recessed eye sockets are built into a continuous head surface, and the beard has a shaped underlying mesh with fine strands. The enlarged casting palm has a separately readable set of fingers and thumb; the staff grip wraps fingers around the actual shaft. Dialogue is projected from the exported head-relative `SpeechAnchor` node into the 2D viewport, clamped within the scene, with the pointer directed at the head. No wizard dialogue appears inside the login card.
 
 [Face and hand preview](wizard-face-hands-preview.png) shows the generated model with offline studio lighting, not the live browser scene.
+
+## Reference-guided wizard redesign
+
+The supplied character reference (`assets/blender/references/wizard.jpg`) is used as a UV-projection source for aged facial detail and silver beard colour on the sculpted head and beard. It is not a flat replacement for the model. The real three-dimensional geometry includes a wider patched hat with stitches and feathers, layered indigo/moss/wine clothing, chestnut mantle, worn boots, broad cuffs, flat belts and straps, astrolabe embroidery, potion flasks, books, scrolls, keys and an intertwined staff with a faceted amethyst and orbital bronze rings. The model still uses an articulated prop/character rig, not a fully skinned lifelike human rig. The original eight casting rotations and both named runtime anchors are retained. The reference JPEG is supplied by the project owner and is included to make source regeneration reproducible; the texture uses reference lighting, so facial detail is an approximation rather than physically neutral scanned skin.
+
+[Reference-guided Blender preview](wizard-reference-guided-preview.png) depicts the actual generated model with offline studio lighting; the live scene has its own dark forest lighting.

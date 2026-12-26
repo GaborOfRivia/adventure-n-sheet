@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'assets/blender/generate_wizard.py'
+      - 'assets/blender/references/wizard.jpg'
       - '.github/workflows/wizard-assets.yml'
 permissions:
   contents: read
