@@ -3,8 +3,12 @@ export type RoomAction = "map" | "dm" | "player";
 export type RoomTarget = { id: string; label: string; action: RoomAction; shape: readonly Point[] };
 // Original miniature silhouette in its original image space: both clip and hit region.
 export const MINIATURE_SHAPE: readonly Point[] = [[5,39],[6,27],[8,23],[11,22],[14,25],[16,30],[16,25],[18,17],[20,24],[21,29],[23,23],[25,24],[27,20],[28,17],[31,16],[34,18],[37,23],[38,28],[40,24],[43,26],[46,28],[48,25],[49,15],[50,20],[53,18],[54,8],[57,8],[59,10],[60,19],[63,19],[65,20],[67,24],[68,22],[70,21],[72,24],[73,29],[76,31],[78,39],[80,34],[81,29],[83,27],[85,24],[87,24],[89,28],[90,36],[92,39],[92,34],[94,43],[95,54],[94,65],[82,75],[67,84],[49,93],[33,100],[18,96],[12,79],[8,64]];
-export const MINIATURE_PLACEMENT={x:24,y:36,width:50,height:40} as const;
-export const PORTRAIT_PLACEMENT={x:5,y:34,width:92,height:32} as const;
+export const MINIATURE_PLACEMENT={x:27,y:39,width:46,height:36.5} as const;
+export const PORTRAIT_PLACEMENT={x:10,y:36.5,width:82,height:29.5} as const;
+// The footprint of the physical base, not the silhouette of the trees or ruins.
+// Both the soft cast shadow and the tight contact shadow share these coordinates.
+export const MINIATURE_FOOTPRINT:readonly Point[]=[[7,52],[29,43],[68,36],[95,54],[94,65],[82,75],[67,84],[49,93],[33,100],[18,96],[12,79]];
+
 export type MiniaturePlacement={x:number;y:number;width:number;height:number};
 export function miniatureShapeAt(placement:MiniaturePlacement){
   return MINIATURE_SHAPE.map(([x,y])=>[placement.x+x*placement.width/100,placement.y+y*placement.height/100] as const);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { OriginalDiorama } from "./OriginalDiorama";
-import { MINIATURE_PLACEMENT, PORTRAIT_PLACEMENT, MINIATURE_SHAPE, roomTargets, portraitTargets, shapeClip, shapeOutline, type RoomAction } from "./roomInteractionModel";
+import { MINIATURE_PLACEMENT, PORTRAIT_PLACEMENT, MINIATURE_SHAPE, MINIATURE_FOOTPRINT, roomTargets, portraitTargets, shapeClip, shapeOutline, type RoomAction } from "./roomInteractionModel";
 import type { RoomAppearance } from "./roomAppearanceModel";
 export const PORTRAIT_ART="/assets/dm-room/interactive-study-portrait.webp";
 export const ROOM_ART="/assets/dm-room/interactive-study.webp";
@@ -16,6 +16,7 @@ export function InteractiveRoomScene({appearance,onAction}:{appearance:RoomAppea
   },[]);
   const targets=portrait?portraitTargets:roomTargets;
   const placement=portrait?PORTRAIT_PLACEMENT:MINIATURE_PLACEMENT;
+  const placementStyle={left:`${placement.x}%`,top:`${placement.y}%`,width:`${placement.width}%`,height:`${placement.height}%`};
   const [hover,setHover]=useState<string|null>(null);
   const [focus,setFocus]=useState<string|null>(null);
   const [pressed,setPressed]=useState<string|null>(null);
@@ -31,7 +32,11 @@ export function InteractiveRoomScene({appearance,onAction}:{appearance:RoomAppea
   return <div className="ans-interactive-scene ans-room-scenery" data-layout={portrait?"portrait":"landscape"} data-environment={appearance.environment} data-background={appearance.background} data-table={appearance.table}>
     <img className="ans-interactive-room-art" src={portrait?PORTRAIT_ART:ROOM_ART} alt="" decoding="async"/>
     <div className="ans-room-light" aria-hidden="true"/>
-    <OriginalDiorama appearance={appearance} embedded style={{left:`${placement.x}%`,top:`${placement.y}%`,width:`${placement.width}%`,height:`${placement.height}%`,clipPath:shapeClip(MINIATURE_SHAPE)}}/>
+    <div className="ans-miniature-shadow" style={placementStyle} aria-hidden="true">
+      <div className="ans-miniature-shadow-soft"><div style={{clipPath:shapeClip(MINIATURE_FOOTPRINT)}}/></div>
+      <div className="ans-miniature-shadow-contact"><div style={{clipPath:shapeClip(MINIATURE_FOOTPRINT)}}/></div>
+    </div>
+    <OriginalDiorama appearance={appearance} embedded style={{...placementStyle,clipPath:shapeClip(MINIATURE_SHAPE)}}/>
     <div className="ans-room-objects" aria-label="A szoba interaktív tárgyai">
       {targets.map(t=><div key={t.id} className="ans-room-object" data-lit={current===t.id}>
         <button type="button" className={`ans-scene-target ans-scene-target--${t.action}`} style={{clipPath:shapeClip(t.shape)}} aria-label={t.label} data-target={t.id}
