@@ -14,8 +14,8 @@ vi.mock("./PortalCanvas", () => ({
   PortalCanvas: ({ active, dialogue }: { active: boolean; dialogue: string }) => <div data-active={String(active)}><div className="portal-wizard-speech">{dialogue}</div></div>,
 }));
 vi.mock("./BattlemapWorkspace", () => ({
-  BattlemapWorkspace: ({ initialTool, onBack, roomControls }: { initialTool?: string; onBack: () => void; roomControls?: React.ReactNode }) =>
-    <div data-map-tool={initialTool ?? "map"}><button onClick={onBack}>Vissza a szobába</button>{roomControls}</div>,
+  BattlemapWorkspace: ({ initialTool, onBack, roomAppearance }: { initialTool?: string; onBack: () => void; roomAppearance?: {environment:string;background:string;table:string} }) =>
+    <div data-map-tool={initialTool ?? "map"} data-environment={roomAppearance?.environment} data-background={roomAppearance?.background} data-table={roomAppearance?.table}><button onClick={onBack}>Vissza a szobába</button></div>,
 }));
 
 let container: HTMLDivElement;
@@ -117,73 +117,33 @@ describe("Authenticated portal and complete role menu", () => {
     click(".ans-role-return");
     expect(container.querySelector(".ans-role-hub")).not.toBeNull();
   });
-  it("persists independent cosmetic selections and keeps them when navigating between room and map", async () => {
+  it("uses only the approved room and hides appearance controls in both room and VTT", async () => {
+    localStorage.setItem(DM_ROOM_KEY, JSON.stringify({environment:"stone",background:"moon",table:"obsidian"}));
     await mount(vi.fn(), true);
     toDm();
-    click(".ans-room-settings");
-    const select = (index: number, value: string) => {
-      const field = container.querySelectorAll<HTMLSelectElement>(".ans-room-fields select")[index]!;
-      act(() => { field.value = value; field.dispatchEvent(new Event("change", { bubbles: true })); });
-    };
-    select(0, "stone");
-    select(1, "moon");
-    expect(JSON.parse(localStorage.getItem(DM_ROOM_KEY)!)).toEqual({environment:"stone",background:"moon",table:"oak"});
+    const scene=container.querySelector<HTMLElement>(".ans-interactive-scene")!;
+    expect(scene.dataset).toMatchObject({environment:"study",background:"daylight",table:"oak"});
+    expect(container.querySelector(".ans-room-settings,.ans-room-controls,.ans-room-fields")).toBeNull();
     click('[data-target="miniature"]');
-    click(".ans-room-toggle");
-    select(2, "obsidian");
+    expect(container.querySelector<HTMLElement>("[data-map-tool]")?.dataset).toMatchObject({environment:"study",background:"daylight",table:"oak"});
+    expect(container.querySelector(".ans-room-controls,.ans-room-toggle")).toBeNull();
     click("[data-map-tool] button");
-    const scenery = container.querySelector<HTMLElement>(".ans-room-scenery")!;
-    expect(scenery.dataset["environment"]).toBe("stone");
-    expect(scenery.dataset["background"]).toBe("moon");
-    expect(scenery.dataset["table"]).toBe("obsidian");
-    click(".ans-role-return");
-    click(".ans-role-card--dm");
-    expect(container.querySelector<HTMLElement>(".ans-room-scenery")?.dataset["table"]).toBe("obsidian");
-    click(".ans-room-settings");
-    click(".ans-room-fields button");
-    expect(JSON.parse(localStorage.getItem(DM_ROOM_KEY)!)).toEqual({environment:"study",background:"daylight",table:"oak"});
+    expect(container.querySelector<HTMLElement>(".ans-interactive-scene")?.dataset).toMatchObject({environment:"study",background:"daylight",table:"oak"});
   });
-  it("saves named presets, prevents duplicate names, and restores them across room navigation", async () => {
-    await mount(vi.fn(), true);
+  it("leaves old appearance and preset storage untouched while customization is hidden", async () => {
+    const appearance=JSON.stringify({environment:"astral",background:"stars",table:"obsidian"});
+    const presets=JSON.stringify([{name:"Éjszakai erőd",appearance:JSON.parse(appearance)}]);
+    localStorage.setItem(DM_ROOM_KEY,appearance);
+    localStorage.setItem(DM_ROOM_PRESETS_KEY,presets);
+    await mount(vi.fn(),true);
     toDm();
-    click(".ans-room-settings");
-    const choose = (label: string, value: string) => {
-      const field = container.querySelector<HTMLSelectElement>('select[aria-label="' + label + '"]')!;
-      act(() => { field.value = value; field.dispatchEvent(new Event("change", { bubbles: true })); });
-    };
-    const typeName = (value: string) => {
-      const field = container.querySelector<HTMLInputElement>('.ans-room-presets input')!;
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-      act(() => { setter.call(field, value); field.dispatchEvent(new Event("input", { bubbles: true })); });
-    };
-    const save = () => [...container.querySelectorAll<HTMLButtonElement>(".ans-room-presets button")].find(b => b.textContent?.trim() === "Mentés")!;
-    choose("Környezet", "stone");
-    choose("Háttér", "stars");
-    typeName("Éjszakai erőd");
-    expect(save().disabled).toBe(false);
-    act(() => save().click());
-    const saved = [{ name: "Éjszakai erőd", appearance: { environment: "stone", background: "stars", table: "oak" } }];
-    expect(JSON.parse(localStorage.getItem(DM_ROOM_PRESETS_KEY)!)).toEqual(saved);
-    typeName("éjszakai erőd");
-    expect(save().disabled).toBe(true);
-    click(".ans-room-fields button");
-    expect(JSON.parse(localStorage.getItem(DM_ROOM_PRESETS_KEY)!)).toEqual(saved);
     click('[data-target="miniature"]');
-    click(".ans-room-toggle");
-    choose("Mentett összeállítások", "Éjszakai erőd");
-    expect(JSON.parse(localStorage.getItem(DM_ROOM_KEY)!)).toEqual(saved[0]!.appearance);
-    choose("Asztal", "obsidian");
-    const apply = [...container.querySelectorAll<HTMLButtonElement>(".ans-room-presets button")].find(b => b.textContent?.trim() === "Alkalmazás")!;
-    act(() => apply.click());
-    expect(JSON.parse(localStorage.getItem(DM_ROOM_KEY)!)).toEqual(saved[0]!.appearance);
     click("[data-map-tool] button");
     click(".ans-role-return");
     click(".ans-role-card--dm");
-    click(".ans-room-settings");
-    choose("Mentett összeállítások", "Éjszakai erőd");
-    click('[aria-label="Kijelölt összeállítás törlése"]');
-    expect(JSON.parse(localStorage.getItem(DM_ROOM_PRESETS_KEY)!)).toEqual([]);
-    expect(JSON.parse(localStorage.getItem(DM_ROOM_KEY)!)).toEqual(saved[0]!.appearance);
+    expect(container.querySelector(".ans-room-presets,.ans-room-settings")).toBeNull();
+    expect(localStorage.getItem(DM_ROOM_KEY)).toBe(appearance);
+    expect(localStorage.getItem(DM_ROOM_PRESETS_KEY)).toBe(presets);
   });
   it("restores independent room notes", async () => {
     localStorage.setItem("ans.dm.campaign", "Első kampány");

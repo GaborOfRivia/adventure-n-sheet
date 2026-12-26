@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowLeft, ImagePlus, Maximize, Minus, Plus, Pause, Play, Grid2X2 } from "lucide-react";
 import { DEFAULT_GRID, DEFAULT_CAMERA, MAX_MAP_BYTES, fitCameraView, normalizeCamera, planeTransform, mediaKind, normalizeGrid, zoomAt, type Dimensions, type MapCamera, type Grid, type Point, type View } from "./battlemapMath";
 import { readLocalMap, saveLocalMap, type StoredMap } from "./battlemapStorage";
@@ -41,7 +41,7 @@ function MapGrid({ grid, size }: { grid: Grid; size: Dimensions }) {
   </svg>;
 }
 
-export function BattlemapWorkspace({ onBack,initialTool,roomAppearance,roomControls }: { onBack: () => void;initialTool?:"effects";roomAppearance?:RoomAppearance;roomControls?:ReactNode }) {
+export function BattlemapWorkspace({ onBack,initialTool,roomAppearance }: { onBack: () => void;initialTool?:"effects";roomAppearance?:RoomAppearance }) {
   const [asset,setAsset] = useState<StoredMap | null>(null);
   const [book,setBook]=useState<FloorBook>(emptyBook);
   const bookRef=useRef(book);bookRef.current=book;
@@ -311,7 +311,6 @@ export function BattlemapWorkspace({ onBack,initialTool,roomAppearance,roomContr
       <button type="button" className="ans-map-button ans-map-upload" disabled={transferring||!!draft} onClick={()=>startUpload(1)}><ImagePlus size={19} aria-hidden="true" /> {asset?"Új felső szint":"Térkép feltöltése"}</button>
       <input ref={input} aria-label="Térképfájl" type="file" accept={ACCEPT} hidden onChange={event=>{loadFile(event.currentTarget.files?.[0]);event.currentTarget.value="";}} />
     </header>
-    {roomControls && <div className="ans-map-room-controls">{roomControls}</div>}
     <div className="ans-map-toolbar" aria-label="Térképeszközök">
       <button type="button" className="ans-map-button" disabled={!size} aria-label="Kicsinyítés" onClick={()=>zoom(1/1.2)}><Minus size={20} aria-hidden="true" /></button>
       <span className="ans-map-scale">{Math.round(view.scale*100)}%</span>
