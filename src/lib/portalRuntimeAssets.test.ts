@@ -24,6 +24,11 @@ describe("Production portal assets", () => {
       expect(document.asset.version).toBe("2.0");
       expect(document.meshes.length).toBeGreaterThan(50);
       expect(document.images.length).toBeGreaterThanOrEqual(minTextures);
+      if(file==="wizard.glb") {
+        expect(document.nodes.some((node: {name?: string}) => node.name==="SpellFocus")).toBe(true);
+        const animatedNodes=new Set(document.animations.flatMap((clip: {channels: Array<{target:{node:number;path:string}}>}) => clip.channels.filter(channel => channel.target.path==="rotation").map(channel => document.nodes[channel.target.node].name)));
+        for(const name of ["TorsoPivot","HeadPivot","CastingShoulder","CastingElbow","CastingWrist","StaffShoulder","StaffElbow","StaffWrist"]) expect(animatedNodes.has(name)).toBe(true);
+      }
     });
   }
 });

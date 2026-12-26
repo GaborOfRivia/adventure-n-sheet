@@ -60,8 +60,10 @@ export function PortalCanvas({ active, onArrived }: { active: boolean; onArrived
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const resetQuality=()=>quality.reset();
     document.addEventListener("visibilitychange",resetQuality);
-    let start:number|null=null,frame=0,arrived=false,lastShadowUpdate=-Infinity;
+    let start:number|null=null,sceneStart:number|null=null,frame=0,arrived=false,lastShadowUpdate=-Infinity;
     const tick=(ms:number)=>{
+      if(sceneStart===null)sceneStart=ms;
+      const sceneSeconds=(ms-sceneStart)/1000;
       // Do not resize mid-transition or mistake initial downloads for slow rendering.
       if(modelsReady&&!state.current.active&&!document.hidden){
         const ratio=quality.observe(ms);
@@ -75,7 +77,7 @@ export function PortalCanvas({ active, onArrived }: { active: boolean; onArrived
       const travel=reduced?0:Math.max(0,Math.min(1,(elapsed-1.5)/1.5));
       const distance=Math.max(7.5, 6.4/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
       camera.position.set(-.65*(1-travel),2.1,distance*(1-travel)+.2*travel);camera.lookAt(-.65*(1-travel),2.1,-1);
-      world.update(ms/1000,progress,reduced);fireflies.update(ms/1000,progress,reduced);dust.rotation.y=reduced?0:ms*.000025;dustMaterial.color.setHex(progress>0?0xa78bff:0xc2cfff);bloom.strength=.23+progress*.72;composer.render();
+      world.update(sceneSeconds,progress,reduced);fireflies.update(ms/1000,progress,reduced);dust.rotation.y=reduced?0:ms*.000025;dustMaterial.color.setHex(progress>0?0xa78bff:0xc2cfff);bloom.strength=.23+progress*.72;composer.render();
       if(start!==null&&(reduced||elapsed>=3)&&!arrived){arrived=true;state.current.onArrived();}
       frame=requestAnimationFrame(tick);
     };
