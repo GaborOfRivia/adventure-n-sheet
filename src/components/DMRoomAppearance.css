@@ -32,3 +32,9 @@
 .ans-modular-room>.ans-room-controls{grid-column:2}
 @media(max-width:850px){.ans-menu .ans-dm-hall.ans-modular-room{display:flex;align-items:center;gap:12px;justify-content:flex-start}.ans-modular-room .ans-room-preview{min-height:170px;max-width:640px;align-self:center;aspect-ratio:16/9}.ans-modular-room>.ans-room-controls{max-width:640px}}
 @media(max-width:600px){.ans-map-room-controls{padding:6px}.ans-room-fields label{flex-basis:100px}}
+
+/* The original CSS scenery remains visible until WebGL renders successfully. */
+.ans-room-webgl{position:absolute;inset:0;pointer-events:none;opacity:0}.ans-room-webgl[data-renderer=ready]{opacity:1}.ans-room-webgl canvas{width:100%;height:100%;display:block;pointer-events:none}
+/* Keep long preset names readable instead of forcing four controls on one row. */
+.ans-room-fields label{flex:1 1 144px}
+@media(max-width:600px){.ans-room-fields label{flex:1 1 calc(50% - 8px)}}
