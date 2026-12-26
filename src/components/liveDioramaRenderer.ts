@@ -1,0 +1,57 @@
+import { PARTY_IDS } from "@/lib/ambientParty";
+import { dioramaMembers, initialDioramaState, stepDiorama, type DioramaPoint } from "@/lib/liveDiorama";
+
+const ROOT="/assets/dm-room/diorama/";
+export const DIORAMA_BACKGROUND=ROOT+"woodland.jpg";
+export const DIORAMA_SPRITES=PARTY_IDS.map(id=>ROOT+id+".webp");
+const W=900,H=506;
+const water:readonly (readonly DioramaPoint[])[]=[
+  [[157,380],[199,371],[224,369],[216,391],[195,411],[169,412]],
+  [[297,389],[323,378],[356,374],[390,364],[418,351],[433,346],[452,350],[444,366],[405,380],[384,382],[355,397],[350,417],[316,422]],
+  [[377,407],[412,390],[447,385],[484,372],[519,353],[550,346],[565,342],[564,352],[530,371],[498,390],[450,405],[409,419],[383,425]],
+  [[508,286],[528,278],[553,276],[578,269],[595,263],[612,269],[624,284],[609,297],[590,303],[567,300],[545,295],[527,293]],
+  [[472,348],[490,340],[511,339],[535,342],[523,352],[500,359],[482,360]],
+];
+const canopies:readonly [number,number,number,number][]=[[109,143,32,28],[282,123,33,27],[382,150,22,25],[750,152,34,27],[714,224,29,25],[254,345,34,31]];
+// Repaint only the foreground rail and nearby foliage to preserve correct depth.
+const occluders:readonly (readonly DioramaPoint[])[]=[
+  [[447,283],[452,281],[455,302],[461,308],[470,307],[472,294],[477,298],[477,313],[490,319],[501,318],[503,304],[508,307],[509,324],[521,327],[535,327],[537,310],[542,311],[543,331],[551,334],[565,334],[569,320],[575,318],[576,338],[566,342],[544,339],[520,333],[493,325],[465,316],[447,311]],
+];
+function polygon(ctx:CanvasRenderingContext2D,points:readonly DioramaPoint[]){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();}
+function image(src:string):Promise<HTMLImageElement>{return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});}
+export async function createLiveDiorama(canvas:HTMLCanvasElement,onReady:()=>void){
+  const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw Error("Canvas unavailable");
+  const [background,...sprites]=await Promise.all([image(DIORAMA_BACKGROUND),...DIORAMA_SPRITES.map(image)]);
+  if(!background)throw Error("Background unavailable");
+  canvas.width=W;canvas.height=H;
+  let state=initialDioramaState(),elapsed=0,frame=0,last=0,disposed=false;
+  const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  function draw(){
+    if(!ctx)return;ctx.drawImage(background!,0,0,W,H);
+    // Real-time masked displacement of original water pixels, not video frames.
+    water.forEach((shape,i)=>{ctx.save();polygon(ctx,shape);ctx.clip();ctx.globalAlpha=.35;ctx.drawImage(background!,Math.sin(elapsed*1.65+i)*2.1,Math.cos(elapsed*1.32+i)*1.25,W,H);ctx.restore();});
+    // Tiny, localized swaying foliage preserves the original composition.
+    canopies.forEach(([x,y,rx,ry],i)=>{ctx.save();ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.clip();ctx.globalAlpha=.24;ctx.drawImage(background!,Math.sin(elapsed*.95+i)*1.25,Math.sin(elapsed*.7+i)*.4,W,H);ctx.restore();});
+    const members=dioramaMembers(state).sort((a,b)=>a.y-b.y);
+    for(const member of members){
+      const i=PARTY_IDS.indexOf(member.id),sprite=sprites[i];if(!sprite)continue;
+      const s=42*member.scale;
+      ctx.save();ctx.fillStyle="rgba(21,17,13,.44)";ctx.beginPath();ctx.ellipse(member.x,member.y+1,s*.19,s*.065,0,0,Math.PI*2);ctx.fill();
+      const walking=state.behavior.activity==="walking",index=walking?Math.floor(state.stride/2.5+i*1.4)%8:0;
+      const sw=sprite.width/4,sh=sprite.height/2;
+      ctx.translate(member.x,member.y);ctx.scale(member.facing,1);ctx.drawImage(sprite,(index%4)*sw,Math.floor(index/4)*sh,sw,sh,-s/2,-s*.91,s,s);ctx.restore();
+      if(member.id==="wizard"&&state.behavior.activity==="exploring"){
+        const x=member.x+member.facing*s*.28,y=member.y-s*.8;
+        ctx.save();const glow=ctx.createRadialGradient(x,y,0,x,y,s*.2);glow.addColorStop(0,"rgba(175,213,255,.6)");glow.addColorStop(1,"rgba(175,213,255,0)");ctx.fillStyle=glow;ctx.fillRect(x-s*.2,y-s*.2,s*.4,s*.4);ctx.restore();
+      }
+    }
+    occluders.forEach(shape=>{ctx.save();polygon(ctx,shape);ctx.clip();ctx.drawImage(background!,0,0,W,H);ctx.restore();});
+  }
+  function tick(now:number){frame=0;if(disposed||motion.matches||document.hidden)return;
+    if(!last||now-last>=33){const dt=last?Math.min(.2,(now-last)/1000):0;last=now;elapsed+=dt;state=stepDiorama(state,dt);draw();}
+    frame=requestAnimationFrame(tick);
+  }
+  function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(!disposed&&!motion.matches&&!document.hidden)frame=requestAnimationFrame(tick);}
+  draw();onReady();sync();motion.addEventListener("change",sync);document.addEventListener("visibilitychange",sync);
+  return {dispose(){disposed=true;cancelAnimationFrame(frame);motion.removeEventListener("change",sync);document.removeEventListener("visibilitychange",sync);}};
+}
