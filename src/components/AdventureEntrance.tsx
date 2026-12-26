@@ -119,7 +119,6 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
           </section>
         </>}
         {phase === "dm" && <>
-          <div className="ans-room-art ans-room-art--dm" aria-hidden="true" />
           <GameMasterRoom heading={heading} onBack={() => setPhase("roles")} />
         </>}
       </div>

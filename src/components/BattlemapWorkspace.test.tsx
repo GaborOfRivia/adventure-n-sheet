@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot,type Root } from "react-dom/client";
 import { afterEach,beforeEach,describe,expect,it,vi } from "vitest";
 import { BattlemapWorkspace } from "./BattlemapWorkspace";
+import { defaultRoomAppearance, type RoomAppearance } from "./roomAppearanceModel";
 import { readTokens,saveTokens,transferStoredToken } from "./battlemapTokens";
 import { readLocalMap,saveLocalMap } from "./battlemapStorage";
 vi.mock("./battlemapStorage",()=>({readLocalMap:vi.fn(async()=>undefined),saveLocalMap:vi.fn(async()=>undefined)}));
@@ -28,6 +29,51 @@ async function upload(file:File){
   await act(async()=>input.dispatchEvent(new Event("change",{bubbles:true})));
 }
 describe("battlemap workspace",()=>{
+  it("changes all cosmetic layers without remounting the map or altering tokens, map camera or storage",async()=>{
+    vi.mocked(readTokens).mockResolvedValueOnce([{id:"hero",name:"Hős",x:300,y:500,scale:1,rotation:0,style:"topdown"}]);
+    const onBack=()=>{};
+    const render=async(appearance:RoomAppearance)=>act(async()=>root.render(<BattlemapWorkspace onBack={onBack} roomAppearance={appearance}/>));
+    await render(defaultRoomAppearance);
+    await upload(new File(["gif"],"map.gif",{type:"image/gif"}));
+    const img=container.querySelector<HTMLImageElement>(".ans-map-plane img")!;
+    Object.defineProperty(img,"naturalWidth",{value:1000});Object.defineProperty(img,"naturalHeight",{value:800});
+    await act(async()=>img.dispatchEvent(new Event("load")));
+    await act(async()=>container.querySelector<HTMLButtonElement>(".ans-map-view-toggle")!.click());
+    const token=container.querySelector('[data-token-id="hero"]')!;
+    await act(async()=> (token as HTMLButtonElement).click());
+    expect(token.getAttribute("aria-pressed")).toBe("true");
+    const viewport=container.querySelector(".ans-map-viewport");
+    const mapLayer=container.querySelector(".ans-map-layer")!;
+    const position=mapLayer.getAttribute("style");
+    const projection=container.querySelector(".ans-map-plane")?.getAttribute("style");
+    const tokenPosition=token.getAttribute("style");
+    const mapWrites=vi.mocked(saveLocalMap).mock.calls.length;
+    const tokenWrites=vi.mocked(saveTokens).mock.calls.length;
+    const initialStorage=JSON.stringify(localStorage);
+    for(const appearance of [
+      {...defaultRoomAppearance, environment:"stone" as const},
+      {...defaultRoomAppearance, environment:"stone" as const, background:"stars" as const},
+      {environment:"stone",background:"stars",table:"obsidian"} as const,
+    ]){
+      await render(appearance);
+      const scenery=container.querySelector<HTMLElement>(".ans-room-scenery")!;
+      expect(scenery.dataset.environment).toBe(appearance.environment);
+      expect(scenery.dataset.background).toBe(appearance.background);
+      expect(scenery.dataset.table).toBe(appearance.table);
+      expect(container.querySelector(".ans-map-viewport")).toBe(viewport);
+      expect(container.querySelector(".ans-map-plane img")).toBe(img);
+      expect(container.querySelector(".ans-map-layer")).toBe(mapLayer);
+      expect(mapLayer.getAttribute("style")).toBe(position);
+      expect(container.querySelector(".ans-map-plane")?.getAttribute("style")).toBe(projection);
+      expect(container.querySelector('[data-token-id="hero"]')).toBe(token);
+      expect(token.getAttribute("style")).toBe(tokenPosition);
+      expect(token.getAttribute("aria-pressed")).toBe("true");
+    }
+    expect(saveLocalMap).toHaveBeenCalledTimes(mapWrites);
+    expect(saveTokens).toHaveBeenCalledTimes(tokenWrites);
+    expect(JSON.stringify(localStorage)).toBe(initialStorage);
+  });
+
   it("renders a GIF as an image and saves the original only after decoding",async()=>{
     await mount();await upload(new File(["gif"],"map.gif",{type:"image/gif"}));
     const img=container.querySelector("img")!;

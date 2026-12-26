@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AdventureEntrance } from "./AdventureEntrance";
+import { DM_ROOM_KEY } from "./roomAppearanceModel";
 
 const auth = vi.hoisted(() => ({
   getSession: vi.fn(), onAuthStateChange: vi.fn(), signInWithPassword: vi.fn(),
@@ -13,8 +14,8 @@ vi.mock("./PortalCanvas", () => ({
   PortalCanvas: ({ active, dialogue }: { active: boolean; dialogue: string }) => <div data-active={String(active)}><div className="portal-wizard-speech">{dialogue}</div></div>,
 }));
 vi.mock("./BattlemapWorkspace", () => ({
-  BattlemapWorkspace: ({ initialTool, onBack }: { initialTool?: string; onBack: () => void }) =>
-    <div data-map-tool={initialTool ?? "map"}><button onClick={onBack}>Vissza a szobába</button></div>,
+  BattlemapWorkspace: ({ initialTool, onBack, roomControls }: { initialTool?: string; onBack: () => void; roomControls?: React.ReactNode }) =>
+    <div data-map-tool={initialTool ?? "map"}><button onClick={onBack}>Vissza a szobába</button>{roomControls}</div>,
 }));
 
 let container: HTMLDivElement;
@@ -34,6 +35,7 @@ afterEach(() => {
   container.remove();
   for (const key of ["campaign", "encounter", "rules", "loot", "journal"])
     localStorage.removeItem("ans.dm." + key);
+  localStorage.removeItem(DM_ROOM_KEY);
   vi.clearAllMocks();
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -113,6 +115,32 @@ describe("Authenticated portal and complete role menu", () => {
     expect(select.mock.calls.map(([id]) => id)).toEqual(["overview", "combat", "equipment", "log"]);
     click(".ans-role-return");
     expect(container.querySelector(".ans-role-hub")).not.toBeNull();
+  });
+  it("persists independent cosmetic selections and keeps them when navigating between room and map", async () => {
+    await mount(vi.fn(), true);
+    toDm();
+    click(".ans-room-toggle");
+    const select = (index: number, value: string) => {
+      const field = container.querySelectorAll<HTMLSelectElement>(".ans-room-fields select")[index];
+      act(() => { field.value = value; field.dispatchEvent(new Event("change", { bubbles: true })); });
+    };
+    select(0, "stone");
+    select(1, "moon");
+    expect(JSON.parse(localStorage.getItem(DM_ROOM_KEY)!)).toEqual({environment:"stone",background:"moon",table:"oak"});
+    click(".ans-dm-actions button:first-child");
+    click(".ans-room-toggle");
+    select(2, "obsidian");
+    click("[data-map-tool] button");
+    const scenery = container.querySelector<HTMLElement>(".ans-room-scenery")!;
+    expect(scenery.dataset.environment).toBe("stone");
+    expect(scenery.dataset.background).toBe("moon");
+    expect(scenery.dataset.table).toBe("obsidian");
+    click(".ans-role-return");
+    click(".ans-role-card--dm");
+    expect(container.querySelector<HTMLElement>(".ans-room-scenery")?.dataset.table).toBe("obsidian");
+    click(".ans-room-toggle");
+    click(".ans-room-fields button");
+    expect(JSON.parse(localStorage.getItem(DM_ROOM_KEY)!)).toEqual({environment:"study",background:"amber",table:"oak"});
   });
   it("restores independent room notes", async () => {
     localStorage.setItem("ans.dm.campaign", "Első kampány");
