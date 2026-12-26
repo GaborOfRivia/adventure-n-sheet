@@ -1,17 +1,20 @@
 import * as THREE from "three";
-import { createDMRoomWorld } from "./dmRoomWorld";
+import { createDMRoomWorld, setRoomPreviewVisibility } from "./dmRoomWorld";
+export { loadRoomSurfaceAssets } from "./dmRoomMaterials";
 import type { RoomAppearance } from "./roomAppearanceModel";
 
 export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,preview:boolean,onLost:()=>void){
   const mobile=window.matchMedia("(pointer: coarse)").matches;
-  const renderer=new THREE.WebGLRenderer({antialias:!mobile,alpha:false,powerPreference:"low-power"});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,mobile?1.25:1.6));
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power"});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,mobile?1.5:1.8));
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.12;
+  renderer.toneMappingExposure=1.05;
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   const world=createDMRoomWorld(appearance,mobile);
   const camera=new THREE.PerspectiveCamera(43,1,.08,70);
+  const frameRoom=()=>setRoomPreviewVisibility(world.scene,preview);
+  frameRoom();
   let disposed=false,lost=false,frame=0;
   const render=()=>{
     if(disposed||lost)return;
@@ -22,8 +25,10 @@ export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,
     // Fit narrow screens without cropping the table; decorative camera never drives the VTT.
     const distance=Math.max(1,1.38/camera.aspect);
     if(preview){
-      camera.position.set(4.5*distance,5.0*distance,9.8*distance);
-      camera.lookAt(0,1.8,-.4);
+      // Interior viewpoint: the foreground is the table, not a floating diorama.
+      // Keep the eye inside the side walls even on portrait devices.
+      camera.position.set(2.15,3.55+Math.max(0,distance-1)*.65,7.1*distance);
+      camera.lookAt(0,1.95,-.75);
     }else{
       // In play, frame the tabletop closely enough for its border to remain visible
       // around a fitted battlemap. The battlemap itself keeps its independent projection.
@@ -42,7 +47,7 @@ export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,
   try {render();}
   catch(error){observer.disconnect();renderer.domElement.removeEventListener("webglcontextlost",contextLost);world.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();throw error;}
   return {
-    update(next:RoomAppearance){if(disposed||lost)return;try{world.update(next);schedule();}catch{lost=true;onLost();}},
+    update(next:RoomAppearance){if(disposed||lost)return;try{world.update(next);frameRoom();schedule();}catch{lost=true;onLost();}},
     dispose(){
       if(disposed)return;disposed=true;cancelAnimationFrame(frame);observer.disconnect();
       renderer.domElement.removeEventListener("webglcontextlost",contextLost);

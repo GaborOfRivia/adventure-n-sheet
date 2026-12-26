@@ -6,6 +6,7 @@ export const environments = [
   ["astral", "Asztrális sík"],
 ] as const;
 export const backgrounds = [
+  ["daylight", "Nappali fény"],
   ["amber", "Borostyánfény"],
   ["moon", "Holdfény"],
   ["stars", "Csillagos ég"],
@@ -21,7 +22,7 @@ export type RoomAppearance = {
   table: typeof tables[number][0];
 };
 export const defaultRoomAppearance: RoomAppearance = {
-  environment: "study", background: "amber", table: "oak",
+  environment: "study", background: "daylight", table: "oak",
 };
 export function normalizeRoomAppearance(value: unknown): RoomAppearance {
   const input = value && typeof value === "object" ? value as Record<string, unknown> : {};

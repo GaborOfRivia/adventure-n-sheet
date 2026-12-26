@@ -13,7 +13,8 @@ export function DMRoomCanvas({ appearance, preview }: { appearance: RoomAppearan
     // Keep the readable CSS scene on unsupported devices and in SSR/test environments.
     if(!node || typeof WebGL2RenderingContext==="undefined"){setStatus("fallback");return;}
     let active=true;
-    void import("./dmRoomRenderer").then(({createDMRoomRenderer})=>{
+    void import("./dmRoomRenderer").then(async ({createDMRoomRenderer,loadRoomSurfaceAssets})=>{
+      await loadRoomSurfaceAssets();
       if(!active)return;
       try{
         const instance=createDMRoomRenderer(node,latest.current,preview,()=>{if(active)setStatus("fallback");});

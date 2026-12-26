@@ -141,7 +141,7 @@ describe("Authenticated portal and complete role menu", () => {
     expect(container.querySelector<HTMLElement>(".ans-room-scenery")?.dataset["table"]).toBe("obsidian");
     click(".ans-room-toggle");
     click(".ans-room-fields button");
-    expect(JSON.parse(localStorage.getItem(DM_ROOM_KEY)!)).toEqual({environment:"study",background:"amber",table:"oak"});
+    expect(JSON.parse(localStorage.getItem(DM_ROOM_KEY)!)).toEqual({environment:"study",background:"daylight",table:"oak"});
   });
   it("saves named presets, prevents duplicate names, and restores them across room navigation", async () => {
     await mount(vi.fn(), true);

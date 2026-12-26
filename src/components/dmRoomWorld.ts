@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { roomRandom, roomSurface } from "./dmRoomMaterials";
+import { roomRandom, roomSurface, roomBookSpine } from "./dmRoomMaterials";
 import { type RoomAppearance } from "./roomAppearanceModel";
 
 type Mat = THREE.Material;
@@ -31,7 +31,7 @@ function candle(group: THREE.Group, position: XYZ, height: number, base: Mat, wa
   cylinder(group,.07,.08,height,[x,y+.09+height/2,z],wax,24);
   const light=mesh(group,new THREE.SphereGeometry(.065,12,16),flame,[x,y+.15+height,z],false);
   light.scale.set(.65,1.65,.65);
-  const glow=new THREE.PointLight(0xff9f4b,1.15,3.8,2);glow.position.set(x,y+.22+height,z+.14);group.add(glow);
+  const glow=new THREE.PointLight(0xffb56e,2.1,4.5,2);glow.position.set(x,y+.22+height,z+.14);group.add(glow);
 }
 function arch(group: THREE.Group, x: number, z: number, y: number, radius: number, mat: Mat) {
   const curve = new THREE.CatmullRomCurve3(Array.from({length:25},(_,i) => {
@@ -47,53 +47,153 @@ function pillar(group: THREE.Group, x: number, z: number, stone: Mat, trim: Mat,
   box(group,[.86,.22,.86],[x,height,z],trim);
 }
 
+/** An interior study rather than a miniature room floating in space. */
 function study() {
   const g = new THREE.Group();
-  const dark = roomSurface("wood",0x3e2418), wood=roomSurface("wood",0x855536,2,2);
-  const stone=roomSurface("stone",0x8c8275), floor=roomSurface("wood",0x695343,3,2);
-  const brass=standard(0xb89454,.35,.72), wax=standard(0xe4c99d,.75);
+  const dark=roomSurface("wood",0x39271d), wood=roomSurface("wood",0x826b52);
+  const stone=roomSurface("stone",0xada293), trimStone=roomSurface("stone",0xb4a594,1,1,false);
+  const floor=roomSurface("stone",0xafa99e,5,6);
+  const ceiling=roomSurface("wood",0x5d4938,4,4);
+  const brass=standard(0xb69b64,.36,.63), iron=standard(0x302a25,.42,.6), wax=standard(0xe4c99d,.75);
   const flame=new THREE.MeshBasicMaterial({color:0xffbb60});
   const rand=roomRandom(77);
-  // Broad planked floor; individual joints and bevels catch the side lighting.
-  for(let i=0;i<15;i++) box(g,[.79,.16,10.2],[-5.54+i*.79,-.08,.1],floor,.012,false);
-  // Rear wall has a real opening so the independent sky remains visible.
-  for(const x of [-4.25,4.25]) box(g,[3.5,5.7,.35],[x,2.85,-4.75],stone,.04);
-  box(g,[5,1.4,.35],[0,.7,-4.75],stone);
-  box(g,[5,.72,.35],[0,5.34,-4.75],stone);
-  for(const x of [-2.5,0,2.5]) box(g,[.18,4.3,.24],[x,3.55,-4.46],dark);
-  for(const y of [1.4,3.1,4.97]) box(g,[5.2,.18,.28],[0,y,-4.42],dark);
-  for(const x of [-5.8,-2.62,2.62,5.8]) box(g,[.26,5.7,.38],[x,2.85,-4.36],dark);
-  box(g,[12,.28,.45],[0,5.63,-4.4],dark);
-  for(const x of [-5.4,5.4]) {
-    const z=-3.6;
-    box(g,[.28,5.5,2.3],[x,2.75,z],stone);
-    box(g,[.38,.22,2.4],[x,4.95,z],dark);
+  // Surround the camera with walls, continuous flooring and a timber ceiling.
+  box(g,[12.2,.18,15.2],[0,-.09,2.4],floor,.015,false).name="study-floor";
+  const overhead=new THREE.Group();overhead.name="study-overhead";g.add(overhead);
+  box(overhead,[12.2,.22,14.2],[0,5.75,2.2],ceiling,.015,false).name="study-ceiling";
+  for(const x of [-5.98,5.98]) {
+    const wall=roomSurface("stone",0xaaa093,4,2);
+    box(g,[.37,5.65,14.2],[x,2.825,2.15],wall,.035,false).name="study-side-wall";
+    for(const y of [.24,5.46]) box(g,[.43,.22,14],[x-Math.sign(x)*.15,y,2.1],dark,.025,false);
+    for(const z of [-4.25,.1,4.2,8.2])box(g,[.45,5.45,.42],[x-Math.sign(x)*.19,2.72,z],dark,.032,false);
   }
-  const bookColors=[0x69403b,0x354e53,0x68603c,0x4d3852,0x88674c,0x303b55].map(c=>standard(c,.83));
-  const paper=standard(0xcbb995,1);
-  for(const x of [-4.05,4.05]){
-    box(g,[2.45,3.65,.22],[x,2.06,-4.25],dark);
-    for(const side of [-1,1]) box(g,[.17,3.75,.72],[x+side*1.12,2.05,-3.94],wood);
+  for(const z of [-4.55,-2.25,.05,2.35,4.65,6.95,9.25])
+    box(overhead,[12.1,.38,.28],[0,5.44,z],dark,.05,false);
+  for(const x of [-3.35,3.35])box(overhead,[.31,.26,14.2],[x,5.22,2.15],wood,.04,false);
+
+  // The actual arch is a hole in masonry. Sky and illumination remain a separate layer.
+  const wx=-3.45, wy=3.25, radius=1.28, sill=1.05, z=-4.8;
+  const wallShape=new THREE.Shape();
+  wallShape.moveTo(-6,0);wallShape.lineTo(6,0);wallShape.lineTo(6,5.65);wallShape.lineTo(-6,5.65);wallShape.closePath();
+  const opening=new THREE.Path();
+  opening.moveTo(wx-radius,sill);opening.lineTo(wx-radius,wy);
+  opening.absarc(wx,wy,radius,Math.PI,0,true);
+  opening.lineTo(wx+radius,sill);opening.closePath();wallShape.holes.push(opening);
+  const wallGeom=new THREE.ExtrudeGeometry(wallShape,{depth:.38,bevelEnabled:false,curveSegments:32});
+  const uv=wallGeom.getAttribute("uv");
+  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.45,uv.getY(i)*.45);
+  mesh(g,wallGeom,stone,[0,0,z-.2],false).name="study-rear-wall";
+  arch(g,wx,z+.28,wy,radius,trimStone);
+  for(const x of [wx-radius,wx+radius])box(g,[.38,wy-sill,.52],[x,(wy+sill)/2,z+.24],trimStone,.05);
+  box(g,[3.0,.22,.85],[wx,sill,z+.45],trimStone,.045);
+  box(g,[2.82,.33,.68],[wx,.17,z+.35],trimStone,.035);
+  // Leaded window lattice, kept open to the chosen sky.
+  for(const dx of [-.85,-.43,0,.43,.85]){
+    const top=wy+Math.sqrt(radius*radius-dx*dx)-.15;
+    box(g,[dx===0?.105:.045,top-sill,.09],[wx+dx,(top+sill)/2,z+.04],iron,.004,false);
+  }
+  for(const y of [1.57,2.15,2.73,3.31,3.83]){
+    const half=y>wy?Math.sqrt(radius*radius-(y-wy)**2):radius;
+    box(g,[half*2-.18,.05,.09],[wx,y,z+.04],iron,.004,false);
+  }
+  // Stone fireplace, recessed dark firebox, substantial mantle and hearth.
+  const fx=1.55, fz=-4.30, soot=standard(0x211810,.93), hearth=roomSurface("stone",0xaaa092,1,1,false);
+  box(g,[2.8,.18,1.3],[fx,.09,fz+.56],hearth,.04,false);
+  box(g,[1.76,1.83,.08],[fx,1.0,fz-.22],soot,.01,false).name="study-firebox";
+  for(const x of [fx-1.10,fx+1.10]){
+    box(g,[.45,1.95,.85],[x,1.05,fz+.02],trimStone,.05);
+    box(g,[.59,.22,.95],[x,.22,fz+.04],trimStone,.045);
+    box(g,[.58,.22,.95],[x,1.87,fz+.04],trimStone,.045);
+  }
+  box(g,[2.65,.42,.89],[fx,2.12,fz+.02],trimStone,.065);
+  box(g,[2.95,.18,1.08],[fx,2.40,fz+.1],trimStone,.06).name="study-fireplace-mantle";
+  box(g,[2.34,2.87,.42],[fx,3.89,fz-.19],stone,.04,false);
+  const firewood=roomSurface("wood",0x483020), ember=new THREE.MeshStandardMaterial({color:0xb74408,emissive:0xff5809,emissiveIntensity:2.5});
+  for(let i=0;i<5;i++){
+    const log=cylinder(g,.10,.13,.90,[fx+(rand()-.5)*.8,.22+i*.035,fz+.21+rand()*.32],firewood,16);
+    log.rotation.z=Math.PI*.5+(rand()-.5)*.9;log.rotation.y=(rand()-.5)*.65;
+  }
+  for(let i=0;i<12;i++){
+    const e=mesh(g,new THREE.SphereGeometry(.055+rand()*.035,10,8),ember,[fx+(rand()-.5)*1.12,.18+rand()*.22,fz+.36+rand()*.33],false);
+    e.scale.set(1.6,.6,1);
+  }
+  const fireOuter=new THREE.MeshBasicMaterial({color:0xf87523,transparent:true,opacity:.83,depthWrite:false});
+  const fireInner=new THREE.MeshBasicMaterial({color:0xffdb79,transparent:true,opacity:.94,depthWrite:false});
+  for(let i=0;i<5;i++){
+    const x=fx+(i-2)*.17, h=.85+rand()*.46;
+    const fire=mesh(g,new THREE.SphereGeometry(.12,12,16),fireOuter,[x,.42+h*.36,fz+.46],false);
+    fire.scale.set(.85,h*4.3,.55);fire.rotation.z=(rand()-.5)*.65;
+    const core=mesh(g,new THREE.SphereGeometry(.075,12,12),fireInner,[x,.38+h*.20,fz+.52],false);
+    core.scale.set(.75,h*4,.5);
+  }
+  const fireLight=new THREE.PointLight(0xffa05a,9,5,2);fireLight.position.set(fx,.80,fz+.8);g.add(fireLight);
+  candle(g,[fx-.95,2.50,fz+.34],.36,brass,wax,flame);
+  candle(g,[fx+.95,2.50,fz+.34],.29,brass,wax,flame);
+
+  // Full-height shelves with visible leather spines, brass ribs and parchment rolls.
+  const bookColors=[0x6a4130,0x443423,0x5c4832,0x423e31,0x6a5941,0x555044].map(c=>standard(c,.75));
+  const paper=standard(0xcbb995,1), leather=standard(0x5a3825,.83);
+  for(const cx of [-.85,4.70]){
+    const w=1.65, back=-4.46, height=4.43;
+    box(g,[w,height,.20],[cx,height/2,back],dark);
+    for(const side of [-1,1])box(g,[.17,height,.66],[cx+side*(w/2-.06),height/2,back+.29],wood,.035);
+    for(const yy of [.17,4.30,4.47])box(g,[w+.18,.17,.80],[cx,yy,back+.29],wood,.045);
     for(let i=0;i<5;i++){
-      const y=.28+i*.86;
-      box(g,[2.3,.12,.76],[x,y,-3.91],wood);
-      if(i===4)continue;
-      let offset=-.98;
-      while(offset<.87){
-        const w=.13+rand()*.16,h=.33+rand()*.31;
+      const y=.38+i*.77;
+      box(g,[w-.15,.095,.64],[cx,y,back+.29],wood,.025);
+      if(i===2){
+        for(let j=0;j<7;j++){
+          const roll=cylinder(g,.095,.095,.45,[cx-.58+j*.18,y+.15,back+.28],paper,18);
+          roll.rotation.x=Math.PI/2;
+          const binding=ring(g,.096,.014,[cx-.58+j*.18,y+.15,back+.38],leather,false);
+          binding.rotation.x=0;
+        }
+        continue;
+      }
+      let offset=-.64;
+      while(offset<.54){
+        const bw=.105+rand()*.14, h=.36+rand()*.27;
         const color=bookColors[Math.floor(rand()*bookColors.length)]!;
-        box(g,[w,h,.43],[x+offset+w/2,y+.06+h/2,-3.82],color,.012);
-        box(g,[w*.64,h*.86,.015],[x+offset+w/2,y+.06+h/2,-3.598],paper,.005);
-        for(const strip of [.16,.8]) box(g,[w*.89,.022,.02],[x+offset+w/2,y+.06+h*strip,-3.58],brass,.004);
-        offset+=w+.035;
+        box(g,[bw,h,.39],[cx+offset+bw/2,y+.05+h/2,back+.34],color,.012);
+        const spine=roomBookSpine(Math.floor(rand()*1000));
+        if(spine){
+          mesh(g,new THREE.PlaneGeometry(bw*.96,h*.97),spine,[cx+offset+bw/2,y+.05+h/2,back+.555],false);
+        }else{
+          box(g,[bw*.88,h*.94,.032],[cx+offset+bw/2,y+.05+h/2,back+.56],color,.01);
+          for(const strip of [.13,.23,.78,.88])box(g,[bw*.76,.015,.022],[cx+offset+bw/2,y+.05+h*strip,back+.585],brass,.003);
+        }
+        offset+=bw+.018;
       }
     }
-    candle(g,[x,3.79,-3.8],.34,brass,wax,flame);
   }
-  const rug=roomSurface("cloth",0x593638,3,2), edging=roomSurface("cloth",0xa88554);
-  box(g,[6.7,.035,5.6],[0,.025,.5],rug,.01,false);
-  for(const x of [-3.23,3.23]) box(g,[.12,.025,5.45],[x,.05,.5],edging,.003,false);
-  for(const z of [-2.17,3.17]) box(g,[6.5,.025,.13],[0,.05,z],edging,.003,false);
+  // A hanging wrought-iron chandelier and candle sconces create interior pools of light.
+  const chandelier=ring(overhead,.76,.045,[0,4.55,-.75],iron);
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI/3, x=Math.cos(a)*.70, zz=-.75+Math.sin(a)*.70;
+    candle(overhead,[x,4.56,zz],.24,iron,wax,flame);
+    const chain=mesh(overhead,new THREE.CylinderGeometry(.017,.017,1.15,8),iron,[x*.50,5.00,-.75+(zz+.75)*.5],false);
+    chain.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(-x,.94,-(zz+.75)).normalize());
+  }
+  chandelier.castShadow=false;
+  for(const x of [-5.1,3.25])candle(g,[x,3.10,-4.06],.34,iron,wax,flame);
+  const fill=new THREE.PointLight(0xffe6c6,13,10,2);fill.position.set(-2.7,3.9,1.4);g.add(fill);
+  // Furnishings stay outside the interchangeable playing table's footprint.
+  const rug=roomSurface("cloth",0x968b7d,2,2), edging=standard(0x745139,.9);
+  box(g,[7.8,.032,5.8],[0,.026,.55],rug,.01,false);
+  for(const x of [-3.84,3.84])box(g,[.065,.024,5.7],[x,.052,.55],edging,.003,false);
+  for(const zz of [-2.30,3.40])box(g,[7.7,.024,.065],[0,.052,zz],edging,.003,false);
+  // A tall study chair behind the table, with a padded back and turned posts.
+  const upholstery=standard(0x66503b,.98);
+  const chairZ=-3.10;
+  box(g,[1.0,.15,.78],[0,.83,chairZ],wood,.05);
+  box(g,[.86,.13,.65],[0,.95,chairZ],upholstery,.09);
+  for(const x of [-.42,.42]){
+    for(const zz of [chairZ-.29,chairZ+.29])cylinder(g,.075,.09,.78,[x,.39,zz],dark,20);
+    cylinder(g,.075,.09,1.50,[x,1.46,chairZ-.34],wood,24);
+    mesh(g,new THREE.SphereGeometry(.105,16,12),wood,[x,2.25,chairZ-.34]);
+  }
+  box(g,[.95,.99,.14],[0,1.72,chairZ-.34],wood,.055);
+  box(g,[.74,.81,.07],[0,1.72,chairZ-.24],upholstery,.07);
   return g;
 }
 
@@ -143,10 +243,56 @@ function astral() {
   return g;
 }
 
+function tabletopPreviewProps() {
+  const g=new THREE.Group();g.name="table-preview-props";
+  const paper=standard(0xcfbd9b,.88), pageEdge=standard(0xa58c65,.92), leather=roomSurface("wood",0x4e2a20,1,1,false);
+  const gold=standard(0xb09155,.36,.72), iron=standard(0x302b26,.5,.5), ink=standard(0x4a3b2b,.9);
+  const wax=standard(0xe4cda1,.83), flame=new THREE.MeshBasicMaterial({color:0xffcb70});
+  // Stacked leather tomes, with pages and cover overhang.
+  for(let i=0;i<2;i++){
+    const books=new THREE.Group();books.position.set(1.48,1.46+i*.18,-.65);books.rotation.y=(i===0?-.11:.14);
+    box(books,[.78,.045,.58],[0,.02,0],leather,.018);
+    box(books,[.72,.126,.52],[.025,.10,0],pageEdge,.015);
+    box(books,[.78,.045,.58],[0,.18,0],leather,.018);
+    box(books,[.065,.17,.58],[-.37,.10,0],leather,.016);
+    for(let n=0;n<5;n++)box(books,[.012,.003,.48],[.388,.052+n*.023,0],paper,.001,false);
+    g.add(books);
+  }
+  // An open book with gently curved pages. These are abstract decorative marks,
+  // not a reproduction of any published text.
+  const book=new THREE.Group();book.position.set(-.42,1.46,.30);book.rotation.y=-.12;g.add(book);
+  box(book,[1.37,.045,.84],[0,.02,0],leather,.028);
+  for(const side of [-1,1]){
+    const page=box(book,[.63,.085,.77],[side*.335,.078,0],paper,.03);
+    page.rotation.z=side*-.07;
+    for(let row=0;row<8;row++){
+      const length=.33+(row%3)*.035;
+      const line=box(book,[length,.002,.013],[side*.335,.124+(side===1?-.012:.012),(row-3.5)*.064],ink,.001,false);
+      line.rotation.z=side*-.07;
+    }
+  }
+  // Rolled maps, a small armillary and a candle sit along the rear edge.
+  for(let i=0;i<3;i++){
+    const roll=cylinder(g,.097,.097,.65,[-1.42+i*.08,1.56+i*.05,-.70+i*.16],paper,24);
+    roll.rotation.z=Math.PI/2;roll.rotation.y=i*.10;
+    const tie=ring(g,.10,.018,[-1.42+i*.08,1.56+i*.05,-.70+i*.16],ink,false);
+    tie.rotation.y=Math.PI/2;
+  }
+  cylinder(g,.20,.27,.11,[.35,1.51,-.85],gold,32);
+  cylinder(g,.046,.065,.30,[.35,1.71,-.85],gold,24);
+  for(let i=0;i<3;i++){
+    const orbit=ring(g,.25,.018,[.35,2.04,-.85],gold,false);
+    orbit.rotation.set(i*Math.PI/3,i*Math.PI/2.5,i*.28);
+  }
+  mesh(g,new THREE.SphereGeometry(.09,18,14),iron,[.35,2.04,-.85]);
+  candle(g,[-1.8,1.45,-.22],.32,gold,wax,flame);
+  return g;
+}
+
 function makeTable(kind: RoomAppearance["table"]) {
   const g=new THREE.Group();
   const oak=kind==="oak", stone=kind==="stone";
-  const top=roomSurface(oak?"wood":stone?"stone":"obsidian",oak?0x815338:stone?0x777985:0x3c354f,3,2);
+  const top=roomSurface(oak?"wood":stone?"stone":"obsidian",oak?0x936b46:stone?0x777985:0x3c354f,oak?1:2,oak?1:2);
   const edge=roomSurface(oak?"wood":stone?"stone":"obsidian",oak?0x59361f:stone?0x555966:0x292438);
   const trim=standard(oak?0xc2a06b:stone?0xa6a7b2:0xb1a1db,.35,.55);
   const height=1.32;
@@ -159,20 +305,33 @@ function makeTable(kind: RoomAppearance["table"]) {
     ring(g,.76,.045,[0,.7,0],trim);
   }else{
     const w=5.85,d=3.45;
-    box(g,[w,.25,d],[0,height,0],top,.078);
+    box(g,[w,.23,d],[0,height,0],top,.065);
     box(g,[w+.07,.11,d+.07],[0,height-.12,0],edge,.06);
+    box(g,[w-.10,.075,d-.10],[0,height-.20,0],top,.025);
     for(const z of [-d/2+.11,d/2-.11])box(g,[w-.21,.018,.036],[0,height+.13,z],trim,.006);
     for(const x of [-w/2+.11,w/2-.11])box(g,[.036,.018,d-.21],[x,height+.13,0],trim,.006);
     if(oak){
       for(const x of [-2.35,2.35]) for(const z of [-1.25,1.25]){
         box(g,[.35,1.18,.35],[x,.59,z],edge,.055);
         for(const y of [.14,1.0])box(g,[.46,.11,.46],[x,y,z],top,.025);
+        for(const y of [.37,.74])cylinder(g,.20,.18,.07,[x,y,z],top,28);
       }
-      for(const z of [-1.25,1.25])box(g,[4.7,.25,.16],[0,1.03,z],edge,.025);
+      for(const z of [-1.25,1.25]){
+        box(g,[4.7,.29,.16],[0,1.02,z],edge,.025);
+        for(const x of [-1.72,-.58,.58,1.72]){
+          box(g,[1.02,.16,.045],[x,1.02,z+Math.sign(z)*.10],top,.023);
+          box(g,[.91,.095,.024],[x,1.02,z+Math.sign(z)*.13],edge,.018);
+        }
+      }
       for(const x of [-2.35,2.35])box(g,[.18,.25,2.5],[x,1.03,0],edge,.025);
       box(g,[4.8,.14,.25],[0,.37,0],edge,.04);
       for(const x of [-2.35,2.35])box(g,[.24,.14,2.5],[x,.37,0],edge,.04);
-      for(let i=-2;i<=2;i++)box(g,[.013,.003,d-.34],[i*.94,height+.126,0],edge,.001,false);
+      // Subtle metal corner fittings, not a row of floating seam meshes on the surface.
+      const fittings=standard(0x3e3228,.47,.68);
+      for(const x of [-w/2+.24,w/2-.24]) for(const z of [-d/2+.24,d/2-.24]){
+        box(g,[.22,.11,.038],[x,height-.02,z+Math.sign(z)*.24],fittings,.01,false);
+        for(const dx of [-.06,.06])mesh(g,new THREE.SphereGeometry(.027,10,8),trim,[x+dx,height-.02,z+Math.sign(z)*.267],false);
+      }
     }else{
       for(const x of [-1.85,1.85]){
         box(g,[.64,1.12,1.8],[x,.57,0],edge,.12);
@@ -181,11 +340,13 @@ function makeTable(kind: RoomAppearance["table"]) {
       }
     }
   }
-  // Decorations remain off the playing surface.
+  // Props are rendered only in the room preview, never in the play workspace.
+  g.add(tabletopPreviewProps());
   return g;
 }
 
 const palette={
+  daylight:{sky:0x8cabc6,horizon:0xd9cdb2,key:0xfff0d7,fill:0xe0e4e6,stars:false},
   amber:{sky:0x17182b, horizon:0x9a6b46, key:0xffcf9a, fill:0x7d8fbc, stars:false},
   moon:{sky:0x0a1428,horizon:0x344c6c,key:0xb6d5ff,fill:0x6c779c,stars:false},
   stars:{sky:0x090c20,horizon:0x40325e,key:0xc6b7ff,fill:0x718ad1,stars:true},
@@ -194,10 +355,10 @@ function makeBackground(kind:RoomAppearance["background"], mobile:boolean) {
   const g=new THREE.Group(), p=palette[kind];
   const sky=new THREE.Mesh(new THREE.SphereGeometry(45,24,16),new THREE.ShaderMaterial({
     side:THREE.BackSide,depthWrite:false,
-    uniforms:{upper:{value:new THREE.Color(p.sky)},horizon:{value:new THREE.Color(p.horizon)},space:{value:p.stars?1:0}},
+    uniforms:{upper:{value:new THREE.Color(p.sky)},horizon:{value:new THREE.Color(p.horizon)},space:{value:p.stars?1:0},day:{value:kind==="daylight"?1:0}},
     vertexShader:`varying vec3 vPos; void main(){vPos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
     fragmentShader:`varying vec3 vPos;
-    uniform vec3 upper;uniform vec3 horizon;uniform int space;
+    uniform vec3 upper;uniform vec3 horizon;uniform int space;uniform int day;
     float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
       return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
@@ -206,12 +367,12 @@ function makeBackground(kind:RoomAppearance["background"], mobile:boolean) {
       float h=abs(d.y);
       vec3 color=mix(horizon,upper,smoothstep(0.,.42,h));
       float cloud=noise(vec2(angle*3.,d.y*12.))+noise(vec2(angle*8.,d.y*27.))*.45;
-      color=mix(color,upper,smoothstep(.52,.98,cloud)*.48);
+      color=mix(color,day==1?vec3(.85,.89,.92):upper,smoothstep(.52,.98,cloud)*.48);
       if(space==0){
         float ridge=-.10+noise(vec2(angle*4.,1.))*0.16+noise(vec2(angle*11.,7.))*.045;
         float nearRidge=-.19+noise(vec2(angle*5.,15.))*.17;
-        color=mix(color,upper*.74,1.-smoothstep(ridge-.008,ridge+.006,d.y));
-        color=mix(color,upper*.32,1.-smoothstep(nearRidge-.006,nearRidge+.006,d.y));
+        color=mix(color,mix(upper,horizon,day==1?.55:0.)*.83,1.-smoothstep(ridge-.008,ridge+.006,d.y));
+        color=mix(color,mix(upper,horizon,day==1?.34:0.)*(day==1?.74:.32),1.-smoothstep(nearRidge-.006,nearRidge+.006,d.y));
       }else{
         float nebula=exp(-pow((d.y-.17*sin(angle*2.))/.21,2.))*cloud;
         color+=horizon*nebula*.28;
@@ -230,11 +391,11 @@ function makeBackground(kind:RoomAppearance["background"], mobile:boolean) {
     const geometry=new THREE.BufferGeometry();geometry.setAttribute("position",new THREE.BufferAttribute(coords,3));
     g.add(new THREE.Points(geometry,new THREE.PointsMaterial({color:0xd9d8fa,size:.11,transparent:true,opacity:.85,depthWrite:false})));
   }
-  g.add(new THREE.HemisphereLight(p.fill,0x68503b,1.45));
-  const key=new THREE.DirectionalLight(p.key,2.35);key.position.set(-4,7,3);key.castShadow=true;
-  key.shadow.mapSize.set(mobile?512:1024,mobile?512:1024);
+  g.add(new THREE.HemisphereLight(p.fill,0x8e7962,kind==="daylight"?1.8:1.15));
+  const key=new THREE.DirectionalLight(p.key,kind==="daylight"?3.0:1.8);key.position.set(-4,5,3);key.castShadow=true;
+  key.shadow.mapSize.set(1024,1024);
   Object.assign(key.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:.1,far:22});
-  key.shadow.bias=-.0003;key.shadow.normalBias=.035;key.shadow.radius=3;g.add(key,key.target);
+  key.shadow.bias=-.0005;key.shadow.normalBias=.045;key.shadow.radius=3;g.add(key,key.target);
   const rim=new THREE.DirectionalLight(p.horizon,1.3);rim.position.set(1,4,-5);g.add(rim);
   return g;
 }
@@ -257,6 +418,13 @@ export function disposeRoomGroup(group:THREE.Object3D) {
   for(const geometry of geometries)geometry.dispose();
   for(const texture of textures)texture.dispose();
   group.removeFromParent();
+}
+
+export function setRoomPreviewVisibility(scene:THREE.Scene,preview:boolean) {
+  for(const name of ["study-overhead","table-preview-props"]){
+    const object=scene.getObjectByName(name);
+    if(object)object.visible=preview;
+  }
 }
 
 export function createDMRoomWorld(initial: RoomAppearance, mobile=false) {

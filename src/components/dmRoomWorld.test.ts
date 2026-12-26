@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
-import { createDMRoomWorld } from "./dmRoomWorld";
+import { createDMRoomWorld, setRoomPreviewVisibility } from "./dmRoomWorld";
 import { defaultRoomAppearance, environments, backgrounds, tables } from "./roomAppearanceModel";
 import { roomRandom, roomSurface } from "./dmRoomMaterials";
 
@@ -22,6 +22,27 @@ describe("modular 3D DM room",()=>{
       expect(layer(world,"background").children.some(node=>node instanceof THREE.DirectionalLight)).toBe(true);
     }finally{world.dispose();}
   });
+  it("builds an enclosed study with a real masonry window and fireplace, without baking the tabletop into scenery",()=>{
+    const world=createDMRoomWorld(defaultRoomAppearance,true);
+    try{
+      const study=layer(world,"environment");
+      expect(study.getObjectByName("study-floor")).toBeTruthy();
+      expect(study.getObjectByName("study-overhead")?.getObjectByName("study-ceiling")).toBeTruthy();
+      const wall=study.getObjectByName("study-rear-wall") as THREE.Mesh;
+      expect(wall.geometry).toBeInstanceOf(THREE.ExtrudeGeometry);
+      expect(study.getObjectByName("study-firebox")).toBeTruthy();
+      expect(study.getObjectByName("study-fireplace-mantle")).toBeTruthy();
+      const table=layer(world,"table");
+      setRoomPreviewVisibility(world.scene,false);
+      expect(study.getObjectByName("study-overhead")?.visible).toBe(false);
+      expect(table.getObjectByName("table-preview-props")?.visible).toBe(false);
+      setRoomPreviewVisibility(world.scene,true);
+      expect(table.getObjectByName("table-preview-props")?.visible).toBe(true);
+      world.update({...defaultRoomAppearance,background:"amber"});
+      expect(layer(world,"environment")).toBe(study);
+      expect(layer(world,"table")).toBe(table);
+    }finally{world.dispose();}
+  });
   it("replaces only the selected scene layer and disposes outgoing geometry and textures",()=>{
     const world=createDMRoomWorld(defaultRoomAppearance,true);
     try{
@@ -34,7 +55,7 @@ describe("modular 3D DM room",()=>{
       expect(geometryDisposed).toHaveBeenCalledOnce();expect(textureDisposed).toHaveBeenCalledOnce();
       expect(layer(world,"environment")).toBe(environment);expect(layer(world,"background")).toBe(background);
       const nextTable=layer(world,"table");
-      world.update({environment:"stone",background:"amber",table:"stone"});
+      world.update({environment:"stone",background:defaultRoomAppearance.background,table:"stone"});
       expect(layer(world,"environment")).not.toBe(environment);expect(layer(world,"table")).toBe(nextTable);
       expect(layer(world,"background")).toBe(background);
       const nextEnvironment=layer(world,"environment");
