@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DMRoomCanvas } from "./DMRoomCanvas";
 import { SlidersHorizontal } from "lucide-react";
 import { backgrounds, defaultRoomAppearance, environments, normalizeRoomAppearance, tables, type RoomAppearance } from "./roomAppearanceModel";
 import "./DMRoomAppearance.css";
@@ -9,6 +10,7 @@ export function DMRoomScenery({ appearance, preview = false }: { appearance: Roo
     <div className="ans-room-background" />
     <div className="ans-room-architecture"><i /><i /><i /></div>
     <div className="ans-room-table"><div /></div>
+    <DMRoomCanvas appearance={appearance} preview={preview}/>
   </div>;
 }
 
@@ -27,7 +29,7 @@ export function DMRoomControls({ appearance, onChange, notice }: {
         ["table", "Asztal", tables],
       ] as const).map(([field, label, options]) =>
         <label key={field}>{label}
-          <select value={appearance[field]} onChange={event => onChange(normalizeRoomAppearance({ ...appearance, [field]: event.target.value }))}>
+          <select aria-label={label} value={appearance[field]} onChange={event => onChange(normalizeRoomAppearance({ ...appearance, [field]: event.target.value }))}>
             {options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
           </select>
         </label>
