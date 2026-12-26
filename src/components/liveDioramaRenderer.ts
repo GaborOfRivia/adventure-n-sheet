@@ -66,7 +66,22 @@ export async function createLiveDiorama(canvas:HTMLCanvasElement,onReady:()=>voi
   function draw(){
     if(!ctx)return;ctx.drawImage(background!,0,0,W,H);
     // Real-time masked displacement of original water pixels, not video frames.
-    water.forEach((shape,i)=>{ctx.save();polygon(ctx,shape);ctx.clip();ctx.globalAlpha=.35;ctx.drawImage(background!,Math.sin(elapsed*1.65+i)*2.1,Math.cos(elapsed*1.32+i)*1.25,W,H);ctx.restore();});
+    water.forEach((shape,i)=>{
+      ctx.save();polygon(ctx,shape);ctx.clip();
+      const xs=shape.map(p=>p[0]),ys=shape.map(p=>p[1]);
+      const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+      // Keep original pixels stationary; advect only translucent surface highlights.
+      for(let j=0;j<12;j++){
+        const phase=((elapsed*(.11+i*.012)+j/12)%1);
+        const x=right-(right-left)*phase;
+        const y=top+(bottom-top)*(.25+.5*((j*.618)%1))+(phase-.5)*8;
+        const fade=Math.sin(phase*Math.PI);
+        ctx.strokeStyle="rgba(210,233,225,"+(.12*fade)+")";
+        ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(x,y);
+        ctx.quadraticCurveTo(x-5,y+2,x-12,y+3);ctx.stroke();
+      }
+      ctx.restore();
+    });
     // Tiny, localized swaying foliage preserves the original composition.
     canopies.forEach(([x,y,rx,ry],i)=>{ctx.save();ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.clip();ctx.globalAlpha=.24;ctx.drawImage(background!,Math.sin(elapsed*.95+i)*1.25,Math.sin(elapsed*.7+i)*.4,W,H);ctx.restore();});
     const members=dioramaMembers(state).sort((a,b)=>a.y-b.y);
