@@ -4,13 +4,13 @@ import { describe, expect, it } from "vitest";
 
 const directory = resolve(process.cwd(), "public/assets/portal");
 const assets = [
-  ["portal.glb", 20 * 1024 * 1024],
-  ["forest.glb", 8 * 1024 * 1024],
-  ["wizard.glb", 4 * 1024 * 1024],
+  ["portal.glb", 20 * 1024 * 1024, 2],
+  ["forest.glb", 12 * 1024 * 1024, 6],
+  ["wizard.glb", 4 * 1024 * 1024, 3],
 ] as const;
 
 describe("Production portal assets", () => {
-  for (const [file, budget] of assets) {
+  for (const [file, budget, minTextures] of assets) {
     it(`${file} ships as a valid detailed GLB within its size budget`, () => {
       const bytes = readFileSync(resolve(directory, file));
       expect(bytes.toString("ascii", 0, 4)).toBe("glTF");
@@ -23,6 +23,7 @@ describe("Production portal assets", () => {
       const document = JSON.parse(bytes.toString("utf8", 20, 20 + jsonLength));
       expect(document.asset.version).toBe("2.0");
       expect(document.meshes.length).toBeGreaterThan(50);
+      expect(document.images.length).toBeGreaterThanOrEqual(minTextures);
     });
   }
 });

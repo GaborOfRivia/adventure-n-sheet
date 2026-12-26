@@ -22,7 +22,7 @@ jobs:
           node-version: 22
       - uses: oven-sh/setup-bun@v2
       - run: sudo apt-get update && sudo apt-get install -y blender python3-numpy
-      - run: blender --background --factory-startup --python-exit-code 1 --python assets/blender/generate_portal.py
+      - run: blender --background --factory-startup --python-exit-code 1 --python assets/blender/generate_portal.py -- --runtime-only
       - run: blender --background --factory-startup --python-exit-code 1 --python assets/blender/generate_wizard.py -- --runtime-only
       - run: |
           mkdir -p public/assets/portal
