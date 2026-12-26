@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { DMRoomCanvas } from "./DMRoomCanvas";
-import { SlidersHorizontal } from "lucide-react";
-import { backgrounds, defaultRoomAppearance, environments, normalizeRoomAppearance, tables, type RoomAppearance } from "./roomAppearanceModel";
+import { SlidersHorizontal, Save, Trash2 } from "lucide-react";
+import { backgrounds, defaultRoomAppearance, environments, normalizeRoomAppearance, tables, MAX_ROOM_PRESETS, MAX_ROOM_PRESET_NAME, roomPresetName, roomPresetNameKey, type RoomAppearance, type RoomPreset } from "./roomAppearanceModel";
 import "./DMRoomAppearance.css";
 
 export function DMRoomScenery({ appearance, preview = false }: { appearance: RoomAppearance; preview?: boolean }) {
@@ -14,10 +14,34 @@ export function DMRoomScenery({ appearance, preview = false }: { appearance: Roo
   </div>;
 }
 
-export function DMRoomControls({ appearance, onChange, notice }: {
+export function DMRoomControls({ appearance, onChange, notice, presets, onPresetsChange, presetNotice }: {
   appearance: RoomAppearance; onChange: (value: RoomAppearance) => void; notice?: string;
+  presets: RoomPreset[]; onPresetsChange: (value: RoomPreset[]) => void; presetNotice?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [selected, setSelected] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const cleanName = roomPresetName(name);
+  const duplicate = presets.some(p => roomPresetNameKey(p.name) === roomPresetNameKey(cleanName));
+  const selectedPreset = presets.find(p => p.name === selected);
+  const canSave = !!cleanName && !duplicate && presets.length < MAX_ROOM_PRESETS;
+  function save() {
+    if (!canSave) return;
+    onPresetsChange([...presets, { name: cleanName, appearance: { ...appearance } }]);
+    setSelected(cleanName); setName(""); setFeedback("Összeállítás elmentve.");
+  }
+  function apply(value: string) {
+    setSelected(value);
+    const preset = presets.find(p => p.name === value);
+    if (preset) { onChange({ ...preset.appearance }); setFeedback("Összeállítás alkalmazva."); }
+    else setFeedback("");
+  }
+  function remove() {
+    if (!selectedPreset) return;
+    onPresetsChange(presets.filter(p => p.name !== selectedPreset.name));
+    setSelected(""); setFeedback("Összeállítás törölve. A jelenlegi szoba nem változott.");
+  }
   return <div className="ans-room-controls">
     <button className="ans-room-toggle" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
       <SlidersHorizontal size={17} aria-hidden="true" /> Szoba testreszabása
@@ -35,6 +59,23 @@ export function DMRoomControls({ appearance, onChange, notice }: {
         </label>
       )}
       <button className="ans-room-toggle" type="button" onClick={() => onChange(defaultRoomAppearance)}>Alaphelyzet</button>
+    </div>}
+    {open && <div className="ans-room-presets" aria-label="Mentett szobaösszeállítások">
+      <label>Mentett összeállítások
+        <select aria-label="Mentett összeállítások" value={selectedPreset?.name ?? ""} onChange={event => apply(event.target.value)}>
+          <option value="">Válassz összeállítást</option>
+          {presets.map(preset => <option key={preset.name} value={preset.name}>{preset.name}</option>)}
+        </select>
+      </label>
+      <button type="button" className="ans-room-toggle" disabled={!selectedPreset} onClick={remove} aria-label="Kijelölt összeállítás törlése">
+        <Trash2 size={16} aria-hidden="true" /> Törlés
+      </button>
+      <button type="button" className="ans-room-toggle" disabled={!selectedPreset} onClick={() => apply(selected)}>Alkalmazás</button>
+      <label>Új összeállítás neve
+        <input aria-label="Új összeállítás neve" maxLength={MAX_ROOM_PRESET_NAME} value={name} onChange={event => {setName(event.target.value); setFeedback("");}} placeholder="Pl. Éjszakai erőd" />
+      </label>
+      <button type="button" className="ans-room-toggle" disabled={!canSave} onClick={save}><Save size={16} aria-hidden="true" /> Mentés</button>
+      <p className="ans-room-notice" role="status">{presetNotice || (duplicate ? "Már létezik ilyen nevű összeállítás." : presets.length >= MAX_ROOM_PRESETS ? "Legfeljebb 20 összeállítás menthető." : feedback || "Az összeállítások ezen az eszközön tárolódnak.")}</p>
     </div>}
     {notice && <p className="ans-room-notice" role="status">{notice}</p>}
   </div>;

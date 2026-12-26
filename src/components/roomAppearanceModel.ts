@@ -31,3 +31,27 @@ export function normalizeRoomAppearance(value: unknown): RoomAppearance {
     table: tables.find(([id]) => id === input["table"])?.[0] ?? defaultRoomAppearance.table,
   };
 }
+
+/** Presets live separately from both the active room choice and the game state. */
+export const DM_ROOM_PRESETS_KEY = "ans.dm.appearance-presets.v1";
+export const MAX_ROOM_PRESETS = 20;
+export const MAX_ROOM_PRESET_NAME = 48;
+export type RoomPreset = { name: string; appearance: RoomAppearance };
+export const roomPresetName = (value: string) => value.trim().slice(0, MAX_ROOM_PRESET_NAME);
+export const roomPresetNameKey = (value: string) => roomPresetName(value).toLocaleLowerCase("hu-HU");
+export function normalizeRoomPresets(value: unknown): RoomPreset[] {
+  if (!Array.isArray(value)) return [];
+  const presets: RoomPreset[] = [];
+  const used = new Set<string>();
+  for (const item of value) {
+    if (!item || typeof item !== "object" || typeof item.name !== "string" ||
+        !item.appearance || typeof item.appearance !== "object") continue;
+    const name = roomPresetName(item.name);
+    const key = roomPresetNameKey(name);
+    if (!key || used.has(key)) continue;
+    used.add(key);
+    presets.push({ name, appearance: normalizeRoomAppearance(item.appearance) });
+    if (presets.length === MAX_ROOM_PRESETS) break;
+  }
+  return presets;
+}

@@ -2,7 +2,7 @@ import { useEffect, useState, type RefObject } from "react";
 import { ArrowLeft, BookOpen, Map, LibraryBig, Gem, ScrollText, Sparkles } from "lucide-react";
 import { BattlemapWorkspace } from "./BattlemapWorkspace";
 import { DMRoomControls, DMRoomScenery } from "./DMRoomAppearance";
-import { DM_ROOM_KEY, defaultRoomAppearance, normalizeRoomAppearance, type RoomAppearance } from "./roomAppearanceModel";
+import { DM_ROOM_KEY, DM_ROOM_PRESETS_KEY, defaultRoomAppearance, normalizeRoomAppearance, normalizeRoomPresets, type RoomAppearance, type RoomPreset } from "./roomAppearanceModel";
 
 const tools = [
   { id: "campaign", label: "Kampányjegyzetek", icon: BookOpen, hint: "Jegyezd fel a helyszíneket, szereplőket és a történet alakulását." },
@@ -21,16 +21,27 @@ export function GameMasterRoom({ heading, onBack }: { heading: RefObject<HTMLHea
   const [notice, setNotice] = useState("");
   const [appearance, setAppearance] = useState(defaultRoomAppearance);
   const [appearanceNotice, setAppearanceNotice] = useState("");
+  const [presets, setPresets] = useState<RoomPreset[]>([]);
+  const [presetNotice, setPresetNotice] = useState("");
   useEffect(() => {
     try { setAppearance(normalizeRoomAppearance(JSON.parse(localStorage.getItem(DM_ROOM_KEY) ?? "null"))); }
     catch { setAppearanceNotice("A mentett szobabeállítások nem olvashatók."); }
+    try { setPresets(normalizeRoomPresets(JSON.parse(localStorage.getItem(DM_ROOM_PRESETS_KEY) ?? "null"))); }
+    catch { setPresetNotice("A mentett összeállítások nem olvashatók."); }
   }, []);
   function changeAppearance(value: RoomAppearance) {
     setAppearance(value);
     try { localStorage.setItem(DM_ROOM_KEY, JSON.stringify(value)); setAppearanceNotice(""); }
     catch { setAppearanceNotice("A szobabeállítás csak ebben a munkamenetben marad meg."); }
   }
-  const roomControls = <DMRoomControls appearance={appearance} onChange={changeAppearance} notice={appearanceNotice} />;
+  function changePresets(value: RoomPreset[]) {
+    const next = normalizeRoomPresets(value);
+    setPresets(next);
+    try { localStorage.setItem(DM_ROOM_PRESETS_KEY, JSON.stringify(next)); setPresetNotice(""); }
+    catch { setPresetNotice("Az összeállítások csak ebben a munkamenetben maradnak meg."); }
+  }
+  const roomControls = <DMRoomControls appearance={appearance} onChange={changeAppearance} notice={appearanceNotice}
+    presets={presets} onPresetsChange={changePresets} presetNotice={presetNotice} />;
   useEffect(() => {
     try { setNotes(Object.fromEntries(tools.map(t=>[t.id,localStorage.getItem(storageKey(t.id))??""])) as Record<Tool,string>); }
     catch { setNotice("A helyi mentés nem érhető el ezen az eszközön."); }
