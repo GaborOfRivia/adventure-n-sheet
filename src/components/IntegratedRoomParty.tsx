@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { PARTY_IDS } from "@/lib/ambientParty";
 import { ROOM_IMAGE_WIDTH, ROOM_IMAGE_HEIGHT, initialRoomParty, roomPartyMembers, stepRoomParty, terrainPoint, type RoomPoint } from "@/lib/integratedRoomParty";
 import { initialGoblin, stepGoblin, goblinPose } from "@/lib/roomLife";
-import { initialNature, stepNature } from "@/lib/roomNature";
+import { initialNature, stepNature, WIND_TREES } from "@/lib/roomNature";
 import { createRoomNatureRenderer } from "./roomNatureRenderer";
 import { DIORAMA_SPRITES, DRAGON_SPRITE, nextDragon, drawDragon } from "./liveDioramaRenderer";
 
@@ -13,6 +13,8 @@ export const INTEGRATED_ROOM_ART="/assets/dm-room/integrated-study.jpg";
 const RAILS:readonly (readonly RoomPoint[])[]=[
   ([[553,324],[559,322],[559,346],[567,349],[600,352],[602,333],[608,332],[608,354],[625,356],[630,339],[636,338],[636,357],[660,360],[664,340],[669,340],[669,360],[690,362],[695,341],[701,340],[701,364],[714,356],[718,356],[722,360],[708,368],[552,350]] as const).map(terrainPoint),
 ];
+// Silhouette traced in full-image coordinates from integrated-study.jpg.
+const TOWER:readonly RoomPoint[]=[[787,323],[794,323],[794,330],[801,330],[801,326],[808,329],[808,337],[815,337],[815,343],[824,343],[824,337],[832,337],[836,349],[836,374],[849,374],[855,380],[865,376],[876,379],[886,386],[891,399],[891,416],[878,416],[878,396],[873,389],[866,390],[862,398],[862,415],[851,415],[851,397],[846,390],[840,391],[836,400],[836,418],[822,421],[810,413],[801,420],[789,416],[789,379],[787,369]];
 function loadImage(src:string):Promise<HTMLImageElement>{return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});}
 export function IntegratedRoomParty(){
   const ref=useRef<HTMLCanvasElement>(null),[live,setLive]=useState(false);
@@ -82,6 +84,12 @@ export function IntegratedRoomParty(){
         // Only occlusion patches, not an opaque duplicate room or miniature.
         for(const shape of RAILS)restore(shape);
         ctx.save();const [left,top]=terrainPoint([180,115]);const [right,bottom]=terrainPoint([900,450]);ctx.translate(left,top);ctx.scale((right-left)/900,(bottom-top)/506);drawDragon(ctx,dragon,elapsed,dragonSprite);ctx.restore();
+        const flightTime=(elapsed-dragon.start)/dragon.duration;
+        if(flightTime>=0&&flightTime<=1){
+          // Low forest corridors pass behind the existing animated canopy masks.
+          if([3,4,5,6].includes(dragon.route))for(const tree of WIND_TREES)restore(tree.shape);
+          if([2,7].includes(dragon.route))restore(TOWER);
+        }
       };
       draw();setLive(true);sync();motion.addEventListener("change",sync);document.addEventListener("visibilitychange",sync);
     }).catch(()=>{/* The supplied static room remains visible if sprites cannot load. */});

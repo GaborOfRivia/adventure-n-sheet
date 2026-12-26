@@ -25,12 +25,12 @@ function image(src:string):Promise<HTMLImageElement>{return new Promise((resolve
 export const DRAGON_ROUTES = [
   [[-100,105],[200,35],[680,220],[1000,90]],
   [[1000,175],[720,45],[230,60],[-100,220]],
-  [[560,80],[650,30],[780,110],[1000,160]],
-  [[-100,160],[100,70],[210,140],[240,240]],
-  [[1000,100],[850,55],[690,180],[805,285]],
+  [[525,105],[650,30],[780,110],[1000,160]],
+  [[-100,160],[100,70],[150,140],[190,210]],
+  [[1000,100],[850,55],[690,180],[865,220]],
   [[210,210],[300,45],[620,15],[1000,70]],
   [[1000,230],[760,330],[320,45],[-100,75]],
-  [[-100,65],[250,180],[650,15],[560,80]],
+  [[-100,65],[250,180],[650,15],[525,105]],
 ] as const;
 type DragonFlight = { start:number; duration:number; route:number; visited:readonly number[]; drift:number; size:number };
 export function nextDragon(now:number,previous?:DragonFlight,random:()=>number=Math.random):DragonFlight {
