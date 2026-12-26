@@ -22,10 +22,10 @@ export function PortalCanvas({ active, onArrived }: { active: boolean; onArrived
     renderer.setPixelRatio(mobile?1:Math.min(window.devicePixelRatio,1.5));
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     const scene=new THREE.Scene();
-    scene.background=new THREE.Color(0x151e2b);
-    scene.fog=new THREE.FogExp2(0x151e2b,.035);
+    scene.background=new THREE.Color(0x1d2b3c);
+    scene.fog=new THREE.FogExp2(0x1d2b3c,.054);
     renderer.shadowMap.enabled=true;
-    renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type=THREE.PCFShadowMap;
     const camera=new THREE.PerspectiveCamera(48,1,.05,60);
     const world=createPortalSceneWorld(setAssetStatus);scene.add(world.group);
     node.appendChild(renderer.domElement);

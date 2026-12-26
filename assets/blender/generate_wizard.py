@@ -1,4 +1,4 @@
-import bpy, math, os
+import bpy, math, os, numpy as np
 from mathutils import Vector
 from math import sin, cos, pi
 bpy.ops.object.select_all(action='SELECT')
@@ -9,13 +9,40 @@ def mat(name,c,rough=.8,metal=0):
     m=bpy.data.materials.new(name);m.diffuse_color=(*c,1);m.use_nodes=True
     p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=rough;p.inputs['Metallic'].default_value=metal
     return m
-cloth=mat('Weathered plum wool',(.16,.075,.22))
-trim=mat('Antique gold embroidery',(.42,.25,.08),.5,.4)
+cloth=mat('Weathered plum wool',(.095,.039,.135))
+mantle=mat('Midnight plum mantle',(.052,.026,.076))
+trim=mat('Antique gold embroidery',(.30,.18,.065),.58,.35)
 skin=mat('Warm aged skin',(.48,.28,.17))
-hair=mat('Silver hair',(.58,.56,.52))
+hair=mat('Silver hair',(.39,.385,.36))
+hair_light=mat('Pale silver hair',(.62,.60,.55))
 leather=mat('Old leather',(.12,.065,.035))
 wood=mat('Twisted oak',(.19,.09,.04))
 gem=mat('Amethyst',(.35,.07,.7),.2,.25)
+# Exportable woven wool PBR maps. The close-grained weave gives a miniature textile surface.
+n=256
+rng=np.random.default_rng(126)
+y,x=np.mgrid[0:n,0:n]/n
+weave=.5+.18*np.sin(x*2*pi*40)+.16*np.sin(y*2*pi*40)
+grain=rng.random((n,n))*.13
+fold_tone=.5+.5*np.sin(x*2*pi*7+np.sin(y*2*pi*3)*.65)
+relief=weave+grain*.25
+def packed_image(name,rgb,noncolor=False):
+    image=bpy.data.images.new(name,width=n,height=n,alpha=True)
+    if noncolor:image.colorspace_settings.name='Non-Color'
+    rgba=np.ones((n,n,4),dtype=np.float32);rgba[:,:,:3]=np.clip(rgb,0,1)
+    image.pixels.foreach_set(rgba.ravel());image.update();image.pack()
+    return image
+dy,dx=np.gradient(relief);normal=np.stack([-dx*2.7,-dy*2.7,np.ones_like(relief)],axis=-1)
+normal/=np.linalg.norm(normal,axis=-1,keepdims=True)
+normimage=packed_image('Wool textile normal',normal*.5+.5,True)
+for material,base in [(cloth,np.array([.093,.037,.13])),(mantle,np.array([.052,.024,.073]))]:
+    tint=(.77+.22*weave+.18*fold_tone+grain)[:,:,None]
+    colimage=packed_image(material.name+' weave',base*tint)
+    nodes=material.node_tree.nodes;links=material.node_tree.links;p=nodes.get('Principled BSDF')
+    tex=nodes.new('ShaderNodeTexImage');tex.image=colimage;links.new(tex.outputs['Color'],p.inputs['Base Color'])
+    tex=nodes.new('ShaderNodeTexImage');tex.image=normimage
+    norm=nodes.new('ShaderNodeNormalMap');norm.inputs['Strength'].default_value=.55
+    links.new(tex.outputs['Color'],norm.inputs['Color']);links.new(norm.outputs['Normal'],p.inputs['Normal'])
 def finish(o,name,m):
     o.name=name;o.data.materials.append(m)
     if o.type=='MESH':
@@ -40,12 +67,18 @@ def garment(name,rings,m,fold=.035):
     for j in range(len(rings)-1):
         for i in range(n):a=j*n+i;b=j*n+(i+1)%n;f.append((a,b,b+n,a+n))
     mesh=bpy.data.meshes.new(name);mesh.from_pydata(v,[],f);mesh.update()
+    uv=mesh.uv_layers.new(name='Cloth UV')
+    for poly in mesh.polygons:
+        row,col=divmod(poly.index,n)
+        coords=[(col/n,row/(len(rings)-1)),((col+1)/n,row/(len(rings)-1)),((col+1)/n,(row+1)/(len(rings)-1)),(col/n,(row+1)/(len(rings)-1))]
+        for loop,co in zip(poly.loop_indices,coords):uv.data[loop].uv=co
     o=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(o);finish(o,name,m)
     sub=o.modifiers.new('Soft cloth folds','SUBSURF');sub.levels=2
     solid=o.modifiers.new('Fabric thickness','SOLIDIFY');solid.thickness=.018
     return o
 garment('Layered robe',[(.08,.48,.32,0),(.35,.43,.3,0),(.85,.33,.24,0),(1.2,.29,.23,0),(1.48,.39,.23,0),(1.62,.23,.17,0)],cloth,.11)
-for z,r in [(.15,.47),(1.08,.32),(1.48,.38)]:
+garment('Layered shoulder mantle',[(1.20,.40,.29,0),(1.32,.45,.30,0),(1.48,.43,.27,0),(1.58,.29,.19,0),(1.64,.20,.16,0)],mantle,.085)
+for z,r in [(.15,.47),(1.08,.32),(1.26,.42),(1.48,.38)]:
     strand('Woven trim',[(r*cos(a*2*pi/32),r*.7*sin(a*2*pi/32),z) for a in range(33)],.018,trim)
 ell('Head',(0,0,1.79),(.22,.19,.28),skin)
 ell('Nose',(0,-.19,1.79),(.065,.085,.09),skin)
@@ -59,13 +92,20 @@ for s in [-1,1]:
     strand('Sleeve',[(s*.29,0,1.49),(s*.43,-.03,1.2),(s*.48,-.17,1.04)],.135,cloth)
     ell('Hand',(s*.48,-.19,1.02),(.075,.07,.11),skin)
 strand('Glasses bridge',[(-.025,-.212,1.85),(0,-.23,1.87),(.025,-.212,1.85)],.009,trim)
-for i in range(23):
-    x=(i-11)*.016
-    strand('Flowing beard lock',[(x,-.15,1.76),(x*1.1,-.25,1.61),(x*.8+.025*sin(i),-.28,1.39),(x*.42,-.22,1.23+.07*cos(i))],.025,hair)
+for i in range(35):
+    x=(i-17)*.0106;length=.48-.105*abs(x)/.18
+    strand('Flowing silver beard lock',[(x,-.156,1.765),(x*1.13,-.253,1.63),(x*.8+.018*sin(i*1.8),-.29,1.51-length*.24),(x*.36+.011*sin(i),-.245,1.76-length+.045*cos(i*1.2))],.013+.004*(i%3),hair_light if i%4 else hair)
+for s in [-1,1]:
+    for j in range(6):
+        x=s*(.166+.008*j)
+        strand('Loose temple hair',[(x,-.035,1.92),(x+s*.018,-.11,1.78),(x*.9,-.15,1.63)],.009,hair_light)
 garment('Bent wizard hat',[(2.0,.38,.32,0),(2.035,.43,.36,0),(2.07,.27,.23,0),(2.19,.23,.20,0),(2.4,.15,.13,.04),(2.57,.07,.06,.15),(2.61,.008,.008,.25)],cloth,.065)
 strand('Hat band',[(.25*cos(a*2*pi/32),.21*sin(a*2*pi/32),2.13) for a in range(33)],.025,leather)
 strand('Staff',[(.57,-.2,.05),(.55,-.2,.9),(.62,-.2,1.65),(.53,-.2,2.1),(.67,-.2,2.35)],.045,wood)
 ell('Amethyst focus',(.67,-.2,2.42),(.085,.085,.15),gem)
+for s in [-1,1]:
+    strand('Twisted staff crown',[(.53,-.2,2.10),(.62+s*.07,-.2,2.23),(.67+s*.10,-.2,2.39),(.67+s*.04,-.2,2.49)],.026,wood)
+strand('Staff leather grip',[(.58+.034*cos(a*2*pi/36),-.2+.034*sin(a*2*pi/36),.94+a*.006) for a in range(37)],.009,leather)
 ell('Satchel',(-.34,-.12,.91),(.19,.13,.22),leather)
 # Costume detailing: embroidered motifs, belt accessories and facial creases.
 for s in [-1,1]:

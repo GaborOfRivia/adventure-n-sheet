@@ -30,9 +30,11 @@ export function createPortalSceneWorld(onStatus?: (status: PortalAssetStatus) =>
   mesh(new THREE.SphereGeometry(.24,24,16),skin,0,1.55,0,wizard);
   mesh(new THREE.CylinderGeometry(.48,.48,.07,32),cloth,0,1.79,0,wizard);
   mesh(new THREE.ConeGeometry(.34,.7,24),cloth,0,2.12,0,wizard);
-  const ambient=new THREE.HemisphereLight(0x9ca9cc,0x302438,1.4);group.add(ambient);
-  const key=new THREE.DirectionalLight(0xffdfb5,2.8);key.position.set(-4,7,5);group.add(key);
-  const fill=new THREE.DirectionalLight(0x9caaff,1.3);fill.position.set(5,3,-2);group.add(fill);
+  const ambient=new THREE.HemisphereLight(0xb7c7e4,0x665041,1.85);group.add(ambient);
+  const key=new THREE.DirectionalLight(0xffe1b8,2.05);key.position.set(-4,7,5);group.add(key);
+  const fill=new THREE.DirectionalLight(0xa6c8ff,1.6);fill.position.set(5,3,-2);group.add(fill);
+  const staffGlow=new THREE.PointLight(0xb18aff,2.2,3.8,2);
+  staffGlow.position.set(-2.13,2.42,.9);group.add(staffGlow);
   let disposed=false;
   const models:THREE.Object3D[]=[];
   let mixer:THREE.AnimationMixer|undefined;
@@ -66,12 +68,13 @@ export function createPortalSceneWorld(onStatus?: (status: PortalAssetStatus) =>
   load(import.meta.env.VITE_PORTAL_MODEL_URL || '/assets/portal/portal.glb',portal.group);
   load(import.meta.env.VITE_WIZARD_MODEL_URL || '/assets/portal/wizard.glb',wizard,true);
   load(import.meta.env.VITE_PORTAL_ENVIRONMENT_URL || '/assets/portal/forest.glb',fallbackFloor);
-  key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-7;key.shadow.camera.right=7;key.shadow.camera.top=7;key.shadow.camera.bottom=-7;key.shadow.bias=-.0005;
+  key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-7;key.shadow.camera.right=7;key.shadow.camera.top=7;key.shadow.camera.bottom=-7;key.shadow.bias=-.00025;key.shadow.normalBias=.04;key.shadow.radius=3;
   return {
     group,
     update(seconds:number,progress:number,reducedMotion=false) {
       const amount=THREE.MathUtils.clamp(progress,0,1);
       energy.update(seconds,amount,reducedMotion);
+      staffGlow.intensity=2.2+amount*1.5;
       portal.update(amount);
       wizard.rotation.y=reducedMotion?0:Math.sin(seconds*.8)*.16;
       if(loadedWizard&&!mixer)loadedWizard.rotation.y=wizard.rotation.y;
