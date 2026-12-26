@@ -1,0 +1,34 @@
+/* Each cosmetic layer is independent. None changes the map projection or receives input. */
+.ans-room-scenery{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate;z-index:-1;background:#0e1016}
+.ans-room-background,.ans-room-architecture,.ans-room-table{position:absolute;inset:0;pointer-events:none}
+.ans-room-background{background:radial-gradient(ellipse at 50% 20%,#b77b40 0%,#60402c 28%,#201a25 66%,#101019 100%)}
+.ans-room-scenery[data-background=moon] .ans-room-background{background:radial-gradient(ellipse at 50% 20%,#6289ae,#233650 35%,#10182b 66%,#0b111c)}
+.ans-room-scenery[data-background=stars] .ans-room-background{background:radial-gradient(circle at 24% 19%,#e0e7f2 1px,transparent 2px),radial-gradient(circle at 72% 45%,#e0e7f2 1px,transparent 2px),radial-gradient(ellipse at 50% 30%,#443568,#15162f 55%,#090b16);background-size:83px 91px,137px 109px,100% 100%}
+.ans-room-architecture{background:linear-gradient(180deg,transparent 38%,#100c16b0 72%,#0a0a11f0);display:flex;justify-content:space-around;align-items:flex-start}
+.ans-room-architecture i{display:block;width:25%;height:64%;border:clamp(7px,1vw,18px) solid #251b19;border-bottom:0;border-radius:48% 48% 0 0;box-shadow:inset 0 0 25px #0009,0 0 0 2px #a38b6033,0 16px 30px #0006}
+.ans-room-scenery[data-environment=study] .ans-room-architecture i{background:repeating-linear-gradient(0deg,#241a19 0 5px,transparent 5px 48px),repeating-linear-gradient(90deg,#4a342eaa 0 12px,#211715a0 12px 15px,#86684788 15px 25px,#392728b0 25px 31px)}
+.ans-room-scenery[data-environment=stone] .ans-room-architecture i{border-color:#5b5960;background:linear-gradient(90deg,#20202dba,transparent,#20202dba);box-shadow:inset 0 0 25px #000a,0 0 0 3px #a3a4b240,0 16px 30px #0006}
+.ans-room-scenery[data-environment=astral] .ans-room-architecture i{border:1px solid #aebbe26b;border-radius:50%;height:44%;box-shadow:0 0 30px #7f87db44;transform:rotate(-25deg);background:radial-gradient(ellipse,transparent 55%,#9881ef18)}
+.ans-room-table{inset:23% 5% 6%;border-radius:8px;--table-edge:#362216;--table-rim:#98663e;--table-face:repeating-linear-gradient(92deg,#51301d 0 5px,#65432d 5px 42px,#503320 43px 46px);background:var(--table-face);border:6px solid var(--table-rim);box-shadow:0 8px 0 var(--table-edge),0 25px 45px #000a,inset 0 0 45px #0007}
+.ans-room-scenery[data-table=stone] .ans-room-table{border-radius:50%;--table-edge:#34363c;--table-rim:#8f9296;--table-face:radial-gradient(ellipse,#777b83,#454750 68%,#676a70)}
+.ans-room-scenery[data-table=obsidian] .ans-room-table{border-radius:20px;--table-edge:#15131e;--table-rim:#584d72;--table-face:linear-gradient(130deg,#171520,#3c334a 40%,#201c2b 61%,#14131e)}
+.ans-room-table>div{position:absolute;inset:10px;border:1px solid #fff2;border-radius:inherit}
+.ans-room-scenery[data-preview=true]{z-index:0}
+.ans-room-scenery[data-preview=true] .ans-room-table{inset:43% 8% 11%;transform:perspective(700px) rotateX(42deg);transform-origin:center}
+.ans-room-preview{width:min(100%,640px);position:relative;isolation:isolate;min-height:220px;aspect-ratio:16/10;border:1px solid #927c60;border-radius:12px;overflow:hidden;box-shadow:0 15px 45px #0007}
+.ans-room-controls{width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;color:#f5e2c1}
+.ans-room-toggle,.ans-room-fields select{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid #a78355;border-radius:6px;background:#30251e;color:#f5e2c1;font:inherit;font-size:13px;cursor:pointer;box-sizing:border-box}
+.ans-room-toggle:focus-visible,.ans-room-fields select:focus-visible{outline:2px solid #ffe6aa;outline-offset:2px}
+.ans-room-fields{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.ans-room-fields label{display:flex;flex-direction:column;gap:5px;flex:1 1 120px;font-size:12px;min-width:0}
+.ans-room-fields select{width:100%;min-width:0}
+.ans-room-notice{margin:0;color:#ffddbe;font-size:12px}
+.ans-map-room-controls{padding:8px 14px;max-height:30svh;overflow:auto;flex-shrink:0;background:#211b16;border-bottom:1px solid #5d4d3d}
+.ans-map-room-controls .ans-room-toggle:first-child{align-self:flex-start}
+.ans-map-viewport .ans-room-scenery{z-index:-1}
+.ans-menu .ans-dm-hall.ans-modular-room{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-content:center;align-items:center;gap:24px;background:radial-gradient(ellipse at 25% 30%,#343047,#18161e 60%,#100e16)}
+.ans-modular-room .ans-room-preview{grid-column:1;grid-row:1/5;width:100%;max-width:none;min-height:260px;align-self:stretch}
+.ans-menu .ans-modular-room .ans-hall-header,.ans-menu .ans-modular-room .ans-dm-actions,.ans-menu .ans-modular-room .ans-dm-workspace{grid-column:2;width:100%;max-width:none;margin:0}
+.ans-modular-room>.ans-room-controls{grid-column:2}
+@media(max-width:850px){.ans-menu .ans-dm-hall.ans-modular-room{display:flex;align-items:center;gap:12px;justify-content:flex-start}.ans-modular-room .ans-room-preview{min-height:170px;max-width:640px;align-self:center;aspect-ratio:16/9}.ans-modular-room>.ans-room-controls{max-width:640px}}
+@media(max-width:600px){.ans-map-room-controls{padding:6px}.ans-room-fields label{flex-basis:100px}}

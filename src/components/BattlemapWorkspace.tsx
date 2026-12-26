@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { ArrowLeft, ImagePlus, Maximize, Minus, Plus, Pause, Play, Grid2X2 } from "lucide-react";
 import { DEFAULT_GRID, DEFAULT_CAMERA, MAX_MAP_BYTES, fitCameraView, normalizeCamera, planeTransform, mediaKind, normalizeGrid, zoomAt, type Dimensions, type MapCamera, type Grid, type Point, type View } from "./battlemapMath";
 import { readLocalMap, saveLocalMap, type StoredMap } from "./battlemapStorage";
@@ -16,6 +16,8 @@ import {emptyBook,floorLabel,findPortal,mapIdentity,MAX_FLOORS,normalizeBook,nor
 import {FloorBackdrop,FloorPanel,PortalLayer,transitionStyle,type PortalDraft} from "./FloorWorkspace";
 import {normalizeLights,MAX_LIGHTS} from "./battlemapLighting";
 import "./BattlemapWorkspace.css";
+import { DMRoomScenery } from "./DMRoomAppearance";
+import type { RoomAppearance } from "./roomAppearanceModel";
 
 const GRID_KEY = "ans.vtt.grid";
 const CAMERA_KEY = "ans.vtt.camera";
@@ -39,7 +41,7 @@ function MapGrid({ grid, size }: { grid: Grid; size: Dimensions }) {
   </svg>;
 }
 
-export function BattlemapWorkspace({ onBack,initialTool }: { onBack: () => void;initialTool?:"effects" }) {
+export function BattlemapWorkspace({ onBack,initialTool,roomAppearance,roomControls }: { onBack: () => void;initialTool?:"effects";roomAppearance?:RoomAppearance;roomControls?:ReactNode }) {
   const [asset,setAsset] = useState<StoredMap | null>(null);
   const [book,setBook]=useState<FloorBook>(emptyBook);
   const bookRef=useRef(book);bookRef.current=book;
@@ -309,6 +311,7 @@ export function BattlemapWorkspace({ onBack,initialTool }: { onBack: () => void;
       <button type="button" className="ans-map-button ans-map-upload" disabled={transferring||!!draft} onClick={()=>startUpload(1)}><ImagePlus size={19} aria-hidden="true" /> {asset?"Új felső szint":"Térkép feltöltése"}</button>
       <input ref={input} aria-label="Térképfájl" type="file" accept={ACCEPT} hidden onChange={event=>{loadFile(event.currentTarget.files?.[0]);event.currentTarget.value="";}} />
     </header>
+    {roomControls && <div className="ans-map-room-controls">{roomControls}</div>}
     <div className="ans-map-toolbar" aria-label="Térképeszközök">
       <button type="button" className="ans-map-button" disabled={!size} aria-label="Kicsinyítés" onClick={()=>zoom(1/1.2)}><Minus size={20} aria-hidden="true" /></button>
       <span className="ans-map-scale">{Math.round(view.scale*100)}%</span>
@@ -354,6 +357,7 @@ export function BattlemapWorkspace({ onBack,initialTool }: { onBack: () => void;
       onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd}
       onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();loadFile(event.dataTransfer.files[0]);}}
       onKeyDown={event=>{if(!size)return;const shifts:Record<string,Point>={ArrowLeft:{x:40,y:0},ArrowRight:{x:-40,y:0},ArrowUp:{x:0,y:40},ArrowDown:{x:0,y:-40}};if(shifts[event.key]){event.preventDefault();const p=shifts[event.key];setView(v=>({...v,x:v.x+p.x,y:v.y+p.y}));}else if(event.key==="+"||event.key==="="){event.preventDefault();zoom(1.2);}else if(event.key==="-"){event.preventDefault();zoom(1/1.2);}}}>
+      {roomAppearance && <DMRoomScenery appearance={roomAppearance} />}
       {asset&&url&&<div className="ans-map-layer" style={{width:size?.width??1,height:size?.height??1,transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`}}>
         <div className="ans-map-plane" data-mode={camera.mode} data-floor-transition={transition==="none"?"instant":book.depth.mode} data-floor-direction={transition} style={{transform:planeTransform(camera,size),...transitionStyle(book.depth,transition)}} key={asset.id??asset.name}>
         {size&&activeFloor&&!vision.vision&&<FloorBackdrop book={book} active={activeFloor}/> }
