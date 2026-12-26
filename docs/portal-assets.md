@@ -7,3 +7,7 @@ Use original or appropriately licensed GLB assets. Keep license and attribution 
 The woodland generator now exports baked base-color/normal maps, UV-mapped bark and terrain, curved foliage batches and background trees. The wizard has packed textile maps, a layered mantle and refined beard/staff detail. Runtime models remain separate, with a 12 MiB woodland and 4 MiB wizard size budget. Use `blender --background --python assets/blender/generate_portal.py -- --forest-only --runtime-only` for a woodland-only export and `blender --background --python assets/blender/generate_wizard.py -- --runtime-only` for a wizard-only export. The normal portal preview continues to generate all artwork from the same sources.
 
 [Local Blender art-pass render](portal-woodland-preview.png) (actual committed GLBs rendered with offline area lighting; not a screenshot of the live browser).
+
+## Mobile render quality
+
+The canvas starts at up to 1.5× native pixel scale on coarse-pointer devices, with a 1.9× cap (2× desktop). A sustained slow frame window steps down; two fast windows are required to increase resolution. Sampling pauses during model loading, portal transitions and hidden tabs. Renderer and postprocessing ratios stay synchronized. Mobile shadow maps refresh at a lower rate while the forest is static. A softer warm character fill and slightly higher exposure improve robe readability while retaining the cool woodland atmosphere.
