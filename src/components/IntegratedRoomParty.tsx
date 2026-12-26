@@ -24,16 +24,20 @@ const CANDLES:readonly (readonly [number,number,number])[]=[
  [389,232,10],[419,237,9],[604,247,6],[621,248,7],[965,249,8],[1285,235,10],
  [255,347,7],[267,339,9],[285,335,11],[299,343,8],[312,345,8],[1139,473,13]
 ];
-function drawCandles(ctx:CanvasRenderingContext2D,background:HTMLImageElement,time:number){
+function drawCandles(ctx:CanvasRenderingContext2D,time:number){
   CANDLES.forEach(([x,y,h],i)=>{
     const phase=i*2.399, sway=Math.sin(time*5.1+phase)*h*.11+Math.sin(time*9.3+phase*2)*h*.05;
     const stretch=1+Math.sin(time*7.2+phase)*.12+Math.sin(time*3.1+phase)*.08;
-    const w=h*.65;
-    ctx.save();
-    // Warp only the photographed flame, with a soft edge and anchored wick.
-    ctx.beginPath();ctx.ellipse(x,y-h*.45,w,h*.75,0,0,Math.PI*2);ctx.clip();
-    ctx.drawImage(background,x-w,y-h*1.25,w*2,h*1.3,x-w+sway,y-h*1.25*stretch,w*2,h*1.3*stretch);
-    ctx.restore();
+    // Never resample the room photograph: wax, wick and furniture stay fixed.
+    // Animate only additive light over the existing flame.
+    const tipX=x+sway,tipY=y-h*.65*stretch;
+    const flame=ctx.createRadialGradient(tipX,tipY,0,tipX,tipY,h*.38);
+    flame.addColorStop(0,"rgba(255,230,155,.22)");
+    flame.addColorStop(.45,"rgba(255,169,63,.12)");
+    flame.addColorStop(1,"rgba(255,169,63,0)");
+    ctx.save();ctx.globalCompositeOperation="screen";
+    ctx.beginPath();ctx.rect(x-h*.55,y-h*1.3,h*1.1,h*1.05);ctx.clip();
+    ctx.fillStyle=flame;ctx.fillRect(x-h,y-h*1.4,h*2,h*1.4);ctx.restore();
     const radius=h*3.5, glow=ctx.createRadialGradient(x,y-h*.45,0,x,y-h*.45,radius);
     glow.addColorStop(0,"rgba(255,179,73,"+(.045+.025*Math.sin(time*4.3+phase))+")");
     glow.addColorStop(1,"rgba(255,179,73,0)");
@@ -68,7 +72,7 @@ export function IntegratedRoomParty(){
         // A live flow field and damped elastic canopies are independent of
         // the static photograph and never modify the VTT or room state.
         nature.render(natureState);ctx.drawImage(nature.canvas,0,0);
-        drawCandles(ctx,background,elapsed);
+        drawCandles(ctx,elapsed);
         // Subtle, fleeting rune in the ruin: an actual ambient easter egg.
         const pulse=Math.max(0,Math.sin((elapsed%19)/19*Math.PI*2))**16;
         if(pulse>.03){
