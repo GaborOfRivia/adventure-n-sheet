@@ -224,10 +224,13 @@ describe("Authenticated portal and complete role menu", () => {
     expect(container.querySelectorAll(".ans-scene-target--player").length).toBeGreaterThanOrEqual(2);
     click('[data-target="chair-left"]');
     expect(select).toHaveBeenLastCalledWith("overview","dm");
-    const canvas=container.querySelector(".ans-original-diorama canvas");
+    const canvas=container.querySelector(".ans-integrated-party");
+    expect(canvas).not.toBeNull();
+    expect(container.querySelector(".ans-interactive-room-art")?.getAttribute("src")).toBe("/assets/dm-room/integrated-study.jpg");
+    expect(container.querySelector(".ans-original-diorama")).toBeNull();
     click('[data-target="dm-screen"]');
     expect(container.querySelector(".ans-room-drawer h2")?.textContent).toBe("Játékmesteri eszközök");
-    expect(container.querySelector(".ans-original-diorama canvas")).toBe(canvas);
+    expect(container.querySelector(".ans-integrated-party")).toBe(canvas);
     click('[aria-label="Panel bezárása"]');
     click('[data-target="miniature"]');
     expect(container.querySelector("[data-map-tool]")?.getAttribute("data-map-tool")).toBe("map");

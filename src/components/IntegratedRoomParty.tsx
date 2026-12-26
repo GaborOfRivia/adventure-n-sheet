@@ -1,0 +1,51 @@
+import { useEffect, useRef, useState } from "react";
+import { PARTY_IDS } from "@/lib/ambientParty";
+import { ROOM_IMAGE_WIDTH, ROOM_IMAGE_HEIGHT, initialRoomParty, roomPartyMembers, stepRoomParty, terrainPoint, type RoomPoint } from "@/lib/integratedRoomParty";
+import { DIORAMA_SPRITES } from "./liveDioramaRenderer";
+
+export const INTEGRATED_ROOM_ART="/assets/dm-room/integrated-study.jpg";
+// The foreground bridge rail and posts are restored from the same exact photograph,
+// so sprites walk behind them instead of floating over the railing.
+const RAILS:readonly (readonly RoomPoint[])[]=[
+  ([[553,324],[559,322],[559,346],[567,349],[600,352],[602,333],[608,332],[608,354],[625,356],[630,339],[636,338],[636,357],[660,360],[664,340],[669,340],[669,360],[690,362],[695,341],[701,340],[701,364],[714,356],[718,356],[722,360],[708,368],[552,350]] as const).map(terrainPoint),
+];
+function loadImage(src:string):Promise<HTMLImageElement>{return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});}
+export function IntegratedRoomParty(){
+  const ref=useRef<HTMLCanvasElement>(null),[live,setLive]=useState(false);
+  useEffect(()=>{
+    const canvas=ref.current;if(!canvas||typeof CanvasRenderingContext2D==="undefined"||typeof window.matchMedia!=="function")return;
+    const ctx=canvas.getContext("2d");if(!ctx)return;
+    const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+    let disposed=false,frame=0,last=0,state=initialRoomParty();
+    const images=Promise.all([loadImage(INTEGRATED_ROOM_ART),...DIORAMA_SPRITES.map(loadImage)]);
+    let draw=()=>{};
+    function tick(now:number){
+      frame=0;if(disposed||motion.matches||document.hidden)return;
+      if(!last||now-last>=33){const dt=last?Math.min(.2,(now-last)/1000):0;last=now;state=stepRoomParty(state,dt);draw();}
+      frame=requestAnimationFrame(tick);
+    }
+    function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(!disposed&&!motion.matches&&!document.hidden)frame=requestAnimationFrame(tick);}
+    void images.then(([background,...sprites])=>{
+      if(disposed||!background)return;
+      draw=()=>{
+        ctx.clearRect(0,0,ROOM_IMAGE_WIDTH,ROOM_IMAGE_HEIGHT);
+        for(const member of roomPartyMembers(state).sort((a,b)=>a.y-b.y)){
+          const i=PARTY_IDS.indexOf(member.id),sprite=sprites[i];if(!sprite)continue;
+          const size=29*member.scale;
+          ctx.save();ctx.fillStyle="rgba(20,14,9,.48)";ctx.beginPath();ctx.ellipse(member.x,member.y+1,size*.19,size*.065,0,0,Math.PI*2);ctx.fill();
+          const index=state.activity==="walking"?Math.floor(state.stride/1.8+i*1.35)%8:0;
+          const sw=sprite.width/4,sh=sprite.height/2;
+          ctx.translate(member.x,member.y);ctx.scale(member.facing,1);ctx.drawImage(sprite,(index%4)*sw,Math.floor(index/4)*sh,sw,sh,-size/2,-size*.91,size,size);ctx.restore();
+          if(member.id==="wizard"&&state.activity==="exploring"){
+            const x=member.x+member.facing*size*.27,y=member.y-size*.75,glow=ctx.createRadialGradient(x,y,0,x,y,size*.22);glow.addColorStop(0,"#c0d8ff88");glow.addColorStop(1,"#c0d8ff00");ctx.fillStyle=glow;ctx.fillRect(x-size*.25,y-size*.25,size*.5,size*.5);
+          }
+        }
+        // Only occlusion patches, not an opaque duplicate room or miniature.
+        for(const shape of RAILS){ctx.save();ctx.beginPath();shape.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();ctx.drawImage(background,0,0,ROOM_IMAGE_WIDTH,ROOM_IMAGE_HEIGHT);ctx.restore();}
+      };
+      draw();setLive(true);sync();motion.addEventListener("change",sync);document.addEventListener("visibilitychange",sync);
+    }).catch(()=>{/* The supplied static room remains visible if sprites cannot load. */});
+    return ()=>{disposed=true;cancelAnimationFrame(frame);motion.removeEventListener("change",sync);document.removeEventListener("visibilitychange",sync);};
+  },[]);
+  return <canvas className="ans-integrated-party" ref={ref} width={ROOM_IMAGE_WIDTH} height={ROOM_IMAGE_HEIGHT} data-live={live} aria-hidden="true"/>;
+}
