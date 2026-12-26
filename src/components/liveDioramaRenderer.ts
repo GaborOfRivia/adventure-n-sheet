@@ -65,7 +65,7 @@ export async function createLiveDiorama(canvas:HTMLCanvasElement,onReady:()=>voi
   const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
   function draw(){
     if(!ctx)return;ctx.drawImage(background!,0,0,W,H);
-    // Real-time masked displacement of original water pixels, not video frames.
+    // Directional surface highlights over a stationary riverbed.
     water.forEach((shape,i)=>{
       ctx.save();polygon(ctx,shape);ctx.clip();
       const xs=shape.map(p=>p[0]),ys=shape.map(p=>p[1]);
@@ -83,7 +83,13 @@ export async function createLiveDiorama(canvas:HTMLCanvasElement,onReady:()=>voi
       ctx.restore();
     });
     // Tiny, localized swaying foliage preserves the original composition.
-    canopies.forEach(([x,y,rx,ry],i)=>{ctx.save();ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.clip();ctx.globalAlpha=.24;ctx.drawImage(background!,Math.sin(elapsed*.95+i)*1.25,Math.sin(elapsed*.7+i)*.4,W,H);ctx.restore();});
+    canopies.forEach(([x,y,rx,ry],i)=>{
+      const gust=.65+.35*Math.sin(elapsed*.31+i*1.7);
+      const sway=gust*(Math.sin(elapsed*.85+i*2.1)*1.6+Math.sin(elapsed*1.9+i)*.45);
+      ctx.save();ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.clip();
+      ctx.globalAlpha=.32;ctx.translate(x,y+ry);ctx.transform(1,0,-sway/(2*ry),1,0,0);
+      ctx.drawImage(background!,-x,-y-ry,W,H);ctx.restore();
+    });
     const members=dioramaMembers(state).sort((a,b)=>a.y-b.y);
     for(const member of members){
       const i=PARTY_IDS.indexOf(member.id),sprite=sprites[i];if(!sprite)continue;
