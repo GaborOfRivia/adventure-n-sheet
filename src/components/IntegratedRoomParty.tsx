@@ -40,6 +40,21 @@ function drawCandles(ctx:CanvasRenderingContext2D,background:HTMLImageElement,ti
     ctx.save();ctx.globalCompositeOperation="screen";ctx.fillStyle=glow;ctx.fillRect(x-radius,y-h*.45-radius,radius*2,radius*2);ctx.restore();
   });
 }
+// The fireplace is partially hidden by the miniature. Preserve its foreground silhouettes.
+function drawFireplace(ctx:CanvasRenderingContext2D,background:HTMLImageElement,time:number){
+  const pulse=.5+.24*Math.sin(time*5.7)+.16*Math.sin(time*9.1+.8)+.1*Math.sin(time*2.3);
+  ctx.save();
+  ctx.beginPath();ctx.moveTo(430,332);ctx.lineTo(568,332);ctx.lineTo(568,380);ctx.lineTo(536,380);ctx.lineTo(521,362);ctx.lineTo(511,350);ctx.lineTo(497,379);ctx.lineTo(490,402);ctx.lineTo(485,410);ctx.lineTo(478,391);ctx.lineTo(466,381);ctx.lineTo(451,381);ctx.lineTo(430,399);ctx.closePath();ctx.clip();
+  const glow=ctx.createRadialGradient(479,402,2,479,402,91);
+  glow.addColorStop(0,"rgba(255,154,47,"+(.08+pulse*.11)+")");
+  glow.addColorStop(.55,"rgba(255,121,31,"+(.025+pulse*.05)+")");
+  glow.addColorStop(1,"rgba(255,121,31,0)");
+  ctx.globalCompositeOperation="screen";ctx.fillStyle=glow;ctx.fillRect(388,311,182,182);ctx.restore();
+  // Small exposed flame patch between the trees, using the original artwork.
+  ctx.save();ctx.beginPath();ctx.ellipse(480,399,4.5,12,0,0,Math.PI*2);ctx.clip();
+  const sway=Math.sin(time*7.4)*.8,stretch=1+.09*Math.sin(time*8.2);
+  ctx.drawImage(background,474,385,12,27,474+sway,412-27*stretch,12,27*stretch);ctx.restore();
+}
 function loadImage(src:string):Promise<HTMLImageElement>{return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});}
 export function IntegratedRoomParty(){
   const ref=useRef<HTMLCanvasElement>(null),[live,setLive]=useState(false);
@@ -69,6 +84,7 @@ export function IntegratedRoomParty(){
         // the static photograph and never modify the VTT or room state.
         nature.render(natureState);ctx.drawImage(nature.canvas,0,0);
         drawCandles(ctx,background,elapsed);
+        drawFireplace(ctx,background,elapsed);
         // Subtle, fleeting rune in the ruin: an actual ambient easter egg.
         const pulse=Math.max(0,Math.sin((elapsed%19)/19*Math.PI*2))**16;
         if(pulse>.03){
