@@ -42,7 +42,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function mount(onSelect = vi.fn(), initiallyEntered = false, initialRoom: "player"|"dm"="player") {
+async function mount(onSelect = vi.fn(), initiallyEntered = false, initialRoom: "player"|"dm"="dm") {
   await act(async () => root.render(<AdventureEntrance onSelect={onSelect} initiallyEntered={initiallyEntered} initialRoom={initialRoom} />));
   return onSelect;
 }
@@ -52,11 +52,10 @@ function click(selector: string) {
   act(() => button!.click());
 }
 function toDm() {
-  click(".ans-role-return");
-  click(".ans-role-card--dm");
+  expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
 }
 
-describe("Authenticated portal and complete role menu", () => {
+describe("Authenticated portal and direct room", () => {
   it("keeps the portal closed without a session", async () => {
     await mount();
     expect(container.querySelector("[data-active]")?.getAttribute("data-active")).toBe("false");
@@ -105,17 +104,15 @@ describe("Authenticated portal and complete role menu", () => {
     expect(container.querySelector(".ans-immersive-room")).toBeNull();
     expect(container.querySelector("form")).not.toBeNull();
   });
-  it("opens each real character sheet destination and returns to the role hub", async () => {
-    const select = await mount(vi.fn(), true);
+  it("opens each legacy character sheet destination and returns directly to the room", async () => {
+    const select = await mount(vi.fn(), true, "player");
     expect(container.querySelector(".ans-player-hall")).not.toBeNull();
-    click(".ans-role-return");
-    click(".ans-role-card--player");
     const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>(".ans-player-destinations button"));
     expect(buttons).toHaveLength(4);
     for (const button of buttons) act(() => button.click());
     expect(select.mock.calls.map(([id]) => id)).toEqual(["overview", "combat", "equipment", "log"]);
     click(".ans-role-return");
-    expect(container.querySelector(".ans-role-hub")).not.toBeNull();
+    expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
   });
   it("uses only the approved room and hides appearance controls in both room and VTT", async () => {
     localStorage.setItem(DM_ROOM_KEY, JSON.stringify({environment:"stone",background:"moon",table:"obsidian"}));
@@ -139,8 +136,7 @@ describe("Authenticated portal and complete role menu", () => {
     toDm();
     click('[data-target="miniature"]');
     click("[data-map-tool] button");
-    click(".ans-role-return");
-    click(".ans-role-card--dm");
+    expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
     expect(container.querySelector(".ans-room-presets,.ans-room-settings")).toBeNull();
     expect(localStorage.getItem(DM_ROOM_KEY)).toBe(appearance);
     expect(localStorage.getItem(DM_ROOM_PRESETS_KEY)).toBe(presets);
@@ -154,8 +150,8 @@ describe("Authenticated portal and complete role menu", () => {
     expect(container.querySelector("textarea")?.value).toBe("Első kampány");
     click(".ans-room-drawer-tools button:nth-child(5)");
     expect(container.querySelector("textarea")?.value).toBe("Őrség");
-    click(".ans-role-return");
-    expect(container.querySelector(".ans-role-hub")).not.toBeNull();
+    click('[aria-label="Panel bezárása"]');
+    expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
   });
   it("preserves loot and both real map entry points", async () => {
     localStorage.setItem("ans.dm.loot", "Aranykulcs");
@@ -209,19 +205,17 @@ describe("Authenticated portal and complete role menu", () => {
     act(()=>vi.advanceTimersByTime(5300));
     expect(container.querySelector(".ans-room-secret-message")).toBeNull();
   });
-  it("logs out from the role hub and returns to the portal", async () => {
+  it("logs out from the room and returns to the portal", async () => {
     await mount(vi.fn(), true);
-    click(".ans-role-return");
-    await act(async () => container.querySelector<HTMLButtonElement>(".ans-menu-signout")!.click());
+    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Kijelentkezés"]')!.click());
     expect(auth.signOut).toHaveBeenCalledOnce();
     expect(container.querySelector("form")).not.toBeNull();
   });
   it("stays in the menu if sign-out fails", async () => {
     auth.signOut.mockResolvedValue({ error: new Error("offline") });
     await mount(vi.fn(), true);
-    click(".ans-role-return");
-    await act(async () => container.querySelector<HTMLButtonElement>(".ans-menu-signout")!.click());
-    expect(container.querySelector(".ans-role-hub")).not.toBeNull();
+    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Kijelentkezés"]')!.click());
+    expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
     expect(container.querySelector('[role="status"]')?.textContent).toContain("nem sikerült");
   });
   it("closes the room when authentication ends externally", async () => {
