@@ -11,3 +11,9 @@ The woodland generator now exports baked base-color/normal maps, UV-mapped bark 
 ## Mobile render quality
 
 The canvas starts at up to 1.5× native pixel scale on coarse-pointer devices, with a 1.9× cap (2× desktop). A sustained slow frame window steps down; two fast windows are required to increase resolution. Sampling pauses during model loading, portal transitions and hidden tabs. Renderer and postprocessing ratios stay synchronized. Mobile shadow maps refresh at a lower rate while the forest is static. A softer warm character fill and slightly higher exposure improve robe readability while retaining the cool woodland atmosphere.
+
+## Wizard casting character
+
+The original stylized character uses an articulated Blender object hierarchy and synchronized 4.5-second glTF joint curves for torso, neck, shoulders, elbows and wrists. The wizard is oriented toward the gateway by its world position, and the animated `SpellFocus` node anchors the staff light and magical bolt. Closed-portal attempts charge, travel and visibly fizzle; the authentication state remains the only input that opens the portal surface. Reduced-motion mode uses a still pose and disables the transient effects. This is a jointed prop/character rig, not a fully skinned facial or cloth simulation.
+
+[Character casting pose](wizard-casting-pose.png) and [portal composition render](wizard-portal-cast-preview.png) show the actual posed source artwork with offline lighting; the moving magical pulse is rendered in the web scene.

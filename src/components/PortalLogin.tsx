@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { getOnlineAuthClient } from "@/lib/onlineAuthClient";
 import { WIZARD_LINES, nextWizardLine } from "@/lib/portalEntrance";
+import { WIZARD_ATTEMPT_MS } from "@/lib/portalWizardMotion";
 import { PortalCanvas } from "./PortalCanvas";
 import "./PortalLogin.css";
 
@@ -20,7 +21,7 @@ export function PortalLogin({onEnter}:{onEnter:()=>void}) {
     const {data:{subscription}}=client.auth.onAuthStateChange((_event,session)=>{if(alive)setActive(Boolean(session));});
     return ()=>{alive=false;subscription.unsubscribe();};
   },[]);
-  useEffect(()=>{if(active)return;const timer=window.setInterval(()=>setLine(nextWizardLine),4500);return ()=>window.clearInterval(timer);},[active]);
+  useEffect(()=>{if(active)return;const timer=window.setInterval(()=>setLine(nextWizardLine),WIZARD_ATTEMPT_MS);return ()=>window.clearInterval(timer);},[active]);
   useEffect(()=>{if(!active)return;const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;const timer=window.setTimeout(onEnter,reduced?0:3500);return ()=>window.clearTimeout(timer);},[active,onEnter]);
   async function login(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
