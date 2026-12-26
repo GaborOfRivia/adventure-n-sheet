@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { OriginalDiorama } from "./OriginalDiorama";
-import { MINIATURE_PLACEMENT, PORTRAIT_PLACEMENT, MINIATURE_SHAPE, MINIATURE_FOOTPRINT, roomTargets, portraitTargets, shapeClip, shapeOutline, type RoomAction } from "./roomInteractionModel";
+import { IntegratedRoomParty, INTEGRATED_ROOM_ART } from "./IntegratedRoomParty";
+import { roomTargets, shapeClip, shapeOutline, type RoomAction } from "./roomInteractionModel";
 import type { RoomAppearance } from "./roomAppearanceModel";
-export const PORTRAIT_ART="/assets/dm-room/interactive-study-portrait-aligned.webp";
-export const ROOM_ART="/assets/dm-room/interactive-study.webp";
-
 export function InteractiveRoomScene({appearance,onAction}:{appearance:RoomAppearance;onAction:(action:RoomAction)=>void}){
+  const viewport=useRef<HTMLDivElement>(null);
   const [portrait,setPortrait]=useState(false);
   useEffect(()=>{
     if(typeof window.matchMedia!=="function")return;
@@ -14,9 +12,15 @@ export function InteractiveRoomScene({appearance,onAction}:{appearance:RoomAppea
     update();query.addEventListener?.("change",update);
     return ()=>query.removeEventListener?.("change",update);
   },[]);
-  const targets=portrait?portraitTargets:roomTargets;
-  const placement=portrait?PORTRAIT_PLACEMENT:MINIATURE_PLACEMENT;
-  const placementStyle={left:`${placement.x}%`,top:`${placement.y}%`,width:`${placement.width}%`,height:`${placement.height}%`};
+  useEffect(()=>{
+    const node=viewport.current;
+    if(!node)return;
+    // Center on the miniature to start; the user can pan horizontally to the seats.
+    const center=()=>{node.scrollLeft=(node.scrollWidth-node.clientWidth)/2;};
+    const frame=requestAnimationFrame(center);
+    return ()=>cancelAnimationFrame(frame);
+  },[portrait]);
+  const targets=roomTargets;
   const [hover,setHover]=useState<string|null>(null);
   const [focus,setFocus]=useState<string|null>(null);
   const [pressed,setPressed]=useState<string|null>(null);
@@ -29,14 +33,10 @@ export function InteractiveRoomScene({appearance,onAction}:{appearance:RoomAppea
   }
   const current=pressed??hover??focus;
   const target=targets.find(t=>t.id===current);
-  return <div className="ans-interactive-scene ans-room-scenery" data-layout={portrait?"portrait":"landscape"} data-environment={appearance.environment} data-background={appearance.background} data-table={appearance.table}>
-    <img className="ans-interactive-room-art" src={portrait?PORTRAIT_ART:ROOM_ART} alt="" decoding="async"/>
+  return <><div className="ans-room-pan" ref={viewport} role="region" aria-label="Interaktív szoba" tabIndex={portrait?0:undefined}><div className="ans-interactive-scene ans-room-scenery" data-layout={portrait?"portrait":"landscape"} data-environment={appearance.environment} data-background={appearance.background} data-table={appearance.table}>
+    <img className="ans-interactive-room-art" src={INTEGRATED_ROOM_ART} alt="" decoding="async" draggable={false}/>
+    <IntegratedRoomParty/>
     <div className="ans-room-light" aria-hidden="true"/>
-    <div className="ans-miniature-shadow" style={placementStyle} aria-hidden="true">
-      <div className="ans-miniature-shadow-soft"><div style={{clipPath:shapeClip(MINIATURE_FOOTPRINT)}}/></div>
-      <div className="ans-miniature-shadow-contact"><div style={{clipPath:shapeClip(MINIATURE_FOOTPRINT)}}/></div>
-    </div>
-    <OriginalDiorama appearance={appearance} embedded style={{...placementStyle,clipPath:shapeClip(MINIATURE_SHAPE)}}/>
     <div className="ans-room-objects" aria-label="A szoba interaktív tárgyai">
       {targets.map(t=><div key={t.id} className="ans-room-object" data-lit={current===t.id}>
         <button type="button" className={`ans-scene-target ans-scene-target--${t.action}`} style={{clipPath:shapeClip(t.shape)}} aria-label={t.label} data-target={t.id}
@@ -45,5 +45,5 @@ export function InteractiveRoomScene({appearance,onAction}:{appearance:RoomAppea
       </div>)}
     </div>
     {target&&<div className="ans-room-object-hint" aria-hidden="true">{target.label}</div>}
-  </div>;
+  </div></div>{portrait&&<span className="ans-room-pan-hint">Húzd oldalra a szobát</span>}</>;
 }

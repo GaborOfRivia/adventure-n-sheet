@@ -1,7 +1,7 @@
 /* The room is the main menu. Controls sit on the margins, never in the composition. */
 .ans-home[data-phase=dm] .ans-cinema:has(.ans-immersive-room){height:100svh;height:100dvh;min-height:0;justify-content:center;overflow:hidden;background:#17110e}
 .ans-menu .ans-immersive-room{position:relative;isolation:isolate;width:100%;height:100%;min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;box-sizing:border-box;padding:0;background:#17110e;color:#f5e9d8;font-family:Inter,system-ui,sans-serif}
-.ans-room-atmosphere{position:absolute;inset:-35px;z-index:-1;background:linear-gradient(180deg,#100b08b0,#100b0855 45%,#100b08d5),url('/assets/dm-room/interactive-study.webp') center/cover no-repeat;filter:blur(24px) brightness(.66);pointer-events:none}
+.ans-room-atmosphere{position:absolute;inset:-35px;z-index:-1;background:linear-gradient(180deg,#100b08b0,#100b0855 45%,#100b08d5),url('/assets/dm-room/integrated-study.jpg') center/cover no-repeat;filter:blur(24px) brightness(.66);pointer-events:none}
 .ans-room-frame{position:relative;isolation:isolate;justify-self:center;align-self:center;width:min(100%,177.777777svh);width:min(100%,177.777777dvh);aspect-ratio:16/9;min-width:0;max-width:100%;overflow:hidden;box-shadow:0 12px 80px #08060480}
 .ans-interactive-scene.ans-room-scenery{z-index:0;pointer-events:auto;background:#292016}
 .ans-interactive-room-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
@@ -9,17 +9,11 @@
 .ans-interactive-scene[data-background=amber] .ans-room-light{background:#9e4e141e;mix-blend-mode:color}
 .ans-interactive-scene[data-background=moon] .ans-room-light{background:#294d8b27;mix-blend-mode:color}
 .ans-interactive-scene[data-background=stars] .ans-room-light{background:#40336a24;mix-blend-mode:color}
-.ans-interactive-scene .ans-original-diorama[data-embedded=true]{aspect-ratio:auto;overflow:visible;z-index:2;pointer-events:none;background:transparent;filter:brightness(.91) sepia(.19) saturate(.83) contrast(1.02)}
-.ans-interactive-scene .ans-original-diorama[data-embedded=true] img,.ans-interactive-scene .ans-original-diorama[data-embedded=true] canvas{object-fit:fill}
-/* The miniature is lit by the room's warm candles, with shadows on the tabletop.
-   Keep the Canvas and its animation intact; this is compositing only. */
-.ans-interactive-scene .ans-original-diorama[data-embedded=true]::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 68% 12%,#ffb96a35 0%,transparent 55%),linear-gradient(145deg,#ffc47b18,transparent 42%,#35201132);mix-blend-mode:soft-light}
-.ans-miniature-shadow{position:absolute;z-index:1;pointer-events:none;overflow:visible}
-.ans-miniature-shadow-soft,.ans-miniature-shadow-contact,.ans-miniature-shadow-soft>div,.ans-miniature-shadow-contact>div{position:absolute;inset:0;pointer-events:none}
-.ans-miniature-shadow-soft{transform:translate(1.8%,3.4%);filter:blur(clamp(3px,.65vw,10px));opacity:.48}
-.ans-miniature-shadow-soft>div{background:#211107}
-.ans-miniature-shadow-contact{transform:translate(.5%,1.5%);filter:blur(clamp(1px,.21vw,3px));opacity:.81}
-.ans-miniature-shadow-contact>div{background:#160c07}
+.ans-room-pan{position:absolute;inset:0;overflow:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.ans-room-pan::-webkit-scrollbar{display:none}
+.ans-room-pan-hint{position:absolute;top:calc(100% + 10px);left:0;right:0;text-align:center;color:#c3b19c;font-size:11px;pointer-events:none}
+.ans-interactive-scene.ans-room-scenery{position:relative;inset:auto;width:100%;height:100%;aspect-ratio:16/9}
+.ans-integrated-party{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none}
 .ans-room-objects{position:absolute;inset:0;z-index:4;pointer-events:none}
 .ans-room-object{position:absolute;inset:0;pointer-events:none}
 .ans-scene-target{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;outline:0;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -47,5 +41,5 @@
 .ans-room-drawer .ans-dm-status,.ans-room-panel-description,.ans-room-help-list{color:#bdb2a2;font-size:13px;line-height:1.55;margin:0}
 .ans-room-drawer .ans-room-toggle,.ans-room-drawer .ans-room-fields select,.ans-room-drawer .ans-room-presets select,.ans-room-drawer .ans-room-presets input{background:#24211c;border:1px solid #ffffff28;border-radius:6px;color:#e9dfd0;font-family:Inter,system-ui,sans-serif}
 .ans-room-drawer .ans-room-toggle:hover:not(:disabled){background:#3a3124;border-color:#d0aa67}
-@media (max-aspect-ratio: 1/1){.ans-room-frame{width:min(100%,66.6667svh);width:min(100%,66.6667dvh);aspect-ratio:2/3;box-shadow:0 0 55px #09060488}.ans-room-topbar{inset:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) auto max(10px,env(safe-area-inset-left))}.ans-room-topbar h1{font-size:13px}.ans-room-drawer{top:auto;bottom:max(10px,env(safe-area-inset-bottom));left:10px;right:10px;width:auto;max-height:min(65dvh,520px)}.ans-room-help{bottom:max(12px,env(safe-area-inset-bottom));right:12px}}
+@media (max-aspect-ratio: 1/1){.ans-room-frame{width:100%;height:min(124vw,68svh);height:min(124vw,68dvh);aspect-ratio:auto;overflow:visible;box-shadow:0 0 55px #09060488}.ans-room-pan{overflow-x:auto;overflow-y:hidden;touch-action:pan-x}.ans-interactive-scene.ans-room-scenery{min-width:100%;width:auto;height:100%;aspect-ratio:16/9}.ans-scene-target{touch-action:pan-x}.ans-room-topbar{inset:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) auto max(10px,env(safe-area-inset-left))}.ans-room-topbar h1{font-size:13px}.ans-room-drawer{top:auto;bottom:max(10px,env(safe-area-inset-bottom));left:10px;right:10px;width:auto;max-height:min(65dvh,520px)}.ans-room-help{bottom:max(12px,env(safe-area-inset-bottom));right:12px}}
 @media (prefers-reduced-motion: reduce){.ans-scene-contour{transition:none}}
