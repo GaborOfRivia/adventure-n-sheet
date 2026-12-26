@@ -86,6 +86,31 @@ describe("modular 3D DM room",()=>{
       expect(world.scene.children).toEqual(before);
     }finally{world.dispose();}
   });
+  it("keeps the moving miniature on every table without touching the actual game board",()=>{
+    const world=createDMRoomWorld(defaultRoomAppearance,true);
+    try{
+      const model=world.scene.getObjectByName("table-preview-props")!;
+      const figures=model.children.filter(node=>node.name.startsWith("miniature-"));
+      expect(figures).toHaveLength(4);
+      const initial=figures.map(node=>node.position.clone());
+      for(let i=0;i<20;i++)world.animate(.1);
+      expect(figures.some((node,i)=>!node.position.equals(initial[i]!))).toBe(true);
+      const moved=figures.map(node=>node.position.clone());
+      for(const [table] of tables){
+        world.update({...defaultRoomAppearance,table,environment:"astral",background:"stars"});
+        expect(world.scene.getObjectByName("table-preview-props")).toBe(model);
+        expect(model.parent).toBe(layer(world,"table"));
+        expect(figures.map(node=>node.position)).toEqual(moved);
+      }
+      setRoomPreviewVisibility(world.scene,false);world.animate(.2);
+      expect(figures.map(node=>node.position)).toEqual(moved);
+      const bounds=new THREE.Box3().setFromObject(model);
+      expect(bounds.min.y).toBeGreaterThanOrEqual(1.45);
+      expect(bounds.max.x).toBeLessThan(2.2);expect(bounds.max.z).toBeLessThan(1.4);
+    }finally{world.dispose();}
+    const play=createDMRoomWorld(defaultRoomAppearance,true,false);
+    try{expect(play.scene.getObjectByName("table-preview-props")).toBeUndefined();}finally{play.dispose();}
+  });
   it("uses repeatable texture detail instead of external image requests",()=>{
     const randomA=roomRandom(7),randomB=roomRandom(7);
     expect([randomA(),randomA()]).toEqual([randomB(),randomB()]);

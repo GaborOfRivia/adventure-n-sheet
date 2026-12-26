@@ -1,3 +1,4 @@
+import { createDMRoomMiniature } from "./dmRoomMiniature";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { roomRandom, roomSurface, roomBookSpine } from "./dmRoomMaterials";
@@ -243,52 +244,6 @@ function astral() {
   return g;
 }
 
-function tabletopPreviewProps() {
-  const g=new THREE.Group();g.name="table-preview-props";
-  const paper=standard(0xcfbd9b,.88), pageEdge=standard(0xa58c65,.92), leather=roomSurface("wood",0x4e2a20,1,1,false);
-  const gold=standard(0xb09155,.36,.72), iron=standard(0x302b26,.5,.5), ink=standard(0x4a3b2b,.9);
-  const wax=standard(0xe4cda1,.83), flame=new THREE.MeshBasicMaterial({color:0xffcb70});
-  // Stacked leather tomes, with pages and cover overhang.
-  for(let i=0;i<2;i++){
-    const books=new THREE.Group();books.position.set(1.48,1.46+i*.18,-.65);books.rotation.y=(i===0?-.11:.14);
-    box(books,[.78,.045,.58],[0,.02,0],leather,.018);
-    box(books,[.72,.126,.52],[.025,.10,0],pageEdge,.015);
-    box(books,[.78,.045,.58],[0,.18,0],leather,.018);
-    box(books,[.065,.17,.58],[-.37,.10,0],leather,.016);
-    for(let n=0;n<5;n++)box(books,[.012,.003,.48],[.388,.052+n*.023,0],paper,.001,false);
-    g.add(books);
-  }
-  // An open book with gently curved pages. These are abstract decorative marks,
-  // not a reproduction of any published text.
-  const book=new THREE.Group();book.position.set(-.42,1.46,.30);book.rotation.y=-.12;g.add(book);
-  box(book,[1.37,.045,.84],[0,.02,0],leather,.028);
-  for(const side of [-1,1]){
-    const page=box(book,[.63,.085,.77],[side*.335,.078,0],paper,.03);
-    page.rotation.z=side*-.07;
-    for(let row=0;row<8;row++){
-      const length=.33+(row%3)*.035;
-      const line=box(book,[length,.002,.013],[side*.335,.124+(side===1?-.012:.012),(row-3.5)*.064],ink,.001,false);
-      line.rotation.z=side*-.07;
-    }
-  }
-  // Rolled maps, a small armillary and a candle sit along the rear edge.
-  for(let i=0;i<3;i++){
-    const roll=cylinder(g,.097,.097,.65,[-1.42+i*.08,1.56+i*.05,-.70+i*.16],paper,24);
-    roll.rotation.z=Math.PI/2;roll.rotation.y=i*.10;
-    const tie=ring(g,.10,.018,[-1.42+i*.08,1.56+i*.05,-.70+i*.16],ink,false);
-    tie.rotation.y=Math.PI/2;
-  }
-  cylinder(g,.20,.27,.11,[.35,1.51,-.85],gold,32);
-  cylinder(g,.046,.065,.30,[.35,1.71,-.85],gold,24);
-  for(let i=0;i<3;i++){
-    const orbit=ring(g,.25,.018,[.35,2.04,-.85],gold,false);
-    orbit.rotation.set(i*Math.PI/3,i*Math.PI/2.5,i*.28);
-  }
-  mesh(g,new THREE.SphereGeometry(.09,18,14),iron,[.35,2.04,-.85]);
-  candle(g,[-1.8,1.45,-.22],.32,gold,wax,flame);
-  return g;
-}
-
 function makeTable(kind: RoomAppearance["table"]) {
   const g=new THREE.Group();
   const oak=kind==="oak", stone=kind==="stone";
@@ -340,8 +295,6 @@ function makeTable(kind: RoomAppearance["table"]) {
       }
     }
   }
-  // Props are rendered only in the room preview, never in the play workspace.
-  g.add(tabletopPreviewProps());
   return g;
 }
 
@@ -427,9 +380,10 @@ export function setRoomPreviewVisibility(scene:THREE.Scene,preview:boolean) {
   }
 }
 
-export function createDMRoomWorld(initial: RoomAppearance, mobile=false) {
+export function createDMRoomWorld(initial: RoomAppearance, mobile=false, preview=true) {
   const scene=new THREE.Scene();
   scene.background=new THREE.Color(0x111222);
+  const miniature=preview?createDMRoomMiniature():undefined;
   let current:RoomAppearance|undefined;
   const layers=new Map<keyof RoomAppearance,THREE.Group>();
   function replace(key:keyof RoomAppearance,group:THREE.Group){
@@ -439,9 +393,13 @@ export function createDMRoomWorld(initial: RoomAppearance, mobile=false) {
   function update(next:RoomAppearance){
     if(current?.environment!==next.environment)replace("environment",next.environment==="study"?study():next.environment==="stone"?stoneHall():astral());
     if(current?.background!==next.background)replace("background",makeBackground(next.background,mobile));
-    if(current?.table!==next.table)replace("table",makeTable(next.table));
+    if(current?.table!==next.table){
+      miniature?.group.removeFromParent();
+      replace("table",makeTable(next.table));
+      if(miniature)layers.get("table")!.add(miniature.group);
+    }
     current={...next};
   }
   update(initial);
-  return {scene,update,dispose(){for(const layer of layers.values())disposeRoomGroup(layer);layers.clear();}};
+  return {scene,update,animate(seconds:number){miniature?.update(seconds);},dispose(){for(const layer of layers.values())disposeRoomGroup(layer);layers.clear();}};
 }
