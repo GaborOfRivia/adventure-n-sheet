@@ -3,7 +3,8 @@ import { act } from "react";
 import { createRoot,type Root } from "react-dom/client";
 import { afterEach,beforeEach,describe,expect,it,vi } from "vitest";
 import { BattlemapWorkspace } from "./BattlemapWorkspace";
-import { defaultRoomAppearance, type RoomAppearance } from "./roomAppearanceModel";
+import { GameMasterRoom } from "./GameMasterRoom";
+import { defaultRoomAppearance, DM_ROOM_KEY, DM_ROOM_PRESETS_KEY, type RoomAppearance } from "./roomAppearanceModel";
 import { readTokens,saveTokens,transferStoredToken } from "./battlemapTokens";
 import { readLocalMap,saveLocalMap } from "./battlemapStorage";
 vi.mock("./battlemapStorage",()=>({readLocalMap:vi.fn(async()=>undefined),saveLocalMap:vi.fn(async()=>undefined)}));
@@ -72,6 +73,41 @@ describe("battlemap workspace",()=>{
     expect(saveLocalMap).toHaveBeenCalledTimes(mapWrites);
     expect(saveTokens).toHaveBeenCalledTimes(tokenWrites);
     expect(JSON.stringify(localStorage)).toBe(initialStorage);
+  });
+
+  it("applies a saved room preset through the real DM workspace without changing the open map or selected token", async () => {
+    const appearance = { environment: "astral", background: "stars", table: "obsidian" };
+    localStorage.setItem(DM_ROOM_PRESETS_KEY, JSON.stringify([{ name: "Csillagok", appearance }]));
+    vi.mocked(readTokens).mockResolvedValueOnce([{ id: "hero", name: "Hős", x: 300, y: 500, scale: 1, rotation: 0, style: "topdown" }]);
+    await act(async () => root.render(<GameMasterRoom heading={{ current: null }} onBack={() => {}} />));
+    await act(async () => container.querySelector<HTMLButtonElement>(".ans-dm-actions button:first-child")!.click());
+    await upload(new File(["gif"], "map.gif", { type: "image/gif" }));
+    const img = container.querySelector<HTMLImageElement>(".ans-map-plane img")!;
+    Object.defineProperty(img, "naturalWidth", { value: 1000 });
+    Object.defineProperty(img, "naturalHeight", { value: 800 });
+    await act(async () => img.dispatchEvent(new Event("load")));
+    await act(async () => container.querySelector<HTMLButtonElement>(".ans-map-view-toggle")!.click());
+    const token = container.querySelector<HTMLButtonElement>('[data-token-id="hero"]')!;
+    await act(async () => token.click());
+    await act(async () => container.querySelector<HTMLButtonElement>(".ans-room-toggle")!.click());
+    const mapLayer = container.querySelector(".ans-map-layer")!;
+    const position = token.getAttribute("style");
+    const camera = mapLayer.getAttribute("style");
+    const before = Object.entries(localStorage).filter(([key]) => key !== DM_ROOM_KEY);
+    const mapWrites = vi.mocked(saveLocalMap).mock.calls.length;
+    const tokenWrites = vi.mocked(saveTokens).mock.calls.length;
+    const select = container.querySelector<HTMLSelectElement>('[aria-label="Mentett összeállítások"]')!;
+    await act(async () => { select.value = "Csillagok"; select.dispatchEvent(new Event("change", { bubbles: true })); });
+    expect(JSON.parse(localStorage.getItem(DM_ROOM_KEY)!)).toEqual(appearance);
+    expect(container.querySelector(".ans-map-plane img")).toBe(img);
+    expect(container.querySelector(".ans-map-layer")).toBe(mapLayer);
+    expect(mapLayer.getAttribute("style")).toBe(camera);
+    expect(container.querySelector('[data-token-id="hero"]')).toBe(token);
+    expect(token.getAttribute("style")).toBe(position);
+    expect(token.getAttribute("aria-pressed")).toBe("true");
+    expect(saveLocalMap).toHaveBeenCalledTimes(mapWrites);
+    expect(saveTokens).toHaveBeenCalledTimes(tokenWrites);
+    expect(Object.entries(localStorage).filter(([key]) => key !== DM_ROOM_KEY)).toEqual(before);
   });
 
   it("renders a GIF as an image and saves the original only after decoding",async()=>{
