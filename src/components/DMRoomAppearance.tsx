@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { DMRoomCanvas } from "./DMRoomCanvas";
+import { OriginalDiorama, usesOriginalRoom } from "./OriginalDiorama";
 import { SlidersHorizontal, Save, Trash2 } from "lucide-react";
 import { backgrounds, defaultRoomAppearance, environments, normalizeRoomAppearance, tables, MAX_ROOM_PRESETS, MAX_ROOM_PRESET_NAME, roomPresetName, roomPresetNameKey, type RoomAppearance, type RoomPreset } from "./roomAppearanceModel";
 import "./DMRoomAppearance.css";
@@ -10,7 +11,8 @@ export function DMRoomScenery({ appearance, preview = false }: { appearance: Roo
     <div className="ans-room-background" />
     <div className="ans-room-architecture"><i /><i /><i /></div>
     <div className="ans-room-table"><div /></div>
-    <DMRoomCanvas appearance={appearance} preview={preview}/>
+    {(!preview || !usesOriginalRoom(appearance)) && <DMRoomCanvas appearance={appearance} preview={preview}/>}
+    {preview && <OriginalDiorama appearance={appearance}/>}
   </div>;
 }
 

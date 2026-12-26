@@ -1,4 +1,3 @@
-import { createDMRoomMiniature } from "./dmRoomMiniature";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { roomRandom, roomSurface, roomBookSpine } from "./dmRoomMaterials";
@@ -374,16 +373,15 @@ export function disposeRoomGroup(group:THREE.Object3D) {
 }
 
 export function setRoomPreviewVisibility(scene:THREE.Scene,preview:boolean) {
-  for(const name of ["study-overhead","table-preview-props"]){
+  for(const name of ["study-overhead"]){
     const object=scene.getObjectByName(name);
     if(object)object.visible=preview;
   }
 }
 
-export function createDMRoomWorld(initial: RoomAppearance, mobile=false, preview=true) {
+export function createDMRoomWorld(initial: RoomAppearance, mobile=false) {
   const scene=new THREE.Scene();
   scene.background=new THREE.Color(0x111222);
-  const miniature=preview?createDMRoomMiniature():undefined;
   let current:RoomAppearance|undefined;
   const layers=new Map<keyof RoomAppearance,THREE.Group>();
   function replace(key:keyof RoomAppearance,group:THREE.Group){
@@ -393,13 +391,9 @@ export function createDMRoomWorld(initial: RoomAppearance, mobile=false, preview
   function update(next:RoomAppearance){
     if(current?.environment!==next.environment)replace("environment",next.environment==="study"?study():next.environment==="stone"?stoneHall():astral());
     if(current?.background!==next.background)replace("background",makeBackground(next.background,mobile));
-    if(current?.table!==next.table){
-      miniature?.group.removeFromParent();
-      replace("table",makeTable(next.table));
-      if(miniature)layers.get("table")!.add(miniature.group);
-    }
+    if(current?.table!==next.table)replace("table",makeTable(next.table));
     current={...next};
   }
   update(initial);
-  return {scene,update,animate(seconds:number){miniature?.update(seconds);},dispose(){for(const layer of layers.values())disposeRoomGroup(layer);layers.clear();}};
+  return {scene,update,dispose(){for(const layer of layers.values())disposeRoomGroup(layer);layers.clear();}};
 }
