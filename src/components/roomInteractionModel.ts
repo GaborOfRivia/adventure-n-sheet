@@ -3,8 +3,14 @@ export type RoomAction = "map" | "dm" | "player";
 export type RoomTarget = { id: string; label: string; action: RoomAction; shape: readonly Point[] };
 // Original miniature silhouette in its original image space: both clip and hit region.
 export const MINIATURE_SHAPE: readonly Point[] = [[5,39],[6,27],[8,23],[11,22],[14,25],[16,30],[16,25],[18,17],[20,24],[21,29],[23,23],[25,24],[27,20],[28,17],[31,16],[34,18],[37,23],[38,28],[40,24],[43,26],[46,28],[48,25],[49,15],[50,20],[53,18],[54,8],[57,8],[59,10],[60,19],[63,19],[65,20],[67,24],[68,22],[70,21],[72,24],[73,29],[76,31],[78,39],[80,34],[81,29],[83,27],[85,24],[87,24],[89,28],[90,36],[92,39],[92,34],[94,43],[95,54],[94,65],[82,75],[67,84],[49,93],[33,100],[18,96],[12,79],[8,64]];
-export const MINIATURE_PLACEMENT={x:27,y:39,width:46,height:36.5} as const;
-export const PORTRAIT_PLACEMENT={x:10,y:36.5,width:82,height:29.5} as const;
+// Keep the original miniature camera projection in both compositions.
+// The room has been painted around this plane rather than stretching or tilting the trees.
+export const MINIATURE_ASPECT=16/9;
+export function nativeMiniaturePlacement(x:number,y:number,width:number,roomAspect:number){
+  return {x,y,width,height:width*roomAspect/MINIATURE_ASPECT} as const;
+}
+export const MINIATURE_PLACEMENT=nativeMiniaturePlacement(27,32,44,16/9);
+export const PORTRAIT_PLACEMENT=nativeMiniaturePlacement(9,37.5,82,2/3);
 // The footprint of the physical base, not the silhouette of the trees or ruins.
 // Both the soft cast shadow and the tight contact shadow share these coordinates.
 export const MINIATURE_FOOTPRINT:readonly Point[]=[[7,52],[29,43],[68,36],[95,54],[94,65],[82,75],[67,84],[49,93],[33,100],[18,96],[12,79]];
@@ -26,12 +32,12 @@ export const roomTargets: readonly RoomTarget[] = [
 ];
 // Separate artwork and hit regions for tall mobile screens, not a crop of the desktop scene.
 export const portraitTargets: readonly RoomTarget[]=[
-  {id:"chair-back-left",label:"Bal hátsó szék – karakterlap",action:"player",shape:[[4,37.7],[7,36.3],[11,35.9],[16,36.8],[17.6,45],[8,47]]},
-  {id:"chair-back-mid",label:"Középső hátsó szék – karakterlap",action:"player",shape:[[23.4,34.2],[28,33.2],[32.5,33.3],[34,41.8],[25,43]]},
-  {id:"chair-back-third",label:"Hátsó szék – karakterlap",action:"player",shape:[[39.1,31.7],[42.7,30.7],[45.7,31.3],[46.9,37],[40.5,39]]},
-  {id:"chair-left",label:"Bal első szék – karakterlap",action:"player",shape:[[0,66.1],[4,64.7],[8,65],[14.5,68.3],[20,68.9],[24.6,87.6],[36.3,83.5],[42,83.9],[43.5,85.5],[42.2,100],[3,100],[0,85]]},
-  {id:"chair-right",label:"Jobb első szék – karakterlap",action:"player",shape:[[85,64.3],[90.8,61.1],[96.2,59.7],[100,60.9],[97,87.3],[95,100],[58,100],[59.8,86],[78,76]]},
-  {id:"dm-screen",label:"Játékmesteri paraván – DM eszközök",action:"dm",shape:[[55.5,27.1],[63.2,27.5],[72,27.7],[82,28],[97,28.3],[96.6,39.9],[83,39.9],[73.3,39.1],[63,38.5],[55.6,36.8]]},
+  {id:"chair-back-left",label:"Bal hátsó szék – karakterlap",action:"player",shape:[[3.6,40],[5.3,39.6],[6.8,40.5],[10.5,39.1],[14.5,38.8],[17.7,39.4],[19.1,38.8],[19.5,46],[5.7,47.1]]},
+  {id:"chair-back-mid",label:"Középső hátsó szék – karakterlap",action:"player",shape:[[23.4,38.4],[25.5,37.7],[26.8,38.2],[30.4,37.5],[33.5,37.7],[35.8,37.4],[36.3,44.5],[24.6,45.2]]},
+  {id:"chair-back-third",label:"Hátsó szék – karakterlap",action:"player",shape:[[41.1,37.2],[42.6,36.1],[45.4,36],[48.3,36.5],[50.8,36.2],[51.8,37.2],[52.4,42.6],[41.8,43.5]]},
+  {id:"chair-left",label:"Bal első szék – karakterlap",action:"player",shape:[[0,67.1],[4,66.8],[9.2,68.3],[13.2,69.8],[17.3,68.9],[20.7,70.3],[23.8,86],[36.2,81],[43.5,79],[47,79.8],[46.9,82],[40.6,84.5],[38.8,100],[0,100]]},
+  {id:"chair-right",label:"Jobb első szék – karakterlap",action:"player",shape:[[83.5,67],[86.6,66.3],[90.8,64.7],[96.7,62.9],[100,63],[100,100],[62.7,100],[59.7,86],[61.8,80.8],[78.4,76.8],[81.3,70.5]]},
+  {id:"dm-screen",label:"Játékmesteri paraván – DM eszközök",action:"dm",shape:[[60.9,31.8],[69.5,32.2],[77.8,32.9],[87.2,33.2],[99.9,33.2],[99.9,44.6],[88,45.2],[77.9,44],[70,43.6],[60.9,42.6]]},
   {id:"miniature",label:"Élő makett – VTT megnyitása",action:"map",shape:miniatureShapeAt(PORTRAIT_PLACEMENT)},
 ];
 const cssPoint=([x,y]:Point)=>`${x}% ${y}%`;
