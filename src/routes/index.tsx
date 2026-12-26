@@ -29,7 +29,7 @@ import { BATTLE_MASTER_MANEUVER_OPTIONS, battleMasterManeuverCount, battleMaster
 import { WildShapeBeastCatalog } from "@/components/WildShapeBeastCatalog";
 import { DruidSpellbook } from "@/components/DruidSpellbook";
 import { createFileRoute } from "@tanstack/react-router";
-import { AdventureEntrance, type AdventureDestination } from "@/components/AdventureEntrance";
+import { AdventureEntrance, type AdventureDestination, type AdventureRoom } from "@/components/AdventureEntrance";
 import { Heart, Skull, UserRound, Swords, BookOpen, Backpack, PawPrint, ScrollText, Dices, Pencil, Shield, Footprints } from "lucide-react";
 import { getClassTheme } from "@/lib/class-themes";
 import { championCriticalThreshold, championRemarkableAthleteMovementDistance, isChampionCriticalEligibleAttack } from "@/lib/champion-critical";
@@ -299,7 +299,8 @@ function selectedClassSkills(character: Character, classes = CLASSES): string[] 
 function Index() {
   const [destination, setDestination] = useState<AdventureDestination | null>(null);
   const [entered, setEntered] = useState(false);
-  if (!destination) return <AdventureEntrance initiallyEntered={entered} onSelect={next => { setEntered(true); setDestination(next); }} />;
+  const [returnRoom,setReturnRoom]=useState<AdventureRoom>("player");
+  if (!destination) return <AdventureEntrance initiallyEntered={entered} initialRoom={returnRoom} onSelect={(next, room)=>{setReturnRoom(room??"player");setEntered(true);setDestination(next);}} />;
   return <CharacterSheet initialPage={destination} onReturn={() => { setDestination(null); setEntered(true); window.scrollTo(0, 0); }} />;
 }
 

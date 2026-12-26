@@ -5,6 +5,7 @@ import { PortalLogin } from "./PortalLogin";
 import { GameMasterRoom } from "./GameMasterRoom";
 import "./AdventureEntrance.css";
 
+export type AdventureRoom = "player" | "dm";
 export type AdventureDestination = "overview" | "combat" | "equipment" | "log";
 type Phase = "login" | "roles" | "player" | "dm";
 
@@ -15,12 +16,13 @@ const destinations = [
   { id: "log", label: "Dobásnapló", hint: "Korábbi kockadobások", icon: ScrollText },
 ] as const;
 
-export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
+export function AdventureEntrance({ initiallyEntered = false, initialRoom = "player", onSelect }: {
   initiallyEntered?: boolean;
-  onSelect: (destination: AdventureDestination) => void;
+  initialRoom?: AdventureRoom;
+  onSelect: (destination: AdventureDestination, room?: AdventureRoom) => void;
 }) {
   // Returning from a character sheet keeps the player in their own room.
-  const [phase, setPhase] = useState<Phase>(initiallyEntered ? "player" : "login");
+  const [phase, setPhase] = useState<Phase>(initiallyEntered ? initialRoom : "login");
   const [signingOut, setSigningOut] = useState(false);
   const [notice, setNotice] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
@@ -119,7 +121,7 @@ export function AdventureEntrance({ initiallyEntered = false, onSelect }: {
           </section>
         </>}
         {phase === "dm" && <>
-          <GameMasterRoom heading={heading} onBack={() => setPhase("roles")} />
+          <GameMasterRoom heading={heading} onBack={() => setPhase("roles")} onOpenCharacter={()=>onSelect("overview","dm")} />
         </>}
       </div>
     </main>

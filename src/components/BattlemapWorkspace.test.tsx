@@ -79,8 +79,8 @@ describe("battlemap workspace",()=>{
     const appearance = { environment: "astral", background: "stars", table: "obsidian" };
     localStorage.setItem(DM_ROOM_PRESETS_KEY, JSON.stringify([{ name: "Csillagok", appearance }]));
     vi.mocked(readTokens).mockResolvedValueOnce([{ id: "hero", name: "Hős", x: 300, y: 500, scale: 1, rotation: 0, style: "topdown" }]);
-    await act(async () => root.render(<GameMasterRoom heading={{ current: null }} onBack={() => {}} />));
-    await act(async () => container.querySelector<HTMLButtonElement>(".ans-dm-actions button:first-child")!.click());
+    await act(async () => root.render(<GameMasterRoom heading={{ current: null }} onBack={() => {}} onOpenCharacter={()=>{}} />));
+    await act(async () => container.querySelector<HTMLButtonElement>('[data-target="miniature"]')!.click());
     await upload(new File(["gif"], "map.gif", { type: "image/gif" }));
     const img = container.querySelector<HTMLImageElement>(".ans-map-plane img")!;
     Object.defineProperty(img, "naturalWidth", { value: 1000 });
