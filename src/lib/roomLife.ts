@@ -35,6 +35,10 @@ export const GOBLIN_SITES=[
   {id:"forest",hidden:[346,248],visible:[382,255],cover:[[321,203],[348,201],[364,215],[367,236],[363,251],[350,262],[330,260],[319,247]]},
   {id:"ruin",hidden:[497,282],visible:[460,290],cover:[[478,252],[510,242],[531,239],[533,259],[513,281],[496,294],[477,292]]},
   {id:"right-tree",hidden:[862,327],visible:[831,337],cover:[[843,281],[868,277],[893,287],[901,311],[891,338],[870,344],[850,340],[843,316]]},
+  {id:"west-woods",hidden:[184,269],visible:[222,282],cover:[[161,237],[195,229],[211,250],[221,259],[213,278],[195,286],[161,282],[149,268]]},
+  {id:"central-pine",hidden:[389,361],visible:[434,367],cover:[[355,305],[387,281],[411,300],[424,318],[433,338],[419,355],[435,371],[413,389],[376,386],[351,372],[341,350]]},
+  {id:"east-woods",hidden:[950,233],visible:[910,250],cover:[[905,189],[981,179],[999,193],[982,214],[989,232],[967,247],[933,244],[908,230],[898,211]]},
+  {id:"upper-grove",hidden:[476,210],visible:[436,229],cover:[[452,142],[471,130],[487,141],[498,160],[514,177],[509,190],[516,207],[501,219],[478,222],[454,213],[444,197],[449,183],[434,175],[439,157]]},
 ] as const;
 export type GoblinState={site:number;last:number;visited:readonly number[];phase:"hidden"|"emerging"|"watching"|"retreating";elapsed:number;duration:number};
 export function initialGoblin(random:()=>number=Math.random):GoblinState{
@@ -51,11 +55,11 @@ export function stepGoblin(state:GoblinState,seconds:number,random:()=>number=Ma
       const remaining=GOBLIN_SITES.map((_,i)=>i).filter(i=>!state.visited.includes(i));
       const options=remaining.length?remaining:GOBLIN_SITES.map((_,i)=>i).filter(i=>i!==state.last);
       const site=options[randomIndex(random,options.length)]!;
-      return {...state,site,last:site,visited:remaining.length?[...state.visited,site]:[site],phase:"emerging",elapsed:remainder,duration:1.6};
+      return {...state,site,last:site,visited:remaining.length?[...state.visited,site]:[site],phase:"emerging",elapsed:remainder,duration:1.4+random()*1.2};
     }
-    case "emerging":return {...state,phase:"watching",elapsed:remainder,duration:3+random()*3};
-    case "watching":return {...state,phase:"retreating",elapsed:remainder,duration:1.4};
-    case "retreating":return {...state,site:-1,phase:"hidden",elapsed:remainder,duration:12+random()*14};
+    case "emerging":return {...state,phase:"watching",elapsed:remainder,duration:2.5+random()*5};
+    case "watching":return {...state,phase:"retreating",elapsed:remainder,duration:1.2+random()*.9};
+    case "retreating":return {...state,site:-1,phase:"hidden",elapsed:remainder,duration:12+random()*18+(random()<.18?12:0)};
   }
 }
 export function goblinPose(state:GoblinState){

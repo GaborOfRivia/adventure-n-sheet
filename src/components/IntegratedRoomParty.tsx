@@ -27,9 +27,10 @@ export function IntegratedRoomParty(){
     const images=Promise.all([loadImage(INTEGRATED_ROOM_ART),loadImage(GOBLIN_SPRITE).catch(()=>null),loadImage(GOBLIN_SHEET).catch(()=>null),loadImage(DRAGON_SPRITE).catch(()=>null),...DIORAMA_SPRITES.map(loadImage)]);
     let dragon=nextDragon(0);
     let draw=()=>{};
+    let drawCost=0;
     function tick(now:number){
       frame=0;if(disposed||motion.matches||document.hidden)return;
-      if(!last||now-last>=33){const dt=last?Math.min(.2,(now-last)/1000):0;last=now;state=stepRoomParty(state,dt);goblin=stepGoblin(goblin,dt);natureState=stepNature(natureState,dt);elapsed+=dt;if(elapsed>dragon.start+dragon.duration)dragon=nextDragon(elapsed,dragon);draw();}
+      if(!last||now-last>=(drawCost>22?50:33)){const dt=last?Math.min(.2,(now-last)/1000):0;last=now;state=stepRoomParty(state,dt);goblin=stepGoblin(goblin,dt);natureState=stepNature(natureState,dt);elapsed+=dt;if(elapsed>dragon.start+dragon.duration)dragon=nextDragon(elapsed,dragon);const beforeDraw=performance.now();draw();drawCost=drawCost*.9+(performance.now()-beforeDraw)*.1;}
       frame=requestAnimationFrame(tick);
     }
     function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(!disposed&&!motion.matches&&!document.hidden)frame=requestAnimationFrame(tick);}
