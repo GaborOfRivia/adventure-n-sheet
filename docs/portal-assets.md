@@ -37,3 +37,9 @@ The sculpted hands are unified voxel-remeshed palm/finger surfaces with knuckles
 The wizard alternates three 4.5-second cast/recover gestures on one 13.5-second timeline, with different torso shifts, head tilts, wrist arcs and recovery beats. All eight synchronized animation channels remain and the staff pulse uses the unchanged charge/flight/fizzle timings. The browser detects the number of cycles from the loaded asset and supports legacy one-cycle models. Reduced motion still uses a stable pose. Login opening remains tied solely to authentication. [Blender gesture preview](wizard-natural-gesture-preview.png) is an offline render, not a live-browser screenshot.
 
 [Three authored casting poses](wizard-gesture-variants.png) compares the exported timeline at the same moment of each attempt (frames 50, 185 and 320).
+
+## Coherent friendly face pass
+
+The reference-image projection proved visually uncanny on the stylized character. The photo is kept as a design reference only, not loaded by the current generator or embedded as a face/beard albedo. A new warm, hand-painted procedural skin pigment, shaped cheeks and integrated rounded nose, real dimensional hazel eyes with sculpted lids, relaxed brows, thin bronze spectacles and a subtle closed smile replace the photographed facial features. Matte silver hair is modelled in soft, broad curls with attached beard relief, and the original hair pigment map is authored procedurally. The head and the rest of the model now use one cohesive stylized art direction. The hands, three gestures and named anchors from the prior pass remain unchanged.
+
+[Current friendly character preview](wizard-friendly-face-preview.png) depicts the actual generated model with offline studio lighting.

@@ -274,29 +274,30 @@ def merge_hand(label,parts,parent):
     return o
 nail=mat('Natural aged fingernails',(.48,.32,.23),.63)
 skin_crease=mat('Soft hand crease',(.30,.16,.098),.92)
-# Continuous aged human facial surface, with a sculpted nose and recessed eye sockets.
+# A coherent stylized elderly face: original geometry, skin pigment, real eyes and smile.
+# The reference informs the character design only; never paste its photographed features onto this mesh.
 ell('Neck',(0,.009,1.525),(.066,.065,.105),skin,head)
-profile=np.array([(1.505,.006,.014,.006),(1.535,.068,.071,.003),(1.57,.097,.100,.003),(1.61,.116,.115,.006),(1.65,.132,.125,.009),(1.69,.135,.127,.012),(1.73,.130,.124,.012),(1.77,.132,.124,.013),(1.81,.121,.113,.016),(1.85,.077,.074,.019),(1.875,.003,.004,.021)])
+profile=np.array([(1.505,.006,.014,.006),(1.535,.074,.078,.003),(1.57,.108,.107,.002),(1.61,.131,.121,.005),(1.65,.147,.130,.008),(1.69,.146,.131,.011),(1.73,.143,.126,.012),(1.77,.139,.122,.013),(1.81,.128,.116,.016),(1.85,.082,.080,.019),(1.875,.003,.004,.021)])
 def profile_at(z):
     return [float(np.interp(z,profile[:,0],profile[:,j])) for j in (1,2,3)]
 def g(x,z,cx,cz,sx,sz):
     return math.exp(-((x-cx)/sx)**2-((z-cz)/sz)**2)
 def relief(x,z):
-    # The nose bridge, tip, brow, cheekbones, lips and chin are sculpted into a single surface.
-    v=.034*g(x,z,0,1.705,.018,.046)+.046*g(x,z,0,1.662,.024,.021)
-    v+=.008*g(x,z,0,1.616,.045,.02)+.012*g(x,z,0,1.563,.047,.021)
+    # Broad soft cheeks and a modestly rounded nose; relaxed rather than lowered brows.
+    v=.03*g(x,z,0,1.708,.025,.052)+.067*g(x,z,0,1.663,.035,.025)
+    v+=.008*g(x,z,0,1.617,.055,.025)+.012*g(x,z,0,1.566,.050,.025)
     for side in [-1,1]:
-        v+=.012*g(x,z,side*.018,1.651,.012,.014)
-        v+=.015*g(x,z,side*.047,1.753,.033,.017)
-        v+=.015*g(x,z,side*.081,1.661,.030,.026)+.006*g(x,z,side*.075,1.612,.026,.031)
-        v-=.013*g(x,z,side*.047,1.722,.028,.018)
-        v-=.004*g(x,z,side*.056,1.616,.023,.02)
+        v+=.012*g(x,z,side*.025,1.652,.017,.016)
+        v+=.009*g(x,z,side*.050,1.762,.036,.022)
+        v+=.026*g(x,z,side*.083,1.667,.041,.032)+.016*g(x,z,side*.074,1.627,.031,.023)
+        v-=.013*g(x,z,side*.053,1.727,.031,.022)
+        v-=.002*g(x,z,side*.056,1.621,.018,.016)
     return v
 def facial_y(x,z):
     rx,ry,cy=profile_at(z)
     front=math.sqrt(max(0,1-(x/max(rx,.001))**2))
     return cy-ry*front-relief(x,z)*front**3
-v=[];faces=[];rows=64;cols=84
+v=[];faces=[];rows=66;cols=88
 for i in range(rows+1):
     z=profile[0,0]+(profile[-1,0]-profile[0,0])*i/rows
     rx,ry,cy=profile_at(z)
@@ -309,69 +310,99 @@ for i in range(rows):
         k=i*cols+j;l=i*cols+(j+1)%cols;faces.append((k,l,l+cols,k+cols))
 faces.extend([tuple(reversed(range(cols))),tuple(range(rows*cols,(rows+1)*cols))])
 mesh=bpy.data.meshes.new('Continuous sculpted face');mesh.from_pydata(v,[],faces);mesh.update()
-skull=bpy.data.objects.new('Continuous sculpted face',mesh);bpy.context.collection.objects.link(skull);finish(skull,'Continuous sculpted face',skin,head)
-# Project the supplied reference face onto the continuous sculpted geometry.
-# UVs follow the eyes, brow, nose and smiling mouth rather than billboard geometry.
-# The same reference is a source asset; rear-facing UVs sample unobtrusive cheek skin.
-reference_path=os.path.join(os.path.dirname(os.path.abspath(__file__)),'references','wizard.jpg')
-if os.path.exists(reference_path):
-    face_ref=bpy.data.images.load(reference_path,check_existing=True);face_ref.pack()
-    face_mat=mat('Reference mapped aged facial detail',(.48,.28,.17),.84)
-    nodes=face_mat.node_tree.nodes;links=face_mat.node_tree.links
-    tx=nodes.new('ShaderNodeTexImage');tx.image=face_ref
-    links.new(tx.outputs['Color'],nodes.get('Principled BSDF').inputs['Base Color'])
-    links.new(tx.outputs['Color'],nodes.get('Principled BSDF').inputs['Emission Color']);nodes.get('Principled BSDF').inputs['Emission Strength'].default_value=.17
-    skull.data.materials.clear();skull.data.materials.append(face_mat)
-    uv=skull.data.uv_layers.new(name='Reference face projection')
-    for poly in skull.data.polygons:
-        for i in poly.loop_indices:
-            x,y,z=skull.data.vertices[skull.data.loops[i].vertex_index].co
-            rx,ry,cy=profile_at(z)
-            front=max(0,min(1,(cy-y)/max(.001,ry)*4))
-            px=568+586*x
-            py=float(np.interp(z,[1.505,1.535,1.607,1.662,1.722,1.754,1.81,1.875],[405,392,363,345,315,292,270,249]))
-            # Avoid duplicating eyes across the back of the sculpt.
-            px=px*front+(520 if x<0 else 617)*(1-front)
-            py=py*front+337*(1-front)
-            uv.data[i].uv=(px/1152,1-py/1536)
-ell('Hair at nape',(0,.052,1.69),(.134,.097,.165),hair,head,40,28)
-eye_white=mat('Muted ivory sclera',(.36,.32,.27),.55)
-iris=mat('Storm grey iris',(.078,.081,.077),.5)
-dark=mat('Dark pupil',(.009,.007,.005),.44)
-ear_shade=mat('Ear inner skin',(.28,.134,.088),.85)
-lip=mat('Muted warm lip',(.25,.105,.068),.86)
-metal=mat('Dark bronze spectacles',(.14,.10,.060),.48,.65)
+skull=bpy.data.objects.new('Continuous sculpted face',mesh);bpy.context.collection.objects.link(skull)
+face_mat=mat('Hand-painted warm stylized skin',(.54,.34,.23),.83)
+finish(skull,'Continuous sculpted face',face_mat,head)
+# Original painted pigment only: gentle cheek and nose blush, never projected eyes or mouth.
+# The base geometry provides shadows and expression rather than baked photograph lighting.
+h,w=160,256
+vv,uu=np.mgrid[0:h,0:w]/np.array([h-1,w-1])[:,None,None]
+az=uu*2*pi;zz=1.505+(1.875-1.505)*vv
+xx=np.interp(zz,profile[:,0],profile[:,1])*np.cos(az);front=np.maximum(0,-np.sin(az))**3
+flush=(np.exp(-((np.abs(xx)-.087)/.046)**2-((zz-1.66)/.038)**2)*.22+
+       np.exp(-(xx/.036)**2-((zz-1.665)/.033)**2)*.23)*front
+soft=(.018*np.sin(uu*51+vv*47)+.014*np.cos(uu*91-vv*64))
+rgb=np.empty((h,w,3));rgb[:]=[.715,.565,.455]
+rgb+=flush[:,:,None]*np.array([.145,-.100,-.070])
+rgb+=soft[:,:,None]*np.array([.09,.07,.045])
+face_img=packed_image('Original warm facial pigment',rgb)
+nodes=face_mat.node_tree.nodes;links=face_mat.node_tree.links
+tx=nodes.new('ShaderNodeTexImage');tx.image=face_img
+links.new(tx.outputs['Color'],nodes.get('Principled BSDF').inputs['Base Color'])
+uv=skull.data.uv_layers.new(name='Sculpted head pigment UV')
+for poly in skull.data.polygons:
+    for li in poly.loop_indices:
+        idx=skull.data.loops[li].vertex_index
+        row,col=divmod(idx,cols)
+        u=col/cols
+        if poly.index<rows*cols and poly.index%cols==cols-1 and col==0:u=1
+        uv.data[li].uv=(u,row/rows)
+
+# Warm gray sculpted hair, bright hazel eyes and thin, non-distorting glasses.
+hair_silver=mat('Soft silver sculpted hair',(.34,.32,.29),.91)
+eye_white=mat('Warm ivory sclera',(.60,.54,.43),.61)
+iris_outer=mat('Hazel iris outer ring',(.075,.052,.025),.55)
+iris=mat('Warm hazel iris',(.115,.065,.028),.53)
+dark=mat('Soft dark pupil',(.014,.010,.007),.39)
+catchlight=mat('Tiny eye glint',(.90,.90,.80),.37)
+ear_shade=mat('Warm ear inner skin',(.38,.19,.12),.89)
+lip=mat('Soft smile shadow',(.19,.071,.044),.93)
+lower_lip=mat('Muted lower lip colour',(.53,.225,.15),.88)
+metal=mat('Antique bronze spectacle rims',(.27,.17,.068),.5,.57)
+ell('Rounded hair at nape',(0,.055,1.69),(.143,.100,.169),hair,head,36,24)
 for side in [-1,1]:
-    ell('Pinna',(side*.13,.008,1.676),(.022,.031,.047),skin,head)
-    ell('Auricle recess',(side*.145,-.005,1.674),(.010,.018,.028),ear_shade,head)
-    strand('Ear helix',[(side*.143,-.019,1.702),(side*.154,-.014,1.719),(side*.158,.012,1.699),(side*.146,.022,1.656)],.0045,skin,head,.45)
-    ex=side*.048;ez=1.722;ey=facial_y(ex,ez)-.002
-    # The eyeball sits within the recessed socket; lids obscure the top and bottom.
-    if not os.path.exists(reference_path):
-        ell('Inset eye',(ex,ey,ez),(.024,.012,.012),eye_white,head)
-        ell('Iris',(ex,ey-.0115,ez),(.007,.0022,.008),iris,head)
-        ell('Pupil',(ex,ey-.0135,ez),(.0032,.0012,.0048),dark,head)
-    for lid in ([] if os.path.exists(reference_path) else [-1,1]):
-        strand('Upper eyelid' if lid>0 else 'Lower eyelid',[(ex-.025,facial_y(ex-.025,ez),ez),(ex-.012,ey-.013,ez+lid*.008),(ex,ey-.015,ez+lid*.010),(ex+.014,ey-.012,ez+lid*.007),(ex+.025,facial_y(ex+.025,ez),ez)],.0033 if lid>0 else .0027,skin,head,.75)
-    for j in range(12):
-        x=side*(.020+j*.005);z=1.754+.007*sin(j/11*pi)
-        strand('Individual brow hair',[(x,facial_y(x,z)-.002,z),(x+side*.007,facial_y(x,z)-.004,z+.005)],.0018,hair,head,.3)
-    # Smaller, thin oval frames sit in front of the eyes rather than dominating the face.
-    frame_y=-.150
-    if not os.path.exists(reference_path):strand('Thin oval spectacles',[(ex+.032*cos(a*2*pi/36),frame_y,ez+.021*sin(a*2*pi/36)) for a in range(37)],.002,metal,head)
-    strand('Glasses temple',[(side*.080,frame_y,ez),(side*.121,-.060,ez+.006),(side*.139,.005,ez-.002)],.0019,metal,head)
-    for j in range(13):
-        x=side*(.105+.0032*j)
-        strand('Wavy temple silver hair',[(x,.015,1.80),(x+side*.018,-.010,1.735),(x+side*.013,-.045,1.66),(x+side*.022,-.051,1.59),(x+side*.005,-.078,1.52+.009*sin(j))],.0034,hair_light if j%3 else hair,head,.15)
-    # Subtle nasolabial and eye creases, integrated to the skin surface.
-    for j in range(2):
-        x1=side*(.069+.006*j);z1=1.698-.006*j
-        strand('Age crease',[(x1,facial_y(x1,z1)-.0018,z1),(x1+side*.022,facial_y(x1+side*.022,z1-.009)-.0015,z1-.009)],.0016,ear_shade,head,.28)
-    if not os.path.exists(reference_path):strand('Layered moustache',[(0,-.153,1.629),(side*.039,-.157,1.618),(side*.079,-.139,1.602),(side*.087,-.117,1.583)],.0105,hair_light,head,.28)
-if not os.path.exists(reference_path):strand('Fine spectacles bridge',[(-.016,-.151,1.722),(0,-.158,1.733),(.016,-.151,1.722)],.002,metal,head)
-if not os.path.exists(reference_path):strand('Relaxed mouth', [(-.038,facial_y(-.038,1.609)-.001,1.609),(0,facial_y(0,1.607)-.003,1.607),(.038,facial_y(.038,1.609)-.001,1.609)],.0034,lip,head,.75)
+    ell('Rounded ear',(side*.146,.008,1.678),(.027,.034,.049),skin,head)
+    ell('Warm ear recess',(side*.162,-.008,1.677),(.010,.019,.027),ear_shade,head)
+    strand('Soft ear rim',[(side*.155,-.019,1.706),(side*.168,-.010,1.718),(side*.170,.012,1.698),(side*.156,.020,1.656)],.0046,skin,head,.35)
+    ex=side*.054;ez=1.726;ey=facial_y(ex,ez)-.006
+    # Almond-shaped dimensional sclera; small surrounding lid geometry integrates into the face.
+    eye=ell('Dimensional friendly eye',(ex,ey,ez),(.033,.019,.0165),eye_white,head,32,20)
+    # Both pupils look slightly toward the gateway, not crossed or staring.
+    ix=ex+.003;iz=ez+.0005;iy=ey-.019
+    ell('Hazel iris rim',(ix,iy,iz),(.0146,.0034,.0143),iris_outer,head,24,16)
+    ell('Hazel iris',(ix,iy-.002,iz),(.0132,.0023,.0129),iris,head,24,16)
+    ell('Soft round pupil',(ix,iy-.0041,iz),(.0087,.0018,.0087),dark,head,24,16)
+    ell('Small eye highlight',(ix-.0033,iy-.0054,iz+.004),(.0018,.001,.0018),catchlight,head,12,8)
+    for lid in [-1,1]:
+        points=[]
+        for j in range(7):
+            t=j/6;dx=(t*2-1)*.033
+            z=ez+(lid*(.0135 if lid>0 else .0085))*sin(pi*t)+side*dx*.065
+            y=min(facial_y(ex+dx,z)-.002,ey-.018*sin(pi*t)-.0025)
+            points.append((ex+dx,y,z))
+        strand('Soft upper eyelid' if lid>0 else 'Soft lower eyelid',points,.0035 if lid>0 else .0027,skin,head,.62)
+    # High, relaxed brow arches with a tapered end instead of a frowning V.
+    brow_pts=[]
+    for j in range(6):
+        t=j/5;x=side*(.022+.077*t);z=1.767+.012*sin(pi*t)-.008*t
+        brow_pts.append((x,facial_y(x,z)-.004,z))
+    strand('Kind silver brow',brow_pts,.0083,hair_silver,head,.25)
+    for j in range(7):
+        t=j/6;x=side*(.026+.070*t);z=1.766+.010*sin(pi*t)-.005*t
+        strand('Individual brow hair',[(x,facial_y(x,z)-.007,z),(x+side*.007,facial_y(x,z+.004)-.005,z+.004)],.0014,hair_silver,head,.18)
+    # Thin circular glasses with no lenses or photographic double-exposure.
+    frame_y=-.162
+    strand('Thin oval spectacles',[(ex+.036*cos(a*2*pi/36),frame_y+.006*side*cos(a*2*pi/36),ez+.004+.026*sin(a*2*pi/36)) for a in range(37)],.0026,metal,head)
+    strand('Glasses temple',[(side*.09,frame_y+.006,ez),(side*.129,-.065,ez+.005),(side*.154,.006,ez-.004)],.002,metal,head)
+    # Smooth full sideburns and wavy side locks, not vertical tube-like strips.
+    ell('Full silver temple hair',(side*.138,.010,1.697),(.027,.060,.125),hair_silver,head,28,18)
+    for j in range(5):
+        x=side*(.127+.004*j);phase=j*1.1
+        strand('Wavy temple silver hair',[(x,.015,1.799),(x+side*.012,-.018,1.746),(x+side*(.020+.005*sin(phase)),-.041,1.689),(x+side*(.013+.007*sin(phase+2)),-.062,1.622),(x+side*.001,-.082,1.569+.015*sin(phase))],.009-.00045*j,hair_silver if j%3 else hair,head,.25)
+    # One softly lifted lower-eye crease, no heavy dark marks.
+    x1=side*.087;z1=1.698
+    strand('Gentle smile crease',[(x1,facial_y(x1,z1)-.0007,z1),(x1+side*.016,facial_y(x1+side*.016,z1+.004)-.0006,z1+.004)],.0011,ear_shade,head,.1)
+    # Smooth swept moustache is lifted at the corners, leaving the smile readable.
+    strand('Curved soft moustache',[(side*.002,-.166,1.648),(side*.020,-.169,1.643),(side*.045,-.159,1.640),(side*.069,-.145,1.641),(side*.088,-.131,1.647)],.0105,hair_silver,head,.40)
+strand('Fine spectacles bridge',[(-.018,-.159,1.734),(0,-.173,1.740),(.018,-.159,1.734)],.0026,metal,head)
+smile=[]
+for i in range(11):
+    t=(i-5)/5;x=t*.057;z=1.610+.019*t*t
+    smile.append((x,facial_y(x,z)-.0034,z))
+strand('Soft upturned smile',smile,.0037,lip,head,.52)
+strand('Gentle lower lip',[(-.033,facial_y(-.033,1.612)-.001,1.612),(0,facial_y(0,1.605)-.004,1.605),(.033,facial_y(.033,1.612)-.001,1.612)],.0033,lower_lip,head,.25)
 # Continuous asymmetrical beard volume with fine wavy surface grooves and tapered edges.
-beard_rings=[(1.235,.009,.014,-.105),(1.28,.029,.035,-.112),(1.34,.060,.052,-.121),(1.40,.095,.073,-.123),(1.46,.116,.080,-.113),(1.51,.131,.068,-.095),(1.55,.134,.050,-.069),(1.59,.108,.038,-.092),(1.607,.045,.020,-.115)]
+beard_rings=[(1.235,.009,.014,-.105),(1.28,.029,.035,-.112),(1.34,.060,.052,-.121),(1.40,.095,.073,-.123),(1.46,.116,.080,-.113),(1.51,.131,.068,-.095),(1.55,.134,.050,-.069),(1.582,.108,.038,-.092),(1.592,.046,.021,-.11)]
 v=[];faces=[];cols=64
 for j,(z,rx,ry,cy) in enumerate(beard_rings):
     for i in range(cols):
@@ -384,54 +415,75 @@ faces.extend([tuple(reversed(range(cols))),tuple(range((len(beard_rings)-1)*cols
 mesh=bpy.data.meshes.new('Sculpted beard');mesh.from_pydata(v,[],faces);mesh.update()
 beard=bpy.data.objects.new('Sculpted beard',mesh);bpy.context.collection.objects.link(beard);finish(beard,'Sculpted beard',hair,head)
 sub=beard.modifiers.new('Smooth beard volume','SUBSURF');sub.levels=1;sub.render_levels=1
-if os.path.exists(reference_path):
-    beard_mat=mat('Reference mapped silver beard detail',(.30,.28,.25),.90)
-    nodes=beard_mat.node_tree.nodes;links=beard_mat.node_tree.links
-    tx=nodes.new('ShaderNodeTexImage');tx.image=face_ref
-    links.new(tx.outputs['Color'],nodes.get('Principled BSDF').inputs['Base Color'])
-    links.new(tx.outputs['Color'],nodes.get('Principled BSDF').inputs['Emission Color']);nodes.get('Principled BSDF').inputs['Emission Strength'].default_value=.08
-    beard.data.materials.clear();beard.data.materials.append(beard_mat)
-    beard_uv=beard.data.uv_layers.new(name='Reference beard projection')
-    for poly in beard.data.polygons:
-        for i in poly.loop_indices:
-            x,y,z=beard.data.vertices[beard.data.loops[i].vertex_index].co
-            px=565+505*x
-            py=float(np.interp(z,[1.235,1.28,1.34,1.40,1.46,1.51,1.55,1.59,1.611],[554,533,505,478,453,431,415,399,389]))
-            beard_uv.data[i].uv=(px/1152,1-py/1536)
+beard_mat=mat('Hand-painted silver beard',(.33,.31,.28),.92)
+# Soft flowing colour variation with no photographic face fragments.
+hh,ww=192,256
+yy,xx=np.mgrid[0:hh,0:ww]/np.array([hh-1,ww-1])[:,None,None]
+wave=xx*2*pi*22+1.25*np.sin(yy*2*pi*2.7+xx*3*pi)+.35*np.sin(yy*2*pi*5)
+fine=.045*np.sin(xx*2*pi*81+np.sin(yy*13)*2)
+tone=.96+.065*np.sin(wave)+fine*.45+.018*np.cos(yy*33+xx*25)
+beard_rgb=np.array([.618,.600,.560])*tone[:,:,None]
+beard_img=packed_image('Original silver beard pigment',beard_rgb)
+n=beard_mat.node_tree.nodes;l=beard_mat.node_tree.links
+tex=n.new('ShaderNodeTexImage');tex.image=beard_img;l.new(tex.outputs['Color'],n.get('Principled BSDF').inputs['Base Color'])
+beard.data.materials.clear();beard.data.materials.append(beard_mat)
+beard_uv=beard.data.uv_layers.new(name='Sculpted beard pigment UV')
+for poly in beard.data.polygons:
+    for li in poly.loop_indices:
+        idx=beard.data.loops[li].vertex_index;row,col=divmod(idx,cols)
+        u=col/cols
+        if poly.index<(len(beard_rings)-1)*cols and poly.index%cols==cols-1 and col==0:u=1
+        beard_uv.data[li].uv=(u,row/(len(beard_rings)-1))
 # Strands sit on the rounded beard rather than floating in a separate curtain.
 beard_profile=np.array(beard_rings)
 def beard_front(z,x):
     rx,ry,cy=[float(np.interp(z,beard_profile[:,0],beard_profile[:,j])) for j in (1,2,3)]
     return cy-ry*math.sqrt(max(.035,1-(x/max(.002,rx))**2))
-for i in range(39):
-    u=(i-19)/19
-    phase=i*1.37
-    endz=1.255+.080*abs(u)+.023*sin(phase)
-    topz=1.58+.012*cos(phase)
+def sculpted_lock(name,pts,width,depth,material):
+    verts=[];faces=[];sides=10
+    for i,pt in enumerate(pts):
+        tangent=Vector(pts[min(i+1,len(pts)-1)])-Vector(pts[max(0,i-1)])
+        norm=Vector((tangent.z,0,-tangent.x)).normalized()
+        t=i/(len(pts)-1);radius=max(.08,sin(pi*(.17+.83*t))**.65)
+        for k in range(sides):
+            ang=2*pi*k/sides
+            verts.append(tuple(Vector(pt)+width*radius*cos(ang)*norm+Vector((0,depth*radius*sin(ang),0))))
+        if i:
+            for k in range(sides):
+                v0=(i-1)*sides+k;v1=(i-1)*sides+(k+1)%sides
+                faces.append((v0,v1,v1+sides,v0+sides))
+    faces.extend([tuple(reversed(range(sides))),tuple(range((len(pts)-1)*sides,len(verts)))])
+    mesh=bpy.data.meshes.new(name);mesh.from_pydata(verts,[],faces);mesh.update()
+    o=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(o);finish(o,name,material,head)
+    sub=o.modifiers.new('Smooth sculpted curl','SUBSURF');sub.levels=1;sub.render_levels=1
+    return o
+curl_tone=mat('Warm silver beard curl',(.31,.294,.265),.91)
+curl_shadow=mat('Ash silver beard curl',(.255,.244,.22),.91)
+for i in range(13):
+    u=(i-6)/6;phase=i*1.39
+    endz=1.25+.095*abs(u)+.014*sin(phase)
+    topz=1.581-.016*abs(u)
     pts=[]
-    for k in range(8):
-        t=k/7;z=topz+(endz-topz)*t
+    for k in range(11):
+        t=k/10;z=topz+(endz-topz)*t
         rx=float(np.interp(z,beard_profile[:,0],beard_profile[:,1]))
-        x=rx*(u*.88+(.12+.026*(i%3))*sin(t*3.1*pi+phase)*sin(pi*t))
+        x=rx*(u*.87+.13*sin(t*3.1*pi+phase)*sin(pi*t))
         x=max(-rx*.95,min(rx*.95,x))
-        y=beard_front(z,x)-.0025-.002*sin(pi*t)
+        y=beard_front(z,x)+.005
         pts.append((x,y,z))
-    strand('Flowing beard lock',pts,.0018+.001*(i%4==0),hair if i%4==0 else hair_light,head,.15)
-# Several loose, broader curls at the silhouette, each tapering into the volume.
+    sculpted_lock('Sculpted flowing silver curl',pts,.0135 if i%4==0 else .0108,.013,curl_shadow if i%4==0 else curl_tone)
+# Small side curls soften the beard silhouette while retaining its integrated sculpted base.
 for side in [-1,1]:
-    for j in range(5):
-        phase=j*.9;pts=[]
-        for k in range(7):
-            t=k/6;z=1.59-t*(.19+.016*j)
+    for j in range(3):
+        phase=j*1.1
+        pts=[]
+        for k in range(9):
+            t=k/8;z=1.572-t*(.19+.03*j)
             rx=float(np.interp(z,beard_profile[:,0],beard_profile[:,1]))
-            x=side*rx*(.91+.058*sin(t*4*pi+phase))+.002*sin(phase)
-            y=beard_front(z,x)-.004-.003*cos(t*3*pi+phase)
+            x=side*rx*(.91+.045*sin(t*4*pi+phase))
+            y=beard_front(z,x)+.003
             pts.append((x,y,z))
-        strand('Loose curled beard edge',pts,.0048-.00035*j,hair_light if j%2 else hair,head,.18)
-for side in [-1,1]:
-    for j in range(8):
-        x=side*(.023+j*.007)
-        strand('Moustache fine taper',[(side*.01,-.159,1.636),(x,-.169,1.63+.003*cos(j)),(x+side*.025,-.143,1.604-j*.001)],.0018,hair_light,head,.10)
+        sculpted_lock('Sculpted loose curl at beard edge',pts,.0085,.010,curl_tone)
 # Small bronze bead and crystal talisman caught in the beard.
 ell('Beard bead',(.039,-.181,1.418),(.012,.008,.015),brass,head,16,10)
 ell('Beard crystal charm',(.035,-.175,1.382),(.011,.009,.023),gem,head,16,10)
@@ -614,10 +666,10 @@ bpy.ops.export_scene.gltf(filepath=out+'/wizard.glb',export_format='GLB',export_
 import sys
 if '--runtime-only' not in sys.argv:
     # Render the spell-casting pose, not a rigid frontal rest pose.
-    scene.frame_set(39)
+    scene.frame_set(22)
     def aim(o,p):o.rotation_euler=(Vector(p)-o.location).to_track_quat('-Z','Y').to_euler()
     bpy.ops.object.camera_add(location=(1.4,-7,2.55));cam=bpy.context.object;aim(cam,(0,0,1.22));cam.data.type='ORTHO';cam.data.ortho_scale=2.9;scene.camera=cam
-    for loc,power,color,size in [((-3,-4,5),700,(1,.85,.72),3),((3,1,4),460,(.65,.77,1),3),((.2,-4,2.1),165,(1,.90,.77),2.5)]:
+    for loc,power,color,size in [((-3,-4,5),700,(1,.85,.72),3),((3,1,4),460,(.65,.77,1),3),((.2,-4,2.1),220,(1,.91,.80),3.0)]:
         bpy.ops.object.light_add(type='AREA',location=loc);o=bpy.context.object;o.data.energy=power;o.data.color=color;o.data.shape='DISK';o.data.size=size;aim(o,(0,0,1.4))
     scene.render.engine='CYCLES';scene.cycles.samples=96;scene.cycles.use_denoising=False
     scene.render.resolution_x=768;scene.render.resolution_y=960;scene.render.resolution_percentage=100
