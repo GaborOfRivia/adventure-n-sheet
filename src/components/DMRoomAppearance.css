@@ -45,3 +45,21 @@
 .ans-room-presets select:focus-visible,.ans-room-presets input:focus-visible{outline:2px solid #ffe6aa;outline-offset:2px}
 .ans-room-presets .ans-room-notice{flex-basis:100%}
 .ans-room-toggle:disabled{opacity:.5;cursor:not-allowed}
+
+/* Material-rich fallback on devices which cannot run the 3D renderer. */
+.ans-room-scenery[data-background=daylight] .ans-room-background{background:radial-gradient(ellipse at 38% 18%,#e0d1b5,#819eb7 42%,#485b6e 68%,#252f38)}
+.ans-room-scenery[data-environment=study] .ans-room-architecture{background:linear-gradient(180deg,#271e17a0,transparent 19%,#271e17a0 82%),url("/assets/dm-room/stone.webp") center/260px auto}
+.ans-room-scenery[data-environment=study] .ans-room-architecture i{border-color:#443325;background:linear-gradient(0deg,#1d1513b0,transparent),repeating-linear-gradient(0deg,#291b16 0 7px,transparent 7px 49px),url("/assets/dm-room/wood.webp") center/240px auto}
+.ans-room-scenery[data-table=oak] .ans-room-table{--table-face:url("/assets/dm-room/wood.webp") center/100% 100%}
+.ans-room-scenery[data-table=stone] .ans-room-table{--table-face:url("/assets/dm-room/stone.webp") center/400px auto}
+.ans-room-scenery[data-table=obsidian] .ans-room-table{--table-face:url("/assets/dm-room/obsidian.webp") center/100% 100%}
+@media(max-width:850px){
+  .ans-menu .ans-modular-room .ans-hall-header h1{font-size:clamp(23px,5.8vw,33px);letter-spacing:.015em}
+  .ans-modular-room .ans-room-preview{aspect-ratio:16/11;min-height:220px}
+  .ans-modular-room .ans-dm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ans-modular-room .ans-dm-actions .ans-terrain-entry{min-height:64px;font-size:13px;letter-spacing:0;padding:10px 8px;line-height:1.3}
+}
+/* The room camera is framed like an interior photograph, not a narrow diorama. */
+@media(min-width:851px){.ans-modular-room .ans-room-preview{aspect-ratio:16/11;min-height:0;align-self:center}}
+.ans-room-scenery[data-environment=study] .ans-room-architecture{background:linear-gradient(180deg,#271e17a0,transparent 19%,transparent 55%,#271e17e0 82%),linear-gradient(90deg,#21191555 0 25%,transparent 25% 75%,#21191555 75%),url("/assets/dm-room/stone.webp") left center/28% auto no-repeat,url("/assets/dm-room/stone.webp") right center/28% auto no-repeat}
+.ans-room-scenery[data-environment=study] .ans-room-architecture i:nth-child(2){background:linear-gradient(90deg,transparent 48%,#362c25 48% 52%,transparent 52%),repeating-linear-gradient(0deg,transparent 0 33px,#362c25 33px 36px);border-color:#695b4d}

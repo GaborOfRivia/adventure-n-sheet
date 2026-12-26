@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-/** Repeatable original surface detail. No external images or network requests. */
+/** Repeatable original surface detail and locally bundled material assets. */
 export function roomRandom(seed: number) {
   let state = seed >>> 0;
   return () => {
@@ -10,6 +10,29 @@ export function roomRandom(seed: number) {
 }
 
 type Surface = "wood" | "stone" | "obsidian" | "cloth";
+const surfaces = ["wood", "stone", "obsidian", "cloth", "books"] as const;
+const textureAssets = new Map<Surface | "books", THREE.Texture>();
+let pending: Promise<void> | undefined;
+
+/** Shared source images are loaded once, while each material owns its own texture clone.
+ * A failed asset never blocks the room: the procedural texture is always available. */
+export function loadRoomSurfaceAssets(): Promise<void> {
+  if (typeof document === "undefined") return Promise.resolve();
+  if (!pending) {
+    const loader = new THREE.TextureLoader();
+    pending = Promise.all(surfaces.map(async kind => {
+      try {
+        const texture = await loader.loadAsync("/assets/dm-room/" + kind + ".webp");
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+        texture.anisotropy = 4;
+        textureAssets.set(kind, texture);
+      } catch { /* use procedural detail for this material */ }
+    })).then(() => undefined);
+  }
+  return Promise.race([pending, new Promise<void>(resolve => setTimeout(resolve, 3500))]);
+}
+
 function surfaceTexture(kind: Surface, tint: number) {
   const size = 256, data = new Uint8Array(size * size * 4);
   const rand = roomRandom(321 + tint), rgb = new THREE.Color(tint);
@@ -49,13 +72,32 @@ function surfaceTexture(kind: Surface, tint: number) {
   return texture;
 }
 
-export function roomSurface(kind: Surface, tint: number, repeatX = 1, repeatY = 1) {
-  const map = surfaceTexture(kind, tint);
+export function roomSurface(kind: Surface, tint: number, repeatX = 1, repeatY = 1, useAsset = true) {
+  const source = useAsset ? textureAssets.get(kind) : undefined;
+  const map = source ? source.clone() : surfaceTexture(kind, tint);
   map.repeat.set(repeatX, repeatY);
+  map.needsUpdate = true;
   return new THREE.MeshStandardMaterial({
-    map, color: 0xffffff,
-    roughness: kind === "obsidian" ? .32 : kind === "wood" ? .73 : .91,
+    map, color: source ? new THREE.Color(tint).lerp(new THREE.Color(0xffffff), .72) : 0xffffff,
+    roughness: kind === "obsidian" ? .30 : kind === "wood" ? .76 : .89,
     metalness: kind === "obsidian" ? .18 : 0,
-    bumpMap: map, bumpScale: kind === "stone" ? .035 : .009,
+    bumpMap: map, bumpScale: kind === "stone" ? .065 : kind === "wood" ? .022 : .015,
   });
+}
+
+/** Individually textured 3D book spines from the original leather atlas. */
+export function roomBookSpine(index: number) {
+  const source = textureAssets.get("books");
+  if (!source) return null;
+  // Exact column edges of the top row of the square atlas; a small inset avoids
+  // sampling adjacent books at the edge. Variation comes from real geometry.
+  const edges = [0,93,166,245,315,366,467,538,624,689,770,845,914,1014,1064,1136,1197,1254];
+  const book = Math.abs(index) % (edges.length - 1);
+  const x = edges[book]! + 2, width = edges[book + 1]! - x - 2;
+  const map = source.clone();
+  map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
+  map.repeat.set(width / 1254, .988);
+  map.offset.set(x / 1254, .006);
+  map.needsUpdate = true;
+  return new THREE.MeshStandardMaterial({map, roughness: .88, bumpMap: map, bumpScale:.012});
 }
