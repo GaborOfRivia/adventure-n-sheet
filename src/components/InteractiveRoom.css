@@ -5,12 +5,21 @@
 .ans-room-frame{position:relative;isolation:isolate;justify-self:center;align-self:center;width:min(100%,177.777777svh);width:min(100%,177.777777dvh);aspect-ratio:16/9;min-width:0;max-width:100%;overflow:hidden;box-shadow:0 12px 80px #08060480}
 .ans-interactive-scene.ans-room-scenery{z-index:0;pointer-events:auto;background:#292016}
 .ans-interactive-room-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
-.ans-room-light{position:absolute;inset:0;z-index:1;pointer-events:none;transition:background .3s}
+.ans-room-light{position:absolute;inset:0;z-index:3;pointer-events:none;transition:background .3s}
 .ans-interactive-scene[data-background=amber] .ans-room-light{background:#9e4e141e;mix-blend-mode:color}
 .ans-interactive-scene[data-background=moon] .ans-room-light{background:#294d8b27;mix-blend-mode:color}
 .ans-interactive-scene[data-background=stars] .ans-room-light{background:#40336a24;mix-blend-mode:color}
-.ans-interactive-scene .ans-original-diorama[data-embedded=true]{aspect-ratio:auto;overflow:visible;z-index:2;pointer-events:none;background:transparent;filter:drop-shadow(0 5px 5px #09050388)}
+.ans-interactive-scene .ans-original-diorama[data-embedded=true]{aspect-ratio:auto;overflow:visible;z-index:2;pointer-events:none;background:transparent;filter:brightness(.91) sepia(.19) saturate(.83) contrast(1.02)}
 .ans-interactive-scene .ans-original-diorama[data-embedded=true] img,.ans-interactive-scene .ans-original-diorama[data-embedded=true] canvas{object-fit:fill}
+/* The miniature is lit by the room's warm candles, with shadows on the tabletop.
+   Keep the Canvas and its animation intact; this is compositing only. */
+.ans-interactive-scene .ans-original-diorama[data-embedded=true]::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 68% 12%,#ffb96a35 0%,transparent 55%),linear-gradient(145deg,#ffc47b18,transparent 42%,#35201132);mix-blend-mode:soft-light}
+.ans-miniature-shadow{position:absolute;z-index:1;pointer-events:none;overflow:visible}
+.ans-miniature-shadow-soft,.ans-miniature-shadow-contact,.ans-miniature-shadow-soft>div,.ans-miniature-shadow-contact>div{position:absolute;inset:0;pointer-events:none}
+.ans-miniature-shadow-soft{transform:translate(1.8%,3.4%);filter:blur(clamp(3px,.65vw,10px));opacity:.48}
+.ans-miniature-shadow-soft>div{background:#211107}
+.ans-miniature-shadow-contact{transform:translate(.5%,1.5%);filter:blur(clamp(1px,.21vw,3px));opacity:.81}
+.ans-miniature-shadow-contact>div{background:#160c07}
 .ans-room-objects{position:absolute;inset:0;z-index:4;pointer-events:none}
 .ans-room-object{position:absolute;inset:0;pointer-events:none}
 .ans-scene-target{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;outline:0;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
