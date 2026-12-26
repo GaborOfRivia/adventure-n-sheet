@@ -28,10 +28,13 @@ describe("Production portal assets", () => {
         expect(document.nodes.some((node: {name?: string}) => node.name==="SpellFocus")).toBe(true);
         expect(document.nodes.some((node: {name?: string}) => node.name==="SpeechAnchor")).toBe(true);
         const names = new Set(document.nodes.map((node: {name?: string}) => node.name));
-        for (const name of ["Broad weathered patched witch hat", "Open layered indigo outer coat", "Faceted amethyst focus", "Orbital bronze crystal ring"]) expect(names.has(name)).toBe(true);
+        for (const name of ["Broad weathered patched witch hat", "Open layered indigo outer coat", "Faceted amethyst focus", "Orbital bronze crystal ring", "Continuous casting hand", "Continuous staff hand", "Hand-sewn left coat repair", "Hand-sewn right coat repair"]) expect(names.has(name)).toBe(true);
         for (const name of ["Reference mapped aged facial detail", "Reference mapped silver beard detail"]) {
           expect(document.materials.some((material: {name?: string; pbrMetallicRoughness?: {baseColorTexture?: unknown}}) => material.name === name && Boolean(material.pbrMetallicRoughness?.baseColorTexture))).toBe(true);
         }
+        const durations=document.animations.flatMap((clip: {samplers: Array<{input:number}>})=>clip.samplers.map(sampler=>document.accessors[sampler.input].max?.[0]));
+        expect(durations.length).toBeGreaterThanOrEqual(8);
+        for (const duration of durations) expect(duration).toBeCloseTo(13.5,1);
         const animatedNodes=new Set(document.animations.flatMap((clip: {channels: Array<{target:{node:number;path:string}}>}) => clip.channels.filter(channel => channel.target.path==="rotation").map(channel => document.nodes[channel.target.node].name)));
         for(const name of ["TorsoPivot","HeadPivot","CastingShoulder","CastingElbow","CastingWrist","StaffShoulder","StaffElbow","StaffWrist"]) expect(animatedNodes.has(name)).toBe(true);
       }

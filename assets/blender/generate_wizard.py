@@ -23,13 +23,14 @@ n=256
 rng=np.random.default_rng(126)
 y,x=np.mgrid[0:n,0:n]/n
 weave=.5+.065*np.sin(x*2*pi*40)+.055*np.sin(y*2*pi*40)
-grain=rng.random((n,n))*.17
+grain=rng.random((n,n))*.19
 fold_tone=.5+.5*np.sin(x*2*pi*7+np.sin(y*2*pi*3)*.65)
-relief=weave+grain*.45 + .035*np.sin(x*2*pi*9+y*2*pi*7)
+relief=weave+grain*.48 + .045*np.sin(x*2*pi*9+y*2*pi*7)
 def packed_image(name,rgb,noncolor=False):
-    image=bpy.data.images.new(name,width=n,height=n,alpha=True)
+    height,width=rgb.shape[:2]
+    image=bpy.data.images.new(name,width=width,height=height,alpha=True)
     if noncolor:image.colorspace_settings.name='Non-Color'
-    rgba=np.ones((n,n,4),dtype=np.float32);rgba[:,:,:3]=np.clip(rgb,0,1)
+    rgba=np.ones((height,width,4),dtype=np.float32);rgba[:,:,:3]=np.clip(rgb,0,1)
     image.pixels.foreach_set(rgba.ravel());image.update();image.pack()
     return image
 dy,dx=np.gradient(relief);normal=np.stack([-dx*2.7,-dy*2.7,np.ones_like(relief)],axis=-1)
@@ -52,10 +53,14 @@ stitch=mat('Aged flax thread',(.45,.32,.16))
 paper=mat('Rolled parchment',(.66,.49,.28))
 brass=mat('Patinated brass',(.32,.20,.068),.52,.63)
 glass=mat('Potion glass',(.085,.35,.32),.25,.25)
-for material in [olive,wine,tan]:
+for material,base in [(olive,np.array([.105,.142,.085])),(wine,np.array([.125,.036,.042])),(tan,np.array([.115,.073,.043]))]:
     nodes=material.node_tree.nodes;links=material.node_tree.links
+    # A compact 128px diffuse map with irregular faded fibres and low-frequency wear.
+    pat=(.74+.18*weave+.18*fold_tone+grain+.1*np.sin(x*11+y*15)+.09*np.cos(x*32-y*19))[::2,::2,None]
+    color_tex=nodes.new('ShaderNodeTexImage');color_tex.image=packed_image(material.name+' weathered fibres',base*pat)
+    links.new(color_tex.outputs['Color'],nodes.get('Principled BSDF').inputs['Base Color'])
     tx=nodes.new('ShaderNodeTexImage');tx.image=normimage
-    norm=nodes.new('ShaderNodeNormalMap');norm.inputs['Strength'].default_value=.22
+    norm=nodes.new('ShaderNodeNormalMap');norm.inputs['Strength'].default_value=.36
     links.new(tx.outputs['Color'],norm.inputs['Color']);links.new(norm.outputs['Normal'],nodes.get('Principled BSDF').inputs['Normal'])
 # A stylized adult silhouette with articulated object joints. Front faces -Y in Blender.
 def parent_keep(o,parent):
@@ -83,7 +88,7 @@ def ell(name,p,s,m,parent,segments=32,rings=20):
     o=bpy.context.object;o.scale=s;return finish(o,name,m,parent)
 def strand(name,pts,r,m,parent,tip=1):
     bpy.ops.object.select_all(action='DESELECT')
-    c=bpy.data.curves.new(name,'CURVE');c.dimensions='3D';c.resolution_u=6;c.bevel_depth=r;c.bevel_resolution=1;c.use_fill_caps=True
+    c=bpy.data.curves.new(name,'CURVE');c.dimensions='3D';c.resolution_u=2 if len(pts)>24 else 4 if len(pts)>10 else 6;c.bevel_depth=r;c.bevel_resolution=1;c.use_fill_caps=True
     sp=c.splines.new('BEZIER');sp.bezier_points.add(len(pts)-1)
     for i,(b,p) in enumerate(zip(sp.bezier_points,pts)):
         b.co=p;b.handle_left_type='AUTO';b.handle_right_type='AUTO'
@@ -97,9 +102,9 @@ def garment(name,rings,m,parent,fold=.035,split=False):
         gap=max(0,(.85-z)*.44) if split else 0
         for i in range(n+1):
             a=-pi/2+gap+(2*pi-2*gap)*i/n
-            w=1+fold*(.7*sin(9*a+z*4)+.3*sin(16*a-z*2))
+            w=1+fold*(.60*sin(9*a+z*5+sin(z*8)*.70)+.25*sin(16*a-z*4)+.15*sin(5*a+z*9))
             front=cos(a+pi/2)
-            v.append((cx+rx*w*cos(a),ry*w*sin(a),z+.025*sin(5*a)*(max(0,.35-z)/.35 if split else .12)))
+            v.append((cx+rx*w*cos(a),ry*w*sin(a),z+.031*(sin(5*a)+.35*sin(13*a+.7))*(max(0,.46-z)/.46 if split else .12)))
     for j in range(len(rings)-1):
         for i in range(n):
             a=j*(n+1)+i;b=a+1;f.append((a,b,b+n+1,a+n+1))
@@ -119,7 +124,7 @@ def sleeve(name,points,radii,m,parent,sides=22):
         direction=(Vector(points[min(i+1,len(points)-1)])-Vector(points[max(0,i-1)])).normalized()
         q=direction.to_track_quat('Z','Y')
         for k in range(sides):
-            a=2*pi*k/sides;radius=r*(1+.045*cos(a*5+i*.8))
+            a=2*pi*k/sides;radius=r*(1+.060*cos(a*5+i*.9)+.025*sin(a*8-i*1.6)+.025*sin(i*1.9))
             verts.append(tuple(Vector(p)+q@Vector((radius*cos(a),radius*sin(a),0))))
         if i:
             for k in range(sides):
@@ -213,6 +218,62 @@ for side in [-1,1]:
     for j in range(5):
         z=.32+j*.108;x=side*(.14-.007*j)
         strand('Fine stitched leaf motif',[(x,-.21,z),(x+side*.019,-.225,z+.019),(x,-.215,z+.038),(x-side*.014,-.226,z+.017),(x,-.21,z)],.0035,trim,root)
+# Hand-stitched repair patches conform to the visible coat panel.
+def cloth_patch(name,cx,cy,cz,w,h,parent):
+    outline=[(-.51,-.42),(-.24,-.51),(.46,-.46),(.51,-.10),(.45,.46),(.04,.51),(-.48,.43),(-.52,.05)]
+    verts=[(cx,cy-.005,cz)]+[(cx+w*u,cy+.014*abs(u),cz+h*v) for u,v in outline]
+    faces=[(0,i+1,(i+1)%len(outline)+1) for i in range(len(outline))]
+    me=bpy.data.meshes.new(name);me.from_pydata(verts,[],faces);me.update()
+    o=bpy.data.objects.new(name,me);bpy.context.collection.objects.link(o);finish(o,name,tan,parent)
+    uv=me.uv_layers.new(name='Canvas patch')
+    for loop in me.loops:
+        x,y,z=me.vertices[loop.vertex_index].co;uv.data[loop.index].uv=((x-cx)/w+.5,(z-cz)/h+.5)
+    solid=o.modifiers.new('Patch fabric thickness','SOLIDIFY');solid.thickness=.003
+    for i,(u,v) in enumerate(outline):
+        u2,v2=outline[(i+1)%len(outline)]
+        for t in (.23,.70):
+            px=cx+w*(u+(u2-u)*t);pz=cz+h*(v+(v2-v)*t)
+            strand('Repair patch stitches',[(px-.004,cy-.008,pz-.004),(px+.004,cy-.008,pz+.004)],.0017,stitch,parent)
+cloth_patch('Hand-sewn left coat repair',-.191,-.213,.47,.087,.10,root)
+cloth_patch('Hand-sewn right coat repair',.19,-.198,.61,.077,.081,root)
+for side in [-1,1]:
+    for j in range(12):
+        t=j/11;z=.325+.67*t;x=side*(.181*(1-t)+.031*t);y=-.223+.055*t
+        strand('Coat lapel running stitch',[(x-.003,y,z-.003),(x+.003,y,z+.004)],.0017,stitch,root)
+# Thick, shaped fingertips merge into a single smooth hand surface. No ball-and-stick joints.
+def digit(name,points,radii,parent,sides=12):
+    verts=[];faces=[]
+    for i,(p,r) in enumerate(zip(points,radii)):
+        tangent=(Vector(points[min(i+1,len(points)-1)])-Vector(points[max(0,i-1)])).normalized()
+        q=tangent.to_track_quat('Z','Y')
+        for j in range(sides):
+            a=2*pi*j/sides
+            verts.append(tuple(Vector(p)+q@Vector((r*cos(a),r*.88*sin(a),0))))
+        if i:
+            for j in range(sides):
+                k=(i-1)*sides+j;l=(i-1)*sides+(j+1)%sides
+                faces.append((k,l,l+sides,k+sides))
+    faces.extend([tuple(reversed(range(sides))),tuple(range((len(points)-1)*sides,len(verts)))])
+    mesh=bpy.data.meshes.new(name);mesh.from_pydata(verts,[],faces);mesh.update()
+    o=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(o);return finish(o,name,skin,parent)
+def merge_hand(label,parts,parent):
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in parts:o.select_set(True)
+    bpy.context.view_layer.objects.active=parts[0];bpy.ops.object.join()
+    o=bpy.context.object;o.name=label
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    o.data.remesh_voxel_size=.0027
+    bpy.ops.object.voxel_remesh()
+    smooth=o.modifiers.new('Anatomical skin blending','SMOOTH');smooth.factor=.65;smooth.iterations=4
+    bpy.ops.object.modifier_apply(modifier=smooth.name)
+    if len(o.data.polygons)>2600:
+        dec=o.modifiers.new('Mobile hand surface budget','DECIMATE');dec.ratio=2600/len(o.data.polygons)
+        bpy.ops.object.modifier_apply(modifier=dec.name)
+    o.data.materials.clear();o.data.materials.append(skin)
+    for poly in o.data.polygons:poly.use_smooth=True
+    return o
+nail=mat('Natural aged fingernails',(.48,.32,.23),.63)
+skin_crease=mat('Soft hand crease',(.30,.16,.098),.92)
 # Continuous aged human facial surface, with a sculpted nose and recessed eye sockets.
 ell('Neck',(0,.009,1.525),(.066,.065,.105),skin,head)
 profile=np.array([(1.505,.006,.014,.006),(1.535,.068,.071,.003),(1.57,.097,.100,.003),(1.61,.116,.115,.006),(1.65,.132,.125,.009),(1.69,.135,.127,.012),(1.73,.130,.124,.012),(1.77,.132,.124,.013),(1.81,.121,.113,.016),(1.85,.077,.074,.019),(1.875,.003,.004,.021)])
@@ -226,8 +287,8 @@ def relief(x,z):
     v+=.008*g(x,z,0,1.616,.045,.02)+.012*g(x,z,0,1.563,.047,.021)
     for side in [-1,1]:
         v+=.012*g(x,z,side*.018,1.651,.012,.014)
-        v+=.012*g(x,z,side*.047,1.753,.033,.017)
-        v+=.009*g(x,z,side*.081,1.661,.030,.026)
+        v+=.015*g(x,z,side*.047,1.753,.033,.017)
+        v+=.015*g(x,z,side*.081,1.661,.030,.026)+.006*g(x,z,side*.075,1.612,.026,.031)
         v-=.013*g(x,z,side*.047,1.722,.028,.018)
         v-=.004*g(x,z,side*.056,1.616,.023,.02)
     return v
@@ -235,7 +296,7 @@ def facial_y(x,z):
     rx,ry,cy=profile_at(z)
     front=math.sqrt(max(0,1-(x/max(rx,.001))**2))
     return cy-ry*front-relief(x,z)*front**3
-v=[];faces=[];rows=72;cols=96
+v=[];faces=[];rows=64;cols=84
 for i in range(rows+1):
     z=profile[0,0]+(profile[-1,0]-profile[0,0])*i/rows
     rx,ry,cy=profile_at(z)
@@ -310,11 +371,11 @@ for side in [-1,1]:
 if not os.path.exists(reference_path):strand('Fine spectacles bridge',[(-.016,-.151,1.722),(0,-.158,1.733),(.016,-.151,1.722)],.002,metal,head)
 if not os.path.exists(reference_path):strand('Relaxed mouth', [(-.038,facial_y(-.038,1.609)-.001,1.609),(0,facial_y(0,1.607)-.003,1.607),(.038,facial_y(.038,1.609)-.001,1.609)],.0034,lip,head,.75)
 # Continuous asymmetrical beard volume with fine wavy surface grooves and tapered edges.
-beard_rings=[(1.28,.010,.016,-.098),(1.33,.034,.036,-.115),(1.40,.083,.057,-.12),(1.46,.105,.069,-.111),(1.51,.121,.064,-.09),(1.55,.126,.046,-.06),(1.59,.102,.033,-.088),(1.607,.044,.018,-.11)]
+beard_rings=[(1.235,.009,.014,-.105),(1.28,.029,.035,-.112),(1.34,.060,.052,-.121),(1.40,.095,.073,-.123),(1.46,.116,.080,-.113),(1.51,.131,.068,-.095),(1.55,.134,.050,-.069),(1.59,.108,.038,-.092),(1.607,.045,.020,-.115)]
 v=[];faces=[];cols=64
 for j,(z,rx,ry,cy) in enumerate(beard_rings):
     for i in range(cols):
-        a=i*2*pi/cols;w=1+.042*sin(14*a+j*.9)+.023*sin(23*a-j*.5)
+        a=i*2*pi/cols;w=1+.065*sin(14*a+j*.8)+.035*sin(23*a-j*.65)+.035*sin(8*a+sin(j)*1.3)
         v.append((rx*cos(a)*w+.009*sin(j*.7),cy+ry*sin(a)*w,z+.004*sin(a*7+j)))
 for j in range(len(beard_rings)-1):
     for i in range(cols):
@@ -334,18 +395,43 @@ if os.path.exists(reference_path):
     for poly in beard.data.polygons:
         for i in poly.loop_indices:
             x,y,z=beard.data.vertices[beard.data.loops[i].vertex_index].co
-            px=565+290*x
-            py=float(np.interp(z,[1.28,1.33,1.40,1.46,1.51,1.55,1.59,1.611],[506,495,480,458,439,419,406,398]))
+            px=565+505*x
+            py=float(np.interp(z,[1.235,1.28,1.34,1.40,1.46,1.51,1.55,1.59,1.611],[554,533,505,478,453,431,415,399,389]))
             beard_uv.data[i].uv=(px/1152,1-py/1536)
-for i in range(0,41,2):
-    u=(i-20)/20;x=u*.113;endz=1.31+.092*abs(u)+.033*sin(i*1.9)
-    phase=i*1.21;w=.014+.005*(i%3)
-    pts=[(x,-.116-.035*(1-abs(u)),1.584),(x+.007*sin(phase),-.154-.025*(1-abs(u)),1.52),(x*.90+w*sin(phase+2),-.175-.019*(1-abs(u)),1.46),(x*.72+w*sin(phase+4),-.167-.024*(1-abs(u)),1.405),(x*.37+w*sin(phase+6),-.141,endz+.026),(x*.26+w*.6*cos(phase),-.11,endz)]
-    strand('Flowing beard lock',pts,.0026+.0004*(i%4),hair if i%3==0 else hair_light,head,.13)
+# Strands sit on the rounded beard rather than floating in a separate curtain.
+beard_profile=np.array(beard_rings)
+def beard_front(z,x):
+    rx,ry,cy=[float(np.interp(z,beard_profile[:,0],beard_profile[:,j])) for j in (1,2,3)]
+    return cy-ry*math.sqrt(max(.035,1-(x/max(.002,rx))**2))
+for i in range(39):
+    u=(i-19)/19
+    phase=i*1.37
+    endz=1.255+.080*abs(u)+.023*sin(phase)
+    topz=1.58+.012*cos(phase)
+    pts=[]
+    for k in range(8):
+        t=k/7;z=topz+(endz-topz)*t
+        rx=float(np.interp(z,beard_profile[:,0],beard_profile[:,1]))
+        x=rx*(u*.88+(.12+.026*(i%3))*sin(t*3.1*pi+phase)*sin(pi*t))
+        x=max(-rx*.95,min(rx*.95,x))
+        y=beard_front(z,x)-.0025-.002*sin(pi*t)
+        pts.append((x,y,z))
+    strand('Flowing beard lock',pts,.0018+.001*(i%4==0),hair if i%4==0 else hair_light,head,.15)
+# Several loose, broader curls at the silhouette, each tapering into the volume.
 for side in [-1,1]:
     for j in range(5):
-        x=side*(.030+j*.009)
-        strand('Moustache fine taper',[(side*.011,-.161,1.635),(x,-.175,1.625+.003*cos(j)),(x+side*.028,-.138,1.605-j*.002)],.0018,hair_light,head,.10)
+        phase=j*.9;pts=[]
+        for k in range(7):
+            t=k/6;z=1.59-t*(.19+.016*j)
+            rx=float(np.interp(z,beard_profile[:,0],beard_profile[:,1]))
+            x=side*rx*(.91+.058*sin(t*4*pi+phase))+.002*sin(phase)
+            y=beard_front(z,x)-.004-.003*cos(t*3*pi+phase)
+            pts.append((x,y,z))
+        strand('Loose curled beard edge',pts,.0048-.00035*j,hair_light if j%2 else hair,head,.18)
+for side in [-1,1]:
+    for j in range(8):
+        x=side*(.023+j*.007)
+        strand('Moustache fine taper',[(side*.01,-.159,1.636),(x,-.169,1.63+.003*cos(j)),(x+side*.025,-.143,1.604-j*.001)],.0018,hair_light,head,.10)
 # Small bronze bead and crystal talisman caught in the beard.
 ell('Beard bead',(.039,-.181,1.418),(.012,.008,.015),brass,head,16,10)
 ell('Beard crystal charm',(.035,-.175,1.382),(.011,.009,.023),gem,head,16,10)
@@ -396,31 +482,45 @@ arms={}
 for side,label in [(1,'Casting'),(-1,'Staff')]:
     shoulder=(side*.225,-.004,1.421);elbow=(side*.303,-.025,1.15);wrist=(side*.322,-.20,1.04)
     upper=joint(label+'Shoulder',shoulder,torso);lower=joint(label+'Elbow',elbow,upper);hand=joint(label+'Wrist',wrist,lower)
-    ell(label+' soft overlapping shoulder', (side*.226,-.012,1.39),(.112,.107,.116),olive,upper,24,16)
-    sleeve(label+' upper sleeve',[shoulder,(side*.27,-.015,1.33),(side*.29,-.019,1.24),elbow,(side*.304,-.04,1.13)],[.108,.109,.097,.088,.090],olive,upper)
-    sleeve(label+' draped forearm',[(side*.303,-.02,1.17),elbow,(side*.31,-.10,1.09),(side*.32,-.17,1.055),wrist],[.086,.092,.083,.086,.090],olive,lower)
+    ell(label+' soft overlapping shoulder', (side*.226,-.012,1.39),(.098,.095,.106),olive,upper,24,16)
+    sleeve(label+' upper sleeve',[shoulder,(side*.27,-.015,1.33),(side*.29,-.019,1.24),elbow,(side*.304,-.04,1.13)],[.110,.113,.101,.092,.096],olive,upper)
+    sleeve(label+' draped forearm',[(side*.303,-.02,1.17),elbow,(side*.31,-.10,1.09),(side*.32,-.17,1.055),wrist],[.090,.093,.083,.089,.092],olive,lower)
     sleeve(label+' wine cuff',[(side*.32,-.157,1.062),(side*.322,-.191,1.043),(side*.322,-.205,1.037)],[.083,.095,.092],wine,lower)
     for o in [o for o in bpy.data.objects if o.name==label+' wine cuff']:
         solid=o.modifiers.new('Folded cuff thickness','SOLIDIFY');solid.thickness=.013
-    # Adult-proportioned palm, distinct knuckles, articulated-length fingers and an opposable thumb.
-    ell(label+' wrist',(side*.322,-.201,1.043),(.037,.038,.045),skin,hand)
+    # Rounded adult proportions: knuckles and gradually flexed fingers fused into a single surface.
+    parts=[ell(label+' wrist',(side*.322,-.206,1.045),(.035,.045,.038),skin,hand,28,18)]
     if label=='Casting':
-        palm=ell('Casting open palm',(side*.322,-.248,1.017),(.054,.057,.032),skin,hand,40,24)
-        for v in palm.data.vertices:
-            if v.co.y<-.1:v.co.x*=.93+.07*(v.co.y+1)
-        lengths=[.078,.102,.094,.066]
-        for j,length in enumerate(lengths):
-            x=side*.322+(j-1.5)*.024
-            fan=(j-1.5)*.014
-            pts=[(x,-.277,1.007),(x+fan*.32,-.302,1.002),(x+fan*.7,-.277-length*.7,.988),(x+fan,-.277-length,.968+.012*abs(j-1))]
-            strand('Casting finger '+str(j+1),pts,.0117 if j<3 else .0095,skin,hand,.66)
-        strand('Casting opposable thumb',[(side*.277,-.234,1.021),(side*.256,-.255,1.018),(side*.249,-.282,1.005),(side*.255,-.30,.998)],.014,skin,hand,.62)
+        palm=ell('Casting palm surface',(side*.321,-.247,1.026),(.056,.064,.029),skin,hand,32,20)
+        parts.append(palm)
+        # Fan the four fingers, with unequal lengths, knuckle bulges and rounded nail beds.
+        for j,length in enumerate([.088,.107,.099,.075]):
+            x=.322+(j-1.5)*.026;fan=(j-1.5)*.015
+            base=(x,-.280,1.020)
+            pts=[base,(x+fan*.22,-.300,1.018),(x+fan*.60,-.28-length*.60,1.013),(x+fan*.87,-.28-length*.86,1.024+j*.0015),(x+fan,-.28-length,1.039+j*.0015),(x+fan,-.284-length,1.041+j*.0015)]
+            r=[.014,.0145,.0118,.0113,.0086,.003]
+            if j==3:r=[v*.83 for v in r]
+            parts.append(digit('Casting digit '+str(j+1),pts,r,hand))
+            end=Vector(pts[-2]);obj=ell('Casting finger nail',tuple(end+Vector((0,.002,-.008))),(.0074 if j<3 else .006,.010,.0026),nail,hand,16,10)
+            obj.rotation_euler.x=.25
+        parts.append(digit('Casting thumb',[(.281,-.229,1.031),(.260,-.242,1.026),(.246,-.266,1.031),(.242,-.285,1.043),(.244,-.291,1.045)],[.018,.016,.013,.010,.003],hand))
+        ell('Casting thumb nail',(.243,-.284,1.033),(.008,.010,.0024),nail,hand,16,10)
+        merge_hand('Continuous casting hand',parts,hand)
+        # Fine creases sit on palm facing up; readable without exaggerating the texture.
+        strand('Palm life crease',[(.281,-.253,1.046),(.293,-.271,1.054),(.316,-.282,1.051)],.0012,skin_crease,hand,.2)
+        strand('Palm transverse crease',[(.302,-.281,1.052),(.325,-.289,1.050),(.350,-.278,1.045)],.0011,skin_crease,hand,.15)
     else:
-        ell('Staff gripping palm',(-.302,-.223,1.036),(.040,.034,.057),skin,hand,40,24)
+        parts.append(ell('Staff gripping palm',(-.305,-.226,1.041),(.043,.034,.058),skin,hand,32,22))
         for j in range(4):
-            z=1.081-j*.025
-            strand('Staff wrapped finger '+str(j+1),[(-.300,-.247,z),(-.325,-.282,z-.003),(-.358,-.284,z-.009),(-.372,-.251,z-.013),(-.348,-.231,z-.012)],.0118 if j<3 else .0097,skin,hand,.66)
-        strand('Staff opposable thumb',[(-.286,-.231,1.095),(-.304,-.258,1.102),(-.334,-.282,1.088),(-.350,-.278,1.073)],.014,skin,hand,.64)
+            z=1.083-j*.026
+            pts=[(-.295,-.240,z),(-.315,-.272,z+.001),(-.343,-.286,z-.006),(-.368,-.273,z-.011),(-.372,-.246,z-.013),(-.351,-.226,z-.013)]
+            r=[.014,.014,.013,.012,.010,.005]
+            if j==3:r=[v*.85 for v in r]
+            parts.append(digit('Gripping digit '+str(j+1),pts,r,hand))
+            ell('Gripping fingernail',(-.368,-.255,z-.013),(.0032,.010,.008),nail,hand,16,10)
+        parts.append(digit('Gripping thumb',[(-.284,-.222,1.089),(-.296,-.246,1.105),(-.321,-.273,1.098),(-.342,-.284,1.082),(-.352,-.277,1.075)],[.017,.017,.014,.011,.005],hand))
+        ell('Gripping thumb nail',(-.337,-.288,1.083),(.009,.0028,.009),nail,hand,16,10)
+        merge_hand('Continuous staff hand',parts,hand)
     arms[label]=(upper,lower,hand)
 staff_hand=arms['Staff'][2]
 # Staff is attached to the wrist. Its named tip socket drives the browser's spell burst.
@@ -448,8 +548,21 @@ strand('Bound leather grip',[(-.335+.034*cos(a*2*pi/30),-.253+.034*sin(a*2*pi/30
 joint('SpellFocus',(-.43,-.23,2.23),staff_hand)
 # Projected dialogue uses a stable anchor that follows the animated head, above the hat.
 joint('SpeechAnchor',(0,0,2.48),head)
-# One 4.5-second cast/recover cycle. Joint rotations are exported as real glTF animation channels.
-scene=bpy.context.scene;scene.render.fps=30;scene.frame_start=1;scene.frame_end=136
+# Batch tiny repeated decorative meshes sharing material and joint to reduce mobile draw calls.
+prefixes=('Flowing beard lock','Loose curled beard edge','Moustache fine taper','Individual brow hair','Wavy temple silver hair','Age crease','Hand-sewn hat patch seam','Hat band stitch','Coat lapel running stitch','Repair patch stitches','Embroidered star ray','Fine stitched leaf motif')
+batches={}
+for o in list(bpy.data.objects):
+    if o.type=='MESH' and o.name.startswith(prefixes) and len(o.data.materials)==1 and not o.modifiers:
+        prefix=next(prefix for prefix in prefixes if o.name.startswith(prefix))
+        batches.setdefault((o.parent.name if o.parent else '',o.data.materials[0].name,prefix),[]).append(o)
+for (parent_name,material_name,prefix),items in batches.items():
+    if len(items)<2:continue
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in items:o.select_set(True)
+    bpy.context.view_layer.objects.active=items[0];bpy.ops.object.join()
+    bpy.context.object.name=prefix+' batch'
+# Three distinct synchronized 4.5-second cast/recover cycles.
+scene=bpy.context.scene;scene.render.fps=30;scene.frame_start=1;scene.frame_end=406
 cast_shoulder,cast_elbow,cast_wrist=arms['Casting']
 staff_shoulder,staff_elbow,staff_wrist=arms['Staff']
 def key(o,frame,rotation):
@@ -465,9 +578,30 @@ poses=[
     (106,(0,.02,-.025),(.06,-.035,.13),(-.08,-.03,-.13),(-.16,0,.02),(0,.03,0),(0,0,.03),(0,0,0),(0,0,0)),
     (136,(0,0,0),(.03,.02,.05),(-.04,0,-.05),(-.08,0,0),(0,0,0),(0,0,.03),(0,0,0),(0,0,0))
 ]
-for pose in poses:
-    frame,*rotations=pose
-    for obj,rotation in zip((torso,head,cast_shoulder,cast_elbow,cast_wrist,staff_shoulder,staff_elbow,staff_wrist),rotations):key(obj,frame,rotation)
+# At the midpoint of the three cycles the wizard alternates a careful preparation,
+# a doubtful head tilt and a more determined sweep. Same charge / impact frames.
+joints=(torso,head,cast_shoulder,cast_elbow,cast_wrist,staff_shoulder,staff_elbow,staff_wrist)
+# Extra recovery beats for head shaking, inspecting the staff and trying again.
+extra=[(95,(-.017,.018,-.028),(.105,-.06,.06),(-.12,0,-.10),(-.18,0,.03),(.01,.025,0),(.01,0,.03),(-.02,0,0),(.04,0,0)),
+       (119,(.012,-.012,.013),(.018,.022,-.045),(-.065,0,-.075),(-.11,0,.01),(.008,-.02,0),(0,0,.03),(0,0,0),(0,0,0))]
+poses=sorted(poses+extra,key=lambda p:p[0])
+variants=[
+    ((.018,-.006,.010),(.04,-.015,.035),(-.04,.01,-.02),(.02,0,.025),(0,.035,.02),(.012,.01,-.02),(0,.015,0),(.02,.015,.025)),
+    ((-.025,.035,-.043),(.07,-.04,.125),(.14,-.045,.16),(-.12,.04,.05),(-.09,.12,-.055),(.045,-.025,.075),(-.045,.018,.025),(-.13,.02,.08)),
+    ((.065,-.028,.051),(-.055,.055,-.11),(-.15,.06,-.12),(.15,-.03,-.04),(.13,-.09,.07),(-.045,.035,-.045),(-.035,-.025,.02),(.12,-.015,-.07))
+]
+for variant,offsets in enumerate(variants):
+    for frame,*rotations in poses:
+        t=(frame-1)/135.0
+        env=sin(pi*t)**1.35
+        for j,(obj,r,delta) in enumerate(zip(joints,rotations,offsets)):
+            # Exhale/settle, head looks to portal and staff, small wrists leads on the wind-up.
+            breathing=sin(2*pi*t)*.012 if j==0 else 0
+            recovery=sin(pi*max(0,min(1,(frame-66)/69))) if j==1 else 0
+            extra_head=(.022*(-1 if variant==1 else 1)*recovery, .025*(variant-1)*recovery, .040*sin((frame-66)*.12)*recovery)
+            r2=[r[k]+env*delta[k]+(extra_head[k] if j==1 else 0)+(breathing if k==0 else 0) for k in range(3)]
+            if frame in (1,136):r2=list(r)
+            key(obj,frame+135*variant,r2)
 for obj in (torso,head,cast_shoulder,cast_elbow,cast_wrist,staff_shoulder,staff_elbow,staff_wrist):
     action=obj.animation_data.action;action.name='Portal attempt '+obj.name
     for fc in action.fcurves:
@@ -480,9 +614,9 @@ bpy.ops.export_scene.gltf(filepath=out+'/wizard.glb',export_format='GLB',export_
 import sys
 if '--runtime-only' not in sys.argv:
     # Render the spell-casting pose, not a rigid frontal rest pose.
-    scene.frame_set(22)
+    scene.frame_set(39)
     def aim(o,p):o.rotation_euler=(Vector(p)-o.location).to_track_quat('-Z','Y').to_euler()
-    bpy.ops.object.camera_add(location=(1.1,-7,2.6));cam=bpy.context.object;aim(cam,(0,0,1.22));cam.data.type='ORTHO';cam.data.ortho_scale=2.9;scene.camera=cam
+    bpy.ops.object.camera_add(location=(1.4,-7,2.55));cam=bpy.context.object;aim(cam,(0,0,1.22));cam.data.type='ORTHO';cam.data.ortho_scale=2.9;scene.camera=cam
     for loc,power,color,size in [((-3,-4,5),700,(1,.85,.72),3),((3,1,4),460,(.65,.77,1),3),((.2,-4,2.1),165,(1,.90,.77),2.5)]:
         bpy.ops.object.light_add(type='AREA',location=loc);o=bpy.context.object;o.data.energy=power;o.data.color=color;o.data.shape='DISK';o.data.size=size;aim(o,(0,0,1.4))
     scene.render.engine='CYCLES';scene.cycles.samples=96;scene.cycles.use_denoising=False

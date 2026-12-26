@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createPortalEnergy } from "./portalEnergy";
 import { createRuinedPortal } from "./ruinedPortal";
 import { createWizardCastingVfx } from "./wizardCastingVfx";
-import { portalWizardMotion, wizardFacingPortal } from "@/lib/portalWizardMotion";
+import { portalWizardMotion, wizardFacingPortal, WIZARD_ATTEMPT_SECONDS, WIZARD_ATTEMPT_VARIANTS } from "@/lib/portalWizardMotion";
 
 export type PortalAssetStatus = "loading" | "ready" | "fallback";
 
@@ -45,6 +45,7 @@ export function createPortalSceneWorld(onStatus?: (status: PortalAssetStatus) =>
   let disposed=false;
   const models:THREE.Object3D[]=[];
   let mixer:THREE.AnimationMixer|undefined;
+  let wizardVariants=1;
   let loadedWizard:THREE.Object3D|undefined;
   let spellFocus:THREE.Object3D|undefined;
   let speechAnchor:THREE.Object3D|undefined;
@@ -77,6 +78,9 @@ export function createPortalSceneWorld(onStatus?: (status: PortalAssetStatus) =>
         speechAnchor=model.getObjectByName("SpeechAnchor");
         if(gltf.animations.length){
           mixer=new THREE.AnimationMixer(model);
+          // All exported joint clips have one shared timeline; older/custom one-cycle assets still work.
+          const duration=Math.min(...gltf.animations.map(clip=>clip.duration));
+          wizardVariants=Math.max(1,Math.min(WIZARD_ATTEMPT_VARIANTS,Math.floor((duration+.04)/WIZARD_ATTEMPT_SECONDS)));
           // Blender exports separate synchronized joint clips. All must play, not just the first.
           for(const clip of gltf.animations)mixer.clipAction(clip).play();
         }
@@ -99,7 +103,7 @@ export function createPortalSceneWorld(onStatus?: (status: PortalAssetStatus) =>
     update(seconds:number,progress:number,reducedMotion=false) {
       const amount=THREE.MathUtils.clamp(progress,0,1);
       energy.update(seconds,amount,reducedMotion);
-      const motion=portalWizardMotion(seconds,amount,reducedMotion);
+      const motion=portalWizardMotion(seconds,amount,reducedMotion,wizardVariants);
       portal.update(amount);
       wizard.rotation.y=wizardYaw;
       if(loadedWizard)loadedWizard.rotation.y=wizardYaw;
