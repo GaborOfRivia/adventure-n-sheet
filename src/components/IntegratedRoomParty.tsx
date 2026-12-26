@@ -4,7 +4,7 @@ import { ROOM_IMAGE_WIDTH, ROOM_IMAGE_HEIGHT, initialRoomParty, roomPartyMembers
 import { initialGoblin, stepGoblin, goblinPose } from "@/lib/roomLife";
 import { initialNature, stepNature } from "@/lib/roomNature";
 import { createRoomNatureRenderer } from "./roomNatureRenderer";
-import { DIORAMA_SPRITES } from "./liveDioramaRenderer";
+import { DIORAMA_SPRITES, nextDragon, drawDragon } from "./liveDioramaRenderer";
 
 export const GOBLIN_SPRITE="/assets/dm-room/diorama/goblin.webp";
 export const INTEGRATED_ROOM_ART="/assets/dm-room/integrated-study.jpg";
@@ -22,10 +22,11 @@ export function IntegratedRoomParty(){
     const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
     let disposed=false,frame=0,last=0,elapsed=0,state=initialRoomParty(),goblin=initialGoblin(),natureState=initialNature();
     const images=Promise.all([loadImage(INTEGRATED_ROOM_ART),loadImage(GOBLIN_SPRITE).catch(()=>null),...DIORAMA_SPRITES.map(loadImage)]);
+    let dragon=nextDragon(0);
     let draw=()=>{};
     function tick(now:number){
       frame=0;if(disposed||motion.matches||document.hidden)return;
-      if(!last||now-last>=33){const dt=last?Math.min(.2,(now-last)/1000):0;last=now;state=stepRoomParty(state,dt);goblin=stepGoblin(goblin,dt);natureState=stepNature(natureState,dt);elapsed+=dt;draw();}
+      if(!last||now-last>=33){const dt=last?Math.min(.2,(now-last)/1000):0;last=now;state=stepRoomParty(state,dt);goblin=stepGoblin(goblin,dt);natureState=stepNature(natureState,dt);elapsed+=dt;if(elapsed>dragon.start+dragon.duration)dragon=nextDragon(elapsed);draw();}
       frame=requestAnimationFrame(tick);
     }
     function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(!disposed&&!motion.matches&&!document.hidden)frame=requestAnimationFrame(tick);}
@@ -50,9 +51,21 @@ export function IntegratedRoomParty(){
         const pose=goblinPose(goblin);
         if(pose&&goblinSprite){
           const height=21.5, width=height*goblinSprite.width/goblinSprite.height;
-          const bob=goblin.phase==="watching"?Math.sin(elapsed*3)*.65:Math.sin(elapsed*12)*.55;
+          const walking=goblin.phase!=="watching";
+          const stride=goblin.elapsed*(goblin.phase==="retreating"?19:13);
+          const bob=walking?-Math.abs(Math.sin(stride))*.8:0;
+          const lean=walking?Math.sin(stride)*.045:Math.sin(goblin.elapsed*2)*.025;
+          const facing=pose.facing*(goblin.phase==="retreating"?-1:1);
           ctx.save();ctx.globalAlpha=pose.visibility;ctx.fillStyle="rgba(20,14,9,.38)";ctx.beginPath();ctx.ellipse(pose.x,pose.y+.7,width*.21,height*.065,0,0,Math.PI*2);ctx.fill();
-          ctx.translate(pose.x,pose.y+bob);ctx.scale(pose.facing,1);ctx.drawImage(goblinSprite,-width/2,-height,width,height);ctx.restore();
+          ctx.translate(pose.x,pose.y+bob);ctx.scale(facing,1);ctx.rotate(lean);
+          // Deform the existing illustration in narrow bands; feet stay anchored.
+          for(let j=0;j<24;j++){
+            const v=j/24,sh=goblinSprite.height/24;
+            const sway=walking?Math.sin(stride+v*5)*Math.sin(v*Math.PI)*.65:Math.sin(goblin.elapsed*2.2)*Math.sin(v*Math.PI)*.4;
+            const breath=walking?1:1+Math.sin(goblin.elapsed*3)*.018*Math.sin(v*Math.PI);
+            ctx.drawImage(goblinSprite,0,j*sh,goblinSprite.width,sh,-width*breath/2+sway,-height+v*height,width*breath,height/24+.15);
+          }
+          ctx.restore();
           restore(pose.cover);
         }
         for(const member of roomPartyMembers(state).sort((a,b)=>a.y-b.y)){
@@ -68,6 +81,7 @@ export function IntegratedRoomParty(){
         }
         // Only occlusion patches, not an opaque duplicate room or miniature.
         for(const shape of RAILS)restore(shape);
+        ctx.save();const [left,top]=terrainPoint([180,115]);const [right,bottom]=terrainPoint([900,450]);ctx.translate(left,top);ctx.scale((right-left)/900,(bottom-top)/506);drawDragon(ctx,dragon,elapsed);ctx.restore();
       };
       draw();setLive(true);sync();motion.addEventListener("change",sync);document.addEventListener("visibilitychange",sync);
     }).catch(()=>{/* The supplied static room remains visible if sprites cannot load. */});
