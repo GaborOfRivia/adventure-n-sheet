@@ -25,8 +25,11 @@ export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,
       camera.position.set(4.5*distance,5.0*distance,9.8*distance);
       camera.lookAt(0,1.8,-.4);
     }else{
-      camera.position.set(0,8.7*distance,6.6*distance);
-      camera.lookAt(0,1.0,0);
+      // In play, frame the tabletop closely enough for its border to remain visible
+      // around a fitted battlemap. The battlemap itself keeps its independent projection.
+      const playDistance=Math.max(1,1.12/camera.aspect);
+      camera.position.set(0,6.4*playDistance,3.1*playDistance);
+      camera.lookAt(0,1.32,0);
     }
     camera.updateProjectionMatrix();renderer.render(world.scene,camera);
   };
