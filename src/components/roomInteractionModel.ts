@@ -22,3 +22,12 @@ export function shapeOutline(shape:readonly Point[]){
   const inner=shape.map(([x,y])=>[cx+(x-cx)*.967,cy+(y-cy)*.967] as const).reverse();
   return `polygon(evenodd,${[...shape,shape[0]!,...inner,inner[0]!,shape[0]!].map(cssPoint).join(",")})`;
 }
+
+export type RoomSecret={id:string;label:string;message:string;shape:readonly Point[]};
+export const roomSecrets:readonly RoomSecret[]=[
+  {id:"lucky-die",label:"Gyanúsan szerencsés kockák",message:"Természetes húszas! A mesélő úgy tesz, mintha pontosan erre számított volna.",shape:[[49.2,76.2],[54.8,75.2],[54.6,81.7],[49.1,82]]},
+  {id:"dragon-tapestry",label:"Sárkányos falikárpit",message:"Egy régi kalandozóklub jelképe. A legenda szerint a sárkány soha nem alszik.",shape:[[9.6,22],[17.7,21.8],[18.1,43],[10.1,43.3]]},
+  {id:"map-margin",label:"Térkép az asztalon",message:"Egy eldugott megjegyzés a térkép szélén: a rövidebb út nem mindig a biztonságosabb.",shape:[[58.6,70.2],[64.2,68.3],[68,72.1],[62.7,75.4],[58.5,73.2]]},
+  {id:"ruin-rune",label:"Apró rúna a romon",message:"Sikeres észleléspróba: egy régi rúnát fedeztél fel. Vajon kulcs vagy figyelmeztetés?",shape:[[51.5,38],[54.1,38],[54.3,42.4],[51.8,42.4]]},
+  {id:"bridge-stone",label:"Szokatlan kő a folyóparton",message:"A kő alatt apró rovás: „A híd őre szabadságon.”",shape:[[45.5,64.7],[47.6,64.2],[48.4,65.9],[46.3,66.9]]},
+];
