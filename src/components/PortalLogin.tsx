@@ -36,10 +36,9 @@ export function PortalLogin({onEnter}:{onEnter:()=>void}) {
     finally{setBusy(false);}
   }
   return <main className="portal-login">
-    <PortalCanvas active={active} onArrived={onEnter}/>
+    <PortalCanvas active={active} onArrived={onEnter} dialogue={active?"Na végre! Tudtam, hogy működni fog!":WIZARD_LINES[line]}/>
     <section className="portal-login-panel">
       <h1>A kaland itt kezdődik</h1>
-      <p aria-live="polite">{active?"Na végre! Tudtam, hogy működni fog!":WIZARD_LINES[line]}</p>
       {active&&<button type="button" className="portal-login-continue" onClick={onEnter}>Tovább a menübe</button>}
       {!active&&<form onSubmit={login} className="portal-login-form">
         <label>E-mail<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>

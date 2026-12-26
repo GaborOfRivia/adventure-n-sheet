@@ -10,7 +10,7 @@ const auth = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/onlineAuthClient", () => ({ getOnlineAuthClient: () => ({ auth }) }));
 vi.mock("./PortalCanvas", () => ({
-  PortalCanvas: ({ active }: { active: boolean }) => <div data-active={String(active)} />,
+  PortalCanvas: ({ active, dialogue }: { active: boolean; dialogue: string }) => <div data-active={String(active)}><div className="portal-wizard-speech">{dialogue}</div></div>,
 }));
 vi.mock("./BattlemapWorkspace", () => ({
   BattlemapWorkspace: ({ initialTool, onBack }: { initialTool?: string; onBack: () => void }) =>
@@ -60,6 +60,20 @@ describe("Authenticated portal and complete role menu", () => {
     expect(container.querySelector("form")).not.toBeNull();
     act(() => vi.advanceTimersByTime(10000));
     expect(container.querySelector(".ans-role-hub")).toBeNull();
+  });
+  it("renders rotating wizard dialogue in the scene rather than the login panel", async () => {
+    await mount();
+    const bubble=container.querySelector(".portal-wizard-speech");
+    const initial=bubble?.textContent;
+    expect(initial).toBeTruthy();
+    expect(container.querySelector(".portal-login-panel")?.textContent).not.toContain(initial!);
+    act(()=>vi.advanceTimersByTime(4500));
+    expect(bubble?.textContent).not.toBe(initial);
+    expect(container.querySelector(".portal-login-panel")?.textContent).not.toContain(bubble?.textContent!);
+    const callback=auth.onAuthStateChange.mock.calls[0][0];
+    act(()=>callback("SIGNED_IN",{user:{id:"test"}}));
+    expect(bubble?.textContent).toContain("Na végre");
+    expect(container.querySelector(".portal-login-panel")?.textContent).not.toContain("Na végre");
   });
   it("activates only after a session and enters the role hub after transition fallback", async () => {
     auth.getSession.mockResolvedValue({ data: { session: { user: { id: "test" } } } });

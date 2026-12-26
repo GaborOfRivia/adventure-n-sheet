@@ -5,11 +5,13 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { createPortalRenderQuality } from "@/lib/portalRenderQuality";
+import { placeWizardSpeech } from "@/lib/wizardSpeechPlacement";
 import { createPortalFireflies } from "./portalFireflies";
 import { createPortalSceneWorld, type PortalAssetStatus } from "./portalSceneWorld";
 
-export function PortalCanvas({ active, onArrived }: { active: boolean; onArrived: () => void }) {
+export function PortalCanvas({ active, onArrived, dialogue }: { active: boolean; onArrived: () => void; dialogue: string }) {
   const host=useRef<HTMLDivElement>(null);
+  const speech=useRef<HTMLDivElement>(null);
   const [assetStatus,setAssetStatus]=useState<PortalAssetStatus>("loading");
   const state=useRef({active,onArrived});
   state.current={active,onArrived};
@@ -57,6 +59,35 @@ export function PortalCanvas({ active, onArrived }: { active: boolean; onArrived
     const dust=new THREE.Points(dustGeometry,dustMaterial);scene.add(dust);
     const resize=()=>{const w=Math.max(1,node.clientWidth),h=Math.max(1,node.clientHeight);renderer.setSize(w,h);composer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();quality.reset();};
     const observer=new ResizeObserver(resize);observer.observe(node);resize();
+    const bubble=speech.current;
+    let bubbleWidth=0,bubbleHeight=0,lastPosition="";
+    const measureSpeech=()=>{
+      if(bubble){bubbleWidth=bubble.offsetWidth;bubbleHeight=bubble.offsetHeight;}
+    };
+    const speechObserver=new ResizeObserver(measureSpeech);
+    if(bubble)speechObserver.observe(bubble);
+    measureSpeech();
+    const projectedHead=new THREE.Vector3();
+    function positionSpeech(){
+      if(!bubble)return;
+      camera.updateMatrixWorld();
+      world.getSpeechPosition(projectedHead).project(camera);
+      const screenX=(projectedHead.x+1)*.5*node.clientWidth;
+      const screenY=(1-projectedHead.y)*.5*node.clientHeight;
+      const placement=projectedHead.z>=-1&&projectedHead.z<=1?
+        placeWizardSpeech(screenX,screenY,node.clientWidth,node.clientHeight,bubbleWidth,bubbleHeight):undefined;
+      if(!placement){
+        if(lastPosition!=="hidden"){bubble.style.visibility="hidden";lastPosition="hidden";}
+        return;
+      }
+      const signature=JSON.stringify(placement);
+      if(signature!==lastPosition){
+        bubble.style.visibility="visible";
+        bubble.style.transform=`translate3d(${placement.left}px,${placement.top}px,0)`;
+        bubble.style.setProperty("--speech-tail",`${placement.tailX}px`);
+        lastPosition=signature;
+      }
+    }
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const resetQuality=()=>quality.reset();
     document.addEventListener("visibilitychange",resetQuality);
@@ -77,15 +108,16 @@ export function PortalCanvas({ active, onArrived }: { active: boolean; onArrived
       const travel=reduced?0:Math.max(0,Math.min(1,(elapsed-1.5)/1.5));
       const distance=Math.max(7.5, 6.4/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
       camera.position.set(-.65*(1-travel),2.1,distance*(1-travel)+.2*travel);camera.lookAt(-.65*(1-travel),2.1,-1);
-      world.update(sceneSeconds,progress,reduced);fireflies.update(ms/1000,progress,reduced);dust.rotation.y=reduced?0:ms*.000025;dustMaterial.color.setHex(progress>0?0xa78bff:0xc2cfff);bloom.strength=.23+progress*.72;composer.render();
+      world.update(sceneSeconds,progress,reduced);positionSpeech();fireflies.update(ms/1000,progress,reduced);dust.rotation.y=reduced?0:ms*.000025;dustMaterial.color.setHex(progress>0?0xa78bff:0xc2cfff);bloom.strength=.23+progress*.72;composer.render();
       if(start!==null&&(reduced||elapsed>=3)&&!arrived){arrived=true;state.current.onArrived();}
       frame=requestAnimationFrame(tick);
     };
     frame=requestAnimationFrame(tick);
-    return ()=>{cancelAnimationFrame(frame);document.removeEventListener("visibilitychange",resetQuality);observer.disconnect();world.dispose();fireflies.dispose();dustGeometry.dispose();dustMaterial.dispose();bloom.dispose();output.dispose();composer.dispose();renderer.dispose();renderer.domElement.remove();};
+    return ()=>{cancelAnimationFrame(frame);document.removeEventListener("visibilitychange",resetQuality);observer.disconnect();speechObserver.disconnect();world.dispose();fireflies.dispose();dustGeometry.dispose();dustMaterial.dispose();bloom.dispose();output.dispose();composer.dispose();renderer.dispose();renderer.domElement.remove();};
   },[]);
   return <div className="portal-scene">
     <div ref={host} className="portal-scene-canvas" aria-hidden="true" />
+    <div ref={speech} className="portal-wizard-speech" role="status" aria-live="polite" aria-atomic="true">{dialogue}</div>
     {assetStatus!=="ready" && <p className="portal-scene-status" role="status">
       {assetStatus==="loading"?"A részletes 3D jelenet betöltése…":"Egyszerűsített 3D nézet – a teljes jelenet nem érhető el."}
     </p>}
