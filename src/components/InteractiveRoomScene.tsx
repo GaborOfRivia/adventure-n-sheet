@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { IntegratedRoomParty, INTEGRATED_ROOM_ART } from "./IntegratedRoomParty";
-import { roomTargets, shapeClip, shapeOutline, type RoomAction } from "./roomInteractionModel";
+import { roomSecrets, roomTargets, shapeClip, shapeOutline, type RoomAction } from "./roomInteractionModel";
 import type { RoomAppearance } from "./roomAppearanceModel";
 export function InteractiveRoomScene({appearance,onAction}:{appearance:RoomAppearance;onAction:(action:RoomAction)=>void}){
   const viewport=useRef<HTMLDivElement>(null);
@@ -25,6 +25,15 @@ export function InteractiveRoomScene({appearance,onAction}:{appearance:RoomAppea
   const [focus,setFocus]=useState<string|null>(null);
   const [pressed,setPressed]=useState<string|null>(null);
   const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  const secretTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  const [secret,setSecret]=useState<string|null>(null);
+  const [secretHover,setSecretHover]=useState<string|null>(null);
+  useEffect(()=>()=>{if(secretTimer.current!==null)clearTimeout(secretTimer.current);},[]);
+  const revealSecret=(message:string)=>{
+    if(secretTimer.current!==null)clearTimeout(secretTimer.current);
+    setSecret(message);
+    secretTimer.current=setTimeout(()=>{setSecret(null);secretTimer.current=null;},5200);
+  };
   useEffect(()=>()=>{if(timer.current!==null)clearTimeout(timer.current);},[]);
   function activate(action:RoomAction,id:string,detail:number){
     if(timer.current!==null)return;
@@ -43,7 +52,13 @@ export function InteractiveRoomScene({appearance,onAction}:{appearance:RoomAppea
           onPointerEnter={event=>{if(event.pointerType!=="touch")setHover(t.id);}} onPointerLeave={()=>setHover(null)} onFocus={()=>setFocus(t.id)} onBlur={()=>setFocus(null)} onClick={event=>activate(t.action,t.id,event.detail)}/>
         <div className="ans-scene-contour" aria-hidden="true"><div style={{clipPath:shapeOutline(t.shape)}}/></div>
       </div>)}
+      {roomSecrets.map(egg=><div key={egg.id} className="ans-room-object ans-room-secret" data-lit={secretHover===egg.id}>
+        <button type="button" className="ans-scene-target" style={{clipPath:shapeClip(egg.shape)}} aria-label={egg.label} data-secret={egg.id}
+          onPointerEnter={event=>{if(event.pointerType!=="touch")setSecretHover(egg.id);}} onPointerLeave={()=>setSecretHover(null)}
+          onFocus={()=>setSecretHover(egg.id)} onBlur={()=>setSecretHover(null)} onClick={()=>revealSecret(egg.message)}/>
+        <div className="ans-scene-contour" aria-hidden="true"><div style={{clipPath:shapeOutline(egg.shape)}}/></div>
+      </div>)}
     </div>
-    {target&&<div className="ans-room-object-hint" aria-hidden="true">{target.label}</div>}
-  </div></div>{portrait&&<span className="ans-room-pan-hint">Húzd oldalra a szobát</span>}</>;
+    {!secret&&target&&<div className="ans-room-object-hint" aria-hidden="true">{target.label}</div>}
+  </div></div>{secret&&<div className="ans-room-secret-message" role="status">{secret}</div>}{portrait&&<span className="ans-room-pan-hint">Húzd oldalra a szobát</span>}</>;
 }

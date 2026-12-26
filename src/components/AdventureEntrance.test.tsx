@@ -75,35 +75,35 @@ describe("Authenticated portal and complete role menu", () => {
     expect(container.querySelector(".portal-login-panel")?.textContent).not.toContain(bubble?.textContent!);
     const callback=auth.onAuthStateChange.mock.calls[0][0];
     act(()=>callback("SIGNED_IN",{user:{id:"test"}}));
-    expect(bubble?.textContent).toContain("Na végre");
-    expect(container.querySelector(".portal-login-panel")?.textContent).not.toContain("Na végre");
+    expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
+    expect(container.querySelector(".ans-role-hub")).toBeNull();
   });
-  it("activates only after a session and enters the role hub after transition fallback", async () => {
+  it("opens the integrated room immediately when an existing session is validated", async () => {
     auth.getSession.mockResolvedValue({ data: { session: { user: { id: "test" } } } });
     await mount();
-    expect(container.querySelector("[data-active]")?.getAttribute("data-active")).toBe("true");
-    act(() => vi.advanceTimersByTime(3500));
-    expect(container.querySelector(".ans-role-hub")).not.toBeNull();
-    expect(container.querySelector(".ans-dm-hall")).toBeNull();
-    expect(container.querySelector(".ans-role-cards")?.querySelectorAll("button")).toHaveLength(2);
+    expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
+    expect(container.querySelector(".ans-role-hub")).toBeNull();
+    expect(container.querySelector("form")).toBeNull();
     expect(document.activeElement).toBe(container.querySelector("h1"));
   });
-  it("can skip the portal animation after authentication, not before", async () => {
+  it("opens the room directly on a real sign-in event and never exposes the role interstitial", async () => {
     await mount();
     expect(container.querySelector(".portal-login-continue")).toBeNull();
-    const callback = auth.onAuthStateChange.mock.calls[0][0];
+    const callback = auth.onAuthStateChange.mock.calls[0]![0];
     act(() => callback("SIGNED_IN", { user: { id: "test" } }));
-    click(".portal-login-continue");
-    expect(container.querySelector(".ans-role-hub")).not.toBeNull();
-  });
-  it("cancels the transition when the auth session ends", async () => {
-    await mount();
-    const callback = auth.onAuthStateChange.mock.calls[0][0];
-    act(() => callback("SIGNED_IN", { user: { id: "test" } }));
-    expect(container.querySelector("[data-active]")?.getAttribute("data-active")).toBe("true");
-    act(() => callback("SIGNED_OUT", null));
-    act(() => vi.advanceTimersByTime(4000));
+    expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
     expect(container.querySelector(".ans-role-hub")).toBeNull();
+    expect(container.querySelector(".portal-login-continue")).toBeNull();
+  });
+  it("returns to the login form when the direct room session ends", async () => {
+    await mount();
+    const callback = auth.onAuthStateChange.mock.calls[0]![0];
+    act(() => callback("SIGNED_IN", { user: { id: "test" } }));
+    expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
+    const menuCallback = auth.onAuthStateChange.mock.calls.at(-1)![0];
+    act(() => menuCallback("SIGNED_OUT", null));
+    expect(container.querySelector(".ans-immersive-room")).toBeNull();
+    expect(container.querySelector("form")).not.toBeNull();
   });
   it("opens each real character sheet destination and returns to the role hub", async () => {
     const select = await mount(vi.fn(), true);
@@ -237,6 +237,17 @@ describe("Authenticated portal and complete role menu", () => {
     expect(container.querySelector(".ans-interactive-scene")).toBeNull();
     click("[data-map-tool] button");
     expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
+  });
+  it("reveals hidden tabletop easter eggs without leaving the room",async()=>{
+    await mount(vi.fn(),true,"dm");
+    expect(container.querySelectorAll("[data-secret]")).toHaveLength(5);
+    click('[data-secret="lucky-die"]');
+    expect(container.querySelector(".ans-room-secret-message")?.textContent).toContain("Természetes húszas");
+    expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
+    click('[data-secret="ruin-rune"]');
+    expect(container.querySelector(".ans-room-secret-message")?.textContent).toContain("rúnát");
+    act(()=>vi.advanceTimersByTime(5300));
+    expect(container.querySelector(".ans-room-secret-message")).toBeNull();
   });
   it("logs out from the role hub and returns to the portal", async () => {
     await mount(vi.fn(), true);

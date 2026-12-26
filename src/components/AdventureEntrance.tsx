@@ -26,7 +26,7 @@ export function AdventureEntrance({ initiallyEntered = false, initialRoom = "pla
   const [signingOut, setSigningOut] = useState(false);
   const [notice, setNotice] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
-  const enter = useCallback(() => setPhase(previous => previous === "login" ? "roles" : previous), []);
+  const enter = useCallback(() => setPhase(previous => previous === "login" ? "dm" : previous), []);
   const inMenu = phase !== "login";
 
   useEffect(() => {
@@ -62,7 +62,7 @@ export function AdventureEntrance({ initiallyEntered = false, initialRoom = "pla
     }
   }
 
-  if (phase === "login") return <PortalLogin onEnter={enter} />;
+  if (phase === "login") return <PortalLogin onEnter={enter} direct />;
   return (
     <main className="ans-home ans-menu" data-phase={phase} data-static="true">
       <div className="ans-cinema">

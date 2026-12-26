@@ -6,7 +6,7 @@ import { WIZARD_ATTEMPT_MS } from "@/lib/portalWizardMotion";
 import { PortalCanvas } from "./PortalCanvas";
 import "./PortalLogin.css";
 
-export function PortalLogin({onEnter}:{onEnter:()=>void}) {
+export function PortalLogin({onEnter,direct=false}:{onEnter:()=>void;direct?:boolean}) {
   const [register,setRegister]=useState(false);
   const [email,setEmail]=useState("");
   const [password,setPassword]=useState("");
@@ -47,7 +47,7 @@ export function PortalLogin({onEnter}:{onEnter:()=>void}) {
     return ()=>{alive=false;mounted.current=false;subscription.unsubscribe();};
   },[setSession]);
   useEffect(()=>{if(active)return;const timer=window.setInterval(()=>setLine(nextWizardLine),WIZARD_ATTEMPT_MS);return ()=>window.clearInterval(timer);},[active]);
-  useEffect(()=>{if(!active)return;const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;const timer=window.setTimeout(enter,reduced?0:3500);return ()=>window.clearTimeout(timer);},[active,enter]);
+  useEffect(()=>{if(!active)return;if(direct){enter();return;}const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;const timer=window.setTimeout(enter,reduced?0:3500);return ()=>window.clearTimeout(timer);},[active,enter,direct]);
 
   async function login(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
