@@ -4,7 +4,7 @@ import { ROOM_IMAGE_WIDTH, ROOM_IMAGE_HEIGHT, initialRoomParty, roomPartyMembers
 import { initialGoblin, stepGoblin, goblinPose } from "@/lib/roomLife";
 import { initialNature, stepNature } from "@/lib/roomNature";
 import { createRoomNatureRenderer } from "./roomNatureRenderer";
-import { DIORAMA_SPRITES, nextDragon, drawDragon } from "./liveDioramaRenderer";
+import { DIORAMA_SPRITES, DRAGON_SPRITE, nextDragon, drawDragon } from "./liveDioramaRenderer";
 
 export const GOBLIN_SPRITE="/assets/dm-room/diorama/goblin.webp";
 export const INTEGRATED_ROOM_ART="/assets/dm-room/integrated-study.jpg";
@@ -21,7 +21,7 @@ export function IntegratedRoomParty(){
     const ctx=canvas.getContext("2d");if(!ctx)return;
     const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
     let disposed=false,frame=0,last=0,elapsed=0,state=initialRoomParty(),goblin=initialGoblin(),natureState=initialNature();
-    const images=Promise.all([loadImage(INTEGRATED_ROOM_ART),loadImage(GOBLIN_SPRITE).catch(()=>null),...DIORAMA_SPRITES.map(loadImage)]);
+    const images=Promise.all([loadImage(INTEGRATED_ROOM_ART),loadImage(GOBLIN_SPRITE).catch(()=>null),loadImage(DRAGON_SPRITE).catch(()=>null),...DIORAMA_SPRITES.map(loadImage)]);
     let dragon=nextDragon(0);
     let draw=()=>{};
     function tick(now:number){
@@ -30,7 +30,7 @@ export function IntegratedRoomParty(){
       frame=requestAnimationFrame(tick);
     }
     function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(!disposed&&!motion.matches&&!document.hidden)frame=requestAnimationFrame(tick);}
-    void images.then(([background,goblinSprite,...sprites])=>{
+    void images.then(([background,goblinSprite,dragonSprite,...sprites])=>{
       if(disposed||!background)return;
       const nature=createRoomNatureRenderer(background);
       const clip=(shape:readonly RoomPoint[])=>{ctx.beginPath();shape.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();};
@@ -81,7 +81,7 @@ export function IntegratedRoomParty(){
         }
         // Only occlusion patches, not an opaque duplicate room or miniature.
         for(const shape of RAILS)restore(shape);
-        ctx.save();const [left,top]=terrainPoint([180,115]);const [right,bottom]=terrainPoint([900,450]);ctx.translate(left,top);ctx.scale((right-left)/900,(bottom-top)/506);drawDragon(ctx,dragon,elapsed);ctx.restore();
+        ctx.save();const [left,top]=terrainPoint([180,115]);const [right,bottom]=terrainPoint([900,450]);ctx.translate(left,top);ctx.scale((right-left)/900,(bottom-top)/506);drawDragon(ctx,dragon,elapsed,dragonSprite);ctx.restore();
       };
       draw();setLive(true);sync();motion.addEventListener("change",sync);document.addEventListener("visibilitychange",sync);
     }).catch(()=>{/* The supplied static room remains visible if sprites cannot load. */});
