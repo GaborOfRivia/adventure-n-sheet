@@ -18,3 +18,7 @@
 
 .portal-scene,.portal-scene-canvas{position:absolute;inset:0;overflow:hidden;background:#151321}
 .portal-scene-status{position:absolute;z-index:1;top:12px;left:12px;right:auto;max-width:calc(100% - 24px);box-sizing:border-box;margin:0;padding:7px 10px;border:1px solid #82738f;border-radius:6px;color:#f5ead7;background:#151321e8;font-size:12px;line-height:1.4;pointer-events:none}
+
+/* Screen-space dialogue, anchored to the animated character's head. */
+.portal-wizard-speech{--speech-tail:34px;position:absolute;z-index:2;left:0;top:0;transform:translate3d(12px,64px,0);max-width:min(216px,calc(100% - 16px));box-sizing:border-box;padding:9px 13px;border:1px solid #8b7656;border-radius:12px;background:#f4e7cd;color:#2c231b;font:600 clamp(12px,2.7vw,15px)/1.4 Georgia,serif;text-align:center;box-shadow:0 6px 20px #0008;overflow-wrap:anywhere;pointer-events:none}
+.portal-wizard-speech::after{content:"";position:absolute;top:100%;left:var(--speech-tail);width:10px;height:10px;transform:translate(-50%,-55%) rotate(45deg);background:#f4e7cd;border-right:1px solid #8b7656;border-bottom:1px solid #8b7656}

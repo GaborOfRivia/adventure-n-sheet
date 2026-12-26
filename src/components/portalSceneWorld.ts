@@ -47,6 +47,7 @@ export function createPortalSceneWorld(onStatus?: (status: PortalAssetStatus) =>
   let mixer:THREE.AnimationMixer|undefined;
   let loadedWizard:THREE.Object3D|undefined;
   let spellFocus:THREE.Object3D|undefined;
+  let speechAnchor:THREE.Object3D|undefined;
   const focusPosition=new THREE.Vector3();
   const casting=createWizardCastingVfx();group.add(casting.group);
   function release(model:THREE.Object3D){
@@ -73,6 +74,7 @@ export function createPortalSceneWorld(onStatus?: (status: PortalAssetStatus) =>
       if(animate){
         loadedWizard=model;loadedWizard.rotation.y=wizardYaw;
         spellFocus=model.getObjectByName("SpellFocus");
+        speechAnchor=model.getObjectByName("SpeechAnchor");
         if(gltf.animations.length){
           mixer=new THREE.AnimationMixer(model);
           // Blender exports separate synchronized joint clips. All must play, not just the first.
@@ -88,6 +90,12 @@ export function createPortalSceneWorld(onStatus?: (status: PortalAssetStatus) =>
   key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-7;key.shadow.camera.right=7;key.shadow.camera.top=7;key.shadow.camera.bottom=-7;key.shadow.bias=-.00025;key.shadow.normalBias=.04;key.shadow.radius=3;
   return {
     group,
+    getSpeechPosition(target:THREE.Vector3) {
+      if(speechAnchor)return speechAnchor.getWorldPosition(target);
+      // Older custom GLBs and procedural fallback still have a head-relative anchor.
+      target.set(0,loadedWizard?2.48:2.55,0);
+      return (loadedWizard??wizard).localToWorld(target);
+    },
     update(seconds:number,progress:number,reducedMotion=false) {
       const amount=THREE.MathUtils.clamp(progress,0,1);
       energy.update(seconds,amount,reducedMotion);

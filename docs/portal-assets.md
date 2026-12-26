@@ -17,3 +17,9 @@ The canvas starts at up to 1.5× native pixel scale on coarse-pointer devices, w
 The original stylized character uses an articulated Blender object hierarchy and synchronized 4.5-second glTF joint curves for torso, neck, shoulders, elbows and wrists. The wizard is oriented toward the gateway by its world position, and the animated `SpellFocus` node anchors the staff light and magical bolt. Closed-portal attempts charge, travel and visibly fizzle; the authentication state remains the only input that opens the portal surface. Reduced-motion mode uses a still pose and disables the transient effects. This is a jointed prop/character rig, not a fully skinned facial or cloth simulation.
 
 [Character casting pose](wizard-casting-pose.png) and [portal composition render](wizard-portal-cast-preview.png) show the actual posed source artwork with offline lighting; the moving magical pulse is rendered in the web scene.
+
+## Wizard face, hands and dialogue
+
+The character's nose, cheekbones, brow and recessed eye sockets are built into a continuous head surface, and the beard has a shaped underlying mesh with fine strands. The enlarged casting palm has a separately readable set of fingers and thumb; the staff grip wraps fingers around the actual shaft. Dialogue is projected from the exported head-relative `SpeechAnchor` node into the 2D viewport, clamped within the scene, with the pointer directed at the head. No wizard dialogue appears inside the login card.
+
+[Face and hand preview](wizard-face-hands-preview.png) shows the generated model with offline studio lighting, not the live browser scene.

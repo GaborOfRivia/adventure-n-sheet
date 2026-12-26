@@ -69,7 +69,7 @@ def ell(name,p,s,m,parent,segments=32,rings=20):
     o=bpy.context.object;o.scale=s;return finish(o,name,m,parent)
 def strand(name,pts,r,m,parent,tip=1):
     bpy.ops.object.select_all(action='DESELECT')
-    c=bpy.data.curves.new(name,'CURVE');c.dimensions='3D';c.resolution_u=9;c.bevel_depth=r;c.bevel_resolution=2
+    c=bpy.data.curves.new(name,'CURVE');c.dimensions='3D';c.resolution_u=9;c.bevel_depth=r;c.bevel_resolution=2;c.use_fill_caps=True
     sp=c.splines.new('BEZIER');sp.bezier_points.add(len(pts)-1)
     for i,(b,p) in enumerate(zip(sp.bezier_points,pts)):
         b.co=p;b.handle_left_type='AUTO';b.handle_right_type='AUTO'
@@ -147,45 +147,95 @@ for side in [-1,1]:
     for j in range(5):
         z=.32+j*.108;x=side*(.14-.007*j)
         strand('Fine stitched leaf motif',[(x,-.21,z),(x+side*.019,-.225,z+.019),(x,-.215,z+.038),(x-side*.014,-.226,z+.017),(x,-.21,z)],.0035,trim,root)
-# Neck, shaped skull and smaller adult facial features.
-ell('Neck',(0,0,1.525),(.076,.070,.105),skin,head)
-skull=ell('Sculpted head',(0,0,1.685),(.138,.122,.177),skin,head,48,32)
-for v in skull.data.vertices:
-    z=v.co.z
-    # Narrow chin and subtle cheekbone taper. Keep the profile curved, not spherical.
-    if z<-.22:v.co.x*=.86+.12*(z+1)/.78
-    if v.co.y<-.3 and -.25<z<.38:v.co.y*=1.025
-ell('Back hair',(0,.043,1.695),(.144,.108,.174),hair,head,32,20)
-ell('Nose bridge',(0,-.116,1.694),(.024,.033,.061),skin,head)
-ell('Nose tip',(0,-.148,1.66),(.027,.027,.025),skin,head)
-eye_white=mat('Warm ivory sclera',(.49,.43,.35),.55)
-iris=mat('Muted brown iris',(.063,.043,.027),.5)
+# Continuous aged human facial surface, with a sculpted nose and recessed eye sockets.
+ell('Neck',(0,.009,1.525),(.066,.065,.105),skin,head)
+profile=np.array([(1.505,.006,.014,.006),(1.535,.068,.071,.003),(1.57,.097,.100,.003),(1.61,.116,.115,.006),(1.65,.132,.125,.009),(1.69,.135,.127,.012),(1.73,.130,.124,.012),(1.77,.132,.124,.013),(1.81,.121,.113,.016),(1.85,.077,.074,.019),(1.875,.003,.004,.021)])
+def profile_at(z):
+    return [float(np.interp(z,profile[:,0],profile[:,j])) for j in (1,2,3)]
+def g(x,z,cx,cz,sx,sz):
+    return math.exp(-((x-cx)/sx)**2-((z-cz)/sz)**2)
+def relief(x,z):
+    # The nose bridge, tip, brow, cheekbones, lips and chin are sculpted into a single surface.
+    v=.034*g(x,z,0,1.705,.018,.046)+.046*g(x,z,0,1.662,.024,.021)
+    v+=.008*g(x,z,0,1.616,.045,.02)+.012*g(x,z,0,1.563,.047,.021)
+    for side in [-1,1]:
+        v+=.012*g(x,z,side*.018,1.651,.012,.014)
+        v+=.012*g(x,z,side*.047,1.753,.033,.017)
+        v+=.009*g(x,z,side*.081,1.661,.030,.026)
+        v-=.013*g(x,z,side*.047,1.722,.028,.018)
+        v-=.004*g(x,z,side*.056,1.616,.023,.02)
+    return v
+def facial_y(x,z):
+    rx,ry,cy=profile_at(z)
+    front=math.sqrt(max(0,1-(x/max(rx,.001))**2))
+    return cy-ry*front-relief(x,z)*front**3
+v=[];faces=[];rows=72;cols=96
+for i in range(rows+1):
+    z=profile[0,0]+(profile[-1,0]-profile[0,0])*i/rows
+    rx,ry,cy=profile_at(z)
+    for j in range(cols):
+        a=2*pi*j/cols;x=rx*cos(a);y=cy+ry*sin(a)
+        y-=relief(x,z)*max(0,-sin(a))**3
+        v.append((x,y,z))
+for i in range(rows):
+    for j in range(cols):
+        k=i*cols+j;l=i*cols+(j+1)%cols;faces.append((k,l,l+cols,k+cols))
+faces.extend([tuple(reversed(range(cols))),tuple(range(rows*cols,(rows+1)*cols))])
+mesh=bpy.data.meshes.new('Continuous sculpted face');mesh.from_pydata(v,[],faces);mesh.update()
+skull=bpy.data.objects.new('Continuous sculpted face',mesh);bpy.context.collection.objects.link(skull);finish(skull,'Continuous sculpted face',skin,head)
+ell('Hair at nape',(0,.052,1.69),(.134,.097,.165),hair,head,40,28)
+eye_white=mat('Muted ivory sclera',(.36,.32,.27),.55)
+iris=mat('Storm grey iris',(.078,.081,.077),.5)
 dark=mat('Dark pupil',(.009,.007,.005),.44)
+ear_shade=mat('Ear inner skin',(.28,.134,.088),.85)
+lip=mat('Muted warm lip',(.25,.105,.068),.86)
+metal=mat('Dark bronze spectacles',(.14,.10,.060),.48,.65)
 for side in [-1,1]:
-    # The cheeks are part of the continuous sculpted skull, not separate round pieces.
-    ell('Ear',(side*.133,.006,1.675),(.029,.032,.054),skin,head)
-    ell('Ear recess',(side*.144,-.015,1.674),(.014,.012,.026),skin,head)
-    ell('Eye',(side*.049,-.113,1.724),(.028,.014,.014),eye_white,head)
-    ell('Iris',(side*.049,-.126,1.724),(.008,.003,.009),iris,head)
-    ell('Pupil',(side*.049,-.129,1.724),(.004,.002,.006),dark,head)
-    strand('Upper eyelid',[(side*.025,-.119,1.727),(side*.049,-.129,1.739),(side*.075,-.119,1.729)],.004,skin,head)
-    strand('Fine grey eyebrow',[(side*.026,-.112,1.755),(side*.048,-.124,1.763),(side*.080,-.111,1.756)],.007,hair,head,.55)
-    strand('Wire spectacles',[(side*.048+.036*cos(a*2*pi/30),-.145,1.723+.027*sin(a*2*pi/30)) for a in range(31)],.0032,trim,head)
-    strand('Glasses temple',[(side*.084,-.145,1.727),(side*.129,-.063,1.731),(side*.14,.005,1.715)],.0026,trim,head)
-    for j in range(5):
-        x=side*(.112+.004*j)
-        strand('Temple hair',[(x,.015,1.789),(x+side*.018,-.015,1.705),(x*.89,-.055,1.601)],.0065,hair_light,head,.37)
-    strand('Natural moustache',[(0,-.166,1.635),(side*.042,-.171,1.621),(side*.092,-.137,1.598),(side*.10,-.103,1.579)],.015,hair_light,head,.35)
-    strand('Cheek wrinkle',[(side*.079,-.102,1.706),(side*.095,-.099,1.697),(side*.108,-.079,1.695)],.0024,skin,head,.5)
-strand('Wire bridge',[(-.012,-.145,1.724),(0,-.159,1.738),(.012,-.145,1.724)],.003,trim,head)
-# An overlapping beard volume and individually tapered locks break up the comb-like profile.
-beard=ell('Underlying beard volume',(0,-.105,1.477),(.102,.068,.126),hair,head)
-for v in beard.data.vertices:
-    if v.co.z<0:v.co.x*=.70+.30*(v.co.z+1)
-for i in range(48):
-    u=(i-23.5)/23.5;x=u*.105;length=.245-.052*abs(u)+.041*sin(i*1.74)
-    y=-.127-.039*(1-abs(u))-.011*sin(i*2.7)
-    strand('Tapered beard lock',[(x,y,1.592),(x*1.03+.009*cos(i),y-.027,1.51+.016*sin(i)),(x*.78+.013*sin(i),y-.028+.012*cos(i*3),1.44+.026*cos(i)),(x*.43+.017*sin(i*2),y+.023,1.592-length)],.0065+.003*(i%3),hair_light if i%5 else hair,head,.1)
+    ell('Pinna',(side*.13,.008,1.676),(.022,.031,.047),skin,head)
+    ell('Auricle recess',(side*.145,-.005,1.674),(.010,.018,.028),ear_shade,head)
+    strand('Ear helix',[(side*.143,-.019,1.702),(side*.154,-.014,1.719),(side*.158,.012,1.699),(side*.146,.022,1.656)],.0045,skin,head,.45)
+    ex=side*.048;ez=1.722;ey=facial_y(ex,ez)-.002
+    # The eyeball sits within the recessed socket; lids obscure the top and bottom.
+    ell('Inset eye',(ex,ey,ez),(.024,.012,.012),eye_white,head)
+    ell('Iris',(ex,ey-.0115,ez),(.007,.0022,.008),iris,head)
+    ell('Pupil',(ex,ey-.0135,ez),(.0032,.0012,.0048),dark,head)
+    for lid in [-1,1]:
+        strand('Upper eyelid' if lid>0 else 'Lower eyelid',[(ex-.025,facial_y(ex-.025,ez),ez),(ex-.012,ey-.013,ez+lid*.008),(ex,ey-.015,ez+lid*.010),(ex+.014,ey-.012,ez+lid*.007),(ex+.025,facial_y(ex+.025,ez),ez)],.0033 if lid>0 else .0027,skin,head,.75)
+    for j in range(8):
+        x=side*(.022+j*.007);z=1.754+.007*sin(j/7*pi)
+        strand('Individual brow hair',[(x,facial_y(x,z)-.002,z),(x+side*.007,facial_y(x,z)-.004,z+.005)],.0018,hair,head,.3)
+    # Smaller, thin oval frames sit in front of the eyes rather than dominating the face.
+    frame_y=-.144
+    strand('Thin oval spectacles',[(ex+.032*cos(a*2*pi/36),frame_y,ez+.021*sin(a*2*pi/36)) for a in range(37)],.002,metal,head)
+    strand('Glasses temple',[(side*.080,frame_y,ez),(side*.121,-.060,ez+.006),(side*.139,.005,ez-.002)],.0019,metal,head)
+    for j in range(7):
+        x=side*(.11+.003*j)
+        strand('Temple hair',[(x,.015,1.79),(x+side*.012,-.018,1.71),(x*.9,-.055,1.602)],.004,hair_light,head,.22)
+    # Subtle nasolabial and eye creases, integrated to the skin surface.
+    for j in range(2):
+        x1=side*(.069+.006*j);z1=1.698-.006*j
+        strand('Age crease',[(x1,facial_y(x1,z1)-.0018,z1),(x1+side*.022,facial_y(x1+side*.022,z1-.009)-.0015,z1-.009)],.0016,ear_shade,head,.28)
+    strand('Layered moustache',[(0,-.153,1.629),(side*.039,-.157,1.618),(side*.079,-.139,1.602),(side*.087,-.117,1.583)],.0105,hair_light,head,.28)
+strand('Fine spectacles bridge',[(-.016,-.144,1.722),(0,-.156,1.733),(.016,-.144,1.722)],.002,metal,head)
+strand('Relaxed mouth', [(-.038,facial_y(-.038,1.609)-.001,1.609),(0,facial_y(0,1.607)-.003,1.607),(.038,facial_y(.038,1.609)-.001,1.609)],.0034,lip,head,.75)
+# Continuous asymmetrical beard volume with fine wavy surface grooves and tapered edges.
+beard_rings=[(1.335,.016,.018,-.095),(1.363,.045,.039,-.112),(1.41,.077,.060,-.114),(1.46,.092,.065,-.111),(1.51,.111,.056,-.092),(1.55,.120,.042,-.067),(1.59,.094,.035,-.09),(1.611,.051,.021,-.11)]
+v=[];faces=[];cols=64
+for j,(z,rx,ry,cy) in enumerate(beard_rings):
+    for i in range(cols):
+        a=i*2*pi/cols;w=1+.042*sin(14*a+j*.9)+.023*sin(23*a-j*.5)
+        v.append((rx*cos(a)*w+.009*sin(j*.7),cy+ry*sin(a)*w,z+.004*sin(a*7+j)))
+for j in range(len(beard_rings)-1):
+    for i in range(cols):
+        k=j*cols+i;l=j*cols+(i+1)%cols;faces.append((k,l,l+cols,k+cols))
+faces.extend([tuple(reversed(range(cols))),tuple(range((len(beard_rings)-1)*cols,len(v)))])
+mesh=bpy.data.meshes.new('Sculpted beard');mesh.from_pydata(v,[],faces);mesh.update()
+beard=bpy.data.objects.new('Sculpted beard',mesh);bpy.context.collection.objects.link(beard);finish(beard,'Sculpted beard',hair_light,head)
+sub=beard.modifiers.new('Smooth beard volume','SUBSURF');sub.levels=1;sub.render_levels=1
+for i in range(35):
+    u=(i-17)/17;x=u*.099;endz=1.355+.072*abs(u)+.016*sin(i*1.9)
+    y=-.119-.023*(1-abs(u))
+    strand('Fine beard surface strand',[(x,y,1.587),(x*.99+.004*sin(i),-.149-.022*(1-abs(u)),1.52),(x*.64+.008*cos(i),-.158-.016*(1-abs(u)),1.44),(x*.28+.008*sin(i*2),-.122,endz)],.0037+.001*(i%3),hair if i%5==0 else hair_light,head,.12)
 # Asymmetric felt brim and a smaller bent hat with irregular fabric folds.
 garment('Soft bent felt hat',[(1.828,.14,.123,0),(1.846,.30,.242,0),(1.861,.325,.258,.007),(1.874,.155,.14,0),(1.94,.152,.135,0),(2.08,.126,.112,.025),(2.22,.075,.069,.075),(2.33,.034,.033,.13),(2.37,.003,.003,.19)],cloth,head,.06)
 strand('Weathered hat leather band',[(.153*cos(a*2*pi/40),.133*sin(a*2*pi/40),1.935) for a in range(41)],.012,leather,head)
@@ -201,16 +251,25 @@ for side,label in [(1,'Casting'),(-1,'Staff')]:
     upper=joint(label+'Shoulder',shoulder,torso);lower=joint(label+'Elbow',elbow,upper);hand=joint(label+'Wrist',wrist,lower)
     sleeve(label+' upper sleeve',[shoulder,(side*.27,-.015,1.33),(side*.29,-.019,1.24),elbow,(side*.304,-.04,1.13)],[.103,.106,.094,.084,.085],cloth,upper)
     sleeve(label+' draped forearm',[(side*.303,-.02,1.17),elbow,(side*.31,-.10,1.09),(side*.32,-.17,1.055),wrist],[.081,.087,.081,.072,.061],cloth,lower)
-    ell(label+' palm',(side*.322,-.225,1.012),(.041,.032,.053),skin,hand)
-    # Individual tapered fingers, rather than spherical mitten hands.
-    for j in range(4):
-        x=side*.322+(j-1.5)*.019
-        if label=='Casting':
-            points=[(x,-.233,1.003),(x+(.002*j),-.258,.975),(x+(.005*j),-.30,.964+.007*abs(j-1))]
-        else:
-            points=[(x,-.238,1.003),(x,-.263,.981),(x,-.285,1.008)]
-        strand(label+' finger',points,.008,skin,hand,.55)
-    strand(label+' thumb',[(side*.292,-.235,1.027),(side*.276,-.255,1.008),(side*.286,-.272,.992)],.011,skin,hand,.62)
+    # Adult-proportioned palm, distinct knuckles, articulated-length fingers and an opposable thumb.
+    ell(label+' wrist',(side*.322,-.201,1.043),(.037,.038,.045),skin,hand)
+    if label=='Casting':
+        palm=ell('Casting open palm',(side*.322,-.248,1.017),(.054,.057,.032),skin,hand,40,24)
+        for v in palm.data.vertices:
+            if v.co.y<-.1:v.co.x*=.93+.07*(v.co.y+1)
+        lengths=[.078,.102,.094,.066]
+        for j,length in enumerate(lengths):
+            x=side*.322+(j-1.5)*.024
+            fan=(j-1.5)*.014
+            pts=[(x,-.277,1.007),(x+fan*.32,-.302,1.002),(x+fan*.7,-.277-length*.7,.988),(x+fan,-.277-length,.968+.012*abs(j-1))]
+            strand('Casting finger '+str(j+1),pts,.0117 if j<3 else .0095,skin,hand,.66)
+        strand('Casting opposable thumb',[(side*.277,-.234,1.021),(side*.256,-.255,1.018),(side*.249,-.282,1.005),(side*.255,-.30,.998)],.014,skin,hand,.62)
+    else:
+        ell('Staff gripping palm',(-.302,-.223,1.036),(.040,.034,.057),skin,hand,40,24)
+        for j in range(4):
+            z=1.081-j*.025
+            strand('Staff wrapped finger '+str(j+1),[(-.300,-.247,z),(-.325,-.282,z-.003),(-.358,-.284,z-.009),(-.372,-.251,z-.013),(-.348,-.231,z-.012)],.0118 if j<3 else .0097,skin,hand,.66)
+        strand('Staff opposable thumb',[(-.286,-.231,1.095),(-.304,-.258,1.102),(-.334,-.282,1.088),(-.350,-.278,1.073)],.014,skin,hand,.64)
     arms[label]=(upper,lower,hand)
 staff_hand=arms['Staff'][2]
 # Staff is attached to the wrist. Its named tip socket drives the browser's spell burst.
@@ -221,6 +280,8 @@ for side in [-1,1]:
     strand('Staff crown branch',[(-.347,-.24,1.96),(-.40+side*.055,-.23,2.07),(-.43+side*.063,-.23,2.22),(-.43+side*.028,-.23,2.29)],.016,wood,staff_hand,.45)
 strand('Bound leather grip',[(-.335+.034*cos(a*2*pi/30),-.253+.034*sin(a*2*pi/30),.96+a*.0045) for a in range(31)],.006,leather,staff_hand)
 joint('SpellFocus',(-.43,-.23,2.23),staff_hand)
+# Projected dialogue uses a stable anchor that follows the animated head, above the hat.
+joint('SpeechAnchor',(0,0,2.48),head)
 # One 4.5-second cast/recover cycle. Joint rotations are exported as real glTF animation channels.
 scene=bpy.context.scene;scene.render.fps=30;scene.frame_start=1;scene.frame_end=136
 cast_shoulder,cast_elbow,cast_wrist=arms['Casting']
