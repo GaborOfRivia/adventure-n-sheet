@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { PARTY_IDS } from "@/lib/ambientParty";
 import { ROOM_IMAGE_WIDTH, ROOM_IMAGE_HEIGHT, initialRoomParty, roomPartyMembers, stepRoomParty, terrainPoint, type RoomPoint } from "@/lib/integratedRoomParty";
-import { ROOM_WATER_MASKS, initialGoblin, stepGoblin, goblinPose } from "@/lib/roomLife";
+import { initialGoblin, stepGoblin, goblinPose } from "@/lib/roomLife";
+import { initialNature, stepNature } from "@/lib/roomNature";
+import { createRoomNatureRenderer } from "./roomNatureRenderer";
 import { DIORAMA_SPRITES } from "./liveDioramaRenderer";
 
 export const GOBLIN_SPRITE="/assets/dm-room/diorama/goblin.webp";
@@ -18,32 +20,25 @@ export function IntegratedRoomParty(){
     const canvas=ref.current;if(!canvas||typeof CanvasRenderingContext2D==="undefined"||typeof window.matchMedia!=="function")return;
     const ctx=canvas.getContext("2d");if(!ctx)return;
     const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
-    let disposed=false,frame=0,last=0,elapsed=0,state=initialRoomParty(),goblin=initialGoblin();
+    let disposed=false,frame=0,last=0,elapsed=0,state=initialRoomParty(),goblin=initialGoblin(),natureState=initialNature();
     const images=Promise.all([loadImage(INTEGRATED_ROOM_ART),loadImage(GOBLIN_SPRITE).catch(()=>null),...DIORAMA_SPRITES.map(loadImage)]);
     let draw=()=>{};
     function tick(now:number){
       frame=0;if(disposed||motion.matches||document.hidden)return;
-      if(!last||now-last>=33){const dt=last?Math.min(.2,(now-last)/1000):0;last=now;state=stepRoomParty(state,dt);goblin=stepGoblin(goblin,dt);elapsed+=dt;draw();}
+      if(!last||now-last>=33){const dt=last?Math.min(.2,(now-last)/1000):0;last=now;state=stepRoomParty(state,dt);goblin=stepGoblin(goblin,dt);natureState=stepNature(natureState,dt);elapsed+=dt;draw();}
       frame=requestAnimationFrame(tick);
     }
     function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(!disposed&&!motion.matches&&!document.hidden)frame=requestAnimationFrame(tick);}
     void images.then(([background,goblinSprite,...sprites])=>{
       if(disposed||!background)return;
+      const nature=createRoomNatureRenderer(background);
       const clip=(shape:readonly RoomPoint[])=>{ctx.beginPath();shape.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();};
-      const restore=(shape:readonly RoomPoint[])=>{ctx.save();clip(shape);ctx.drawImage(background,0,0,ROOM_IMAGE_WIDTH,ROOM_IMAGE_HEIGHT);ctx.restore();};
+      const restore=(shape:readonly RoomPoint[])=>{ctx.save();clip(shape);ctx.drawImage(background,0,0,ROOM_IMAGE_WIDTH,ROOM_IMAGE_HEIGHT);ctx.drawImage(nature.canvas,0,0);ctx.restore();};
       draw=()=>{
         ctx.clearRect(0,0,ROOM_IMAGE_WIDTH,ROOM_IMAGE_HEIGHT);
-        // Local displacement of the actual water pixels: neither the landscape
-        // nor the shore, trees, props or bridge move.
-        if(elapsed>0)ROOM_WATER_MASKS.forEach((shape,i)=>{
-          ctx.save();clip(shape);
-          const phase=elapsed*1.7+i*1.5;
-          ctx.globalAlpha=.48;
-          ctx.drawImage(background,Math.sin(phase)*2.1,Math.cos(phase*.83)*1.25,ROOM_IMAGE_WIDTH,ROOM_IMAGE_HEIGHT);
-          ctx.globalAlpha=.17;
-          ctx.drawImage(background,Math.sin(phase*1.4+1)*1.45,Math.sin(phase*.72)*1.6,ROOM_IMAGE_WIDTH,ROOM_IMAGE_HEIGHT);
-          ctx.restore();
-        });
+        // A live flow field and damped elastic canopies are independent of
+        // the static photograph and never modify the VTT or room state.
+        nature.render(natureState);ctx.drawImage(nature.canvas,0,0);
         // Subtle, fleeting rune in the ruin: an actual ambient easter egg.
         const pulse=Math.max(0,Math.sin((elapsed%19)/19*Math.PI*2))**16;
         if(pulse>.03){
