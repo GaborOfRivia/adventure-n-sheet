@@ -21,10 +21,10 @@ function polygon(ctx:CanvasRenderingContext2D,points:readonly DioramaPoint[]){ct
 function image(src:string):Promise<HTMLImageElement>{return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});}
 
 type DragonFlight = { start:number; duration:number; direction:number; lane:number };
-function nextDragon(now:number):DragonFlight {
-  return {start:now+18+Math.random()*32,duration:9+Math.random()*4,direction:Math.random()<.5?1:-1,lane:105+Math.random()*65};
+export function nextDragon(now:number):DragonFlight {
+  return {start:now+(now===0?3:18+Math.random()*20),duration:9+Math.random()*4,direction:Math.random()<.5?1:-1,lane:105+Math.random()*65};
 }
-function drawDragon(ctx:CanvasRenderingContext2D,flight:DragonFlight,elapsed:number){
+export function drawDragon(ctx:CanvasRenderingContext2D,flight:DragonFlight,elapsed:number){
   const t=(elapsed-flight.start)/flight.duration;
   if(t<0||t>1)return;
   const x=flight.direction===1?-100+1100*t:1000-1100*t;
