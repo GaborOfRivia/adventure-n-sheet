@@ -26,7 +26,7 @@ export function IntegratedRoomParty(){
     let draw=()=>{};
     function tick(now:number){
       frame=0;if(disposed||motion.matches||document.hidden)return;
-      if(!last||now-last>=33){const dt=last?Math.min(.2,(now-last)/1000):0;last=now;state=stepRoomParty(state,dt);goblin=stepGoblin(goblin,dt);natureState=stepNature(natureState,dt);elapsed+=dt;if(elapsed>dragon.start+dragon.duration)dragon=nextDragon(elapsed);draw();}
+      if(!last||now-last>=33){const dt=last?Math.min(.2,(now-last)/1000):0;last=now;state=stepRoomParty(state,dt);goblin=stepGoblin(goblin,dt);natureState=stepNature(natureState,dt);elapsed+=dt;if(elapsed>dragon.start+dragon.duration)dragon=nextDragon(elapsed,dragon);draw();}
       frame=requestAnimationFrame(tick);
     }
     function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(!disposed&&!motion.matches&&!document.hidden)frame=requestAnimationFrame(tick);}
