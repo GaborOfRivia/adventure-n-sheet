@@ -6,6 +6,7 @@ import { initialNature, stepNature, WIND_TREES } from "@/lib/roomNature";
 import { createRoomNatureRenderer } from "./roomNatureRenderer";
 import { DIORAMA_SPRITES, DRAGON_SPRITE, nextDragon, drawDragon } from "./liveDioramaRenderer";
 
+export const GOBLIN_SHEET="/assets/dm-room/diorama/goblin-spritesheet.png";
 export const GOBLIN_SPRITE="/assets/dm-room/diorama/goblin.webp";
 export const INTEGRATED_ROOM_ART="/assets/dm-room/integrated-study.jpg";
 // The foreground bridge rail and posts are restored from the same exact photograph,
@@ -23,7 +24,7 @@ export function IntegratedRoomParty(){
     const ctx=canvas.getContext("2d");if(!ctx)return;
     const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
     let disposed=false,frame=0,last=0,elapsed=0,state=initialRoomParty(),goblin=initialGoblin(),natureState=initialNature();
-    const images=Promise.all([loadImage(INTEGRATED_ROOM_ART),loadImage(GOBLIN_SPRITE).catch(()=>null),loadImage(DRAGON_SPRITE).catch(()=>null),...DIORAMA_SPRITES.map(loadImage)]);
+    const images=Promise.all([loadImage(INTEGRATED_ROOM_ART),loadImage(GOBLIN_SPRITE).catch(()=>null),loadImage(GOBLIN_SHEET).catch(()=>null),loadImage(DRAGON_SPRITE).catch(()=>null),...DIORAMA_SPRITES.map(loadImage)]);
     let dragon=nextDragon(0);
     let draw=()=>{};
     function tick(now:number){
@@ -32,7 +33,7 @@ export function IntegratedRoomParty(){
       frame=requestAnimationFrame(tick);
     }
     function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(!disposed&&!motion.matches&&!document.hidden)frame=requestAnimationFrame(tick);}
-    void images.then(([background,goblinSprite,dragonSprite,...sprites])=>{
+    void images.then(([background,goblinSprite,goblinSheet,dragonSprite,...sprites])=>{
       if(disposed||!background)return;
       const nature=createRoomNatureRenderer(background);
       const clip=(shape:readonly RoomPoint[])=>{ctx.beginPath();shape.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();};
@@ -51,7 +52,15 @@ export function IntegratedRoomParty(){
         // One goblin at a time; it peeks out, watches, and hides. Cover pixels
         // are drawn back over it before the adventurers are rendered.
         const pose=goblinPose(goblin);
-        if(pose&&goblinSprite){
+        if(pose&&goblinSheet){
+          const fw=goblinSheet.naturalWidth/8,fh=goblinSheet.naturalHeight/4;
+          const progress=Math.min(1,goblin.elapsed/goblin.duration);
+          const row=goblin.phase==="emerging"?(progress<.55?0:1):goblin.phase==="watching"?2:3;
+          const index=row===0?Math.floor(goblin.elapsed*10)%8:row===1?Math.min(7,Math.floor((progress-.55)/.45*8)):row===2?Math.floor(goblin.elapsed*5)%8:Math.min(7,Math.floor(progress*8));
+          const h=26,w=h*fw/fh;
+          ctx.save();ctx.globalAlpha=pose.visibility;ctx.fillStyle="rgba(20,14,9,.38)";ctx.beginPath();ctx.ellipse(pose.x,pose.y+.7,w*.21,1.3,0,0,Math.PI*2);ctx.fill();
+          ctx.translate(pose.x,pose.y);ctx.scale(pose.facing,1);ctx.drawImage(goblinSheet,index*fw,row*fh,fw,fh,-w/2,-h*.98,w,h);ctx.restore();restore(pose.cover);
+        }else if(pose&&goblinSprite){
           const height=21.5, width=height*goblinSprite.width/goblinSprite.height;
           const walking=goblin.phase!=="watching";
           const stride=goblin.elapsed*(goblin.phase==="retreating"?19:13);
