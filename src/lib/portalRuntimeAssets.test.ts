@@ -29,9 +29,12 @@ describe("Production portal assets", () => {
         expect(document.nodes.some((node: {name?: string}) => node.name==="SpeechAnchor")).toBe(true);
         const names = new Set(document.nodes.map((node: {name?: string}) => node.name));
         for (const name of ["Broad weathered patched witch hat", "Open layered indigo outer coat", "Faceted amethyst focus", "Orbital bronze crystal ring", "Continuous casting hand", "Continuous staff hand", "Hand-sewn left coat repair", "Hand-sewn right coat repair"]) expect(names.has(name)).toBe(true);
-        for (const name of ["Reference mapped aged facial detail", "Reference mapped silver beard detail"]) {
+        for (const name of ["Hand-painted warm stylized skin", "Hand-painted silver beard"]) {
           expect(document.materials.some((material: {name?: string; pbrMetallicRoughness?: {baseColorTexture?: unknown}}) => material.name === name && Boolean(material.pbrMetallicRoughness?.baseColorTexture))).toBe(true);
         }
+        // No photographic facial image is projected onto the character.
+        expect(document.images.some((img: {name?: string}) => img.name === "wizard")).toBe(false);
+        for (const name of ["Dimensional friendly eye", "Soft upturned smile", "Sculpted flowing silver curl"]) expect(names.has(name)).toBe(true);
         const durations=document.animations.flatMap((clip: {samplers: Array<{input:number}>})=>clip.samplers.map(sampler=>document.accessors[sampler.input].max?.[0]));
         expect(durations.length).toBeGreaterThanOrEqual(8);
         for (const duration of durations) expect(duration).toBeCloseTo(13.5,1);
