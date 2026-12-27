@@ -18,6 +18,7 @@ export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,
   const camera=new THREE.PerspectiveCamera(43,1,.08,70);
   const frameRoom=()=>setRoomPreviewVisibility(world.scene,preview);
   frameRoom();
+  const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
   let disposed=false,lost=false,frame=0,animationFrame=0,lastAnimationTime=0;
   let previousWidth=0,previousHeight=0,inView=true;
   const render=()=>{
@@ -45,7 +46,7 @@ export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,
   };
   const schedule=()=>{if(disposed||lost)return;cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{try{render();}catch{lost=true;onLost();}});};
   const stopAnimation=()=>{cancelAnimationFrame(animationFrame);animationFrame=0;};
-  const canAnimate=()=>!disposed&&!lost&&inView&&!document.hidden&&host.isConnected&&world.hasFire();
+  const canAnimate=()=>!disposed&&!lost&&inView&&!document.hidden&&!reducedMotion.matches&&host.isConnected&&world.hasFire();
   const animate=(now:number)=>{
     animationFrame=0;if(!canAnimate())return;
     if(now-lastAnimationTime>=1000/FIREPLACE_FPS[mobile?"mobile":"desktop"]){
@@ -56,6 +57,7 @@ export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,
   };
   const startAnimation=()=>{if(animationFrame===0&&canAnimate()){lastAnimationTime=0;animationFrame=requestAnimationFrame(animate);}};
   const onVisibilityChange=()=>{if(document.hidden)stopAnimation();else{startAnimation();schedule();}};
+  const onReducedMotion=()=>{if(reducedMotion.matches)stopAnimation();else startAnimation();};
   const contextLost=(event:Event)=>{event.preventDefault();lost=true;cancelAnimationFrame(frame);stopAnimation();onLost();};
   renderer.domElement.addEventListener("webglcontextlost",contextLost);
   host.appendChild(renderer.domElement);
@@ -66,13 +68,14 @@ export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,
   }):null;
   viewObserver?.observe(host);
   document.addEventListener("visibilitychange",onVisibilityChange);
+  reducedMotion.addEventListener("change",onReducedMotion);
   // Only decorative fire redraws continuously; all other room variants stay on-demand.
   try {render();startAnimation();}
-  catch(error){observer.disconnect();viewObserver?.disconnect();document.removeEventListener("visibilitychange",onVisibilityChange);stopAnimation();renderer.domElement.removeEventListener("webglcontextlost",contextLost);world.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();throw error;}
+  catch(error){observer.disconnect();viewObserver?.disconnect();document.removeEventListener("visibilitychange",onVisibilityChange);reducedMotion.removeEventListener("change",onReducedMotion);stopAnimation();renderer.domElement.removeEventListener("webglcontextlost",contextLost);world.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();throw error;}
   return {
     update(next:RoomAppearance,nextLight?:RoomTheme["light"]){if(disposed||lost)return;try{renderer.shadowMap.enabled=nextLight?.shadows??true;world.update(next,nextLight);frameRoom();schedule();if(world.hasFire())startAnimation();else stopAnimation();}catch{lost=true;onLost();}},
     dispose(){
-      if(disposed)return;disposed=true;cancelAnimationFrame(frame);stopAnimation();observer.disconnect();viewObserver?.disconnect();document.removeEventListener("visibilitychange",onVisibilityChange);
+      if(disposed)return;disposed=true;cancelAnimationFrame(frame);stopAnimation();observer.disconnect();viewObserver?.disconnect();document.removeEventListener("visibilitychange",onVisibilityChange);reducedMotion.removeEventListener("change",onReducedMotion);
       renderer.domElement.removeEventListener("webglcontextlost",contextLost);
       world.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
     },

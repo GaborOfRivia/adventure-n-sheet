@@ -7,7 +7,7 @@ const browser=await chromium.launch();
 const url="http://127.0.0.1:4178/tests/room-theme-browser/index.html";
 try{
   for(const [width,height] of [[390,844],[320,568],[1440,900]]){
-    const context=await browser.newContext({viewport:{width,height},isMobile:width<500,hasTouch:width<500,deviceScaleFactor:1});
+    const context=await browser.newContext({viewport:{width,height},isMobile:width<500,hasTouch:width<500,deviceScaleFactor:1,reducedMotion:"reduce"});
     const page=await context.newPage();
     await page.goto(url);
     const workspace=page.locator(".ans-battlemap");
