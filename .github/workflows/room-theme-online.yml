@@ -1,0 +1,74 @@
+name: Authenticated room theme realtime
+on:
+  pull_request:
+    paths:
+      - 'src/lib/roomThemeClient*'
+      - 'src/lib/useRoomTheme*'
+      - 'src/components/RoomThemePicker*'
+      - 'src/components/BattlemapWorkspace.tsx'
+      - 'src/components/SharedMap.tsx'
+      - 'supabase/migrations/**'
+      - 'tests/room-theme-online/**'
+      - '.github/workflows/room-theme-online.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  room-online:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.8.0
+      - run: bun install --frozen-lockfile
+      - name: Start disposable Supabase (no remote link)
+        run: |
+          supabase --version
+          supabase init --help
+          supabase start --help
+          supabase status --help
+          mkdir -p "$RUNNER_TEMP/room-supabase"
+          cd "$RUNNER_TEMP/room-supabase"
+          supabase init
+          mkdir -p supabase/migrations
+          cp "$GITHUB_WORKSPACE"/supabase/migrations/*.sql supabase/migrations/
+          supabase start
+          supabase status -o json > "$RUNNER_TEMP/room-status.json"
+      - name: Install isolated browser test runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/room-browser" --no-audit --no-fund --save-exact playwright@1.58.2
+          "$RUNNER_TEMP/room-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test authenticated browser sessions and realtime isolation
+        run: |
+          export ROOM_TEST_STATUS="$RUNNER_TEMP/room-status.json"
+          export PLAYWRIGHT_DIR="$RUNNER_TEMP/room-browser"
+          export VITE_ROOM_TEST_URL="$(node -p 'const s=require(process.env.ROOM_TEST_STATUS); s.API_URL??s.api_url')"
+          export VITE_ROOM_TEST_KEY="$(node -p 'const s=require(process.env.ROOM_TEST_STATUS); s.ANON_KEY??s.PUBLISHABLE_KEY??s.anon_key??s.publishable_key')"
+          ./node_modules/.bin/vite --config tests/room-theme-online/vite.config.ts > /tmp/room-online-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4178/tests/room-theme-online/index.html >/dev/null; then break; fi
+            sleep 1
+          done
+          bun run tests/room-theme-online/check.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: authenticated-room-theme-screenshots
+          path: room-theme-online-screenshots/
+          if-no-files-found: ignore
+      - name: Stop local test services
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/room-supabase/supabase/config.toml" ]; then
+            cd "$RUNNER_TEMP/room-supabase"
+            supabase stop --help
+            supabase stop --no-backup
+          fi
