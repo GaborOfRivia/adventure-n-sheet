@@ -18,9 +18,11 @@ function mockCanvases(){
   const canvases:Array<{width:number;height:number;ctx:Record<string,unknown>;log:Array<[string,...unknown[]]>;encoded:Blob;getContext:ReturnType<typeof vi.fn>;toBlob:ReturnType<typeof vi.fn>}>=[];
   const createElement=vi.fn(()=>{
     const log:Array<[string,...unknown[]]>=[],ctx:Record<string,unknown>={};
-    for(const action of ["scale","beginPath","moveTo","lineTo","closePath","clip","save","fillRect","drawImage","restore","arc","fill","stroke"]){
+    for(const action of ["scale","beginPath","moveTo","lineTo","closePath","clip","save","fillRect","drawImage","restore","arc","fill","stroke","setTransform"]){
       ctx[action]=vi.fn((...args:unknown[])=>{log.push([action,...args]);});
     }
+    ctx.createRadialGradient=vi.fn(()=>({addColorStop:vi.fn()}));
+    Object.defineProperty(ctx,"globalCompositeOperation",{set(value){log.push(["composite",value]);}});
     const encoded=new Blob(["canvas-"+canvases.length],{type:"image/png"});
     const canvas={width:0,height:0,ctx,log,encoded,getContext:vi.fn(()=>ctx),toBlob:vi.fn((done:(blob:Blob)=>void)=>done(encoded))};
     canvases.push(canvas);return canvas;
@@ -63,6 +65,28 @@ describe("fog exploration compositor",()=>{
       expect(canvases[0].log.some(x=>x[0]==="drawImage")).toBe(false);
       expect(canvases[1].log.filter(x=>x[0]==="drawImage").map(x=>x[1])).toEqual([canvases[0]]);
       expect(remembered.close).toHaveBeenCalled();
+    }finally{vi.unstubAllGlobals();}
+  });
+});
+
+describe("protected lighting and token compositor",()=>{
+  it("masks the complete lighting overlay to current optical pixels; draws tokens only after memory is assembled",async()=>{
+    const canvases=mockCanvases();
+    try{
+      const source={} as HTMLImageElement;
+      const result=await renderFogFrame(source,{width:100,height:100},[{sense:"normal",points:triangle}],undefined,Promise.resolve(undefined),{
+        lighting:{mode:"night",strength:65,lights:[{x:1,y:1,radius:20,intensity:.8,color:"#ffad4d",points:triangle}]},
+        markers:[{x:5,y:5,radius:5,kind:"normal"},{x:50,y:50,radius:8,kind:"tremorsense"}]
+      });
+      const [current,shade,memory,frame]=canvases;
+      const cut=shade.log.findIndex(x=>x[0]==="composite"&&x[1]==="destination-in");
+      expect(cut).toBeGreaterThan(-1);
+      expect(shade.log[cut+1]).toEqual(["drawImage",current,0,0]);
+      expect(current.log.filter(x=>x[0]==="drawImage").map(x=>x[1])).toEqual([source,shade]);
+      expect(memory.log.filter(x=>x[0]==="drawImage").map(x=>x[1])).toEqual([current]);
+      expect(memory.log.some(x=>x[0]==="arc")).toBe(false);
+      expect(frame.log.filter(x=>x[0]==="arc")).toHaveLength(3);
+      expect(result.memory).toBe(memory.encoded);expect(result.frame).toBe(frame.encoded);
     }finally{vi.unstubAllGlobals();}
   });
 });

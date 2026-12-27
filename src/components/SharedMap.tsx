@@ -10,7 +10,7 @@ import { TokenAssignmentControls,useDMTokenMoves,usePlayerTokenControls } from "
 import { SharedTokenGraphic,useTokenArtPublisher } from "./SharedTokenArt";
 import {getFogViewClient} from "@/lib/fogViewClient";
 import {getCampaignClient,type CampaignMember} from "@/lib/campaignClient";
-import {nextFogUpdate,replaceFollow,sameFogStream,type FogFollow,type FogPlan} from "./fogFollow";
+import {nextFogUpdate,replaceFollow,sameFogStream,fogFrameDigest,type FogFollow,type FogPlan} from "./fogFollow";
 import {createFogMemoryStore,fogMemoryKey} from "./fogMemory";
 
 type Session={path:string;floor:string};
@@ -41,13 +41,16 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
       try{
         const memoryKey=fogMemoryKey(campaign,binding.player,binding.floor);
         const snapshot=await plan.capture(memory.read(memoryKey));
+        const digest=await fogFrameDigest(snapshot.frame);
         if(!alive||latestFog.current.floor!==binding.floor||!latestFog.current.following.some(b=>b.player===binding.player&&b.path===binding.path))return;
+        // A change behind the fog that produces an identical PNG must not trigger a cloud event.
+        if(digest&&digest===binding.digest){setFollowing(list=>list.map(b=>b.path===binding.path?{...b,revision:plan.revision,retryAt:0,failures:0}:b));return;}
         const result=await fog.publish(campaign,binding.session,binding.player,snapshot.frame,binding.path);
         if(!alive)return;
         if(result.ok){
           const durable=await memory.commit(memoryKey,snapshot.memory);
           if(!alive)return;
-          setFollowing(list=>list.map(b=>b.path===binding.path?{...b,path:result.data.path,revision:plan.revision,retryAt:0,failures:0}:b));
+          setFollowing(list=>list.map(b=>b.path===binding.path?{...b,path:result.data.path,revision:plan.revision,digest,retryAt:0,failures:0}:b));
           setNotice(durable?"Látótér frissítve.":"Látótér frissítve; az emlékezet csak ebben a munkamenetben menthető.");
         }else if(result.superseded||binding.failures>=2){
           setFollowing(list=>list.filter(b=>b.path!==binding.path));setNotice(result.message+" Követés szünetel.");
@@ -76,6 +79,7 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
       if(!plan){setNotice("A térkép vagy a nézőpont még nem elérhető.");return;}
       const memoryKey=fogMemoryKey(campaign,player,floor);
       const snapshot=await plan.capture(resetMemory?Promise.resolve(undefined):memory.read(memoryKey));
+      const digest=await fogFrameDigest(snapshot.frame);
       if(latestFog.current.floor!==floor){setNotice("A térkép megváltozott.");return;}
       const fogSession=await fog.begin(campaign);
       if(!fogSession.ok){setNotice(fogSession.message);return;}
@@ -84,7 +88,7 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
       const saved=await fog.publish(campaign,fogSession.data,player,snapshot.frame);
       if(saved.ok){
         const durable=await memory.commit(memoryKey,snapshot.memory);
-        if(automatic)setFollowing(list=>replaceFollow(list,player,{player,observer:selectedObserver,floor,session:fogSession.data,path:saved.data.path,revision:plan.revision,retryAt:0,failures:0}));
+        if(automatic)setFollowing(list=>replaceFollow(list,player,{player,observer:selectedObserver,floor,session:fogSession.data,path:saved.data.path,revision:plan.revision,digest,retryAt:0,failures:0}));
         setNotice(!durable?"Megosztva; az emlékezet csak ebben a munkamenetben menthető.":resetMemory?"Emlékezet törölve, aktuális látótér megosztva.":automatic?"Automatikus látótér aktív.":"Védett látótér megosztva.");
       }else setNotice(saved.message);
     }catch{setNotice("A látótérkép előállítása nem sikerült.");}

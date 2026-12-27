@@ -1,13 +1,17 @@
 import type {Dimensions,Point} from "./battlemapMath";
 import type {Region} from "./battlemapVision";
 import {opticalRegions,type FogFrame} from "./fogRaster";
+import type {FogPresentation} from "./fogScene";
 
 export type FogPlan={revision:string;capture:(previous?:Promise<Blob|undefined>)=>Promise<FogFrame>};
-export type FogFollow={player:string;observer:string;floor:string;session:string;path:string;revision:string;retryAt:number;failures:number};
+export type FogFollow={player:string;observer:string;floor:string;session:string;path:string;revision:string;digest?:string;retryAt:number;failures:number};
 
 // Exact optical geometry only; unrelated token changes don't trigger another upload.
-export function fogRevision(size:Dimensions,regions:readonly Region[],observer?:Point):string{
-  return JSON.stringify([size.width,size.height,opticalRegions(regions),observer?[observer.x,observer.y]:null]);
+export function fogRevision(size:Dimensions,regions:readonly Region[],observer?:Point,presentation?:FogPresentation):string{
+  return JSON.stringify([size.width,size.height,opticalRegions(regions),observer?[observer.x,observer.y]:null,presentation??null]);
+}
+export async function fogFrameDigest(blob:Blob):Promise<string|undefined>{
+  try{const hash=await crypto.subtle.digest("SHA-256",await blob.arrayBuffer());return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("");}catch{return undefined;}
 }
 export function replaceFollow(list:readonly FogFollow[],player:string,next?:FogFollow):FogFollow[]{
   return [...list.filter(b=>b.player!==player),...(next?[next]:[])];
