@@ -1,3 +1,4 @@
+import { readUvtt } from "@/lib/uvttImport";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowLeft, ImagePlus, Maximize, Minus, Plus, Pause, Play, Grid2X2, Camera, Users, Sparkles, Trees, Lamp, Eye, Shield, Layers, X, Hand, Rotate3D, Menu } from "lucide-react";
 import { DEFAULT_GRID, DEFAULT_CAMERA, MAX_MAP_BYTES, fitCameraView, projectMapPoint, normalizeCamera, planeTransform, mapDisplaySize, orbitCamera, mediaKind, normalizeGrid, zoomAt, type Dimensions, type MapCamera, type Grid, type Point, type View } from "./battlemapMath";
@@ -29,7 +30,7 @@ import type { RoomAppearance } from "./roomAppearanceModel";
 
 const GRID_KEY = "ans.vtt.grid";
 const CAMERA_KEY = "ans.vtt.camera";
-const ACCEPT = "image/png,image/jpeg,image/webp,image/gif,video/webm,video/mp4,.png,.jpg,.jpeg,.webp,.gif,.webm,.mp4";
+const ACCEPT = "image/png,image/jpeg,image/webp,image/gif,video/webm,video/mp4,.png,.jpg,.jpeg,.webp,.gif,.webm,.mp4,.uvtt,.dd2vtt,.df2vtt";
 
 function MapGrid({ grid, size }: { grid: Grid; size: Dimensions }) {
   if (grid.kind === "none") return null;
@@ -201,8 +202,31 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     try { localStorage.setItem(preference(CAMERA_KEY),JSON.stringify(next)); } catch { /* current session still works */ }
   }
 
-  function loadFile(file?: File) {
-    if (!file||!syncState.ready) return;
+  const importing = useRef(false);
+  async function loadFile(file?: File) {
+    if (!file||!syncState.ready||importing.current) return;
+    let layers: Awaited<ReturnType<typeof readUvtt>> | undefined;
+    if (/\.(uvtt|dd2vtt|df2vtt)$/i.test(file.name)) {
+      importing.current = true;
+      const originalBook = bookRef.current;
+      try {
+        layers = await readUvtt(file);
+        if (originalBook !== bookRef.current) {
+          setError("Közben megváltozott a térkép. Próbáld újra az importálást.");
+          return;
+        }
+        const {grid, terrain: items, lights} = layers;
+        const doors = items.filter(item => item.kind === "door").length;
+        if (!window.confirm(file.name + "\n" + grid.size + " px/mező · " + (items.length - doors) +
+          " falszakasz · " + doors + " ajtó · " + lights.length + " fény\nA rács és az elemek ezen az eszközön maradnak. Importálod új szintként?")) return;
+        file = layers.file;
+      } catch (err) {
+        setError(err instanceof Error && /^(A |Az |Legfeljebb )/.test(err.message) ? err.message : "Hibás UVTT-fájl vagy beágyazott kép.");
+        return;
+      } finally {
+        importing.current = false;
+      }
+    }
     const kind = mediaKind(file);
     if (!kind || file.size === 0 || file.size > MAX_MAP_BYTES) {
       setError(!kind ? "Nem támogatott fájl. PNG, JPG, WebP, GIF, WebM vagy MP4 választható." : file.size === 0 ? "A fájl üres." : "A fájl meghaladja a 100 MB-os helyi korlátot.");
@@ -214,6 +238,20 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     const previous=bookRef.current.floors.find(f=>f.id===bookRef.current.activeId);
     setTransition(previous?(pendingLevel.current>previous.level?"up":"down"):"none");
     const next = { blob:file, name:file.name, kind, id:crypto.randomUUID() };
+    if (layers) {
+      const written: string[] = [];
+      try {
+        for (const layer of ["grid", "terrain", "lights"] as const) {
+          const key = "ans.vtt." + layer + "." + floorKey(next.id);
+          localStorage.setItem(key, JSON.stringify(layers[layer]));
+          written.push(key);
+        }
+      } catch {
+        written.forEach(key => localStorage.removeItem(key));
+        setError("Az importáláshoz nincs elegendő helyi tárhely.");
+        return;
+      }
+    }
     pending.current = next;closeTools();readFloorSettings(next.id);
     setError(""); setStatus("Térkép betöltése…"); setUrl(""); setSize(null); setAsset(next);
   }
