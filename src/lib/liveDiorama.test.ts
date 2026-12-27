@@ -10,7 +10,7 @@ describe("live tabletop party",()=>{
       members.forEach((m,j)=>{expect(Math.hypot(m.x-previous[j]!.x,m.y-previous[j]!.y)).toBeLessThan(3);expect(m.x).toBeGreaterThan(270);expect(m.x).toBeLessThan(665);expect(m.y).toBeGreaterThan(150);expect(m.y).toBeLessThan(350);});previous=members;
     }
     expect(activities.has("exploring")).toBe(true);expect(activities.has("walking")).toBe(true);expect(switchCount).toBeGreaterThan(0);expect(tracks.size).toBe(2);
-  });
+  },15000); // 12,000 simulation steps under shared CI load.
   it("both tracks connect the bridge to paths and return to the same entry point",()=>{
     for(const track of DIORAMA_TRACKS){expect(track.points[0]).toEqual(track.points.at(-1));expect(track.length).toBeGreaterThan(400);expect(track.lookout).toBeLessThan(track.length);}
     const state=initialDioramaState();expect(stepDiorama(state,NaN)).toBe(state);expect(stepDiorama(state,-1)).toBe(state);
