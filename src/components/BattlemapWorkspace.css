@@ -189,3 +189,41 @@
 
 /* Avoid forcing a full native-resolution map into a persistent GPU backing layer. */
 .ans-map-plane>img,.ans-map-plane>video{max-height:none;min-width:0;min-height:0}
+
+/* Interface chrome is isolated from map rendering and always hit-testable. */
+.ans-map-top{position:relative;z-index:30;min-width:0;overflow:visible}
+.ans-map-toolbar{position:relative;z-index:20;overflow:visible;flex-wrap:wrap;min-width:0}
+.ans-map-primary,.ans-map-secondary{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
+.ans-map-primary .ans-map-button,.ans-map-secondary .ans-map-button{flex:none}
+.ans-map-secondary{flex:1}
+.ans-map-more.ans-map-button{display:none}
+.ans-map-stage{z-index:0;overflow:hidden}
+.ans-map-viewport{width:100%;min-width:0}
+.ans-map-viewport[data-loaded=true][data-camera-drag=orbit]{cursor:grab}
+.ans-map-viewport[data-loaded=true][data-camera-drag=orbit]:active{cursor:grabbing}
+.ans-map-raster{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.ans-map-below{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none}
+.ans-map-below-plane{position:absolute;inset:0;transform-origin:center}
+.ans-map-plane[data-raster-ready=true]>img,.ans-map-plane[data-raster-ready=true]>video{position:absolute;width:1px;height:1px;opacity:0;animation:none}
+.ans-map-plane[data-raster-ready=true]{box-shadow:none}
+.ans-map-grid{width:100%;height:100%}
+
+@media(max-width:1100px){
+  .ans-map-toolbar{display:block;touch-action:manipulation}
+  .ans-map-more.ans-map-button{display:inline-flex}
+  .ans-map-primary{width:100%}
+  .ans-map-secondary{display:none;position:absolute;top:100%;left:0;right:0;padding:8px;background:#211b16;border-bottom:1px solid #977144;box-shadow:0 8px 18px #0008;max-height:45dvh;overflow:auto;touch-action:pan-y}
+  .ans-map-secondary[data-open=true]{display:flex}
+}
+@media(max-width:400px){.ans-map-primary .ans-map-scale{display:none}}
+/* A matching tabletop frame even on browsers without a functioning 3D room. */
+.ans-map-table-fallback{display:none;position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none}
+.ans-map-viewport:not(:has(.ans-room-webgl[data-renderer=ready])) .ans-map-table-fallback{display:block}
+.ans-map-table-fallback>div{position:absolute;inset:0;transform-origin:center}
+.ans-map-table-fallback>div>div{position:absolute;inset:-4%;background:#503825;border:3px solid #987144;border-radius:4px;box-shadow:0 12px 0 #302219}
+@media(max-width:600px){
+  .ans-map-toolbar{padding:4px}
+  .ans-map-primary{gap:2px}
+}
+.ans-map-raster[data-floor-transition=ascend],.ans-map-raster[data-floor-transition=fade]{animation:ans-floor-fade var(--ans-floor-duration,1.2s) ease-out both}
+@media(prefers-reduced-motion:reduce){.ans-map-raster[data-floor-transition]{animation:none}}

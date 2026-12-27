@@ -28,7 +28,7 @@ async function account(){
   // Explicitly attach the freshly issued session token before subscribing: in an
   // isolated script there is no browser auth lifecycle to synchronize it for us.
   assert.ok(signed.data.session?.access_token,"Local fixture access token");
-  client.realtime.setAuth(signed.data.session.access_token);
+  await client.realtime.setAuth(signed.data.session.access_token);
   return {email,password,client};
 }
 function ok<T>(result:{data:T;error:unknown}):T{
@@ -41,16 +41,22 @@ async function until(test:()=>boolean,description:string,timeout=10000){
   throw new Error("Timed out: "+description);
 }
 async function watch(client:SupabaseClient,topic:string,filter?:string){
-  const events:Array<{eventType:string;new:Record<string,unknown>}>=[];let ready=false;
-  const channel=client.channel(topic).on("postgres_changes",{event:"*",schema:"public",table:"campaign_room_themes",...(filter?{filter}:{})},payload=>{
+  const events:Array<{eventType:string;new:Record<string,unknown>}>=[];let ready=false,subscribeError:string|undefined;
+  // A Phoenix channel join alone is not proof the replication slot is streaming.
+  // Request the Realtime server's postgres_changes readiness acknowledgement.
+  const channel=client.channel(topic,{config:{postgres_changes_options:{wait:true,timeout:18000}}}).on("postgres_changes",{event:"*",schema:"public",table:"campaign_room_themes",...(filter?{filter}:{})},payload=>{
     if(payload.eventType!=="DELETE")events.push({eventType:payload.eventType,new:payload.new});
-  }).subscribe(status=>{if(status==="SUBSCRIBED")ready=true;});
-  await until(()=>ready,"Realtime subscription "+topic,20000);
+  }).subscribe((status,error)=>{
+    if(status==="SUBSCRIBED")ready=true;
+    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")subscribeError=error?.message??status;
+  });
+  await until(()=>ready||!!subscribeError,"Realtime subscription "+topic,25000);
+  assert.equal(subscribeError,undefined,"Realtime subscription "+topic);
   return {channel,events};
 }
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_DIR+"/node_modules/playwright/index.mjs").href);
 await mkdir("room-theme-online-screenshots",{recursive:true});
-const browser=await chromium.launch();
+const browser=await chromium.launch({args:["--enable-unsafe-swiftshader"]});
 try{
   const dm=await account(), player=await account(), outsider=await account();
   const campaign=ok(await dm.client.rpc("create_campaign",{p_name:"CI shared room"}));
@@ -64,8 +70,8 @@ try{
   const outsiderWatch=await watch(outsider.client,"test-outsider");
   await otherApi.save(other,"dm","dark-fantasy");
   await until(()=>outsiderWatch.events.some(e=>e.new.campaign_id===other),"outsider own-campaign control event");
-  const dmContext=await browser.newContext({viewport:{width:1440,height:900}});
-  const playerContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+  const dmContext=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"});
+  const playerContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:"reduce"});
   async function enter(context:any,account:{email:string;password:string},id:string){
     const page=await context.newPage();
     await page.goto("http://127.0.0.1:4178/tests/room-theme-online/index.html?campaign="+id);
@@ -83,7 +89,8 @@ try{
   const panel=dmPage.getByRole("region",{name:"Szobatémák"});
   async function choose(label:string,theme:string){
     const button=panel.getByRole("button",{name:new RegExp(label)});
-    await button.click();
+    // This is a local state mutation, not navigation; verify the UI and actual database write below.
+    await button.click({noWaitAfter:true});
     await dmPage.waitForFunction((id:string)=>document.querySelector(".ans-battlemap")?.getAttribute("data-room-theme")===id,theme);
     const deadline=Date.now()+10000;
     while(Date.now()<deadline){if(await dmApi.read(campaign)===theme)return;await sleep(100);}
@@ -108,7 +115,7 @@ try{
   await playerContext.close();
   await choose("Sötét cella","cell");
   await until(()=>playerWatch.events.some(e=>e.eventType==="UPDATE"&&e.new.theme_id==="cell"),"player receives committed UPDATE");
-  const returning=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const returning=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
   playerPage=await enter(returning,player,campaign);
   await playerPage.waitForFunction(()=>document.querySelector(".ans-battlemap")?.getAttribute("data-room-theme")==="cell");
   assert.equal(await playerRoot().evaluate((el:HTMLElement)=>el.style.getPropertyValue("--room-accent")),"#E88932");
