@@ -173,3 +173,10 @@
 @media(max-width:600px){.ans-map-tool-drawer{top:auto;bottom:4px;right:4px;width:calc(100% - 8px);max-height:52%;animation-name:ans-map-sheet-in}.ans-map-file{max-width:120px}.ans-map-footer .ans-map-local{margin-left:auto}}
 @keyframes ans-map-sheet-in{from{transform:translateY(15px);opacity:0}to{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.ans-map-tool-drawer{animation:none}}
+
+/* Keep the map toolbar compact on phones, including landscape. */
+@media(max-width:600px), (max-height:500px) and (pointer:coarse){
+  .ans-map-toolbar .ans-map-file{display:none}
+  .ans-map-toolbar{overscroll-behavior-x:contain;touch-action:pan-x}
+  .ans-map-tool-drawer{top:auto;bottom:4px;right:4px;width:min(410px,calc(100% - 8px));max-height:52%;animation-name:ans-map-sheet-in}
+}
