@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { LogOut, BookOpen, Map, LibraryBig, Gem, ScrollText, Sparkles, X, HelpCircle } from "lucide-react";
+import { LogOut, BookOpen, Map, LibraryBig, Gem, ScrollText, Sparkles, X, HelpCircle, Users } from "lucide-react";
 import { BattlemapWorkspace } from "./BattlemapWorkspace";
+import { CampaignPanel } from "./CampaignPanel";
 import { InteractiveRoomScene } from "./InteractiveRoomScene";
 import type { RoomAction } from "./roomInteractionModel";
 import "./InteractiveRoom.css";
@@ -18,7 +19,7 @@ const storageKey = (id: Tool) => "ans.dm." + id;
 
 export function GameMasterRoom({ heading, onBack, onOpenCharacter }: { heading: RefObject<HTMLHeadingElement | null>; onBack: () => void; onOpenCharacter: () => void }) {
   const [showMap,setShowMap] = useState<"map"|"effects"|null>(null);
-  const [panel,setPanel]=useState<"dm"|"help"|null>(null);
+  const [panel,setPanel]=useState<"dm"|"help"|"campaigns"|null>(null);
   const panelHeading=useRef<HTMLHeadingElement>(null);
   const [active, setActive] = useState<Tool>("campaign");
   const [notes, setNotes] = useState<Record<Tool,string>>({ campaign: "",rules:"",loot:"",journal:"",encounter: "" });
@@ -52,16 +53,18 @@ export function GameMasterRoom({ heading, onBack, onOpenCharacter }: { heading: 
     </header>
     <button className="ans-room-edge ans-room-help" type="button" title="A szoba használata" aria-label="A szoba használata" aria-expanded={panel==="help"} onClick={()=>setPanel(p=>p==="help"?null:"help")}><HelpCircle size={21} aria-hidden="true"/></button>
     {panel&&<aside className="ans-room-drawer" role="dialog" aria-labelledby="ans-room-panel-title">
-      <header><h2 id="ans-room-panel-title" ref={panelHeading} tabIndex={-1}>{panel==="dm"?"Játékmesteri eszközök":"A szoba használata"}</h2><button className="ans-room-edge" type="button" aria-label="Panel bezárása" onClick={()=>{setPanel(null);heading.current?.focus();}}><X size={20} aria-hidden="true"/></button></header>
+      <header><h2 id="ans-room-panel-title" ref={panelHeading} tabIndex={-1}>{panel==="dm"?"Játékmesteri eszközök":panel==="campaigns"?"Kampányok":"A szoba használata"}</h2><button className="ans-room-edge" type="button" aria-label="Panel bezárása" onClick={()=>{setPanel(null);heading.current?.focus();}}><X size={20} aria-hidden="true"/></button></header>
       {panel==="dm"&&<>
         <nav className="ans-room-drawer-tools" aria-label="Játékmester eszközei">
           {tools.map(({id,label,icon:Icon})=><button key={id} type="button" aria-pressed={id===active} onClick={()=>{setActive(id);setNotice("");}}><Icon size={20} aria-hidden="true"/><span>{label}</span></button>)}
+          <button type="button" onClick={()=>setPanel("campaigns")}><Users size={20} aria-hidden="true"/><span>Kampányok</span></button>
           <button type="button" onClick={()=>{setPanel(null);setShowMap("effects");}}><Sparkles size={20} aria-hidden="true"/><span>Effektek</span></button>
         </nav>
         <label htmlFor="ans-dm-notes">{selected.label}</label>
         <textarea id="ans-dm-notes" value={notes[active]} onChange={event=>edit(event.target.value)} placeholder={selected.hint} rows={7}/>
         <p className="ans-dm-status" role="status">{notice||"A jegyzetek ezen az eszközön tárolódnak."}</p>
       </>}
+      {panel==="campaigns"&&<CampaignPanel onBack={()=>setPanel("dm")}/>}
       {panel==="help"&&<div className="ans-room-help-list"><p><strong>Székek</strong> – karakterlap és játékosfunkciók.</p><p><strong>Játékmesteri paraván</strong> – DM eszközök.</p><p><strong>Élő makett</strong> – a VTT megnyitása.</p><p>Az egérrel vagy érintéssel válaszd ki a tárgyat; az arany kontúr jelzi az aktiválást.</p></div>}
     </aside>}
   </section>;
