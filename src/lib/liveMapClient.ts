@@ -39,7 +39,7 @@ export function createLiveMapClient(client:SupabaseClient|null){
   async function write(campaign:string,map:Omit<LiveMap,"tokens">|null):Promise<Result<null>>{
     if(!client||!uuid.test(campaign))return fail();
     try{
-      const {error}=await client.from("campaign_live_map").upsert({campaign_id:campaign,object_path:map?.path??null,media_kind:map?.kind??null,map_name:map?.name??null,updated_at:new Date().toISOString()},{onConflict:"campaign_id"});
+      const {error}=await client.from("campaign_live_map").upsert({campaign_id:campaign,object_path:map?.path??null,media_kind:map?.kind??null,map_name:map?.name??null,fog_session:null,updated_at:new Date().toISOString()},{onConflict:"campaign_id"});
       return error?fail("A térkép megosztása nem sikerült. Csak a játékmester módosíthatja."): {ok:true,data:null};
     }catch{return fail();}
   }

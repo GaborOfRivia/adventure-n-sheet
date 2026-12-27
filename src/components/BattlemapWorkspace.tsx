@@ -17,6 +17,7 @@ import {FloorBackdrop,FloorPanel,PortalLayer,transitionStyle,type PortalDraft} f
 import {normalizeLights,MAX_LIGHTS} from "./battlemapLighting";
 import "./BattlemapWorkspace.css";
 import { LiveMapControls } from "./SharedMap";
+import { renderFogRaster } from "./fogRaster";
 import { DMRoomScenery } from "./DMRoomAppearance";
 import type { RoomAppearance } from "./roomAppearanceModel";
 
@@ -101,6 +102,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const [videoPlaying,setVideoPlaying] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const mapImage = useRef<HTMLImageElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const selected = useRef(false);
   const pending = useRef<StoredMap | null>(null);
@@ -330,7 +332,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     <header className="ans-map-top">
       <button type="button" className="ans-map-button" title="Vissza" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" /> <span className="ans-map-sr">Vissza</span></button>
       <h1 title={campaign?.name}>{campaign?.name??"Virtuális játékasztal"}</h1>
-      {campaign&&<LiveMapControls campaign={campaign.id} asset={size?asset:null} floor={asset?mapIdentity(asset):null} size={size} gridSize={grid.size} tokens={tokenControl.tokens} ready={tokenControl.ready} onRemoteMove={moveRemoteToken}/>}
+      {campaign&&<LiveMapControls campaign={campaign.id} asset={size?asset:null} floor={asset?mapIdentity(asset):null} size={size} gridSize={grid.size} tokens={tokenControl.tokens} ready={tokenControl.ready} onRemoteMove={moveRemoteToken} fogObserver={vision.observer?.name} captureFog={size&&vision.vision&&!transferring?()=>{const source=asset?.kind==='image'?mapImage.current:video.current;if(!source||!vision.vision)throw new Error('missing media');return renderFogRaster(source,size,vision.vision.regions);}:undefined}/>}
       <button type="button" className="ans-map-button ans-map-upload" title={asset?"Új felső szint":"Térkép feltöltése"} disabled={transferring||!!draft} onClick={()=>startUpload(1)}><ImagePlus size={19} aria-hidden="true" /> <span className="ans-map-sr">{asset?"Új felső szint":"Térkép feltöltése"}</span></button>
       <input ref={input} aria-label="Térképfájl" type="file" accept={ACCEPT} hidden onChange={event=>{loadFile(event.currentTarget.files?.[0]);event.currentTarget.value="";}} />
     </header>
@@ -386,7 +388,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
       {asset&&url&&<div className="ans-map-layer" style={{width:size?.width??1,height:size?.height??1,transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`}}>
         <div className="ans-map-plane" data-mode={camera.mode} data-floor-transition={transition==="none"?"instant":book.depth.mode} data-floor-direction={transition} style={{transform:planeTransform(camera,size),...transitionStyle(book.depth,transition)}} key={asset.id??asset.name}>
         {size&&activeFloor&&!vision.vision&&<FloorBackdrop book={book} active={activeFloor}/> }
-        {asset.kind==="image"?<img key={url} src={url} alt="Feltöltött térkép" draggable={false} onLoad={event=>mediaReady(asset,event.currentTarget.naturalWidth,event.currentTarget.naturalHeight)} onError={()=>mediaError(asset)} />
+        {asset.kind==="image"?<img ref={mapImage} key={url} src={url} alt="Feltöltött térkép" draggable={false} onLoad={event=>mediaReady(asset,event.currentTarget.naturalWidth,event.currentTarget.naturalHeight)} onError={()=>mediaError(asset)} />
         :<video key={url} ref={video} src={url} autoPlay loop muted playsInline disablePictureInPicture onLoadedMetadata={event=>mediaReady(asset,event.currentTarget.videoWidth,event.currentTarget.videoHeight)} onPlay={()=>setVideoPlaying(true)} onPause={()=>setVideoPlaying(false)} onError={()=>mediaError(asset)} />}
         {size&&<MapGrid grid={grid} size={size}/>}
         </div>

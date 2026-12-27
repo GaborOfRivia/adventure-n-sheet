@@ -1,6 +1,6 @@
 import { useEffect,useMemo,useRef,useState,type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowLeft,CloudUpload,EyeOff,X,RefreshCw,Map } from "lucide-react";
-import { getLiveMapClient,type LiveMapAsset } from "@/lib/liveMapClient";
+import { getLiveMapClient,type LiveMapAsset,type LiveMap } from "@/lib/liveMapClient";
 import { canShareToken,MAX_LIVE_TOKENS,projectLiveTokens,type LiveToken } from "@/lib/liveTokenProjection";
 import type { MapToken } from "./battlemapTokens";
 import type { Dimensions } from "./battlemapMath";
@@ -8,13 +8,35 @@ import "./BattlemapWorkspace.css";
 import "./SharedMap.css";
 import { TokenAssignmentControls,useDMTokenMoves,usePlayerTokenControls } from "./SharedTokenControls";
 import { SharedTokenGraphic,useTokenArtPublisher } from "./SharedTokenArt";
+import {getFogViewClient} from "@/lib/fogViewClient";
+import {getCampaignClient,type CampaignMember} from "@/lib/campaignClient";
 
 type Session={path:string;floor:string};
-export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready,onRemoteMove}:{campaign:string;asset:LiveMapAsset|null;floor:string|null;size:Dimensions|null;gridSize:number;tokens:readonly MapToken[];ready:boolean;onRemoteMove?:(id:string,x:number,y:number)=>void}){
-  const api=useMemo(()=>getLiveMapClient(),[]);
+export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready,onRemoteMove,fogObserver,captureFog}:{campaign:string;asset:LiveMapAsset|null;floor:string|null;size:Dimensions|null;gridSize:number;tokens:readonly MapToken[];ready:boolean;onRemoteMove?:(id:string,x:number,y:number)=>void;fogObserver?:string;captureFog?:()=>Promise<Blob>}){
+  const api=useMemo(()=>getLiveMapClient(),[]),fog=useMemo(()=>getFogViewClient(),[]),campaignApi=useMemo(()=>getCampaignClient(),[]);
   const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");
   const [session,setSession]=useState<Session|null>(null),[chosen,setChosen]=useState<Set<string>>(new Set());
   const lock=useRef(false);
+  const [roster,setRoster]=useState<CampaignMember[]>([]),[player,setPlayer]=useState("");
+  useEffect(()=>{
+    if(!open)return;
+    let alive=true;void campaignApi.members(campaign).then(r=>{if(alive&&r.ok){const players=r.data.filter(m=>m.role==="player");setRoster(players);setPlayer(p=>players.some(m=>m.userId===p)?p:"");}});
+    return ()=>{alive=false;};
+  },[open,campaign,campaignApi]);
+  async function shareFog(){
+    if(lock.current||!captureFog||!player||!fogObserver)return;
+    if(!window.confirm("A teljes közös térkép elrejtésre kerül. Csak a kiválasztott játékos kapja ezt a nézetet. Korábbi letöltések nem vonhatók vissza. Folytatod?"))return;
+    lock.current=true;setBusy(true);setNotice("");
+    try{
+      const blob=await captureFog();
+      const session=await fog.begin(campaign);
+      if(!session.ok){setNotice(session.message);return;}
+      setSession(null);setChosen(new Set());setPublished([]);
+      const saved=await fog.publish(campaign,session.data,player,blob);
+      setNotice(saved.ok?"Védett látótér megosztva.":saved.message);
+    }catch{setNotice("A látótérkép előállítása nem sikerült.");}
+    finally{lock.current=false;setBusy(false);}
+  }
   const [published,setPublished]=useState<LiveToken[]>([]);
   const currentFloor=session?.floor===floor;
   const base=currentFloor&&ready&&size?projectLiveTokens(tokens,chosen,size,gridSize):[];
@@ -64,6 +86,12 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
       <div className="ans-live-map-head"><strong>Megosztás</strong><button className="ans-map-button" type="button" aria-label="Megosztás bezárása" onClick={()=>setOpen(false)}><X size={18}/></button></div>
       <p>A teljes térképfájl látható lesz a kampány tagjainak. Csak a kiválasztott tokenek és grafikáik kerülnek ki.</p>
       <button type="button" className="ans-map-button" disabled={!asset||!floor||busy} onClick={()=>void action(true)}><CloudUpload size={17}/> Aktív térkép megosztása</button>
+      <fieldset className="ans-live-token-picker"><legend>Védett látótér</legend>
+        <label><span>Játékos</span><select aria-label="Látótér címzettje" value={player} disabled={busy} onChange={e=>setPlayer(e.target.value)}><option value="">Válassz…</option>{roster.map((p,i)=><option key={p.userId} value={p.userId}>{p.displayName||"Játékos "+(i+1)}</option>)}</select></label>
+        <p>{fogObserver?"Nézőpont: "+fogObserver:"Válassz nézőpontot a látótér eszköznél."}</p>
+        <button type="button" className="ans-map-button" disabled={busy||!captureFog||!player||!fogObserver} onClick={()=>void shareFog()}><EyeOff size={17}/> Látótér megosztása</button>
+        <p>Csak az aktuális térképkép, kézi frissítéssel.</p>
+      </fieldset>
       {session&&currentFloor&&ready&&<fieldset className="ans-live-token-picker"><legend>Megosztott tokenek</legend>
         {tokens.length===0&&<p>Nincs token ezen a térképen.</p>}
         {tokens.map(t=><label key={t.id}><input type="checkbox" checked={chosen.has(t.id)&&canShareToken(t)} disabled={busy||!canShareToken(t)||!chosen.has(t.id)&&chosen.size>=MAX_LIVE_TOKENS} onChange={()=>toggle(t.id)}/><span>{t.name}{!canShareToken(t)?" (rejtett)":""}</span></label>)}
@@ -77,9 +105,9 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
 }
 
 export function SharedMap({campaign,onBack}:{campaign:{id:string;name:string};onBack:()=>void}){
-  const api=useMemo(()=>getLiveMapClient(),[]);
-  const [media,setMedia]=useState<{url:string;kind:"image"|"video";name:string;tokens:LiveToken[];path:string}|null>(null);
-  const controls=usePlayerTokenControls(campaign.id,media?.path??null);
+  const api=useMemo(()=>getLiveMapClient(),[]),fog=useMemo(()=>getFogViewClient(),[]);
+  const [media,setMedia]=useState<{url:string;kind:"image"|"video";name:string;tokens:LiveToken[];path:string;protected?:boolean}|null>(null);
+  const controls=usePlayerTokenControls(campaign.id,media?.protected?null:media?.path??null);
   const drag=useRef<{id:string;pointer:number;path:string;x:number;y:number;startX:number;startY:number;w:number;h:number}|null>(null);
   const [ghost,setGhost]=useState<{id:string;x:number;y:number}|null>(null);
   const plane=useRef<HTMLDivElement>(null);
@@ -108,26 +136,32 @@ export function SharedMap({campaign,onBack}:{campaign:{id:string;name:string};on
           const result=await (full?api.read(campaign.id):api.readSnapshot(campaign.id));
           if(!alive)return;
           if(!result.ok){clear();setStatus(result.message);continue;}
-          if(!result.data){clear();setStatus("A játékmester még nem osztott meg térképet.");continue;}
-          let shared=result.data;
-          if(path===shared.path){setMedia(previous=>previous?{...previous,tokens:shared.tokens}:previous);continue;}
+          let shared:LiveMap|null=result.data,protectedView=false;
+          if(!shared){
+            const privateView=await fog.read(campaign.id);
+            if(!alive)return;
+            if(!privateView.ok){clear();setStatus(privateView.message);continue;}
+            if(!privateView.data){clear();setStatus("A játékmester még nem osztott meg térképet.");continue;}
+            shared={path:privateView.data.path,kind:"image",name:"Védett látótér",tokens:[]};protectedView=true;
+          }
+          if(path===shared.path){const currentTokens=shared.tokens;setMedia(previous=>previous?{...previous,tokens:currentTokens}:previous);continue;}
           clear();setStatus("Térkép betöltése…");
-          const downloaded=await api.download(shared);
+          const downloaded=await (protectedView?fog.download(shared.path):api.download(shared));
           if(!alive)return;
           if(!downloaded.ok){setStatus(downloaded.message);continue;}
           // Movement events need not restart a large map download. Recheck its path before rendering.
-          if(queued){const latest=await api.readSnapshot(campaign.id);if(!alive)return;if(!latest.ok||latest.data?.path!==shared.path){queued=true;continue;}shared=latest.data;}
+          if(queued){if(protectedView){const latest=await fog.read(campaign.id);if(!alive)return;if(!latest.ok||latest.data?.path!==shared.path){queued=true;continue;}}else{const latest=await api.readSnapshot(campaign.id);if(!alive)return;if(!latest.ok||latest.data?.path!==shared.path){queued=true;continue;}shared=latest.data;}}
           url=URL.createObjectURL(downloaded.data);path=shared.path;
-          setMedia({url,kind:shared.kind,name:shared.name,tokens:shared.tokens,path:shared.path});setStatus("Közös térkép");
+          setMedia({url,kind:shared.kind,name:shared.name,tokens:shared.tokens,path:shared.path,protected:protectedView});setStatus(protectedView?"Védett látótér":"Közös térkép");
         }while(queued&&alive);
       }finally{running=false;if(queued&&alive)void refresh();}
     }
     refreshRef.current=()=>void refresh(true);
-    const unsubscribe=api.subscribe(campaign.id,()=>void refresh());
+    const unsubscribe=api.subscribe(campaign.id,()=>void refresh()),unsubscribeFog=fog.subscribe(campaign.id,()=>void refresh());
     const timer=window.setInterval(()=>{if(!running)void refresh(true);},15000);
     void refresh(true);
-    return ()=>{alive=false;unsubscribe();window.clearInterval(timer);if(url)URL.revokeObjectURL(url);refreshRef.current=()=>{};};
-  },[api,campaign.id]);
+    return ()=>{alive=false;unsubscribe();unsubscribeFog();window.clearInterval(timer);if(url)URL.revokeObjectURL(url);refreshRef.current=()=>{};};
+  },[api,fog,campaign.id]);
   const scale=natural&&area&&natural.width>0&&natural.height>0?Math.min(area.width/natural.width,area.height/natural.height):0;
   return <section className="ans-battlemap ans-shared-map" aria-label="Közös játékasztal">
     <header className="ans-map-top">
