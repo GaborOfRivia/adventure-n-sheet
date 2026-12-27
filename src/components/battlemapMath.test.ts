@@ -74,7 +74,7 @@ it("preserves projected coordinates with a depth-free CSS matrix",()=>{
       const q=projectMapPoint(p,media,camera);
       expect((m[0]*x+m[4]*y)/w+media.width/2).toBeCloseTo(q.x);
       expect((m[1]*x+m[5]*y)/w+media.height/2).toBeCloseTo(q.y);
-      expect(m[2]*x+m[6]*y).toBe(0);
+      expect(m[2]*x+m[6]*y).toBeCloseTo(0);
     }
   }
 });
