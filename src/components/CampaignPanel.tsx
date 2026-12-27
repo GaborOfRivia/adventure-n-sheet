@@ -77,8 +77,8 @@ export function CampaignPanel({onBack,onOpenTable}:{onBack:()=>void;onOpenTable?
     </>}
     {selected&&<>
       <div className="ans-campaign-title"><h3>{selected.name}</h3><span>{selected.role==="dm"?"Játékmester":"Játékos"}</span></div>
+      {onOpenTable&&<button type="button" className="ans-campaign-primary" disabled={busy||loading} onClick={()=>onOpenTable(selected)}>{selected.role==="dm"?"Játékasztal megnyitása":"Közös játékasztal"}</button>}
       {selected.role==="dm"?<>
-        {onOpenTable&&<button type="button" className="ans-campaign-primary" disabled={busy||loading} onClick={()=>onOpenTable(selected)}>Játékasztal megnyitása</button>}
         <div className="ans-campaign-card">
           <h4><Ticket size={17}/> Játékos meghívása</h4>
           {invite?<><label htmlFor="ans-issued-invite">Egyszer használható meghívókód</label><textarea id="ans-issued-invite" readOnly value={invite.token} rows={2} onFocus={e=>e.target.select()}/><p>A kód csak itt látható; másold ki, mielőtt bezárod a panelt.</p><div className="ans-campaign-toolbar"><button type="button" onClick={()=>void copy()} disabled={busy}><Copy size={16}/> Másolás</button><button type="button" onClick={()=>void revoke()} disabled={busy}>Visszavonás</button></div></>:<><label htmlFor="ans-invite-hours">Lejárat</label><select id="ans-invite-hours" value={hours} onChange={e=>setHours(Number(e.target.value))} disabled={busy}><option value={1}>1 óra</option><option value={24}>24 óra</option><option value={72}>3 nap</option><option value={168}>7 nap</option></select><button type="button" className="ans-campaign-primary" onClick={()=>void issue()} disabled={busy}>Meghívó létrehozása</button></>}

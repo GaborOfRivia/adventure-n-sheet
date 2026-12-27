@@ -10,6 +10,13 @@ const code="12345678-1234-1234-1234-123456789abcabcdef01-1234-1234-1234-12345678
 beforeEach(()=>{vi.clearAllMocks();mocks.list.mockResolvedValue({ok:true,data:[dm,player]});mocks.members.mockResolvedValue({ok:true,data:[{userId:"owner",role:"dm",displayName:"DM"},{userId:"p",role:"player",displayName:"Kalandor"}]});});
 afterEach(cleanup);
 describe("campaign panel",()=>{
+  it("opens a player campaign through the shared table action",async()=>{
+    const open=vi.fn();render(<CampaignPanel onBack={()=>{}} onOpenTable={open}/>);
+    fireEvent.click(await screen.findByRole("button",{name:/Erdő/}));
+    fireEvent.click(screen.getByRole("button",{name:"Közös játékasztal"}));
+    expect(open).toHaveBeenCalledWith(player);
+    expect(screen.queryByRole("button",{name:"Meghívó létrehozása"})).toBeNull();
+  });
   it("shows campaigns, creates through the backend and selects the new campaign",async()=>{
     render(<CampaignPanel onBack={()=>{}}/>);
     await screen.findByText("Kastély");
