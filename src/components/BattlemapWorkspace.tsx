@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowLeft, ImagePlus, Maximize, Minus, Plus, Pause, Play, Grid2X2, Camera, Users, Sparkles, Trees, Lamp, Eye, Shield, Layers, X } from "lucide-react";
-import { DEFAULT_GRID, DEFAULT_CAMERA, MAX_MAP_BYTES, fitCameraView, normalizeCamera, planeTransform, mediaKind, normalizeGrid, zoomAt, type Dimensions, type MapCamera, type Grid, type Point, type View } from "./battlemapMath";
+import { DEFAULT_GRID, DEFAULT_CAMERA, MAX_MAP_BYTES, fitCameraView, projectMapPoint, normalizeCamera, planeTransform, mediaKind, normalizeGrid, zoomAt, type Dimensions, type MapCamera, type Grid, type Point, type View } from "./battlemapMath";
 import { readLocalMap, saveLocalMap, type StoredMap } from "./battlemapStorage";
 import { TokenLayer, TokenPanel, useMapTokens } from "./BattlemapTokens";
 import { BattlemapVfxLayer, VfxPanel, useBattlemapVfx } from "./BattlemapVfx";
@@ -113,6 +113,8 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const pending = useRef<StoredMap | null>(null);
   const currentAsset = useRef(asset); currentAsset.current = asset;
   const pointers = useRef(new Map<number,Point>());
+  const rotatePointer = useRef<number|null>(null);
+  const cameraRef = useRef(camera); cameraRef.current=camera;
 
   useEffect(() => {
     let alive = true;
@@ -172,7 +174,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   }
 
   function updateCamera(patch: Partial<MapCamera>) {
-    const next = normalizeCamera({...camera,...patch}); setCamera(next);
+    const next = normalizeCamera({...cameraRef.current,...patch}); cameraRef.current=next; setCamera(next);
     const element = viewport.current;
     if (next.mode !== camera.mode && size && element && element.clientWidth > 0 && element.clientHeight > 0) {
       setView(fitCameraView({width:element.clientWidth,height:element.clientHeight},size,next));
@@ -301,7 +303,11 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   }
   function beginPortal(value:PortalDraft){closeTools();setDraft(value);setFloorOpen(true);}
   function pointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!size || transferRef.current || event.button !== 0 || pointers.current.size>=2) return;
+    if (!size || transferRef.current || (event.button !== 0 && !(event.button===2&&camera.mode==='tilted')) || pointers.current.size>=2) return;
+    if(event.button===2){
+      const bounds=event.currentTarget.getBoundingClientRect();
+      rotatePointer.current=event.pointerId; pointers.current.set(event.pointerId,{x:event.clientX-bounds.left,y:event.clientY-bounds.top}); event.currentTarget.setPointerCapture(event.pointerId); return;
+    }
     if(draft||vfx.armed||terrain.armed||localLights.action){
       const bounds=event.currentTarget.getBoundingClientRect();
       const p=unprojectMapPoint({x:(event.clientX-bounds.left-view.x)/view.scale,y:(event.clientY-bounds.top-view.y)/view.scale},size,camera);
@@ -319,15 +325,32 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     const next={x:event.clientX-bounds.left,y:event.clientY-bounds.top};
     const other=[...pointers.current].find(([id])=>id!==event.pointerId)?.[1];
     pointers.current.set(event.pointerId,next);
+    if(rotatePointer.current===event.pointerId){
+      updateCamera({yaw:((cameraRef.current.yaw+(next.x-previous.x)*.5+540)%360)-180,tilt:cameraRef.current.tilt+(next.y-previous.y)*.25}); return;
+    }
     if (other) {
       const oldDist=Math.hypot(previous.x-other.x,previous.y-other.y);
       const newDist=Math.hypot(next.x-other.x,next.y-other.y);
       const oldCenter={x:(previous.x+other.x)/2,y:(previous.y+other.y)/2};
       const newCenter={x:(next.x+other.x)/2,y:(next.y+other.y)/2};
-      if(oldDist>1&&newDist>1) setView(prev=>zoomAt(prev,newDist/oldDist,oldCenter,newCenter));
+      if(oldDist>1&&newDist>1){
+        const before=cameraRef.current;
+        if(before.mode==="tilted"&&size){
+          const delta=(Math.atan2(next.y-other.y,next.x-other.x)-Math.atan2(previous.y-other.y,previous.x-other.x))*180/Math.PI;
+          const after=normalizeCamera({...before,yaw:((before.yaw+delta+900)%360)-180});
+          updateCamera({yaw:after.yaw});
+          setView(prev=>{
+            const p=unprojectMapPoint({x:(oldCenter.x-prev.x)/prev.scale,y:(oldCenter.y-prev.y)/prev.scale},size,before);
+            const z=zoomAt(prev,newDist/oldDist,oldCenter,newCenter);
+            if(!p)return z;
+            const q=projectMapPoint(p,size,after);
+            return {...z,x:newCenter.x-q.x*z.scale,y:newCenter.y-q.y*z.scale};
+          });
+        }else setView(prev=>zoomAt(prev,newDist/oldDist,oldCenter,newCenter));
+      }
     } else setView(prev=>({...prev,x:prev.x+next.x-previous.x,y:prev.y+next.y-previous.y}));
   }
-  function pointerEnd(event: ReactPointerEvent<HTMLDivElement>) { pointers.current.delete(event.pointerId); }
+  function pointerEnd(event: ReactPointerEvent<HTMLDivElement>) { pointers.current.delete(event.pointerId); if(rotatePointer.current===event.pointerId)rotatePointer.current=null; }
   function toggleDoor(door:TerrainObject){
     const next={...door,open:!door.open};
     const leaf=terrainBarriers([next])[0];
@@ -403,7 +426,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     {terrainOpen&&size&&<TerrainPanel control={terrain} toggleDoor={toggleDoor}/>}
     </aside>}
     <div ref={viewport} className="ans-map-viewport" data-portal-armed={!!draft} data-floor-moving={transferring} data-light-armed={!!localLights.action} data-terrain-armed={terrain.armed} data-terrain-editing={terrainOpen} data-vfx-armed={vfx.armed} data-mode={camera.mode} data-loaded={!!size} tabIndex={0} aria-label="Térkép nézet"
-      onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd}
+      onContextMenu={event=>{if(camera.mode==='tilted')event.preventDefault();}} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd}
       onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();loadFile(event.dataTransfer.files[0]);}}
       onKeyDown={event=>{if(!size)return;const shifts:Record<string,Point>={ArrowLeft:{x:40,y:0},ArrowRight:{x:-40,y:0},ArrowUp:{x:0,y:40},ArrowDown:{x:0,y:-40}};if(shifts[event.key]){event.preventDefault();const p=shifts[event.key];setView(v=>({...v,x:v.x+p.x,y:v.y+p.y}));}else if(event.key==="+"||event.key==="="){event.preventDefault();zoom(1.2);}else if(event.key==="-"){event.preventDefault();zoom(1/1.2);}}}>
       {roomAppearance && <DMRoomScenery appearance={roomAppearance} theme={room.theme} />}
