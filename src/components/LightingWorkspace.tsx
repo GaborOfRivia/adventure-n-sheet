@@ -6,17 +6,17 @@ import type {MapToken} from "./battlemapTokens";
 import type {TerrainObject} from "./battlemapTerrain";
 
 export function useMapLighting(key:string|null,gridSize:number){
-  const [record,setRecord]=useState<{key:string|null;lights:MapLight[]}>({key:null,lights:[]});
+  const [record,setRecord]=useState<{key:string|null;loaded?:boolean;lights:MapLight[]}>({key:null,lights:[]});
   const ref=useRef(record);ref.current=record;
   const [kind,setKind]=useState<LightKind>("torch"),[selection,select]=useState(""),[action,setAction]=useState<"add"|"move"|null>(null),[message,setMessage]=useState("");
   useEffect(()=>{
-    let lights:MapLight[]=[];
-    try{if(key)lights=normalizeLights(JSON.parse(localStorage.getItem("ans.vtt.lights."+key)||"[]"));}catch{setMessage("A fényforrások helyi mentése nem elérhető.");}
-    const next={key,lights};ref.current=next;setRecord(next);select("");setAction(null);
+    let loaded=true,lights:MapLight[]=[];
+    try{if(key)lights=normalizeLights(JSON.parse(localStorage.getItem("ans.vtt.lights."+key)||"[]"));}catch{loaded=false;setMessage("A fényforrások helyi mentése nem elérhető.");}
+    const next={key,lights,loaded};ref.current=next;setRecord(next);select("");setAction(null);
   },[key]);
   function change(fn:(lights:MapLight[])=>MapLight[]){
     if(!key||ref.current.key!==key)return;
-    const next={key,lights:fn(ref.current.lights)};ref.current=next;setRecord(next);
+    const next={key,lights:fn(ref.current.lights),loaded:ref.current.loaded};ref.current=next;setRecord(next);
     try{localStorage.setItem("ans.vtt.lights."+key,JSON.stringify(next.lights));}catch{setMessage("A fényforrások helyi mentése nem sikerült.");}
   }
   function patch(id:string,patch:Partial<MapLight>){change(prev=>prev.map(l=>l.id===id?{...l,...patch}:l));}
@@ -27,7 +27,7 @@ export function useMapLighting(key:string|null,gridSize:number){
     const light=createLight(kind,point,gridSize,crypto.randomUUID());change(prev=>[...prev,light]);select(light.id);setAction(null);
   }
   const lights=record.key===key?record.lights:[];
-  return {lights,kind,setKind,selection,select,selected:lights.find(l=>l.id===selection),action,arm:setAction,cancel:()=>setAction(null),place,patch,change,message};
+  return {lights,ready:record.key===key&&record.loaded===true,kind,setKind,selection,select,selected:lights.find(l=>l.id===selection),action,arm:setAction,cancel:()=>setAction(null),place,patch,change,message};
 }
 type Control=ReturnType<typeof useMapLighting>;
 export function LocalLightPanel({control:c,tokens,gridSize}:{control:Control;tokens:MapToken[];gridSize:number}){

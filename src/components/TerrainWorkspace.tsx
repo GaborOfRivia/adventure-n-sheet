@@ -6,19 +6,19 @@ import {unprojectMapPoint} from "./battlemapTokens";
 import {projectMapPoint,type Dimensions,type Grid,type MapCamera,type Point,type View} from "./battlemapMath";
 
 export function useTerrain(mapKey:string|null,grid:Grid){
-  const [record,setRecord]=useState<{key:string|null;objects:TerrainObject[]}>({key:null,objects:[]});
+  const [record,setRecord]=useState<{key:string|null;loaded?:boolean;objects:TerrainObject[]}>({key:null,objects:[]});
   const current=useRef(record);current.current=record;
   const [kind,setKind]=useState<TerrainKind>("tree"),[armed,setArmed]=useState(false),[start,setStart]=useState<Point|null>(null);
   const [snap,setSnap]=useState(true),[selection,select]=useState(""),[message,setMessage]=useState("");
   useEffect(()=>{
-    let objects:TerrainObject[]=[];
-    try{if(mapKey)objects=sanitizeTerrain(JSON.parse(localStorage.getItem("ans.vtt.terrain."+mapKey)||"[]"));}catch{setMessage("A tereptárgyak helyi mentése nem elérhető.");}
-    const next={key:mapKey,objects};current.current=next;setRecord(next);setArmed(false);setStart(null);select("");
+    let loaded=true,objects:TerrainObject[]=[];
+    try{if(mapKey)objects=sanitizeTerrain(JSON.parse(localStorage.getItem("ans.vtt.terrain."+mapKey)||"[]"));}catch{loaded=false;setMessage("A tereptárgyak helyi mentése nem elérhető.");}
+    const next={key:mapKey,objects,loaded};current.current=next;setRecord(next);setArmed(false);setStart(null);select("");
   },[mapKey]);
   function save(){const r=current.current;if(r.key!==mapKey||!mapKey)return;try{localStorage.setItem("ans.vtt.terrain."+mapKey,JSON.stringify(r.objects));}catch{setMessage("A tereptárgyak helyi mentése nem sikerült.");}}
   function change(fn:(items:TerrainObject[])=>TerrainObject[],persist=true){
     if(current.current.key!==mapKey||!mapKey)return;
-    const next={key:mapKey,objects:fn(current.current.objects)};current.current=next;setRecord(next);if(persist)save();
+    const next={key:mapKey,objects:fn(current.current.objects),loaded:current.current.loaded};current.current=next;setRecord(next);if(persist)save();
   }
   function patch(id:string,patch:Partial<TerrainObject>,persist=true){change(items=>items.map(o=>o.id===id?{...o,...patch}:o),persist);}
   function cancel(){setArmed(false);setStart(null);}
@@ -33,7 +33,7 @@ export function useTerrain(mapKey:string|null,grid:Grid){
     setMessage("");change(items=>[...items,object]);select(object.id);setStart(null);
   }
   const objects=record.key===mapKey?record.objects:[];
-  return {objects,kind,choose,armed,start,arm:()=>{setArmed(true);setStart(null);},cancel,place,snap,setSnap,selection,select,selected:objects.find(o=>o.id===selection),change,patch,save,message};
+  return {objects,ready:record.key===mapKey&&record.loaded===true,kind,choose,armed,start,arm:()=>{setArmed(true);setStart(null);},cancel,place,snap,setSnap,selection,select,selected:objects.find(o=>o.id===selection),change,patch,save,message};
 }
 type Control=ReturnType<typeof useTerrain>;
 export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?:(o:TerrainObject)=>void}){

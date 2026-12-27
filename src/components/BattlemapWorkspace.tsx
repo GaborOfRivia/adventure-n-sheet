@@ -10,7 +10,7 @@ import {LightingLayer,LocalLightPanel,useMapLighting} from "./LightingWorkspace"
 import {useVision,VisionPanel,VisionLayer} from "./VisionWorkspace";
 import {elevationPixels,tokenGrounded} from "./battlemapElevation";
 import {barriersAtElevation,footprintRadius,moveWithCollision,overlapsBarrier,terrainBarriers} from "./battlemapCollision";
-import {inRegion} from "./battlemapVision";
+import {computeVision,inRegion} from "./battlemapVision";
 import type {TerrainObject} from "./battlemapTerrain";
 import {emptyBook,floorLabel,findPortal,mapIdentity,MAX_FLOORS,normalizeBook,normalizeDepth,nextLevel,portalCell,type Floor,type FloorBook,type DepthSettings} from "./battlemapFloors";
 import {FloorBackdrop,FloorPanel,PortalLayer,transitionStyle,type PortalDraft} from "./FloorWorkspace";
@@ -18,6 +18,7 @@ import {normalizeLights,MAX_LIGHTS} from "./battlemapLighting";
 import "./BattlemapWorkspace.css";
 import { LiveMapControls } from "./SharedMap";
 import { renderFogRaster } from "./fogRaster";
+import {fogRevision,type FogPlan} from "./fogFollow";
 import { DMRoomScenery } from "./DMRoomAppearance";
 import type { RoomAppearance } from "./roomAppearanceModel";
 
@@ -271,6 +272,17 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     }catch{setError("Az emeletváltás mentése nem sikerült; a token az eredeti emeleten maradt.");}
     finally{transferRef.current=false;setTransferring(false);}
   }
+  function prepareFog(observerId:string):FogPlan|null{
+    // Never use a previous floor's data or an empty, still-loading blocker list.
+    if(!size||!asset||!tokenControl.ready||!terrain.ready||!localLights.ready||transferring)return null;
+    const observer=tokenControl.tokens.find(t=>t.id===observerId),source=asset.kind==="image"?mapImage.current:video.current;
+    if(!observer||!source)return null;
+    if(asset.kind==="image"&&(!(source as HTMLImageElement).complete||!(source as HTMLImageElement).naturalWidth))return null;
+    if(asset.kind==="video"&&(source as HTMLVideoElement).readyState<2)return null;
+    const regions=computeVision(observer,tokenControl.tokens,terrain.objects,localLights.lights,size,grid.size,lighting).regions;
+    const point={x:observer.x,y:observer.y};
+    return {revision:fogRevision(size,regions,point),capture:()=>renderFogRaster(source,size,regions,point)};
+  }
   function moveRemoteToken(id:string,x:number,y:number){
     if(!size||!activeFloor||!tokenControl.ready||draft||transferRef.current)return;
     const t=tokenControl.tokens.find(t=>t.id===id);if(!t||t.invisible||t.illusion)return;
@@ -332,7 +344,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     <header className="ans-map-top">
       <button type="button" className="ans-map-button" title="Vissza" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" /> <span className="ans-map-sr">Vissza</span></button>
       <h1 title={campaign?.name}>{campaign?.name??"Virtuális játékasztal"}</h1>
-      {campaign&&<LiveMapControls campaign={campaign.id} asset={size?asset:null} floor={asset?mapIdentity(asset):null} size={size} gridSize={grid.size} tokens={tokenControl.tokens} ready={tokenControl.ready} onRemoteMove={moveRemoteToken} fogObserver={vision.observer?.name} captureFog={size&&vision.vision&&!transferring?()=>{const source=asset?.kind==='image'?mapImage.current:video.current;if(!source||!vision.vision)throw new Error('missing media');return renderFogRaster(source,size,vision.vision.regions);}:undefined}/>}
+      {campaign&&<LiveMapControls campaign={campaign.id} asset={size?asset:null} floor={asset?mapIdentity(asset):null} size={size} gridSize={grid.size} tokens={tokenControl.tokens} ready={tokenControl.ready} onRemoteMove={moveRemoteToken} previewObserver={vision.viewer} prepareFog={prepareFog}/>}
       <button type="button" className="ans-map-button ans-map-upload" title={asset?"Új felső szint":"Térkép feltöltése"} disabled={transferring||!!draft} onClick={()=>startUpload(1)}><ImagePlus size={19} aria-hidden="true" /> <span className="ans-map-sr">{asset?"Új felső szint":"Térkép feltöltése"}</span></button>
       <input ref={input} aria-label="Térképfájl" type="file" accept={ACCEPT} hidden onChange={event=>{loadFile(event.currentTarget.files?.[0]);event.currentTarget.value="";}} />
     </header>
