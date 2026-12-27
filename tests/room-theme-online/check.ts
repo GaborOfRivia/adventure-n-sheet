@@ -28,7 +28,7 @@ async function account(){
   // Explicitly attach the freshly issued session token before subscribing: in an
   // isolated script there is no browser auth lifecycle to synchronize it for us.
   assert.ok(signed.data.session?.access_token,"Local fixture access token");
-  client.realtime.setAuth(signed.data.session.access_token);
+  await client.realtime.setAuth(signed.data.session.access_token);
   return {email,password,client};
 }
 function ok<T>(result:{data:T;error:unknown}):T{
@@ -41,11 +41,17 @@ async function until(test:()=>boolean,description:string,timeout=10000){
   throw new Error("Timed out: "+description);
 }
 async function watch(client:SupabaseClient,topic:string,filter?:string){
-  const events:Array<{eventType:string;new:Record<string,unknown>}>=[];let ready=false;
-  const channel=client.channel(topic).on("postgres_changes",{event:"*",schema:"public",table:"campaign_room_themes",...(filter?{filter}:{})},payload=>{
+  const events:Array<{eventType:string;new:Record<string,unknown>}>=[];let ready=false,subscribeError:string|undefined;
+  // A Phoenix channel join alone is not proof the replication slot is streaming.
+  // Request the Realtime server's postgres_changes readiness acknowledgement.
+  const channel=client.channel(topic,{config:{postgres_changes_options:{wait:true,timeout:18000}}}).on("postgres_changes",{event:"*",schema:"public",table:"campaign_room_themes",...(filter?{filter}:{})},payload=>{
     if(payload.eventType!=="DELETE")events.push({eventType:payload.eventType,new:payload.new});
-  }).subscribe(status=>{if(status==="SUBSCRIBED")ready=true;});
-  await until(()=>ready,"Realtime subscription "+topic,20000);
+  }).subscribe((status,error)=>{
+    if(status==="SUBSCRIBED")ready=true;
+    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")subscribeError=error?.message??status;
+  });
+  await until(()=>ready||!!subscribeError,"Realtime subscription "+topic,25000);
+  assert.equal(subscribeError,undefined,"Realtime subscription "+topic);
   return {channel,events};
 }
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_DIR+"/node_modules/playwright/index.mjs").href);
