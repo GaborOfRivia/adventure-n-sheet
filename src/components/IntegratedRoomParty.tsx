@@ -24,25 +24,22 @@ const CANDLES:readonly (readonly [number,number,number])[]=[
  [389,232,10],[419,237,9],[604,247,6],[621,248,7],[965,249,8],[1285,235,10],
  [255,347,7],[267,339,9],[285,335,11],[299,343,8],[312,345,8],[1139,473,13]
 ];
+// Shared procedural flame: fixed origin, independent moving silhouette.
+function drawFlame(ctx:CanvasRenderingContext2D,x:number,y:number,h:number,time:number,phase:number){
+  const sway=h*(.16*Math.sin(time*5.1+phase)+.09*Math.sin(time*9.3+phase*2));
+  const height=h*(1+.16*Math.sin(time*7.2+phase)+.08*Math.sin(time*3.1+phase));
+  const tipX=x+sway,tipY=y-height;
+  ctx.save();ctx.beginPath();ctx.rect(x-h*.7,y-h*1.35,h*1.4,h*1.35);ctx.clip();
+  const flame=ctx.createLinearGradient(x,y,x,tipY);
+  flame.addColorStop(0,"#e68b35");flame.addColorStop(.38,"#fff0bd");flame.addColorStop(1,"rgba(255,172,54,.68)");
+  ctx.fillStyle=flame;ctx.beginPath();ctx.moveTo(x,y);
+  ctx.bezierCurveTo(x-h*.28,y-height*.25,tipX-h*.22,tipY+height*.28,tipX,tipY);
+  ctx.bezierCurveTo(tipX+h*.08,tipY+height*.38,x+h*.32,y-height*.22,x,y);ctx.fill();ctx.restore();
+}
 function drawCandles(ctx:CanvasRenderingContext2D,time:number){
   CANDLES.forEach(([x,y,h],i)=>{
-    const phase=i*2.399, sway=Math.sin(time*5.1+phase)*h*.11+Math.sin(time*9.3+phase*2)*h*.05;
-    const stretch=1+Math.sin(time*7.2+phase)*.12+Math.sin(time*3.1+phase)*.08;
-    // Never resample the room photograph: wax, wick and furniture stay fixed.
-    // Animate only additive light over the existing flame.
-    const tipX=x+sway*2.2,tipY=y-h*stretch;
-    ctx.save();
-    // Fixed base, moving tip; no displacement of the underlying photograph.
-    ctx.beginPath();ctx.rect(x-h*.7,y-h*1.35,h*1.4,h*1.35);ctx.clip();
-    const flame=ctx.createLinearGradient(x,y,x,tipY);
-    flame.addColorStop(0,"rgba(255,154,38,.78)");
-    flame.addColorStop(.4,"rgba(255,239,177,.92)");
-    flame.addColorStop(1,"rgba(255,185,69,.65)");
-    ctx.fillStyle=flame;
-    ctx.beginPath();ctx.moveTo(x,y);
-    ctx.bezierCurveTo(x-h*.28,y-h*.25,tipX-h*.22,tipY+h*.28,tipX,tipY);
-    ctx.bezierCurveTo(tipX+h*.08,tipY+h*.38,x+h*.32,y-h*.22,x,y);
-    ctx.fill();ctx.restore();
+    const phase=i*2.399;
+    drawFlame(ctx,x,y,h,time,phase);
     const radius=h*3.5, glow=ctx.createRadialGradient(x,y-h*.45,0,x,y-h*.45,radius);
     glow.addColorStop(0,"rgba(255,179,73,"+(.045+.025*Math.sin(time*4.3+phase))+")");
     glow.addColorStop(1,"rgba(255,179,73,0)");
@@ -58,9 +55,13 @@ function drawFireplace(ctx:CanvasRenderingContext2D,time:number){
   glow.addColorStop(0,"rgba(255,154,47,"+(.08+pulse*.11)+")");
   glow.addColorStop(.55,"rgba(255,121,31,"+(.025+pulse*.05)+")");
   glow.addColorStop(1,"rgba(255,121,31,0)");
-  ctx.globalCompositeOperation="screen";ctx.fillStyle=glow;ctx.fillRect(388,311,182,182);ctx.restore();
+  ctx.globalCompositeOperation="screen";ctx.fillStyle=glow;ctx.fillRect(388,311,182,182);
+  ctx.globalCompositeOperation="source-over";
+  // Restrict flame geometry to the existing fireplace opening mask.
+  for(let i=0;i<5;i++)drawFlame(ctx,468+i*5,407-Math.abs(i-2)*2,9+i%3*3,time,i*2.399);
+  ctx.restore();
   // Keep the underlying photograph and foreground trees stationary.
-  // The clipped, animated firelight above is the only fireplace effect.
+  // No background sampling is used for flame geometry.
 }
 function loadImage(src:string):Promise<HTMLImageElement>{return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});}
 export function IntegratedRoomParty(){
