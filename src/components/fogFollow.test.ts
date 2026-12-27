@@ -1,5 +1,5 @@
 import {describe,it,expect,vi} from "vitest";
-import {fogRevision,nextFogUpdate,replaceFollow,sameFogStream,type FogFollow} from "./fogFollow";
+import {fogFrameDigest,fogRevision,nextFogUpdate,replaceFollow,sameFogStream,type FogFollow} from "./fogFollow";
 import type {Region} from "./battlemapVision";
 const triangle=[{x:0,y:0},{x:8,y:0},{x:0,y:8}];
 const optical:Region={sense:"normal",points:triangle};
@@ -13,6 +13,18 @@ describe("protected fog following",()=>{
     expect(fogRevision(size,[optical])).not.toBe(fogRevision(size,[{...optical,clip:triangle}]));
     expect(fogRevision(size,[optical])).not.toBe(fogRevision(size,[{...optical,points:triangle.map(p=>({x:p.x+1,y:p.y}))}]));
     expect(fogRevision(size,[],{x:1,y:1})).not.toBe(fogRevision(size,[],{x:2,y:1}));
+    const lighting={mode:"night" as const,strength:65,lights:[]},markers=[{x:5,y:5,radius:5,kind:"normal" as const}];
+    expect(fogRevision(size,[optical],undefined,{lighting,markers})).not.toBe(fogRevision(size,[optical],undefined,{lighting,markers:[]}));
+    expect(fogRevision(size,[optical],undefined,{lighting,markers})).not.toBe(fogRevision(size,[optical],undefined,{lighting:{...lighting,strength:80},markers}));
+  });
+  it("calculates a PNG content digest for suppressing unchanged publications",async()=>{
+    const digest=vi.fn(async()=>new Uint8Array([0,10,255]).buffer);
+    vi.stubGlobal("crypto",{subtle:{digest}});
+    try{
+      const payload={arrayBuffer:async()=>new Uint8Array([1,2,3]).buffer} as Blob;
+      expect(await fogFrameDigest(payload)).toBe("000aff");
+      expect(digest).toHaveBeenCalledWith("SHA-256",expect.any(ArrayBuffer));
+    }finally{vi.unstubAllGlobals();}
   });
   it("rotates among players and computes each observer independently",()=>{
     const list=[binding("a"),binding("b")];

@@ -19,6 +19,7 @@ import "./BattlemapWorkspace.css";
 import { LiveMapControls } from "./SharedMap";
 import { renderFogFrame } from "./fogRaster";
 import {fogRevision,type FogPlan} from "./fogFollow";
+import {fogMarkers,fogLighting} from "./fogScene";
 import { DMRoomScenery } from "./DMRoomAppearance";
 import type { RoomAppearance } from "./roomAppearanceModel";
 
@@ -279,9 +280,10 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     if(!observer||!source)return null;
     if(asset.kind==="image"&&(!(source as HTMLImageElement).complete||!(source as HTMLImageElement).naturalWidth))return null;
     if(asset.kind==="video"&&(source as HTMLVideoElement).readyState<2)return null;
-    const regions=computeVision(observer,tokenControl.tokens,terrain.objects,localLights.lights,size,grid.size,lighting).regions;
-    const point={x:observer.x,y:observer.y};
-    return {revision:fogRevision(size,regions,point),capture:previous=>renderFogFrame(source,size,regions,point,previous)};
+    const sight=computeVision(observer,tokenControl.tokens,terrain.objects,localLights.lights,size,grid.size,lighting);
+    const regions=sight.regions,point={x:observer.x,y:observer.y};
+    const presentation={lighting:fogLighting(tokenControl.tokens,terrain.objects,localLights.lights,size,lighting,lightStrength),markers:fogMarkers(observer,tokenControl.tokens,sight,size,grid.size)};
+    return {revision:fogRevision(size,regions,point,presentation),capture:previous=>renderFogFrame(source,size,regions,point,previous,presentation)};
   }
   function moveRemoteToken(id:string,x:number,y:number){
     if(!size||!activeFloor||!tokenControl.ready||draft||transferRef.current)return;
