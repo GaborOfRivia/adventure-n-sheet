@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   room-browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +26,7 @@ jobs:
       - name: Test actual workspace components at mobile and desktop sizes
         run: |
           export PLAYWRIGHT_DIR="$RUNNER_TEMP/room-browser"
-          bunx --no-install vite --config tests/room-theme-browser/vite.config.ts > /tmp/room-vite.log 2>&1 &
+          ./node_modules/.bin/vite --config tests/room-theme-browser/vite.config.ts > /tmp/room-vite.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in $(seq 1 60); do
