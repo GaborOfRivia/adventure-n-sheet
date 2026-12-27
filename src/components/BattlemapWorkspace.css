@@ -133,7 +133,7 @@
 .ans-floor-fields input[type=range]{width:80px;accent-color:#d6ad70}
 .ans-floor-hint{font-size:12px;color:#c9b394}
 .ans-floor-active{font-weight:600;color:#f5ce78;font-size:13px}
-.ans-map-plane{position:relative}
+.ans-map-plane{position:absolute;inset:0;width:100%;height:100%}
 .ans-map-plane>img,.ans-map-plane>video{position:relative;z-index:1}
 .ans-map-plane>.ans-map-grid{z-index:2}
 .ans-floor-backdrop{position:absolute;pointer-events:none;z-index:0;transform-origin:top left}
