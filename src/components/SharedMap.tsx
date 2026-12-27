@@ -1,4 +1,4 @@
-import { useEffect,useMemo,useRef,useState } from "react";
+import { useEffect,useMemo,useRef,useState,type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowLeft,CloudUpload,EyeOff,X,RefreshCw,Map } from "lucide-react";
 import { getLiveMapClient,type LiveMapAsset } from "@/lib/liveMapClient";
 import { canShareToken,MAX_LIVE_TOKENS,projectLiveTokens,type LiveToken } from "@/lib/liveTokenProjection";
@@ -6,16 +6,19 @@ import type { MapToken } from "./battlemapTokens";
 import type { Dimensions } from "./battlemapMath";
 import "./BattlemapWorkspace.css";
 import "./SharedMap.css";
+import { TokenAssignmentControls,useDMTokenMoves,usePlayerTokenControls } from "./SharedTokenControls";
 
 type Session={path:string;floor:string};
-export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready}:{campaign:string;asset:LiveMapAsset|null;floor:string|null;size:Dimensions|null;gridSize:number;tokens:readonly MapToken[];ready:boolean}){
+export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready,onRemoteMove}:{campaign:string;asset:LiveMapAsset|null;floor:string|null;size:Dimensions|null;gridSize:number;tokens:readonly MapToken[];ready:boolean;onRemoteMove?:(id:string,x:number,y:number)=>void}){
   const api=useMemo(()=>getLiveMapClient(),[]);
   const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");
   const [session,setSession]=useState<Session|null>(null),[chosen,setChosen]=useState<Set<string>>(new Set());
   const lock=useRef(false);
+  const [published,setPublished]=useState<LiveToken[]>([]);
   const currentFloor=session?.floor===floor;
   const desired=useRef<LiveToken[]>([]);
   desired.current=currentFloor&&ready&&size?projectLiveTokens(tokens,chosen,size,gridSize):[];
+  useDMTokenMoves(campaign,session?.path??null,!!session&&currentFloor&&ready&&!!size&&!busy,desired.current,onRemoteMove);
   // A single serial, throttled writer follows only this explicitly shared path.
   useEffect(()=>{
     if(!session)return;
@@ -28,7 +31,7 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
       try{
         const result=await api.syncTokens(campaign,session!.path,snapshot);
         if(!alive)return;
-        if(result.ok){last=serialized;setNotice("Tokenek szinkronizálva.");}
+        if(result.ok){last=serialized;setPublished(snapshot);setNotice("Tokenek szinkronizálva.");}
         else{retryAt=Date.now()+2000;setNotice(result.message);}
       }finally{running=false;}
     }
@@ -41,11 +44,11 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
     try{
       if(publish&&asset&&floor){
         const result=await api.publish(campaign,asset);
-        if(result.ok){setChosen(new Set());setSession({path:result.data.path,floor});setNotice("A térkép megosztva.");}
+        if(result.ok){setChosen(new Set());setPublished([]);setSession({path:result.data.path,floor});setNotice("A térkép megosztva.");}
         else setNotice(result.message);
       }else{
         const result=await api.hide(campaign);
-        if(result.ok){setSession(null);setChosen(new Set());setNotice("A térkép elrejtve.");}
+        if(result.ok){setSession(null);setChosen(new Set());setPublished([]);setNotice("A térkép elrejtve.");}
         else setNotice(result.message);
       }
     }finally{lock.current=false;setBusy(false);}
@@ -61,6 +64,7 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
         {tokens.length===0&&<p>Nincs token ezen a térképen.</p>}
         {tokens.map(t=><label key={t.id}><input type="checkbox" checked={chosen.has(t.id)&&canShareToken(t)} disabled={busy||!canShareToken(t)||!chosen.has(t.id)&&chosen.size>=MAX_LIVE_TOKENS} onChange={()=>toggle(t.id)}/><span>{t.name}{!canShareToken(t)?" (rejtett)":""}</span></label>)}
       </fieldset>}
+      {session&&currentFloor&&<TokenAssignmentControls key={session.path} campaign={campaign} path={session.path} tokens={published.filter(t=>desired.current.some(d=>d.id===t.id))}/>}
       {session&&!currentFloor&&<p>Másik emelet: oszd meg az aktív térképet az új tokenekhez.</p>}
       <button type="button" className="ans-map-button" disabled={busy} onClick={()=>void action(false)}><EyeOff size={17}/> Megosztás leállítása</button>
       {busy&&<p role="status">Folyamatban…</p>}{notice&&<p role="status">{notice}</p>}
@@ -70,7 +74,16 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
 
 export function SharedMap({campaign,onBack}:{campaign:{id:string;name:string};onBack:()=>void}){
   const api=useMemo(()=>getLiveMapClient(),[]);
-  const [media,setMedia]=useState<{url:string;kind:"image"|"video";name:string;tokens:LiveToken[]}|null>(null);
+  const [media,setMedia]=useState<{url:string;kind:"image"|"video";name:string;tokens:LiveToken[];path:string}|null>(null);
+  const controls=usePlayerTokenControls(campaign.id,media?.path??null);
+  const drag=useRef<{id:string;pointer:number;path:string;x:number;y:number;startX:number;startY:number;w:number;h:number}|null>(null);
+  const [ghost,setGhost]=useState<{id:string;x:number;y:number}|null>(null);
+  const plane=useRef<HTMLDivElement>(null);
+  const clamp=(n:number)=>Math.max(0,Math.min(1,n));
+  function down(e:ReactPointerEvent<HTMLButtonElement>,t:LiveToken){if(!media||controls.pending.has(t.id)||!controls.owned.has(t.id)||e.button!==0)return;const bounds=plane.current?.getBoundingClientRect();if(!bounds?.width||!bounds.height)return;e.preventDefault();e.currentTarget.setPointerCapture?.(e.pointerId);drag.current={id:t.id,pointer:e.pointerId,path:media.path,x:t.x,y:t.y,startX:e.clientX,startY:e.clientY,w:bounds.width,h:bounds.height};}
+  function move(e:ReactPointerEvent<HTMLButtonElement>){const d=drag.current;if(!d||d.pointer!==e.pointerId)return;setGhost({id:d.id,x:clamp(d.x+(e.clientX-d.startX)/d.w),y:clamp(d.y+(e.clientY-d.startY)/d.h)});}
+  function end(e:ReactPointerEvent<HTMLButtonElement>,send:boolean){const d=drag.current;if(!d||d.pointer!==e.pointerId)return;drag.current=null;setGhost(null);if(send&&media?.path===d.path&&Math.hypot(e.clientX-d.startX,e.clientY-d.startY)>3)void controls.request(d.id,clamp(d.x+(e.clientX-d.startX)/d.w),clamp(d.y+(e.clientY-d.startY)/d.h));}
+  useEffect(()=>{drag.current=null;setGhost(null);},[media?.path]);
   const [status,setStatus]=useState("Kapcsolódás…");
   const refreshRef=useRef<()=>void>(()=>{});
   const stage=useRef<HTMLDivElement>(null);
@@ -101,7 +114,7 @@ export function SharedMap({campaign,onBack}:{campaign:{id:string;name:string};on
           // Movement events need not restart a large map download. Recheck its path before rendering.
           if(queued){const latest=await api.readSnapshot(campaign.id);if(!alive)return;if(!latest.ok||latest.data?.path!==shared.path){queued=true;continue;}shared=latest.data;}
           url=URL.createObjectURL(downloaded.data);path=shared.path;
-          setMedia({url,kind:shared.kind,name:shared.name,tokens:shared.tokens});setStatus("Közös térkép");
+          setMedia({url,kind:shared.kind,name:shared.name,tokens:shared.tokens,path:shared.path});setStatus("Közös térkép");
         }while(queued&&alive);
       }finally{running=false;if(queued&&alive)void refresh();}
     }
@@ -119,11 +132,14 @@ export function SharedMap({campaign,onBack}:{campaign:{id:string;name:string};on
       <button className="ans-map-button" type="button" aria-label="Közös térkép frissítése" onClick={()=>refreshRef.current()}><RefreshCw size={18}/></button>
     </header>
     <div ref={stage} className="ans-shared-map-stage">
-      {media?<div className="ans-shared-map-plane" style={scale&&natural?{width:natural.width*scale,height:natural.height*scale}:{width:"100%",height:"100%"}}>
+      {media?<div ref={plane} className="ans-shared-map-plane" style={scale&&natural?{width:natural.width*scale,height:natural.height*scale}:{width:"100%",height:"100%"}}>
         {media.kind==="image"?<img src={media.url} alt={media.name} onLoad={e=>setNatural({width:e.currentTarget.naturalWidth,height:e.currentTarget.naturalHeight})}/>:<video src={media.url} autoPlay loop muted playsInline aria-label={media.name} onLoadedMetadata={e=>setNatural({width:e.currentTarget.videoWidth,height:e.currentTarget.videoHeight})}/>}
-        {scale>0&&<div className="ans-shared-token-layer" aria-label="Megosztott tokenek">{media.tokens.map(t=><div key={t.id} role="img" aria-label={t.label} title={t.label} className="ans-shared-token" style={{left:(t.x*100)+"%",top:(t.y*100)+"%",width:(t.diameter*100)+"%"}}>{t.label.slice(0,2).toUpperCase()}</div>)}</div>}
+        {scale>0&&<div className="ans-shared-token-layer" aria-label="Megosztott tokenek">{media.tokens.map(t=>{
+          const owned=controls.owned.has(t.id),pending=controls.pending.has(t.id),style={left:(t.x*100)+"%",top:(t.y*100)+"%",width:(t.diameter*100)+"%"};
+          return owned?<button type="button" key={t.id} aria-label={t.label+" mozgatása"} title={t.label} className="ans-shared-token ans-shared-token-owned" aria-disabled={pending} style={style} onPointerDown={e=>down(e,t)} onPointerMove={move} onPointerUp={e=>end(e,true)} onPointerCancel={e=>end(e,false)} onLostPointerCapture={e=>end(e,false)} onKeyDown={e=>{const step=t.diameter,vertical=natural?step*natural.width/natural.height:step;const delta:Record<string,[number,number]>={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-vertical],ArrowDown:[0,vertical]};if(delta[e.key]){e.preventDefault();if(!pending)void controls.request(t.id,clamp(t.x+delta[e.key][0]),clamp(t.y+delta[e.key][1]));}}}>{t.label.slice(0,2).toUpperCase()}</button>:<div key={t.id} role="img" aria-label={t.label} title={t.label} className="ans-shared-token" style={style}>{t.label.slice(0,2).toUpperCase()}</div>;
+        })}{ghost&&<div aria-hidden="true" className="ans-shared-token ans-shared-token-ghost" style={{left:ghost.x*100+"%",top:ghost.y*100+"%",width:(media.tokens.find(t=>t.id===ghost.id)?.diameter??.05)*100+"%"}}/>}</div>}
       </div>:<div className="ans-map-empty"><Map size={40} aria-hidden="true"/><p role="status">{status}</p></div>}
     </div>
-    {media&&<footer className="ans-map-footer"><span role="status">{status}</span></footer>}
+    {media&&<footer className="ans-map-footer"><span role="status">{controls.notice||status}</span>{controls.canCancel&&<button type="button" className="ans-map-button" aria-label="Függő mozgatás visszavonása" onClick={()=>void controls.cancel()}><X size={15}/></button>}</footer>}
   </section>;
 }

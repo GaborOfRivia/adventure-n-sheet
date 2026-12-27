@@ -9,7 +9,7 @@ import {DoorControls,TerrainLayer,TerrainPanel,useTerrain} from "./TerrainWorksp
 import {LightingLayer,LocalLightPanel,useMapLighting} from "./LightingWorkspace";
 import {useVision,VisionPanel,VisionLayer} from "./VisionWorkspace";
 import {elevationPixels,tokenGrounded} from "./battlemapElevation";
-import {barriersAtElevation,footprintRadius,overlapsBarrier,terrainBarriers} from "./battlemapCollision";
+import {barriersAtElevation,footprintRadius,moveWithCollision,overlapsBarrier,terrainBarriers} from "./battlemapCollision";
 import {inRegion} from "./battlemapVision";
 import type {TerrainObject} from "./battlemapTerrain";
 import {emptyBook,floorLabel,findPortal,mapIdentity,MAX_FLOORS,normalizeBook,normalizeDepth,nextLevel,portalCell,type Floor,type FloorBook,type DepthSettings} from "./battlemapFloors";
@@ -269,6 +269,13 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     }catch{setError("Az emeletváltás mentése nem sikerült; a token az eredeti emeleten maradt.");}
     finally{transferRef.current=false;setTransferring(false);}
   }
+  function moveRemoteToken(id:string,x:number,y:number){
+    if(!size||!activeFloor||!tokenControl.ready||draft||transferRef.current)return;
+    const t=tokenControl.tokens.find(t=>t.id===id);if(!t||t.invisible||t.illusion)return;
+    const next=moveWithCollision(t,{x:x*size.width,y:y*size.height},footprintRadius(grid.size,t.scale),barriers,size,elevationPixels(t,grid.size));
+    if(tokenGrounded(t)&&findPortal(bookRef.current.portals,activeFloor.id,t,next.point)){setStatus("Játékosi emeletváltás: a játékmester kezeli.");return;}
+    tokenControl.patch(id,next.point);
+  }
   function beginPortal(value:PortalDraft){closeTools();setDraft(value);setFloorOpen(true);}
   function pointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (!size || transferRef.current || event.button !== 0 || pointers.current.size>=2) return;
@@ -323,7 +330,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     <header className="ans-map-top">
       <button type="button" className="ans-map-button" title="Vissza" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" /> <span className="ans-map-sr">Vissza</span></button>
       <h1 title={campaign?.name}>{campaign?.name??"Virtuális játékasztal"}</h1>
-      {campaign&&<LiveMapControls campaign={campaign.id} asset={size?asset:null} floor={asset?mapIdentity(asset):null} size={size} gridSize={grid.size} tokens={tokenControl.tokens} ready={tokenControl.ready}/>}
+      {campaign&&<LiveMapControls campaign={campaign.id} asset={size?asset:null} floor={asset?mapIdentity(asset):null} size={size} gridSize={grid.size} tokens={tokenControl.tokens} ready={tokenControl.ready} onRemoteMove={moveRemoteToken}/>}
       <button type="button" className="ans-map-button ans-map-upload" title={asset?"Új felső szint":"Térkép feltöltése"} disabled={transferring||!!draft} onClick={()=>startUpload(1)}><ImagePlus size={19} aria-hidden="true" /> <span className="ans-map-sr">{asset?"Új felső szint":"Térkép feltöltése"}</span></button>
       <input ref={input} aria-label="Térképfájl" type="file" accept={ACCEPT} hidden onChange={event=>{loadFile(event.currentTarget.files?.[0]);event.currentTarget.value="";}} />
     </header>
