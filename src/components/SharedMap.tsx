@@ -7,6 +7,7 @@ import type { Dimensions } from "./battlemapMath";
 import "./BattlemapWorkspace.css";
 import "./SharedMap.css";
 import { TokenAssignmentControls,useDMTokenMoves,usePlayerTokenControls } from "./SharedTokenControls";
+import { SharedTokenGraphic,useTokenArtPublisher } from "./SharedTokenArt";
 
 type Session={path:string;floor:string};
 export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready,onRemoteMove}:{campaign:string;asset:LiveMapAsset|null;floor:string|null;size:Dimensions|null;gridSize:number;tokens:readonly MapToken[];ready:boolean;onRemoteMove?:(id:string,x:number,y:number)=>void}){
@@ -16,13 +17,16 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
   const lock=useRef(false);
   const [published,setPublished]=useState<LiveToken[]>([]);
   const currentFloor=session?.floor===floor;
+  const base=currentFloor&&ready&&size?projectLiveTokens(tokens,chosen,size,gridSize):[];
+  const visibleIds=new Set(base.map(t=>t.id));
+  const art=useTokenArtPublisher(campaign,session?.path??null,tokens.filter(t=>visibleIds.has(t.id)));
   const desired=useRef<LiveToken[]>([]);
-  desired.current=currentFloor&&ready&&size?projectLiveTokens(tokens,chosen,size,gridSize):[];
+  desired.current=base.map(marker=>{const token=tokens.find(t=>t.id===marker.id),graphic=token?art.artFor(token):undefined;return graphic?{...marker,art:graphic}:marker;});
   useDMTokenMoves(campaign,session?.path??null,!!session&&currentFloor&&ready&&!!size&&!busy,desired.current,onRemoteMove);
   // A single serial, throttled writer follows only this explicitly shared path.
   useEffect(()=>{
     if(!session)return;
-    let alive=true,running=false,last="[]",retryAt=0;
+    let alive=true,running=false,last="[]",retryAt=0,previousArt=new Set<string>();
     async function flush(){
       if(!alive||running||Date.now()<retryAt)return;
       const snapshot=desired.current,serialized=JSON.stringify(snapshot);
@@ -31,7 +35,7 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
       try{
         const result=await api.syncTokens(campaign,session!.path,snapshot);
         if(!alive)return;
-        if(result.ok){last=serialized;setPublished(snapshot);setNotice("Tokenek szinkronizálva.");}
+        if(result.ok){last=serialized;setPublished(snapshot);setNotice("Tokenek szinkronizálva.");const nextArt=new Set(snapshot.flatMap(t=>t.art?[t.art.path]:[]));for(const old of previousArt)if(!nextArt.has(old))void art.cleanup(old);previousArt=nextArt;}
         else{retryAt=Date.now()+2000;setNotice(result.message);}
       }finally{running=false;}
     }
@@ -58,7 +62,7 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
     <button type="button" className="ans-map-button" aria-label="Közös térkép" title="Közös térkép" aria-expanded={open} onClick={()=>setOpen(!open)}><CloudUpload size={19} aria-hidden="true"/></button>
     {open&&<aside className="ans-live-map-popover" aria-label="Térkép megosztása">
       <div className="ans-live-map-head"><strong>Megosztás</strong><button className="ans-map-button" type="button" aria-label="Megosztás bezárása" onClick={()=>setOpen(false)}><X size={18}/></button></div>
-      <p>A teljes térképfájl látható lesz a kampány tagjainak. Csak a kiválasztott tokenjelölők kerülnek ki.</p>
+      <p>A teljes térképfájl látható lesz a kampány tagjainak. Csak a kiválasztott tokenek és grafikáik kerülnek ki.</p>
       <button type="button" className="ans-map-button" disabled={!asset||!floor||busy} onClick={()=>void action(true)}><CloudUpload size={17}/> Aktív térkép megosztása</button>
       {session&&currentFloor&&ready&&<fieldset className="ans-live-token-picker"><legend>Megosztott tokenek</legend>
         {tokens.length===0&&<p>Nincs token ezen a térképen.</p>}
@@ -67,7 +71,7 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
       {session&&currentFloor&&<TokenAssignmentControls key={session.path} campaign={campaign} path={session.path} tokens={published.filter(t=>desired.current.some(d=>d.id===t.id))}/>}
       {session&&!currentFloor&&<p>Másik emelet: oszd meg az aktív térképet az új tokenekhez.</p>}
       <button type="button" className="ans-map-button" disabled={busy} onClick={()=>void action(false)}><EyeOff size={17}/> Megosztás leállítása</button>
-      {busy&&<p role="status">Folyamatban…</p>}{notice&&<p role="status">{notice}</p>}
+      {busy&&<p role="status">Folyamatban…</p>}{notice&&<p role="status">{notice}</p>}{art.notice&&<p role="status">{art.notice}</p>}
     </aside>}
   </div>;
 }
@@ -136,7 +140,7 @@ export function SharedMap({campaign,onBack}:{campaign:{id:string;name:string};on
         {media.kind==="image"?<img src={media.url} alt={media.name} onLoad={e=>setNatural({width:e.currentTarget.naturalWidth,height:e.currentTarget.naturalHeight})}/>:<video src={media.url} autoPlay loop muted playsInline aria-label={media.name} onLoadedMetadata={e=>setNatural({width:e.currentTarget.videoWidth,height:e.currentTarget.videoHeight})}/>}
         {scale>0&&<div className="ans-shared-token-layer" aria-label="Megosztott tokenek">{media.tokens.map(t=>{
           const owned=controls.owned.has(t.id),pending=controls.pending.has(t.id),style={left:(t.x*100)+"%",top:(t.y*100)+"%",width:(t.diameter*100)+"%"};
-          return owned?<button type="button" key={t.id} aria-label={t.label+" mozgatása"} title={t.label} className="ans-shared-token ans-shared-token-owned" aria-disabled={pending} style={style} onPointerDown={e=>down(e,t)} onPointerMove={move} onPointerUp={e=>end(e,true)} onPointerCancel={e=>end(e,false)} onLostPointerCapture={e=>end(e,false)} onKeyDown={e=>{const step=t.diameter,vertical=natural?step*natural.width/natural.height:step;const delta:Record<string,[number,number]>={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-vertical],ArrowDown:[0,vertical]};if(delta[e.key]){e.preventDefault();if(!pending)void controls.request(t.id,clamp(t.x+delta[e.key][0]),clamp(t.y+delta[e.key][1]));}}}>{t.label.slice(0,2).toUpperCase()}</button>:<div key={t.id} role="img" aria-label={t.label} title={t.label} className="ans-shared-token" style={style}>{t.label.slice(0,2).toUpperCase()}</div>;
+          return owned?<button type="button" key={t.id} aria-label={t.label+" mozgatása"} title={t.label} className="ans-shared-token ans-shared-token-owned" data-art-style={t.art?.style} aria-disabled={pending} style={style} onPointerDown={e=>down(e,t)} onPointerMove={move} onPointerUp={e=>end(e,true)} onPointerCancel={e=>end(e,false)} onLostPointerCapture={e=>end(e,false)} onKeyDown={e=>{const step=t.diameter,vertical=natural?step*natural.width/natural.height:step;const delta:Record<string,[number,number]>={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-vertical],ArrowDown:[0,vertical]};if(delta[e.key]){e.preventDefault();if(!pending)void controls.request(t.id,clamp(t.x+delta[e.key][0]),clamp(t.y+delta[e.key][1]));}}}><SharedTokenGraphic token={t}/></button>:<div key={t.id} role="img" aria-label={t.label} title={t.label} className="ans-shared-token" data-art-style={t.art?.style} style={style}><SharedTokenGraphic token={t}/></div>;
         })}{ghost&&<div aria-hidden="true" className="ans-shared-token ans-shared-token-ghost" style={{left:ghost.x*100+"%",top:ghost.y*100+"%",width:(media.tokens.find(t=>t.id===ghost.id)?.diameter??.05)*100+"%"}}/>}</div>}
       </div>:<div className="ans-map-empty"><Map size={40} aria-hidden="true"/><p role="status">{status}</p></div>}
     </div>

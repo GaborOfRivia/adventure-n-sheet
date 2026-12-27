@@ -24,3 +24,12 @@
 .ans-shared-token-owned:focus-visible{outline:2px solid #f3cb85;outline-offset:3px}
 .ans-shared-token-owned[aria-disabled=true]{cursor:wait;opacity:.7}
 .ans-shared-token-ghost{pointer-events:none;opacity:.45;border-style:dashed;transition:none}
+
+.ans-shared-token-graphic{position:relative;display:grid;place-items:center;width:100%;height:100%;pointer-events:none;overflow:hidden;border-radius:inherit}
+.ans-shared-token-graphic>img,.ans-shared-token-graphic>video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;pointer-events:none;visibility:hidden}
+.ans-shared-token-graphic[data-ready=true]>img,.ans-shared-token-graphic[data-ready=true]>video{visibility:visible}
+.ans-shared-token-graphic[data-style=portrait]>img,.ans-shared-token-graphic[data-style=portrait]>video{object-fit:cover}
+.ans-shared-token[data-art-style=topdown]{background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.ans-shared-token[data-art-style=topdown] .ans-shared-token-graphic{overflow:visible;filter:drop-shadow(0 2px 3px #0009)}
+.ans-shared-token[data-art-style=topdown] .ans-shared-token-initials{border:2px solid #f3cb85;background:#352819;border-radius:50%;width:100%;height:100%;display:grid;place-items:center}
+.ans-shared-token[data-art-style=topdown].ans-shared-token-owned{outline:1px dashed #9cdbbc;outline-offset:2px}

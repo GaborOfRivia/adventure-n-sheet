@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getOnlineAuthClient } from "./onlineAuthClient";
+import { createLiveTokenArtClient } from "./liveTokenArtClient";
 import { parseLiveTokens,type LiveToken } from "./liveTokenProjection";
 
 export const LIVE_MAP_BUCKET="campaign-live-maps";
@@ -18,7 +19,7 @@ function parse(campaign:string,data:unknown):LiveMap|null {
   if(row.object_path===null&&row.media_kind===null&&row.map_name===null)return null;
   if(typeof row.object_path!=="string"||!row.object_path.startsWith(campaign+"/")||!uuid.test(row.object_path.slice(campaign.length+1))||
      (row.media_kind!=="image"&&row.media_kind!=="video")||typeof row.map_name!=="string"||!row.map_name||row.map_name.length>200)throw new Error("invalid map");
-  return {path:row.object_path,kind:row.media_kind,name:row.map_name,tokens:parseLiveTokens(row.tokens??[])};
+  return {path:row.object_path,kind:row.media_kind,name:row.map_name,tokens:parseLiveTokens(row.tokens??[],row.object_path)};
 }
 export function createLiveMapClient(client:SupabaseClient|null){
   async function readSnapshot(campaign:string):Promise<Result<LiveMap|null>>{
@@ -48,7 +49,7 @@ export function createLiveMapClient(client:SupabaseClient|null){
     async syncTokens(campaign:string,path:string,tokens:LiveToken[]):Promise<Result<null>>{
       if(!client||!uuid.test(campaign)||!path.startsWith(campaign+"/")||!uuid.test(path.slice(campaign.length+1)))return fail();
       try{
-        const projected=parseLiveTokens(tokens);
+        const projected=parseLiveTokens(tokens,path);
         const {data,error}=await client.from("campaign_live_map").update({tokens:projected,updated_at:new Date().toISOString()}).eq("campaign_id",campaign).eq("object_path",path).select("campaign_id").maybeSingle();
         return error||!data?fail("A tokenek szinkronizálása szünetel. Ellenőrizd a megosztott térképet."):{ok:true,data:null};
       }catch{return fail();}
@@ -64,14 +65,14 @@ export function createLiveMapClient(client:SupabaseClient|null){
         if(upload.error)return fail("A térkép feltöltése nem sikerült.");
         const saved=await write(campaign,{path,kind:asset.kind,name});
         if(!saved.ok){await cleanup(path);return saved;}
-        if(before.data)await cleanup(before.data.path);
+        if(before.data){await cleanup(before.data.path);for(const token of before.data.tokens)if(token.art)void createLiveTokenArtClient(client).cleanup(token.art.path);}
         return {ok:true,data:{path}};
       }catch{return fail();}
     },
     async hide(campaign:string):Promise<Result<null>>{
       const before=await read(campaign);if(!before.ok)return before;
       const saved=await write(campaign,null);
-      if(saved.ok&&before.data)await cleanup(before.data.path);
+      if(saved.ok&&before.data){await cleanup(before.data.path);for(const token of before.data.tokens)if(token.art)void createLiveTokenArtClient(client).cleanup(token.art.path);}
       return saved;
     },
     async download(map:LiveMap):Promise<Result<Blob>>{
