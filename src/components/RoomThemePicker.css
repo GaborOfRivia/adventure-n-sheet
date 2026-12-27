@@ -1,0 +1,13 @@
+.ans-theme-picker{position:relative;color:#eadbb8}
+.ans-theme-toggle,.ans-theme-panel button{cursor:pointer;color:inherit;background:#302219;border:1px solid #806535;border-radius:6px}
+.ans-theme-toggle{display:grid;place-items:center;width:40px;height:40px}
+.ans-theme-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:min(360px,calc(100vw - 24px));max-height:65dvh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(120deg,#302219,#1b1410);border:1px solid #b89a56;border-radius:10px;padding:12px;box-shadow:0 12px 30px #0008}
+.ans-theme-panel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ans-theme-panel header button{min-width:36px;min-height:36px;font-size:22px}
+.ans-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ans-theme-grid button{display:flex;flex-direction:column;gap:5px;text-align:left;padding:7px;min-width:0}
+.ans-theme-grid button[aria-pressed=true]{outline:2px solid var(--theme-swatch);outline-offset:-2px;border-color:#eadbb8}
+.ans-theme-grid button:focus-visible,.ans-theme-toggle:focus-visible{outline:2px solid #eadbb8}
+.ans-theme-grid small{font-size:11px;line-height:1.3}
+.ans-theme-preview{display:block;width:100%;height:48px;border-radius:4px;background:radial-gradient(ellipse at 50% 15%,var(--theme-light),transparent 65%),linear-gradient(160deg,#181410,var(--theme-swatch))}
+@media(max-width:480px){.ans-theme-panel{position:fixed;top:auto;bottom:12px;right:12px;max-height:55dvh}}
