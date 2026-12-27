@@ -1,8 +1,8 @@
 import type {Dimensions,Point} from "./battlemapMath";
 import type {Region} from "./battlemapVision";
-import {opticalRegions} from "./fogRaster";
+import {opticalRegions,type FogFrame} from "./fogRaster";
 
-export type FogPlan={revision:string;capture:()=>Promise<Blob>};
+export type FogPlan={revision:string;capture:(previous?:Promise<Blob|undefined>)=>Promise<FogFrame>};
 export type FogFollow={player:string;observer:string;floor:string;session:string;path:string;revision:string;retryAt:number;failures:number};
 
 // Exact optical geometry only; unrelated token changes don't trigger another upload.

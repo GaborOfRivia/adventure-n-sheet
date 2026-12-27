@@ -17,7 +17,7 @@ import {FloorBackdrop,FloorPanel,PortalLayer,transitionStyle,type PortalDraft} f
 import {normalizeLights,MAX_LIGHTS} from "./battlemapLighting";
 import "./BattlemapWorkspace.css";
 import { LiveMapControls } from "./SharedMap";
-import { renderFogRaster } from "./fogRaster";
+import { renderFogFrame } from "./fogRaster";
 import {fogRevision,type FogPlan} from "./fogFollow";
 import { DMRoomScenery } from "./DMRoomAppearance";
 import type { RoomAppearance } from "./roomAppearanceModel";
@@ -281,7 +281,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     if(asset.kind==="video"&&(source as HTMLVideoElement).readyState<2)return null;
     const regions=computeVision(observer,tokenControl.tokens,terrain.objects,localLights.lights,size,grid.size,lighting).regions;
     const point={x:observer.x,y:observer.y};
-    return {revision:fogRevision(size,regions,point),capture:()=>renderFogRaster(source,size,regions,point)};
+    return {revision:fogRevision(size,regions,point),capture:previous=>renderFogFrame(source,size,regions,point,previous)};
   }
   function moveRemoteToken(id:string,x:number,y:number){
     if(!size||!activeFloor||!tokenControl.ready||draft||transferRef.current)return;
