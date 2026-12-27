@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { createDMRoomWorld, setRoomPreviewVisibility } from "./dmRoomWorld";
 import { defaultRoomAppearance, environments, backgrounds, tables } from "./roomAppearanceModel";
 import { roomRandom, roomSurface } from "./dmRoomMaterials";
+import { ROOM_THEMES } from "./roomThemes";
 
 function layer(world: ReturnType<typeof createDMRoomWorld>, name: string) {
   return world.scene.getObjectByName("dm-room-"+name)!;
@@ -95,5 +96,31 @@ describe("modular 3D DM room",()=>{
       const data=a.map?.image.data as Uint8Array;
       expect(new Set(data.subarray(0,512)).size).toBeGreaterThan(10);
     }finally{a.map?.dispose();b.map?.dispose();a.dispose();b.dispose();}
+  });
+});
+
+describe("room package lighting",()=>{
+  it("applies every package in place without rebuilding the environment, table or background",()=>{
+    const world=createDMRoomWorld(defaultRoomAppearance,true);
+    try{
+      const layers=[...world.scene.children];
+      const main=world.scene.getObjectByName("room-main") as THREE.DirectionalLight;
+      const ambient=world.scene.getObjectByName("room-ambient") as THREE.HemisphereLight;
+      for(const theme of ROOM_THEMES){
+        world.update(defaultRoomAppearance,theme.light);
+        expect(world.scene.children).toEqual(layers);
+        expect(main.color.getHexString()).toBe(theme.light.main.color.slice(1).toLowerCase());
+        expect(main.position.toArray()).toEqual(theme.light.main.direction);
+        expect(main.intensity).toBe(theme.light.main.intensity);
+        expect(ambient.color.getHexString()).toBe(theme.light.ambient.color.slice(1).toLowerCase());
+        expect(ambient.intensity).toBe(theme.light.ambient.intensity);
+        expect(main.castShadow).toBe(theme.light.shadows);
+      }
+      world.update(defaultRoomAppearance,{...ROOM_THEMES[0].light,shadows:false});
+      expect(main.castShadow).toBe(false);
+      world.update(defaultRoomAppearance);
+      expect(main.castShadow).toBe(true);
+      expect(main.intensity).toBe(3);
+    }finally{world.dispose();}
   });
 });

@@ -36,3 +36,5 @@
 
 .ans-live-token-picker select{min-width:0;max-width:70%;color:#f5e1be;background:#15100b;border:1px solid #806346;border-radius:4px;padding:4px;font:inherit;min-height:34px}
 .ans-fog-follow-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:#dcc7a5}.ans-fog-follow-row span{min-width:0;overflow-wrap:anywhere}.ans-fog-follow-row button{flex-shrink:0}
+
+.ans-shared-map-stage{isolation:isolate}.ans-map-theme-notice{padding:4px 8px;background:#211b16;color:#eadbb8;font-size:12px}

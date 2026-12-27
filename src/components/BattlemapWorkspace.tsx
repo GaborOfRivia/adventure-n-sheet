@@ -21,6 +21,8 @@ import { renderFogFrame } from "./fogRaster";
 import {fogRevision,type FogPlan} from "./fogFollow";
 import {fogMarkers,fogLighting} from "./fogScene";
 import { DMRoomScenery } from "./DMRoomAppearance";
+import { RoomThemePicker } from "./RoomThemePicker";
+import { useRoomTheme, roomAccentStyle } from "@/lib/useRoomTheme";
 import type { RoomAppearance } from "./roomAppearanceModel";
 
 const GRID_KEY = "ans.vtt.grid";
@@ -54,6 +56,7 @@ export function scopedFloorKey(campaignId:string|undefined,id:string):string {
 }
 function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:WorkspaceProps) {
   const scope=campaign?.id;
+  const room=useRoomTheme(scope,"dm");
   const floorKey=(id:string)=>scopedFloorKey(scope,id);
   const preference=(key:string)=>scope?key+".campaign:"+encodeURIComponent(scope):key;
   const [asset,setAsset] = useState<StoredMap | null>(null);
@@ -346,11 +349,12 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   }
 
   const drawerOpen=!!(floorOpen&&activeFloor||gridOpen||camera.mode==="tilted"&&cameraOpen||lightingOpen||size&&(tokenOpen||vfxOpen||visionOpen||terrainOpen));
-  return <section onKeyDown={e=>{if(e.key==="Escape"&&drawerOpen){e.stopPropagation();closePanels();}}} className="ans-battlemap" aria-label="Virtuális játékasztal">
+  return <section onKeyDown={e=>{if(e.key==="Escape"&&drawerOpen){e.stopPropagation();closePanels();}}} className="ans-battlemap" data-room-theme={room.theme.id} style={roomAccentStyle(room.theme.accent)} aria-label="Virtuális játékasztal">
     <header className="ans-map-top">
       <button type="button" className="ans-map-button" title="Vissza" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" /> <span className="ans-map-sr">Vissza</span></button>
       <h1 title={campaign?.name}>{campaign?.name??"Virtuális játékasztal"}</h1>
       {campaign&&<LiveMapControls campaign={campaign.id} asset={size?asset:null} floor={asset?mapIdentity(asset):null} size={size} gridSize={grid.size} tokens={tokenControl.tokens} ready={tokenControl.ready} onRemoteMove={moveRemoteToken} previewObserver={vision.viewer} prepareFog={prepareFog}/>}
+      <RoomThemePicker role="dm" value={room.theme.id} onChange={room.select} busy={room.busy||!room.ready} notice={room.notice}/>
       <button type="button" className="ans-map-button ans-map-upload" title={asset?"Új felső szint":"Térkép feltöltése"} disabled={transferring||!!draft} onClick={()=>startUpload(1)}><ImagePlus size={19} aria-hidden="true" /> <span className="ans-map-sr">{asset?"Új felső szint":"Térkép feltöltése"}</span></button>
       <input ref={input} aria-label="Térképfájl" type="file" accept={ACCEPT} hidden onChange={event=>{loadFile(event.currentTarget.files?.[0]);event.currentTarget.value="";}} />
     </header>
@@ -402,7 +406,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
       onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd}
       onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();loadFile(event.dataTransfer.files[0]);}}
       onKeyDown={event=>{if(!size)return;const shifts:Record<string,Point>={ArrowLeft:{x:40,y:0},ArrowRight:{x:-40,y:0},ArrowUp:{x:0,y:40},ArrowDown:{x:0,y:-40}};if(shifts[event.key]){event.preventDefault();const p=shifts[event.key];setView(v=>({...v,x:v.x+p.x,y:v.y+p.y}));}else if(event.key==="+"||event.key==="="){event.preventDefault();zoom(1.2);}else if(event.key==="-"){event.preventDefault();zoom(1/1.2);}}}>
-      {roomAppearance && <DMRoomScenery appearance={roomAppearance} />}
+      {roomAppearance && <DMRoomScenery appearance={roomAppearance} theme={room.theme} />}
       {asset&&url&&<div className="ans-map-layer" style={{width:size?.width??1,height:size?.height??1,transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`}}>
         <div className="ans-map-plane" data-mode={camera.mode} data-floor-transition={transition==="none"?"instant":book.depth.mode} data-floor-direction={transition} style={{transform:planeTransform(camera,size),...transitionStyle(book.depth,transition)}} key={asset.id??asset.name}>
         {size&&activeFloor&&!vision.vision&&<FloorBackdrop book={book} active={activeFloor}/> }

@@ -2,8 +2,9 @@ import * as THREE from "three";
 import { createDMRoomWorld, setRoomPreviewVisibility } from "./dmRoomWorld";
 export { loadRoomSurfaceAssets } from "./dmRoomMaterials";
 import type { RoomAppearance } from "./roomAppearanceModel";
+import type { RoomTheme } from "./roomThemes";
 
-export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,preview:boolean,onLost:()=>void){
+export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,preview:boolean,onLost:()=>void,light?:RoomTheme["light"]){
   const mobile=window.matchMedia("(pointer: coarse)").matches;
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power"});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,mobile?1.5:1.8));
@@ -11,7 +12,8 @@ export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,
   renderer.toneMappingExposure=1.05;
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  const world=createDMRoomWorld(appearance,mobile);
+  const world=createDMRoomWorld(appearance,mobile,light);
+  renderer.shadowMap.enabled=light?.shadows??true;
   const camera=new THREE.PerspectiveCamera(43,1,.08,70);
   const frameRoom=()=>setRoomPreviewVisibility(world.scene,preview);
   frameRoom();
@@ -47,7 +49,7 @@ export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,
   try {render();}
   catch(error){observer.disconnect();renderer.domElement.removeEventListener("webglcontextlost",contextLost);world.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();throw error;}
   return {
-    update(next:RoomAppearance){if(disposed||lost)return;try{world.update(next);frameRoom();schedule();}catch{lost=true;onLost();}},
+    update(next:RoomAppearance,nextLight?:RoomTheme["light"]){if(disposed||lost)return;try{renderer.shadowMap.enabled=nextLight?.shadows??true;world.update(next,nextLight);frameRoom();schedule();}catch{lost=true;onLost();}},
     dispose(){
       if(disposed)return;disposed=true;cancelAnimationFrame(frame);observer.disconnect();
       renderer.domElement.removeEventListener("webglcontextlost",contextLost);

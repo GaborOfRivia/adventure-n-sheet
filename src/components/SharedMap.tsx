@@ -6,6 +6,9 @@ import type { MapToken } from "./battlemapTokens";
 import type { Dimensions } from "./battlemapMath";
 import "./BattlemapWorkspace.css";
 import "./SharedMap.css";
+import { useRoomTheme, roomAccentStyle } from "@/lib/useRoomTheme";
+import { DMRoomScenery } from "./DMRoomAppearance";
+import { defaultRoomAppearance } from "./roomAppearanceModel";
 import { TokenAssignmentControls,useDMTokenMoves,usePlayerTokenControls } from "./SharedTokenControls";
 import { SharedTokenGraphic,useTokenArtPublisher } from "./SharedTokenArt";
 import {getFogViewClient} from "@/lib/fogViewClient";
@@ -163,6 +166,7 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
 }
 
 export function SharedMap({campaign,onBack}:{campaign:{id:string;name:string};onBack:()=>void}){
+  const room=useRoomTheme(campaign.id,"player");
   const api=useMemo(()=>getLiveMapClient(),[]),fog=useMemo(()=>getFogViewClient(),[]);
   const [media,setMedia]=useState<{url:string;kind:"image"|"video";name:string;tokens:LiveToken[];path:string;protected?:boolean}|null>(null);
   const controls=usePlayerTokenControls(campaign.id,media?.protected?null:media?.path??null);
@@ -223,13 +227,14 @@ export function SharedMap({campaign,onBack}:{campaign:{id:string;name:string};on
     return ()=>{alive=false;unsubscribe();unsubscribeFog();window.clearInterval(timer);if(url)URL.revokeObjectURL(url);refreshRef.current=()=>{};};
   },[api,fog,campaign.id]);
   const scale=natural&&area&&natural.width>0&&natural.height>0?Math.min(area.width/natural.width,area.height/natural.height):0;
-  return <section className="ans-battlemap ans-shared-map" aria-label="Közös játékasztal">
+  return <section className="ans-battlemap ans-shared-map" data-room-theme={room.theme.id} style={roomAccentStyle(room.theme.accent)} aria-label="Közös játékasztal">
     <header className="ans-map-top">
       <button className="ans-map-button" type="button" aria-label="Vissza" onClick={onBack}><ArrowLeft size={20}/></button>
       <h1>{campaign.name}</h1>
       <button className="ans-map-button" type="button" aria-label="Közös térkép frissítése" onClick={()=>refreshRef.current()}><RefreshCw size={18}/></button>
     </header>
     <div ref={stage} className="ans-shared-map-stage">
+      <DMRoomScenery appearance={defaultRoomAppearance} theme={room.theme}/>
       {media?<div ref={plane} className="ans-shared-map-plane" style={scale&&natural?{width:natural.width*scale,height:natural.height*scale}:{width:"100%",height:"100%"}}>
         {media.kind==="image"?<img src={media.url} alt={media.name} onLoad={e=>setNatural({width:e.currentTarget.naturalWidth,height:e.currentTarget.naturalHeight})}/>:<video src={media.url} autoPlay loop muted playsInline aria-label={media.name} onLoadedMetadata={e=>setNatural({width:e.currentTarget.videoWidth,height:e.currentTarget.videoHeight})}/>}
         {scale>0&&<div className="ans-shared-token-layer" aria-label="Megosztott tokenek">{media.tokens.map(t=>{
@@ -238,6 +243,7 @@ export function SharedMap({campaign,onBack}:{campaign:{id:string;name:string};on
         })}{ghost&&<div aria-hidden="true" className="ans-shared-token ans-shared-token-ghost" style={{left:ghost.x*100+"%",top:ghost.y*100+"%",width:(media.tokens.find(t=>t.id===ghost.id)?.diameter??.05)*100+"%"}}/>}</div>}
       </div>:<div className="ans-map-empty"><Map size={40} aria-hidden="true"/><p role="status">{status}</p></div>}
     </div>
+    {room.notice&&<span className="ans-map-theme-notice" role="status">{room.notice}</span>}
     {media&&<footer className="ans-map-footer"><span role="status">{controls.notice||status}</span>{controls.canCancel&&<button type="button" className="ans-map-button" aria-label="Függő mozgatás visszavonása" onClick={()=>void controls.cancel()}><X size={15}/></button>}</footer>}
   </section>;
 }
