@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { roomRandom, roomSurface, roomBookSpine } from "./dmRoomMaterials";
 import { type RoomAppearance } from "./roomAppearanceModel";
+import type { RoomTheme } from "./roomThemes";
 
 type Mat = THREE.Material;
 type XYZ = [number, number, number];
@@ -343,12 +344,12 @@ function makeBackground(kind:RoomAppearance["background"], mobile:boolean) {
     const geometry=new THREE.BufferGeometry();geometry.setAttribute("position",new THREE.BufferAttribute(coords,3));
     g.add(new THREE.Points(geometry,new THREE.PointsMaterial({color:0xd9d8fa,size:.11,transparent:true,opacity:.85,depthWrite:false})));
   }
-  g.add(new THREE.HemisphereLight(p.fill,0x8e7962,kind==="daylight"?1.8:1.15));
-  const key=new THREE.DirectionalLight(p.key,kind==="daylight"?3.0:1.8);key.position.set(-4,5,3);key.castShadow=true;
+  const ambient = new THREE.HemisphereLight(p.fill,0x8e7962,kind==="daylight"?1.8:1.15);ambient.name="room-ambient";g.add(ambient);
+  const key=new THREE.DirectionalLight(p.key,kind==="daylight"?3.0:1.8);key.name="room-main";key.position.set(-4,5,3);key.castShadow=true;
   key.shadow.mapSize.set(1024,1024);
   Object.assign(key.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:.1,far:22});
   key.shadow.bias=-.0005;key.shadow.normalBias=.045;key.shadow.radius=3;g.add(key,key.target);
-  const rim=new THREE.DirectionalLight(p.horizon,1.3);rim.position.set(1,4,-5);g.add(rim);
+  const rim=new THREE.DirectionalLight(p.horizon,1.3);rim.name="room-rim";rim.position.set(1,4,-5);g.add(rim);
   return g;
 }
 
@@ -379,7 +380,7 @@ export function setRoomPreviewVisibility(scene:THREE.Scene,preview:boolean) {
   }
 }
 
-export function createDMRoomWorld(initial: RoomAppearance, mobile=false) {
+export function createDMRoomWorld(initial: RoomAppearance, mobile=false, initialLight?:RoomTheme["light"]) {
   const scene=new THREE.Scene();
   scene.background=new THREE.Color(0x111222);
   let current:RoomAppearance|undefined;
@@ -388,12 +389,38 @@ export function createDMRoomWorld(initial: RoomAppearance, mobile=false) {
     const previous=layers.get(key);if(previous)disposeRoomGroup(previous);
     group.name="dm-room-"+key;layers.set(key,group);scene.add(group);
   }
-  function update(next:RoomAppearance){
+  const originalPoints = new WeakMap<THREE.PointLight,{color:THREE.Color;intensity:number}>();
+  function update(next:RoomAppearance, light?:RoomTheme["light"]){
     if(current?.environment!==next.environment)replace("environment",next.environment==="study"?study():next.environment==="stone"?stoneHall():astral());
     if(current?.background!==next.background)replace("background",makeBackground(next.background,mobile));
     if(current?.table!==next.table)replace("table",makeTable(next.table));
+    // Mutate existing lights only. Theme changes never reconstruct room geometry.
+    const background=layers.get("background")!, base=palette[next.background];
+    const main=background.getObjectByName("room-main") as THREE.DirectionalLight;
+    const ambient=background.getObjectByName("room-ambient") as THREE.HemisphereLight;
+    const rim=background.getObjectByName("room-rim") as THREE.DirectionalLight;
+    main.color.set(light?.main.color??base.key);
+    const [x,y,z]=light?.main.direction??[-4,5,3];main.position.set(x,y,z);
+    main.intensity=light?.main.intensity??(next.background==="daylight"?3:1.8);
+    main.castShadow=light?.shadows??true;
+    ambient.color.set(light?.ambient.color??base.fill);
+    ambient.groundColor.set(light?.ambient.color??0x8e7962);
+    ambient.intensity=light?.ambient.intensity??(next.background==="daylight"?1.8:1.15);
+    rim.intensity=light?light.ambient.intensity*.5:1.3;
+    // Existing fireplace/candle geometry remains; tone their decorative local lights to match the package.
+    layers.get("environment")?.traverse(object=>{
+      if(!(object instanceof THREE.PointLight))return;
+      if(!originalPoints.has(object))originalPoints.set(object,{color:object.color.clone(),intensity:object.intensity});
+      const original=originalPoints.get(object)!;
+      object.color.copy(original.color);
+      object.intensity=original.intensity;
+      if(light){
+        object.color.lerp(new THREE.Color(light.main.color),.65);
+        object.intensity*=Math.min(1.2,light.ambient.intensity/.8);
+      }
+    });
     current={...next};
   }
-  update(initial);
+  update(initial,initialLight);
   return {scene,update,dispose(){for(const layer of layers.values())disposeRoomGroup(layer);layers.clear();}};
 }

@@ -74,3 +74,7 @@
 /* The original scene is a fixed-perspective live 2.5D composition. Keep the whole
    miniature silhouette, including the raised base, when fitting other tables. */
 .ans-original-diorama[data-original-room=false]{width:66%;left:15%;top:27%;clip-path:polygon(5% 39%,6% 27%,8% 23%,11% 22%,14% 25%,16% 30%,16% 25%,18% 17%,20% 24%,21% 29%,23% 23%,25% 24%,27% 20%,28% 17%,31% 16%,34% 18%,37% 23%,38% 28%,40% 24%,43% 26%,46% 28%,48% 25%,49% 15%,50% 20%,53% 18%,54% 8%,57% 8%,59% 10%,60% 19%,63% 19%,65% 20%,67% 24%,68% 22%,70% 21%,72% 24%,73% 29%,76% 31%,78% 39%,80% 34%,81% 29%,83% 27%,85% 24%,87% 24%,89% 28%,90% 36%,92% 39%,92% 34%,94% 43%,95% 54%,94% 65%,82% 75%,67% 84%,49% 93%,33% 100%,18% 96%,12% 79%,8% 64%);}
+
+/* Fallback lighting is confined to the decorative room, never the game board. */
+.ans-room-theme-light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 42% 12%,var(--room-main-light),transparent 74%),linear-gradient(180deg,transparent 15%,var(--room-ambient-light));mix-blend-mode:soft-light;opacity:var(--room-light-opacity,.45)}
+.ans-room-scenery:has(.ans-room-webgl[data-renderer=ready]) .ans-room-theme-light{display:none}

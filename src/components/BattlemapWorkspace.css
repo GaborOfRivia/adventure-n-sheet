@@ -180,3 +180,9 @@
   .ans-map-toolbar{overscroll-behavior-x:contain;touch-action:pan-x}
   .ans-map-tool-drawer{top:auto;bottom:4px;right:4px;width:min(410px,calc(100% - 8px));max-height:52%;animation-name:ans-map-sheet-in}
 }
+
+/* Accent applies to interface chrome only, not the map, token or fog layers. */
+.ans-battlemap[data-room-theme] .ans-map-top{border-bottom-color:var(--room-accent)}
+.ans-battlemap[data-room-theme] :is(.ans-map-top,.ans-map-toolbar) .ans-map-button:is([aria-expanded=true],[aria-pressed=true],:hover:not(:disabled)){border-color:var(--room-accent);background:color-mix(in srgb,var(--room-accent) 28%,#302219)}
+.ans-battlemap[data-room-theme] :is(.ans-map-top,.ans-map-toolbar) .ans-map-button:focus-visible{outline:2px solid color-mix(in srgb,var(--room-accent) 60%,#fff);outline-offset:-2px}
+.ans-battlemap[data-room-theme] .ans-map-grid-controls input{accent-color:var(--room-accent)}
