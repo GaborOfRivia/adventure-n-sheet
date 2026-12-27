@@ -11,7 +11,7 @@ export function opticalRegions(regions:readonly Region[]):Region[]{
   // Non-optical senses are not a license to send the underlying artwork.
   return regions.filter(r=>["normal","darkvision","truesight"].includes(r.sense)&&valid(r.points)&&(!r.clip||valid(r.clip)));
 }
-export async function renderFogRaster(source:HTMLImageElement|HTMLVideoElement,size:Dimensions,regions:readonly Region[]):Promise<Blob>{
+export async function renderFogRaster(source:HTMLImageElement|HTMLVideoElement,size:Dimensions,regions:readonly Region[],observer?:Point):Promise<Blob>{
   const canvas=document.createElement("canvas"),out=fogRasterSize(size);
   canvas.width=out.width;canvas.height=out.height;
   const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw new Error("canvas unavailable");
@@ -25,6 +25,12 @@ export async function renderFogRaster(source:HTMLImageElement|HTMLVideoElement,s
   for(const region of opticalRegions(regions)){
     ctx.save();clip(region.points);if(region.clip)clip(region.clip);
     ctx.drawImage(source,0,0,size.width,size.height);ctx.restore();
+  }
+  if(observer&&Number.isFinite(observer.x)&&Number.isFinite(observer.y)&&observer.x>=0&&observer.y>=0&&observer.x<=size.width&&observer.y<=size.height){
+    // A synthetic own-position marker, not a token image or secret metadata.
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.beginPath();ctx.arc(observer.x*out.width/size.width,observer.y*out.height/size.height,6,0,Math.PI*2);
+    ctx.fillStyle="#43301d";ctx.fill();ctx.strokeStyle="#f1d59c";ctx.lineWidth=2;ctx.stroke();
   }
   // Serialize only the opaque flattened result, never the source file or a mask.
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("PNG unavailable")),"image/png"));
