@@ -49,8 +49,13 @@ export function normalizeCamera(value: unknown): MapCamera {
 }
 const perspectiveDistance = (media: Dimensions) => Math.max(media.width, media.height) * 2;
 export function planeTransform(camera: MapCamera, media: Dimensions | null): string {
-  return camera.mode === "tilted" && media
-    ? `perspective(${perspectiveDistance(media)}px) rotateX(${camera.tilt}deg) rotateZ(${camera.yaw}deg)` : "none";
+  if (camera.mode !== "tilted" || !media) return "none";
+  // A planar homography preserves the exact projected x/y coordinates without
+  // sending the large source image through a tilted 3D depth plane.
+  const yaw = camera.yaw * Math.PI / 180, tilt = camera.tilt * Math.PI / 180;
+  const c = Math.cos(yaw), s = Math.sin(yaw), t = Math.cos(tilt);
+  const k = Math.sin(tilt) / perspectiveDistance(media);
+  return `matrix3d(${[c,s*t,0,-s*k,-s,c*t,0,-c*k,0,0,1,0,0,0,0,1].join(",")})`;
 }
 // Match CSS perspective/rotateX/rotateZ (rightmost transform first).
 export function projectMapPoint(point: Point, media: Dimensions, camera: MapCamera): Point {
