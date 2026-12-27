@@ -78,3 +78,7 @@
 /* Fallback lighting is confined to the decorative room, never the game board. */
 .ans-room-theme-light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 42% 12%,var(--room-main-light),transparent 74%),linear-gradient(180deg,transparent 15%,var(--room-ambient-light));mix-blend-mode:soft-light;opacity:var(--room-light-opacity,.45)}
 .ans-room-scenery:has(.ans-room-webgl[data-renderer=ready]) .ans-room-theme-light{display:none}
+
+/* The loaded map owns the table's projection; the static CSS table is only
+   used before a map has been opened. */
+.ans-room-scenery[data-map-camera=true]>.ans-room-table{display:none}

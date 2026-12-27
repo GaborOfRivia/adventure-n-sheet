@@ -78,3 +78,21 @@ it("preserves projected coordinates with a depth-free CSS matrix",()=>{
     }
   }
 });
+
+it("fits maps wider than the old absolute minimum zoom and bounds the fallback layer",async()=>{
+  const {mapDisplaySize,orbitCamera}=await import("./battlemapMath");
+  const huge={width:40000,height:12000},viewport={width:320,height:240};
+  for(const camera of [DEFAULT_CAMERA,{mode:"tilted" as const,tilt:65,yaw:110}]){
+    const view=fitCameraView(viewport,huge,camera);
+    expect(view.scale).toBeLessThan(.02);
+    for(const point of [{x:0,y:0},{x:huge.width,y:0},{x:0,y:huge.height},{x:huge.width,y:huge.height}]){
+      const p=projectMapPoint(point,huge,camera);
+      expect(view.x+p.x*view.scale).toBeGreaterThanOrEqual(0);
+      expect(view.x+p.x*view.scale).toBeLessThanOrEqual(viewport.width);
+      expect(view.y+p.y*view.scale).toBeGreaterThanOrEqual(0);
+      expect(view.y+p.y*view.scale).toBeLessThanOrEqual(viewport.height);
+    }
+  }
+  expect(mapDisplaySize(huge).width).toBe(2048);
+  expect(orbitCamera({mode:"tilted",yaw:170,tilt:48},{x:40,y:40})).toEqual({mode:"tilted",yaw:-170,tilt:58});
+});

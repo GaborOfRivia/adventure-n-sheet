@@ -39,12 +39,12 @@ function FloorMedia({floor}:{floor:Floor}){
   if(!url)return null;
   return floor.kind==="video"?<video src={url} muted playsInline autoPlay loop/>:<img src={url} alt="" draggable={false}/>;
 }
-export function FloorBackdrop({book,active}:{book:FloorBook;active:Floor}){
+export function FloorBackdrop({book,active,displayRatio=1}:{book:FloorBook;active:Floor;displayRatio?:number}){
   if(!book.depth.showBelow)return null;
   const floors=book.floors.filter(f=>f.level<active.level&&f.width&&f.height).slice(-3),d=book.depth;
   return <>{floors.map(f=>{
     const distance=Math.max(1,active.level-f.level);
-    return <div key={f.id} className="ans-floor-backdrop" aria-hidden="true" data-floor-level={f.level} style={{width:f.width,height:f.height,left:f.offsetX-active.offsetX,top:f.offsetY-active.offsetY,filter:"blur("+Math.min(16,d.blur*distance)+"px) brightness("+Math.max(.15,1-d.darkness/100*Math.min(1.5,distance)) +") grayscale("+d.desaturation/100+")",transform:"translateY("+Math.min(80,d.drop*.2*distance)+"px)"}}><FloorMedia floor={f}/></div>;
+    return <div key={f.id} className="ans-floor-backdrop" aria-hidden="true" data-floor-level={f.level} style={{width:f.width*displayRatio,height:f.height*displayRatio,left:(f.offsetX-active.offsetX)*displayRatio,top:(f.offsetY-active.offsetY)*displayRatio,filter:"blur("+Math.min(16,d.blur*distance)*displayRatio+"px) brightness("+Math.max(.15,1-d.darkness/100*Math.min(1.5,distance)) +") grayscale("+d.desaturation/100+")",transform:"translateY("+Math.min(80,d.drop*.2*distance)*displayRatio+"px)"}}><FloorMedia floor={f}/></div>;
   })}</>;
 }
 export function PortalLayer({book,active,size,camera,view,canSee}:{book:FloorBook;active:Floor;size:Dimensions;camera:MapCamera;view:View;canSee?:(point:{x:number;y:number})=>boolean}){

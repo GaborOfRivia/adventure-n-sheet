@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react";
+import type { RoomMapView } from "./dmRoomTableCamera";
 import type { RoomTheme } from "./roomThemes";
 import { DMRoomCanvas } from "./DMRoomCanvas";
 import { OriginalDiorama, usesOriginalRoom } from "./OriginalDiorama";
@@ -6,13 +7,13 @@ import { SlidersHorizontal, Save, Trash2 } from "lucide-react";
 import { backgrounds, defaultRoomAppearance, environments, normalizeRoomAppearance, tables, MAX_ROOM_PRESETS, MAX_ROOM_PRESET_NAME, roomPresetName, roomPresetNameKey, type RoomAppearance, type RoomPreset } from "./roomAppearanceModel";
 import "./DMRoomAppearance.css";
 
-export function DMRoomScenery({ appearance, preview = false, theme }: { appearance: RoomAppearance; preview?: boolean; theme?: RoomTheme }) {
+export function DMRoomScenery({ appearance, preview = false, theme, mapView }: { appearance: RoomAppearance; preview?: boolean; theme?: RoomTheme; mapView?: RoomMapView }) {
   return <div className="ans-room-scenery" aria-hidden="true" data-preview={preview}
-      data-theme={theme?.id} style={theme?{"--room-main-light":theme.light.main.color,"--room-ambient-light":theme.light.ambient.color,"--room-light-opacity":Math.min(.7,.22+theme.light.main.intensity*.18)} as CSSProperties:undefined} data-environment={appearance.environment} data-background={appearance.background} data-table={appearance.table}>
+      data-map-camera={!!mapView} data-theme={theme?.id} style={theme?{"--room-main-light":theme.light.main.color,"--room-ambient-light":theme.light.ambient.color,"--room-light-opacity":Math.min(.7,.22+theme.light.main.intensity*.18)} as CSSProperties:undefined} data-environment={appearance.environment} data-background={appearance.background} data-table={appearance.table}>
     <div className="ans-room-background" />
     <div className="ans-room-architecture"><i /><i /><i /></div>
     <div className="ans-room-table"><div /></div>
-    {(!preview || !usesOriginalRoom(appearance)) && <DMRoomCanvas appearance={appearance} preview={preview} light={theme?.light}/>}
+    {(!preview || !usesOriginalRoom(appearance)) && <DMRoomCanvas appearance={appearance} preview={preview} light={theme?.light} mapView={mapView}/>}
     {preview && <OriginalDiorama appearance={appearance}/>}
     {theme&&<div className="ans-room-theme-light"/>}
   </div>;

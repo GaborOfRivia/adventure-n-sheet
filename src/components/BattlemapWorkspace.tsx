@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { ArrowLeft, ImagePlus, Maximize, Minus, Plus, Pause, Play, Grid2X2, Camera, Users, Sparkles, Trees, Lamp, Eye, Shield, Layers, X } from "lucide-react";
-import { DEFAULT_GRID, DEFAULT_CAMERA, MAX_MAP_BYTES, fitCameraView, projectMapPoint, normalizeCamera, planeTransform, mediaKind, normalizeGrid, zoomAt, type Dimensions, type MapCamera, type Grid, type Point, type View } from "./battlemapMath";
+import { ArrowLeft, ImagePlus, Maximize, Minus, Plus, Pause, Play, Grid2X2, Camera, Users, Sparkles, Trees, Lamp, Eye, Shield, Layers, X, Hand, Rotate3D, Menu } from "lucide-react";
+import { DEFAULT_GRID, DEFAULT_CAMERA, MAX_MAP_BYTES, fitCameraView, projectMapPoint, normalizeCamera, planeTransform, mapDisplaySize, orbitCamera, mediaKind, normalizeGrid, zoomAt, type Dimensions, type MapCamera, type Grid, type Point, type View } from "./battlemapMath";
 import { readLocalMap, saveLocalMap, type StoredMap } from "./battlemapStorage";
 import { TokenLayer, TokenPanel, useMapTokens } from "./BattlemapTokens";
 import { BattlemapVfxLayer, VfxPanel, useBattlemapVfx } from "./BattlemapVfx";
@@ -20,6 +20,7 @@ import { LiveMapControls } from "./SharedMap";
 import { renderFogFrame } from "./fogRaster";
 import {fogRevision,type FogPlan} from "./fogFollow";
 import {fogMarkers,fogLighting} from "./fogScene";
+import { MapRaster } from "./MapRaster";
 import { DMRoomScenery } from "./DMRoomAppearance";
 import { RoomThemePicker } from "./RoomThemePicker";
 import { useRoomTheme, roomAccentStyle } from "@/lib/useRoomTheme";
@@ -36,7 +37,7 @@ function MapGrid({ grid, size }: { grid: Grid; size: Dimensions }) {
   const hex = (x: number,y: number) => [
     [x,y-r],[x+cell/2,y-r/2],[x+cell/2,y+r/2],[x,y+r],[x-cell/2,y+r/2],[x-cell/2,y-r/2],
   ].map(p => p.join(",")).join(" ");
-  return <svg className="ans-map-grid" aria-hidden="true" width={size.width} height={size.height}>
+  return <svg className="ans-map-grid" aria-hidden="true" width="100%" height="100%" viewBox={`0 0 ${size.width} ${size.height}`}>
     <defs>
       <pattern id="ans-map-grid-pattern" x={grid.x} y={grid.y} width={cell} height={grid.kind === "hex" ? r*3 : cell} patternUnits="userSpaceOnUse">
         {grid.kind === "square" ? <path d={`M ${cell} 0 H 0 V ${cell}`} fill="none" stroke="#f3e5c4" strokeWidth="1.5" />
@@ -86,6 +87,8 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const [collisionEnabled,setCollisionEnabled]=useState(true);
   const barriers=useMemo(()=>collisionEnabled?terrainBarriers(terrain.objects):[],[collisionEnabled,terrain.objects]);
   const [cameraOpen,setCameraOpen] = useState(false);
+  const [panMode,setPanMode]=useState(false),[toolsOpen,setToolsOpen]=useState(false);
+  const [rasterReadyUrl,setRasterReadyUrl]=useState("");
   const [miniature,setMiniature] = useState(0);
   const [lightingOpen,setLightingOpen]=useState(false);
   const [lighting,setLighting]=useState<"day"|"dusk"|"night">("day");
@@ -114,6 +117,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const currentAsset = useRef(asset); currentAsset.current = asset;
   const pointers = useRef(new Map<number,Point>());
   const rotatePointer = useRef<number|null>(null);
+  const pinching = useRef(false);
   const cameraRef = useRef(camera); cameraRef.current=camera;
 
   useEffect(() => {
@@ -150,7 +154,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     }).catch(()=>{setError("Az emeletek helyi mentése nem sikerült. A változtatások csak ebben a munkamenetben maradhatnak meg.");});
   }
   function closeTools(){setTokenOpen(false);setTerrainOpen(false);setVfxOpen(false);setLightingOpen(false);setVisionOpen(false);terrain.cancel();vfx.cancel();localLights.cancel();}
-  function closePanels(){closeTools();setFloorOpen(false);setDraft(null);setGridOpen(false);setCameraOpen(false);}
+  function closePanels(){setToolsOpen(false);closeTools();setFloorOpen(false);setDraft(null);setGridOpen(false);setCameraOpen(false);}
   function togglePanel(setter:(value:boolean)=>void,open:boolean){closePanels();setter(!open);}
   function activateFloor(id:string,internal=false){
     if(transferRef.current&&!internal||pending.current)return;
@@ -173,11 +177,22 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     try { localStorage.setItem(asset?"ans.vtt.grid."+floorKey(mapIdentity(asset)):preference(GRID_KEY),JSON.stringify(next)); } catch { /* current session still works */ }
   }
 
-  function updateCamera(patch: Partial<MapCamera>) {
-    const next = normalizeCamera({...cameraRef.current,...patch}); cameraRef.current=next; setCamera(next);
+  function updateCamera(patch: Partial<MapCamera>, anchorView=true) {
+    const before=cameraRef.current;
+    const next = normalizeCamera({...before,...patch}); cameraRef.current=next; setCamera(next);
     const element = viewport.current;
-    if (next.mode !== camera.mode && size && element && element.clientWidth > 0 && element.clientHeight > 0) {
-      setView(fitCameraView({width:element.clientWidth,height:element.clientHeight},size,next));
+    if (anchorView && size && element && element.clientWidth > 0 && element.clientHeight > 0) {
+      const dimensions={width:element.clientWidth,height:element.clientHeight};
+      setView(prev=>{
+        const fitted=fitCameraView(dimensions,size,before);
+        if(next.mode!==before.mode||Math.abs(prev.scale-fitted.scale)<1e-8&&Math.abs(prev.x-fitted.x)<1&&Math.abs(prev.y-fitted.y)<1)
+          return fitCameraView(dimensions,size,next);
+        const center={x:dimensions.width/2,y:dimensions.height/2};
+        const ground=unprojectMapPoint({x:(center.x-prev.x)/prev.scale,y:(center.y-prev.y)/prev.scale},size,before);
+        if(!ground)return prev;
+        const q=projectMapPoint(ground,size,next);
+        return {...prev,x:center.x-q.x*prev.scale,y:center.y-q.y*prev.scale};
+      });
     }
     try { localStorage.setItem(preference(CAMERA_KEY),JSON.stringify(next)); } catch { /* current session still works */ }
   }
@@ -203,8 +218,27 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   function fit(dimensions = size) {
     const element = viewport.current;
     if (!element || !dimensions) return;
-    setView(fitCameraView({width:element.clientWidth,height:element.clientHeight},dimensions,camera));
+    setView(fitCameraView({width:element.clientWidth,height:element.clientHeight},dimensions,cameraRef.current));
   }
+
+  // Refit an already-fitted map on rotation of the device or a responsive toolbar
+  // resize; keep the same world point at the center when the user has zoomed in.
+  useEffect(()=>{
+    const element=viewport.current;
+    if(!size||!element||typeof ResizeObserver==="undefined")return;
+    let previous={width:element.clientWidth,height:element.clientHeight};
+    const observer=new ResizeObserver(()=>{
+      const next={width:element.clientWidth,height:element.clientHeight};
+      if(!next.width||!next.height||next.width===previous.width&&next.height===previous.height)return;
+      const before=previous;previous=next;const c=cameraRef.current;
+      setView(v=>{
+        const oldFit=fitCameraView(before,size,c);
+        if(Math.abs(v.scale-oldFit.scale)<1e-8&&Math.abs(v.x-oldFit.x)<1&&Math.abs(v.y-oldFit.y)<1)return fitCameraView(next,size,c);
+        return {...v,x:v.x+(next.width-before.width)/2,y:v.y+(next.height-before.height)/2};
+      });
+    });
+    observer.observe(element);return()=>observer.disconnect();
+  },[size]);
 
   function mediaReady(loaded: StoredMap, width: number, height: number) {
     if (loaded !== currentAsset.current || !width || !height) return;
@@ -234,7 +268,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     const element = viewport.current;
     if (!element || !size) return;
     const center = {x:element.clientWidth/2,y:element.clientHeight/2};
-    setView(prev => zoomAt(prev,factor,center));
+    setView(prev => zoomAt(prev,factor,center,center,fitCameraView({width:element.clientWidth,height:element.clientHeight},size,cameraRef.current).scale/4));
   }
 
   useEffect(() => {
@@ -245,7 +279,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
       const bounds=element.getBoundingClientRect();
       const anchor={x:event.clientX-bounds.left,y:event.clientY-bounds.top};
       const factor=Math.exp(-Math.max(-120,Math.min(120,event.deltaY))*.003);
-      setView(prev=>zoomAt(prev,factor,anchor));
+      setView(prev=>zoomAt(prev,factor,anchor,anchor,fitCameraView({width:element.clientWidth,height:element.clientHeight},size,cameraRef.current).scale/4));
     };
     element.addEventListener("wheel",handle,{passive:false});
     return () => element.removeEventListener("wheel",handle);
@@ -303,7 +337,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   }
   function beginPortal(value:PortalDraft){closeTools();setDraft(value);setFloorOpen(true);}
   function pointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!size || transferRef.current || (event.button !== 0 && !(event.button===2&&camera.mode==='tilted')) || pointers.current.size>=2) return;
+    if ((event.target as HTMLElement).closest?.("button,input,select") || !size || transferRef.current || (event.button !== 0 && !(event.button===2&&camera.mode==='tilted')) || pointers.current.size>=2) return;
     if(event.button===2){
       const bounds=event.currentTarget.getBoundingClientRect();
       rotatePointer.current=event.pointerId; pointers.current.set(event.pointerId,{x:event.clientX-bounds.left,y:event.clientY-bounds.top}); event.currentTarget.setPointerCapture(event.pointerId); return;
@@ -316,6 +350,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     }
     const bounds=event.currentTarget.getBoundingClientRect();
     pointers.current.set(event.pointerId,{x:event.clientX-bounds.left,y:event.clientY-bounds.top});
+    if(pointers.current.size===2)pinching.current=true;
     event.currentTarget.setPointerCapture(event.pointerId);
   }
   function pointerMove(event: ReactPointerEvent<HTMLDivElement>) {
@@ -325,8 +360,9 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     const next={x:event.clientX-bounds.left,y:event.clientY-bounds.top};
     const other=[...pointers.current].find(([id])=>id!==event.pointerId)?.[1];
     pointers.current.set(event.pointerId,next);
-    if(rotatePointer.current===event.pointerId){
-      updateCamera({yaw:((cameraRef.current.yaw+(next.x-previous.x)*.5+540)%360)-180,tilt:cameraRef.current.tilt+(next.y-previous.y)*.25}); return;
+    if(pinching.current&&!other)return;
+    if(rotatePointer.current===event.pointerId||(!other&&cameraRef.current.mode==="tilted"&&!panMode)){
+      updateCamera(orbitCamera(cameraRef.current,{x:next.x-previous.x,y:next.y-previous.y}));return;
     }
     if (other) {
       const oldDist=Math.hypot(previous.x-other.x,previous.y-other.y);
@@ -338,19 +374,19 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
         if(before.mode==="tilted"&&size){
           const delta=(Math.atan2(next.y-other.y,next.x-other.x)-Math.atan2(previous.y-other.y,previous.x-other.x))*180/Math.PI;
           const after=normalizeCamera({...before,yaw:((before.yaw+delta+900)%360)-180});
-          updateCamera({yaw:after.yaw});
+          updateCamera({yaw:after.yaw},false);
           setView(prev=>{
             const p=unprojectMapPoint({x:(oldCenter.x-prev.x)/prev.scale,y:(oldCenter.y-prev.y)/prev.scale},size,before);
-            const z=zoomAt(prev,newDist/oldDist,oldCenter,newCenter);
+            const z=zoomAt(prev,newDist/oldDist,oldCenter,newCenter,fitCameraView({width:bounds.width,height:bounds.height},size,after).scale/4);
             if(!p)return z;
             const q=projectMapPoint(p,size,after);
             return {...z,x:newCenter.x-q.x*z.scale,y:newCenter.y-q.y*z.scale};
           });
-        }else setView(prev=>zoomAt(prev,newDist/oldDist,oldCenter,newCenter));
+        }else if(size)setView(prev=>zoomAt(prev,newDist/oldDist,oldCenter,newCenter,fitCameraView({width:bounds.width,height:bounds.height},size,before).scale/4));
       }
     } else setView(prev=>({...prev,x:prev.x+next.x-previous.x,y:prev.y+next.y-previous.y}));
   }
-  function pointerEnd(event: ReactPointerEvent<HTMLDivElement>) { pointers.current.delete(event.pointerId); if(rotatePointer.current===event.pointerId)rotatePointer.current=null; }
+  function pointerEnd(event: ReactPointerEvent<HTMLDivElement>) { pointers.current.delete(event.pointerId); if(!pointers.current.size)pinching.current=false; if(rotatePointer.current===event.pointerId)rotatePointer.current=null; }
   function toggleDoor(door:TerrainObject){
     const next={...door,open:!door.open};
     const leaf=terrainBarriers([next])[0];
@@ -371,8 +407,15 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     else void element.play().catch(()=>setError("A videó lejátszása nem indítható el."));
   }
 
+  const roomMapView=useMemo(()=>size?{size,view,camera}:undefined,[size,view,camera]);
+  const display=size?mapDisplaySize(size):null;
+  const renderSize=display??{width:1,height:1,ratio:1};
+  const mapStyle={width:renderSize.width,height:renderSize.height,transform:`translate(${view.x}px,${view.y}px) scale(${view.scale/renderSize.ratio})`};
+  const projectionStyle={transform:planeTransform(camera,display),...transitionStyle(book.depth,transition)};
+  const rasterEnabled=!!(size&&asset&&url&&(asset.kind==="video"||/\.(?:jpe?g|png)$/i.test(asset.name)));
+  const rasterReady=rasterEnabled&&rasterReadyUrl===url;
   const drawerOpen=!!(floorOpen&&activeFloor||gridOpen||camera.mode==="tilted"&&cameraOpen||lightingOpen||size&&(tokenOpen||vfxOpen||visionOpen||terrainOpen));
-  return <section onKeyDown={e=>{if(e.key==="Escape"&&drawerOpen){e.stopPropagation();closePanels();}}} className="ans-battlemap" data-room-theme={room.theme.id} style={roomAccentStyle(room.theme.accent)} aria-label="Virtuális játékasztal">
+  return <section onKeyDown={e=>{if(e.key==="Escape"&&(drawerOpen||toolsOpen)){e.stopPropagation();closePanels();}}} className="ans-battlemap" data-room-theme={room.theme.id} style={roomAccentStyle(room.theme.accent)} aria-label="Virtuális játékasztal">
     <header className="ans-map-top">
       <button type="button" className="ans-map-button" title="Vissza" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" /> <span className="ans-map-sr">Vissza</span></button>
       <h1 title={campaign?.name}>{campaign?.name??"Virtuális játékasztal"}</h1>
@@ -382,13 +425,21 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
       <input ref={input} aria-label="Térképfájl" type="file" accept={ACCEPT} hidden onChange={event=>{loadFile(event.currentTarget.files?.[0]);event.currentTarget.value="";}} />
     </header>
     <div className="ans-map-toolbar" aria-label="Térképeszközök">
+      <div className="ans-map-primary">
       <button type="button" className="ans-map-button" disabled={!size} aria-label="Kicsinyítés" onClick={()=>zoom(1/1.2)}><Minus size={20} aria-hidden="true" /></button>
       <span className="ans-map-scale">{Math.round(view.scale*100)}%</span>
       <button type="button" className="ans-map-button" disabled={!size} aria-label="Nagyítás" onClick={()=>zoom(1.2)}><Plus size={20} aria-hidden="true" /></button>
       <button type="button" className="ans-map-button" disabled={!size} title="Illesztés" onClick={()=>fit()}><Maximize size={17} aria-hidden="true" /><span className="ans-map-sr">Illesztés</span></button>
+      <button type="button" className="ans-map-button ans-map-view-toggle" aria-pressed={camera.mode==="tilted"} onClick={()=>{updateCamera({mode:camera.mode==="tilted"?"top":"tilted"});setCameraOpen(false);setPanMode(false);}}>2.5D</button>
+      {camera.mode==="tilted"&&<>
+        <button type="button" className="ans-map-button" aria-pressed={!panMode} aria-label="Kamera forgatása" title="Kamera forgatása" onClick={()=>setPanMode(false)}><Rotate3D size={19} aria-hidden="true"/></button>
+        <button type="button" className="ans-map-button" aria-pressed={panMode} aria-label="Térkép mozgatása" title="Térkép mozgatása" onClick={()=>setPanMode(true)}><Hand size={19} aria-hidden="true"/></button>
+        <button type="button" className="ans-map-button" aria-expanded={cameraOpen} title="Kamera" onClick={()=>togglePanel(setCameraOpen,cameraOpen)}><Camera size={19} aria-hidden="true"/><span className="ans-map-sr">Kamera</span></button>
+      </>}
+      <button type="button" className="ans-map-button ans-map-more" aria-label="További térképeszközök" aria-expanded={toolsOpen} onClick={()=>{closePanels();setToolsOpen(!toolsOpen);}}><Menu size={19} aria-hidden="true"/></button>
+      </div>
+      <div className="ans-map-secondary" data-open={toolsOpen}>
       <button type="button" className="ans-map-button" aria-expanded={gridOpen} title="Rács" onClick={()=>togglePanel(setGridOpen,gridOpen)}><Grid2X2 size={17} aria-hidden="true" /><span className="ans-map-sr">Rács</span></button>
-      <button type="button" className="ans-map-button ans-map-view-toggle" aria-pressed={camera.mode==="tilted"} onClick={()=>{updateCamera({mode:camera.mode==="tilted"?"top":"tilted"});setCameraOpen(false);}}>2.5D</button>
-      {camera.mode==="tilted"&&<button type="button" className="ans-map-button" aria-expanded={cameraOpen} title="Kamera" onClick={()=>togglePanel(setCameraOpen,cameraOpen)}><Camera size={19} aria-hidden="true"/><span className="ans-map-sr">Kamera</span></button>}
       <button type="button" className="ans-map-button" disabled={!size} aria-expanded={tokenOpen} title="Tokenek" onClick={()=>togglePanel(setTokenOpen,tokenOpen)}><Users size={19} aria-hidden="true"/><span className="ans-map-sr">Tokenek</span></button>
       <button type="button" className="ans-map-button" disabled={!size} aria-expanded={vfxOpen} title="Effektek" onClick={()=>togglePanel(setVfxOpen,vfxOpen)}><Sparkles size={19} aria-hidden="true"/><span className="ans-map-sr">Effektek</span></button>
       <button type="button" className="ans-map-button" disabled={!size} aria-expanded={terrainOpen} title="Tereptárgyak" onClick={()=>togglePanel(setTerrainOpen,terrainOpen)}><Trees size={19} aria-hidden="true"/><span className="ans-map-sr">Tereptárgyak</span></button>
@@ -401,6 +452,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
       <button type="button" className="ans-map-button" aria-label="Felfelé egy emeletet" disabled={transferring||!!draft||!book.floors.some(f=>f.level>activeFloor.level)} onClick={()=>activateFloor(book.floors.find(f=>f.level>activeFloor.level)!.id)}>↑</button></>}
       {asset?.kind==="video"&&<button type="button" className="ans-map-button" disabled={!size} title={videoPlaying?"Szünet":"Lejátszás"} onClick={toggleVideo}>{videoPlaying?<Pause size={18} aria-hidden="true" />:<Play size={18} aria-hidden="true" />}<span className="ans-map-sr">{videoPlaying?"Szünet":"Lejátszás"}</span></button>}
       {asset&&<span className="ans-map-file" title={asset.name}>{asset.name}</span>}
+      </div>
     </div>
     <div className="ans-map-stage">
     {drawerOpen&&<aside className="ans-map-tool-drawer" aria-label="Térképeszköz beállításai"><div className="ans-map-drawer-head"><button type="button" className="ans-map-button" aria-label="Eszközpanel bezárása" onClick={closePanels}><X size={19} aria-hidden="true"/></button></div>
@@ -425,14 +477,16 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     {visionOpen&&size&&<VisionPanel control={vision} tokens={tokenControl.tokens} patch={tokenControl.patch}/>}
     {terrainOpen&&size&&<TerrainPanel control={terrain} toggleDoor={toggleDoor}/>}
     </aside>}
-    <div ref={viewport} className="ans-map-viewport" data-portal-armed={!!draft} data-floor-moving={transferring} data-light-armed={!!localLights.action} data-terrain-armed={terrain.armed} data-terrain-editing={terrainOpen} data-vfx-armed={vfx.armed} data-mode={camera.mode} data-loaded={!!size} tabIndex={0} aria-label="Térkép nézet"
+    <div ref={viewport} className="ans-map-viewport" data-portal-armed={!!draft} data-floor-moving={transferring} data-light-armed={!!localLights.action} data-terrain-armed={terrain.armed} data-terrain-editing={terrainOpen} data-vfx-armed={vfx.armed} data-mode={camera.mode} data-camera-drag={camera.mode==="tilted"&&!panMode?"orbit":"pan"} data-loaded={!!size} tabIndex={0} aria-label="Térkép nézet"
       onContextMenu={event=>{if(camera.mode==='tilted')event.preventDefault();}} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd}
       onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();loadFile(event.dataTransfer.files[0]);}}
-      onKeyDown={event=>{if(!size)return;const shifts:Record<string,Point>={ArrowLeft:{x:40,y:0},ArrowRight:{x:-40,y:0},ArrowUp:{x:0,y:40},ArrowDown:{x:0,y:-40}};if(shifts[event.key]){event.preventDefault();const p=shifts[event.key];setView(v=>({...v,x:v.x+p.x,y:v.y+p.y}));}else if(event.key==="+"||event.key==="="){event.preventDefault();zoom(1.2);}else if(event.key==="-"){event.preventDefault();zoom(1/1.2);}}}>
-      {roomAppearance && <DMRoomScenery appearance={roomAppearance} theme={room.theme} />}
-      {asset&&url&&<div className="ans-map-layer" style={{width:size?.width??1,height:size?.height??1,transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`}}>
-        <div className="ans-map-plane" data-mode={camera.mode} data-floor-transition={transition==="none"?"instant":book.depth.mode} data-floor-direction={transition} style={{transform:planeTransform(camera,size),...transitionStyle(book.depth,transition)}} key={asset.id??asset.name}>
-        {size&&activeFloor&&!vision.vision&&<FloorBackdrop book={book} active={activeFloor}/> }
+      onKeyDown={event=>{if(!size)return;const shifts:Record<string,Point>={ArrowLeft:{x:40,y:0},ArrowRight:{x:-40,y:0},ArrowUp:{x:0,y:40},ArrowDown:{x:0,y:-40}};if(shifts[event.key]){event.preventDefault();const p=shifts[event.key]!;if(camera.mode==="tilted"&&!panMode)updateCamera(orbitCamera(cameraRef.current,{x:-p.x,y:-p.y}));else setView(v=>({...v,x:v.x+p.x,y:v.y+p.y}));}else if(event.key==="+"||event.key==="="){event.preventDefault();zoom(1.2);}else if(event.key==="-"){event.preventDefault();zoom(1/1.2);}}}>
+      {roomAppearance && <DMRoomScenery appearance={roomAppearance} theme={room.theme} mapView={roomMapView} />}
+      {size&&roomAppearance&&<div className="ans-map-table-fallback" style={mapStyle}><div style={projectionStyle}><div style={{borderColor:room.theme.table.frameColor}}/></div></div>}
+      {size&&activeFloor&&!vision.vision&&book.depth.showBelow&&<div className="ans-map-below" style={mapStyle}><div className="ans-map-below-plane" style={projectionStyle}><FloorBackdrop book={book} active={activeFloor} displayRatio={renderSize.ratio}/></div></div>}
+      {size&&asset&&rasterEnabled&&<MapRaster key={url} source={asset.kind==="video"?video:mapImage} size={size} camera={camera} view={view} transition={transition==="none"?"instant":book.depth.mode} style={transitionStyle(book.depth,transition)} onReady={ready=>setRasterReadyUrl(ready?url:"")}/>}
+      {asset&&url&&<div className="ans-map-layer" style={mapStyle}>
+        <div className="ans-map-plane" data-raster-ready={rasterReady} data-mode={camera.mode} data-floor-transition={transition==="none"?"instant":book.depth.mode} data-floor-direction={transition} style={projectionStyle} key={asset.id??asset.name}>
         {asset.kind==="image"?<img ref={mapImage} key={url} src={url} alt="Feltöltött térkép" draggable={false} onLoad={event=>mediaReady(asset,event.currentTarget.naturalWidth,event.currentTarget.naturalHeight)} onError={()=>mediaError(asset)} />
         :<video key={url} ref={video} src={url} autoPlay loop muted playsInline disablePictureInPicture onLoadedMetadata={event=>mediaReady(asset,event.currentTarget.videoWidth,event.currentTarget.videoHeight)} onPlay={()=>setVideoPlaying(true)} onPause={()=>setVideoPlaying(false)} onError={()=>mediaError(asset)} />}
         {size&&<MapGrid grid={grid} size={size}/>}

@@ -3,9 +3,10 @@ import { createDMRoomWorld, setRoomPreviewVisibility } from "./dmRoomWorld";
 export { loadRoomSurfaceAssets } from "./dmRoomMaterials";
 import type { RoomAppearance } from "./roomAppearanceModel";
 import type { RoomTheme } from "./roomThemes";
+import {configureTableCamera,type RoomMapView} from "./dmRoomTableCamera";
 import {FIREPLACE_FPS} from "./fireplaceAnimation";
 
-export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,preview:boolean,onLost:()=>void,light?:RoomTheme["light"]){
+export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,preview:boolean,onLost:()=>void,light?:RoomTheme["light"],mapView?:RoomMapView){
   const mobile=window.matchMedia("(pointer: coarse)").matches;
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power"});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,mobile?1.5:1.8));
@@ -16,6 +17,13 @@ export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,
   const world=createDMRoomWorld(appearance,mobile,light,()=>{if(!disposed&&!lost)schedule();});
   renderer.shadowMap.enabled=light?.shadows??true;
   const camera=new THREE.PerspectiveCamera(43,1,.08,70);
+  const tableCamera=new THREE.PerspectiveCamera();tableCamera.layers.set(1);
+  let play=mapView, tableKind=appearance.table;
+  function prepareTableLayer(){
+    world.scene.getObjectByName("dm-room-table")?.traverse(object=>object.layers.enable(1));
+    world.scene.traverse(object=>{if(object instanceof THREE.Light)object.layers.enable(1);});
+  }
+  prepareTableLayer();
   const frameRoom=()=>setRoomPreviewVisibility(world.scene,preview);
   frameRoom();
   const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -42,7 +50,18 @@ export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,
       camera.position.set(0,6.4*playDistance,3.1*playDistance);
       camera.lookAt(0,1.32,0);
     }
-    camera.updateProjectionMatrix();renderer.render(world.scene,camera);
+    camera.updateProjectionMatrix();
+    const table=world.scene.getObjectByName("dm-room-table");
+    if(preview||!play||!table){renderer.render(world.scene,camera);return;}
+    // Scenic walls remain a decorative background. Draw the actual physical
+    // table with the same camera as the map, over that independent backdrop.
+    table.visible=false;
+    try{renderer.render(world.scene,camera);}finally{table.visible=true;}
+    configureTableCamera(tableCamera,play,{width:w,height:h},tableKind);
+    const background=world.scene.background;world.scene.background=null;renderer.autoClear=false;
+    try{renderer.clearDepth();renderer.render(world.scene,tableCamera);}
+    finally{renderer.autoClear=true;world.scene.background=background;}
+
   };
   const schedule=()=>{if(disposed||lost)return;cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{try{render();}catch{lost=true;onLost();}});};
   const stopAnimation=()=>{cancelAnimationFrame(animationFrame);animationFrame=0;};
@@ -73,7 +92,8 @@ export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,
   try {render();startAnimation();}
   catch(error){observer.disconnect();viewObserver?.disconnect();document.removeEventListener("visibilitychange",onVisibilityChange);reducedMotion.removeEventListener("change",onReducedMotion);stopAnimation();renderer.domElement.removeEventListener("webglcontextlost",contextLost);world.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();throw error;}
   return {
-    update(next:RoomAppearance,nextLight?:RoomTheme["light"]){if(disposed||lost)return;try{renderer.shadowMap.enabled=nextLight?.shadows??true;world.update(next,nextLight);frameRoom();schedule();if(world.hasFire())startAnimation();else stopAnimation();}catch{lost=true;onLost();}},
+    setMapView(next:RoomMapView|undefined){play=next;schedule();},
+    update(next:RoomAppearance,nextLight?:RoomTheme["light"]){if(disposed||lost)return;try{renderer.shadowMap.enabled=nextLight?.shadows??true;world.update(next,nextLight);tableKind=next.table;prepareTableLayer();frameRoom();schedule();if(world.hasFire())startAnimation();else stopAnimation();}catch{lost=true;onLost();}},
     dispose(){
       if(disposed)return;disposed=true;cancelAnimationFrame(frame);stopAnimation();observer.disconnect();viewObserver?.disconnect();document.removeEventListener("visibilitychange",onVisibilityChange);reducedMotion.removeEventListener("change",onReducedMotion);
       renderer.domElement.removeEventListener("webglcontextlost",contextLost);

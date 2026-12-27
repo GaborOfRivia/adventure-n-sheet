@@ -18,14 +18,14 @@ export function mediaKind(file: Pick<File,"name"|"type">): MapMediaKind | null {
   if (/\.(webm|mp4)$/i.test(file.name)) return "video";
   return null;
 }
-export function clampScale(scale: number) { return Math.min(8, Math.max(.02, scale)); }
-export function zoomAt(view: View, factor: number, anchor: Point, destination = anchor): View {
-  const scale = clampScale(view.scale * factor);
+export function clampScale(scale: number) { return Math.min(8, Math.max(.00001, scale)); }
+export function zoomAt(view: View, factor: number, anchor: Point, destination = anchor, minScale=.02): View {
+  const scale = Math.max(minScale,clampScale(view.scale * factor));
   const ratio = scale / view.scale;
   return { scale, x: destination.x - (anchor.x - view.x) * ratio, y: destination.y - (anchor.y - view.y) * ratio };
 }
 export function fitView(viewport: Dimensions, media: Dimensions): View {
-  const scale = clampScale(Math.min(viewport.width / media.width, viewport.height / media.height, 1) * .94);
+  const scale = viewport.width>0&&viewport.height>0?clampScale(Math.min(viewport.width / media.width, viewport.height / media.height, 1) * .94):.02;
   return { scale, x: (viewport.width - media.width * scale) / 2, y: (viewport.height - media.height * scale) / 2 };
 }
 export function normalizeGrid(value: unknown): Grid {
@@ -73,6 +73,15 @@ export function fitCameraView(viewport: Dimensions, media: Dimensions, camera: M
     .map(point => projectMapPoint(point, media, camera));
   const minX = Math.min(...points.map(p=>p.x)), maxX = Math.max(...points.map(p=>p.x));
   const minY = Math.min(...points.map(p=>p.y)), maxY = Math.max(...points.map(p=>p.y));
-  const scale = clampScale(Math.min(viewport.width/(maxX-minX),viewport.height/(maxY-minY),1)*.94);
+  const scale = viewport.width>0&&viewport.height>0?clampScale(Math.min(viewport.width/(maxX-minX),viewport.height/(maxY-minY),1)*.94):.02;
   return {scale, x: viewport.width/2-(minX+maxX)/2*scale, y: viewport.height/2-(minY+maxY)/2*scale};
+}
+
+// Use a bounded CSS fallback surface, but leave the game in original image coordinates.
+export function mapDisplaySize(media: Dimensions) {
+  const ratio = Math.min(1, 2048 / Math.max(media.width, media.height));
+  return {width:media.width*ratio,height:media.height*ratio,ratio};
+}
+export function orbitCamera(camera: MapCamera, delta: Point): MapCamera {
+  return normalizeCamera({...camera,yaw:((camera.yaw+delta.x*.5+540)%360+360)%360-180,tilt:camera.tilt+delta.y*.25});
 }
