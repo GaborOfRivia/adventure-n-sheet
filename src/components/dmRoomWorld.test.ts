@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
-import { createDMRoomWorld, setRoomPreviewVisibility } from "./dmRoomWorld";
+import { createDMRoomWorld, setRoomPreviewVisibility, setRoomCameraCutaway } from "./dmRoomWorld";
 import { defaultRoomAppearance, environments, backgrounds, tables } from "./roomAppearanceModel";
 import { roomRandom, roomSurface } from "./dmRoomMaterials";
 import { ROOM_THEMES } from "./roomThemes";
@@ -42,6 +42,31 @@ describe("modular 3D DM room",()=>{
       world.update({...defaultRoomAppearance,background:"amber"});
       expect(layer(world,"environment")).toBe(study);
       expect(layer(world,"table")).toBe(table);
+    }finally{world.dispose();}
+  });
+  it("cuts away only walls on the near side of the orbit, without moving the table or floor",()=>{
+    const world=createDMRoomWorld(defaultRoomAppearance,true);
+    try{
+      const study=layer(world,"environment"),table=layer(world,"table");
+      const floor=study.getObjectByName("study-floor")!;
+      const left=study.getObjectByName("study-side--1")!,right=study.getObjectByName("study-side-1")!;
+      const rear=study.getObjectByName("study-rear")!,chair=study.getObjectByName("study-chair")!;
+      const startTable=table.position.clone(),startFloor=floor.position.clone();
+      setRoomPreviewVisibility(world.scene,false);
+      setRoomCameraCutaway(world.scene,new THREE.Vector3(8,5,0));
+      expect(left.visible).toBe(true);expect(right.visible).toBe(false);expect(rear.visible).toBe(true);
+      setRoomCameraCutaway(world.scene,new THREE.Vector3(-8,5,0));
+      expect(left.visible).toBe(false);expect(right.visible).toBe(true);
+      setRoomCameraCutaway(world.scene,new THREE.Vector3(0,5,-8));
+      expect(rear.visible).toBe(false);expect(chair.visible).toBe(false);
+      expect(table.visible).toBe(true);expect(floor.visible).toBe(true);
+      expect(table.position).toEqual(startTable);expect(floor.position).toEqual(startFloor);
+      setRoomCameraCutaway(world.scene,null);
+      expect([left,right,rear,chair].every(o=>o.visible)).toBe(true);
+      world.update({...defaultRoomAppearance,environment:"stone"});
+      setRoomCameraCutaway(world.scene,new THREE.Vector3(7,5,-7));
+      expect(layer(world,"environment").getObjectByName("hall-side-1")?.visible).toBe(false);
+      expect(layer(world,"environment").getObjectByName("hall-rear")?.visible).toBe(false);
     }finally{world.dispose();}
   });
   it("replaces only the selected scene layer and disposes outgoing geometry and textures",()=>{
