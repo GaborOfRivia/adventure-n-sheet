@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { ArrowLeft, ImagePlus, Maximize, Minus, Plus, Pause, Play, Grid2X2, Camera, Users, Sparkles, Trees, Lamp, Eye, Shield, Layers, X, Hand, Rotate3D, Menu } from "lucide-react";
+import { ArrowLeft, ImagePlus, Maximize, Minus, Plus, Pause, Play, Grid2X2, Camera, Users, Sparkles, Trees, Lamp, Eye, Shield, Layers, X, Hand, Rotate3D, Menu, FolderOpen } from "lucide-react";
 import { DEFAULT_GRID, DEFAULT_CAMERA, MAX_MAP_BYTES, fitCameraView, projectMapPoint, normalizeCamera, planeTransform, mapDisplaySize, orbitCamera, mediaKind, normalizeGrid, zoomAt, type Dimensions, type MapCamera, type Grid, type Point, type View } from "./battlemapMath";
 import type {StoredMap} from "./battlemapStorage";
 import {createMapWorkspaceSync,type MapSyncState} from "@/lib/mapWorkspaceSync";
@@ -23,6 +23,7 @@ import {fogRevision,type FogPlan} from "./fogFollow";
 import {fogMarkers,fogLighting} from "./fogScene";
 import { MapRaster } from "./MapRaster";
 import { DMRoomScenery } from "./DMRoomAppearance";
+import { MediaLibraryPanel } from "./MediaLibraryPanel";
 import { RoomThemePicker } from "./RoomThemePicker";
 import { useRoomTheme, roomAccentStyle } from "@/lib/useRoomTheme";
 import type { RoomAppearance } from "./roomAppearanceModel";
@@ -66,6 +67,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const bookRef=useRef(book);bookRef.current=book;
   const mapSync=useRef<ReturnType<typeof createMapWorkspaceSync>|null>(null);
   const [syncState,setSyncState]=useState<MapSyncState>({phase:"loading",ready:false,notice:"Felhős térkép ellenőrzése…"});
+  const [libraryOpen,setLibraryOpen]=useState(false);
   const [floorOpen,setFloorOpen]=useState(false),[draft,setDraft]=useState<PortalDraft|null>(null);
   const [transition,setTransition]=useState<"up"|"down"|"none">("none");
   const [transferring,setTransferring]=useState(false),transferRef=useRef(false);
@@ -157,7 +159,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     const saved={blob:active.blob,name:active.name,kind:active.kind,id:active.id,book:next};
     void mapSync.current?.save(saved).catch(()=>{setError("Az emeletek helyi mentése nem sikerült. A változtatások csak ebben a munkamenetben maradhatnak meg.");});
   }
-  function closeTools(){setTokenOpen(false);setTerrainOpen(false);setVfxOpen(false);setLightingOpen(false);setVisionOpen(false);terrain.cancel();vfx.cancel();localLights.cancel();}
+  function closeTools(){setLibraryOpen(false);setTokenOpen(false);setTerrainOpen(false);setVfxOpen(false);setLightingOpen(false);setVisionOpen(false);terrain.cancel();vfx.cancel();localLights.cancel();}
   function closePanels(){setToolsOpen(false);closeTools();setFloorOpen(false);setDraft(null);setGridOpen(false);setCameraOpen(false);}
   function togglePanel(setter:(value:boolean)=>void,open:boolean){closePanels();setter(!open);}
   function activateFloor(id:string,internal=false){
@@ -201,7 +203,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     try { localStorage.setItem(preference(CAMERA_KEY),JSON.stringify(next)); } catch { /* current session still works */ }
   }
 
-  function loadFile(file?: File) {
+  function loadFile(file?: File,mediaId?:string) {
     if (!file||!syncState.ready) return;
     const kind = mediaKind(file);
     if (!kind || file.size === 0 || file.size > MAX_MAP_BYTES) {
@@ -213,7 +215,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     pendingLevel.current=nextLevel(bookRef.current.floors,uploadDirection.current);
     const previous=bookRef.current.floors.find(f=>f.id===bookRef.current.activeId);
     setTransition(previous?(pendingLevel.current>previous.level?"up":"down"):"none");
-    const next = { blob:file, name:file.name, kind, id:crypto.randomUUID() };
+    const next = { blob:file, name:file.name, kind, id:crypto.randomUUID(),mediaId };
     pending.current = next;closeTools();readFloorSettings(next.id);
     setError(""); setStatus("Térkép betöltése…"); setUrl(""); setSize(null); setAsset(next);
   }
@@ -251,7 +253,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     const b=bookRef.current;
     if (pending.current === loaded) {
       pending.current=null;
-      const floor:Floor={blob:loaded.blob,name:loaded.name,kind:loaded.kind,id:mapIdentity(loaded),level:pendingLevel.current,label:floorLabel(pendingLevel.current),width,height,offsetX:0,offsetY:0};
+      const floor:Floor={blob:loaded.blob,name:loaded.name,kind:loaded.kind,mediaId:loaded.mediaId,id:mapIdentity(loaded),level:pendingLevel.current,label:floorLabel(pendingLevel.current),width,height,offsetX:0,offsetY:0};
       commitBook({...b,activeId:floor.id,floors:[...b.floors,floor].sort((a,b)=>a.level-b.level)});
       setStatus(floor.label+" betöltve.");if(initialTool==="effects")setVfxOpen(true);
     } else {
@@ -417,7 +419,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const projectionStyle={transform:planeTransform(camera,display),...transitionStyle(book.depth,transition)};
   const rasterEnabled=!!(size&&asset&&url&&(asset.kind==="video"||/\.(?:jpe?g|png)$/i.test(asset.name)));
   const rasterReady=rasterEnabled&&rasterReadyUrl===url;
-  const drawerOpen=!!(floorOpen&&activeFloor||gridOpen||camera.mode==="tilted"&&cameraOpen||lightingOpen||size&&(tokenOpen||vfxOpen||visionOpen||terrainOpen));
+  const drawerOpen=!!(libraryOpen||floorOpen&&activeFloor||gridOpen||camera.mode==="tilted"&&cameraOpen||lightingOpen||size&&(tokenOpen||vfxOpen||visionOpen||terrainOpen));
   return <section onKeyDown={e=>{if(e.key==="Escape"&&(drawerOpen||toolsOpen)){e.stopPropagation();closePanels();}}} className="ans-battlemap" data-room-theme={room.theme.id} style={roomAccentStyle(room.theme.accent)} aria-label="Virtuális játékasztal">
     <header className="ans-map-top">
       <button type="button" className="ans-map-button" title="Vissza" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" /> <span className="ans-map-sr">Vissza</span></button>
@@ -425,6 +427,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
       {campaign&&<LiveMapControls campaign={campaign.id} asset={size?asset:null} floor={asset?mapIdentity(asset):null} size={size} gridSize={grid.size} tokens={tokenControl.tokens} ready={tokenControl.ready} onRemoteMove={moveRemoteToken} previewObserver={vision.viewer} prepareFog={prepareFog}/>}
       <RoomThemePicker role="dm" value={room.theme.id} onChange={room.select} busy={room.busy||!room.ready} notice={room.notice}/>
       <button type="button" className="ans-map-button ans-map-upload" title={asset?"Új felső szint":"Térkép feltöltése"} disabled={!syncState.ready||transferring||!!draft} onClick={()=>startUpload(1)}><ImagePlus size={19} aria-hidden="true" /> <span className="ans-map-sr">{asset?"Új felső szint":"Térkép feltöltése"}</span></button>
+      <button type="button" className="ans-map-button" aria-label="Médiatár" title="Saját médiatár" aria-expanded={libraryOpen} onClick={()=>togglePanel(setLibraryOpen,libraryOpen)}><FolderOpen size={19} aria-hidden="true"/></button>
       <input ref={input} aria-label="Térképfájl" type="file" accept={ACCEPT} hidden onChange={event=>{loadFile(event.currentTarget.files?.[0]);event.currentTarget.value="";}} />
     </header>
     <div className="ans-map-toolbar" aria-label="Térképeszközök">
@@ -459,6 +462,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     </div>
     <div className="ans-map-stage">
     {drawerOpen&&<aside className="ans-map-tool-drawer" aria-label="Térképeszköz beállításai"><div className="ans-map-drawer-head"><button type="button" className="ans-map-button" aria-label="Eszközpanel bezárása" onClick={closePanels}><X size={19} aria-hidden="true"/></button></div>
+    {libraryOpen&&<MediaLibraryPanel canUse={syncState.ready&&syncState.phase!=="local"&&!transferring&&!draft&&!pending.current&&book.floors.length<MAX_FLOORS} activeMap={size?asset:null} onMap={(file,id)=>{uploadDirection.current=1;loadFile(file,id);}}/>}
     {floorOpen&&activeFloor&&<FloorPanel book={book} active={activeFloor} load={startUpload} choose={activateFloor} patch={patchFloor} depth={patchDepth} begin={beginPortal} draft={draft} cancel={()=>setDraft(null)} remove={id=>{const b=bookRef.current;commitBook({...b,portals:b.portals.filter(p=>p.id!==id)});}} busy={transferring}/>}
     {gridOpen&&<div className="ans-map-grid-controls">
       <label>Rács típusa <select value={grid.kind} onChange={event=>updateGrid({kind:event.target.value as Grid["kind"]})}><option value="square">Négyzet</option><option value="hex">Hatszög</option><option value="none">Nincs</option></select></label>
