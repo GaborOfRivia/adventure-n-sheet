@@ -170,6 +170,10 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
 
   function updateCamera(patch: Partial<MapCamera>) {
     const next = normalizeCamera({...camera,...patch}); setCamera(next);
+    const element = viewport.current;
+    if (next.mode !== camera.mode && size && element && element.clientWidth > 0 && element.clientHeight > 0) {
+      setView(fitCameraView({width:element.clientWidth,height:element.clientHeight},size,next));
+    }
     try { localStorage.setItem(preference(CAMERA_KEY),JSON.stringify(next)); } catch { /* current session still works */ }
   }
 
