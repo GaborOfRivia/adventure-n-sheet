@@ -41,6 +41,6 @@ jobs:
           PG_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           cat supabase/tests/workspace_map_ci_setup.sql \
-              supabase/migrations/20261227201635_ans_private_workspace_maps.sql \
+              supabase/migrations/20261227202728_ans_private_workspace_maps.sql \
               supabase/tests/workspace_map_rls.sql \
             | docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres
