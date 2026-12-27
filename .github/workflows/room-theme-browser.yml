@@ -1,0 +1,42 @@
+name: Room theme browser checks
+on:
+  pull_request:
+    paths:
+      - 'src/components/**'
+      - 'src/lib/useRoomTheme*'
+      - 'tests/room-theme-browser/**'
+      - '.github/workflows/room-theme-browser.yml'
+permissions:
+  contents: read
+jobs:
+  room-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Install isolated browser test runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/room-browser" --no-audit --no-fund --save-exact playwright@1.58.2
+          "$RUNNER_TEMP/room-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test actual workspace components at mobile and desktop sizes
+        run: |
+          export PLAYWRIGHT_DIR="$RUNNER_TEMP/room-browser"
+          ./node_modules/.bin/vite --config tests/room-theme-browser/vite.config.ts > /tmp/room-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4178/tests/room-theme-browser/index.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/room-theme-browser/check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: room-theme-picker-screenshots
+          path: room-theme-screenshots/
+          if-no-files-found: ignore
