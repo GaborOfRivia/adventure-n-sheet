@@ -56,8 +56,8 @@ export function GameMasterRoom({ heading, onBack, onOpenCharacter }: { heading: 
       <header><h2 id="ans-room-panel-title" ref={panelHeading} tabIndex={-1}>{panel==="dm"?"Játékmesteri eszközök":panel==="campaigns"?"Kampányok":"A szoba használata"}</h2><button className="ans-room-edge" type="button" aria-label="Panel bezárása" onClick={()=>{setPanel(null);heading.current?.focus();}}><X size={20} aria-hidden="true"/></button></header>
       {panel==="dm"&&<>
         <nav className="ans-room-drawer-tools" aria-label="Játékmester eszközei">
-          <button type="button" onClick={()=>setPanel("campaigns")}><Users size={20} aria-hidden="true"/><span>Kampányok</span></button>
           {tools.map(({id,label,icon:Icon})=><button key={id} type="button" aria-pressed={id===active} onClick={()=>{setActive(id);setNotice("");}}><Icon size={20} aria-hidden="true"/><span>{label}</span></button>)}
+          <button type="button" onClick={()=>setPanel("campaigns")}><Users size={20} aria-hidden="true"/><span>Kampányok</span></button>
           <button type="button" onClick={()=>{setPanel(null);setShowMap("effects");}}><Sparkles size={20} aria-hidden="true"/><span>Effektek</span></button>
         </nav>
         <label htmlFor="ans-dm-notes">{selected.label}</label>
