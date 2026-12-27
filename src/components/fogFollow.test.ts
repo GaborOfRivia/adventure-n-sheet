@@ -5,7 +5,7 @@ const triangle=[{x:0,y:0},{x:8,y:0},{x:0,y:8}];
 const optical:Region={sense:"normal",points:triangle};
 const size={width:100,height:100};
 const binding=(player:string,floor="floor",revision="old"):FogFollow=>({player,observer:"token"+player,floor,session:"session",path:"path"+player,revision,retryAt:0,failures:0});
-const capture=async()=>new Blob(["masked"],{type:"image/png"});
+const capture=async()=>({frame:new Blob(["masked"],{type:"image/png"}),memory:new Blob(["memory"],{type:"image/png"})});
 const plan=(observer:string)=>({revision:"new-"+observer,capture});
 describe("protected fog following",()=>{
   it("tracks only changes that affect transmitted optical geography",()=>{
