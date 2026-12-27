@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowLeft, ImagePlus, Maximize, Minus, Plus, Pause, Play, Grid2X2, Camera, Users, Sparkles, Trees, Lamp, Eye, Shield, Layers, X, Hand, Rotate3D, Menu } from "lucide-react";
 import { DEFAULT_GRID, DEFAULT_CAMERA, MAX_MAP_BYTES, fitCameraView, projectMapPoint, normalizeCamera, planeTransform, mapDisplaySize, orbitCamera, mediaKind, normalizeGrid, zoomAt, type Dimensions, type MapCamera, type Grid, type Point, type View } from "./battlemapMath";
-import { readLocalMap, saveLocalMap, type StoredMap } from "./battlemapStorage";
+import type {StoredMap} from "./battlemapStorage";
+import {createMapWorkspaceSync,type MapSyncState} from "@/lib/mapWorkspaceSync";
 import { TokenLayer, TokenPanel, useMapTokens } from "./BattlemapTokens";
 import { BattlemapVfxLayer, VfxPanel, useBattlemapVfx } from "./BattlemapVfx";
 import { unprojectMapPoint } from "./battlemapTokens";
@@ -63,7 +64,8 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const [asset,setAsset] = useState<StoredMap | null>(null);
   const [book,setBook]=useState<FloorBook>(emptyBook);
   const bookRef=useRef(book);bookRef.current=book;
-  const bookQueue=useRef(Promise.resolve());
+  const mapSync=useRef<ReturnType<typeof createMapWorkspaceSync>|null>(null);
+  const [syncState,setSyncState]=useState<MapSyncState>({phase:"loading",ready:false,notice:"Felhős térkép ellenőrzése…"});
   const [floorOpen,setFloorOpen]=useState(false),[draft,setDraft]=useState<PortalDraft|null>(null);
   const [transition,setTransition]=useState<"up"|"down"|"none">("none");
   const [transferring,setTransferring]=useState(false),transferRef=useRef(false);
@@ -112,7 +114,6 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const video = useRef<HTMLVideoElement>(null);
   const mapImage = useRef<HTMLImageElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const selected = useRef(false);
   const pending = useRef<StoredMap | null>(null);
   const currentAsset = useRef(asset); currentAsset.current = asset;
   const pointers = useRef(new Map<number,Point>());
@@ -121,16 +122,22 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const cameraRef = useRef(camera); cameraRef.current=camera;
 
   useEffect(() => {
-    let alive = true;
     try { setGrid(normalizeGrid(JSON.parse(localStorage.getItem(preference(GRID_KEY)) || "null"))); } catch { /* use defaults */ }
-    void (scope?readLocalMap(scope):readLocalMap()).then(saved => {
-      if (!alive || selected.current) return;
-      if (saved && saved.blob instanceof Blob && (saved.kind === "image" || saved.kind === "video")) {
-        const next=normalizeBook(saved.book,saved);bookRef.current=next;setBook(next);
-        const floor=next.floors.find(f=>f.id===next.activeId);if(floor){setAsset(floor);readFloorSettings(floor.id);}setStatus("Térkép betöltése…");
-      } else setStatus("Válassz térképfájlt a kezdéshez.");
-    }).catch(() => { if (alive && !selected.current) setStatus("A helyi térképtár nem elérhető. Új térképet továbbra is megnyithatsz."); });
-    return () => { alive = false; };
+    const controller=createMapWorkspaceSync({
+      scope,onState:setSyncState,canApply:()=>!pending.current&&!transferRef.current,
+      onMap:saved=>{
+        if(saved&&saved.blob instanceof Blob&&(saved.kind==="image"||saved.kind==="video")){
+          const next=normalizeBook(saved.book,saved),floor=next.floors.find(f=>f.id===next.activeId);
+          bookRef.current=next;setBook(next);
+          if(floor&&(currentAsset.current?.id!==floor.id||currentAsset.current?.blob!==floor.blob)){
+            if(currentAsset.current){setTransition("none");setSize(null);setUrl("");setDraft(null);closeTools();}
+            setAsset(floor);readFloorSettings(floor.id);setStatus("Térkép betöltése…");
+          }
+        }else setStatus("Válassz térképfájlt a kezdéshez.");
+      }
+    });
+    mapSync.current=controller;void controller.start();
+    return ()=>{controller.dispose();mapSync.current=null;};
   }, []);
 
   useEffect(() => {
@@ -147,11 +154,8 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   function commitBook(next:FloorBook){
     bookRef.current=next;setBook(next);
     const active=next.floors.find(f=>f.id===next.activeId);if(!active)return;
-    bookQueue.current=bookQueue.current.catch(()=>{}).then(async()=>{
-      if(bookRef.current!==next)return;
-      const saved={blob:active.blob,name:active.name,kind:active.kind,id:active.id,book:next};
-      await (scope?saveLocalMap(saved,scope):saveLocalMap(saved));
-    }).catch(()=>{setError("Az emeletek helyi mentése nem sikerült. A változtatások csak ebben a munkamenetben maradhatnak meg.");});
+    const saved={blob:active.blob,name:active.name,kind:active.kind,id:active.id,book:next};
+    void mapSync.current?.save(saved).catch(()=>{setError("Az emeletek helyi mentése nem sikerült. A változtatások csak ebben a munkamenetben maradhatnak meg.");});
   }
   function closeTools(){setTokenOpen(false);setTerrainOpen(false);setVfxOpen(false);setLightingOpen(false);setVisionOpen(false);terrain.cancel();vfx.cancel();localLights.cancel();}
   function closePanels(){setToolsOpen(false);closeTools();setFloorOpen(false);setDraft(null);setGridOpen(false);setCameraOpen(false);}
@@ -198,7 +202,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   }
 
   function loadFile(file?: File) {
-    if (!file) return;
+    if (!file||!syncState.ready) return;
     const kind = mediaKind(file);
     if (!kind || file.size === 0 || file.size > MAX_MAP_BYTES) {
       setError(!kind ? "Nem támogatott fájl. PNG, JPG, WebP, GIF, WebM vagy MP4 választható." : file.size === 0 ? "A fájl üres." : "A fájl meghaladja a 100 MB-os helyi korlátot.");
@@ -209,7 +213,6 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     pendingLevel.current=nextLevel(bookRef.current.floors,uploadDirection.current);
     const previous=bookRef.current.floors.find(f=>f.id===bookRef.current.activeId);
     setTransition(previous?(pendingLevel.current>previous.level?"up":"down"):"none");
-    selected.current = true;
     const next = { blob:file, name:file.name, kind, id:crypto.randomUUID() };
     pending.current = next;closeTools();readFloorSettings(next.id);
     setError(""); setStatus("Térkép betöltése…"); setUrl(""); setSize(null); setAsset(next);
@@ -421,7 +424,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
       <h1 title={campaign?.name}>{campaign?.name??"Virtuális játékasztal"}</h1>
       {campaign&&<LiveMapControls campaign={campaign.id} asset={size?asset:null} floor={asset?mapIdentity(asset):null} size={size} gridSize={grid.size} tokens={tokenControl.tokens} ready={tokenControl.ready} onRemoteMove={moveRemoteToken} previewObserver={vision.viewer} prepareFog={prepareFog}/>}
       <RoomThemePicker role="dm" value={room.theme.id} onChange={room.select} busy={room.busy||!room.ready} notice={room.notice}/>
-      <button type="button" className="ans-map-button ans-map-upload" title={asset?"Új felső szint":"Térkép feltöltése"} disabled={transferring||!!draft} onClick={()=>startUpload(1)}><ImagePlus size={19} aria-hidden="true" /> <span className="ans-map-sr">{asset?"Új felső szint":"Térkép feltöltése"}</span></button>
+      <button type="button" className="ans-map-button ans-map-upload" title={asset?"Új felső szint":"Térkép feltöltése"} disabled={!syncState.ready||transferring||!!draft} onClick={()=>startUpload(1)}><ImagePlus size={19} aria-hidden="true" /> <span className="ans-map-sr">{asset?"Új felső szint":"Térkép feltöltése"}</span></button>
       <input ref={input} aria-label="Térképfájl" type="file" accept={ACCEPT} hidden onChange={event=>{loadFile(event.currentTarget.files?.[0]);event.currentTarget.value="";}} />
     </header>
     <div className="ans-map-toolbar" aria-label="Térképeszközök">
@@ -508,6 +511,12 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
       </div>}
     </div>
     </div>
-    <footer className="ans-map-footer"><span role="status">{status}</span>{error&&<span role="alert" className="ans-map-error">{error}</span>}<span className="ans-map-local">Helyi mentés</span></footer>
+    <footer className="ans-map-footer"><span role="status">{status}</span>{error&&<span role="alert" className="ans-map-error">{error}</span>}<span className="ans-map-local" data-sync={syncState.phase} title={syncState.notice}>{syncState.phase==="local"?"Helyi mentés":syncState.notice}</span>
+      {syncState.phase==="legacy"&&<button type="button" className="ans-map-sync-button" onClick={()=>void mapSync.current?.seed()}>Felhőbe mentés</button>}
+      {syncState.phase==="offline"&&<button type="button" className="ans-map-sync-button" onClick={()=>mapSync.current?.retry()}>Újrapróbálás</button>}
+      {syncState.phase==="conflict"&&<>
+        <button type="button" className="ans-map-sync-button" onClick={()=>{if(window.confirm("A felhős térkép betöltése? A helyi példány külön biztonsági mentésként megmarad."))void mapSync.current?.chooseCloud();}}>Felhős példány</button>
+        <button type="button" className="ans-map-sync-button" onClick={()=>{if(window.confirm("A jelenlegi helyi térképpel felül szeretnéd írni a másik eszközön mentett felhős térképet?"))void mapSync.current?.chooseLocal();}}>Helyi példány</button>
+      </>}</footer>
   </section>;
 }

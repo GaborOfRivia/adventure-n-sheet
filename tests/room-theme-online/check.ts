@@ -127,6 +127,51 @@ try{
   assert.ok(playerWatch.events.every(e=>e.new.campaign_id===campaign),"Player received another campaign");
   for(const event of [...playerWatch.events,...outsiderWatch.events])assert.deepEqual(Object.keys(event.new).sort(),["campaign_id","theme_id"]);
   assert.equal(await otherApi.read(other),"high-fantasy");
+  // Private workspace map sync: two genuinely independent devices using
+  // the SAME authenticated account, plus a campaign player and outsider.
+  const laptop=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"});
+  const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:"reduce"});
+  const laptopPage=await enter(laptop,dm,"personal"),phonePage=await enter(phone,dm,"personal");
+  const synced=async(page:any)=>page.locator('.ans-map-local[data-sync="saved"]').waitFor({timeout:40000});
+  const mapName=async(page:any,name:string)=>page.waitForFunction((name:string)=>document.querySelector(".ans-map-file")?.textContent===name&&document.querySelector(".ans-map-viewport")?.getAttribute("data-loaded")==="true",name,{timeout:40000});
+  await synced(laptopPage);await synced(phonePage);
+  const png=await laptopPage.evaluate(()=>{
+    const c=document.createElement("canvas");c.width=640;c.height=480;const g=c.getContext("2d")!;g.fillStyle="#198a51";g.fillRect(0,0,640,480);return c.toDataURL("image/png").split(",")[1];
+  });
+  async function upload(page:any,name:string){
+    await page.locator('input[aria-label="Térképfájl"]').setInputFiles({name,mimeType:"image/png",buffer:Buffer.from(png,"base64")});
+    await mapName(page,name);await synced(page);
+  }
+  await upload(laptopPage,"ground-private.png");
+  await mapName(phonePage,"ground-private.png");await synced(phonePage);
+  const initial=ok(await dm.client.from("user_map_workspaces").select("*").eq("workspace_key","personal").single());
+  assert.equal(initial.manifest.floors.length,1);
+  await upload(laptopPage,"upstairs-private.png");
+  await mapName(phonePage,"upstairs-private.png");await synced(phonePage);
+  const book=ok(await dm.client.from("user_map_workspaces").select("*").eq("workspace_key","personal").single());
+  assert.equal(book.manifest.floors.length,2);
+  assert.equal(book.manifest.activeId,book.manifest.floors[1].id);
+  assert.equal(book.manifest.floors[0].path,initial.manifest.floors[0].path,"Existing floor file must not be reuploaded");
+  const stale=ok(await dm.client.from("user_map_workspaces").update({revision:randomUUID()}).eq("workspace_key","personal").eq("revision",initial.revision).select("revision"));
+  assert.deepEqual(stale,[],"A stale device cannot overwrite a newer revision");
+  // A published campaign map is unrelated to a private DM workspace.
+  assert.deepEqual(ok(await player.client.from("user_map_workspaces").select("*")),[]);
+  assert.deepEqual(ok(await outsider.client.from("user_map_workspaces").select("*")),[]);
+  for(const unauthorized of [player.client,outsider.client]){
+    const object=await unauthorized.storage.from("user-workspace-maps").download(book.manifest.floors[0].path);
+    assert.ok(object.error,"Private map download must be denied");
+    const write=await unauthorized.from("user_map_workspaces").update({revision:randomUUID()}).eq("user_id",book.user_id).select("revision");
+    assert.ok(write.error||write.data?.length===0,"Private map update must be denied");
+  }
+  const ownerFile=ok(await dm.client.storage.from("user-workspace-maps").download(book.manifest.floors[0].path));
+  assert.equal(ownerFile.size,Buffer.from(png,"base64").length);
+  // A different campaign scope must not inherit personal maps, and a player
+  // must not see the private backup unless the DM explicitly publishes.
+  assert.deepEqual(ok(await dm.client.from("user_map_workspaces").select("*").eq("workspace_key",campaign)),[]);
+  assert.equal(ok(await dm.client.from("campaign_live_map").select("*").eq("campaign_id",campaign)).length,0);
+  await phonePage.reload();await mapName(phonePage,"upstairs-private.png");await synced(phonePage);
+  await laptop.close();await phone.close();
+  console.log("Passed: private map upload, same-account desktop/mobile realtime and reload, multi-floor manifest, immutable asset reuse, stale revision rejection and unauthorized access denial");
   console.log("Passed: real authentication, DM writes, player UI and live INSERT/UPDATE, reconnect, malicious role and cross-campaign Realtime denial, theme-only payload");
 }finally{
   await browser.close();

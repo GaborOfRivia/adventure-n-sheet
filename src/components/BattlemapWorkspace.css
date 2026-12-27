@@ -227,3 +227,8 @@
 }
 .ans-map-raster[data-floor-transition=ascend],.ans-map-raster[data-floor-transition=fade]{animation:ans-floor-fade var(--ans-floor-duration,1.2s) ease-out both}
 @media(prefers-reduced-motion:reduce){.ans-map-raster[data-floor-transition]{animation:none}}
+/* Private map sync status belongs to fixed chrome, not the zooming scene. */
+.ans-map-local[data-sync=saved]{color:#a7d6a5}
+.ans-map-local[data-sync=legacy],.ans-map-local[data-sync=offline],.ans-map-local[data-sync=conflict],.ans-map-local[data-sync=size]{color:#ffd697;max-width:min(100%,520px)}
+.ans-map-sync-button{border:1px solid #977144;background:#382c20;color:#f5e2c1;border-radius:4px;padding:5px 8px;min-height:32px;font:inherit;cursor:pointer}
+@media(max-width:600px){.ans-map-local[data-sync=legacy],.ans-map-local[data-sync=offline],.ans-map-local[data-sync=conflict],.ans-map-local[data-sync=size]{flex-basis:100%;margin-left:0}}

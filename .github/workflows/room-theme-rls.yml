@@ -36,3 +36,11 @@ jobs:
               supabase/migrations/20261227133235_ans_campaign_room_themes.sql \
               supabase/tests/campaign_room_themes_rls.sql \
             | docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres
+      - name: Verify private account map and asset permissions
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          cat supabase/tests/workspace_map_ci_setup.sql \
+              supabase/migrations/20261227201635_ans_private_workspace_maps.sql \
+              supabase/tests/workspace_map_rls.sql \
+            | docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres

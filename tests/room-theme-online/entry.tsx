@@ -13,6 +13,7 @@ function Fixture(){
   async function loadMembership(){
     const auth=await client.auth.getUser();
     if(auth.error||!auth.data.user)return;
+    if(campaignId==="personal"){setRole("dm");return;}
     const membership=await client.from("campaign_members").select("role").eq("campaign_id",campaignId).eq("user_id",auth.data.user.id).maybeSingle();
     if(membership.error||!membership.data||!["dm","player"].includes(membership.data.role)){setError("No campaign access");return;}
     setRole(membership.data.role as "dm"|"player");
@@ -25,7 +26,7 @@ function Fixture(){
     await loadMembership();
   }
   const campaign={id:campaignId,name:"Realtime CI campaign"};
-  if(role==="dm")return <BattlemapWorkspace campaign={campaign} roomAppearance={defaultRoomAppearance} onBack={()=>{}}/>;
+  if(role==="dm")return <BattlemapWorkspace campaign={campaignId==="personal"?undefined:campaign} roomAppearance={defaultRoomAppearance} onBack={()=>{}}/>;
   if(role==="player")return <SharedMap campaign={campaign} onBack={()=>{}}/>;
   return <form onSubmit={login}><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)}/></label>
     <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)}/></label>
