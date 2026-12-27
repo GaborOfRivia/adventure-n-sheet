@@ -18,6 +18,7 @@ type Tool = typeof tools[number]["id"];
 const storageKey = (id: Tool) => "ans.dm." + id;
 
 export function GameMasterRoom({ heading, onBack, onOpenCharacter }: { heading: RefObject<HTMLHeadingElement | null>; onBack: () => void; onOpenCharacter: () => void }) {
+  const [activeCampaign,setActiveCampaign]=useState<{id:string;name:string}|undefined>(undefined);
   const [showMap,setShowMap] = useState<"map"|"effects"|null>(null);
   const [panel,setPanel]=useState<"dm"|"help"|"campaigns"|null>(null);
   const panelHeading=useRef<HTMLHeadingElement>(null);
@@ -43,7 +44,7 @@ export function GameMasterRoom({ heading, onBack, onOpenCharacter }: { heading: 
     else if(action==="dm")setPanel("dm");
     else onOpenCharacter();
   }
-  if (showMap) return <BattlemapWorkspace {...(showMap==="effects"?{initialTool:"effects" as const}:{})} onBack={()=>setShowMap(null)} roomAppearance={defaultRoomAppearance} />;
+  if (showMap) return <BattlemapWorkspace {...(showMap==="effects"?{initialTool:"effects" as const}:{})} campaign={activeCampaign} onBack={()=>{setShowMap(null);if(activeCampaign){setActiveCampaign(undefined);setPanel("campaigns");}}} roomAppearance={defaultRoomAppearance} />;
   return <section className="ans-dm-hall ans-immersive-room" aria-label="Játékmester szobája">
     <div className="ans-room-atmosphere" aria-hidden="true"/>
     <div className="ans-room-frame"><InteractiveRoomScene appearance={defaultRoomAppearance} onAction={actOnRoom}/></div>
@@ -64,7 +65,7 @@ export function GameMasterRoom({ heading, onBack, onOpenCharacter }: { heading: 
         <textarea id="ans-dm-notes" value={notes[active]} onChange={event=>edit(event.target.value)} placeholder={selected.hint} rows={7}/>
         <p className="ans-dm-status" role="status">{notice||"A jegyzetek ezen az eszközön tárolódnak."}</p>
       </>}
-      {panel==="campaigns"&&<CampaignPanel onBack={()=>setPanel("dm")}/>}
+      {panel==="campaigns"&&<CampaignPanel onBack={()=>setPanel("dm")} onOpenTable={campaign=>{setActiveCampaign(campaign);setPanel(null);setShowMap("map");}}/>}
       {panel==="help"&&<div className="ans-room-help-list"><p><strong>Székek</strong> – karakterlap és játékosfunkciók.</p><p><strong>Játékmesteri paraván</strong> – DM eszközök.</p><p><strong>Élő makett</strong> – a VTT megnyitása.</p><p>Az egérrel vagy érintéssel válaszd ki a tárgyat; az arany kontúr jelzi az aktiválást.</p></div>}
     </aside>}
   </section>;

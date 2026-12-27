@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot,type Root } from "react-dom/client";
 import { afterEach,beforeEach,describe,expect,it,vi } from "vitest";
-import { BattlemapWorkspace } from "./BattlemapWorkspace";
+import { BattlemapWorkspace, scopedFloorKey } from "./BattlemapWorkspace";
 import { GameMasterRoom } from "./GameMasterRoom";
 import { defaultRoomAppearance, DM_ROOM_KEY, DM_ROOM_PRESETS_KEY, type RoomAppearance } from "./roomAppearanceModel";
 import { readTokens,saveTokens,transferStoredToken } from "./battlemapTokens";
@@ -30,6 +30,33 @@ async function upload(file:File){
   await act(async()=>input.dispatchEvent(new Event("change",{bubbles:true})));
 }
 describe("battlemap workspace",()=>{
+  it("isolates campaign storage and keeps the map mounted while a compact drawer opens",async()=>{
+    expect(scopedFloorKey(undefined,"floor")).toBe("floor");
+    expect(scopedFloorKey("a:b","c")).not.toBe(scopedFloorKey("a","b:c"));
+    await act(async()=>root.render(<BattlemapWorkspace onBack={()=>{}} campaign={{id:"a",name:"Első"}}/>));
+    expect(readLocalMap).toHaveBeenLastCalledWith("a");
+    await upload(new File(["gif"],"map.gif",{type:"image/gif"}));
+    const img=container.querySelector<HTMLImageElement>(".ans-map-plane img")!;
+    Object.defineProperty(img,"naturalWidth",{value:1000});Object.defineProperty(img,"naturalHeight",{value:800});
+    await act(async()=>img.dispatchEvent(new Event("load")));
+    expect(saveLocalMap).toHaveBeenLastCalledWith(expect.objectContaining({name:"map.gif"}),"a");
+    const writes=vi.mocked(saveLocalMap).mock.calls;
+    const id=writes[writes.length-1][0].id!;
+    expect(readTokens).toHaveBeenCalledWith(scopedFloorKey("a",id));
+    const viewport=container.querySelector(".ans-map-viewport");
+    await act(async()=>container.querySelector<HTMLButtonElement>('button[title="Rács"]')!.click());
+    expect(container.querySelector(".ans-map-tool-drawer .ans-map-grid-controls")).not.toBeNull();
+    await act(async()=>container.querySelector<HTMLButtonElement>('button[title="Tokenek"]')!.click());
+    expect(container.querySelector(".ans-map-tool-drawer .ans-token-panel")).not.toBeNull();
+    expect(container.querySelector(".ans-map-grid-controls")).toBeNull();
+    expect(container.querySelector(".ans-map-viewport")).toBe(viewport);
+    await act(async()=>container.querySelector<HTMLButtonElement>('[aria-label="Eszközpanel bezárása"]')!.click());
+    expect(container.querySelector(".ans-map-tool-drawer")).toBeNull();
+    await act(async()=>root.render(<BattlemapWorkspace onBack={()=>{}} campaign={{id:"b",name:"Második"}}/>));
+    expect(readLocalMap).toHaveBeenLastCalledWith("b");
+    expect(container.querySelector(".ans-map-plane img")).toBeNull();
+  });
+
   it("changes all cosmetic layers without remounting the map or altering tokens, map camera or storage",async()=>{
     vi.mocked(readTokens).mockResolvedValueOnce([{id:"hero",name:"Hős",x:300,y:500,scale:1,rotation:0,style:"topdown"}]);
     const onBack=()=>{};
