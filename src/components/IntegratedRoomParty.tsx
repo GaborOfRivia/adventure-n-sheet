@@ -30,14 +30,19 @@ function drawCandles(ctx:CanvasRenderingContext2D,time:number){
     const stretch=1+Math.sin(time*7.2+phase)*.12+Math.sin(time*3.1+phase)*.08;
     // Never resample the room photograph: wax, wick and furniture stay fixed.
     // Animate only additive light over the existing flame.
-    const tipX=x+sway,tipY=y-h*.65*stretch;
-    const flame=ctx.createRadialGradient(tipX,tipY,0,tipX,tipY,h*.38);
-    flame.addColorStop(0,"rgba(255,230,155,.22)");
-    flame.addColorStop(.45,"rgba(255,169,63,.12)");
-    flame.addColorStop(1,"rgba(255,169,63,0)");
-    ctx.save();ctx.globalCompositeOperation="screen";
-    ctx.beginPath();ctx.rect(x-h*.55,y-h*1.3,h*1.1,h*1.05);ctx.clip();
-    ctx.fillStyle=flame;ctx.fillRect(x-h,y-h*1.4,h*2,h*1.4);ctx.restore();
+    const tipX=x+sway*2.2,tipY=y-h*stretch;
+    ctx.save();
+    // Fixed base, moving tip; no displacement of the underlying photograph.
+    ctx.beginPath();ctx.rect(x-h*.7,y-h*1.35,h*1.4,h*1.35);ctx.clip();
+    const flame=ctx.createLinearGradient(x,y,x,tipY);
+    flame.addColorStop(0,"rgba(255,154,38,.78)");
+    flame.addColorStop(.4,"rgba(255,239,177,.92)");
+    flame.addColorStop(1,"rgba(255,185,69,.65)");
+    ctx.fillStyle=flame;
+    ctx.beginPath();ctx.moveTo(x,y);
+    ctx.bezierCurveTo(x-h*.28,y-h*.25,tipX-h*.22,tipY+h*.28,tipX,tipY);
+    ctx.bezierCurveTo(tipX+h*.08,tipY+h*.38,x+h*.32,y-h*.22,x,y);
+    ctx.fill();ctx.restore();
     const radius=h*3.5, glow=ctx.createRadialGradient(x,y-h*.45,0,x,y-h*.45,radius);
     glow.addColorStop(0,"rgba(255,179,73,"+(.045+.025*Math.sin(time*4.3+phase))+")");
     glow.addColorStop(1,"rgba(255,179,73,0)");
