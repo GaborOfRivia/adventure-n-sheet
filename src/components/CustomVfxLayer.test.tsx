@@ -24,7 +24,7 @@ describe("custom effect media rendering",()=>{
       expect(video).not.toBeNull();expect(video.loop).toBe(true);expect(video.muted).toBe(true);expect(video.playsInline).toBe(true);
       await act(async()=>root.render(<CustomVfxLayer {...props} camera={{...DEFAULT_CAMERA,mode:"tilted"}}/>));
       expect(div.querySelector("video")).toBe(video);
-      expect(div.querySelector(".ans-custom-vfx-plane")?.getAttribute("style")).toContain("rotateX");
+      expect(div.querySelector(".ans-custom-vfx-plane")?.getAttribute("style")).toContain("matrix3d(");
       await act(async()=>root.render(<CustomVfxLayer {...props} instances={[]} camera={DEFAULT_CAMERA}/>));
       expect(div.querySelector("video")).toBeNull();expect(revoke).toHaveBeenCalledWith("blob:effect");
     }finally{act(()=>root.unmount());div.remove();vi.unstubAllGlobals();}
