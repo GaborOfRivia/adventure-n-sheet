@@ -11,8 +11,8 @@ export function tableMapUnit(size:Dimensions,kind:RoomAppearance["table"]){
 }
 
 /**
- * The physical table and the game projection use the same eye, focal length,
- * yaw, tilt and principal point. No room wall can occlude the playable surface.
+ * The complete physical room and game projection use the same eye, focal length,
+ * yaw, tilt and principal point. The room renderer handles foreground cutaways.
  */
 export function configureTableCamera(eye:PerspectiveCamera,state:RoomMapView,viewport:Dimensions,kind:RoomAppearance["table"]){
   const {size,camera,view}=state,unit=tableMapUnit(size,kind);

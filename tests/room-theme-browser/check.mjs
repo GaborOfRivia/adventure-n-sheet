@@ -153,6 +153,42 @@ async function checkMap(page,context,width,height){
     await page.setViewportSize({width:height,height:width});
     await fittedPixels("landscape");
   }
+  if(width===1440){
+    // Reproduce the reported floating-table bug: at a distant zoom, the
+    // scenery outside the small tabletop must move with the actual orbit.
+    await page.locator(".ans-room-webgl[data-renderer=ready]").waitFor();
+    await page.getByRole("button",{name:"Kamera forgatása"}).click();
+    for(let i=0;i<6;i++)await page.getByRole("button",{name:"Kicsinyítés"}).click();
+    const snapshot=async(label)=>{
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      return (await viewport.screenshot({path:"room-theme-screenshots/1440-"+label+".png"})).toString("base64");
+    };
+    const before=await snapshot("world-before-orbit");
+    const box=await viewport.boundingBox(),cx=box.x+box.width/2,cy=box.y+box.height/2;
+    await page.mouse.move(cx,cy);await page.mouse.down();await page.mouse.move(cx+240,cy+35,{steps:4});await page.mouse.up();
+    const after=await snapshot("world-after-orbit");
+    const changed=async(first,second)=>page.evaluate(async({first,second})=>{
+      const pixels=async encoded=>{
+        const img=new Image();img.src="data:image/png;base64,"+encoded;await img.decode();
+        const canvas=document.createElement("canvas");canvas.width=32;canvas.height=24;
+        const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,32,24);return ctx.getImageData(0,0,32,24).data;
+      };
+      const a=await pixels(first),b=await pixels(second);let different=0,total=0;
+      // Only the two peripheral strips: the table and map are in the middle.
+      for(let y=0;y<24;y++)for(let x=0;x<32;x++)if(x<6||x>=26){
+        const i=(y*32+x)*4;
+        if(Math.max(...[0,1,2].map(c=>Math.abs(a[i+c]-b[i+c])))>24)different++;
+        total++;
+      }
+      return different/total;
+    },{first,second});
+    assert.ok(await changed(before,after)>.12,"Room outside the tabletop must orbit, not remain a static photograph");
+    await page.getByRole("button",{name:"Nagyítás"}).click();
+    await page.getByRole("button",{name:"Nagyítás"}).click();
+    const closer=await snapshot("world-after-zoom");
+    assert.ok(await changed(after,closer)>.08,"Room outside the tabletop must zoom along with the map");
+    await fittedPixels("world-refit");
+  }
   if(width===390){
     // A lost GPU context must restore the native map instead of leaving it invisible.
     await page.locator("canvas.ans-map-raster").evaluate(el=>el.getContext("webgl").getExtension("WEBGL_lose_context").loseContext());

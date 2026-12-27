@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createDMRoomWorld, setRoomPreviewVisibility } from "./dmRoomWorld";
+import { createDMRoomWorld, setRoomPreviewVisibility, setRoomCameraCutaway } from "./dmRoomWorld";
 export { loadRoomSurfaceAssets } from "./dmRoomMaterials";
 import type { RoomAppearance } from "./roomAppearanceModel";
 import type { RoomTheme } from "./roomThemes";
@@ -17,13 +17,7 @@ export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,
   const world=createDMRoomWorld(appearance,mobile,light,()=>{if(!disposed&&!lost)schedule();});
   renderer.shadowMap.enabled=light?.shadows??true;
   const camera=new THREE.PerspectiveCamera(43,1,.08,70);
-  const tableCamera=new THREE.PerspectiveCamera();tableCamera.layers.set(1);
   let play=mapView, tableKind=appearance.table;
-  function prepareTableLayer(){
-    world.scene.getObjectByName("dm-room-table")?.traverse(object=>object.layers.enable(1));
-    world.scene.traverse(object=>{if(object instanceof THREE.Light)object.layers.enable(1);});
-  }
-  prepareTableLayer();
   const frameRoom=()=>setRoomPreviewVisibility(world.scene,preview);
   frameRoom();
   const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -35,32 +29,27 @@ export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,
     if(w<1||h<1)return;
     // Reallocating the drawing buffer on every flame frame is especially expensive on phones.
     if(w!==previousWidth||h!==previousHeight){renderer.setSize(w,h,false);previousWidth=w;previousHeight=h;}
-    camera.aspect=w/h;
-    // Fit narrow screens without cropping the table; decorative camera never drives the VTT.
-    const distance=Math.max(1,1.38/camera.aspect);
-    if(preview){
-      // Interior viewpoint: the foreground is the table, not a floating diorama.
-      // Keep the eye inside the side walls even on portrait devices.
-      camera.position.set(2.15,4.35+Math.max(0,distance-1)*.65,7.1*distance);
-      camera.lookAt(0,1.95,-.75);
+    if(!preview&&play){
+      // A single world camera drives the floor, walls, furniture and physical
+      // tabletop. The projected map uses this exact same eye and lens.
+      configureTableCamera(camera,play,{width:w,height:h},tableKind);
+      setRoomCameraCutaway(world.scene,camera.position);
     }else{
-      // In play, frame the tabletop closely enough for its border to remain visible
-      // around a fitted battlemap. The battlemap itself keeps its independent projection.
-      const playDistance=Math.max(1,1.12/camera.aspect);
-      camera.position.set(0,6.4*playDistance,3.1*playDistance);
-      camera.lookAt(0,1.32,0);
+      setRoomCameraCutaway(world.scene,null);
+      camera.aspect=w/h;
+      camera.fov=43;camera.near=.08;camera.far=70;camera.up.set(0,1,0);
+      if(preview){
+        const distance=Math.max(1,1.38/camera.aspect);
+        camera.position.set(2.15,4.35+Math.max(0,distance-1)*.65,7.1*distance);
+        camera.lookAt(0,1.95,-.75);
+      }else{
+        const distance=Math.max(1,1.12/camera.aspect);
+        camera.position.set(0,6.4*distance,3.1*distance);
+        camera.lookAt(0,1.32,0);
+      }
+      camera.updateProjectionMatrix();
     }
-    camera.updateProjectionMatrix();
-    const table=world.scene.getObjectByName("dm-room-table");
-    if(preview||!play||!table){renderer.render(world.scene,camera);return;}
-    // Scenic walls remain a decorative background. Draw the actual physical
-    // table with the same camera as the map, over that independent backdrop.
-    table.visible=false;
-    try{renderer.render(world.scene,camera);}finally{table.visible=true;}
-    configureTableCamera(tableCamera,play,{width:w,height:h},tableKind);
-    const background=world.scene.background;world.scene.background=null;renderer.autoClear=false;
-    try{renderer.clearDepth();renderer.render(world.scene,tableCamera);}
-    finally{renderer.autoClear=true;world.scene.background=background;}
+    renderer.render(world.scene,camera);
 
   };
   const schedule=()=>{if(disposed||lost)return;cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{try{render();}catch{lost=true;onLost();}});};
@@ -93,7 +82,7 @@ export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,
   catch(error){observer.disconnect();viewObserver?.disconnect();document.removeEventListener("visibilitychange",onVisibilityChange);reducedMotion.removeEventListener("change",onReducedMotion);stopAnimation();renderer.domElement.removeEventListener("webglcontextlost",contextLost);world.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();throw error;}
   return {
     setMapView(next:RoomMapView|undefined){play=next;schedule();},
-    update(next:RoomAppearance,nextLight?:RoomTheme["light"]){if(disposed||lost)return;try{renderer.shadowMap.enabled=nextLight?.shadows??true;world.update(next,nextLight);tableKind=next.table;prepareTableLayer();frameRoom();schedule();if(world.hasFire())startAnimation();else stopAnimation();}catch{lost=true;onLost();}},
+    update(next:RoomAppearance,nextLight?:RoomTheme["light"]){if(disposed||lost)return;try{renderer.shadowMap.enabled=nextLight?.shadows??true;world.update(next,nextLight);tableKind=next.table;frameRoom();schedule();if(world.hasFire())startAnimation();else stopAnimation();}catch{lost=true;onLost();}},
     dispose(){
       if(disposed)return;disposed=true;cancelAnimationFrame(frame);stopAnimation();observer.disconnect();viewObserver?.disconnect();document.removeEventListener("visibilitychange",onVisibilityChange);reducedMotion.removeEventListener("change",onReducedMotion);
       renderer.domElement.removeEventListener("webglcontextlost",contextLost);

@@ -51,6 +51,15 @@ function pillar(group: THREE.Group, x: number, z: number, stone: Mat, trim: Mat,
   box(group,[.86,.22,.86],[x,height,z],trim);
 }
 
+/** Only architecture between the orbiting eye and its target is cut away.
+ * Floor, carpet and tabletop always keep their world positions. */
+function cutawayGroup(parent:THREE.Group,name:string,axis:"x"|"z",sign:number,threshold:number){
+  const group=new THREE.Group();
+  group.name=name;group.userData["roomCutaway"]={axis,sign,threshold};
+  parent.add(group);
+  return group;
+}
+
 /** An interior study rather than a miniature room floating in space. */
 function study(mobile:boolean) {
   const g = new THREE.Group();
@@ -67,14 +76,31 @@ function study(mobile:boolean) {
   box(overhead,[12.2,.22,14.2],[0,5.75,2.2],ceiling,.015,false).name="study-ceiling";
   for(const x of [-5.98,5.98]) {
     const wall=roomSurface("stone",0xaaa093,4,2);
-    box(g,[.37,5.65,14.2],[x,2.825,2.15],wall,.035,false).name="study-side-wall";
-    for(const y of [.24,5.46]) box(g,[.43,.22,14],[x-Math.sign(x)*.15,y,2.1],dark,.025,false);
-    for(const z of [-4.25,.1,4.2,8.2])box(g,[.45,5.45,.42],[x-Math.sign(x)*.19,2.72,z],dark,.032,false);
+    const side=cutawayGroup(g,"study-side-"+Math.sign(x),"x",Math.sign(x),5.65);
+    box(side,[.37,5.65,14.2],[x,2.825,2.15],wall,.035,false).name="study-side-wall";
+    for(const y of [.24,5.46]) box(side,[.43,.22,14],[x-Math.sign(x)*.15,y,2.1],dark,.025,false);
+    for(const z of [-4.25,.1,4.2,8.2])box(side,[.45,5.45,.42],[x-Math.sign(x)*.19,2.72,z],dark,.032,false);
   }
+  // The original preview was open in the foreground. Give the playable room
+  // a fourth wall for reverse camera angles; it is hidden for the old preview
+  // and whenever the camera approaches from its side.
+  const front=cutawayGroup(g,"study-front","z",1,7.8);
+  front.userData["hideWithoutOrbit"]=true;
+  const frontStone=roomSurface("stone",0xada293,4,2);
+  box(front,[12,5.65,.37],[0,2.825,9.12],frontStone,.035,false);
+  for(const y of [.24,5.46])box(front,[12,.22,.43],[0,y,8.92],dark,.025,false);
+  for(const x of [-4.1,-2.1,2.1,4.1])box(front,[.30,5.45,.42],[x,2.72,8.88],dark,.032,false);
+  // A timber door and frame viewed from inside the room.
+  box(front,[2.35,3.55,.18],[0,1.77,8.86],dark,.04);
+  box(front,[1.95,3.25,.13],[0,1.63,8.70],wood,.04);
+  for(const x of [-.65,-.32,0,.32,.65])box(front,[.025,3.1,.035],[x,1.63,8.61],dark,.003);
+  for(const y of [.65,2.55])box(front,[1.98,.16,.12],[0,y,8.58],iron,.015);
+  ring(front,.115,.025,[.68,1.62,8.49],brass,false);
   for(const z of [-4.55,-2.25,.05,2.35,4.65,6.95,9.25])
     box(overhead,[12.1,.38,.28],[0,5.44,z],dark,.05,false);
   for(const x of [-3.35,3.35])box(overhead,[.31,.26,14.2],[x,5.22,2.15],wood,.04,false);
 
+  const rear=cutawayGroup(g,"study-rear","z",-1,3.8);
   // The actual arch is a hole in masonry. Sky and illumination remain a separate layer.
   const wx=-3.45, wy=3.25, radius=1.28, sill=1.05, z=-4.8;
   const wallShape=new THREE.Shape();
@@ -86,22 +112,22 @@ function study(mobile:boolean) {
   const wallGeom=new THREE.ExtrudeGeometry(wallShape,{depth:.38,bevelEnabled:false,curveSegments:32});
   const uv=wallGeom.getAttribute("uv");
   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.45,uv.getY(i)*.45);
-  mesh(g,wallGeom,stone,[0,0,z-.2],false).name="study-rear-wall";
-  arch(g,wx,z+.28,wy,radius,trimStone);
-  for(const x of [wx-radius,wx+radius])box(g,[.38,wy-sill,.52],[x,(wy+sill)/2,z+.24],trimStone,.05);
-  box(g,[3.0,.22,.85],[wx,sill,z+.45],trimStone,.045);
-  box(g,[2.82,.33,.68],[wx,.17,z+.35],trimStone,.035);
+  mesh(rear,wallGeom,stone,[0,0,z-.2],false).name="study-rear-wall";
+  arch(rear,wx,z+.28,wy,radius,trimStone);
+  for(const x of [wx-radius,wx+radius])box(rear,[.38,wy-sill,.52],[x,(wy+sill)/2,z+.24],trimStone,.05);
+  box(rear,[3.0,.22,.85],[wx,sill,z+.45],trimStone,.045);
+  box(rear,[2.82,.33,.68],[wx,.17,z+.35],trimStone,.035);
   // Leaded window lattice, kept open to the chosen sky.
   for(const dx of [-.85,-.43,0,.43,.85]){
     const top=wy+Math.sqrt(radius*radius-dx*dx)-.15;
-    box(g,[dx===0?.105:.045,top-sill,.09],[wx+dx,(top+sill)/2,z+.04],iron,.004,false);
+    box(rear,[dx===0?.105:.045,top-sill,.09],[wx+dx,(top+sill)/2,z+.04],iron,.004,false);
   }
   for(const y of [1.57,2.15,2.73,3.31,3.83]){
     const half=y>wy?Math.sqrt(radius*radius-(y-wy)**2):radius;
-    box(g,[half*2-.18,.05,.09],[wx,y,z+.04],iron,.004,false);
+    box(rear,[half*2-.18,.05,.09],[wx,y,z+.04],iron,.004,false);
   }
   // Temporary masonry fallback; swap only after the licensed GLB is ready.
-  const fireplaceShell=new THREE.Group();fireplaceShell.name="study-fireplace-placeholder";g.add(fireplaceShell);
+  const fireplaceShell=new THREE.Group();fireplaceShell.name="study-fireplace-placeholder";rear.add(fireplaceShell);
   const fx=1.55, fz=-4.30, soot=standard(0x211810,.93), hearth=roomSurface("stone",0xaaa092,1,1,false);
   box(fireplaceShell,[2.8,.18,1.3],[fx,.09,fz+.56],hearth,.04,false);
   box(fireplaceShell,[1.76,1.83,.08],[fx,1.0,fz-.22],soot,.01,false).name="study-firebox";
@@ -112,56 +138,56 @@ function study(mobile:boolean) {
   }
   box(fireplaceShell,[2.65,.42,.89],[fx,2.12,fz+.02],trimStone,.065);
   box(fireplaceShell,[2.95,.18,1.08],[fx,2.40,fz+.1],trimStone,.06).name="study-fireplace-mantle";
-  box(g,[2.34,2.87,.42],[fx,3.89,fz-.19],stone,.04,false);
+  box(rear,[2.34,2.87,.42],[fx,3.89,fz-.19],stone,.04,false);
   const firewood=roomSurface("wood",0x483020), ember=new THREE.MeshStandardMaterial({color:0xb74408,emissive:0xff5809,emissiveIntensity:2.5});
   const embers:THREE.Mesh[]=[],outer:THREE.Mesh[]=[],inner:THREE.Mesh[]=[];
   for(let i=0;i<5;i++){
-    const log=cylinder(g,.10,.13,.90,[fx+(rand()-.5)*.8,.22+i*.035,fz+.21+rand()*.32],firewood,16);
+    const log=cylinder(rear,.10,.13,.90,[fx+(rand()-.5)*.8,.22+i*.035,fz+.21+rand()*.32],firewood,16);
     log.rotation.z=Math.PI*.5+(rand()-.5)*.9;log.rotation.y=(rand()-.5)*.65;
   }
   for(let i=0;i<12;i++){
-    const e=mesh(g,new THREE.SphereGeometry(.055+rand()*.035,10,8),ember,[fx+(rand()-.5)*1.12,.18+rand()*.22,fz+.36+rand()*.33],false);
+    const e=mesh(rear,new THREE.SphereGeometry(.055+rand()*.035,10,8),ember,[fx+(rand()-.5)*1.12,.18+rand()*.22,fz+.36+rand()*.33],false);
     e.scale.set(1.6,.6,1);embers.push(e);
   }
   const fireOuter=new THREE.MeshBasicMaterial({color:0xf87523,transparent:true,opacity:.83,depthWrite:false});
   const fireInner=new THREE.MeshBasicMaterial({color:0xffdb79,transparent:true,opacity:.94,depthWrite:false});
   for(let i=0;i<5;i++){
     const x=fx+(i-2)*.17, h=.85+rand()*.46;
-    const fire=mesh(g,new THREE.SphereGeometry(.12,12,16),fireOuter,[x,.42+h*.36,fz+.46],false);
+    const fire=mesh(rear,new THREE.SphereGeometry(.12,12,16),fireOuter,[x,.42+h*.36,fz+.46],false);
     fire.scale.set(.85,h*4.3,.55);fire.rotation.z=(rand()-.5)*.65;
     fire.userData.baseX=fire.position.x;fire.userData.baseY=fire.scale.y;outer.push(fire);
-    const core=mesh(g,new THREE.SphereGeometry(.075,12,12),fireInner,[x,.38+h*.20,fz+.52],false);
+    const core=mesh(rear,new THREE.SphereGeometry(.075,12,12),fireInner,[x,.38+h*.20,fz+.52],false);
     core.scale.set(.75,h*4,.5);
     core.userData.baseY=core.scale.y;inner.push(core);
   }
-  const fireLight=new THREE.PointLight(0xffa05a,9,5,2);fireLight.name="study-fire-light";fireLight.position.set(fx,.80,fz+.8);g.add(fireLight);
+  const fireLight=new THREE.PointLight(0xffa05a,9,5,2);fireLight.name="study-fire-light";fireLight.position.set(fx,.80,fz+.8);rear.add(fireLight);
   const sparkCoords=new Float32Array(FIREPLACE_SPARK_COUNT[mobile?"mobile":"desktop"]*3);
   const sparkGeometry=new THREE.BufferGeometry();
   sparkGeometry.setAttribute("position",new THREE.BufferAttribute(sparkCoords,3));
   const sparks=new THREE.Points(sparkGeometry,new THREE.PointsMaterial({
     color:0xffb05e,size:.052,transparent:true,opacity:.82,depthWrite:false,blending:THREE.AdditiveBlending
   }));
-  sparks.name="study-sparks";sparks.frustumCulled=false;g.add(sparks);
+  sparks.name="study-sparks";sparks.frustumCulled=false;rear.add(sparks);
   g.userData.fireRig={outer,inner,embers,sparks,sparkCoords,light:fireLight,baseIntensity:9} satisfies FireRig;
-  candle(g,[fx-.95,2.50,fz+.34],.36,brass,wax,flame);
-  candle(g,[fx+.95,2.50,fz+.34],.29,brass,wax,flame);
+  candle(rear,[fx-.95,2.50,fz+.34],.36,brass,wax,flame);
+  candle(rear,[fx+.95,2.50,fz+.34],.29,brass,wax,flame);
 
   // Full-height shelves with visible leather spines, brass ribs and parchment rolls.
   const bookColors=[0x6a4130,0x443423,0x5c4832,0x423e31,0x6a5941,0x555044].map(c=>standard(c,.75));
   const paper=standard(0xcbb995,1), leather=standard(0x5a3825,.83);
   for(const cx of [-.85,4.70]){
     const w=1.65, back=-4.46, height=4.43;
-    box(g,[w,height,.20],[cx,height/2,back],dark);
-    for(const side of [-1,1])box(g,[.17,height,.66],[cx+side*(w/2-.06),height/2,back+.29],wood,.035);
-    for(const yy of [.17,4.30,4.47])box(g,[w+.18,.17,.80],[cx,yy,back+.29],wood,.045);
+    box(rear,[w,height,.20],[cx,height/2,back],dark);
+    for(const side of [-1,1])box(rear,[.17,height,.66],[cx+side*(w/2-.06),height/2,back+.29],wood,.035);
+    for(const yy of [.17,4.30,4.47])box(rear,[w+.18,.17,.80],[cx,yy,back+.29],wood,.045);
     for(let i=0;i<5;i++){
       const y=.38+i*.77;
-      box(g,[w-.15,.095,.64],[cx,y,back+.29],wood,.025);
+      box(rear,[w-.15,.095,.64],[cx,y,back+.29],wood,.025);
       if(i===2){
         for(let j=0;j<7;j++){
-          const roll=cylinder(g,.095,.095,.45,[cx-.58+j*.18,y+.15,back+.28],paper,18);
+          const roll=cylinder(rear,.095,.095,.45,[cx-.58+j*.18,y+.15,back+.28],paper,18);
           roll.rotation.x=Math.PI/2;
-          const binding=ring(g,.096,.014,[cx-.58+j*.18,y+.15,back+.38],leather,false);
+          const binding=ring(rear,.096,.014,[cx-.58+j*.18,y+.15,back+.38],leather,false);
           binding.rotation.x=0;
         }
         continue;
@@ -170,13 +196,13 @@ function study(mobile:boolean) {
       while(offset<.54){
         const bw=.105+rand()*.14, h=.36+rand()*.27;
         const color=bookColors[Math.floor(rand()*bookColors.length)]!;
-        box(g,[bw,h,.39],[cx+offset+bw/2,y+.05+h/2,back+.34],color,.012);
+        box(rear,[bw,h,.39],[cx+offset+bw/2,y+.05+h/2,back+.34],color,.012);
         const spine=roomBookSpine(Math.floor(rand()*1000));
         if(spine){
-          mesh(g,new THREE.PlaneGeometry(bw*.96,h*.97),spine,[cx+offset+bw/2,y+.05+h/2,back+.555],false);
+          mesh(rear,new THREE.PlaneGeometry(bw*.96,h*.97),spine,[cx+offset+bw/2,y+.05+h/2,back+.555],false);
         }else{
-          box(g,[bw*.88,h*.94,.032],[cx+offset+bw/2,y+.05+h/2,back+.56],color,.01);
-          for(const strip of [.13,.23,.78,.88])box(g,[bw*.76,.015,.022],[cx+offset+bw/2,y+.05+h*strip,back+.585],brass,.003);
+          box(rear,[bw*.88,h*.94,.032],[cx+offset+bw/2,y+.05+h/2,back+.56],color,.01);
+          for(const strip of [.13,.23,.78,.88])box(rear,[bw*.76,.015,.022],[cx+offset+bw/2,y+.05+h*strip,back+.585],brass,.003);
         }
         offset+=bw+.018;
       }
@@ -191,7 +217,9 @@ function study(mobile:boolean) {
     chain.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(-x,.94,-(zz+.75)).normalize());
   }
   chandelier.castShadow=false;
-  for(const x of [-5.1,3.25])candle(g,[x,3.10,-4.06],.34,iron,wax,flame);
+  for(const x of [-5.1,3.25])candle(rear,[x,3.10,-4.06],.34,iron,wax,flame);
+  // Cutaway meshes must not switch off the room lighting.
+  for(const light of rear.children.filter(o=>o instanceof THREE.Light))g.add(light);
   const fill=new THREE.PointLight(0xffe6c6,13,10,2);fill.position.set(-2.7,3.9,1.4);g.add(fill);
   // Furnishings stay outside the interchangeable playing table's footprint.
   const rug=roomSurface("cloth",0x968b7d,2,2), edging=standard(0x745139,.9);
@@ -199,17 +227,18 @@ function study(mobile:boolean) {
   for(const x of [-3.84,3.84])box(g,[.065,.024,5.7],[x,.052,.55],edging,.003,false);
   for(const zz of [-2.30,3.40])box(g,[7.7,.024,.065],[0,.052,zz],edging,.003,false);
   // A tall study chair behind the table, with a padded back and turned posts.
+  const chair=cutawayGroup(g,"study-chair","z",-1,2.7);
   const upholstery=standard(0x66503b,.98);
   const chairZ=-3.10;
-  box(g,[1.0,.15,.78],[0,.83,chairZ],wood,.05);
-  box(g,[.86,.13,.65],[0,.95,chairZ],upholstery,.09);
+  box(chair,[1.0,.15,.78],[0,.83,chairZ],wood,.05);
+  box(chair,[.86,.13,.65],[0,.95,chairZ],upholstery,.09);
   for(const x of [-.42,.42]){
-    for(const zz of [chairZ-.29,chairZ+.29])cylinder(g,.075,.09,.78,[x,.39,zz],dark,20);
-    cylinder(g,.075,.09,1.50,[x,1.46,chairZ-.34],wood,24);
-    mesh(g,new THREE.SphereGeometry(.105,16,12),wood,[x,2.25,chairZ-.34]);
+    for(const zz of [chairZ-.29,chairZ+.29])cylinder(chair,.075,.09,.78,[x,.39,zz],dark,20);
+    cylinder(chair,.075,.09,1.50,[x,1.46,chairZ-.34],wood,24);
+    mesh(chair,new THREE.SphereGeometry(.105,16,12),wood,[x,2.25,chairZ-.34]);
   }
-  box(g,[.95,.99,.14],[0,1.72,chairZ-.34],wood,.055);
-  box(g,[.74,.81,.07],[0,1.72,chairZ-.24],upholstery,.07);
+  box(chair,[.95,.99,.14],[0,1.72,chairZ-.34],wood,.055);
+  box(chair,[.74,.81,.07],[0,1.72,chairZ-.24],upholstery,.07);
   return g;
 }
 
@@ -220,19 +249,21 @@ function stoneHall() {
   for(let x=-5;x<=5;x++) for(let z=-4;z<=5;z++){
     box(g,[.965,.16,.965],[x,-.08,z],masonry[Math.floor(rand()*masonry.length)]!, .022,false);
   }
-  for(const x of [-5,-1.7,1.7,5]) pillar(g,x,-3.8,stone,trim,4.3);
-  for(const x of [-3.35,0,3.35]) arch(g,x,-3.8,4.28,1.65,trim);
+  const rear=cutawayGroup(g,"hall-rear","z",-1,3.3);
+  for(const x of [-5,-1.7,1.7,5]) pillar(rear,x,-3.8,stone,trim,4.3);
+  for(const x of [-3.35,0,3.35]) arch(rear,x,-3.8,4.28,1.65,trim);
   for(const x of [-5,5]) {
-    pillar(g,x,1.7,stone,trim,4.3);
-    const beam=box(g,[.46,.37,5.5],[x,4.5,-1.05],trim);beam.castShadow=false;
+    const side=cutawayGroup(g,"hall-side-"+Math.sign(x),"x",Math.sign(x),4.6);
+    pillar(side,x,1.7,stone,trim,4.3);
+    const beam=box(side,[.46,.37,5.5],[x,4.5,-1.05],trim);beam.castShadow=false;
     for(let row=0;row<5;row++) for(let col=0;col<4;col++){
-      box(g,[.28,.53,1.12],[x+Math.sign(x)*.32,.27+row*.55,-3.6+col*1.15],masonry[(row+col)%4]!, .025);
+      box(side,[.28,.53,1.12],[x+Math.sign(x)*.32,.27+row*.55,-3.6+col*1.15],masonry[(row+col)%4]!, .025);
     }
   }
   const iron=standard(0x28272e,.42,.8), wax=standard(0xe9c69e), flame=new THREE.MeshBasicMaterial({color:0xffba70});
   for(const x of [-3.4,3.4]){
-    cylinder(g,.24,.34,1.1,[x,.55,-2.5],iron,24);
-    candle(g,[x,1.1,-2.5],.47,iron,wax,flame);
+    cylinder(rear,.24,.34,1.1,[x,.55,-2.5],iron,24);
+    candle(rear,[x,1.1,-2.5],.47,iron,wax,flame);
   }
   return g;
 }
@@ -395,6 +426,13 @@ export function setRoomPreviewVisibility(scene:THREE.Scene,preview:boolean) {
   }
 }
 
+export function setRoomCameraCutaway(scene:THREE.Scene,eye:THREE.Vector3|null){
+  scene.getObjectByName("dm-room-environment")?.traverse(object=>{
+    const cutaway=object.userData["roomCutaway"] as {axis:"x"|"z";sign:number;threshold:number}|undefined;
+    if(cutaway)object.visible=eye?eye[cutaway.axis]*cutaway.sign<=cutaway.threshold:!object.userData["hideWithoutOrbit"];
+  });
+}
+
 export function createDMRoomWorld(initial: RoomAppearance, mobile=false, initialLight?:RoomTheme["light"], onDecorReady?:()=>void) {
   const scene=new THREE.Scene();
   scene.background=new THREE.Color(0x111222);
@@ -416,7 +454,7 @@ export function createDMRoomWorld(initial: RoomAppearance, mobile=false, initial
         // Converted asset is Y-up, approximately 2.69 m wide and 2.23 m high.
         object.position.set(1.55,0,-3.62);
         object.traverse(node=>{if(node instanceof THREE.Mesh){node.castShadow=true;node.receiveShadow=true;}});
-        group.add(object);fallback.visible=false;
+        (fallback.parent??group).add(object);fallback.visible=false;
         onDecorReady?.();
       },undefined,()=>{/* Offline/404: preserve the existing fireplace. */});
     }catch{/* No loader/graphics support: preserve the existing fireplace. */}
