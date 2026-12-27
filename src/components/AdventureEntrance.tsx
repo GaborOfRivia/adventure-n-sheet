@@ -62,7 +62,7 @@ export function AdventureEntrance({ initiallyEntered = false, initialRoom = "dm"
     }
   }
 
-  if (phase === "login") return <PortalLogin onEnter={enter} direct />;
+  if (phase === "login") return <PortalLogin onEnter={enter} />;
   return (
     <main className="ans-home ans-menu" data-phase={phase} data-static="true">
       <div className="ans-cinema">

@@ -55,7 +55,7 @@ function toDm() {
   expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
 }
 
-describe("Authenticated portal and direct room", () => {
+describe("Authenticated portal and animated room entrance", () => {
   it("keeps the portal closed without a session", async () => {
     await mount();
     expect(container.querySelector("[data-active]")?.getAttribute("data-active")).toBe("false");
@@ -74,22 +74,31 @@ describe("Authenticated portal and direct room", () => {
     expect(container.querySelector(".portal-login-panel")?.textContent).not.toContain(bubble?.textContent!);
     const callback=auth.onAuthStateChange.mock.calls[0][0];
     act(()=>callback("SIGNED_IN",{user:{id:"test"}}));
+    expect(container.querySelector("[data-active]")?.getAttribute("data-active")).toBe("true");
+    expect(container.querySelector(".ans-immersive-room")).toBeNull();
+    act(() => vi.advanceTimersByTime(3500));
     expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
     expect(container.querySelector(".ans-role-hub")).toBeNull();
   });
-  it("opens the integrated room immediately when an existing session is validated", async () => {
+  it("opens the integrated room after the transition when an existing session is validated", async () => {
     auth.getSession.mockResolvedValue({ data: { session: { user: { id: "test" } } } });
     await mount();
+    expect(container.querySelector("[data-active]")?.getAttribute("data-active")).toBe("true");
+    expect(container.querySelector(".ans-immersive-room")).toBeNull();
+    act(() => vi.advanceTimersByTime(3500));
     expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
     expect(container.querySelector(".ans-role-hub")).toBeNull();
     expect(container.querySelector("form")).toBeNull();
     expect(document.activeElement).toBe(container.querySelector("h1"));
   });
-  it("opens the room directly on a real sign-in event and never exposes the role interstitial", async () => {
+  it("opens the room after the portal transition on a real sign-in event and never exposes the role interstitial", async () => {
     await mount();
     expect(container.querySelector(".portal-login-continue")).toBeNull();
     const callback = auth.onAuthStateChange.mock.calls[0]![0];
     act(() => callback("SIGNED_IN", { user: { id: "test" } }));
+    expect(container.querySelector("[data-active]")?.getAttribute("data-active")).toBe("true");
+    expect(container.querySelector(".ans-immersive-room")).toBeNull();
+    act(() => vi.advanceTimersByTime(3500));
     expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
     expect(container.querySelector(".ans-role-hub")).toBeNull();
     expect(container.querySelector(".portal-login-continue")).toBeNull();
@@ -98,6 +107,9 @@ describe("Authenticated portal and direct room", () => {
     await mount();
     const callback = auth.onAuthStateChange.mock.calls[0]![0];
     act(() => callback("SIGNED_IN", { user: { id: "test" } }));
+    expect(container.querySelector("[data-active]")?.getAttribute("data-active")).toBe("true");
+    expect(container.querySelector(".ans-immersive-room")).toBeNull();
+    act(() => vi.advanceTimersByTime(3500));
     expect(container.querySelector(".ans-immersive-room")).not.toBeNull();
     const menuCallback = auth.onAuthStateChange.mock.calls.at(-1)![0];
     act(() => menuCallback("SIGNED_OUT", null));
