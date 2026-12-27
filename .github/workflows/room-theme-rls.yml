@@ -1,0 +1,38 @@
+name: Room theme database permissions
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/room-theme-rls.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/room-theme-rls.yml'
+permissions:
+  contents: read
+jobs:
+  room-theme-rls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply versioned SQL and exercise real PostgreSQL roles
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          cat supabase/tests/room_theme_ci_setup.sql \
+              supabase/migrations/20261224150052_ans_campaign_foundation.sql \
+              supabase/proposals/campaign_room_themes.sql \
+              supabase/tests/campaign_room_themes_rls.sql \
+            | docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres
