@@ -24,6 +24,11 @@ async function account(){
   clients.push(client);
   const signed=await client.auth.signInWithPassword({email,password});
   assert.equal(signed.error,null,"Local fixture sign in");
+  // Postgres Changes Realtime authorization is evaluated against the channel JWT.
+  // Explicitly attach the freshly issued session token before subscribing: in an
+  // isolated script there is no browser auth lifecycle to synchronize it for us.
+  assert.ok(signed.data.session?.access_token,"Local fixture access token");
+  client.realtime.setAuth(signed.data.session.access_token);
   return {email,password,client};
 }
 function ok<T>(result:{data:T;error:unknown}):T{
