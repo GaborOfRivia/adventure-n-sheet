@@ -4,9 +4,11 @@ import { roomRandom, roomSurface, roomBookSpine } from "./dmRoomMaterials";
 import { type RoomAppearance } from "./roomAppearanceModel";
 import type { RoomTheme } from "./roomThemes";
 import { FIREPLACE_ASSET } from "./fireplaceAsset";
+import {fireFrame,sparkPosition,FIREPLACE_SPARK_COUNT} from "./fireplaceAnimation";
 
 type Mat = THREE.Material;
 type XYZ = [number, number, number];
+type FireRig={outer:THREE.Mesh[];inner:THREE.Mesh[];embers:THREE.Mesh[];sparks:THREE.Points;sparkCoords:Float32Array;light:THREE.PointLight;baseIntensity:number};
 const standard = (color: number, roughness = .8, metalness = 0) =>
   new THREE.MeshStandardMaterial({ color, roughness, metalness });
 function mesh(group: THREE.Group, geometry: THREE.BufferGeometry, mat: Mat, position: XYZ, cast = true) {
@@ -50,7 +52,7 @@ function pillar(group: THREE.Group, x: number, z: number, stone: Mat, trim: Mat,
 }
 
 /** An interior study rather than a miniature room floating in space. */
-function study() {
+function study(mobile:boolean) {
   const g = new THREE.Group();
   const dark=roomSurface("wood",0x39271d), wood=roomSurface("wood",0x826b52);
   const stone=roomSurface("stone",0xada293), trimStone=roomSurface("stone",0xb4a594,1,1,false);
@@ -112,13 +114,14 @@ function study() {
   box(fireplaceShell,[2.95,.18,1.08],[fx,2.40,fz+.1],trimStone,.06).name="study-fireplace-mantle";
   box(g,[2.34,2.87,.42],[fx,3.89,fz-.19],stone,.04,false);
   const firewood=roomSurface("wood",0x483020), ember=new THREE.MeshStandardMaterial({color:0xb74408,emissive:0xff5809,emissiveIntensity:2.5});
+  const embers:THREE.Mesh[]=[],outer:THREE.Mesh[]=[],inner:THREE.Mesh[]=[];
   for(let i=0;i<5;i++){
     const log=cylinder(g,.10,.13,.90,[fx+(rand()-.5)*.8,.22+i*.035,fz+.21+rand()*.32],firewood,16);
     log.rotation.z=Math.PI*.5+(rand()-.5)*.9;log.rotation.y=(rand()-.5)*.65;
   }
   for(let i=0;i<12;i++){
     const e=mesh(g,new THREE.SphereGeometry(.055+rand()*.035,10,8),ember,[fx+(rand()-.5)*1.12,.18+rand()*.22,fz+.36+rand()*.33],false);
-    e.scale.set(1.6,.6,1);
+    e.scale.set(1.6,.6,1);embers.push(e);
   }
   const fireOuter=new THREE.MeshBasicMaterial({color:0xf87523,transparent:true,opacity:.83,depthWrite:false});
   const fireInner=new THREE.MeshBasicMaterial({color:0xffdb79,transparent:true,opacity:.94,depthWrite:false});
@@ -126,10 +129,20 @@ function study() {
     const x=fx+(i-2)*.17, h=.85+rand()*.46;
     const fire=mesh(g,new THREE.SphereGeometry(.12,12,16),fireOuter,[x,.42+h*.36,fz+.46],false);
     fire.scale.set(.85,h*4.3,.55);fire.rotation.z=(rand()-.5)*.65;
+    fire.userData.baseX=fire.position.x;fire.userData.baseY=fire.scale.y;outer.push(fire);
     const core=mesh(g,new THREE.SphereGeometry(.075,12,12),fireInner,[x,.38+h*.20,fz+.52],false);
     core.scale.set(.75,h*4,.5);
+    core.userData.baseY=core.scale.y;inner.push(core);
   }
-  const fireLight=new THREE.PointLight(0xffa05a,9,5,2);fireLight.position.set(fx,.80,fz+.8);g.add(fireLight);
+  const fireLight=new THREE.PointLight(0xffa05a,9,5,2);fireLight.name="study-fire-light";fireLight.position.set(fx,.80,fz+.8);g.add(fireLight);
+  const sparkCoords=new Float32Array(FIREPLACE_SPARK_COUNT[mobile?"mobile":"desktop"]*3);
+  const sparkGeometry=new THREE.BufferGeometry();
+  sparkGeometry.setAttribute("position",new THREE.BufferAttribute(sparkCoords,3));
+  const sparks=new THREE.Points(sparkGeometry,new THREE.PointsMaterial({
+    color:0xffb05e,size:.052,transparent:true,opacity:.82,depthWrite:false,blending:THREE.AdditiveBlending
+  }));
+  sparks.name="study-sparks";sparks.frustumCulled=false;g.add(sparks);
+  g.userData.fireRig={outer,inner,embers,sparks,sparkCoords,light:fireLight,baseIntensity:9} satisfies FireRig;
   candle(g,[fx-.95,2.50,fz+.34],.36,brass,wax,flame);
   candle(g,[fx+.95,2.50,fz+.34],.29,brass,wax,flame);
 
@@ -415,7 +428,7 @@ export function createDMRoomWorld(initial: RoomAppearance, mobile=false, initial
   }
   const originalPoints = new WeakMap<THREE.PointLight,{color:THREE.Color;intensity:number}>();
   function update(next:RoomAppearance, light?:RoomTheme["light"]){
-    if(current?.environment!==next.environment)replace("environment",next.environment==="study"?study():next.environment==="stone"?stoneHall():astral());
+    if(current?.environment!==next.environment)replace("environment",next.environment==="study"?study(mobile):next.environment==="stone"?stoneHall():astral());
     if(current?.background!==next.background)replace("background",makeBackground(next.background,mobile));
     if(current?.table!==next.table)replace("table",makeTable(next.table));
     // Mutate existing lights only. Theme changes never reconstruct room geometry.
@@ -443,8 +456,32 @@ export function createDMRoomWorld(initial: RoomAppearance, mobile=false, initial
         object.intensity*=Math.min(1.2,light.ambient.intensity/.8);
       }
     });
+    const rig=layers.get("environment")?.userData.fireRig as FireRig|undefined;
+    if(rig)rig.baseIntensity=rig.light.intensity;
     current={...next};
   }
+  function hasFire(){return !!(layers.get("environment")?.userData.fireRig as FireRig|undefined);}
+  function animateFire(seconds:number){
+    const rig=layers.get("environment")?.userData.fireRig as FireRig|undefined;
+    if(!rig)return false;
+    for(let i=0;i<rig.outer.length;i++){
+      const motion=fireFrame(seconds,i),flame=rig.outer[i],core=rig.inner[i];
+      flame.scale.y=flame.userData.baseY*motion.flameHeight;
+      flame.position.x=flame.userData.baseX+motion.sway;
+      core.scale.y=core.userData.baseY*motion.coreHeight;
+    }
+    for(let i=0;i<rig.embers.length;i++){
+      const glow=fireFrame(seconds,i%5).ember;
+      rig.embers[i].scale.y=.6*glow;
+    }
+    rig.light.intensity=rig.baseIntensity*fireFrame(seconds,0).light;
+    for(let i=0;i<rig.sparkCoords.length/3;i++){
+      const [x,y,z]=sparkPosition(seconds,i);
+      rig.sparkCoords[i*3]=x;rig.sparkCoords[i*3+1]=y;rig.sparkCoords[i*3+2]=z;
+    }
+    (rig.sparks.geometry.getAttribute("position") as THREE.BufferAttribute).needsUpdate=true;
+    return true;
+  }
   update(initial,initialLight);
-  return {scene,update,dispose(){disposed=true;for(const layer of layers.values())disposeRoomGroup(layer);layers.clear();}};
+  return {scene,update,hasFire,animateFire,dispose(){disposed=true;for(const layer of layers.values())disposeRoomGroup(layer);layers.clear();}};
 }

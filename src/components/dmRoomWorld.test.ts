@@ -99,6 +99,28 @@ describe("modular 3D DM room",()=>{
   });
 });
 
+describe("live fireplace, isolated from game state",()=>{
+  it("animates real scene objects with a bounded mobile particle count",()=>{
+    const world=createDMRoomWorld(defaultRoomAppearance,true);
+    try{
+      const study=layer(world,"environment"),rig=study.userData.fireRig;
+      const sceneLayers=[...world.scene.children];
+      expect(world.hasFire()).toBe(true);
+      expect(rig.sparks.geometry.getAttribute("position").count).toBe(6);
+      expect(world.animateFire(.1)).toBe(true);
+      const first=rig.light.intensity;
+      expect(world.animateFire(2.4)).toBe(true);
+      expect(rig.light.intensity).not.toBe(first);
+      expect(world.scene.children).toEqual(sceneLayers);
+      world.update({...defaultRoomAppearance,environment:"stone"});
+      expect(world.hasFire()).toBe(false);
+      expect(world.animateFire(4)).toBe(false);
+      world.update(defaultRoomAppearance);
+      expect(world.hasFire()).toBe(true);
+    }finally{world.dispose();}
+  });
+});
+
 describe("room package lighting",()=>{
   it("applies every package in place without rebuilding the environment, table or background",()=>{
     const world=createDMRoomWorld(defaultRoomAppearance,true);
