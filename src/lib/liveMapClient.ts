@@ -1,11 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getOnlineAuthClient } from "./onlineAuthClient";
+import { parseLiveTokens,type LiveToken } from "./liveTokenProjection";
 
 export const LIVE_MAP_BUCKET="campaign-live-maps";
 export const LIVE_MAP_MAX_BYTES=50*1024*1024;
 const types=new Set(["image/png","image/jpeg","image/webp","image/gif","video/webm","video/mp4"]);
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export type LiveMap={path:string;kind:"image"|"video";name:string};
+export type LiveMap={path:string;kind:"image"|"video";name:string;tokens:LiveToken[]};
 export type LiveMapAsset={blob:Blob;kind:"image"|"video";name:string};
 type Result<T>={ok:true;data:T}|{ok:false;message:string};
 const fail=(message="Az online térkép nem érhető el. Próbáld újra."):Result<never>=>({ok:false,message});
@@ -17,9 +18,13 @@ function parse(campaign:string,data:unknown):LiveMap|null {
   if(row.object_path===null&&row.media_kind===null&&row.map_name===null)return null;
   if(typeof row.object_path!=="string"||!row.object_path.startsWith(campaign+"/")||!uuid.test(row.object_path.slice(campaign.length+1))||
      (row.media_kind!=="image"&&row.media_kind!=="video")||typeof row.map_name!=="string"||!row.map_name||row.map_name.length>200)throw new Error("invalid map");
-  return {path:row.object_path,kind:row.media_kind,name:row.map_name};
+  return {path:row.object_path,kind:row.media_kind,name:row.map_name,tokens:parseLiveTokens(row.tokens??[])};
 }
 export function createLiveMapClient(client:SupabaseClient|null){
+  async function readSnapshot(campaign:string):Promise<Result<LiveMap|null>>{
+    if(!client||!uuid.test(campaign))return fail();
+    try{const {data,error}=await client.from("campaign_live_map").select("campaign_id,object_path,media_kind,map_name,tokens").eq("campaign_id",campaign).maybeSingle();return error?fail():{ok:true,data:parse(campaign,data)};}catch{return fail();}
+  }
   async function read(campaign:string):Promise<Result<LiveMap|null>>{
     if(!client||!uuid.test(campaign))return fail();
     try{
@@ -27,11 +32,10 @@ export function createLiveMapClient(client:SupabaseClient|null){
       if(authError||!auth.user||auth.user.is_anonymous)return fail("Jelentkezz be a közös játékasztalhoz.");
       const membership=await client.from("campaign_members").select("role").eq("campaign_id",campaign).eq("user_id",auth.user.id).maybeSingle();
       if(membership.error||!membership.data)return fail("Nincs hozzáférésed ehhez a kampányhoz.");
-      const {data,error}=await client.from("campaign_live_map").select("campaign_id,object_path,media_kind,map_name").eq("campaign_id",campaign).maybeSingle();
-      return error?fail():{ok:true,data:parse(campaign,data)};
+      return readSnapshot(campaign);
     }catch{return fail();}
   }
-  async function write(campaign:string,map:LiveMap|null):Promise<Result<null>>{
+  async function write(campaign:string,map:Omit<LiveMap,"tokens">|null):Promise<Result<null>>{
     if(!client||!uuid.test(campaign))return fail();
     try{
       const {error}=await client.from("campaign_live_map").upsert({campaign_id:campaign,object_path:map?.path??null,media_kind:map?.kind??null,map_name:map?.name??null,updated_at:new Date().toISOString()},{onConflict:"campaign_id"});
@@ -40,8 +44,16 @@ export function createLiveMapClient(client:SupabaseClient|null){
   }
   async function cleanup(path:string){try{await client?.storage.from(LIVE_MAP_BUCKET).remove([path]);}catch{/* Unpublished files cannot be read by players. */}}
   return {
-    read,
-    async publish(campaign:string,asset:LiveMapAsset):Promise<Result<null>>{
+    read,readSnapshot,
+    async syncTokens(campaign:string,path:string,tokens:LiveToken[]):Promise<Result<null>>{
+      if(!client||!uuid.test(campaign)||!path.startsWith(campaign+"/")||!uuid.test(path.slice(campaign.length+1)))return fail();
+      try{
+        const projected=parseLiveTokens(tokens);
+        const {data,error}=await client.from("campaign_live_map").update({tokens:projected,updated_at:new Date().toISOString()}).eq("campaign_id",campaign).eq("object_path",path).select("campaign_id").maybeSingle();
+        return error||!data?fail("A tokenek szinkronizálása szünetel. Ellenőrizd a megosztott térképet."):{ok:true,data:null};
+      }catch{return fail();}
+    },
+    async publish(campaign:string,asset:LiveMapAsset):Promise<Result<{path:string}>>{
       if(!client||!uuid.test(campaign))return fail();
       if(asset.blob.size===0||asset.blob.size>LIVE_MAP_MAX_BYTES||!types.has(asset.blob.type)||!asset.blob.type.startsWith(asset.kind+"/"))return fail("A megosztott térkép PNG, JPG, WebP, GIF, WebM vagy MP4 lehet, legfeljebb 50 MB.");
       const name=asset.name.trim().slice(0,200)||"Térkép";
@@ -53,7 +65,7 @@ export function createLiveMapClient(client:SupabaseClient|null){
         const saved=await write(campaign,{path,kind:asset.kind,name});
         if(!saved.ok){await cleanup(path);return saved;}
         if(before.data)await cleanup(before.data.path);
-        return saved;
+        return {ok:true,data:{path}};
       }catch{return fail();}
     },
     async hide(campaign:string):Promise<Result<null>>{
