@@ -42,3 +42,23 @@ describe("native map camera",()=>{
     }
   });
 });
+
+ describe("camera fit on compact screens",()=>{
+  it("keeps all projected corners inside portrait and landscape viewports",()=>{
+    for(const viewport of [{width:360,height:640},{width:800,height:240}]){
+      for(const media of [{width:3000,height:500},{width:500,height:3000}]){
+        for(const tilt of [20,48,70]) for(const yaw of [-135,0,90,135]){
+          const camera={mode:"tilted" as const,tilt,yaw};
+          const view=fitCameraView(viewport,media,camera);
+          for(const p of [{x:0,y:0},{x:media.width,y:0},{x:0,y:media.height},{x:media.width,y:media.height}]){
+            const q=projectMapPoint(p,media,camera);
+            expect(q.x*view.scale+view.x).toBeGreaterThanOrEqual(0);
+            expect(q.x*view.scale+view.x).toBeLessThanOrEqual(viewport.width);
+            expect(q.y*view.scale+view.y).toBeGreaterThanOrEqual(0);
+            expect(q.y*view.scale+view.y).toBeLessThanOrEqual(viewport.height);
+          }
+        }
+      }
+    }
+  });
+});
