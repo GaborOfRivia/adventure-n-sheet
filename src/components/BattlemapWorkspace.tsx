@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { ArrowLeft, ImagePlus, Maximize, Minus, Plus, Pause, Play, Grid2X2 } from "lucide-react";
+import { ArrowLeft, ImagePlus, Maximize, Minus, Plus, Pause, Play, Grid2X2, Camera, Users, Sparkles, Trees, Lamp, Eye, Shield, Layers, X } from "lucide-react";
 import { DEFAULT_GRID, DEFAULT_CAMERA, MAX_MAP_BYTES, fitCameraView, normalizeCamera, planeTransform, mediaKind, normalizeGrid, zoomAt, type Dimensions, type MapCamera, type Grid, type Point, type View } from "./battlemapMath";
 import { readLocalMap, saveLocalMap, type StoredMap } from "./battlemapStorage";
 import { TokenLayer, TokenPanel, useMapTokens } from "./BattlemapTokens";
@@ -41,7 +41,17 @@ function MapGrid({ grid, size }: { grid: Grid; size: Dimensions }) {
   </svg>;
 }
 
-export function BattlemapWorkspace({ onBack,initialTool,roomAppearance }: { onBack: () => void;initialTool?:"effects";roomAppearance?:RoomAppearance }) {
+type WorkspaceProps = {onBack:()=>void;initialTool?:"effects";roomAppearance?:RoomAppearance;campaign?:{id:string;name:string}};
+export function BattlemapWorkspace(props:WorkspaceProps){
+  return <BattlemapSession key={props.campaign?.id ? "campaign:"+props.campaign.id : "local"} {...props}/>;
+}
+export function scopedFloorKey(campaignId:string|undefined,id:string):string {
+  return campaignId ? "campaign:"+encodeURIComponent(campaignId)+":"+encodeURIComponent(id) : id;
+}
+function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:WorkspaceProps) {
+  const scope=campaign?.id;
+  const floorKey=(id:string)=>scopedFloorKey(scope,id);
+  const preference=(key:string)=>scope?key+".campaign:"+encodeURIComponent(scope):key;
   const [asset,setAsset] = useState<StoredMap | null>(null);
   const [book,setBook]=useState<FloorBook>(emptyBook);
   const bookRef=useRef(book);bookRef.current=book;
@@ -57,15 +67,15 @@ export function BattlemapWorkspace({ onBack,initialTool,roomAppearance }: { onBa
   const [view,setView] = useState<View>({x:0,y:0,scale:1});
   const [grid,setGrid] = useState<Grid>(DEFAULT_GRID);
   const [camera,setCamera] = useState<MapCamera>(()=> {
-    try { return normalizeCamera(JSON.parse(localStorage.getItem(CAMERA_KEY) || "null")); }
+    try { return normalizeCamera(JSON.parse(localStorage.getItem(preference(CAMERA_KEY)) || "null")); }
     catch { return DEFAULT_CAMERA; }
   });
   const [tokenOpen,setTokenOpen] = useState(false);
-  const tokenControl=useMapTokens(asset ? asset.id ?? JSON.stringify([asset.name,asset.blob.size,asset.blob.type]) : null);
+  const tokenControl=useMapTokens(asset ? floorKey(mapIdentity(asset)) : null);
   const [vfxOpen,setVfxOpen]=useState(initialTool==="effects");
-  const vfx=useBattlemapVfx(asset ? asset.id ?? JSON.stringify([asset.name,asset.blob.size,asset.blob.type]) : null,grid.size);
+  const vfx=useBattlemapVfx(asset ? floorKey(mapIdentity(asset)) : null,grid.size);
   const [terrainOpen,setTerrainOpen]=useState(false);
-  const terrain=useTerrain(asset ? asset.id ?? JSON.stringify([asset.name,asset.blob.size,asset.blob.type]) : null,grid);
+  const terrain=useTerrain(asset ? floorKey(mapIdentity(asset)) : null,grid);
   const [collisionEnabled,setCollisionEnabled]=useState(true);
   const barriers=useMemo(()=>collisionEnabled?terrainBarriers(terrain.objects):[],[collisionEnabled,terrain.objects]);
   const [cameraOpen,setCameraOpen] = useState(false);
@@ -75,9 +85,9 @@ export function BattlemapWorkspace({ onBack,initialTool,roomAppearance }: { onBa
   const [lightStrength,setLightStrength]=useState(65);
   const [shadowAngle,setShadowAngle]=useState(45);
   const [shadows,setShadows]=useState(true);
-  const localLights=useMapLighting(asset ? asset.id ?? JSON.stringify([asset.name,asset.blob.size,asset.blob.type]) : null,grid.size);
+  const localLights=useMapLighting(asset ? floorKey(mapIdentity(asset)) : null,grid.size);
   const [visionOpen,setVisionOpen]=useState(false);
-  const vision=useVision({key:asset?asset.id??JSON.stringify([asset.name,asset.blob.size,asset.blob.type]):null,tokens:tokenControl.tokens,terrain:terrain.objects,lights:localLights.lights,size,grid:grid.size,mode:lighting});
+  const vision=useVision({key:asset?floorKey(mapIdentity(asset)):null,tokens:tokenControl.tokens,terrain:terrain.objects,lights:localLights.lights,size,grid:grid.size,mode:lighting});
   const activeFloor=book.floors.find(f=>f.id===asset?.id);
   useEffect(()=>{
     const next=follow.current;if(next&&next.floor===asset?.id&&tokenControl.ready){
@@ -98,8 +108,8 @@ export function BattlemapWorkspace({ onBack,initialTool,roomAppearance }: { onBa
 
   useEffect(() => {
     let alive = true;
-    try { setGrid(normalizeGrid(JSON.parse(localStorage.getItem(GRID_KEY) || "null"))); } catch { /* use defaults */ }
-    void readLocalMap().then(saved => {
+    try { setGrid(normalizeGrid(JSON.parse(localStorage.getItem(preference(GRID_KEY)) || "null"))); } catch { /* use defaults */ }
+    void (scope?readLocalMap(scope):readLocalMap()).then(saved => {
       if (!alive || selected.current) return;
       if (saved && saved.blob instanceof Blob && (saved.kind === "image" || saved.kind === "video")) {
         const next=normalizeBook(saved.book,saved);bookRef.current=next;setBook(next);
@@ -117,18 +127,21 @@ export function BattlemapWorkspace({ onBack,initialTool,roomAppearance }: { onBa
   }, [asset]);
 
   function readFloorSettings(id:string){
-    try{setGrid(normalizeGrid(JSON.parse(localStorage.getItem("ans.vtt.grid."+id)||localStorage.getItem(GRID_KEY)||"null")));}catch{setGrid(DEFAULT_GRID);}
-    try{const a=JSON.parse(localStorage.getItem("ans.vtt.ambient."+id)||"null");setLighting(a?.mode==="night"||a?.mode==="dusk"?a.mode:"day");setLightStrength(typeof a?.strength==="number"?Math.min(100,Math.max(0,a.strength)):65);}catch{setLighting("day");setLightStrength(65);}
+    try{setGrid(normalizeGrid(JSON.parse(localStorage.getItem("ans.vtt.grid."+floorKey(id))||localStorage.getItem(preference(GRID_KEY))||"null")));}catch{setGrid(DEFAULT_GRID);}
+    try{const a=JSON.parse(localStorage.getItem("ans.vtt.ambient."+floorKey(id))||"null");setLighting(a?.mode==="night"||a?.mode==="dusk"?a.mode:"day");setLightStrength(typeof a?.strength==="number"?Math.min(100,Math.max(0,a.strength)):65);}catch{setLighting("day");setLightStrength(65);}
   }
   function commitBook(next:FloorBook){
     bookRef.current=next;setBook(next);
     const active=next.floors.find(f=>f.id===next.activeId);if(!active)return;
     bookQueue.current=bookQueue.current.catch(()=>{}).then(async()=>{
       if(bookRef.current!==next)return;
-      await saveLocalMap({blob:active.blob,name:active.name,kind:active.kind,id:active.id,book:next});
+      const saved={blob:active.blob,name:active.name,kind:active.kind,id:active.id,book:next};
+      await (scope?saveLocalMap(saved,scope):saveLocalMap(saved));
     }).catch(()=>{setError("Az emeletek helyi mentése nem sikerült. A változtatások csak ebben a munkamenetben maradhatnak meg.");});
   }
   function closeTools(){setTokenOpen(false);setTerrainOpen(false);setVfxOpen(false);setLightingOpen(false);setVisionOpen(false);terrain.cancel();vfx.cancel();localLights.cancel();}
+  function closePanels(){closeTools();setFloorOpen(false);setDraft(null);setGridOpen(false);setCameraOpen(false);}
+  function togglePanel(setter:(value:boolean)=>void,open:boolean){closePanels();setter(!open);}
   function activateFloor(id:string,internal=false){
     if(transferRef.current&&!internal||pending.current)return;
     const prev=bookRef.current,old=prev.floors.find(f=>f.id===prev.activeId),next=prev.floors.find(f=>f.id===id);
@@ -143,16 +156,16 @@ export function BattlemapWorkspace({ onBack,initialTool,roomAppearance }: { onBa
   function patchDepth(patch:Partial<DepthSettings>){const b=bookRef.current;commitBook({...b,depth:normalizeDepth({...b.depth,...patch})});}
   function updateAmbient(mode:"day"|"dusk"|"night",strength:number){
     setLighting(mode);setLightStrength(strength);
-    try{if(asset)localStorage.setItem("ans.vtt.ambient."+mapIdentity(asset),JSON.stringify({mode,strength}));}catch{/* session */}
+    try{if(asset)localStorage.setItem("ans.vtt.ambient."+floorKey(mapIdentity(asset)),JSON.stringify({mode,strength}));}catch{/* session */}
   }
   function updateGrid(patch: Partial<Grid>) {
     const next = normalizeGrid({...grid,...patch});setGrid(next);
-    try { localStorage.setItem(asset?"ans.vtt.grid."+mapIdentity(asset):GRID_KEY,JSON.stringify(next)); } catch { /* current session still works */ }
+    try { localStorage.setItem(asset?"ans.vtt.grid."+floorKey(mapIdentity(asset)):preference(GRID_KEY),JSON.stringify(next)); } catch { /* current session still works */ }
   }
 
   function updateCamera(patch: Partial<MapCamera>) {
     const next = normalizeCamera({...camera,...patch}); setCamera(next);
-    try { localStorage.setItem(CAMERA_KEY,JSON.stringify(next)); } catch { /* current session still works */ }
+    try { localStorage.setItem(preference(CAMERA_KEY),JSON.stringify(next)); } catch { /* current session still works */ }
   }
 
   function loadFile(file?: File) {
@@ -242,10 +255,10 @@ export function BattlemapWorkspace({ onBack,initialTool,roomAppearance }: { onBa
     const preview=vision.viewer===id;
     let warn=false;
     try{
-      await tokenControl.transfer(id,target.id,hit.point);
+      await tokenControl.transfer(id,floorKey(target.id),hit.point);
       const attached=localLights.lights.filter(l=>l.tokenId===id);
       if(attached.length)try{
-        const key="ans.vtt.lights."+target.id,existing=normalizeLights(JSON.parse(localStorage.getItem(key)||"[]")).filter(l=>!attached.some(a=>a.id===l.id));
+        const key="ans.vtt.lights."+floorKey(target.id),existing=normalizeLights(JSON.parse(localStorage.getItem(key)||"[]")).filter(l=>!attached.some(a=>a.id===l.id));
         if(existing.length+attached.length>MAX_LIGHTS)throw new Error("Fénylimit");
         localStorage.setItem(key,JSON.stringify([...existing,...attached.map(l=>({...l,...hit.point}))]));
         localLights.change(prev=>prev.filter(l=>l.tokenId!==id));
@@ -304,34 +317,37 @@ export function BattlemapWorkspace({ onBack,initialTool,roomAppearance }: { onBa
     else void element.play().catch(()=>setError("A videó lejátszása nem indítható el."));
   }
 
-  return <section className="ans-battlemap" aria-label="Virtuális játékasztal">
+  const drawerOpen=!!(floorOpen&&activeFloor||gridOpen||camera.mode==="tilted"&&cameraOpen||lightingOpen||size&&(tokenOpen||vfxOpen||visionOpen||terrainOpen));
+  return <section onKeyDown={e=>{if(e.key==="Escape"&&drawerOpen){e.stopPropagation();closePanels();}}} className="ans-battlemap" aria-label="Virtuális játékasztal">
     <header className="ans-map-top">
-      <button type="button" className="ans-map-button" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" /> <span>Vissza</span></button>
-      <h1>Virtuális játékasztal</h1>
-      <button type="button" className="ans-map-button ans-map-upload" disabled={transferring||!!draft} onClick={()=>startUpload(1)}><ImagePlus size={19} aria-hidden="true" /> {asset?"Új felső szint":"Térkép feltöltése"}</button>
+      <button type="button" className="ans-map-button" title="Vissza" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" /> <span className="ans-map-sr">Vissza</span></button>
+      <h1 title={campaign?.name}>{campaign?.name??"Virtuális játékasztal"}</h1>
+      <button type="button" className="ans-map-button ans-map-upload" title={asset?"Új felső szint":"Térkép feltöltése"} disabled={transferring||!!draft} onClick={()=>startUpload(1)}><ImagePlus size={19} aria-hidden="true" /> <span className="ans-map-sr">{asset?"Új felső szint":"Térkép feltöltése"}</span></button>
       <input ref={input} aria-label="Térképfájl" type="file" accept={ACCEPT} hidden onChange={event=>{loadFile(event.currentTarget.files?.[0]);event.currentTarget.value="";}} />
     </header>
     <div className="ans-map-toolbar" aria-label="Térképeszközök">
       <button type="button" className="ans-map-button" disabled={!size} aria-label="Kicsinyítés" onClick={()=>zoom(1/1.2)}><Minus size={20} aria-hidden="true" /></button>
       <span className="ans-map-scale">{Math.round(view.scale*100)}%</span>
       <button type="button" className="ans-map-button" disabled={!size} aria-label="Nagyítás" onClick={()=>zoom(1.2)}><Plus size={20} aria-hidden="true" /></button>
-      <button type="button" className="ans-map-button" disabled={!size} onClick={()=>fit()}><Maximize size={17} aria-hidden="true" /> Illesztés</button>
-      <button type="button" className="ans-map-button" aria-expanded={gridOpen} onClick={()=>setGridOpen(!gridOpen)}><Grid2X2 size={17} aria-hidden="true" /> Rács</button>
+      <button type="button" className="ans-map-button" disabled={!size} title="Illesztés" onClick={()=>fit()}><Maximize size={17} aria-hidden="true" /><span className="ans-map-sr">Illesztés</span></button>
+      <button type="button" className="ans-map-button" aria-expanded={gridOpen} title="Rács" onClick={()=>togglePanel(setGridOpen,gridOpen)}><Grid2X2 size={17} aria-hidden="true" /><span className="ans-map-sr">Rács</span></button>
       <button type="button" className="ans-map-button ans-map-view-toggle" aria-pressed={camera.mode==="tilted"} onClick={()=>{updateCamera({mode:camera.mode==="tilted"?"top":"tilted"});setCameraOpen(false);}}>2.5D</button>
-      {camera.mode==="tilted"&&<button type="button" className="ans-map-button" aria-expanded={cameraOpen} onClick={()=>setCameraOpen(!cameraOpen)}>Kamera</button>}
-      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={tokenOpen} onClick={()=>{setTokenOpen(!tokenOpen);setFloorOpen(false);setDraft(null);setVisionOpen(false);setLightingOpen(false);localLights.cancel();setTerrainOpen(false);terrain.cancel();vfx.cancel();setVfxOpen(false);}}>Tokenek</button>
-      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={vfxOpen} onClick={()=>{setVfxOpen(!vfxOpen);setFloorOpen(false);setDraft(null);setVisionOpen(false);setLightingOpen(false);localLights.cancel();vfx.cancel();terrain.cancel();setTerrainOpen(false);setTokenOpen(false);}}>Effektek</button>
-      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={terrainOpen} onClick={()=>{setTerrainOpen(!terrainOpen);setFloorOpen(false);setDraft(null);setVisionOpen(false);setLightingOpen(false);localLights.cancel();terrain.cancel();vfx.cancel();setVfxOpen(false);setTokenOpen(false);}}>Tereptárgyak</button>
-      <button type="button" className="ans-map-button" aria-expanded={lightingOpen} onClick={()=>{setLightingOpen(!lightingOpen);setFloorOpen(false);setDraft(null);setVisionOpen(false);localLights.cancel();terrain.cancel();vfx.cancel();setTerrainOpen(false);setVfxOpen(false);setTokenOpen(false);}}>Világítás</button>
-      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={visionOpen} onClick={()=>{setVisionOpen(!visionOpen);setFloorOpen(false);setDraft(null);setTokenOpen(false);setLightingOpen(false);localLights.cancel();terrain.cancel();vfx.cancel();setTerrainOpen(false);setVfxOpen(false);}}>Látótér</button>
-      <button type="button" className="ans-map-button" disabled={!size} aria-pressed={collisionEnabled} onClick={()=>{setCollisionEnabled(!collisionEnabled);setStatus(collisionEnabled?"Ütközés kikapcsolva (DM felülbírálás).":"Ütközés bekapcsolva.");}}>Ütközés: {collisionEnabled?"be":"ki"}</button>
-      {activeFloor&&<><button type="button" className="ans-map-button" aria-expanded={floorOpen} onClick={()=>{closeTools();setFloorOpen(!floorOpen);setDraft(null);}}>Emeletek</button>
+      {camera.mode==="tilted"&&<button type="button" className="ans-map-button" aria-expanded={cameraOpen} title="Kamera" onClick={()=>togglePanel(setCameraOpen,cameraOpen)}><Camera size={19} aria-hidden="true"/><span className="ans-map-sr">Kamera</span></button>}
+      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={tokenOpen} title="Tokenek" onClick={()=>togglePanel(setTokenOpen,tokenOpen)}><Users size={19} aria-hidden="true"/><span className="ans-map-sr">Tokenek</span></button>
+      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={vfxOpen} title="Effektek" onClick={()=>togglePanel(setVfxOpen,vfxOpen)}><Sparkles size={19} aria-hidden="true"/><span className="ans-map-sr">Effektek</span></button>
+      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={terrainOpen} title="Tereptárgyak" onClick={()=>togglePanel(setTerrainOpen,terrainOpen)}><Trees size={19} aria-hidden="true"/><span className="ans-map-sr">Tereptárgyak</span></button>
+      <button type="button" className="ans-map-button" aria-expanded={lightingOpen} title="Világítás" onClick={()=>togglePanel(setLightingOpen,lightingOpen)}><Lamp size={19} aria-hidden="true"/><span className="ans-map-sr">Világítás</span></button>
+      <button type="button" className="ans-map-button" disabled={!size} aria-expanded={visionOpen} title="Látótér" onClick={()=>togglePanel(setVisionOpen,visionOpen)}><Eye size={19} aria-hidden="true"/><span className="ans-map-sr">Látótér</span></button>
+      <button type="button" className="ans-map-button" disabled={!size} aria-pressed={collisionEnabled} onClick={()=>{setCollisionEnabled(!collisionEnabled);setStatus(collisionEnabled?"Ütközés kikapcsolva (DM felülbírálás).":"Ütközés bekapcsolva.");}} title="Ütközés"><Shield size={19} aria-hidden="true"/><span className="ans-map-sr">Ütközés: {collisionEnabled?"be":"ki"}</span></button>
+      {activeFloor&&<><button type="button" className="ans-map-button" aria-expanded={floorOpen} title="Emeletek" onClick={()=>togglePanel(setFloorOpen,floorOpen)}><Layers size={19} aria-hidden="true"/><span className="ans-map-sr">Emeletek</span></button>
       <button type="button" className="ans-map-button" aria-label="Lefelé egy emeletet" disabled={transferring||!!draft||!book.floors.some(f=>f.level<activeFloor.level)} onClick={()=>activateFloor([...book.floors].reverse().find(f=>f.level<activeFloor.level)!.id)}>↓</button>
       <span className="ans-floor-active">{activeFloor.label}</span>
       <button type="button" className="ans-map-button" aria-label="Felfelé egy emeletet" disabled={transferring||!!draft||!book.floors.some(f=>f.level>activeFloor.level)} onClick={()=>activateFloor(book.floors.find(f=>f.level>activeFloor.level)!.id)}>↑</button></>}
-      {asset?.kind==="video"&&<button type="button" className="ans-map-button" disabled={!size} onClick={toggleVideo}>{videoPlaying?<Pause size={18} aria-hidden="true" />:<Play size={18} aria-hidden="true" />}{videoPlaying?"Szünet":"Lejátszás"}</button>}
+      {asset?.kind==="video"&&<button type="button" className="ans-map-button" disabled={!size} title={videoPlaying?"Szünet":"Lejátszás"} onClick={toggleVideo}>{videoPlaying?<Pause size={18} aria-hidden="true" />:<Play size={18} aria-hidden="true" />}<span className="ans-map-sr">{videoPlaying?"Szünet":"Lejátszás"}</span></button>}
       {asset&&<span className="ans-map-file" title={asset.name}>{asset.name}</span>}
     </div>
+    <div className="ans-map-stage">
+    {drawerOpen&&<aside className="ans-map-tool-drawer" aria-label="Térképeszköz beállításai"><div className="ans-map-drawer-head"><button type="button" className="ans-map-button" aria-label="Eszközpanel bezárása" onClick={closePanels}><X size={19} aria-hidden="true"/></button></div>
     {floorOpen&&activeFloor&&<FloorPanel book={book} active={activeFloor} load={startUpload} choose={activateFloor} patch={patchFloor} depth={patchDepth} begin={beginPortal} draft={draft} cancel={()=>setDraft(null)} remove={id=>{const b=bookRef.current;commitBook({...b,portals:b.portals.filter(p=>p.id!==id)});}} busy={transferring}/>}
     {gridOpen&&<div className="ans-map-grid-controls">
       <label>Rács típusa <select value={grid.kind} onChange={event=>updateGrid({kind:event.target.value as Grid["kind"]})}><option value="square">Négyzet</option><option value="hex">Hatszög</option><option value="none">Nincs</option></select></label>
@@ -352,6 +368,7 @@ export function BattlemapWorkspace({ onBack,initialTool,roomAppearance }: { onBa
     {size&&vfxOpen&&<VfxPanel control={vfx}/>}
     {visionOpen&&size&&<VisionPanel control={vision} tokens={tokenControl.tokens} patch={tokenControl.patch}/>}
     {terrainOpen&&size&&<TerrainPanel control={terrain} toggleDoor={toggleDoor}/>}
+    </aside>}
     <div ref={viewport} className="ans-map-viewport" data-portal-armed={!!draft} data-floor-moving={transferring} data-light-armed={!!localLights.action} data-terrain-armed={terrain.armed} data-terrain-editing={terrainOpen} data-vfx-armed={vfx.armed} data-mode={camera.mode} data-loaded={!!size} tabIndex={0} aria-label="Térkép nézet"
       onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd}
       onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();loadFile(event.dataTransfer.files[0]);}}
@@ -366,7 +383,7 @@ export function BattlemapWorkspace({ onBack,initialTool,roomAppearance }: { onBa
         </div>
       </div>}
       {size&&<TerrainLayer control={terrain} size={size} camera={camera} view={view} grid={grid} viewport={viewport} editing={terrainOpen} shadowAngle={shadowAngle} shadowLength={lighting==="dusk"?2:lighting==="day"?.65:0} shadowOpacity={shadows&&lighting!=="night"?.35*lightStrength/100:0}/>}
-      {size&&<TokenLayer control={tokenControl} size={size} grid={grid} camera={camera} view={view} viewport={viewport} onSelect={()=>{if(!visionOpen&&!floorOpen)setTokenOpen(true);}} barriers={barriers} locked={transferring||!!draft} onMoveEnd={portalMove} visible={vision.vision?t=>{const d=vision.vision?.detections.get(t.id);return !!d&&d!=="tremorsense";}:undefined}/>}
+      {size&&<TokenLayer control={tokenControl} size={size} grid={grid} camera={camera} view={view} viewport={viewport} onSelect={()=>{if(!drawerOpen)setTokenOpen(true);}} barriers={barriers} locked={transferring||!!draft} onMoveEnd={portalMove} visible={vision.vision?t=>{const d=vision.vision?.detections.get(t.id);return !!d&&d!=="tremorsense";}:undefined}/>}
       {size&&<BattlemapVfxLayer control={vfx} size={size} camera={camera} view={view}/>}
       {size&&<LightingLayer control={localLights} tokens={tokenControl.tokens} terrain={terrain.objects} size={size} camera={camera} view={view} mode={lighting} strength={lightStrength} editing={lightingOpen} sight={vision.vision?.special}/> }
       {size&&vision.vision&&<VisionLayer vision={vision.vision} cells={vision.remember?vision.cells:[]} tokens={tokenControl.tokens} size={size} camera={camera} view={view}/> }
@@ -380,6 +397,7 @@ export function BattlemapWorkspace({ onBack,initialTool,roomAppearance }: { onBa
         <button type="button" className="ans-map-button ans-map-upload" onClick={()=>input.current?.click()}>Térkép kiválasztása</button>
       </div>}
     </div>
-    <footer className="ans-map-footer"><span role="status">{status}</span>{error&&<span role="alert" className="ans-map-error">{error}</span>}<span>Helyi játékmesteri nézet · húzással mozgatható, két ujjal vagy görgetéssel nagyítható</span></footer>
+    </div>
+    <footer className="ans-map-footer"><span role="status">{status}</span>{error&&<span role="alert" className="ans-map-error">{error}</span>}<span className="ans-map-local">Helyi mentés</span></footer>
   </section>;
 }

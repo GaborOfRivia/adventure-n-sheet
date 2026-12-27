@@ -14,24 +14,24 @@ function openDatabase(): Promise<IDBDatabase> {
     request.onblocked = () => reject(new Error("A térképtár megnyitása blokkolva van."));
   });
 }
-export async function readLocalMap(): Promise<StoredMap | undefined> {
+export async function readLocalMap(campaignId?: string): Promise<StoredMap | undefined> {
   const db = await openDatabase();
   try {
     return await new Promise((resolve, reject) => {
       const tx = db.transaction(storeName, "readonly");
-      const request = tx.objectStore(storeName).get("current");
+      const request = tx.objectStore(storeName).get(campaignId ? "campaign:"+campaignId : "current");
       request.onsuccess = () => resolve(request.result as StoredMap | undefined);
       request.onerror = () => reject(request.error);
       tx.onabort = () => reject(tx.error);
     });
   } finally { db.close(); }
 }
-export async function saveLocalMap(map: StoredMap): Promise<void> {
+export async function saveLocalMap(map: StoredMap, campaignId?: string): Promise<void> {
   const db = await openDatabase();
   try {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(storeName, "readwrite");
-      tx.objectStore(storeName).put(map, "current");
+      tx.objectStore(storeName).put(map, campaignId ? "campaign:"+campaignId : "current");
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error);
