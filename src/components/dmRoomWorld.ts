@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { roomRandom, roomSurface, roomBookSpine } from "./dmRoomMaterials";
 import { type RoomAppearance } from "./roomAppearanceModel";
 import type { RoomTheme } from "./roomThemes";
+import { FIREPLACE_ASSET } from "./fireplaceAsset";
 
 type Mat = THREE.Material;
 type XYZ = [number, number, number];
@@ -97,17 +98,18 @@ function study() {
     const half=y>wy?Math.sqrt(radius*radius-(y-wy)**2):radius;
     box(g,[half*2-.18,.05,.09],[wx,y,z+.04],iron,.004,false);
   }
-  // Stone fireplace, recessed dark firebox, substantial mantle and hearth.
+  // Temporary masonry fallback; swap only after the licensed GLB is ready.
+  const fireplaceShell=new THREE.Group();fireplaceShell.name="study-fireplace-placeholder";g.add(fireplaceShell);
   const fx=1.55, fz=-4.30, soot=standard(0x211810,.93), hearth=roomSurface("stone",0xaaa092,1,1,false);
-  box(g,[2.8,.18,1.3],[fx,.09,fz+.56],hearth,.04,false);
-  box(g,[1.76,1.83,.08],[fx,1.0,fz-.22],soot,.01,false).name="study-firebox";
+  box(fireplaceShell,[2.8,.18,1.3],[fx,.09,fz+.56],hearth,.04,false);
+  box(fireplaceShell,[1.76,1.83,.08],[fx,1.0,fz-.22],soot,.01,false).name="study-firebox";
   for(const x of [fx-1.10,fx+1.10]){
-    box(g,[.45,1.95,.85],[x,1.05,fz+.02],trimStone,.05);
-    box(g,[.59,.22,.95],[x,.22,fz+.04],trimStone,.045);
-    box(g,[.58,.22,.95],[x,1.87,fz+.04],trimStone,.045);
+    box(fireplaceShell,[.45,1.95,.85],[x,1.05,fz+.02],trimStone,.05);
+    box(fireplaceShell,[.59,.22,.95],[x,.22,fz+.04],trimStone,.045);
+    box(fireplaceShell,[.58,.22,.95],[x,1.87,fz+.04],trimStone,.045);
   }
-  box(g,[2.65,.42,.89],[fx,2.12,fz+.02],trimStone,.065);
-  box(g,[2.95,.18,1.08],[fx,2.40,fz+.1],trimStone,.06).name="study-fireplace-mantle";
+  box(fireplaceShell,[2.65,.42,.89],[fx,2.12,fz+.02],trimStone,.065);
+  box(fireplaceShell,[2.95,.18,1.08],[fx,2.40,fz+.1],trimStone,.06).name="study-fireplace-mantle";
   box(g,[2.34,2.87,.42],[fx,3.89,fz-.19],stone,.04,false);
   const firewood=roomSurface("wood",0x483020), ember=new THREE.MeshStandardMaterial({color:0xb74408,emissive:0xff5809,emissiveIntensity:2.5});
   for(let i=0;i<5;i++){
@@ -380,14 +382,36 @@ export function setRoomPreviewVisibility(scene:THREE.Scene,preview:boolean) {
   }
 }
 
-export function createDMRoomWorld(initial: RoomAppearance, mobile=false, initialLight?:RoomTheme["light"]) {
+export function createDMRoomWorld(initial: RoomAppearance, mobile=false, initialLight?:RoomTheme["light"], onDecorReady?:()=>void) {
   const scene=new THREE.Scene();
   scene.background=new THREE.Color(0x111222);
   let current:RoomAppearance|undefined;
   const layers=new Map<keyof RoomAppearance,THREE.Group>();
+  let disposed=false;
+  async function upgradeFireplace(group:THREE.Group) {
+    // Decorative geometry only: never touches map, tokens, vision or fog.
+    // Tests and unsupported devices keep the built-in masonry fallback.
+    if(typeof window==="undefined" || typeof WebGL2RenderingContext==="undefined")return;
+    try {
+      const {GLTFLoader}=await import("three/addons/loaders/GLTFLoader.js");
+      if(disposed||layers.get("environment")!==group)return;
+      new GLTFLoader().load(FIREPLACE_ASSET.path,({scene:object})=>{
+        if(disposed||layers.get("environment")!==group){disposeRoomGroup(object);return;}
+        const fallback=group.getObjectByName("study-fireplace-placeholder");
+        if(!fallback){disposeRoomGroup(object);return;}
+        object.name="study-fireplace-model";
+        // Converted asset is Y-up, approximately 2.69 m wide and 2.23 m high.
+        object.position.set(1.55,0,-3.62);
+        object.traverse(node=>{if(node instanceof THREE.Mesh){node.castShadow=true;node.receiveShadow=true;}});
+        group.add(object);fallback.visible=false;
+        onDecorReady?.();
+      },undefined,()=>{/* Offline/404: preserve the existing fireplace. */});
+    }catch{/* No loader/graphics support: preserve the existing fireplace. */}
+  }
   function replace(key:keyof RoomAppearance,group:THREE.Group){
     const previous=layers.get(key);if(previous)disposeRoomGroup(previous);
     group.name="dm-room-"+key;layers.set(key,group);scene.add(group);
+    if(key==="environment" && group.getObjectByName("study-fireplace-placeholder"))void upgradeFireplace(group);
   }
   const originalPoints = new WeakMap<THREE.PointLight,{color:THREE.Color;intensity:number}>();
   function update(next:RoomAppearance, light?:RoomTheme["light"]){
@@ -422,5 +446,5 @@ export function createDMRoomWorld(initial: RoomAppearance, mobile=false, initial
     current={...next};
   }
   update(initial,initialLight);
-  return {scene,update,dispose(){for(const layer of layers.values())disposeRoomGroup(layer);layers.clear();}};
+  return {scene,update,dispose(){disposed=true;for(const layer of layers.values())disposeRoomGroup(layer);layers.clear();}};
 }

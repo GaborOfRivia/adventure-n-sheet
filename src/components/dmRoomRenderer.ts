@@ -12,7 +12,7 @@ export function createDMRoomRenderer(host:HTMLElement,appearance:RoomAppearance,
   renderer.toneMappingExposure=1.05;
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  const world=createDMRoomWorld(appearance,mobile,light);
+  const world=createDMRoomWorld(appearance,mobile,light,()=>{if(!disposed&&!lost)schedule();});
   renderer.shadowMap.enabled=light?.shadows??true;
   const camera=new THREE.PerspectiveCamera(43,1,.08,70);
   const frameRoom=()=>setRoomPreviewVisibility(world.scene,preview);
