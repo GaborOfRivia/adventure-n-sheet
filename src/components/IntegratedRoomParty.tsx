@@ -9,6 +9,7 @@ import { DIORAMA_SPRITES, DRAGON_SPRITE, nextDragon, drawDragon } from "./liveDi
 export const GOBLIN_SHEET="/assets/dm-room/diorama/goblin-spritesheet.png";
 export const GOBLIN_SPRITE="/assets/dm-room/diorama/goblin.webp";
 export const INTEGRATED_ROOM_ART="/assets/dm-room/integrated-study.jpg";
+const ROOM_CLEAN_PLATE="/assets/dm-room/integrated-study-clean-plate.jpg";
 // The foreground bridge rail and posts are restored from the same exact photograph,
 // so sprites walk behind them instead of floating over the railing.
 const RAILS:readonly (readonly RoomPoint[])[]=[
@@ -24,6 +25,31 @@ const CANDLES:readonly (readonly [number,number,number])[]=[
  [389,232,10],[419,237,9],[604,247,6],[621,248,7],[965,249,8],[1285,235,10],
  [255,347,7],[267,339,9],[285,335,11],[299,343,8],[312,345,8],[1139,473,13]
 ];
+// Keep the generated clean plate confined to the original flame silhouettes.
+// Never replace the room photograph or the diorama's reference coordinates.
+function fireplaceClip(ctx:CanvasRenderingContext2D){
+  ctx.beginPath();ctx.moveTo(430,332);ctx.lineTo(568,332);ctx.lineTo(568,380);ctx.lineTo(536,380);ctx.lineTo(521,362);ctx.lineTo(511,350);ctx.lineTo(497,379);ctx.lineTo(490,402);ctx.lineTo(485,410);ctx.lineTo(478,391);ctx.lineTo(466,381);ctx.lineTo(451,381);ctx.lineTo(430,399);ctx.closePath();ctx.clip();
+}
+function buildFlameCleanup(plate:HTMLImageElement):HTMLCanvasElement|null{
+  const layer=document.createElement("canvas"),mask=document.createElement("canvas");
+  layer.width=mask.width=ROOM_IMAGE_WIDTH;layer.height=mask.height=ROOM_IMAGE_HEIGHT;
+  const out=layer.getContext("2d"),m=mask.getContext("2d");if(!out||!m)return null;
+  const feather=(x:number,y:number,rx:number,ry:number)=>{
+    m.save();m.translate(x,y);m.scale(rx,ry);
+    const gradient=m.createRadialGradient(0,0,0,0,0,1);
+    gradient.addColorStop(0,"#fff");gradient.addColorStop(.64,"#fff");gradient.addColorStop(1,"rgba(255,255,255,0)");
+    m.fillStyle=gradient;m.fillRect(-1,-1,2,2);m.restore();
+  };
+  CANDLES.forEach(([x,y,h])=>{
+    m.save();m.beginPath();m.rect(x-h,y-h*1.65,h*2,h*1.65);m.clip();
+    feather(x,y-h*.68,Math.max(4,h*.58),h*.92);m.restore();
+  });
+  // Only the visible fire behind the foreground trees is eligible for cleanup.
+  m.save();fireplaceClip(m);feather(480,394,23,25);m.restore();
+  out.drawImage(plate,0,0,ROOM_IMAGE_WIDTH,ROOM_IMAGE_HEIGHT);
+  out.globalCompositeOperation="destination-in";out.drawImage(mask,0,0);
+  out.globalCompositeOperation="source-over";return layer;
+}
 // Shared procedural flame: fixed origin, independent moving silhouette.
 function drawFlame(ctx:CanvasRenderingContext2D,x:number,y:number,h:number,time:number,phase:number){
   const sway=h*(.16*Math.sin(time*5.1+phase)+.09*Math.sin(time*9.3+phase*2));
@@ -50,7 +76,7 @@ function drawCandles(ctx:CanvasRenderingContext2D,time:number){
 function drawFireplace(ctx:CanvasRenderingContext2D,time:number){
   const pulse=.5+.24*Math.sin(time*5.7)+.16*Math.sin(time*9.1+.8)+.1*Math.sin(time*2.3);
   ctx.save();
-  ctx.beginPath();ctx.moveTo(430,332);ctx.lineTo(568,332);ctx.lineTo(568,380);ctx.lineTo(536,380);ctx.lineTo(521,362);ctx.lineTo(511,350);ctx.lineTo(497,379);ctx.lineTo(490,402);ctx.lineTo(485,410);ctx.lineTo(478,391);ctx.lineTo(466,381);ctx.lineTo(451,381);ctx.lineTo(430,399);ctx.closePath();ctx.clip();
+  fireplaceClip(ctx);
   const glow=ctx.createRadialGradient(479,402,2,479,402,91);
   glow.addColorStop(0,"rgba(255,154,47,"+(.08+pulse*.11)+")");
   glow.addColorStop(.55,"rgba(255,121,31,"+(.025+pulse*.05)+")");
@@ -71,7 +97,7 @@ export function IntegratedRoomParty(){
     const ctx=canvas.getContext("2d");if(!ctx)return;
     const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
     let disposed=false,frame=0,last=0,elapsed=0,state=initialRoomParty(),goblin=initialGoblin(),natureState=initialNature();
-    const images=Promise.all([loadImage(INTEGRATED_ROOM_ART),loadImage(GOBLIN_SPRITE).catch(()=>null),loadImage(GOBLIN_SHEET).catch(()=>null),loadImage(DRAGON_SPRITE).catch(()=>null),...DIORAMA_SPRITES.map(loadImage)]);
+    const images=Promise.all([loadImage(INTEGRATED_ROOM_ART),loadImage(GOBLIN_SPRITE).catch(()=>null),loadImage(GOBLIN_SHEET).catch(()=>null),loadImage(DRAGON_SPRITE).catch(()=>null),loadImage(ROOM_CLEAN_PLATE).catch(()=>null),...DIORAMA_SPRITES.map(loadImage)]);
     let dragon=nextDragon(0);
     let draw=()=>{};
     let drawCost=0;
@@ -81,15 +107,17 @@ export function IntegratedRoomParty(){
       frame=requestAnimationFrame(tick);
     }
     function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(!disposed&&!motion.matches&&!document.hidden)frame=requestAnimationFrame(tick);}
-    void images.then(([background,goblinSprite,goblinSheet,dragonSprite,...sprites])=>{
+    void images.then(([background,goblinSprite,goblinSheet,dragonSprite,cleanPlate,...sprites])=>{
       if(disposed||!background)return;
       const nature=createRoomNatureRenderer(background);
+      const flameCleanup=cleanPlate?buildFlameCleanup(cleanPlate):null;
       const clip=(shape:readonly RoomPoint[])=>{ctx.beginPath();shape.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();};
       const restore=(shape:readonly RoomPoint[])=>{ctx.save();clip(shape);ctx.drawImage(background,0,0,ROOM_IMAGE_WIDTH,ROOM_IMAGE_HEIGHT);ctx.drawImage(nature.canvas,0,0);ctx.restore();};
       draw=()=>{
         ctx.clearRect(0,0,ROOM_IMAGE_WIDTH,ROOM_IMAGE_HEIGHT);
         // A live flow field and damped elastic canopies are independent of
         // the static photograph and never modify the VTT or room state.
+        if(flameCleanup)ctx.drawImage(flameCleanup,0,0);
         nature.render(natureState);ctx.drawImage(nature.canvas,0,0);
         drawCandles(ctx,elapsed);
         drawFireplace(ctx,elapsed);
