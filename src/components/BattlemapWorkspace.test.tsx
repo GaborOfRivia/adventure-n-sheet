@@ -149,7 +149,7 @@ describe("battlemap workspace",()=>{
     const toggle=container.querySelector<HTMLButtonElement>(".ans-map-view-toggle")!;
     await act(async()=>toggle.click());
     expect(container.querySelector("img")).toBe(img);
-    expect(container.querySelector(".ans-map-plane")?.getAttribute("style")).toContain("rotateX(48deg)");
+    expect(container.querySelector(".ans-map-plane")?.getAttribute("style")).toContain("matrix3d(");
     expect(container.querySelector(".ans-map-plane .ans-map-grid")).not.toBeNull();
   });
   it("renders WebM as a muted looping inline video",async()=>{
@@ -163,7 +163,7 @@ describe("battlemap workspace",()=>{
     await act(async()=>toggle.click());
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
     expect(container.querySelector("video")).toBe(v);
-    expect(container.querySelector(".ans-map-plane")?.getAttribute("style")).toContain("rotateX(48deg)");
+    expect(container.querySelector(".ans-map-plane")?.getAttribute("style")).toContain("matrix3d(");
     await act(async()=>toggle.click());
     expect(toggle.getAttribute("aria-pressed")).toBe("false");
     expect(container.querySelector("video")).toBe(v);
