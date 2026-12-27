@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { PARTY_IDS } from "@/lib/ambientParty";
 import { ROOM_IMAGE_WIDTH, ROOM_IMAGE_HEIGHT, initialRoomParty, roomPartyMembers, stepRoomParty, terrainPoint, type RoomPoint } from "@/lib/integratedRoomParty";
 import { initialGoblin, stepGoblin, goblinPose } from "@/lib/roomLife";
-import { initialNature, stepNature, WIND_TREES } from "@/lib/roomNature";
+import { initialNature, stepNature } from "@/lib/roomNature";
 import { createRoomNatureRenderer } from "./roomNatureRenderer";
-import { DIORAMA_SPRITES, DRAGON_SPRITE, nextDragon, drawDragon } from "./liveDioramaRenderer";
+import { DIORAMA_SPRITES, DRAGON_SPRITE } from "./liveDioramaRenderer";
+import { nextRoomDragon } from "@/lib/roomDragon";
+import { createRoomDragonRenderer } from "./roomDragonRenderer";
 
 export const GOBLIN_SHEET="/assets/dm-room/diorama/goblin-spritesheet.png";
 export const GOBLIN_SPRITE="/assets/dm-room/diorama/goblin.webp";
@@ -15,8 +17,6 @@ const ROOM_CLEAN_PLATE="/assets/dm-room/integrated-study-clean-plate.jpg";
 const RAILS:readonly (readonly RoomPoint[])[]=[
   ([[553,324],[559,322],[559,346],[567,349],[600,352],[602,333],[608,332],[608,354],[625,356],[630,339],[636,338],[636,357],[660,360],[664,340],[669,340],[669,360],[690,362],[695,341],[701,340],[701,364],[714,356],[718,356],[722,360],[708,368],[552,350]] as const).map(terrainPoint),
 ];
-// Silhouette traced in full-image coordinates from integrated-study.jpg.
-const TOWER:readonly RoomPoint[]=[[787,323],[794,323],[794,330],[801,330],[801,326],[808,329],[808,337],[815,337],[815,343],[824,343],[824,337],[832,337],[836,349],[836,374],[849,374],[855,380],[865,376],[876,379],[886,386],[891,399],[891,416],[878,416],[878,396],[873,389],[866,390],[862,398],[862,415],[851,415],[851,397],[846,390],[840,391],[836,400],[836,418],[822,421],[810,413],[801,420],[789,416],[789,379],[787,369]];
 // Wick positions measured on the 1536 × 864 room artwork.
 const CANDLES:readonly (readonly [number,number,number])[]=[
  [140,114,10],[157,117,9],[185,127,7],[209,106,12],[237,130,8],[268,117,10],[285,136,7],[302,125,10],
@@ -98,18 +98,19 @@ export function IntegratedRoomParty(){
     const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
     let disposed=false,frame=0,last=0,elapsed=0,state=initialRoomParty(),goblin=initialGoblin(),natureState=initialNature();
     const images=Promise.all([loadImage(INTEGRATED_ROOM_ART),loadImage(GOBLIN_SPRITE).catch(()=>null),loadImage(GOBLIN_SHEET).catch(()=>null),loadImage(DRAGON_SPRITE).catch(()=>null),loadImage(ROOM_CLEAN_PLATE).catch(()=>null),...DIORAMA_SPRITES.map(loadImage)]);
-    let dragon=nextDragon(0);
+    let dragon=nextRoomDragon(0);
     let draw=()=>{};
     let drawCost=0;
     function tick(now:number){
       frame=0;if(disposed||motion.matches||document.hidden)return;
-      if(!last||now-last>=(drawCost>22?50:33)){const dt=last?Math.min(.2,(now-last)/1000):0;last=now;state=stepRoomParty(state,dt);goblin=stepGoblin(goblin,dt);natureState=stepNature(natureState,dt);elapsed+=dt;if(elapsed>dragon.start+dragon.duration)dragon=nextDragon(elapsed,dragon);const beforeDraw=performance.now();draw();drawCost=drawCost*.9+(performance.now()-beforeDraw)*.1;}
+      if(!last||now-last>=(drawCost>22?50:33)){const dt=last?Math.min(.2,(now-last)/1000):0;last=now;state=stepRoomParty(state,dt);goblin=stepGoblin(goblin,dt);natureState=stepNature(natureState,dt);elapsed+=dt;if(elapsed>dragon.start+dragon.duration)dragon=nextRoomDragon(elapsed,dragon);const beforeDraw=performance.now();draw();drawCost=drawCost*.9+(performance.now()-beforeDraw)*.1;}
       frame=requestAnimationFrame(tick);
     }
     function sync(){cancelAnimationFrame(frame);frame=0;last=0;if(!disposed&&!motion.matches&&!document.hidden)frame=requestAnimationFrame(tick);}
     void images.then(([background,goblinSprite,goblinSheet,dragonSprite,cleanPlate,...sprites])=>{
       if(disposed||!background)return;
       const nature=createRoomNatureRenderer(background);
+      const drawRoomDragon=createRoomDragonRenderer();
       const flameCleanup=cleanPlate?buildFlameCleanup(cleanPlate):null;
       const clip=(shape:readonly RoomPoint[])=>{ctx.beginPath();shape.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();};
       const restore=(shape:readonly RoomPoint[])=>{ctx.save();clip(shape);ctx.drawImage(background,0,0,ROOM_IMAGE_WIDTH,ROOM_IMAGE_HEIGHT);ctx.drawImage(nature.canvas,0,0);ctx.restore();};
@@ -170,13 +171,7 @@ export function IntegratedRoomParty(){
         }
         // Only occlusion patches, not an opaque duplicate room or miniature.
         for(const shape of RAILS)restore(shape);
-        ctx.save();const [left,top]=terrainPoint([180,115]);const [right,bottom]=terrainPoint([900,450]);ctx.translate(left,top);ctx.scale((right-left)/900,(bottom-top)/506);drawDragon(ctx,dragon,elapsed,dragonSprite);ctx.restore();
-        const flightTime=(elapsed-dragon.start)/dragon.duration;
-        if(flightTime>=0&&flightTime<=1){
-          // Low forest corridors pass behind the existing animated canopy masks.
-          if([3,4,5,6].includes(dragon.route))for(const tree of WIND_TREES)restore(tree.shape);
-          if([2,7].includes(dragon.route))restore(TOWER);
-        }
+        drawRoomDragon(ctx,dragon,elapsed,dragonSprite);
       };
       draw();setLive(true);sync();motion.addEventListener("change",sync);document.addEventListener("visibilitychange",sync);
     }).catch(()=>{/* The supplied static room remains visible if sprites cannot load. */});
