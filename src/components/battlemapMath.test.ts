@@ -62,3 +62,19 @@ describe("native map camera",()=>{
     }
   });
 });
+
+it("preserves projected coordinates with a depth-free CSS matrix",()=>{
+  const media={width:8000,height:6000};
+  for(const yaw of [-135,0,45,90]) for(const tilt of [20,48,70]){
+    const camera={mode:"tilted" as const,tilt,yaw};
+    const m=planeTransform(camera,media).slice(9,-1).split(",").map(Number);
+    for(const p of [{x:0,y:0},{x:8000,y:0},{x:0,y:6000},{x:8000,y:6000}]){
+      const x=p.x-media.width/2,y=p.y-media.height/2;
+      const w=m[3]*x+m[7]*y+m[15];
+      const q=projectMapPoint(p,media,camera);
+      expect((m[0]*x+m[4]*y)/w+media.width/2).toBeCloseTo(q.x);
+      expect((m[1]*x+m[5]*y)/w+media.height/2).toBeCloseTo(q.y);
+      expect(m[2]*x+m[6]*y).toBe(0);
+    }
+  }
+});
