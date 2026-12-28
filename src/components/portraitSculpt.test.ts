@@ -6,6 +6,10 @@ const pixels=new Uint8ClampedArray(faceSize*faceSize*4);
 for(let i=0;i<pixels.length;i+=4)pixels.set([180,80,40,255],i);
 it.each(miniKeys)("renders the %s from three directions",kind=>{
   const mesh=sculpt(pixels,kind,palette(pixels),0xd6ac39);
+  expect(mesh.every(([a,b,c])=>{
+    const [x,y,z]=b.map((v,i)=>v-a[i]),[u,v,w]=c.map((n,i)=>n-a[i]);
+    return Math.hypot(y*w-z*v,z*u-x*w,x*v-y*u)>1e-10;
+  })).toBe(true);
   expect(mesh.length).toBeGreaterThan(6000);
   const front=raster(mesh,108,176,0);
   expect(front[3]).toBe(0);
