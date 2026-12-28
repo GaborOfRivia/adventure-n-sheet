@@ -49,7 +49,7 @@ export function useMapTokens(key:string|null) {
   return {tokens,transfer,ready:state.key===key&&state.ready,selected:tokens.find(t=>t.id===selection),selection,select,change,patch,persist,message,setMessage};
 }
 type Controller=ReturnType<typeof useMapTokens>;
-export function TokenPanel({control,size,grid,barriers=[]}:{control:Controller;size:Dimensions;grid:Grid;barriers?:readonly Barrier[]}){
+export function TokenPanel({control,size,grid,barriers=[],beginPlacement}:{beginPlacement?:(mini:MapToken)=>void;control:Controller;size:Dimensions;grid:Grid;barriers?:readonly Barrier[]}){
   const t=control.selected;
   const [targetId,setTargetId]=useState("");
   const target=control.tokens.find(other=>other.id===targetId&&other.id!==t?.id);
@@ -67,6 +67,14 @@ export function TokenPanel({control,size,grid,barriers=[]}:{control:Controller;s
     try{
       const media=custom??await miniPair(kind);
       const id=crypto.randomUUID();
+      if(beginPlacement){
+        const used=new Set(control.tokens.map(t=>t.name));
+        const prefix=label||minis[kind];let name=prefix,n=2;
+        while(used.has(name))name=prefix.slice(0,63)+" "+n++;
+        control.setMessage("");
+        beginPlacement({id,name,style:"topdown",scale:1,x:0,y:0,...media,rotation:custom?.hero?((custom.rotation??0)+180)%360-180:0});
+        return true;
+      }
       let placed=false;
       control.change(prev=>{
         const used=new Set(prev.map(o=>o.name));
