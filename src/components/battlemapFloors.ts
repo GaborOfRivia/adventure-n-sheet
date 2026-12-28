@@ -1,7 +1,7 @@
 
 import type {Dimensions,Grid,MapMediaKind,Point} from "./battlemapMath";
 export type FloorAsset={blob:Blob;name:string;kind:MapMediaKind;id?:string};
-export type Floor=FloorAsset&{id:string;level:number;label:string;width:number;height:number;offsetX:number;offsetY:number};
+export type Floor=FloorAsset&{layers?:import("./floorLayers").FloorLayers;id:string;level:number;label:string;width:number;height:number;offsetX:number;offsetY:number};
 export type Cell=Point&{size:number};
 export type Portal={id:string;from:string;to:string;entry:Cell;exit:Cell;bidirectional:boolean;name:string};
 export type DepthSettings={mode:"ascend"|"fade"|"instant";duration:number;drop:number;blur:number;darkness:number;desaturation:number;showBelow:boolean};

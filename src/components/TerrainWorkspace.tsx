@@ -5,7 +5,7 @@ import {projectVfxPoint} from "./battlemapVfx";
 import {unprojectMapPoint} from "./battlemapTokens";
 import {projectMapPoint,type Dimensions,type Grid,type MapCamera,type Point,type View} from "./battlemapMath";
 
-export function useTerrain(mapKey:string|null,grid:Grid){
+export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:string)=>void){
   const [record,setRecord]=useState<{key:string|null;loaded?:boolean;objects:TerrainObject[]}>({key:null,objects:[]});
   const current=useRef(record);current.current=record;
   const [kind,setKind]=useState<TerrainKind>("tree"),[armed,setArmed]=useState(false),[start,setStart]=useState<Point|null>(null);
@@ -14,8 +14,8 @@ export function useTerrain(mapKey:string|null,grid:Grid){
     let loaded=true,objects:TerrainObject[]=[];
     try{if(mapKey)objects=sanitizeTerrain(JSON.parse(localStorage.getItem("ans.vtt.terrain."+mapKey)||"[]"));}catch{loaded=false;setMessage("A tereptárgyak helyi mentése nem elérhető.");}
     const next={key:mapKey,objects,loaded};current.current=next;setRecord(next);setArmed(false);setStart(null);select("");
-  },[mapKey]);
-  function save(){const r=current.current;if(r.key!==mapKey||!mapKey)return;try{localStorage.setItem("ans.vtt.terrain."+mapKey,JSON.stringify(r.objects));}catch{setMessage("A tereptárgyak helyi mentése nem sikerült.");}}
+  },[mapKey,revision]);
+  function save(){const r=current.current;if(r.key!==mapKey||!mapKey)return;try{localStorage.setItem("ans.vtt.terrain."+mapKey,JSON.stringify(r.objects));onSave?.(mapKey);}catch{setMessage("A tereptárgyak helyi mentése nem sikerült.");}}
   function change(fn:(items:TerrainObject[])=>TerrainObject[],persist=true){
     if(current.current.key!==mapKey||!mapKey)return;
     const next={key:mapKey,objects:fn(current.current.objects),loaded:current.current.loaded};current.current=next;setRecord(next);if(persist)save();
