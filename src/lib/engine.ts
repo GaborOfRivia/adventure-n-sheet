@@ -1444,7 +1444,8 @@ function deriveAbilities(
       const primalChampionBonus = barbarianLevel >= 20 && (ability === "str" || ability === "con") ? 4 : 0;
       const bodyAndMind = monkLevel >= 20 && (ability === "dex" || ability === "wis");
       const bonus = bodyAndMind ? 4 : primalChampionBonus;
-      const effectiveScore = Math.min(bonus ? 25 : 20, score + bonus);
+      const base = bodyAndMind ? Math.min(Math.max(20, character.abilities[ability]), score) : score;
+      const effectiveScore = Math.min(bonus ? 25 : 20, base + bonus);
       return [ability, { score: effectiveScore, modifier: Math.floor((effectiveScore - 10) / 2) }];
     }),
   ) as DerivedSheet["abilities"];
