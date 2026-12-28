@@ -66,6 +66,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const [asset,setAsset] = useState<StoredMap | null>(null);
   const [book,setBook]=useState<FloorBook>(emptyBook);
   const bookRef=useRef(book);bookRef.current=book;
+  const restoreFailed=useRef(false);
   const mapSync=useRef<ReturnType<typeof createMapWorkspaceSync>|null>(null);
   const [syncState,setSyncState]=useState<MapSyncState>({phase:"loading",ready:false,notice:"Felhős térkép ellenőrzése…"});
   const [floorOpen,setFloorOpen]=useState(false),[draft,setDraft]=useState<PortalDraft|null>(null);
@@ -134,9 +135,11 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
           try {
             restoreLayers(localStorage,next.floors.map(f=>({key:floorKey(f.id),layers:f.layers})));
           } catch {
-            setError("A térképrétegek betöltése nem sikerült. Ellenőrizd a böngésző tárhelyét.");
+            restoreFailed.current=true;
+            setError("A rétegek betöltése sikertelen. A felhőmentés szünetel. Szabadíts fel tárhelyet, majd töltsd újra az oldalt.");
             return;
           }
+          restoreFailed.current=false;
           if(floor?.layers){readFloorSettings(floor.id);refreshLayers(n=>n+1);}
           bookRef.current=next;setBook(next);
           if(floor&&(currentAsset.current?.id!==floor.id||currentAsset.current?.blob!==floor.blob)){
@@ -175,6 +178,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     bookRef.current=next;setBook(next);
     const active=next.floors.find(f=>f.id===next.activeId);if(!active)return;
     const saved={blob:active.blob,name:active.name,kind:active.kind,id:active.id,book:next};
+    if(restoreFailed.current){setError("A felhőmentés szünetel. Szabadíts fel tárhelyet, majd töltsd újra az oldalt.");return;}
     void mapSync.current?.save(saved).catch(()=>{setError("Az emeletek helyi mentése nem sikerült. A változtatások csak ebben a munkamenetben maradhatnak meg.");});
   }
   function closeTools(){setTokenOpen(false);setTerrainOpen(false);setVfxOpen(false);setLightingOpen(false);setVisionOpen(false);terrain.cancel();vfx.cancel();localLights.cancel();}
