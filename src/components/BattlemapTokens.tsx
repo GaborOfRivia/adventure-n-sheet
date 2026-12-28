@@ -64,6 +64,7 @@ export function TokenPanel({control,size,grid,barriers=[]}:{control:Controller;s
     try{
       const media=await miniPair(kind);
       const id=crypto.randomUUID();
+      let placed=false;
       control.change(prev=>{
         const used=new Set(prev.map(o=>o.name));
         let name:string=minis[kind],n=2;
@@ -79,10 +80,12 @@ export function TokenPanel({control,size,grid,barriers=[]}:{control:Controller;s
             if(barriers.some(b=>overlapsBarrier(p,radius,b))||prev.some(t=>Math.hypot(t.x-p.x,t.y-p.y)<grid.size*(1+t.scale)*.49))continue;
             Object.assign(point,p);found=true;break;
           }
-          if(found)break;
+          if(found){placed=true;break;}
         }
+        if(!placed)return prev;
         return [...prev,{id,name,style:"topdown",scale:1,rotation:0,...point,...media}];
       });
+      if(!placed){control.setMessage("Nincs elég szabad hely a térkép közepén.");return;}
       control.select(id);control.setMessage("");
     }catch{control.setMessage("A mini képeit nem sikerült elkészíteni.");}
     finally{setCreating(false);}
