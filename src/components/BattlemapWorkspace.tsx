@@ -579,7 +579,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     </div>}
     {lightingOpen&&<div className="ans-map-grid-controls"><label>Napszak <select value={lighting} onChange={event=>updateAmbient(event.target.value as typeof lighting,lightStrength)}><option value="day">Nappal</option><option value="dusk">Alkonyat</option><option value="night">Éjszaka</option></select></label><label>Hatás erőssége <input type="range" min={0} max={100} value={lightStrength} onChange={event=>updateAmbient(lighting,Number(event.target.value))}/> <span>{lightStrength}%</span></label><label><input type="checkbox" checked={shadows} onChange={e=>setShadows(e.target.checked)}/> Vetett árnyékok</label><label>Árnyékirány <input type="range" min={0} max={360} value={shadowAngle} onChange={e=>setShadowAngle(Number(e.target.value))}/> {shadowAngle}°</label></div>}
     {lightingOpen&&size&&<LocalLightPanel control={localLights} tokens={tokenControl.tokens} gridSize={grid.size}/>}
-    {tokenOpen&&size&&<TokenPanel control={tokenControl} size={size} grid={grid} barriers={barriers} beginPlacement={mini=>{
+    {tokenOpen&&size&&<TokenPanel campaign={campaign?.name} control={tokenControl} size={size} grid={grid} barriers={barriers} beginPlacement={mini=>{
       if(currentAsset.current?.id!==asset?.id)return;
       closePanels();vision.setViewer("");setPlacing(mini);
     }}/>}

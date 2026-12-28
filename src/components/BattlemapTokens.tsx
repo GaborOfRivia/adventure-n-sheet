@@ -51,7 +51,7 @@ export function useMapTokens(key:string|null) {
   return {binding,tokens,transfer,ready:state.key===key&&state.ready,selected:tokens.find(t=>t.id===selection),selection,select,change,patch,persist,message,setMessage};
 }
 type Controller=ReturnType<typeof useMapTokens>;
-export function TokenPanel({control,size,grid,barriers=[],beginPlacement}:{beginPlacement?:(mini:MapToken)=>void;control:Controller;size:Dimensions;grid:Grid;barriers?:readonly Barrier[]}){
+export function TokenPanel({campaign,control,size,grid,barriers=[],beginPlacement}:{campaign?:string;beginPlacement?:(mini:MapToken)=>void;control:Controller;size:Dimensions;grid:Grid;barriers?:readonly Barrier[]}){
   const t=control.selected;
   const [targetId,setTargetId]=useState("");
   const target=control.tokens.find(other=>other.id===targetId&&other.id!==t?.id);
@@ -121,7 +121,7 @@ export function TokenPanel({control,size,grid,barriers=[],beginPlacement}:{begin
         <option value="">Token kiválasztása</option>{control.tokens.map(token=><option key={token.id} value={token.id}>{token.name||"Névtelen token"}</option>)}
       </select>
     </div>
-    {t&&control.binding&&<MiniVitals key={t.id} binding={control.binding} id={t.id}/>}
+    {t&&control.binding&&<MiniVitals key={t.id} binding={control.binding} id={t.id} display={{campaign,hero:t.hero}}/>}
     {control.ready&&<PortraitStudio place={addMini}/>}
     <details>
       <summary style={{cursor:"pointer",padding:"5px 0"}}>Minik</summary>
@@ -149,7 +149,7 @@ export function TokenPanel({control,size,grid,barriers=[],beginPlacement}:{begin
       <div className="ans-altitude-controls"><button type="button" className="ans-map-button" onClick={()=>setHeight(tokenElevation(t)+5,tokenMovementMode(t)==="hovering"?"hovering":"flying")}>+5 láb</button><button type="button" className="ans-map-button" onClick={()=>setHeight(tokenElevation(t)-5,tokenMovementMode(t)==="hovering"?"hovering":"flying")}>−5 láb</button><button type="button" className="ans-map-button" onClick={()=>setHeight(0,"ground")}>Leszállás</button></div>
       <label>Távolság mérése <select value={target?.id??""} onChange={e=>setTargetId(e.target.value)}><option value="">Célpont kiválasztása</option>{control.tokens.filter(other=>other.id!==t.id).map(other=><option key={other.id} value={other.id}>{other.name}</option>)}</select></label>
       {distance&&<output className="ans-distance">Vízszintes: {distance.horizontal.toFixed(1)} láb · Függőleges: {distance.vertical.toFixed(1)} láb · Térbeli: {distance.spatial.toFixed(1)} láb <small>(5 láb/mező, geometriai távolság)</small></output>}
-      <button type="button" className="ans-map-button" onClick={()=>{if(control.binding?.sheet?.c.linkedMiniId===t.id&&!control.binding.update(c=>({...c,linkedMiniId:undefined})))return;control.change(prev=>prev.filter(token=>token.id!==t.id));control.select("");}}>Token eltávolítása</button>
+      <button type="button" className="ans-map-button" onClick={()=>{if(control.binding?.sheet?.c.linkedMiniId===t.id&&!control.binding.update(c=>({...c,linkedMiniId:undefined,miniDisplay:undefined})))return;control.change(prev=>prev.filter(token=>token.id!==t.id));control.select("");}}>Token eltávolítása</button>
     </div>}
     {control.message&&<span role="alert">{control.message}</span>}
   </section>;
