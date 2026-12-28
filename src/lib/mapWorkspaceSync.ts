@@ -50,7 +50,7 @@ export function createMapWorkspaceSync({scope,onMap,onState,canApply,connect=con
       state("saved");
     }catch(error){
       if(error instanceof WorkspaceMapConflict){conflict=true;known=false;state("conflict");}
-      else if(error instanceof WorkspaceMapSizeError){blocked=true;state("size");}
+      else if(error instanceof WorkspaceMapSizeError){blocked=true;state("size",error.message.includes("256 KiB")?error.message:undefined);}
       else{known=false;state("offline");}
     }finally{saving=false;}
   }
