@@ -1,3 +1,4 @@
+import {MiniPlacement} from "./MiniPlacement";
 import {LandscapeLayer} from "./LandscapeLayer";
 import {WallSketch} from "./WallSketch";
 import {createLight} from "./battlemapLighting";
@@ -11,7 +12,7 @@ import type {StoredMap} from "./battlemapStorage";
 import {createMapWorkspaceSync,type MapSyncState} from "@/lib/mapWorkspaceSync";
 import { TokenLayer, TokenPanel, useMapTokens } from "./BattlemapTokens";
 import { BattlemapVfxLayer, VfxPanel, useBattlemapVfx } from "./BattlemapVfx";
-import { unprojectMapPoint } from "./battlemapTokens";
+import { unprojectMapPoint,type MapToken } from "./battlemapTokens";
 import {DoorControls,TerrainLayer,TerrainPanel,useTerrain} from "./TerrainWorkspace";
 import {LightingLayer,LocalLightPanel,useMapLighting} from "./LightingWorkspace";
 import {useVision,VisionPanel,VisionLayer} from "./VisionWorkspace";
@@ -119,6 +120,8 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     catch { return DEFAULT_CAMERA; }
   });
   const [tokenOpen,setTokenOpen] = useState(false);
+  const [placing,setPlacing]=useState<MapToken|null>(null);
+  useEffect(()=>{setPlacing(null);},[asset?.id]);
   const tokenControl=useMapTokens(asset ? floorKey(mapIdentity(asset)) : null);
   const [vfxOpen,setVfxOpen]=useState(initialTool==="effects");
   const vfx=useBattlemapVfx(asset ? floorKey(mapIdentity(asset)) : null,grid.size);
@@ -220,7 +223,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     void mapSync.current?.save(saved).catch(()=>{setError("Az emeletek helyi mentése nem sikerült. A változtatások csak ebben a munkamenetben maradhatnak meg.");});
   }
   function closeTools(){setTokenOpen(false);setTerrainOpen(false);setVfxOpen(false);setLightingOpen(false);setVisionOpen(false);terrain.cancel();vfx.cancel();localLights.cancel();}
-  function closePanels(){setToolsOpen(false);closeTools();setFloorOpen(false);setDraft(null);setGridOpen(false);setCameraOpen(false);}
+  function closePanels(){setPlacing(null);setToolsOpen(false);closeTools();setFloorOpen(false);setDraft(null);setGridOpen(false);setCameraOpen(false);}
   function togglePanel(setter:(value:boolean)=>void,open:boolean){closePanels();setter(!open);}
   function activateFloor(id:string,internal=false){
     if(transferRef.current&&!internal||pending.current)return;
@@ -455,7 +458,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     const bounds=event.currentTarget.getBoundingClientRect();
     pointers.current.set(event.pointerId,{x:event.clientX-bounds.left,y:event.clientY-bounds.top});
     if(pointers.current.size===2)pinching.current=true;
-    event.currentTarget.setPointerCapture(event.pointerId);
+    if(!placing)event.currentTarget.setPointerCapture(event.pointerId);
   }
   function pointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     const previous=pointers.current.get(event.pointerId);
@@ -576,7 +579,10 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     </div>}
     {lightingOpen&&<div className="ans-map-grid-controls"><label>Napszak <select value={lighting} onChange={event=>updateAmbient(event.target.value as typeof lighting,lightStrength)}><option value="day">Nappal</option><option value="dusk">Alkonyat</option><option value="night">Éjszaka</option></select></label><label>Hatás erőssége <input type="range" min={0} max={100} value={lightStrength} onChange={event=>updateAmbient(lighting,Number(event.target.value))}/> <span>{lightStrength}%</span></label><label><input type="checkbox" checked={shadows} onChange={e=>setShadows(e.target.checked)}/> Vetett árnyékok</label><label>Árnyékirány <input type="range" min={0} max={360} value={shadowAngle} onChange={e=>setShadowAngle(Number(e.target.value))}/> {shadowAngle}°</label></div>}
     {lightingOpen&&size&&<LocalLightPanel control={localLights} tokens={tokenControl.tokens} gridSize={grid.size}/>}
-    {tokenOpen&&size&&<TokenPanel control={tokenControl} size={size} grid={grid} barriers={barriers}/>}
+    {tokenOpen&&size&&<TokenPanel control={tokenControl} size={size} grid={grid} barriers={barriers} beginPlacement={mini=>{
+      if(currentAsset.current?.id!==asset?.id)return;
+      closePanels();vision.setViewer("");setPlacing(mini);
+    }}/>}
     {size&&vfxOpen&&<VfxPanel control={vfx}/>}
     {visionOpen&&size&&<VisionPanel control={vision} tokens={tokenControl.tokens} patch={tokenControl.patch}/>}
     {terrainOpen&&size&&<TerrainPanel control={terrain} toggleDoor={toggleDoor}/>}
@@ -614,6 +620,12 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
       {size&&terrainOpen&&terrain.sketch&&<WallSketch grid={grid} size={size} camera={camera} view={view}
         snap={terrain.wallSnap} objects={terrain.objects} finish={path=>terrain.acceptSketch(path,size)}
         vertices={terrain.polygon?terrain.vertices:undefined} painting={!!terrain.brush||!!terrain.outdoor} landscape={!!terrain.outdoor}/>}
+      {placing&&size&&tokenControl.ready&&<MiniPlacement mini={placing} size={size} unit={grid.size} tokens={tokenControl.tokens}
+        walls={barriers} camera={camera} view={view} cancel={()=>setPlacing(null)}
+        commit={mini=>{
+          tokenControl.change(items=>[...items,mini]);tokenControl.select(mini.id);
+          setPlacing(null);setStatus(mini.name+" elhelyezve.");
+        }}/>}
       {!size&&<div className="ans-map-empty">
         <ImagePlus size={42} aria-hidden="true" />
         <h2>{asset&&!error?"A térkép betöltése…":"Nincs megnyitott térkép"}</h2>
