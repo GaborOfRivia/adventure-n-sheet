@@ -4,7 +4,8 @@ import type { ClassRule, ContentPack, FeatureEffect, RuleFeature, SpellRule } fr
 import { clericDomainSpellIds } from "./cleric-spellbook";
 import { druidNatureWardResistance } from "./wild-shape";
 import { eldritchKnightSpellSlots } from "./eldritch-knight-spellbook";
-import { monkShadowArtsDarkvisionRange, monkUnarmoredMovementBonus } from "./monk";
+import { DAMAGE_TYPES } from "./character";
+import { monkSuperiorDefenseResists, monkShadowArtsDarkvisionRange, monkUnarmoredMovementBonus } from "./monk";
 
 export interface FormulaContext {
   abilities: Record<AbilityId, number>;
@@ -1090,6 +1091,12 @@ export function deriveSheet(
   }
   if (character.subclasses?.cleric === "trickery-domain" && character.tricksterBlessingActive) {
     rollAdjustments.push({ type: "advantage", on: "skill.stealth", source: "A cselvető áldása" });
+  }
+  const defenseRounds = character.monkSuperiorDefenseRounds ?? 0;
+  if (monkLevel >= 18 && defenseRounds > 0) {
+    damageResistances.push(...DAMAGE_TYPES.filter(type =>
+      monkSuperiorDefenseResists(defenseRounds, isIncapacitated, type)
+    ));
   }
   const cloak=monkLevel>=17&&character.subclasses?.monk==="warrior-of-shadow"&&(character.monkCloakRounds??0)>0&&!isIncapacitated;
   const attuned=monkLevel>=3&&character.subclasses?.monk==="warrior-of-elements"&&(character.monkElementRounds??0)>0&&!isIncapacitated;
