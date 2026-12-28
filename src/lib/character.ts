@@ -191,6 +191,8 @@ export interface Character {
   combatActive?: boolean;
   fighterChampionTurnStarted?: boolean;
   /** Once per turn limit of the Monk Stunning Strike option. */
+  monkAttacksUsed?: number;
+  monkOtherAction?: boolean;
   monkStunningStrikeUsedThisTurn?: boolean;
   /** Once per Monk turn, Warrior of Mercy may add Hand of Harm to a hit. */
   monkMercyHandOfHarmUsedThisTurn?: boolean;
@@ -1227,6 +1229,9 @@ export function normalizeCharacter(
           typeof choice === "string" && WEAPON_CATALOG.some((weapon) => weapon.id === choice) && all.indexOf(choice) === index ? choice : "")
       : [],
     fighterWeaponMasteryChangedSinceLongRest: r.fighterWeaponMasteryChangedSinceLongRest === true,
+    fighterChampionTurnStarted:r.fighterChampionTurnStarted===true,
+    monkAttacksUsed:r.fighterChampionTurnStarted&&Number.isInteger(r.monkAttacksUsed)?Math.max(0,Math.min(8,r.monkAttacksUsed??0)):0,
+    monkOtherAction:r.fighterChampionTurnStarted===true&&r.monkOtherAction===true,
     monkStunningStrikeUsedThisTurn: r.monkStunningStrikeUsedThisTurn === true,
     monkMercyHandOfHarmUsedThisTurn: r.monkMercyHandOfHarmUsedThisTurn === true,
     monkSelfRestorationUsedThisTurn: r.monkSelfRestorationUsedThisTurn === true,
