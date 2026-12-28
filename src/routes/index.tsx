@@ -1,3 +1,5 @@
+import {attackBudget,canAttack,eligibleStun,recoverPerfectFocus} from "@/lib/monkTurn";
+import {recentTargets} from "@/components/monkTargets";
 import {artsBlock,elements as strikeElements,fistId,monkStrikes,spendFlurry} from "@/lib/monkStrikes";
 import {monkMartialArtsDieSides} from "@/lib/monk";
 import {mercyHeal,monkAction,bodyPool,mercyPool} from "@/lib/monkActions";
@@ -509,6 +511,12 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [monkMercyHarmFromFlurry, setMonkMercyHarmFromFlurry] = useState(false);
   const [monkMercyHarmHitConfirmed, setMonkMercyHarmHitConfirmed] = useState(false);
   const [monkStunningHitConfirmed, setMonkStunningHitConfirmed] = useState(false);
+  const [strikeSource,sourceStrike]=useState<string|null>(null);
+  const [stunName,nameStun]=useState("");
+  const [stunVictim,lockVictim]=useState("");
+  const [redirectId,pickRedirect]=useState("");
+  const [redirectName,nameRedirect]=useState("");
+  const [redirectFeet,measureRedirect]=useState("");
   const [monkStunningPendingSave, setMonkStunningPendingSave] = useState(false);
   const [monkSlowFallRemainingDamage, setMonkSlowFallRemainingDamage] = useState<number | null>(null);
   const [monkDeflectDamageType, setMonkDeflectDamageType] = useState("bludgeoning");
@@ -1015,6 +1023,13 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const hasWarMagic = hasEldritchKnightWarMagic(character);
   const warMagicSource = warMagicSourceChoice === "surge" && !character.fighterActionSurgeUsedThisTurn ? "normal" : warMagicSourceChoice;
   const warMagicOwnTurn = hasWarMagic && character.fighterChampionTurnStarted === true;
+  const trackMonk=monkLevel>0&&!hasWarMagic&&character.fighterChampionTurnStarted===true;
+  const budget=attackBudget(character);
+  const targets=recentTargets(character.linkedMiniId);
+  const chosen=targets.find(t=>t.id===redirectId);
+  const localTarget=chosen?.name??redirectName.trim();
+  const localFeet=chosen?.distance??(redirectFeet.trim()?Number(redirectFeet):NaN);
+  const redirectReady=!!localTarget&&monkCanRedirectDeflectedAttack(monkDeflectAttackKind,localFeet,monkRedirectTargetVisible,monkRedirectTargetTotalCover);
   const isPsiWarrior = character.subclasses?.fighter === "psi-warrior" && fighterLevel >= 3;
   const psiEnergy = derived.resources.find(resource => resource.id === PSI_ENERGY_RESOURCE);
   const psiDie = psiWarriorEnergyDieSides(fighterLevel);
@@ -2024,7 +2039,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   }
 
   function startCharacterTurn() {
-    if (hasWarMagic && pendingRolls > 0) return;
+    if ((hasWarMagic||monkLevel>0) && pendingRolls > 0) return;
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted === true) {
       setSpellCastNotice("Ezt a körkezdetet már rögzítetted. Előbb zárd le az előző körödet.");
@@ -2035,6 +2050,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setMonkMercyHarmFromFlurry(false);
     setMonkMercyHarmHitConfirmed(false);
     setMonkStunningHitConfirmed(false);
+    sourceStrike(null);nameStun("");lockVictim("");
+    setMonkDeflectCanRedirect(false);setMonkDeflectRedirectRoll(null);setMonkDeflectRemainingDamage(null);
+    setMonkRedirectTargetVisible(false);setMonkRedirectTargetTotalCover(false);
+    if(monkUncannyMetabolismOffered){setCharacter(prev=>recoverPerfectFocus(prev,monkLevel));setMonkUncannyMetabolismOffered(false);}
     setMonkShadowImprovedStep(false);
     setMonkStunningPendingSave(false);
     setPsiStrikeOpportunity(null);
@@ -2055,6 +2074,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setCharacter((current) => ({
       ...current,
       fighterChampionTurnStarted: true,
+      monkAttacksUsed:0,monkOtherAction:false,
       fighterEldritchStrikeTargets: (current.fighterEldritchStrikeTargets ?? []).map(mark => ({ ...mark, turnStartsRemaining: mark.turnStartsRemaining - 1 })).filter(mark => mark.turnStartsRemaining > 0),
       psiWarriorStrikeUsedThisTurn: false,
       monkStunningStrikeUsedThisTurn: false,
@@ -2075,7 +2095,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       turnActionUsage: { action: false, bonusAction: false, reaction: false },
       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
       fighterBattleMasterRelentlessUsedThisTurn: false,
-      hp: { ...current.hp, current: Math.min(current.hp.max, current.hp.current + rallyHealing) },
+      ...(rallyHealing>0?{hp:{...current.hp,current:Math.min(derived.hitPoints.max,current.hp.current+rallyHealing)}}:{}),
       ...(gainsInspiration ? { heroicInspiration: true } : {}),
     }));
     const notices = [];
@@ -2085,10 +2105,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   }
 
   function endCharacterTurn() {
-    if (hasWarMagic && pendingRolls > 0) return;
+    if ((hasWarMagic||monkLevel>0) && pendingRolls > 0) return;
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
-    setCharacter((current) => ({ ...current, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
+    setCharacter((current) => ({ ...current, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
+    sourceStrike(null);setMonkStunningHitConfirmed(false);
     setMonkMercyHarmFromFlurry(false);
     setMonkMercyHarmHitConfirmed(false);
     setPsiStrikeOpportunity(null);
@@ -3762,10 +3783,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         setMonkUncannyMetabolismOffered(offered);
         const focus = derived.resources.find(resource => resource.id === "monk.monks-focus");
         if (!offered && monkLevel >= 15 && focus && focus.current < 4) {
-          setCharacter(current => {
-            const uses = current.resources?.featureUses ?? {};
-            return { ...current, resources: { ...current.resources, featureUses: { ...uses, [focus.id]: Math.max(4, uses[focus.id] ?? focus.current) } } };
-          });
+                    setCharacter(prev=>recoverPerfectFocus(prev,monkLevel));
+
+
+
         }
       }
       const bardLevelForSuperiorInspiration = bardClassLevel(character);
@@ -4016,6 +4037,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const fistBonus=attack.id===fistId&&attackActionType==="bonusAction";
     if(fistBonus&&fistBonusBlocked)return;
     const isReactionAttack = attackActionType === "reaction";
+    const countMonk=trackMonk&&attackActionType==="action";
+    if(countMonk&&!canAttack(character)){setRollError("Nincs több támadásod ebben az akcióban.");return;}
     const trackedEldritchKnightAction = warMagicOwnTurn && attackActionType === "action";
     const countedWarMagicSource = trackedEldritchKnightAction && warMagicSource !== "extra" ? warMagicSource : undefined;
     if (hasWarMagic && character.combatActive && attackActionType === "action" && !warMagicOwnTurn) {
@@ -4077,6 +4100,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       usesShadowStepAdvantage && !usesBrutalStrike,
     );
     if (result) {
+      if(monkLevel>=5){
+        sourceStrike(eligibleStun(attack,result.natural)?attack.name:"");
+        setMonkStunningHitConfirmed(false);
+      }
       setHitManeuverConfirmations(previous => ({ ...previous, [attack.id]: { confirmed: false, target: "", ac: "" } }));
       if (opening) setOpeningManeuverDrafts(previous => ({ ...previous, [attack.id]: { id: "", target: "", confirmed: false } }));
       setBattleMasterAttackOutcome(previous => ({ ...previous, [attack.id]: character.subclasses?.fighter === "battle-master" ? result.natural === 1 ? "miss" : result.natural === 20 ? "hit" : undefined : undefined }));
@@ -4116,6 +4143,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setCharacter((current) => {
         const tracked = countedWarMagicSource ? consumeEldritchKnightAttack(current, countedWarMagicSource) : current;
         return {
+          ...(countMonk?{monkAttacksUsed:(tracked.monkAttacksUsed??0)+1,monkOtherAction:tracked.monkOtherAction||(!tracked.monkAttacksUsed&&tracked.turnActionUsage?.action===true)}:{}),
         ...(fistBonus&&flurryAvailable?spendFlurry(tracked):tracked),
         ...(usesShadowStepAdvantage ? { monkShadowStepMeleeAdvantage: false } : {}),
         turnActionUsage: {
@@ -5279,6 +5307,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 </button>
               </div>
               <small>Az új kör visszaállítja az akciójelölőket.</small>
+                {trackMonk&&<strong role="status">Támadások · {budget.remaining}/{budget.total} maradt</strong>}
               {character.heroicInspiration === true && (
                 <small>Hősi ihlet rendelkezésre áll. Egy dobás után a Dobásnaplóban választhatsz ki egyetlen kockát újradobásra.</small>
               )}
@@ -5382,7 +5411,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       onClick={async () => {
                         if (!monkUncannyMetabolismOffered || !rollReady || pendingRolls > 0 || metabolism.current < 1 || !reserveResource(metabolism.id)) return;
                         try {
-                          const healing = await performRoll(formula, "Rendkívüli anyagcsere · gyógyulás", "damage", false, "monk.uncanny-metabolism", "normal");
+                          const healing = await performRoll(formula, "Rendkívüli anyagcsere · gyógyulás", "check", false, "monk.uncanny-metabolism", "normal");
                           if (!healing) return;
                           setCharacter(current => {
                             const featureUses = current.resources?.featureUses ?? {};
@@ -5390,10 +5419,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                             const remaining = featureUses[focus.id] ?? focus.max;
                             const resolved = monkResolveUncannyMetabolism(monkLevel, currentUses, remaining, focus.max, current.hp.current, derived.hitPoints.max, healing.total);
                             if (!resolved) return current;
+                          const healed=adjustHitPoints(current,derived.hitPoints.max,"healing",Math.max(0,healing.total));
                             return {
-                              ...current,
-                              hp: { ...current.hp, current: resolved.hitPoints },
-                              resources: { ...current.resources, featureUses: {
+                            ...healed,
+
+                              resources: { ...healed.resources, featureUses: {
                                 ...featureUses,
                                 [metabolism.id]: resolved.usesRemaining,
                                 [focus.id]: resolved.focusRemaining,
@@ -5408,12 +5438,13 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       }}>Rendkívüli anyagcsere · {metabolism.current}/{metabolism.max} használat</button>
                     <small>{monkUncannyMetabolismOffered && metabolism.current > 0 ? "Kezdeményezést dobtál: most választhatod a képesség használatát, vagy elhagyhatod." : "A képesség az új kezdeményezésdobás után ajánlható fel."} Visszatölti az összes Fókuszpontot, és 1 Harcművészet-kocka + szerzetesi szint ÉP-t gyógyít. Hosszú pihenésenként egyszer.</small>
                     {monkUncannyMetabolismOffered && <button type="button" className="ddb-secondary-button" onClick={() => {
+                    if(pendingRolls>0||reservedResources.current.has(metabolism.id))return;
                       setMonkUncannyMetabolismOffered(false);
                       if (monkLevel >= 15 && focus.current < 4) {
-                        setCharacter(current => {
-                          const uses = current.resources?.featureUses ?? {};
-                          return { ...current, resources: { ...current.resources, featureUses: { ...uses, [focus.id]: Math.max(4, uses[focus.id] ?? focus.current) } } };
-                        });
+                    setCharacter(prev=>recoverPerfectFocus(prev,monkLevel));
+
+
+
                         setSpellCastNotice("Tökéletes fókusz: a Fókuszpontok 4-re visszatöltve.");
                       }
                     }}>Most nem használom</button>}
@@ -5803,41 +5834,45 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   <small>Szél lépte · 1 fókuszpont: Rohanás és Kihátrálás, valamint kétszeres ugrástávolság a köröd végéig.</small>
                   {monkLevel >= 10 && <small>Fokozott fókusz: a fizetős Szél lépte használatakor egy beleegyező, legfeljebb Nagy méretű, 5 lábon belüli lényt is magaddal vihetsz a köröd végéig. A lény mozgása nem vált ki alkalmi támadást.</small>}
                 </div>
-                {monkLevel >= 5 && <div className="ddb-inline-edit" aria-label="Bénító csapás">
-                  <strong>Bénító csapás · 1 fókuszpont</strong>
+                {monkLevel >= 5 && <div className="ddb-inline-edit" aria-label="Kábító csapás">
+                  <strong>Kábító csapás · 1 fókuszpont</strong>
                   <small>Körönként egyszer, igazolt pusztakezes vagy Szerzetes-fegyveres találat után. A célpont Állóképesség mentőt dob DC {monkFocusSaveDC(derived.proficiencyBonus, derived.abilities.wis.modifier)} ellen.</small>
-                  <label><input type="checkbox" checked={monkStunningHitConfirmed} onChange={(event) => setMonkStunningHitConfirmed(event.currentTarget.checked)} disabled={monkStunningPendingSave || character.monkStunningStrikeUsedThisTurn === true} /> Igazolt találat Szerzetes-fegyverrel vagy pusztakezes csapással</label>
+                  {strikeSource!==null&&<small>{strikeSource?"Legutóbbi támadás · "+strikeSource:"A legutóbbi dobás nem jogosít Kábító csapásra."}</small>}
+                  <label>Célpont (opcionális)<input list="monk-targets" maxLength={70} value={stunName} disabled={monkStunningPendingSave} onChange={e=>nameStun(e.target.value)}/></label>
+                  <datalist id="monk-targets">{targets.map(t=><option key={t.id} value={t.name}/>)}</datalist>
+                  <label><input type="checkbox" checked={monkStunningHitConfirmed} onChange={(event) => setMonkStunningHitConfirmed(event.currentTarget.checked)} disabled={strikeSource===''||monkStunningPendingSave || character.monkStunningStrikeUsedThisTurn === true} /> Igazolt találat Szerzetes-fegyverrel vagy pusztakezes csapással</label>
                   <button type="button" className="ddb-secondary-button"
-                    disabled={!monkStunningHitConfirmed || monkStunningPendingSave || focus.current < 1 || character.monkStunningStrikeUsedThisTurn === true || reservedResources.current.has(focus.id)}
+                    disabled={pendingRolls>0||hasIncapacitatingCondition(character.conditions)||strikeSource===''||!monkStunningHitConfirmed || monkStunningPendingSave || focus.current < 1 || character.monkStunningStrikeUsedThisTurn === true || reservedResources.current.has(focus.id)}
                     onClick={() => {
-                      const resolved = monkResolveStunningStrike(monkLevel, focus.current, character.monkStunningStrikeUsedThisTurn === true, monkStunningHitConfirmed, monkStunningHitConfirmed);
+                      const resolved = monkResolveStunningStrike(monkLevel, focus.current, character.monkStunningStrikeUsedThisTurn === true, monkStunningHitConfirmed, strikeSource!=='');
                       if (!resolved || !reserveResource(focus.id)) return;
                       try {
                         setCharacter(current => {
                           const remaining = current.resources?.featureUses?.[focus.id] ?? focus.max;
-                          const next = monkResolveStunningStrike(monkLevel, remaining, current.monkStunningStrikeUsedThisTurn === true, monkStunningHitConfirmed, monkStunningHitConfirmed);
+                          const next = monkResolveStunningStrike(monkLevel, remaining, current.monkStunningStrikeUsedThisTurn === true, monkStunningHitConfirmed, strikeSource!=='');
                           if (!next) return current;
                           return { ...current, monkStunningStrikeUsedThisTurn: true, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: next.focusRemaining } } };
                         });
+                      lockVictim(stunName.trim()||"Célpont");
                         setMonkStunningPendingSave(true);
                         setMonkStunningHitConfirmed(false);
-                        setSpellCastNotice("Bénító csapás: 1 Fókuszpont elköltve. Kérd a célpont Állóképesség mentődobását.");
+                        setSpellCastNotice("Kábító csapás: 1 Fókuszpont elköltve. Kérd a célpont Állóképesség mentődobását.");
                       } finally { releaseResource(focus.id); }
-                    }}>Bénító csapás aktiválása</button>
+                    }}>Kábító csapás aktiválása</button>
                   {monkStunningPendingSave && <div className="ddb-inline-edit">
-                    <strong>Állóképesség mentő · DC {monkFocusSaveDC(derived.proficiencyBonus, derived.abilities.wis.modifier)}</strong>
+                    <strong>{stunVictim} · Állóképesség mentő · DC {monkFocusSaveDC(derived.proficiencyBonus, derived.abilities.wis.modifier)}</strong>
                     <button type="button" className="ddb-secondary-button" onClick={() => {
                       const effects = monkStunningStrikeOutcome(false);
                       setMonkStunningPendingSave(false);
-                      setSpellCastNotice(effects.stunned ? "Bénító csapás · elbukott mentő: a célpont Kábult a következő köröd kezdetéig. Jelöld az állapotot a célponton." : "");
+                      setSpellCastNotice(effects.stunned ? stunVictim+" · Kábító csapás · elbukott mentő: a célpont Kábult a következő köröd kezdetéig. Jelöld az állapotot a célponton." : "");
                     }}>Elbukta · Kábult</button>
                     <button type="button" className="ddb-secondary-button" onClick={() => {
                       const effects = monkStunningStrikeOutcome(true);
                       setMonkStunningPendingSave(false);
-                      setSpellCastNotice(effects.speedHalved && effects.nextAttackAdvantage ? "Bénító csapás · sikeres mentő: a célpont sebessége a következő köröd kezdetéig felezett, és az addigi következő ellene irányuló támadásdobás előnyös. Jelöld a célponton." : "");
+                      setSpellCastNotice(effects.speedHalved && effects.nextAttackAdvantage ? stunVictim+" · Kábító csapás · sikeres mentő: a célpont sebessége a következő köröd kezdetéig felezett, és az addigi következő ellene irányuló támadásdobás előnyös. Jelöld a célponton." : "");
                     }}>Sikerült · felezett sebesség, következő támadás előnyös</button>
                   </div>}
-                  {character.monkStunningStrikeUsedThisTurn && !monkStunningPendingSave && <small>Ezen a körön már használtad. A következő saját kör kezdetekor újra használható.</small>}
+                  {character.monkStunningStrikeUsedThisTurn && !monkStunningPendingSave && <small>Ezen a körön már használtad. Új körben ismét használható.</small>}
                 </div>}
                 {monkLevel >= 7 && <div className="ddb-inline-edit" aria-label="Szerzetes Kitérés">
                   <strong>Kitérés · 7. szint · passzív</strong>
@@ -5913,7 +5948,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       }} />
                   </label>
                   <button type="button" className="ddb-secondary-button"
-                    disabled={character.turnActionUsage?.reaction === true || hasIncapacitatingCondition(character.conditions) || monkSlowFallRemainingDamage !== null}
+                    disabled={monkSlowFallIncomingDamage<=0||character.turnActionUsage?.reaction === true || hasIncapacitatingCondition(character.conditions) || monkSlowFallRemainingDamage !== null}
                     onClick={() => {
                       const resolved = monkResolveSlowFall(monkLevel, monkSlowFallIncomingDamage, character.turnActionUsage?.reaction !== true, hasIncapacitatingCondition(character.conditions));
                       if (!resolved) return;
@@ -5949,7 +5984,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                     </select>
                   </label>
                   <button type="button" className="ddb-secondary-button"
-                    disabled={!rollReady || pendingRolls > 0 || character.turnActionUsage?.reaction === true || hasIncapacitatingCondition(character.conditions) || !monkDeflectDamageTypeEligible(monkLevel, monkDeflectDamageType)}
+                    disabled={monkDeflectIncomingDamage<=0||!Number.isSafeInteger(monkDeflectIncomingDamage)||!rollReady || pendingRolls > 0 || character.turnActionUsage?.reaction === true || hasIncapacitatingCondition(character.conditions) || !monkDeflectDamageTypeEligible(monkLevel, monkDeflectDamageType)}
                     onClick={async () => {
                       if (character.turnActionUsage?.reaction === true || hasIncapacitatingCondition(character.conditions)) return;
                       const damageAllowed = monkDeflectDamageTypeEligible(monkLevel, monkDeflectDamageType);
@@ -5964,6 +5999,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                           turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), reaction: true },
                         });
                         setMonkDeflectCanRedirect(resolved.canRedirect);
+                        setMonkRedirectTargetVisible(false);setMonkRedirectTargetTotalCover(false);
+                        pickRedirect("");measureRedirect("");nameRedirect("");
                         setMonkDeflectRedirectRoll(null);
                         setMonkDeflectRemainingDamage(resolved.damageTaken);
                         setSpellCastNotice(`Támadások eltérítése: ${resolved.damagePrevented} sebzést hárítottál, ${resolved.damageTaken} maradt. ${resolved.canRedirect ? "A teljes sebzést kivédted: 1 Fókuszpontért Visszairányítást használhatsz megfelelő célpontra." : "A Visszairányítás nem használható."} A fennmaradó sebzés ÉP-re vezetését külön erősítsd meg.`);
@@ -5986,7 +6023,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         <option value="ranged">Távolsági támadás</option>
                       </select>
                     </label>
-                    <small>A karakterlaphoz rendelt token a kiindulópont. A térképen már csak a Visszairányítás célpontját kell kijelölnöd.</small>
+                    {!obr?<><small>A legutóbbi játékmesteri térkép távolságai. Ellenőrizd a helyzetet a dobás előtt.</small>
+                      <select aria-label="Visszairányítás célpontja" value={redirectId} disabled={monkMapTargetBusy} onChange={e=>{pickRedirect(e.target.value);setMonkRedirectTargetVisible(false);setMonkRedirectTargetTotalCover(false);}}>
+                        <option value="">Kézi célpont</option>
+                        {targets.map(t=><option key={t.id} value={t.id}>{t.name} · {t.distance.toFixed(1)} láb</option>)}
+                      </select>
+                      {!chosen&&<><label>Célpont<input maxLength={70} value={redirectName} onChange={e=>{nameRedirect(e.target.value);setMonkRedirectTargetVisible(false);}}/></label>
+                        <label>Távolság (láb)<input type="number" min={0} step="any" value={redirectFeet} onChange={e=>measureRedirect(e.target.value)}/></label></>}
+                    </>:<>                    <small>A karakterlaphoz rendelt token a kiindulópont. A térképen már csak a Visszairányítás célpontját kell kijelölnöd.</small>
                     <small>Saját token: {character.linkedToken?.name ?? "nincs hozzárendelve · Karakteradatok és fejlődés"}</small>
                     <button type="button" className="ddb-secondary-button" disabled={!obr || monkMapTargetBusy || !character.linkedToken || characterTokenSceneState !== "ready"}
                       onClick={async () => {
@@ -6008,22 +6052,24 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                           setMonkMapTargetBusy(false);
                         }
                       }}>Kijelölt célpont átvétele</button>
-                    <small>Célpont: {monkMapTargetToken?.name ?? "nincs kijelölve"}{monkMapDistanceFeet === null ? "" : ` · ${monkMapDistanceFeet.toFixed(1)} láb`}</small>
+                    <small>Célpont: {monkMapTargetToken?.name ?? "nincs kijelölve"}{monkMapDistanceFeet === null ? "" : ` · ${monkMapDistanceFeet.toFixed(1)} láb`}</small></>}
                     <label><input type="checkbox" checked={monkRedirectTargetVisible} onChange={(event) => setMonkRedirectTargetVisible(event.currentTarget.checked)} /> A célpont ténylegesen látható</label>
                     {monkDeflectAttackKind === "ranged" && <label><input type="checkbox" checked={monkRedirectTargetTotalCover} onChange={(event) => setMonkRedirectTargetTotalCover(event.currentTarget.checked)} /> A célpont teljes fedezék mögött van</label>}
                     <small>{monkDeflectAttackKind === "melee" ? "Közelharci támadás: legfeljebb 5 láb." : "Távolsági támadás: legfeljebb 60 láb, teljes fedezék nélkül."} A látást és fedezéket a játékos vagy a KM ellenőrzi.</small>
                     {monkMapTargetNotice && <small role="status">{monkMapTargetNotice}</small>}
                   </div>}
                   {monkDeflectCanRedirect && <button type="button" className="ddb-secondary-button"
-                    disabled={!obr || monkMapTargetBusy || !character.linkedToken || characterTokenSceneState !== "ready" || !monkMapTargetToken || focus.current < 1 || pendingRolls > 0 || !rollReady || reservedResources.current.has(focus.id) || !monkRedirectTargetVisible || (monkDeflectAttackKind === "ranged" && monkRedirectTargetTotalCover) || (monkMapDistanceFeet !== null && !monkCanRedirectDeflectedAttack(monkDeflectAttackKind, monkMapDistanceFeet, monkRedirectTargetVisible, monkRedirectTargetTotalCover))}
+                    disabled={monkMapTargetBusy||focus.current<1||pendingRolls>0||!rollReady||reservedResources.current.has(focus.id)||hasIncapacitatingCondition(character.conditions)||(!obr?!redirectReady:!character.linkedToken||characterTokenSceneState!=="ready"||!monkMapTargetToken||!monkCanRedirectDeflectedAttack(monkDeflectAttackKind,monkMapDistanceFeet??NaN,monkRedirectTargetVisible,monkRedirectTargetTotalCover))}
                     onClick={async () => {
-                      if (!obr || !character.linkedToken || characterTokenSceneState !== "ready" || !monkMapTargetToken || focus.current < 1 || !rollReady || pendingRolls > 0 || !monkRedirectTargetVisible || (monkDeflectAttackKind === "ranged" && monkRedirectTargetTotalCover) || !reserveResource(focus.id)) return;
+                      if(monkMapTargetBusy||focus.current<1||!rollReady||pendingRolls>0||(!obr&&!redirectReady)||!reserveResource(focus.id))return;
                       setMonkMapTargetBusy(true);
                       try {
-                        // Re-read positions and the scene grid immediately before spending a Focus Point.
+                        let pair:{distanceFeet:number;target:{name:string}}={distanceFeet:localFeet,target:{name:localTarget}};
+                        if(obr){
+                          if(!character.linkedToken||characterTokenSceneState!=="ready"||!monkMapTargetToken)return;
                         const source = await resolveCharacterToken(obr, character.linkedToken, characterTokenSceneState === "ready" ? characterTokenPreferredId ?? undefined : undefined);
-                        const pair = await readMapTargetDistance(obr, source.id, monkMapTargetToken.id);
-                        setMonkMapDistanceFeet(pair.distanceFeet);
+                        pair = await readMapTargetDistance(obr, source.id, monkMapTargetToken.id);
+                        setMonkMapDistanceFeet(pair.distanceFeet);}
                         if (!monkCanRedirectDeflectedAttack(monkDeflectAttackKind, pair.distanceFeet, monkRedirectTargetVisible, monkRedirectTargetTotalCover)) {
                           setMonkMapTargetNotice(`A célpont nem jogosult Visszairányításra: ${pair.distanceFeet.toFixed(1)} láb távolság.`);
                           return;
@@ -6046,9 +6092,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         setMonkMapTargetBusy(false);
                         releaseResource(focus.id);
                       }
-                    }}>Visszairányítás a kijelölt tokenre · 1 fókuszpont</button>}
+                    }}>Visszairányítás a célpontra · 1 fókuszpont</button>}
                   {monkDeflectRedirectRoll && <div className="ddb-inline-edit" aria-label="Visszairányítás mentődobásának eredménye">
-                    <strong>Visszairányítás · Ügyesség mentődobás DC {monkDeflectRedirectRoll.saveDC}</strong>
+                    <strong>{monkDeflectRedirectRoll.targetName} · Visszairányítás · Ügyesség mentődobás DC {monkDeflectRedirectRoll.saveDC}</strong>
                     <button type="button" className="ddb-secondary-button" onClick={() => {
                       const damage = monkDeflectRedirectDamage(monkDeflectRedirectRoll.total, false);
                       setSpellCastNotice(`Sikertelen mentődobás: ${monkDeflectRedirectRoll.targetName} ${damage} ${monkDeflectRedirectRoll.damageType} sebzést szenved el. A célpont ÉP-jét a célpont saját lapján kezeld.`);
@@ -10478,7 +10524,13 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 <span className="ddb-eyebrow">DOBÁSOK</span>
                 <h3>Támadások</h3>
               </div>
-              <button type="button" className="ddb-secondary-button" disabled={hasWarMagic && pendingRolls > 0} onClick={() => {
+              <button type="button" className="ddb-secondary-button" disabled={(hasWarMagic||monkLevel>0) && pendingRolls > 0} onClick={() => {
+                if(monkLevel>0){
+                  sourceStrike(null);setMonkStunningHitConfirmed(false);setMonkStunningPendingSave(false);
+                  setMonkDeflectCanRedirect(false);setMonkDeflectRemainingDamage(null);setMonkDeflectRedirectRoll(null);
+                  setMonkSlowFallRemainingDamage(null);setMonkEvasionRemainingDamage(null);
+                  if(monkUncannyMetabolismOffered){setCharacter(prev=>recoverPerfectFocus(prev,monkLevel));setMonkUncannyMetabolismOffered(false);}
+                }
                   setWarMagicSourceChoice("normal");
                   setCharacter((current) => {
                     const barbarianLevel = current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
@@ -10507,7 +10559,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         barbarianZealotFanaticalFocusUsedThisRage: false,
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
-                      ...(hasWarMagic ? { fighterChampionTurnStarted: true } : {}),
+                      ...(hasWarMagic||monkLevel>0 ? { fighterChampionTurnStarted: true } : {}),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,
                       druidPrimalStrikeUsedThisTurn: false,
@@ -10545,12 +10597,13 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
                   setSupportNotice("");
                   setSupportConfirmed(false);
-                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined, monkStunningStrikeUsedThisTurn: false, monkMercyHandOfHarmUsedThisTurn: false, monkSelfRestorationUsedThisTurn: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false, monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1) }));
+                  setCharacter((current) => ({ ...current, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined, monkCloakRounds:Math.max(0,(current.monkCloakRounds??0)-1),monkElementRounds:Math.max(0,(current.monkElementRounds??0)-1),monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn: false, monkMercyHandOfHarmUsedThisTurn: false, monkSelfRestorationUsedThisTurn: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false, monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1) }));
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});
                   setReactionAttacksOnOwnTurn({});
                 }}>Új kör · körönkénti képességek visszaállítása</button>
             </div>
+              {monkLevel>0&&<small>{trackMonk?"Támadás akció · "+budget.remaining+"/"+budget.total+" támadás maradt":"A számláláshoz indítsd el a saját körödet."}</small>}
             {(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 5 && (
               <section className="ddb-feature-controls" role="status">
                 <strong>Extra Attack · 2 támadás az Attack akcióval</strong>
@@ -11308,7 +11361,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                     })()}
                     <button
                       type="button"
-                      disabled={(attack.id===fistId&&attackActionTypes[attack.id]==='bonusAction'&&fistBonusBlocked)||!rollReady || pendingRolls > 0 || (hasWarMagic && (attackActionTypes[attack.id] ?? "action") === "action" && ((character.combatActive && !warMagicOwnTurn) || (warMagicOwnTurn && warMagicSource !== "extra" && !canUseEldritchKnightAttackAction(character, warMagicSource))))}
+                      disabled={(trackMonk&&(attackActionTypes[attack.id]??"action")==="action"&&!canAttack(character))||(attack.id===fistId&&attackActionTypes[attack.id]==='bonusAction'&&fistBonusBlocked)||!rollReady || pendingRolls > 0 || (hasWarMagic && (attackActionTypes[attack.id] ?? "action") === "action" && ((character.combatActive && !warMagicOwnTurn) || (warMagicOwnTurn && warMagicSource !== "extra" && !canUseEldritchKnightAttackAction(character, warMagicSource))))}
                       onClick={() => void performAttackRoll(attack)}
                     >
                       {attack.id===fistId&&attackActionTypes[attack.id]==="bonusAction"&&flurryAvailable?"Sorozatütés":"Támadás"}
