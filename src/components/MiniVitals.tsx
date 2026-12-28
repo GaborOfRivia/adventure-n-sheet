@@ -6,7 +6,7 @@ import {deriveSheet,CONDITION_LABELS} from "@/lib/engine";
 import {adjustHitPoints} from "@/lib/adjust-hit-points";
 
 const icons:Record<ConditionId,string>={
-  charmed:"💘",blinded:"🙈",frightened:"😱",grappled:"✊",invisible:"👻",
+  deafened:"🔇",charmed:"💘",blinded:"🙈",frightened:"😱",grappled:"✊",invisible:"👻",
   incapacitated:"⛔",paralyzed:"⚡",petrified:"🪨",poisoned:"☠",prone:"↘",
   restrained:"⛓",stunned:"💫",unconscious:"💤"
 };
