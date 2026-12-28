@@ -1,3 +1,4 @@
+import { planRoom, roomCorner } from "./battlemapRoom";
 
 import {useEffect,useMemo,useRef,useState,type PointerEvent,type RefObject} from "react";
 import {createTerrain,MAX_TERRAIN,sanitizeTerrain,snapTerrain,terrainBounds,terrainDepth,terrainFaces,TERRAIN_BY_KIND,TERRAIN_PRESETS,type TerrainKind,type TerrainObject} from "./battlemapTerrain";
@@ -6,6 +7,11 @@ import {unprojectMapPoint} from "./battlemapTokens";
 import {projectMapPoint,type Dimensions,type Grid,type MapCamera,type Point,type View} from "./battlemapMath";
 
 export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:string)=>void){
+  const [room,setRoom]=useState(false);
+  const [preview,setPreview]=useState<ReturnType<typeof planRoom>|null>(null);
+  const [lastRoom,setLastRoom]=useState<string[]>([]);
+  useEffect(()=>{setRoom(false);setPreview(null);setStart(null);setArmed(false);setMessage("");},[grid.kind,grid.size,grid.x,grid.y,mapKey,revision]);
+  useEffect(()=>{setLastRoom([]);},[mapKey,revision]);
   const [record,setRecord]=useState<{key:string|null;loaded?:boolean;objects:TerrainObject[]}>({key:null,objects:[]});
   const current=useRef(record);current.current=record;
   const [kind,setKind]=useState<TerrainKind>("tree"),[armed,setArmed]=useState(false),[start,setStart]=useState<Point|null>(null);
@@ -21,10 +27,32 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
     const next={key:mapKey,objects:fn(current.current.objects),loaded:current.current.loaded};current.current=next;setRecord(next);if(persist)save();
   }
   function patch(id:string,patch:Partial<TerrainObject>,persist=true){change(items=>items.map(o=>o.id===id?{...o,...patch}:o),persist);}
-  function cancel(){setArmed(false);setStart(null);}
+  function cancel(){setArmed(false);setStart(null);setRoom(false);setPreview(null);setMessage("");}
+  function beginRoom(){
+    cancel();select("");setArmed(true);setRoom(true);
+  }
+  function buildRoom(){
+    if(!preview||!room||current.current.key!==mapKey)return;
+    const walls=preview.walls;
+    change(items=>[...items,...walls]);
+    setLastRoom(walls.map(w=>w.id));select(walls[0].id);cancel();
+  }
+  function undoRoom(){
+    change(items=>items.filter(o=>!lastRoom.includes(o.id)));
+    select("");setLastRoom([]);cancel();
+  }
   function choose(value:TerrainKind){setKind(value);cancel();}
   function place(p:Point,size:Dimensions){
     if(!armed||current.current.key!==mapKey)return;
+    if(room){
+      setPreview(null);setMessage("");
+      try {
+        const corner=roomCorner(p,grid,size);
+        if(!start)setStart(corner);
+        else setPreview(planRoom(start,corner,grid.size,current.current.objects));
+      } catch(error){setMessage(error instanceof Error?error.message:"Sikertelen kijelölés.");}
+      return;
+    }
     if(current.current.objects.length>=MAX_TERRAIN){setMessage("Elérted a 200 tereptárgyas térképlimitet.");cancel();return;}
     const target=snapTerrain(p,grid,size,snap);
     if(TERRAIN_BY_KIND[kind].line&&!start){setStart(target);return;}
@@ -33,14 +61,19 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
     setMessage("");change(items=>[...items,object]);select(object.id);setStart(null);
   }
   const objects=record.key===mapKey?record.objects:[];
-  return {objects,ready:record.key===mapKey&&record.loaded===true,kind,choose,armed,start,arm:()=>{setArmed(true);setStart(null);},cancel,place,snap,setSnap,selection,select,selected:objects.find(o=>o.id===selection),change,patch,save,message};
+  return {room,preview,beginRoom,buildRoom,undoRoom,canUndo:objects.some(o=>lastRoom.includes(o.id)),square:grid.kind==="square",objects,ready:record.key===mapKey&&record.loaded===true,kind,choose,armed,start,arm:()=>{setArmed(true);setStart(null);},cancel,place,snap,setSnap,selection,select,selected:objects.find(o=>o.id===selection),change,patch,save,message};
 }
 type Control=ReturnType<typeof useTerrain>;
 export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?:(o:TerrainObject)=>void}){
   const groups=[...new Set(TERRAIN_PRESETS.map(p=>p.group))],o=c.selected;
   return <section className="ans-terrain-panel" aria-label="DM tereptár eszköztár">
-    <div className="ans-terrain-presets" aria-label="Tereptárgyak">{groups.map(group=><div key={group} className="ans-terrain-group"><span>{group}</span><div>{TERRAIN_PRESETS.filter(p=>p.group===group).map(p=><button type="button" className="ans-map-button" key={p.kind} aria-pressed={c.kind===p.kind} onClick={()=>c.choose(p.kind)}>{p.name}</button>)}</div></div>)}</div>
+    {!c.room&&<div className="ans-terrain-presets" aria-label="Tereptárgyak">{groups.map(group=><div key={group} className="ans-terrain-group"><span>{group}</span><div>{TERRAIN_PRESETS.filter(p=>p.group===group).map(p=><button type="button" className="ans-map-button" key={p.kind} aria-pressed={c.kind===p.kind} onClick={()=>c.choose(p.kind)}>{p.name}</button>)}</div></div>)}</div>}
     <div className="ans-terrain-controls">
+      <button type="button" className="ans-map-button" disabled={!c.square||!c.ready} aria-pressed={c.room} onClick={c.room?c.cancel:c.beginRoom}>{c.room?"Mégse":"Szoba rajzolása"}</button>
+      {!c.square&&<span>Négyzetrács szükséges.</span>}
+      {c.preview&&<button type="button" className="ans-map-button" onClick={c.buildRoom}>Építés · {c.preview.columns} × {c.preview.rows} mező</button>}
+      {c.canUndo&&!c.armed&&<button type="button" className="ans-map-button" onClick={c.undoRoom}>Utolsó szoba visszavonása</button>}
+      {!c.room&&<>
       <button type="button" className="ans-map-button" onClick={c.armed?c.cancel:c.arm}>{c.armed?"Elhelyezés befejezése":"Tereptárgy elhelyezése"}</button>
       <label><input type="checkbox" checked={c.snap} onChange={e=>c.setSnap(e.target.checked)}/> Rácshoz igazítás (négyzet)</label>
       <select aria-label="Elhelyezett tereptárgy kiválasztása" value={c.selection} onChange={e=>c.select(e.target.value)}><option value="">Tereptárgy kiválasztása</option>{c.objects.map((item,i)=><option key={item.id} value={item.id}>{TERRAIN_BY_KIND[item.kind].name} {i+1}</option>)}</select>
@@ -51,8 +84,9 @@ export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?
         {o.kind==="door"&&<button type="button" className="ans-map-button" onClick={()=>toggleDoor?toggleDoor(o):c.patch(o.id,{open:!o.open})}>{o.open?"Ajtó becsukása":"Ajtó kinyitása"}</button>}
         <button type="button" className="ans-map-button" onClick={()=>{c.change(items=>items.filter(item=>item.id!==o.id));c.select("");}}>Tereptárgy törlése</button>
       </>}
+      </>}
     </div>
-    <div role="status">{c.armed?(TERRAIN_BY_KIND[c.kind].line?(c.start?"Jelöld ki a végpontot.":"Jelöld ki a kezdőpontot."):"Érints a térképre. Több tárgyat is letehetsz."):"Válassz egy tárgyat, majd helyezd el vagy mozgasd a térképen."}</div>
+    <div role="status">{c.room?(c.preview?"A második sarkot újabb érintéssel módosíthatod.":c.start?"Jelöld ki a szemközti sarkot.":"Jelöld ki az első sarkot."):c.armed?(TERRAIN_BY_KIND[c.kind].line?(c.start?"Jelöld ki a végpontot.":"Jelöld ki a kezdőpontot."):"Érints a térképre. Több tárgyat is letehetsz."):"Válassz egy tárgyat, majd helyezd el vagy mozgasd a térképen."}</div>
     {c.message&&<div role="alert">{c.message}</div>}
   </section>;
 }
@@ -85,11 +119,18 @@ export function TerrainLayer({control:c,size,camera,view,grid,viewport,editing,s
         const pts=f.vertices.map(v=>screen(v,v.z));ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(const q of pts.slice(1))ctx.lineTo(q.x,q.y);ctx.closePath();
         ctx.fillStyle=f.color;ctx.fill();if(f.edge){ctx.strokeStyle=f.edge;ctx.lineWidth=Math.max(.4,Math.min(1.2,view.scale));ctx.stroke();}
       }
+      if(c.preview){
+        const points=c.preview.corners.map(p=>screen(p,0));
+        ctx.save();ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);
+        for(const p of points.slice(1))ctx.lineTo(p.x,p.y);
+        ctx.closePath();ctx.fillStyle="rgba(245,206,120,.2)";ctx.fill();
+        ctx.strokeStyle="#f5ce78";ctx.lineWidth=2;ctx.setLineDash([7,4]);ctx.stroke();ctx.restore();
+      }
       if(c.start){const q=screen(c.start,0);ctx.beginPath();ctx.arc(q.x,q.y,8,0,2*Math.PI);ctx.strokeStyle="#f5ce78";ctx.lineWidth=2;ctx.stroke();}
     };
     render();const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(render):null;observer?.observe(el);
     return()=>{observer?.disconnect();ctx?.clearRect(0,0,el.width,el.height);};
-  },[faces,c.objects.length,c.start,size,camera,view,shadowAngle,shadowLength,shadowOpacity]);
+  },[faces,c.objects.length,c.start,c.preview,size,camera,view,shadowAngle,shadowLength,shadowOpacity]);
   const point=(e:PointerEvent)=>{const bounds=viewport.current?.getBoundingClientRect();return bounds?unprojectMapPoint({x:(e.clientX-bounds.left-view.x)/view.scale,y:(e.clientY-bounds.top-view.y)/view.scale},size,camera):null;};
   function end(e:PointerEvent){e.stopPropagation();if(drag.current?.pointer===e.pointerId){const {id,moved}=drag.current;drag.current=null;if(!moved)return;const o=c.objects.find(o=>o.id===id);if(o)c.patch(id,snapTerrain(o,grid,size,c.snap));else c.save();}}
   return <div className="ans-terrain-layer"><canvas ref={canvas} aria-hidden="true"/>
