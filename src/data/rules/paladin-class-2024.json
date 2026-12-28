@@ -1,0 +1,227 @@
+{
+  "id": "paladin",
+  "name": "Paladin",
+  "source": "2024 PHB",
+  "hitDie": 10,
+  "primaryAbilities": [
+    "str",
+    "cha"
+  ],
+  "savingThrows": [
+    "wis",
+    "cha"
+  ],
+  "skillChoices": 2,
+  "skillOptions": [
+    "athletics",
+    "insight",
+    "intimidation",
+    "medicine",
+    "persuasion",
+    "religion"
+  ],
+  "spellcasting": {
+    "casterType": "half",
+    "ability": "cha"
+  },
+  "features": [
+    {
+      "id": "lay-on-hands",
+      "level": 1,
+      "name": "Kézrátétel",
+      "description": "Érintéssel gyógyíthatsz magadon vagy más lényen. A keret paladinszintenként 5 pont. A mérgezett állapot megszüntetése 5 pontba kerül, és ez az 5 pont nem gyógyít.",
+      "activation": "bonus",
+      "effects": [],
+      "uses": {
+        "max": "5*@class.paladin.level",
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "spellcasting",
+      "level": 1,
+      "name": "Varázslás",
+      "description": "A varázslási tulajdonságod a Karizma. Szent szimbólumot használhatsz fókuszként. Hosszú pihenő után egy előkészített varázslatot cserélhetsz.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "weapon-mastery",
+      "level": 1,
+      "name": "Fegyvermesterség",
+      "description": "Két általad ismert fegyvertípus mesteri tulajdonságait használhatod. Hosszú pihenő után mindkét választás módosítható.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "fighting-style",
+      "level": 2,
+      "name": "Harci stílus",
+      "description": "Válassz harci stílust vagy az Áldott harcos lehetőséget. Utóbbi két papi varázstrükköt ad, Karizma alapú varázslással.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "paladins-smite",
+      "level": 2,
+      "name": "A paladin sújtása",
+      "description": "Az Isteni sújtás mindig elő van készítve. Hosszú pihenőnként egyszer varázslathely nélkül is használhatod.",
+      "activation": "bonus",
+      "effects": [],
+      "uses": {
+        "max": "1",
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "channel-divinity",
+      "level": 3,
+      "name": "Isteni erő közvetítése",
+      "description": "Az Isteni érzékelés és az esküd megfelelő képességei közös keretet használnak. Rövid pihenőkor egy használatot, hosszú pihenőkor az összeset visszakapod.",
+      "activation": "passive",
+      "effects": [],
+      "uses": {
+        "max": "2",
+        "recharge": "short",
+        "shortRestRecovery": 1,
+        "scaling": {
+          "classId": "paladin",
+          "values": [
+            {
+              "level": 3,
+              "value": "2"
+            },
+            {
+              "level": 11,
+              "value": "3"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "divine-sense",
+      "level": 3,
+      "name": "Isteni érzékelés",
+      "description": "Egy közvetítéssel 10 percig vagy cselekvőképtelenségig érzékeled 60 lábon belül az égiek, pokolfajzatok és élőholtak helyét és típusát, valamint a megszentelt vagy megszentségtelenített helyeket és tárgyakat.",
+      "activation": "bonus",
+      "effects": []
+    },
+    {
+      "id": "sacred-oath",
+      "level": 3,
+      "name": "Szent eskü",
+      "description": "Válassz esküt. Az alosztály a 3., 7., 15. és 20. szinten ad képességeket.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "asi-4",
+      "level": 4,
+      "name": "Tulajdonságfejlesztés",
+      "description": "Választhatsz tulajdonságfejlesztést vagy más olyan adottságot, amelynek megfelelsz.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "extra-attack",
+      "level": 5,
+      "name": "Extra támadás",
+      "description": "A körödben a Támadás akcióval kétszer támadhatsz.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "faithful-steed",
+      "level": 5,
+      "name": "Hű hátas",
+      "description": "A Hátas idézése mindig elő van készítve. Hosszú pihenőnként egyszer varázslathely nélkül is elmondhatod.",
+      "activation": "action",
+      "effects": [],
+      "uses": {
+        "max": "1",
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "aura-of-protection",
+      "level": 6,
+      "name": "Védelem aurája",
+      "description": "Te és a 10 lábon belüli szövetségeseid a Karizma módosítódat (legalább +1) kapjátok a mentődobásokhoz. Cselekvőképtelenül az aura inaktív. Több ilyen aura közül csak egy érvényes.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "asi-8",
+      "level": 8,
+      "name": "Tulajdonságfejlesztés",
+      "description": "Választhatsz tulajdonságfejlesztést vagy más olyan adottságot, amelynek megfelelsz.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "abjure-foes",
+      "level": 9,
+      "name": "Ellenségek elrettentése",
+      "description": "Egy közvetítésért válassz 60 lábon belüli látható lényeket, legfeljebb a Karizma módosítódnak megfelelően (minimum egyet). Sikertelen Bölcsesség mentő esetén 1 percig vagy sebződésig rémültek. Körükben csak mozgást, akciót vagy bónuszakciót választhatnak.",
+      "activation": "action",
+      "effects": []
+    },
+    {
+      "id": "aura-of-courage",
+      "level": 10,
+      "name": "Bátorság aurája",
+      "description": "A Védelem aurájában te és szövetségeseid immunisak vagytok a rémült állapotra. A már fennálló rémület hatása az aurában szünetel.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "radiant-strikes",
+      "level": 11,
+      "name": "Sugárzó csapások",
+      "description": "Közelharci fegyverrel vagy pusztakezes csapással elért találatkor további 1d8 ragyogó sebzést okozol.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "asi-12",
+      "level": 12,
+      "name": "Tulajdonságfejlesztés",
+      "description": "Választhatsz tulajdonságfejlesztést vagy más olyan adottságot, amelynek megfelelsz.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "restoring-touch",
+      "level": 14,
+      "name": "Helyreállító érintés",
+      "description": "Kézrátétellel állapotonként 5 pontért megszüntetheted a vakságot, elbájolást, süketséget, rémületet, bénulást vagy kábultságot.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "asi-16",
+      "level": 16,
+      "name": "Tulajdonságfejlesztés",
+      "description": "Választhatsz tulajdonságfejlesztést vagy más olyan adottságot, amelynek megfelelsz.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "aura-expansion",
+      "level": 18,
+      "name": "Kiterjesztett aura",
+      "description": "A Védelem aurájának sugara 30 lábra nő.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "epic-boon",
+      "level": 19,
+      "name": "Epikus áldás",
+      "description": "Válassz epikus áldást vagy más elérhető adottságot.",
+      "activation": "passive",
+      "effects": []
+    }
+  ]
+}
