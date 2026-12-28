@@ -2,7 +2,7 @@
 import type {Dimensions,Grid,MapCamera,Point} from "./battlemapMath";
 import {projectVfxPoint} from "./battlemapVfx";
 
-export type TerrainKind="tree"|"pine"|"bush"|"rock"|"crate"|"barrel"|"table"|"chair"|"bed"|"pillar"|"wall"|"door"|"fence"|"well";
+export type TerrainKind="tree"|"pine"|"bush"|"rock"|"crate"|"barrel"|"table"|"chair"|"bed"|"pillar"|"wall"|"window"|"door"|"fence"|"well";
 export const TERRAIN_PRESETS: {kind:TerrainKind;name:string;group:string;height:number;line?:boolean}[]=[
   {kind:"tree",name:"Lombos fa",group:"Természet",height:2.6},{kind:"pine",name:"Fenyő",group:"Természet",height:3},
   {kind:"bush",name:"Bokor",group:"Természet",height:.7},{kind:"rock",name:"Szikla",group:"Természet",height:.8},
@@ -10,6 +10,7 @@ export const TERRAIN_PRESETS: {kind:TerrainKind;name:string;group:string;height:
   {kind:"table",name:"Asztal",group:"Berendezés",height:.75},{kind:"chair",name:"Szék",group:"Berendezés",height:.9},
   {kind:"bed",name:"Ágy",group:"Berendezés",height:.55},{kind:"well",name:"Kút",group:"Építmények",height:.9},
   {kind:"pillar",name:"Oszlop",group:"Építmények",height:2.4},{kind:"wall",name:"Kőfal",group:"Építmények",height:2.4,line:true},
+  {kind:"window",name:"Ablakkeret",group:"Építmények",height:2.4,line:true},
   {kind:"door",name:"Faajtó",group:"Építmények",height:2,line:true},{kind:"fence",name:"Kerítés",group:"Építmények",height:1.1,line:true},
 ];
 export const TERRAIN_BY_KIND=Object.fromEntries(TERRAIN_PRESETS.map(p=>[p.kind,p])) as Record<TerrainKind,(typeof TERRAIN_PRESETS)[number]>;
@@ -82,6 +83,15 @@ export function terrainFaces(o:TerrainObject):Face[]{
     case "well":{const n=12;for(let i=0;i<n;i++){const a=i*2*Math.PI/n;box(Math.cos(a)*u*.42,Math.sin(a)*u*.42,0,u*.25,u*.19,h,"#959087","#57534b",a+Math.PI/2);}cylinder(0,0,0,u*.33,u*.33,h*.12,"#315963",12);break;}
     case "wall":{const length=o.length*o.scale,cols=Math.min(10,Math.max(1,Math.ceil(length/(u*.65)))),rows=Math.min(4,Math.max(1,Math.ceil(h/(o.unit*.55))));
       for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const w=length/cols;box(-length/2+w*(i+.5),0,j*h/rows,w*.985,u*.22,h/rows*.985,["#85857d","#92928a","#777b77"][(i+j)%3],"#50534d");}break;}
+    case "window":{
+      const len=o.length*o.scale;
+      box(0,0,0,len,u*.22,h*.3,"#71695e");
+      for(const x of [-len*.47,0,len*.47])box(x,0,h*.3,u*.055,u*.12,h*.7,"#61402f");
+      box(0,0,h*.3,len,u*.28,u*.06,"#cfbda3");
+      poly([v(-len/2,0,h*.32),v(len/2,0,h*.32),v(len/2,0,h*.95),v(-len/2,0,h*.95)],"rgba(111,208,235,0.28)");
+      box(0,0,h*.95,len,u*.15,h*.05,"#68bccc");
+      break;
+    }
     case "door":{const len=o.length*o.scale;box(-len*.5,0,0,u*.14,u*.26,h*1.06,"#77786e");box(len*.5,0,0,u*.14,u*.26,h*1.06,"#77786e");box(0,0,h,u*.15+len,u*.26,h*.07,"#888a83");
       const leaf=len*.9,hinge=-len*.45,rot=o.open?Math.PI/2:0;box(hinge+Math.cos(rot)*leaf/2,Math.sin(rot)*leaf/2,0,leaf,u*.09,h*.97,"#94633c","#5b402b",rot);break;}
     case "fence":{const len=o.length*o.scale,n=Math.min(20,Math.max(2,Math.ceil(len/u)+1));for(let i=0;i<n;i++)box(-len/2+len*i/(n-1),0,0,u*.13,u*.13,h,"#89613a");for(const z of [.28,.68])box(0,0,h*z,len,u*.10,h*.10,"#a37b4c");break;}

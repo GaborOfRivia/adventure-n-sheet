@@ -12,7 +12,7 @@ const EPS=1e-7;
 export function terrainBarriers(objects:readonly TerrainObject[]):Barrier[]{
   const result:Barrier[]=[];
   for(const o of objects){
-    if(o.kind!=="wall"&&o.kind!=="door"&&o.kind!=="fence")continue;
+    if(o.kind!=="wall"&&o.kind!=="door"&&o.kind!=="window"&&o.kind!=="fence")continue;
     const angle=o.rotation*Math.PI/180,u=o.unit*o.scale,len=o.length*o.scale;
     const axis={x:Math.cos(angle),y:Math.sin(angle)},normal={x:-axis.y,y:axis.x};
     const at=(x:number)=>add(o,mul(axis,x));

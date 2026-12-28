@@ -23,7 +23,7 @@ export function planRoom(a: Point, b: Point, unit: number, objects: TerrainObjec
     // Subtract existing collinear walls and door openings, including partial overlaps.
     let gaps = [[from, to]];
     for (const o of objects) {
-      if (o.kind !== "wall" && o.kind !== "door") continue;
+      if (o.kind !== "wall" && o.kind !== "door" && o.kind !== "window") continue;
       if (Math.abs((horizontal ? o.y : o.x) - fixed) > 0.001 ||
           Math.abs(Math.sin((o.rotation - (horizontal ? 0 : 90)) * Math.PI / 180)) > 1e-6) continue;
       const center = horizontal ? o.x : o.y, half = o.length * o.scale / 2;
