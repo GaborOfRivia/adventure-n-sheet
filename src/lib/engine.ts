@@ -1362,7 +1362,7 @@ export function applyRest(
   return {
     ...character,
     monkElementRounds:0,monkCloakRounds:0,monkSuperiorDefenseRounds:0,
-    monkMercyFlurryHealingAvailable:false,monkMercyFlurryHealingRemaining:0,monkMercyFlurryHarmWindowActive:false,
+    monkFlurryRemaining:0,monkMercyFlurryHealingAvailable:false,monkMercyFlurryHealingRemaining:0,monkMercyFlurryHarmWindowActive:false,
     fighterBattleMasterSuperiorityDiceUsed: 0,
     fighterEldritchKnightAttackActions: {},
     ...(character.subclasses?.fighter === "eldritch-knight" ? { fighterChampionTurnStarted: false, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, turnActionUsage: { action: false, bonusAction: false, reaction: false } } : {}),
