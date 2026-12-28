@@ -202,7 +202,7 @@
         },
         {
           "id": "stunning-strike",
-          "name": "Bénító csapás",
+          "name": "Kábító csapás",
           "level": 5,
           "activation": "free",
           "description": "Körönként egyszer, Szerzetes-fegyveres vagy pusztakezes találat után 1 Fókuszpontért KON mentőt kérsz. Bukásra Kábult a következő köröd kezdetéig; sikerre addig fél sebesség és az ellene következő támadásra előny.",
