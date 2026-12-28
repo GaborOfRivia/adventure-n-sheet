@@ -2,7 +2,7 @@ import { normalizeCharacter, type Character } from "./character";
 import { validateContentPack, type ContentPack } from "@/types/rules";
 import { SRD_CONTENT } from "./rules";
 
-const LOCAL_KEY = "dnd5e-karakterlap/character";
+export const LOCAL_KEY = "dnd5e-karakterlap/character";
 const CONTENT_KEY = "dnd5e-karakterlap/content-packs";
 
 export function loadCharacter(contentPacks: ContentPack[] = [SRD_CONTENT]): Character | null {
