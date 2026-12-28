@@ -4,18 +4,18 @@ import {CONDITION_LABELS} from "@/lib/engine";
 import {adjustHitPoints} from "@/lib/adjust-hit-points";
 
 const pool="paladin.lay-on-hands";
-const extended:ConditionId[]=["blinded","charmed","frightened","paralyzed","stunned"];
+const extended:ConditionId[]=["blinded","deafened","charmed","frightened","paralyzed","stunned"];
 const level=(c:Character)=>c.classLevels.find(x=>x.classId==="paladin")?.level??(c.classId==="paladin"?c.level:0);
 export function useHands(c:Character,max:number,hp:number,remove:ConditionId[],self:boolean){
   const n=level(c),limit=n*5;
-  const left=Math.min(limit,c.resources.featureUses?.[pool]??limit);
+  const left=Math.min(limit,c.resources?.featureUses?.[pool]??limit);
   const cost=hp+5*remove.length;
   if(!n||!Number.isSafeInteger(hp)||hp<0||cost<=0||cost>left||
     self&&hp>0&&hp>max-c.hp.current||new Set(remove).size!==remove.length||
     remove.some(k=>self&&!c.conditions.includes(k)||k!=="poisoned"&&(n<14||!extended.includes(k))))return c;
   const next=self&&hp?adjustHitPoints(c,max,"healing",hp):c;
   return {...next,conditions:self?next.conditions.filter(k=>!remove.includes(k)):next.conditions,
-    resources:{...next.resources,featureUses:{...next.resources.featureUses,[pool]:left-cost}}};
+    resources:{...next.resources,featureUses:{...next.resources?.featureUses,[pool]:left-cost}}};
 }
 
 export function PaladinHands({c,max,left,change}:{c:Character;max:number;left:number;change:Dispatch<SetStateAction<Character>>}){
