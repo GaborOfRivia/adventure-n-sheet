@@ -88,7 +88,7 @@ export function terrainFaces(o:TerrainObject):Face[]{
       box(0,0,0,len,u*.22,h*.3,"#71695e");
       for(const x of [-len*.47,0,len*.47])box(x,0,h*.3,u*.055,u*.12,h*.7,"#61402f");
       box(0,0,h*.3,len,u*.28,u*.06,"#cfbda3");
-      box(0,0,h*.32,len,u*.025,h*.63,"rgba(111,208,235,0.28)");
+      poly([v(-len/2,0,h*.32),v(len/2,0,h*.32),v(len/2,0,h*.95),v(-len/2,0,h*.95)],"rgba(111,208,235,0.28)");
       box(0,0,h*.95,len,u*.15,h*.05,"#68bccc");
       break;
     }
