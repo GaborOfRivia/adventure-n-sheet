@@ -1,6 +1,6 @@
 import {useEffect,useState} from "react";
 import {CONDITION_IDS,normalizeCharacter,type Character,type ConditionId} from "@/lib/character";
-import {LOCAL_KEY,loadContentPacks,saveCharacter} from "@/lib/storage";
+import {characterRaw,loadContentPacks,saveCharacter} from "@/lib/storage";
 import {BUILTIN_CONTENT} from "@/lib/content";
 import {deriveSheet,CONDITION_LABELS} from "@/lib/engine";
 import {adjustHitPoints} from "@/lib/adjust-hit-points";
@@ -13,7 +13,7 @@ const icons:Record<ConditionId,string>={
 
 function read(){
   try{
-    const raw=localStorage.getItem(LOCAL_KEY);
+    const raw=characterRaw();
     if(!raw)return null;
     const packs=[BUILTIN_CONTENT,...loadContentPacks().packs];
     const c=normalizeCharacter(JSON.parse(raw),packs);
@@ -34,7 +34,7 @@ export function useMiniSheet(){
   function update(change:(c:Character)=>Character){
     if(!sheet)return false;
     try{
-      if(localStorage.getItem(LOCAL_KEY)!==sheet.raw){
+      if(characterRaw()!==sheet.raw){
         setSheet(read());setError("A karakterlap közben változott. Ellenőrizd az értékeket és próbáld újra.");return false;
       }
       const next=change(sheet.c);
@@ -54,7 +54,7 @@ type Binding=ReturnType<typeof useMiniSheet>;
 export function MiniVitals({binding,id}:{binding:Binding;id:string}){
   const [amount,setAmount]=useState("1");
   const {sheet,update,error}=binding;
-  if(!sheet)return <small>Hozzárendeléshez előbb ments egy helyi karakterlapot.</small>;
+  if(!sheet)return <small>A szék menüjében válassz karaktert a hozzárendeléshez.</small>;
   const {c,max}=sheet,linked=c.linkedMiniId===id;
   const n=Number(amount),invalid=!Number.isSafeInteger(n)||n<=0||max<=0;
   const name=c.name||"Névtelen karakter";

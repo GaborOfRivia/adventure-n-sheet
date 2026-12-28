@@ -1,3 +1,6 @@
+import {activeHero,chooseHero,syncHero} from "@/lib/accountHeroes";
+import {getOnlineAuthClient} from "@/lib/onlineAuthClient";
+import {useState} from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -139,8 +142,43 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <>
         <Outlet />
+        <CharacterSync />
         <DiceAnimationOverlay />
       </>
     </QueryClientProvider>
   );
+}
+
+function CharacterSync(){
+  const [,render]=useState(0);
+  useEffect(()=>{
+    const refresh=()=>render(n=>n+1);
+    const warn=(e:BeforeUnloadEvent)=>{if(activeHero()?.dirty){e.preventDefault();e.returnValue=true;}};
+    const sub=getOnlineAuthClient()?.auth.onAuthStateChange((event,session)=>{
+      const item=activeHero();
+      if(item&&(event==="SIGNED_OUT"||session?.user.id!==item.owner_id)){
+        chooseHero(null);
+        window.location.reload();
+      }
+    });
+    window.addEventListener("ans-sheet-sync",refresh);
+    window.addEventListener("beforeunload",warn);
+    return ()=>{
+      sub?.data.subscription.unsubscribe();
+      window.removeEventListener("ans-sheet-sync",refresh);
+      window.removeEventListener("beforeunload",warn);
+    };
+  },[]);
+  const item=activeHero();
+  if(!item?.dirty)return null;
+  return <aside role="status" style={{position:"fixed",bottom:12,right:12,zIndex:99999,maxWidth:"90vw",padding:"10px 16px",background:"#191524",color:"#f6deb3",border:"1px solid #b78a51",borderRadius:10}}>
+    {item.error||"Mentés…"}
+    {item.error&&<> <button type="button" onClick={()=>void syncHero()}>Újra</button>
+    {" · "}<button type="button" onClick={()=>{
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(item.sheet)],{type:"application/json"}));
+      a.download="karakter.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    }}>Másolat letöltése</button>
+    {" · "}<button type="button" onClick={()=>{if(confirm("Elveted a nem mentett módosításokat?"))chooseHero(null),window.location.reload();}}>Elvetés</button></>}
+  </aside>;
 }

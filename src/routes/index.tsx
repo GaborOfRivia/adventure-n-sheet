@@ -1,3 +1,4 @@
+import {activeHero,startCharacterEditor} from "@/lib/accountHeroes";
 import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
 import { pickMapPoint, cancelMapPointPicker } from "@/lib/map-point-picker";
 import { resolveSpellEffectStyle } from "@/lib/spell-visual-effects";
@@ -706,8 +707,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     return () => { cancelled = true; ++request; offReady(); offItems(); };
   }, [obr, hydrated, character.linkedToken, character.linkedTokenSceneChoices]);
 
+  const firstSheet = useRef(true);
   useEffect(() => {
     if (!hydrated) return;
+    if (firstSheet.current && activeHero()) {
+      firstSheet.current = false;
+      if (startCharacterEditor()) openEditor();
+      return;
+    }
     if (obr) void savePlayerCharacter(obr, character).catch((error) => {
       console.error("Karakter mentése Owlbear metaadatba nem sikerült.", error);
       if (character.linkedToken) setCharacterTokenNotice("A karakterlap mentése az Owlbearbe sikertelen. A tokenkapcsolat újratöltéskor elveszhet.");

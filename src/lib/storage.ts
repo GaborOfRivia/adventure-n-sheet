@@ -1,3 +1,5 @@
+import {activeHero,writeHero} from "./accountHeroes";
+import {getOnlineAuthClient} from "./onlineAuthClient";
 import { normalizeCharacter, type Character } from "./character";
 import { validateContentPack, type ContentPack } from "@/types/rules";
 import { SRD_CONTENT } from "./rules";
@@ -5,10 +7,16 @@ import { SRD_CONTENT } from "./rules";
 export const LOCAL_KEY = "dnd5e-karakterlap/character";
 const CONTENT_KEY = "dnd5e-karakterlap/content-packs";
 
+export function characterRaw(){
+  const hero=activeHero();
+  if(hero)return JSON.stringify(hero.sheet);
+  return getOnlineAuthClient()?null:window.localStorage.getItem(LOCAL_KEY);
+}
+
 export function loadCharacter(contentPacks: ContentPack[] = [SRD_CONTENT]): Character | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(LOCAL_KEY);
+    const raw = characterRaw();
     return raw ? normalizeCharacter(JSON.parse(raw), contentPacks) : null;
   } catch (error) {
     console.warn("A karakter betöltése nem sikerült.", error);
@@ -65,6 +73,7 @@ export function saveContentPacks(packs: ContentPack[]): boolean {
 export function saveCharacter(c: Character): boolean {
   if (typeof window === "undefined") return false;
   try {
+    if(activeHero()||getOnlineAuthClient())return writeHero(c);
     window.localStorage.setItem(LOCAL_KEY, JSON.stringify(c));
     return true;
   } catch (error) {
