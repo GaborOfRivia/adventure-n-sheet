@@ -162,7 +162,8 @@ export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?
 export function TerrainLayer({control:c,size,camera,view,grid,viewport,editing,shadowAngle=135,shadowLength=0,shadowOpacity=0}:{control:Control;size:Dimensions;camera:MapCamera;view:View;grid:Grid;viewport:RefObject<HTMLDivElement|null>;editing:boolean;shadowAngle?:number;shadowLength?:number;shadowOpacity?:number}){
   const canvas=useRef<HTMLCanvasElement>(null);
   const drag=useRef<{id:string;pointer:number;start:Point;anchor:Point;moved:boolean}|null>(null);
-  const faces=useMemo(()=>[...c.objects,...c.furniture].flatMap(terrainFaces).map(f=>({...f,depth:f.vertices.reduce((sum,v)=>sum+terrainDepth(v,size,camera),0)/f.vertices.length})).sort((a,b)=>a.depth-b.depth),[c.objects,c.furniture,size,camera]);
+  const geometry=useMemo(()=>[...c.objects,...c.furniture].flatMap(terrainFaces),[c.objects,c.furniture]);
+  const faces=useMemo(()=>geometry.map(f=>({...f,depth:f.vertices.reduce((sum,v)=>sum+terrainDepth(v,size,camera),0)/f.vertices.length})).sort((a,b)=>a.depth-b.depth),[geometry,size,camera]);
   useEffect(()=>{
     const el=canvas.current;if(!el||(!c.objects.length&&!c.start))return;
     let ctx:CanvasRenderingContext2D|null;try{ctx=el.getContext("2d");}catch{return;}if(!ctx)return;
@@ -182,10 +183,18 @@ export function TerrainLayer({control:c,size,camera,view,grid,viewport,editing,s
           if(area<0)pts.reverse();
           ctx.moveTo(pts[0].x,pts[0].y);for(const q of pts.slice(1))ctx.lineTo(q.x,q.y);ctx.closePath();
         }
-        ctx.fillStyle="rgba(15,18,28,"+shadowOpacity+")";ctx.fill();
+        // Blur a single silhouette so adjacent faces do not darken each other.
+        ctx.save();
+        ctx.shadowColor="rgba(14,11,19,.65)";
+        ctx.shadowBlur=Math.min(10,Math.max(1.5,grid.size*view.scale*.085))*ratio;
+        ctx.fillStyle="rgba(22,17,27,"+shadowOpacity*.78+")";ctx.fill();ctx.restore();
       }
       for(const f of faces){
-        const pts=f.vertices.map(v=>screen(v,v.z));ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(const q of pts.slice(1))ctx.lineTo(q.x,q.y);ctx.closePath();
+        const pts=f.vertices.map(v=>screen(v,v.z));
+        if(pts.every(p=>p.x < -2)||pts.every(p=>p.y < -2)||pts.every(p=>p.x>w+2)||pts.every(p=>p.y>h+2))continue;
+        if(camera.mode==="top"&&f.vertices.some(v=>v.z!==f.vertices[0].z)&&
+          (pts.every(p=>p.x===pts[0].x)||pts.every(p=>p.y===pts[0].y)))continue;
+        ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(const q of pts.slice(1))ctx.lineTo(q.x,q.y);ctx.closePath();
         ctx.fillStyle=f.color;ctx.fill();if(f.edge){ctx.strokeStyle=f.edge;ctx.lineWidth=Math.max(.4,Math.min(1.2,view.scale));ctx.stroke();}
       }
       if(c.preview){
@@ -199,7 +208,7 @@ export function TerrainLayer({control:c,size,camera,view,grid,viewport,editing,s
     };
     render();const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(render):null;observer?.observe(el);
     return()=>{observer?.disconnect();ctx?.clearRect(0,0,el.width,el.height);};
-  },[faces,c.objects.length,c.start,c.preview,size,camera,view,shadowAngle,shadowLength,shadowOpacity]);
+  },[faces,c.objects.length,c.start,c.preview,size,camera,view,grid.size,shadowAngle,shadowLength,shadowOpacity]);
   const point=(e:PointerEvent)=>{const bounds=viewport.current?.getBoundingClientRect();return bounds?unprojectMapPoint({x:(e.clientX-bounds.left-view.x)/view.scale,y:(e.clientY-bounds.top-view.y)/view.scale},size,camera):null;};
   function end(e:PointerEvent){e.stopPropagation();if(drag.current?.pointer===e.pointerId){const {id,moved}=drag.current;drag.current=null;if(!moved)return;const o=c.objects.find(o=>o.id===id);if(o)c.patch(id,snapTerrain(o,grid,size,c.snap));else c.save();}}
   return <div className="ans-terrain-layer"><canvas ref={canvas} aria-hidden="true"/>
