@@ -1,3 +1,5 @@
+import {floorObject,materials} from "./roomMaterials";
+import {sanitizeTerrain} from "./battlemapTerrain";
 import { expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { DEFAULT_GRID } from "./battlemapMath";
@@ -41,8 +43,28 @@ it("previews without writing, saves once and undoes only new walls",()=>{
   expect(save).not.toHaveBeenCalled();
   act(()=>result.current.buildRoom());
   expect(save).toHaveBeenCalledTimes(1);
-  expect(result.current.objects).toHaveLength(4);
+  expect(result.current.objects).toHaveLength(5);
+  const floor=result.current.selected!;
+  expect(floor).toMatchObject({kind:"floor",material:"stone",length:210,depth:140,x:0,y:0});
+  act(()=>result.current.patch(floor.id,{material:"wood"}));
+  expect(sanitizeTerrain(JSON.parse(localStorage.getItem("ans.vtt.terrain.room-test")!))[4].material).toBe("wood");
   act(()=>result.current.undoRoom());
   expect(result.current.objects).toHaveLength(0);
   localStorage.removeItem("ans.vtt.terrain.room-test");
+});
+
+it("validates the six finishes and rejects broken floor data",()=>{
+  const floor=floorObject(0,0,70,140,70,"grass");
+  expect(sanitizeTerrain(Object.keys(materials).map(material=>({...floor,material})))).toHaveLength(6);
+  expect(sanitizeTerrain([{...floor,depth:-1},{...floor,material:"unknown"}])).toEqual([]);
+});
+
+it("keeps the original art when no finish is chosen",()=>{
+  const {result}=renderHook(()=>useTerrain("uncovered",DEFAULT_GRID));
+  act(()=>{result.current.beginRoom();result.current.setMaterial("");});
+  act(()=>result.current.place(a,size));
+  act(()=>result.current.place(b,size));
+  act(()=>result.current.buildRoom());
+  expect(result.current.objects.map(o=>o.kind)).toEqual(["wall","wall","wall","wall"]);
+  localStorage.removeItem("ans.vtt.terrain.uncovered");
 });
