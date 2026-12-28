@@ -1,3 +1,4 @@
+import {rememberTargets} from "./monkTargets";
 import {shelfDrag} from "./MiniShelf";
 import {MiniPlacement,miniGroup} from "./MiniPlacement";
 import {LandscapeLayer} from "./LandscapeLayer";
@@ -126,6 +127,10 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const [placing,setPlacing]=useState<MapToken|null>(null);
   useEffect(()=>{setPlacing(null);},[asset?.id]);
   const tokenControl=useMapTokens(asset ? floorKey(mapIdentity(asset)) : null);
+  const targetSource=tokenControl.binding?.sheet?.c.linkedMiniId;
+  useEffect(()=>{
+    rememberTargets(tokenControl.ready?tokenControl.tokens:[],grid.size);
+  },[tokenControl.ready,tokenControl.tokens,grid.size,targetSource]);
   const [vfxOpen,setVfxOpen]=useState(initialTool==="effects");
   const vfx=useBattlemapVfx(asset ? floorKey(mapIdentity(asset)) : null,grid.size);
   const [terrainOpen,setTerrainOpen]=useState(false);
