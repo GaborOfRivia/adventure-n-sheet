@@ -90,9 +90,12 @@ export function LightingLayer({control:c,tokens,terrain,size,camera,view,mode,st
           ctx.globalCompositeOperation="destination-out";gradient.addColorStop(0,`rgba(0,0,0,${intensity})`);gradient.addColorStop(.55,`rgba(0,0,0,${intensity*.65})`);
         }else{
           ctx.globalCompositeOperation="source-over";const alpha=(n:number)=>Math.round(n*255).toString(16).padStart(2,"0");
-          gradient.addColorStop(0,light.color+alpha(intensity*.35));gradient.addColorStop(.5,light.color+alpha(intensity*.15));
+          gradient.addColorStop(0,light.color+alpha(intensity*.56));
+          gradient.addColorStop(.12,light.color+alpha(intensity*.39));
+          gradient.addColorStop(.42,light.color+alpha(intensity*.19));
+          gradient.addColorStop(.78,light.color+alpha(intensity*.045));
         }
-        gradient.addColorStop(1,"transparent");ctx.fillStyle=gradient;ctx.fillRect(-radius,-radius,2*radius,2*radius);ctx.restore();
+        gradient.addColorStop(1,cut?"transparent":light.color+"00");ctx.fillStyle=gradient;ctx.fillRect(-radius,-radius,2*radius,2*radius);ctx.restore();
       }
       if(mode!=="day")for(const {light,points} of polygons)paint(light,points,true);
       for(const {light,points} of polygons)paint(light,points,false);
