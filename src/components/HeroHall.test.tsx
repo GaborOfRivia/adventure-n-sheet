@@ -12,7 +12,7 @@ const db=vi.hoisted(()=>({
 }));
 vi.mock("@/lib/onlineAuthClient",()=>({getOnlineAuthClient:()=>db}));
 const row={id:"hero",owner_id:"owner",revision:1,sheet:{...defaultCharacter(),name:"Rúna"}};
-afterEach(()=>{cleanup();chooseHero(null);vi.clearAllMocks();});
+afterEach(()=>{cleanup();vi.restoreAllMocks();chooseHero(null);vi.clearAllMocks();});
 it("creates from an empty roster and starts the editor once",async()=>{
   db.order.mockResolvedValue({data:[]});
   db.single.mockResolvedValue({data:row});
@@ -28,11 +28,18 @@ it("creates from an empty roster and starts the editor once",async()=>{
   expect(startCharacterEditor()).toBe(false);
 });
 it("switches the active sheet and only deletes on confirmation",async()=>{
+  vi.spyOn(HTMLCanvasElement.prototype,"getContext").mockReturnValue({createImageData:(w:number,h:number)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:vi.fn()} as unknown as CanvasRenderingContext2D);
   chooseHero({...row,id:"other"});
   db.order.mockResolvedValue({data:[row]});
   db.single.mockResolvedValue({data:{id:"hero"}});
   render(<HeroHall open={vi.fn()} close={vi.fn()}/>);
-  fireEvent.click(await screen.findByText("Rúna"));
+  fireEvent.click((await screen.findAllByText("Rúna"))[0]);
+  expect(activeHero()?.id).toBe("other");
+  fireEvent.click(screen.getByLabelText("Forgatás balra"));
+  expect(screen.getByRole("slider").getAttribute("aria-valuenow")).toBe("330");
+  fireEvent.keyDown(screen.getByRole("slider"),{key:"ArrowRight"});
+  expect(screen.getByRole("slider").getAttribute("aria-valuenow")).toBe("345");
+  fireEvent.click(screen.getByText("Karakterlap megnyitása"));
   expect(activeHero()?.id).toBe("hero");
   fireEvent.click(screen.getByLabelText("Rúna törlése"));
   expect(db.delete).not.toHaveBeenCalled();
