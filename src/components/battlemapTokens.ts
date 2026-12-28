@@ -5,7 +5,7 @@ import {elevationPixels,type ElevationMode} from "./battlemapElevation";
 import type {Senses} from "./battlemapVision";
 
 export type TokenMedia = { blob: Blob; name: string; kind: MapMediaKind };
-export type MapToken = Point & { id: string; name: string; style: "portrait" | "topdown"; scale: number; rotation: number; top?: TokenMedia; standee?: TokenMedia; senses?:Senses; invisible?:boolean; illusion?:boolean; grounded?:boolean; elevation?:number; movementMode?:ElevationMode };
+export type MapToken = Point & { hero?:import("./tabletopHeroes").Hero; id: string; name: string; style: "portrait" | "topdown"; scale: number; rotation: number; top?: TokenMedia; standee?: TokenMedia; senses?:Senses; invisible?:boolean; illusion?:boolean; grounded?:boolean; elevation?:number; movementMode?:ElevationMode };
 export const MAX_TOKEN_BYTES = 20 * 1024 * 1024;
 export const TOKEN_ACCEPT = "image/png,image/jpeg,image/webp,image/gif,video/webm,video/mp4,.png,.jpg,.jpeg,.webp,.gif,.webm,.mp4";
 

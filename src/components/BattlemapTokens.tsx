@@ -1,3 +1,5 @@
+import {heroMesh,type Hero} from "./tabletopHeroes";
+import {paint} from "./miniProjection";
 import {PortraitStudio,type PortraitPair} from "./PortraitStudio";
 import {miniKeys,minis,miniUrl,miniPair,type Mini} from "./miniaturePack";
 
@@ -84,7 +86,7 @@ export function TokenPanel({control,size,grid,barriers=[]}:{control:Controller;s
           if(found){placed=true;break;}
         }
         if(!placed)return prev;
-        return [...prev,{id,name,style:"topdown",scale:1,rotation:0,...point,...media}];
+        return [...prev,{id,name,style:"topdown",scale:1,...point,...media,rotation:custom?.hero?((custom.rotation??0)+180)%360-180:0}];
       });
       if(!placed){control.setMessage("Nincs elég szabad hely a térkép közepén.");return false;}
       control.select(id);control.setMessage("");return true;
@@ -100,7 +102,7 @@ export function TokenPanel({control,size,grid,barriers=[]}:{control:Controller;s
     if(!file||!t)return;
     const media=tokenMedia(file);
     if(!media){control.setMessage("PNG, JPG, WebP, GIF, WebM vagy MP4, legfeljebb 20 MB/tokenkép.");return;}
-    control.setMessage("");control.patch(t.id,{[slot]:media});
+    control.setMessage("");control.patch(t.id,{[slot]:media,...(slot==="standee"?{hero:undefined}:{})});
   }
   return <section className="ans-token-panel" aria-label="Tokenek beállításai">
     <div className="ans-token-tools">
@@ -128,7 +130,7 @@ export function TokenPanel({control,size,grid,barriers=[]}:{control:Controller;s
       <label>2D tokenkép <input aria-label="2D tokenkép" type="file" accept={TOKEN_ACCEPT} onChange={e=>{upload(e.target.files?.[0],"top");e.target.value="";}}/><small>{t.top?.name??"Nincs kép"}</small></label>
       <label>Standee kép <input aria-label="Standee kép" type="file" accept={TOKEN_ACCEPT} onChange={e=>{upload(e.target.files?.[0],"standee");e.target.value="";}}/><small>{t.standee?.name??"A 2D képet használja"}</small></label>
       <label>Méret ({t.scale.toFixed(1)} mező) <input type="range" min={.5} max={4} step={.5} value={t.scale} onChange={e=>control.patch(t.id,{scale:Number(e.target.value)})}/></label>
-      <label>2D forgatás ({t.rotation}°) <input type="range" min={-180} max={180} value={t.rotation} onChange={e=>control.patch(t.id,{rotation:Number(e.target.value)})}/></label>
+      <label>{t.hero?"Figura forgatása":"2D forgatás"} ({t.rotation}°) <input type="range" min={-180} max={180} value={t.rotation} onChange={e=>control.patch(t.id,{rotation:Number(e.target.value)})}/></label>
       <label><input type="checkbox" checked={t.invisible===true} onChange={e=>control.patch(t.id,{invisible:e.target.checked})}/> Láthatatlan</label>
       <label><input type="checkbox" checked={t.illusion===true} onChange={e=>control.patch(t.id,{illusion:e.target.checked})}/> Illúzió</label>
       <label>Mozgásmód <select value={tokenMovementMode(t)} onChange={e=>{const mode=e.target.value as ElevationMode;setHeight(mode==="ground"?0:tokenElevation(t)||5,mode);}}><option value="ground">Talajon</option><option value="flying">Repül</option><option value="hovering">Lebeg</option></select></label>
@@ -141,6 +143,27 @@ export function TokenPanel({control,size,grid,barriers=[]}:{control:Controller;s
     {control.message&&<span role="alert">{control.message}</span>}
   </section>;
 }
+// Share geometry across matching copies. Keep only a small number of palettes in memory.
+const meshes=new Map<string,ReturnType<typeof heroMesh>>();
+function TableFigure({hero,camera,rotation,width}:{hero:Hero;camera:MapCamera;rotation:number;width:number}){
+  const ref=useRef<HTMLCanvasElement>(null);
+  const resolution=width>135?240:width>65?144:96;
+  const {type,cloth,rim}=hero;
+  useEffect(()=>{
+    const canvas=ref.current;if(!canvas)return;
+    const key=[type,cloth,rim].join("/");
+    let mesh=meshes.get(key);
+    if(!mesh){
+      mesh=heroMesh({type,cloth,rim});
+      if(meshes.size>=6)meshes.delete(meshes.keys().next().value!);
+      meshes.set(key,mesh);
+    }
+    paint(canvas,mesh,-(camera.yaw+rotation)*Math.PI/180,false,(90-camera.tilt)*Math.PI/180);
+  },[type,cloth,rim,camera.yaw,camera.tilt,rotation,resolution]);
+  return <canvas aria-hidden="true" data-hero={type} width={resolution} height={Math.round(resolution*1.92)}
+    style={{position:"absolute",width:"136%",height:"auto",maxWidth:"none",left:"-18%",top:"100%",transform:"translateY(-71%)",pointerEvents:"none",filter:"drop-shadow(0 3px 2px #15101580)"}}/>;
+}
+
 function TokenPicture({media,name}:{media:TokenMedia|undefined;name:string}){
   const [url,setUrl]=useState("");const [failed,setFailed]=useState(false);
   useEffect(()=>{
@@ -179,7 +202,8 @@ export function TokenLayer({control,size,grid,camera,view,viewport,onSelect,visi
         onPointerMove={e=>{e.stopPropagation();const d=drag.current,p=point(e,d?.z);if(locked||!d||d.pointer!==e.pointerId||d.id!==token.id||!p)return;if(Math.hypot(p.x-d.start.x,p.y-d.start.y)*view.scale>4)moved.current=true;const next=moveWithCollision(d.last,{x:d.anchor.x+p.x-d.start.x,y:d.anchor.y+p.y-d.start.y},footprintRadius(grid.size,token.scale),barriers,size,elevationPixels(token,grid.size));d.last=next.point;control.patch(token.id,next.point,false);}}
         onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
         onKeyDown={e=>{const delta:Record<string,Point>={ArrowLeft:{x:-grid.size,y:0},ArrowRight:{x:grid.size,y:0},ArrowUp:{x:0,y:-grid.size},ArrowDown:{x:0,y:grid.size}};if(locked)return;if(delta[e.key]){e.preventDefault();e.stopPropagation();const p=delta[e.key];const next=moveWithCollision(token,{x:token.x+p.x,y:token.y+p.y},footprintRadius(grid.size,token.scale),barriers,size,elevationPixels(token,grid.size));control.patch(token.id,next.point);onMoveEnd?.(token.id,token,next.point);}}}>
-        <TokenPicture media={displayedMedia(token,camera)} name={token.name}/>
+        {tilted&&token.hero?<TableFigure hero={token.hero} camera={camera} rotation={token.rotation} width={width}/>:
+          <TokenPicture media={displayedMedia(token,camera)} name={token.name}/>} 
       </button>{elevated&&<span className="ans-altitude-badge" data-token-altitude={token.id} style={{left,top:top+(tilted?0:width*.55)}}>{altitude} láb · {tokenMovementMode(token)==="hovering"?"lebeg":"repül"}</span>}</Fragment>;
     })}
   </div>;
