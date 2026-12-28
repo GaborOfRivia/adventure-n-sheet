@@ -1,15 +1,15 @@
 import {tint,type Triangle,type Vec} from "./portraitSculpt";
 
 // Depth-buffered projection also works in a browser without a WebGL context.
-export function raster(faces:Triangle[],width:number,height:number,yaw:number,top=false){
+export function raster(faces:Triangle[],width:number,height:number,yaw:number,top=false,tableTilt?:number){
   const pixels=new Uint8ClampedArray(width*height*4);
   const depth=new Float32Array(width*height).fill(-Infinity);
-  const scale=top?width/2.09:Math.min(height/3.91,width/2.52);
-  const a=Math.cos(yaw),b=Math.sin(yaw),tilt=top?Math.PI/2:.2;
+  const scale=tableTilt!==undefined?width/2.5:top?width/2.09:Math.min(height/3.91,width/2.52);
+  const a=Math.cos(yaw),b=Math.sin(yaw),tilt=tableTilt??(top?Math.PI/2:.2);
   const c=Math.cos(tilt),s=Math.sin(tilt);
   const project=([x,y,z]:Vec):Vec=>{
     const f=z*a-x*b;
-    return [width/2+(x*a+z*b)*scale,height/2-((y-1.6)*c-f*s)*scale,f*c+y*s];
+    return [width/2+(x*a+z*b)*scale,tableTilt===undefined?height/2-((y-1.6)*c-f*s)*scale:height*.71-(y*c-f*s)*scale,f*c+y*s];
   };
   for(const [v0,v1,v2,color] of faces){
     const [x,y,z]=project(v0),[x1,y1,z1]=project(v1),[x2,y2,z2]=project(v2);
@@ -31,11 +31,11 @@ export function raster(faces:Triangle[],width:number,height:number,yaw:number,to
   return pixels;
 }
 
-export function paint(canvas:HTMLCanvasElement,faces:Triangle[],yaw:number,top=false){
+export function paint(canvas:HTMLCanvasElement,faces:Triangle[],yaw:number,top=false,tableTilt?:number){
   const ctx=canvas.getContext("2d");
   if(!ctx)throw Error("Canvas unavailable");
   const frame=ctx.createImageData(canvas.width,canvas.height);
-  frame.data.set(raster(faces,canvas.width,canvas.height,yaw,top));
+  frame.data.set(raster(faces,canvas.width,canvas.height,yaw,top,tableTilt));
   ctx.putImageData(frame,0,0);
 }
 
