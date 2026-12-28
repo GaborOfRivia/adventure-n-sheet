@@ -31,7 +31,14 @@ export function sculpt(pixels:Uint8ClampedArray,kind:Mini,cloth:number,base:numb
     let bottom=row(rings[0]);
     for(const ring of rings.slice(1)){
       const top=row(ring);
-      for(let i=0;i<n;i++){const j=(i+1)%n;quad(bottom[i],bottom[j],top[j],top[i],color);}
+      for(let i=0;i<n;i++){
+        const j=(i+1)%n;
+        // A collapsed ring is one pole, so a fan needs only one triangle per side.
+        if(bottom[i][0]!==bottom[j][0]||bottom[i][2]!==bottom[j][2])
+          faces.push([bottom[i],bottom[j],top[j],color]);
+        if(top[i][0]!==top[j][0]||top[i][2]!==top[j][2])
+          faces.push([bottom[i],top[j],top[i],color]);
+      }
       bottom=top;
     }
   }
