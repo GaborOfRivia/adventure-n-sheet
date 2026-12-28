@@ -232,7 +232,8 @@ describe("battlemap workspace",()=>{
     const buttons=()=>[...container.querySelectorAll("button")];
     const click=async(name:string)=>{await act(async()=>buttons().find(b=>b.textContent===name)!.click());};
     await click("Tereptárgyak");
-    expect(container.querySelectorAll(".ans-terrain-presets button")).toHaveLength(14);
+    expect(container.querySelectorAll(".ans-terrain-presets button")).toHaveLength(15);
+    expect(container.querySelector(".ans-terrain-presets")?.textContent).toContain("Ablakkeret");
     await click("Tereptárgy elhelyezése");
     const viewport=container.querySelector(".ans-map-viewport")!;
     const context=vi.spyOn(HTMLCanvasElement.prototype,"getContext").mockReturnValue(null);
