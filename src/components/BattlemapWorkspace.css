@@ -232,3 +232,6 @@
 .ans-map-local[data-sync=legacy],.ans-map-local[data-sync=offline],.ans-map-local[data-sync=conflict],.ans-map-local[data-sync=size]{color:#ffd697;max-width:min(100%,520px)}
 .ans-map-sync-button{border:1px solid #977144;background:#382c20;color:#f5e2c1;border-radius:4px;padding:5px 8px;min-height:32px;font:inherit;cursor:pointer}
 @media(max-width:600px){.ans-map-local[data-sync=legacy],.ans-map-local[data-sync=offline],.ans-map-local[data-sync=conflict],.ans-map-local[data-sync=size]{flex-basis:100%;margin-left:0}}
+
+/* Match the media stacking level so later floor layers cover the image but stay below the grid. */
+.ans-map-plane > [data-room-floor]{z-index:1}
