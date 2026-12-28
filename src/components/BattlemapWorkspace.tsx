@@ -1,3 +1,4 @@
+import {createLight} from "./battlemapLighting";
 import {texture,type Material} from "./roomMaterials";
 import { captureLayers, restoreLayers } from "./floorLayers";
 import { readUvtt } from "@/lib/uvttImport";
@@ -116,7 +117,9 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const [shadows,setShadows]=useState(true);
   const localLights=useMapLighting(asset ? floorKey(mapIdentity(asset)) : null,grid.size,layerRevision,saveLayers);
   const [visionOpen,setVisionOpen]=useState(false);
-  const vision=useVision({key:asset?floorKey(mapIdentity(asset)):null,tokens:tokenControl.tokens,terrain:terrain.objects,lights:localLights.lights,size,grid:grid.size,mode:lighting});
+  const sceneLights=useMemo(()=>[...localLights.lights,...terrain.objects.filter(o=>o.kind==="lamp")
+    .map(o=>createLight("lantern",o,o.unit,"lamp-"+o.id))].slice(0,MAX_LIGHTS),[localLights.lights,terrain.objects]);
+  const vision=useVision({key:asset?floorKey(mapIdentity(asset)):null,tokens:tokenControl.tokens,terrain:terrain.objects,lights:sceneLights,size,grid:grid.size,mode:lighting});
   const activeFloor=book.floors.find(f=>f.id===asset?.id);
   useEffect(()=>{
     const next=follow.current;if(next&&next.floor===asset?.id&&tokenControl.ready){
@@ -401,9 +404,9 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     if(!observer||!source)return null;
     if(asset.kind==="image"&&(!(source as HTMLImageElement).complete||!(source as HTMLImageElement).naturalWidth))return null;
     if(asset.kind==="video"&&(source as HTMLVideoElement).readyState<2)return null;
-    const sight=computeVision(observer,tokenControl.tokens,terrain.objects,localLights.lights,size,grid.size,lighting);
+    const sight=computeVision(observer,tokenControl.tokens,terrain.objects,sceneLights,size,grid.size,lighting);
     const regions=sight.regions,point={x:observer.x,y:observer.y};
-    const presentation={lighting:fogLighting(tokenControl.tokens,terrain.objects,localLights.lights,size,lighting,lightStrength),markers:fogMarkers(observer,tokenControl.tokens,sight,size,grid.size)};
+    const presentation={lighting:fogLighting(tokenControl.tokens,terrain.objects,sceneLights,size,lighting,lightStrength),markers:fogMarkers(observer,tokenControl.tokens,sight,size,grid.size)};
     const floors=terrain.objects.filter(o=>o.kind==="floor");
     return {revision:fogRevision(size,regions,point,presentation)+JSON.stringify(floors),capture:previous=>renderFogFrame(source,size,regions,point,previous,presentation,floors)};
   }
@@ -579,7 +582,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
       {size&&<TerrainLayer control={terrain} size={size} camera={camera} view={view} grid={grid} viewport={viewport} editing={terrainOpen} shadowAngle={shadowAngle} shadowLength={lighting==="dusk"?2:lighting==="day"?.65:0} shadowOpacity={shadows&&lighting!=="night"?.35*lightStrength/100:0}/>}
       {size&&<TokenLayer control={tokenControl} size={size} grid={grid} camera={camera} view={view} viewport={viewport} onSelect={()=>{if(!drawerOpen)setTokenOpen(true);}} barriers={barriers} locked={transferring||!!draft} onMoveEnd={portalMove} visible={vision.vision?t=>{const d=vision.vision?.detections.get(t.id);return !!d&&d!=="tremorsense";}:undefined}/>}
       {size&&<BattlemapVfxLayer control={vfx} size={size} camera={camera} view={view}/>}
-      {size&&<LightingLayer control={localLights} tokens={tokenControl.tokens} terrain={terrain.objects} size={size} camera={camera} view={view} mode={lighting} strength={lightStrength} editing={lightingOpen} sight={vision.vision?.special}/> }
+      {size&&<LightingLayer control={{...localLights,lights:sceneLights}} tokens={tokenControl.tokens} terrain={terrain.objects} size={size} camera={camera} view={view} mode={lighting} strength={lightStrength} editing={lightingOpen} sight={vision.vision?.special}/> }
       {size&&vision.vision&&<VisionLayer vision={vision.vision} cells={vision.remember?vision.cells:[]} tokens={tokenControl.tokens} size={size} camera={camera} view={view}/> }
       {size&&!terrainOpen&&!vfxOpen&&!lightingOpen&&<DoorControls doors={terrain.objects.filter(o=>o.kind==="door"&&doorVisible(o))} size={size} camera={camera} view={view} toggle={toggleDoor}/>}
       {size&&activeFloor&&<PortalLayer book={book} active={activeFloor} size={size} camera={camera} view={view} canSee={vision.vision?p=>!!vision.vision?.regions.some(r=>inRegion(p,r)):undefined}/>}
