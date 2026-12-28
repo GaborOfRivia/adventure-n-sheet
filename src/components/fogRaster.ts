@@ -1,3 +1,5 @@
+import {paintFloors} from "./roomMaterials";
+import type {TerrainObject} from "./battlemapTerrain";
 import type {Dimensions,Point} from "./battlemapMath";
 import type {Region} from "./battlemapVision";
 import type {FogLighting,FogMarker,FogPresentation} from "./fogScene";
@@ -86,7 +88,7 @@ function paintMarker(ctx:CanvasRenderingContext2D,marker:FogMarker,out:Dimension
   ctx.lineWidth=2;ctx.stroke();
   if(marker.kind!=="normal"){ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fillStyle=ctx.strokeStyle;ctx.fill();}
 }
-export async function renderFogFrame(source:HTMLImageElement|HTMLVideoElement,size:Dimensions,regions:readonly Region[],observer?:Point,previous:Promise<Blob|undefined>=Promise.resolve(undefined),presentation?:FogPresentation):Promise<FogFrame>{
+export async function renderFogFrame(source:HTMLImageElement|HTMLVideoElement,size:Dimensions,regions:readonly Region[],observer?:Point,previous:Promise<Blob|undefined>=Promise.resolve(undefined),presentation?:FogPresentation,floors:readonly TerrainObject[]=[]):Promise<FogFrame>{
   const out=fogRasterSize(size);
   const current=canvasAt(out,true);
   const ctx=current.ctx;
@@ -100,7 +102,7 @@ export async function renderFogFrame(source:HTMLImageElement|HTMLVideoElement,si
   for(const region of opticalRegions(regions)){
     ctx.save();clip(region.points);if(region.clip)clip(region.clip);
     ctx.fillStyle="#000";ctx.fillRect(0,0,size.width,size.height);
-    ctx.drawImage(source,0,0,size.width,size.height);ctx.restore();
+    ctx.drawImage(source,0,0,size.width,size.height);paintFloors(ctx,floors);ctx.restore();
   }
   if(presentation)paintLighting(current,out,size,regions,presentation.lighting);
   const memory=canvasAt(out,false);

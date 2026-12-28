@@ -1,3 +1,4 @@
+import {texture,type Material} from "./roomMaterials";
 import { captureLayers, restoreLayers } from "./floorLayers";
 import { readUvtt } from "@/lib/uvttImport";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
@@ -32,6 +33,18 @@ import type { RoomAppearance } from "./roomAppearanceModel";
 const GRID_KEY = "ans.vtt.grid";
 const CAMERA_KEY = "ans.vtt.camera";
 const ACCEPT = "image/png,image/jpeg,image/webp,image/gif,video/webm,video/mp4,.png,.jpg,.jpeg,.webp,.gif,.webm,.mp4,.uvtt,.dd2vtt,.df2vtt";
+
+function FloorSurface({x,y,width,height,unit,material,size,preview=false}:{
+  x:number;y:number;width:number;height:number;unit:number;material:Material;size:Dimensions;preview?:boolean
+}){
+  const tile=texture(material);
+  if(!tile)return null;
+  return <div aria-hidden="true" data-room-floor={material} style={{
+    position:"absolute",pointerEvents:"none",left:x/size.width*100+"%",top:y/size.height*100+"%",
+    width:width/size.width*100+"%",height:height/size.height*100+"%",opacity:preview?.8:1,
+    backgroundImage:"url("+tile.url+")",backgroundSize:unit*400/width+"% "+unit*400/height+"%"
+  }}/>;
+}
 
 function MapGrid({ grid, size }: { grid: Grid; size: Dimensions }) {
   if (grid.kind === "none") return null;
@@ -391,7 +404,8 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     const sight=computeVision(observer,tokenControl.tokens,terrain.objects,localLights.lights,size,grid.size,lighting);
     const regions=sight.regions,point={x:observer.x,y:observer.y};
     const presentation={lighting:fogLighting(tokenControl.tokens,terrain.objects,localLights.lights,size,lighting,lightStrength),markers:fogMarkers(observer,tokenControl.tokens,sight,size,grid.size)};
-    return {revision:fogRevision(size,regions,point,presentation),capture:previous=>renderFogFrame(source,size,regions,point,previous,presentation)};
+    const floors=terrain.objects.filter(o=>o.kind==="floor");
+    return {revision:fogRevision(size,regions,point,presentation)+JSON.stringify(floors),capture:previous=>renderFogFrame(source,size,regions,point,previous,presentation,floors)};
   }
   function moveRemoteToken(id:string,x:number,y:number){
     if(!size||!activeFloor||!tokenControl.ready||draft||transferRef.current)return;
@@ -554,6 +568,11 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
         <div className="ans-map-plane" data-raster-ready={rasterReady} data-mode={camera.mode} data-floor-transition={transition==="none"?"instant":book.depth.mode} data-floor-direction={transition} style={projectionStyle} key={asset.id??asset.name}>
         {asset.kind==="image"?<img ref={mapImage} key={url} src={url} alt="Feltöltött térkép" draggable={false} onLoad={event=>mediaReady(asset,event.currentTarget.naturalWidth,event.currentTarget.naturalHeight)} onError={()=>mediaError(asset)} />
         :<video key={url} ref={video} src={url} autoPlay loop muted playsInline disablePictureInPicture onLoadedMetadata={event=>mediaReady(asset,event.currentTarget.videoWidth,event.currentTarget.videoHeight)} onPlay={()=>setVideoPlaying(true)} onPause={()=>setVideoPlaying(false)} onError={()=>mediaError(asset)} />}
+        {size&&terrain.objects.map(o=>o.kind==="floor"&&o.depth&&o.material?
+          <FloorSurface key={o.id} x={o.x} y={o.y} width={o.length} height={o.depth} unit={o.unit} material={o.material} size={size}/>:null)}
+        {size&&terrain.preview&&terrain.material&&<FloorSurface preview size={size} material={terrain.material}
+          x={terrain.preview.corners[0].x} y={terrain.preview.corners[0].y} unit={grid.size}
+          width={terrain.preview.columns*grid.size} height={terrain.preview.rows*grid.size}/>}
         {size&&<MapGrid grid={grid} size={size}/>}
         </div>
       </div>}
