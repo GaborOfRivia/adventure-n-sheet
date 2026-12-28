@@ -1,4 +1,4 @@
-import type {Mesh, Object3D, MeshStandardMaterial} from "three";
+import type {Mesh, Object3D, MeshStandardMaterial, Texture} from "three";
 import type {Face} from "./battlemapTerrain";
 
 // Static, low-poly assets bundled with the app. No runtime model URLs from map saves.
@@ -13,7 +13,7 @@ export async function loadMiniature(path:string) {
       if(!mesh.isMesh)return;
       mesh.geometry.dispose();
       for(const m of [mesh.material].flat()){
-        for(const value of Object.values(m))if(value?.isTexture)value.dispose();
+        for(const value of Object.values(m))if((value as Texture | null)?.isTexture)(value as Texture).dispose();
         m.dispose();
       }
     });
