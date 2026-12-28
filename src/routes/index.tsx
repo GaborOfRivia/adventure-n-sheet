@@ -1,4 +1,5 @@
-import {attackBudget,canAttack,eligibleStun,recoverPerfectFocus} from "@/lib/monkTurn";
+import {manualAbilityLimit} from "@/lib/character";
+import {attackBudget,canAttack,eligibleStun,recoverPerfectFocus,survivorSave} from "@/lib/monkTurn";
 import {recentTargets} from "@/components/monkTargets";
 import {artsBlock,elements as strikeElements,fistId,monkStrikes,spendFlurry} from "@/lib/monkStrikes";
 import {monkMartialArtsDieSides} from "@/lib/monk";
@@ -475,7 +476,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [expandedClericSpellId, setExpandedClericSpellId] = useState<string | null>(null);
   const [selectedClericSpellId, setSelectedClericSpellId] = useState("");
   const [spellCastNotice, setSpellCastNotice] = useState<string | null>(null);
-  const [monkUncannyMetabolismOffered, setMonkUncannyMetabolismOffered] = useState(false);
+  const [initiativeFocus, setInitiativeFocus] = useState<number | null>(null);
+  const monkUncannyMetabolismOffered = initiativeFocus !== null;
   const [monkDeflectIncomingDamage, setMonkDeflectIncomingDamage] = useState(0);
   const [monkSlowFallIncomingDamage, setMonkSlowFallIncomingDamage] = useState(0);
   const [monkEvasionIncomingDamage, setMonkEvasionIncomingDamage] = useState(0);
@@ -2055,7 +2057,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     sourceStrike(null);nameStun("");lockVictim("");
     setMonkDeflectCanRedirect(false);setMonkDeflectRedirectRoll(null);setMonkDeflectRemainingDamage(null);
     setMonkRedirectTargetVisible(false);setMonkRedirectTargetTotalCover(false);
-    if(monkUncannyMetabolismOffered){setCharacter(prev=>recoverPerfectFocus(prev,monkLevel));setMonkUncannyMetabolismOffered(false);}
+    if(monkUncannyMetabolismOffered){setCharacter(prev=>recoverPerfectFocus(prev,monkLevel,initiativeFocus ?? undefined));setInitiativeFocus(null);}
     setMonkShadowImprovedStep(false);
     setMonkStunningPendingSave(false);
     setPsiStrikeOpportunity(null);
@@ -3782,8 +3784,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       if (kind === "initiative") {
         const monkMetabolism = derived.resources.find((resource) => resource.id === "monk.uncanny-metabolism");
         const offered = monkCanOfferUncannyMetabolism(monkLevel, monkMetabolism?.current ?? 0, true);
-        setMonkUncannyMetabolismOffered(offered);
+
         const focus = derived.resources.find(resource => resource.id === "monk.monks-focus");
+        setInitiativeFocus(offered && focus ? focus.current : null);
         if (!offered && monkLevel >= 15 && focus && focus.current < 4) {
                     setCharacter(prev=>recoverPerfectFocus(prev,monkLevel));
 
@@ -5385,6 +5388,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             )}            {page === "combat" && monkLevel >= 2 && (() => {
               const focus = derived.resources.find(resource => resource.id === "monk.monks-focus");
               if (!focus) return null;
+              const survivor = survivorSave(rollLog, character.name, Number(monkSurvivorDc));
               const cloak=monkLevel>=17&&character.subclasses?.monk==="warrior-of-shadow"&&(character.monkCloakRounds??0)>0&&!hasIncapacitatingCondition(character.conditions);
               const mercy=derived.resources.find(r=>r.id===mercyPool);
               const enhanced=!!mercy&&mercy.current>0&&enhancedMercy;
@@ -5429,7 +5433,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                               } },
                             };
                           });
-                          setMonkUncannyMetabolismOffered(false);
+                          setInitiativeFocus(null);
                           setSpellCastNotice("Rendkívüli anyagcsere: gyógyulás és a Fókuszpontok visszatöltése rögzítve. Hosszú pihenésenként egyszer használható.");
                         } finally {
                           releaseResource(metabolism.id);
@@ -5438,13 +5442,13 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                     <small>{monkUncannyMetabolismOffered && metabolism.current > 0 ? "Kezdeményezést dobtál: most választhatod a képesség használatát, vagy elhagyhatod." : "A képesség az új kezdeményezésdobás után ajánlható fel."} Visszatölti az összes Fókuszpontot, és 1 Harcművészet-kocka + szerzetesi szint ÉP-t gyógyít. Hosszú pihenésenként egyszer.</small>
                     {monkUncannyMetabolismOffered && <button type="button" className="ddb-secondary-button" onClick={() => {
                     if(pendingRolls>0||reservedResources.current.has(metabolism.id))return;
-                      setMonkUncannyMetabolismOffered(false);
-                      if (monkLevel >= 15 && focus.current < 4) {
-                    setCharacter(prev=>recoverPerfectFocus(prev,monkLevel));
+                      setInitiativeFocus(null);
+                      if (monkLevel >= 15 && initiativeFocus !== null && initiativeFocus < 4 && focus.current < 4) {
+                    setCharacter(prev=>recoverPerfectFocus(prev,monkLevel,initiativeFocus ?? undefined));
 
 
 
-                        setSpellCastNotice("Tökéletes fókusz: a Fókuszpontok 4-re visszatöltve.");
+                        setSpellCastNotice("Tökéletes fókusz · A kezdeményezéskor járó fókuszpontokat visszakaptad.");
                       }
                     }}>Most nem használom</button>}
                   </div>;
@@ -5914,10 +5918,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   <strong>Fegyelmezett túlélő · 14. szint</strong>
                   <small>Sikertelen mentődobás újradobása 1 fókuszpontért. Az új eredményt kell használni.</small>
                   <label>Mentődobás célszáma <input type="number" min="1" max="100" value={monkSurvivorDc} onChange={event => setMonkSurvivorDc(event.currentTarget.value)} /></label>
-                  <button type="button" className="ddb-secondary-button" disabled={!rollReady || pendingRolls > 0 || focus.current < 1 || reservedResources.current.has(focus.id) || rollLog[0]?.kind !== "save" || !rollLog[0]?.target?.startsWith("save.") || rollLog[0]?.natural === undefined || rollLog[0]?.label.startsWith("Fegyelmezett túlélő ·") || !Number.isFinite(Number(monkSurvivorDc)) || Number(monkSurvivorDc) < 1 || Number(monkSurvivorDc) > 100 || (rollLog[0]?.total ?? 0) >= Number(monkSurvivorDc)} onClick={async () => {
-                    const prior = rollLog[0];
+                  <button type="button" className="ddb-secondary-button" disabled={!rollReady || pendingRolls > 0 || focus.current < 1 || reservedResources.current.has(focus.id) || !survivor} onClick={async () => {
+                    const prior = survivor;
                     const dc = Number(monkSurvivorDc);
-                    if (!prior || prior.kind !== "save" || !prior.target?.startsWith("save.") || prior.natural === undefined || prior.label.startsWith("Fegyelmezett túlélő ·") || !Number.isFinite(dc) || dc < 1 || dc > 100 || prior.total >= dc || focus.current < 1 || !rollReady || pendingRolls > 0 || !reserveResource(focus.id)) return;
+                    if (!prior || focus.current < 1 || !rollReady || pendingRolls > 0 || !reserveResource(focus.id)) return;
                     try {
                       const reroll = await performRoll(`1d20${signed(prior.modifier)}`, `Fegyelmezett túlélő · ${prior.label}`, "save", false, prior.target, prior.mode);
                       if (!reroll) return;
@@ -10528,7 +10532,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   sourceStrike(null);setMonkStunningHitConfirmed(false);setMonkStunningPendingSave(false);
                   setMonkDeflectCanRedirect(false);setMonkDeflectRemainingDamage(null);setMonkDeflectRedirectRoll(null);
                   setMonkSlowFallRemainingDamage(null);setMonkEvasionRemainingDamage(null);
-                  if(monkUncannyMetabolismOffered){setCharacter(prev=>recoverPerfectFocus(prev,monkLevel));setMonkUncannyMetabolismOffered(false);}
+                  if(monkUncannyMetabolismOffered){setCharacter(prev=>recoverPerfectFocus(prev,monkLevel,initiativeFocus ?? undefined));setInitiativeFocus(null);}
                 }
                   setWarMagicSourceChoice("normal");
                   setCharacter((current) => {
@@ -12171,14 +12175,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                           <input
                             type="number"
                             min="1"
-                            max="20"
+                            max={manualAbilityLimit(draft.classLevels, id)}
                             value={draft.abilities[id]}
                             onChange={(event) =>
                               setDraft({
                                 ...draft,
                                 abilities: {
                                   ...draft.abilities,
-                                  [id]: Math.min(20, Math.max(1, Number(event.target.value) || 1)),
+                                  [id]: Math.min(manualAbilityLimit(draft.classLevels, id), Math.max(1, Number(event.target.value) || 1)),
                                 },
                               })
                             }
