@@ -202,6 +202,7 @@ export interface Character {
   monkSuperiorDefenseRounds?: number;
   monkMercyFlurryHealingAvailable?: boolean;
   /** Flurry strikes remaining available as free Hand of Healing substitutions. */
+  monkFlurryRemaining?: number;
   monkMercyFlurryHealingRemaining?: number;
   /** Whether the current Flurry attack sequence can waive Hand of Harm's Focus cost. */
   monkMercyFlurryHarmWindowActive?: boolean;
@@ -665,11 +666,13 @@ export function backgroundAbilityBonuses(c: Character): Record<AbilityId, number
 
 export function effectiveAbilities(c: Character): Record<AbilityId, number> {
   const bonuses = backgroundAbilityBonuses(c);
+  const monkLevel=c.classLevels?.find(x=>x.classId==="monk")?.level??(c.classId==="monk"?c.level:0);
   const barbarianLevel = c.classLevels?.find((item) => item.classId === "barbarian")?.level
     ?? (c.classId === "barbarian" ? c.level : 0);
   return Object.fromEntries(ABILITY_IDS.map((a) => {
     const score = c.abilities[a] + bonuses[a];
     const primalChampionBonus = barbarianLevel >= 20 && (a === "str" || a === "con") ? 4 : 0;
+    if(monkLevel>=20&&(a==="dex"||a==="wis"))return [a,Math.min(25,Math.min(20,score)+4)];
     return [a, Math.min(primalChampionBonus ? 25 : 20, score + primalChampionBonus)];
   })) as Record<AbilityId, number>;
 }
@@ -1228,6 +1231,7 @@ export function normalizeCharacter(
     monkMercyHandOfHarmUsedThisTurn: r.monkMercyHandOfHarmUsedThisTurn === true,
     monkSelfRestorationUsedThisTurn: r.monkSelfRestorationUsedThisTurn === true,
     monkMercyFlurryHealingAvailable: r.monkMercyFlurryHealingAvailable === true,
+    monkFlurryRemaining:Number.isInteger(r.monkFlurryRemaining)?Math.max(0,Math.min(3,r.monkFlurryRemaining??0)):0,
     monkMercyFlurryHealingRemaining: Number.isSafeInteger(r.monkMercyFlurryHealingRemaining) ? Math.min(3, Math.max(0, r.monkMercyFlurryHealingRemaining ?? 0)) : (r.monkMercyFlurryHealingAvailable === true ? 1 : 0),
     monkMercyFlurryHarmWindowActive: r.monkMercyFlurryHarmWindowActive === true,
     monkMercyUltimateUsedSinceLongRest: r.monkMercyUltimateUsedSinceLongRest === true,
