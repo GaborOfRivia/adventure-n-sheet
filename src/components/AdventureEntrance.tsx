@@ -1,3 +1,4 @@
+import {HeroHall} from "./HeroHall";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Backpack, ScrollText, Shield, Swords } from "lucide-react";
 import { getOnlineAuthClient } from "@/lib/onlineAuthClient";
@@ -24,6 +25,7 @@ export function AdventureEntrance({ initiallyEntered = false, initialRoom = "dm"
   // Returning from a character sheet keeps the player in their own room.
   const [phase, setPhase] = useState<Phase>(initiallyEntered ? initialRoom : "login");
   const [signingOut, setSigningOut] = useState(false);
+  const [hall,setHall]=useState(false);
   const [notice, setNotice] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const enter = useCallback(() => setPhase(previous => previous === "login" ? "dm" : previous), []);
@@ -39,6 +41,7 @@ export function AdventureEntrance({ initiallyEntered = false, initialRoom = "dm"
     if (!client) return;
     const { data: { subscription } } = client.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
+        setHall(false);
         setNotice("");
         setPhase("login");
       }
@@ -88,7 +91,8 @@ export function AdventureEntrance({ initiallyEntered = false, initialRoom = "dm"
         </>}
         {notice && <p className="ans-menu-notice" role="status">{notice}</p>}
         {phase === "dm" && <>
-          <GameMasterRoom heading={heading} onBack={signOut} onOpenCharacter={()=>onSelect("overview","dm")} />
+          <GameMasterRoom heading={heading} onBack={signOut} onOpenCharacter={()=>setHall(true)} />
+          {hall&&<HeroHall close={()=>setHall(false)} open={()=>{setHall(false);onSelect("overview","dm");}}/>}
         </>}
       </div>
     </main>
