@@ -1,3 +1,4 @@
+import {miniKeys,minis,miniUrl,miniPair,type Mini} from "./miniaturePack";
 
 import { Fragment, useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { displayedMedia, readTokens, saveTokens, transferStoredToken, tokenMedia, tokenProjection, unprojectMapPoint, TOKEN_ACCEPT, type MapToken, type TokenMedia } from "./battlemapTokens";
@@ -56,6 +57,39 @@ export function TokenPanel({control,size,grid,barriers=[]}:{control:Controller;s
     if(patch.elevation<tokenElevation(t)&&barriersAtElevation(barriers,elevationPixels(patch,grid.size)).some(b=>overlapsBarrier(t,footprintRadius(grid.size,t.scale),b))){control.setMessage("Itt akadály van: előbb mozgasd a tokent szabad mezőre.");return;}
     control.setMessage("");control.patch(t.id,patch);
   }
+  const [creating,setCreating]=useState(false);
+  async function addMini(kind:Mini){
+    if(creating||!control.ready)return;
+    setCreating(true);
+    try{
+      const media=await miniPair(kind);
+      const id=crypto.randomUUID();
+      let placed=false;
+      control.change(prev=>{
+        const used=new Set(prev.map(o=>o.name));
+        let name:string=minis[kind],n=2;
+        while(used.has(name))name=minis[kind]+" "+n++;
+        const radius=footprintRadius(grid.size,1);
+        const point={x:size.width/2,y:size.height/2};
+        for(let r=0;r<=6;r++){
+          let found=false;
+          for(let i=0;i<Math.max(1,8*r);i++){
+            const angle=r?Math.PI*i/(4*r):0;
+            const p={x:size.width/2+Math.round(r*Math.cos(angle))*grid.size,y:size.height/2+Math.round(r*Math.sin(angle))*grid.size};
+            if(p.x<radius||p.y<radius||p.x>size.width-radius||p.y>size.height-radius)continue;
+            if(barriers.some(b=>overlapsBarrier(p,radius,b))||prev.some(t=>Math.hypot(t.x-p.x,t.y-p.y)<grid.size*(1+t.scale)*.49))continue;
+            Object.assign(point,p);found=true;break;
+          }
+          if(found){placed=true;break;}
+        }
+        if(!placed)return prev;
+        return [...prev,{id,name,style:"topdown",scale:1,rotation:0,...point,...media}];
+      });
+      if(!placed){control.setMessage("Nincs elég szabad hely a térkép közepén.");return;}
+      control.select(id);control.setMessage("");
+    }catch{control.setMessage("A mini képeit nem sikerült elkészíteni.");}
+    finally{setCreating(false);}
+  }
   function add(){
     const id=crypto.randomUUID();
     control.change(prev=>[...prev,{id,name:"Új token",style:"topdown",scale:1,rotation:0,x:size.width/2,y:size.height/2}]);
@@ -74,6 +108,17 @@ export function TokenPanel({control,size,grid,barriers=[]}:{control:Controller;s
         <option value="">Token kiválasztása</option>{control.tokens.map(token=><option key={token.id} value={token.id}>{token.name||"Névtelen token"}</option>)}
       </select>
     </div>
+    <details>
+      <summary style={{cursor:"pointer",padding:"5px 0"}}>Minik</summary>
+      <div className="ans-token-tools">
+        {miniKeys.map(kind=><button type="button" className="ans-map-button" key={kind}
+          disabled={!control.ready||creating} onClick={()=>void addMini(kind)}
+          aria-label={minis[kind]+" hozzáadása"} style={{height:"auto",display:"inline-flex",flexDirection:"column",gap:3,padding:6}}>
+          <img alt="" src={miniUrl(kind,false)} width={40} height={60} draggable={false}/>
+          <span>{minis[kind]}</span>
+        </button>)}
+      </div>
+    </details>
     {!control.ready&&<span role="status">Tokenek betöltése…</span>}
     {t&&<div className="ans-token-fields">
       <label>Név <input value={t.name} maxLength={70} onChange={e=>control.patch(t.id,{name:e.target.value})}/></label>
