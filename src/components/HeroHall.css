@@ -1,0 +1,24 @@
+.ans-heroes{margin:auto;width:min(92vw,510px);max-height:86dvh;overflow:auto;padding:clamp(16px,4vw,30px);border:1px solid #a68a57;border-radius:18px;color:#f6ead3;background:radial-gradient(ellipse at 10% 0%,#343244,transparent 65%),#15151e;box-shadow:inset 0 0 0 5px #17151c,inset 0 0 0 6px #b6925138,0 24px 80px #000b;font:15px Inter,sans-serif;overflow-wrap:anywhere}
+.ans-heroes::backdrop{background:#08060bc9;backdrop-filter:blur(5px)}
+.ans-heroes header,.ans-heroes article,.ans-heroes footer,.ans-heroes button,.ans-heroes .crest{display:flex;align-items:center;gap:10px}
+.ans-heroes header{justify-content:space-between;margin-bottom:20px;border-bottom:1px solid #b998623d;padding-bottom:14px}
+.ans-heroes h2{font:600 clamp(21px,5vw,29px) Cinzel,serif;margin:5px 0 0}
+.ans-heroes small{font-size:10px;letter-spacing:.16em;color:#e3ba7d}
+.ans-heroes button{cursor:pointer;min-height:44px;min-width:44px;justify-content:center;border-radius:9px;color:inherit;padding:8px;background:transparent;border:0}
+.ans-heroes button:hover,.ans-heroes button:focus-visible{background:#edca8720;outline:1px solid #e8c180}
+.ans-heroes button:disabled{opacity:.5;cursor:default}
+.ans-heroes article{border:1px solid #eed39b24;background:#ffffff06;border-radius:12px;margin:10px 0;padding-right:6px;gap:2px}
+.ans-heroes article[data-current=true]{border-color:#d4ad6b;background:#ad804315}
+.ans-heroes .pick{display:grid;grid-template-columns:48px minmax(0,1fr) 18px;flex:1;text-align:left;padding:12px 8px;min-width:0}
+.ans-heroes .pick strong{display:block;font:600 19px Lora,serif}
+.ans-heroes .pick span span{display:block;font-size:13px;color:#c5bdaf;margin-top:3px}
+.ans-heroes .crest{height:48px;border-radius:50%;overflow:hidden;border:1px solid #997a4f;justify-content:center;color:#e2bf86;background:#191a26}
+.ans-heroes img{width:100%;height:100%;object-fit:cover}
+.ans-heroes .empty{text-align:center;color:#d7bf98;padding:20px 0}
+.ans-heroes .empty svg{margin:0 auto 10px}
+.ans-heroes .gold{background:linear-gradient(#f4d396,#c49b60);color:#23180f;font-weight:600}
+.ans-heroes .add{width:100%;margin-top:18px}
+.ans-heroes .trash{color:#c19994}
+.ans-heroes .danger{background:#832e38;color:white}
+.ans-heroes input{color:inherit;background:#100e16;border:1px solid #ad8b59;border-radius:8px;width:100%;padding:12px;margin-top:8px;font-size:16px}
+.ans-heroes footer{justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
