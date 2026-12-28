@@ -156,7 +156,19 @@ export function terrainFaces(o:TerrainObject):Face[]{
           const left=Math.max(0,i-shift),right=Math.min(cols,i+1-shift);
           const x=length*((left+right)/(2*cols)-.5),w=length*(right-left)/cols;
           box(x,0,j*h/rows,w*.987,u*.22,h/rows*.985,["#858379","#959182","#787972","#a09a8c"][(3*i+j)%4],"#4f4e49");
-          if(j===rows-1)inlay(x/u,-.079,w/u*.92,.023,h,"#cec6ad");
+          if(j===rows-1){
+            // Cut the capstone corners and pick out the bevels as on painted terrain.
+            const half=w*.485,chip=Math.min(half*.26,u*.035);
+            const cap=(dx:number,dy:number)=>v(x+dx,u*dy,h);
+            const tint=Math.abs(Math.round(o.x+o.y)+i)%4;
+            poly([cap(-half+chip,-.105),cap(half,-.094),cap(half,.065),
+              cap(half-chip,.105),cap(-half,.097),cap(-half,-.066)],
+              ["#aba698","#bcb09d","#999b91","#b1a995"][tint]);
+            inlay(x/u,-.079,w/u*.82,.019,h+.001*u,"#dfd2b7");
+            inlay(x/u,.083,w/u*.77,.016,h+.001*u,"#777269");
+            if(tint===1&&w>u*.3)poly([cap(-chip,-.096),cap(chip,.02),cap(-chip*.4,-.038),
+              cap(-chip*1.6,-.096)],"#746c5d");
+          }
         }
       }break;}
     case "window":{
