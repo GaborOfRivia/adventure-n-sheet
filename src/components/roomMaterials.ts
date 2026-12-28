@@ -62,12 +62,39 @@ export function texture(material:Material) {
 export function paintFloors(ctx:CanvasRenderingContext2D, floors:readonly TerrainObject[]){
   for(const f of floors){
     if(f.kind!=="floor"||!f.depth||!isMaterial(f.material))continue;
-    const tile=texture(f.material);
-    if(!tile)continue;
-    const pattern=ctx.createPattern(tile.canvas,"repeat");
-    if(!pattern)continue;
+    ctx.save();
+    ctx.beginPath();ctx.rect(f.x,f.y,f.length,f.depth);ctx.clip();
+    if(f.outline){
+      ctx.beginPath();
+      f.outline.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+      ctx.closePath();ctx.clip();
+    }
     const scale=f.unit/64;
-    ctx.save();ctx.translate(f.x,f.y);ctx.scale(scale,scale);
-    ctx.fillStyle=pattern;ctx.fillRect(0,0,f.length/scale,f.depth/scale);ctx.restore();
+    ctx.translate(f.x,f.y);ctx.scale(scale,scale);
+    const cells=Object.entries(f.paint??{}).map(([key,finish])=>{
+      const [x,y]=key.split(",").map(Number);
+      return {x:x*64,y:y*64,finish};
+    });
+    const pattern=(m:Material)=>{
+      const tile=texture(m);
+      return tile?ctx.createPattern(tile.canvas,"repeat"):null;
+    };
+    ctx.save();
+    if(cells.length){
+      ctx.beginPath();ctx.rect(0,0,f.length/scale,f.depth/scale);
+      for(const cell of cells)ctx.rect(cell.x,cell.y,64,64);
+      ctx.clip("evenodd");
+    }
+    const base=pattern(f.material);
+    if(base){ctx.fillStyle=base;ctx.fillRect(0,0,f.length/scale,f.depth/scale);}
+    ctx.restore();
+    for(const m of new Set(cells.map(cell=>cell.finish))){
+      if(!isMaterial(m))continue;
+      const style=pattern(m);
+      if(!style)continue;
+      ctx.fillStyle=style;
+      for(const cell of cells)if(cell.finish===m)ctx.fillRect(cell.x,cell.y,64,64);
+    }
+    ctx.restore();
   }
 }

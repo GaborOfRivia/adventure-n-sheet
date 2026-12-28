@@ -1,3 +1,4 @@
+import {cellFits} from "./roomOutline";
 import {createTerrain, MAX_TERRAIN, TERRAIN_BY_KIND, type TerrainKind, type TerrainObject} from "./battlemapTerrain";
 
 export const roomTypes={bedroom:"Hálószoba", dining:"Étkező", storage:"Raktár", library:"Könyvtár", cell:"Börtöncella", hall:"Trónterem", vault:"Kincstár"};
@@ -12,12 +13,17 @@ const sets:Record<RoomType,TerrainKind[]>={
   vault:["chest","gold","chest","gold","gold","stand"]
 };
 
-export function furnish(origin:{x:number;y:number},cols:number,rows:number,u:number,type:RoomType,seed:number,existing:TerrainObject[]){
+export function furnish(origin:{x:number;y:number;outline?:{x:number;y:number}[];paint?:TerrainObject["paint"]},cols:number,rows:number,u:number,type:RoomType,seed:number,existing:TerrainObject[]){
   const result:TerrainObject[]=[];
   if(cols<2||rows<2||cols*rows>40000)return result;
   const occupied=new Set<number>(), aisle=Math.floor(cols/2);
   const mark=(x:number,y:number)=>{if(x>=0&&x<cols&&y>=0&&y<rows)occupied.add(y*cols+x);};
   for(let y=0;y<rows;y++)mark(aisle,y);
+  if(origin.outline||origin.paint){
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+      if(origin.paint?.[x+","+y]==="erase"||origin.outline&&!cellFits(origin.outline,origin.x+x*u,origin.y+y*u,u))mark(x,y);
+    }
+  }
   for(const o of existing){
     if(o.kind==="floor")continue;
     const x=(o.x-origin.x)/u,y=(o.y-origin.y)/u;

@@ -1,3 +1,4 @@
+import {brushStroke,enclosedFloor,type Paint} from "./roomOutline";
 import {buildStroke} from "./freehandWalls";
 import {furnish,roomTypes,type RoomType} from "./roomFurnishing";
 import {floorObject,materials,type Material} from "./roomMaterials";
@@ -11,6 +12,10 @@ import {unprojectMapPoint} from "./battlemapTokens";
 import {projectMapPoint,type Dimensions,type Grid,type MapCamera,type Point,type View} from "./battlemapMath";
 
 export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:string)=>void){
+  const [polygon,setPolygon]=useState(false);
+  const [vertices,setVertices]=useState<Point[]>([]);
+  const [brush,setBrush]=useState<Material|"erase"|null>(null);
+  const [history,setHistory]=useState<Paint[]>([]);
   const [sketch,setSketch]=useState(false);
   const [wallSnap,setWallSnap]=useState(false);
   const [strokes,setStrokes]=useState<string[][]>([]);
@@ -22,7 +27,7 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
   const [room,setRoom]=useState(false);
   const [preview,setPreview]=useState<ReturnType<typeof planRoom>|null>(null);
   const [lastRoom,setLastRoom]=useState<string[]>([]);
-  useEffect(()=>{setSketch(false);setOpening(null);setRoom(false);setPreview(null);setStart(null);setArmed(false);setMessage("");},[grid.kind,grid.size,grid.x,grid.y,mapKey,revision]);
+  useEffect(()=>{setPolygon(false);setVertices([]);setBrush(null);setHistory([]);setSketch(false);setOpening(null);setRoom(false);setPreview(null);setStart(null);setArmed(false);setMessage("");},[grid.kind,grid.size,grid.x,grid.y,mapKey,revision]);
   useEffect(()=>{setLastRoom([]);},[mapKey,revision]);
   const [record,setRecord]=useState<{key:string|null;loaded?:boolean;objects:TerrainObject[]}>({key:null,objects:[]});
   const current=useRef(record);current.current=record;
@@ -39,16 +44,52 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
     const next={key:mapKey,objects:fn(current.current.objects),loaded:current.current.loaded};current.current=next;setRecord(next);if(persist)save();
   }
   function patch(id:string,patch:Partial<TerrainObject>,persist=true){change(items=>items.map(o=>o.id===id?{...o,...patch,furnishedBy:undefined}:o),persist);}
-  function cancel(){setSketch(false);setOpening(null);setArmed(false);setStart(null);setRoom(false);setPreview(null);setMessage("");}
+  function cancel(){setPolygon(false);setVertices([]);setBrush(null);setHistory([]);setSketch(false);setOpening(null);setArmed(false);setStart(null);setRoom(false);setPreview(null);setMessage("");}
   function beginOpening(value:"door"|"window"){
     cancel();select("");setOpening(value);setArmed(true);
   }
-  function beginSketch(){cancel();select("");setArmed(true);setSketch(true);}
+  function beginSketch(lines=false){cancel();select("");setArmed(true);setSketch(true);setPolygon(lines);}
+  function beginBrush(fill:Material|"erase"){cancel();setBrush(fill);setArmed(true);setSketch(true);}
+  function undoPaint(){
+    if(!history.length)return;
+    patch(selection,{paint:history[history.length-1]});setHistory(prev=>prev.slice(0,-1));setMessage("");
+  }
+  function acceptSketch(path:Point[]){
+    if(brush){
+      const floor=current.current.objects.find(o=>o.id===selection&&o.kind==="floor");
+      if(!floor||current.current.key!==mapKey)return;
+      try{
+        const paint=brushStroke(floor,path,brush);
+        if(JSON.stringify(paint)===JSON.stringify(floor.paint??{}))return;
+        setHistory(prev=>[...prev,floor.paint??{}].slice(-20));patch(selection,{paint});setMessage("");
+      }catch{setMessage("Egy padlón legfeljebb 2048 mezőt festhetsz át.");}
+      return;
+    }
+    if(!polygon){finishStroke(path);return;}
+    if(!path.length)return;
+    const p=path[0],last=vertices[vertices.length-1];
+    if(vertices.length>=3&&Math.hypot(vertices[0].x-p.x,vertices[0].y-p.y)<grid.size*.35){
+      finishStroke([...vertices,vertices[0]]);return;
+    }
+    if(last&&Math.hypot(last.x-p.x,last.y-p.y)<grid.size*.15)return;
+    if(vertices.length>=MAX_TERRAIN){setMessage("Túl sok sarok.");return;}
+    setVertices(prev=>[...prev,p]);setMessage("");
+  }
   function finishStroke(path:Point[]){
     if(!sketch||!mapKey||current.current.key!==mapKey)return;
     try{
       const walls=buildStroke(path,grid.size,current.current.objects.length);
-      setMessage("");change(items=>[...items,...walls]);
+      const floor=material?enclosedFloor(path,grid.size,material):undefined;
+      if(floor){
+        if(current.current.objects.length+walls.length>=MAX_TERRAIN)throw Error("A padló már nem fér el a 200 tereptárgyas keretben.");
+        walls.push(floor);
+        if(purpose){
+          const props=furnish(floor,Math.floor(floor.length/grid.size),Math.floor(floor.depth!/grid.size),grid.size,purpose,seed,[...current.current.objects,...walls]);
+          walls.push(...props.map(o=>({...o,furnishedBy:floor.id})));
+        }
+        select(floor.id);
+      }
+      setVertices([]);setMessage("");change(items=>[...items,...walls]);
       setStrokes(prev=>[...prev,walls.map(w=>w.id)].slice(-30));
     }catch(error){setMessage(error instanceof Error?error.message:"A fal nem helyezhető el.");}
   }
@@ -76,6 +117,7 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
     const fresh=furnish(floor,Math.floor(floor.length/floor.unit),Math.floor(floor.depth/floor.unit),floor.unit,purpose,seed+1,kept);
     if(!fresh.length){setMessage("Nincs elég szabad hely a berendezéshez.");return;}
     setSeed(n=>n+1);setMessage("");
+    setStrokes(prev=>prev.map(ids=>ids.includes(floor.id)?[...ids.filter(id=>kept.some(o=>o.id===id)),...fresh.map(o=>o.id)]:ids));
     change(()=>[...kept,...fresh.map(o=>({...o,furnishedBy:floor.id}))]);
     setLastRoom(ids=>ids.includes(floor.id)?[...ids.filter(id=>kept.some(o=>o.id===id)),...fresh.map(o=>o.id)]:ids);
   }
@@ -128,24 +170,49 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
     setMessage("");change(items=>[...items,object]);select(object.id);setStart(null);
   }
   const objects=record.key===mapKey?record.objects:[];
-  return {sketch,wallSnap,setWallSnap,beginSketch,finishStroke,undoStroke,canUndoStroke:strokes.some(ids=>objects.some(o=>ids.includes(o.id))),purpose,setPurpose,regenerate,furniture,material,setMaterial,opening,beginOpening,room,preview,beginRoom,buildRoom,undoRoom,canUndo:objects.some(o=>lastRoom.includes(o.id)),square:grid.kind==="square",objects,ready:record.key===mapKey&&record.loaded===true,kind,choose,armed,start,arm:()=>{setArmed(true);setStart(null);},cancel,place,snap,setSnap,selection,select,selected:objects.find(o=>o.id===selection),change,patch,save,message};
+  return {polygon,vertices,setVertices,brush,setBrush,beginBrush,undoPaint,canUndoPaint:history.length>0,acceptSketch,sketch,wallSnap,setWallSnap,beginSketch,finishStroke,undoStroke,canUndoStroke:strokes.some(ids=>objects.some(o=>ids.includes(o.id))),purpose,setPurpose,regenerate,furniture,material,setMaterial,opening,beginOpening,room,preview,beginRoom,buildRoom,undoRoom,canUndo:objects.some(o=>lastRoom.includes(o.id)),square:grid.kind==="square",objects,ready:record.key===mapKey&&record.loaded===true,kind,choose,armed,start,arm:()=>{setArmed(true);setStart(null);},cancel,place,snap,setSnap,selection,select,selected:objects.find(o=>o.id===selection),change,patch,save,message};
 }
 type Control=ReturnType<typeof useTerrain>;
 export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?:(o:TerrainObject)=>void}){
   const groups=[...new Set(TERRAIN_PRESETS.map(p=>p.group))],o=c.selected;
-  if(c.sketch)return <section className="ans-terrain-panel" aria-label="Szabadkézi fal">
+  if(c.brush)return <section className="ans-terrain-panel" aria-label="Padlófestés">
     <div className="ans-terrain-controls">
-      {c.square&&<label><input type="checkbox" checked={c.wallSnap} onChange={e=>c.setWallSnap(e.target.checked)}/> Rácshoz igazítás</label>}
-      <button type="button" className="ans-map-button" disabled={!c.canUndoStroke} onClick={c.undoStroke}>Vonal visszavonása</button>
+      <label>Ecset <select value={c.brush} onChange={e=>c.setBrush(e.target.value as Material|"erase")}>
+        {Object.entries(materials).map(([id,name])=><option key={id} value={id}>{name}</option>)}
+        <option value="erase">Radír</option>
+      </select></label>
+      <button type="button" className="ans-map-button" disabled={!c.canUndoPaint} onClick={c.undoPaint}>Visszavonás</button>
       <button type="button" className="ans-map-button" onClick={c.cancel}>Kész</button>
     </div>
-    {c.message?<div role="alert">{c.message}</div>:<div role="status">Húzz falat. A kezdőpontnál bezárhatod a körvonalat.</div>}
+    {c.message&&<div role="alert">{c.message}</div>}
+  </section>;
+  if(c.sketch)return <section className="ans-terrain-panel" aria-label="Szabadkézi fal">
+    <div className="ans-terrain-controls">
+      <label>Padló <select value={c.material} onChange={e=>c.setMaterial(e.target.value as Material|"")}>
+        <option value="">Csak fal</option>
+        {Object.entries(materials).map(([id,name])=><option key={id} value={id}>{name}</option>)}
+      </select></label>
+      {c.material&&<label>Berendezés <select value={c.purpose} onChange={e=>c.setPurpose(e.target.value as RoomType|"")}>
+        <option value="">Üres</option>
+        {Object.entries(roomTypes).map(([id,name])=><option key={id} value={id}>{name}</option>)}
+      </select></label>}
+      {c.polygon&&c.vertices.length>0&&<>
+        <button type="button" className="ans-map-button" onClick={()=>c.setVertices(prev=>prev.slice(0,-1))}>Sarok vissza</button>
+        <button type="button" className="ans-map-button" disabled={c.vertices.length<3} onClick={()=>c.finishStroke([...c.vertices,c.vertices[0]])}>Bezárás</button>
+        <button type="button" className="ans-map-button" disabled={c.vertices.length<2} onClick={()=>c.finishStroke(c.vertices)}>Nyitott fal</button>
+      </>}
+      {c.square&&<label><input type="checkbox" checked={c.wallSnap} onChange={e=>c.setWallSnap(e.target.checked)}/> Rácshoz igazítás</label>}
+      <button type="button" className="ans-map-button" disabled={!c.canUndoStroke} onClick={c.undoStroke}>Vonal visszavonása</button>
+      <button type="button" className="ans-map-button" onClick={c.cancel}>{c.vertices.length?"Elvetés":"Kész"}</button>
+    </div>
+    {c.message?<div role="alert">{c.message}</div>:<div role="status">{c.polygon?"Jelöld ki sorban a sarkokat.":"Húzz falat. A kezdőpontnál bezárhatod a körvonalat."}</div>}
   </section>;
   return <section className="ans-terrain-panel" aria-label="DM tereptár eszköztár">
     {!c.room&&!c.opening&&<div className="ans-terrain-presets" aria-label="Tereptárgyak">{groups.map(group=><div key={group} className="ans-terrain-group"><span>{group}</span><div>{TERRAIN_PRESETS.filter(p=>p.group===group).map(p=><button type="button" className="ans-map-button" key={p.kind} aria-pressed={c.kind===p.kind} onClick={()=>c.choose(p.kind)}>{p.name}</button>)}</div></div>)}</div>}
     <div className="ans-terrain-controls">
       {c.opening?<button type="button" className="ans-map-button" onClick={c.cancel}>Mégse</button>:<>
-      {!c.armed&&<button type="button" className="ans-map-button" disabled={!c.ready} onClick={c.beginSketch}>Szabadkézi fal</button>}
+      {!c.armed&&<button type="button" className="ans-map-button" disabled={!c.ready} onClick={()=>c.beginSketch()}>Szabadkézi fal</button>}
+      {!c.armed&&<button type="button" className="ans-map-button" disabled={!c.ready} onClick={()=>c.beginSketch(true)}>Sokszög</button>}
       {!c.armed&&c.objects.some(item=>item.kind==="wall")&&<>
         <button type="button" className="ans-map-button" onClick={()=>c.beginOpening("door")}>Ajtó a falba</button>
         <button type="button" className="ans-map-button" onClick={()=>c.beginOpening("window")}>Ablak a falba</button>
@@ -172,6 +239,8 @@ export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?
       <label><input type="checkbox" checked={c.snap} onChange={e=>c.setSnap(e.target.checked)}/> Rácshoz igazítás (négyzet)</label>
       <select aria-label="Elhelyezett tereptárgy kiválasztása" value={c.selection} onChange={e=>c.select(e.target.value)}><option value="">Tereptárgy kiválasztása</option>{c.objects.map((item,i)=><option key={item.id} value={item.id}>{TERRAIN_BY_KIND[item.kind].name} {i+1}</option>)}</select>
       {o?.kind==="floor"&&<>
+        <button type="button" className="ans-map-button" onClick={()=>c.beginBrush(o.material==="stone"?"wood":"stone")}>Padlófestés</button>
+        <button type="button" className="ans-map-button" onClick={()=>c.beginBrush("erase")}>Radír</button>
         <label>Burkolat <select value={o.material} onChange={e=>c.patch(o.id,{material:e.target.value as Material})}>
           {Object.entries(materials).map(([id,name])=><option key={id} value={id}>{name}</option>)}
         </select></label>

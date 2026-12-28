@@ -1,6 +1,6 @@
 import {WallSketch} from "./WallSketch";
 import {createLight} from "./battlemapLighting";
-import {texture,type Material} from "./roomMaterials";
+import {paintFloors,texture,type Material} from "./roomMaterials";
 import { captureLayers, restoreLayers } from "./floorLayers";
 import { readUvtt } from "@/lib/uvttImport";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
@@ -35,6 +35,25 @@ import type { RoomAppearance } from "./roomAppearanceModel";
 const GRID_KEY = "ans.vtt.grid";
 const CAMERA_KEY = "ans.vtt.camera";
 const ACCEPT = "image/png,image/jpeg,image/webp,image/gif,video/webm,video/mp4,.png,.jpg,.jpeg,.webp,.gif,.webm,.mp4,.uvtt,.dd2vtt,.df2vtt";
+
+function PaintedSurface({floor,size}:{floor:TerrainObject;size:Dimensions}){
+  const ref=useRef<HTMLCanvasElement>(null);
+  const height=floor.depth!,width=floor.length;
+  useEffect(()=>{
+    const canvas=ref.current;
+    if(!canvas)return;
+    const scale=Math.min(1,1024/Math.max(width,height));
+    canvas.width=Math.max(1,Math.ceil(width*scale));canvas.height=Math.max(1,Math.ceil(height*scale));
+    const ctx=canvas.getContext("2d");if(!ctx)return;
+    ctx.scale(canvas.width/width,canvas.height/height);
+    ctx.translate(-floor.x,-floor.y);
+    paintFloors(ctx,[floor]);
+  },[floor,width,height]);
+  return <canvas aria-hidden="true" ref={ref} data-room-floor={floor.material} style={{
+    position:"absolute",pointerEvents:"none",left:floor.x/size.width*100+"%",top:floor.y/size.height*100+"%",
+    width:width/size.width*100+"%",height:height/size.height*100+"%"
+  }}/>;
+}
 
 function FloorSurface({x,y,width,height,unit,material,size,preview=false}:{
   x:number;y:number;width:number;height:number;unit:number;material:Material;size:Dimensions;preview?:boolean
@@ -573,6 +592,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
         {asset.kind==="image"?<img ref={mapImage} key={url} src={url} alt="Feltöltött térkép" draggable={false} onLoad={event=>mediaReady(asset,event.currentTarget.naturalWidth,event.currentTarget.naturalHeight)} onError={()=>mediaError(asset)} />
         :<video key={url} ref={video} src={url} autoPlay loop muted playsInline disablePictureInPicture onLoadedMetadata={event=>mediaReady(asset,event.currentTarget.videoWidth,event.currentTarget.videoHeight)} onPlay={()=>setVideoPlaying(true)} onPause={()=>setVideoPlaying(false)} onError={()=>mediaError(asset)} />}
         {size&&terrain.objects.map(o=>o.kind==="floor"&&o.depth&&o.material?
+          o.outline||o.paint?<PaintedSurface key={o.id} floor={o} size={size}/>:
           <FloorSurface key={o.id} x={o.x} y={o.y} width={o.length} height={o.depth} unit={o.unit} material={o.material} size={size}/>:null)}
         {size&&terrain.preview&&terrain.material&&<FloorSurface preview size={size} material={terrain.material}
           x={terrain.preview.corners[0].x} y={terrain.preview.corners[0].y} unit={grid.size}
@@ -589,7 +609,8 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
       {size&&activeFloor&&<PortalLayer book={book} active={activeFloor} size={size} camera={camera} view={view} canSee={vision.vision?p=>!!vision.vision?.regions.some(r=>inRegion(p,r)):undefined}/>}
       {size&&camera.mode==="tilted"&&miniature>0&&<div aria-hidden="true" className="ans-map-miniature" style={{opacity:miniature/100}}><div/><div/></div>}
       {size&&terrainOpen&&terrain.sketch&&<WallSketch grid={grid} size={size} camera={camera} view={view}
-        snap={terrain.wallSnap} objects={terrain.objects} finish={terrain.finishStroke}/>}
+        snap={terrain.wallSnap} objects={terrain.objects} finish={terrain.acceptSketch}
+        vertices={terrain.polygon?terrain.vertices:undefined} painting={!!terrain.brush}/>}
       {!size&&<div className="ans-map-empty">
         <ImagePlus size={42} aria-hidden="true" />
         <h2>{asset&&!error?"A térkép betöltése…":"Nincs megnyitott térkép"}</h2>
