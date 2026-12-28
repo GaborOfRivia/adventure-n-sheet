@@ -353,8 +353,13 @@
           "name": "Gyógyítás és ártás rohama",
           "level": 11,
           "activation": "free",
-          "description": "Csapások sorozata ütéseit díjmentesen Gyógyító kézzé alakíthatod; egy találó ütéshez díjmentes Ártó kezet adhatsz, körönként továbbra is csak egyszer. Ezekhez a sorozat közben nem kell további fókuszpont; az Ártó kéz továbbra is csak körönként egyszer használható, de nincs külön napi használati korlát.",
-          "effects": []
+          "description": "A sorozat bármely ütését gyógyításra cserélheted. Egy sebző sorozatütéshez körönként egyszer díjmentes Ártó kezet adhatsz. A megerősített sorozat használatainak száma a Bölcsességmódosítód (legalább 1), hosszú pihenővel töltődik vissza.",
+          "effects": [],
+          "uses": {
+            "max": "@ability.wis.modifier",
+            "minimum": 1,
+            "recharge": "long"
+          }
         },
         {
           "id": "hand-of-ultimate-mercy",
@@ -497,7 +502,12 @@
           "level": 6,
           "activation": "bonus",
           "description": "Bónuszakció: Harcművészet-kocka + Bölcsességmódosító ÉP (minimum 1). Használat naponta max(1, Bölcsességmódosító); hosszú pihenőkor visszatér.",
-          "effects": []
+          "effects": [],
+          "uses": {
+            "max": "@ability.wis.modifier",
+            "minimum": 1,
+            "recharge": "long"
+          }
         },
         {
           "id": "fleet-step",
