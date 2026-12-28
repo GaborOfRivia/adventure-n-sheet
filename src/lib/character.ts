@@ -179,6 +179,7 @@ export type EldritchKnightAttackSource = "normal" | "surge";
 export interface EldritchKnightAttackAction { used: number; warMagicUsed: boolean; improvedWarMagicUsed?: boolean }
 
 export interface Character {
+  linkedMiniId?: string;
   portraitId?: string;
   /** Persisted Owlbear Rodeo CHARACTER image token assigned to this sheet. */
   linkedToken?: { id: string; name: string; sceneId: string; characterId?: string };
@@ -900,6 +901,7 @@ export function normalizeCharacter(
   return {
     ...d,
     ...r,
+    linkedMiniId: typeof r.linkedMiniId === "string" && /^[a-f0-9-]{36}$/i.test(r.linkedMiniId) ? r.linkedMiniId : undefined,
     portraitId: typeof r.portraitId === "string" && /^[a-f0-9-]{36}$/.test(r.portraitId) ? r.portraitId : undefined,
     linkedToken: r.linkedToken && typeof r.linkedToken === "object" &&
       typeof r.linkedToken.id === "string" && r.linkedToken.id.trim().length > 0 &&

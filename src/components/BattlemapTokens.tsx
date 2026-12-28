@@ -1,3 +1,4 @@
+import {MiniBar,MiniVitals,useMiniSheet} from "./MiniVitals";
 import {heroMesh,type Hero} from "./tabletopHeroes";
 import {paint} from "./miniProjection";
 import {PortraitStudio,type PortraitPair} from "./PortraitStudio";
@@ -10,6 +11,7 @@ import {elevationPatch,elevationPixels,tokenDistance,tokenElevation,tokenMovemen
 import type { Dimensions, Grid, MapCamera, Point, View } from "./battlemapMath";
 
 export function useMapTokens(key:string|null) {
+  const binding=useMiniSheet();
   const [state,setState]=useState<{key:string|null;tokens:MapToken[];ready:boolean}>({key:null,tokens:[],ready:false});
   const [selection,select]=useState("");
   const [message,setMessage]=useState("");
@@ -46,7 +48,7 @@ export function useMapTokens(key:string|null) {
     if(current.current.key===snapshot.key){const next={...current.current,tokens:current.current.tokens.filter(t=>t.id!==id)};current.current=next;setState(next);select("");}
   }
   const tokens=state.key===key?state.tokens:[];
-  return {tokens,transfer,ready:state.key===key&&state.ready,selected:tokens.find(t=>t.id===selection),selection,select,change,patch,persist,message,setMessage};
+  return {binding,tokens,transfer,ready:state.key===key&&state.ready,selected:tokens.find(t=>t.id===selection),selection,select,change,patch,persist,message,setMessage};
 }
 type Controller=ReturnType<typeof useMapTokens>;
 export function TokenPanel({control,size,grid,barriers=[],beginPlacement}:{beginPlacement?:(mini:MapToken)=>void;control:Controller;size:Dimensions;grid:Grid;barriers?:readonly Barrier[]}){
@@ -119,6 +121,7 @@ export function TokenPanel({control,size,grid,barriers=[],beginPlacement}:{begin
         <option value="">Token kiválasztása</option>{control.tokens.map(token=><option key={token.id} value={token.id}>{token.name||"Névtelen token"}</option>)}
       </select>
     </div>
+    {t&&control.binding&&<MiniVitals key={t.id} binding={control.binding} id={t.id}/>}
     {control.ready&&<PortraitStudio place={addMini}/>}
     <details>
       <summary style={{cursor:"pointer",padding:"5px 0"}}>Minik</summary>
@@ -146,7 +149,7 @@ export function TokenPanel({control,size,grid,barriers=[],beginPlacement}:{begin
       <div className="ans-altitude-controls"><button type="button" className="ans-map-button" onClick={()=>setHeight(tokenElevation(t)+5,tokenMovementMode(t)==="hovering"?"hovering":"flying")}>+5 láb</button><button type="button" className="ans-map-button" onClick={()=>setHeight(tokenElevation(t)-5,tokenMovementMode(t)==="hovering"?"hovering":"flying")}>−5 láb</button><button type="button" className="ans-map-button" onClick={()=>setHeight(0,"ground")}>Leszállás</button></div>
       <label>Távolság mérése <select value={target?.id??""} onChange={e=>setTargetId(e.target.value)}><option value="">Célpont kiválasztása</option>{control.tokens.filter(other=>other.id!==t.id).map(other=><option key={other.id} value={other.id}>{other.name}</option>)}</select></label>
       {distance&&<output className="ans-distance">Vízszintes: {distance.horizontal.toFixed(1)} láb · Függőleges: {distance.vertical.toFixed(1)} láb · Térbeli: {distance.spatial.toFixed(1)} láb <small>(5 láb/mező, geometriai távolság)</small></output>}
-      <button type="button" className="ans-map-button" onClick={()=>{control.change(prev=>prev.filter(token=>token.id!==t.id));control.select("");}}>Token eltávolítása</button>
+      <button type="button" className="ans-map-button" onClick={()=>{if(control.binding?.sheet?.c.linkedMiniId===t.id&&!control.binding.update(c=>({...c,linkedMiniId:undefined})))return;control.change(prev=>prev.filter(token=>token.id!==t.id));control.select("");}}>Token eltávolítása</button>
     </div>}
     {control.message&&<span role="alert">{control.message}</span>}
   </section>;
@@ -212,7 +215,9 @@ export function TokenLayer({control,size,grid,camera,view,viewport,onSelect,visi
         onKeyDown={e=>{const delta:Record<string,Point>={ArrowLeft:{x:-grid.size,y:0},ArrowRight:{x:grid.size,y:0},ArrowUp:{x:0,y:-grid.size},ArrowDown:{x:0,y:grid.size}};if(locked)return;if(delta[e.key]){e.preventDefault();e.stopPropagation();const p=delta[e.key];const next=moveWithCollision(token,{x:token.x+p.x,y:token.y+p.y},footprintRadius(grid.size,token.scale),barriers,size,elevationPixels(token,grid.size));control.patch(token.id,next.point);onMoveEnd?.(token.id,token,next.point);}}}>
         {tilted&&token.hero?<TableFigure hero={token.hero} camera={camera} rotation={token.rotation} width={width}/>:
           <TokenPicture media={displayedMedia(token,camera)} name={token.name}/>} 
-      </button>{elevated&&<span className="ans-altitude-badge" data-token-altitude={token.id} style={{left,top:top+(tilted?0:width*.55)}}>{altitude} láb · {tokenMovementMode(token)==="hovering"?"lebeg":"repül"}</span>}</Fragment>;
+      </button>
+      {control.binding?.sheet?.c.linkedMiniId===token.id&&<MiniBar sheet={control.binding.sheet} left={left} top={top-width*(tilted?1.65:.5)-5} width={width}/>}
+      {elevated&&<span className="ans-altitude-badge" data-token-altitude={token.id} style={{left,top:top+(tilted?0:width*.55)}}>{altitude} láb · {tokenMovementMode(token)==="hovering"?"lebeg":"repül"}</span>}</Fragment>;
     })}
   </div>;
 }
