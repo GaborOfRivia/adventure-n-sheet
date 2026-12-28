@@ -116,9 +116,9 @@ export function PortraitStudio({place,owned,apply}:Props){
         </div>
         {place?<div style={{marginTop:12}}>
           <input aria-label="Mini neve" placeholder={figure?heroes[figure.type]:minis[kind]} style={{background:"#302d30",padding:6,maxWidth:"100%"}} maxLength={70} value={name} onChange={e=>setName(e.target.value)}/>
-          <button type="button" className={button} disabled={busy} onClick={()=>void run("place")}>Térképre</button>
+          <button type="button" className={button} disabled={busy} onClick={()=>void run("place")}>Hely kiválasztása</button>
           <p style={{fontSize:12}}>Megosztott térképen a token képe látható lehet a játékosoknak.</p>
-        </div>:<p style={{fontSize:13}}>A közös figurához add át a két PNG-t a játékmesternek.</p>}
+        </div>:<p style={{fontSize:13}}>Új minit a játékmester tehet a közös térképre. Add át neki a két PNG-t.</p>}
         {!!owned?.length&&<div>
           <select aria-label="Saját token" style={{color:"#222",background:"#fff1d2",maxWidth:"100%"}} value={owner} onChange={e=>setOwner(e.target.value)}>
             <option value="">Saját token</option>{owned.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}

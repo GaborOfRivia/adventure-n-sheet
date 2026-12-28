@@ -365,3 +365,29 @@ describe("battlemap workspace",()=>{
     expect(saveLocalMap).not.toHaveBeenCalled();
   });
 });
+
+it("waits for a map tap before saving a mini from the DM drawer",async()=>{
+  await mount();
+  const viewport=container.querySelector(".ans-map-viewport")!;
+  Object.defineProperties(viewport,{clientWidth:{value:1000},clientHeight:{value:800}});
+  await upload(new File(["gif"],"map.gif",{type:"image/gif"}));
+  const img=container.querySelector<HTMLImageElement>(".ans-map-plane img")!;
+  Object.defineProperties(img,{naturalWidth:{value:1000},naturalHeight:{value:800}});
+  await act(async()=>img.dispatchEvent(new Event("load")));
+  await act(async()=>container.querySelector<HTMLButtonElement>('button[title="Tokenek"]')!.click());
+  vi.stubGlobal("Image",class {naturalWidth=324;naturalHeight=492;decode=async()=>{};});
+  const ctx=vi.spyOn(HTMLCanvasElement.prototype,"getContext").mockReturnValue({drawImage:vi.fn()} as unknown as CanvasRenderingContext2D);
+  const blob=vi.spyOn(HTMLCanvasElement.prototype,"toBlob").mockImplementation(cb=>cb(new Blob(["token"],{type:"image/png"})));
+  try{
+    vi.mocked(saveTokens).mockClear();
+    await act(async()=>container.querySelector<HTMLButtonElement>('.ans-token-panel button[aria-label$=" hozzáadása"]')!.click());
+    const overlay=container.querySelector('[aria-label="Mini lerakása"]')!;
+    expect(overlay).toBeTruthy();
+    expect(saveTokens).not.toHaveBeenCalled();
+    for(const type of ["pointerdown","pointerup"]){
+      await act(async()=>overlay.dispatchEvent(new MouseEvent(type,{bubbles:true,clientX:340,clientY:320})));
+    }
+    expect(container.contains(overlay)).toBe(false);
+    expect(saveTokens).toHaveBeenCalledWith(expect.any(String),[expect.objectContaining({top:expect.anything(),standee:expect.anything(),x:expect.any(Number)})]);
+  }finally{ctx.mockRestore();blob.mockRestore();}
+});
