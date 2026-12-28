@@ -8,12 +8,13 @@ describe("rules content schema", () => {
     const result = validateContentPack(SRD_CONTENT);
 
     expect(result.success).toBe(true);
+    expect(SRD_CONTENT.classes.find(c=>c.id==="paladin")?.source).toBe("2024 PHB");
     expect(SRD_CONTENT.classes.length).toBeGreaterThan(0);
     expect(SRD_CONTENT.spells.length).toBeGreaterThan(0);
     expect(
       [...SRD_CONTENT.classes, ...SRD_CONTENT.species, ...SRD_CONTENT.backgrounds].every(
         (entity) =>
-          (entity.source === "SRD5.2" || ((entity.id === "fighter" && entity.source === "PHB2024") || (entity.id === "monk" && entity.source === "2024 PHB"))) &&
+          (entity.source === "SRD5.2" || ((entity.id === "fighter" && entity.source === "PHB2024") || (["monk","paladin"].includes(entity.id) && entity.source === "2024 PHB"))) &&
           Array.isArray(entity.features),
       ),
     ).toBe(true);

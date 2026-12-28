@@ -7,6 +7,7 @@ import { WEAPON_CATALOG } from "./weapons";
 export type ProfLevel = 0 | 1 | 2;
 export const CONDITION_IDS = [
   "charmed",
+  "deafened",
   "blinded",
   "frightened",
   "grappled",
