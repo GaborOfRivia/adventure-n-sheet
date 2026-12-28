@@ -1,3 +1,4 @@
+import {validFloorExtras,type Paint} from "./roomOutline";
 import {isMaterial,type Material} from "./roomMaterials";
 
 import type {Dimensions,Grid,MapCamera,Point} from "./battlemapMath";
@@ -26,7 +27,7 @@ export const TERRAIN_PRESETS: {kind:TerrainKind;name:string;group:string;height:
 ];
 export const TERRAIN_BY_KIND=Object.fromEntries([...TERRAIN_PRESETS.map(p=>[p.kind,p]),["floor",{kind:"floor",name:"Padló",group:"Építmények",height:.15}]]) as Record<TerrainKind,(typeof TERRAIN_PRESETS)[number]>;
 export const MAX_TERRAIN=200;
-export type TerrainObject=Point&{furnishedBy?:string;depth?:number;material?:Material;id:string;kind:TerrainKind;unit:number;scale:number;height:number;rotation:number;length:number;open:boolean};
+export type TerrainObject=Point&{outline?:Point[];paint?:Paint;furnishedBy?:string;depth?:number;material?:Material;id:string;kind:TerrainKind;unit:number;scale:number;height:number;rotation:number;length:number;open:boolean};
 export type Vertex=Point&{z:number};
 export type Face={vertices:Vertex[];color:string;edge?:string};
 export function snapTerrain(point:Point,grid:Grid,size:Dimensions,snap:boolean):Point{
@@ -46,7 +47,7 @@ export function createTerrain(kind:TerrainKind,point:Point,end:Point|null,unit:n
 export function sanitizeTerrain(input:unknown):TerrainObject[]{
   if(!Array.isArray(input))return [];
   const finite=(v:unknown)=>typeof v==="number"&&Number.isFinite(v);
-  return input.filter((o):o is TerrainObject=>!!o&&typeof o.id==="string"&&typeof o.kind==="string"&&Object.prototype.hasOwnProperty.call(TERRAIN_BY_KIND,o.kind)&&[o.x,o.y,o.unit,o.scale,o.height,o.rotation,o.length].every(finite)&&(o.kind!=="floor"||(isMaterial(o.material)&&finite(o.depth)&&o.depth>0&&o.depth<=100000))&&o.unit>0&&o.length>0&&o.height>0&&o.scale>0)
+  return input.filter((o):o is TerrainObject=>!!o&&typeof o.id==="string"&&typeof o.kind==="string"&&Object.prototype.hasOwnProperty.call(TERRAIN_BY_KIND,o.kind)&&[o.x,o.y,o.unit,o.scale,o.height,o.rotation,o.length].every(finite)&&(o.kind!=="floor"||(isMaterial(o.material)&&validFloorExtras(o)&&finite(o.depth)&&o.depth>0&&o.depth<=100000))&&o.unit>0&&o.length>0&&o.height>0&&o.scale>0)
     .slice(0,MAX_TERRAIN).map(o=>({...o,unit:Math.max(1,Math.min(300,o.unit)),scale:Math.max(.25,Math.min(4,o.scale)),height:Math.max(.15,Math.min(6,o.height)),length:Math.min(100000,o.length),open:!!o.open}));
 }
 const shade=(hex:string,factor:number)=>{
