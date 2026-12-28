@@ -1,3 +1,4 @@
+import { captureLayers, restoreLayers } from "./floorLayers";
 import { readUvtt } from "@/lib/uvttImport";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowLeft, ImagePlus, Maximize, Minus, Plus, Pause, Play, Grid2X2, Camera, Users, Sparkles, Trees, Lamp, Eye, Shield, Layers, X, Hand, Rotate3D, Menu } from "lucide-react";
@@ -86,7 +87,8 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const [vfxOpen,setVfxOpen]=useState(initialTool==="effects");
   const vfx=useBattlemapVfx(asset ? floorKey(mapIdentity(asset)) : null,grid.size);
   const [terrainOpen,setTerrainOpen]=useState(false);
-  const terrain=useTerrain(asset ? floorKey(mapIdentity(asset)) : null,grid);
+  const [layerRevision,refreshLayers]=useState(0);
+  const terrain=useTerrain(asset ? floorKey(mapIdentity(asset)) : null,grid,layerRevision,saveLayers);
   const [collisionEnabled,setCollisionEnabled]=useState(true);
   const barriers=useMemo(()=>collisionEnabled?terrainBarriers(terrain.objects):[],[collisionEnabled,terrain.objects]);
   const [cameraOpen,setCameraOpen] = useState(false);
@@ -98,7 +100,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const [lightStrength,setLightStrength]=useState(65);
   const [shadowAngle,setShadowAngle]=useState(45);
   const [shadows,setShadows]=useState(true);
-  const localLights=useMapLighting(asset ? floorKey(mapIdentity(asset)) : null,grid.size);
+  const localLights=useMapLighting(asset ? floorKey(mapIdentity(asset)) : null,grid.size,layerRevision,saveLayers);
   const [visionOpen,setVisionOpen]=useState(false);
   const vision=useVision({key:asset?floorKey(mapIdentity(asset)):null,tokens:tokenControl.tokens,terrain:terrain.objects,lights:localLights.lights,size,grid:grid.size,mode:lighting});
   const activeFloor=book.floors.find(f=>f.id===asset?.id);
@@ -129,6 +131,13 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
       onMap:saved=>{
         if(saved&&saved.blob instanceof Blob&&(saved.kind==="image"||saved.kind==="video")){
           const next=normalizeBook(saved.book,saved),floor=next.floors.find(f=>f.id===next.activeId);
+          try {
+            restoreLayers(localStorage,next.floors.map(f=>({key:floorKey(f.id),layers:f.layers})));
+          } catch {
+            setError("A térképrétegek betöltése nem sikerült. Ellenőrizd a böngésző tárhelyét.");
+            return;
+          }
+          if(floor?.layers){readFloorSettings(floor.id);refreshLayers(n=>n+1);}
           bookRef.current=next;setBook(next);
           if(floor&&(currentAsset.current?.id!==floor.id||currentAsset.current?.blob!==floor.blob)){
             if(currentAsset.current){setTransition("none");setSize(null);setUrl("");setDraft(null);closeTools();}
@@ -152,7 +161,17 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     try{setGrid(normalizeGrid(JSON.parse(localStorage.getItem("ans.vtt.grid."+floorKey(id))||localStorage.getItem(preference(GRID_KEY))||"null")));}catch{setGrid(DEFAULT_GRID);}
     try{const a=JSON.parse(localStorage.getItem("ans.vtt.ambient."+floorKey(id))||"null");setLighting(a?.mode==="night"||a?.mode==="dusk"?a.mode:"day");setLightStrength(typeof a?.strength==="number"?Math.min(100,Math.max(0,a.strength)):65);}catch{setLighting("day");setLightStrength(65);}
   }
-  function commitBook(next:FloorBook){
+  function saveLayers(key:string){
+    const current=bookRef.current;
+    if(current.floors.some(f=>floorKey(f.id)===key))commitBook(current,key);
+  }
+  function commitBook(next:FloorBook,changedKey?:string){
+    next={...next,floors:next.floors.map(f=>{
+      const key=floorKey(f.id);
+      if(f.layers&&key!==changedKey)return f;
+      try{return {...f,layers:captureLayers(localStorage,key,preference(GRID_KEY))};}
+      catch{setError("Az egyik szint helyi rétegeit nem sikerült beolvasni.");return f;}
+    })};
     bookRef.current=next;setBook(next);
     const active=next.floors.find(f=>f.id===next.activeId);if(!active)return;
     const saved={blob:active.blob,name:active.name,kind:active.kind,id:active.id,book:next};
@@ -175,11 +194,11 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   function patchDepth(patch:Partial<DepthSettings>){const b=bookRef.current;commitBook({...b,depth:normalizeDepth({...b.depth,...patch})});}
   function updateAmbient(mode:"day"|"dusk"|"night",strength:number){
     setLighting(mode);setLightStrength(strength);
-    try{if(asset)localStorage.setItem("ans.vtt.ambient."+floorKey(mapIdentity(asset)),JSON.stringify({mode,strength}));}catch{/* session */}
+    try{if(asset)localStorage.setItem("ans.vtt.ambient."+floorKey(mapIdentity(asset)),JSON.stringify({mode,strength}));if(asset)saveLayers(floorKey(mapIdentity(asset)));}catch{/* session */}
   }
   function updateGrid(patch: Partial<Grid>) {
     const next = normalizeGrid({...grid,...patch});setGrid(next);
-    try { localStorage.setItem(asset?"ans.vtt.grid."+floorKey(mapIdentity(asset)):preference(GRID_KEY),JSON.stringify(next)); } catch { /* current session still works */ }
+    try { localStorage.setItem(asset?"ans.vtt.grid."+floorKey(mapIdentity(asset)):preference(GRID_KEY),JSON.stringify(next));if(asset)saveLayers(floorKey(mapIdentity(asset))); } catch { /* current session still works */ }
   }
 
   function updateCamera(patch: Partial<MapCamera>, anchorView=true) {
@@ -218,7 +237,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
         const {grid, terrain: items, lights} = layers;
         const doors = items.filter(item => item.kind === "door").length;
         if (!window.confirm(file.name + "\n" + grid.size + " px/mező · " + (items.length - doors) +
-          " falszakasz · " + doors + " ajtó · " + lights.length + " fény\nA rács és az elemek ezen az eszközön maradnak. Importálod új szintként?")) return;
+          " falszakasz · " + doors + " ajtó · " + lights.length + " fény\nImportálod új szintként?")) return;
         file = layers.file;
       } catch (err) {
         setError(err instanceof Error && /^(A |Az |Legfeljebb )/.test(err.message) ? err.message : "Hibás UVTT-fájl vagy beágyazott kép.");
@@ -350,6 +369,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
         const key="ans.vtt.lights."+floorKey(target.id),existing=normalizeLights(JSON.parse(localStorage.getItem(key)||"[]")).filter(l=>!attached.some(a=>a.id===l.id));
         if(existing.length+attached.length>MAX_LIGHTS)throw new Error("Fénylimit");
         localStorage.setItem(key,JSON.stringify([...existing,...attached.map(l=>({...l,...hit.point}))]));
+        saveLayers(floorKey(target.id));
         localLights.change(prev=>prev.filter(l=>l.tokenId!==id));
       }catch{warn=true;}
       follow.current={floor:target.id,token:id,preview};activateFloor(target.id,true);
@@ -550,6 +570,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     </div>
     </div>
     <footer className="ans-map-footer"><span role="status">{status}</span>{error&&<span role="alert" className="ans-map-error">{error}</span>}<span className="ans-map-local" data-sync={syncState.phase} title={syncState.notice}>{syncState.phase==="local"?"Helyi mentés":syncState.notice}</span>
+      {syncState.phase==="saved"&&book.floors.some(f=>!f.layers)&&<button type="button" className="ans-map-sync-button" onClick={()=>commitBook(bookRef.current)}>Helyi rétegek mentése</button>}
       {syncState.phase==="legacy"&&<button type="button" className="ans-map-sync-button" onClick={()=>void mapSync.current?.seed()}>Felhőbe mentés</button>}
       {syncState.phase==="offline"&&<button type="button" className="ans-map-sync-button" onClick={()=>mapSync.current?.retry()}>Újrapróbálás</button>}
       {syncState.phase==="conflict"&&<>
