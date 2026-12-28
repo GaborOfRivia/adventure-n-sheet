@@ -13,7 +13,7 @@ import { removeOwnedDarknessEffect, createDarknessVfxRings, removeDarknessVfxRin
 import { assignCharacterTokenOnMap, findAssignedCharacterTokens, listAssignableCharacterTokens, resolveCharacterToken, unlinkCharacterToken, unlinkCharacterTokenOnMap } from "@/lib/character-token";
 import { inspectLinkedTokenScene, selectTokenForScene, resetTargetForSceneChange } from "@/lib/character-token-scene";
 import { applyPlayerTokenRecord, readPlayerTokenRecord, savePlayerTokenRecord, PLAYER_TOKEN_LINK_KEY } from "@/lib/character-token-menu";
-import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkSuperiorDefenseResists, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkShadowDarknessCastMode, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowSeesOwnDarkness, monkShadowSphereDiameterPixels, monkShadowCanRelocate, monkShadowStepAllowed, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
+import { monkDeflectDamageTypeEligible, monkCanRedirectDeflectedAttack, monkDeflectRedirectDamage, monkResolveDeflectAttacks, monkDeflectReductionFormula, monkDeflectRedirectFormula, monkCanOfferUncannyMetabolism, monkUncannyMetabolismFormula, monkResolveUncannyMetabolism, monkStepOfWindEffects, monkResolveFocusBonusAction, monkPatientDefenseTempHpFormula, monkResolveSlowFall, monkResolveStunningStrike, monkStunningStrikeOutcome, monkFocusSaveDC, monkResolveEvasion, monkSelfRestorationOptions, monkResolveSelfRestoration, monkResolveSuperiorDefense, monkMercyHandFormula, monkMercyFlurryHealingSlots, monkMercyHarmCostDuringTurn, monkMercyConsumeFlurryHealing, monkShadowDarknessCastMode, monkShadowArtsDarknessCost, monkShadowArtsDarkvisionRange, monkShadowSeesOwnDarkness, monkShadowSphereDiameterPixels, monkShadowCanRelocate, monkShadowStepAllowed, monkUltimateMercyFormula, monkCanUseUltimateMercy } from "@/lib/monk";
 import { RollJournal } from "@/components/RollJournal";
 import { Inventory, activeAttacks } from "@/components/Inventory";
 import { ReadySpellbook } from "@/components/ReadySpellbook";
@@ -502,10 +502,12 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [monkMercyCure, setMonkMercyCure] = useState("");
   const [monkMercyPoison, setMonkMercyPoison] = useState(false);
   useEffect(()=>{
-    if((character.monkCloakRounds||character.monkElementRounds)&&hasIncapacitatingCondition(character.conditions)){
-      setCharacter(prev=>({...prev,monkCloakRounds:0,monkElementRounds:0}));
+    if((character.monkCloakRounds||character.monkElementRounds||character.monkSuperiorDefenseRounds)&&hasIncapacitatingCondition(character.conditions)){
+      setCharacter(prev => hasIncapacitatingCondition(prev.conditions)
+        ? {...prev, monkCloakRounds: 0, monkElementRounds: 0, monkSuperiorDefenseRounds: 0}
+        : prev);
     }
-  },[character.conditions,character.monkCloakRounds,character.monkElementRounds]);
+  },[character.conditions,character.monkCloakRounds,character.monkElementRounds,character.monkSuperiorDefenseRounds]);
   const [enhancedMercy,enhanceMercy]=useState(false);
   const [shadowLight,setShadowLight]=useState(false);
   const [monkMercyHarmFromFlurry, setMonkMercyHarmFromFlurry] = useState(false);
@@ -4787,9 +4789,6 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const types = new Set<string>(kind === "resistance" ? derived.damageResistances : []);
     for (const defense of character.activeDefenses ?? []) {
       if (defense.active && defense.kind === kind) types.add(defense.damageType);
-    }
-    if (kind === "resistance" && monkLevel >= 18 && (character.monkSuperiorDefenseRounds ?? 0) > 0 && !hasIncapacitatingCondition(character.conditions)) {
-      for (const type of DAMAGE_TYPES) if (monkSuperiorDefenseResists(character.monkSuperiorDefenseRounds ?? 0, false, type)) types.add(type);
     }
     return { kind, types: [...types] };
   });

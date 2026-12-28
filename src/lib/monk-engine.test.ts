@@ -9,6 +9,17 @@ describe("Monk unarmored defenses and movement", () => {
     abilities: { ...defaultCharacter().abilities, dex: 16, wis: 18 },
     hp: { current: 20, max: 20, temp: 0 }, ...extra,
   });
+  it("adds all twelve non-force resistances only during active Superior Defense", () => {
+    const resistances = (level: number, rounds: number, conditions: Character["conditions"] = []) =>
+      deriveSheet(monk(level, { monkSuperiorDefenseRounds: rounds, conditions }), [BUILTIN_CONTENT]).damageResistances;
+    expect(resistances(18, 1).sort()).toEqual([
+      "acid", "bludgeoning", "cold", "fire", "lightning", "necrotic", "piercing",
+      "poison", "psychic", "radiant", "slashing", "thunder",
+    ]);
+    expect(resistances(17, 10)).not.toContain("slashing");
+    expect(resistances(18, 0)).not.toContain("slashing");
+    expect(resistances(18, 10, ["stunned"])).not.toContain("slashing");
+  });
   it("tracks one focus pool and restores it on either rest", () => {
     const id = "monk.monks-focus";
     expect(deriveSheet(monk(1), [BUILTIN_CONTENT]).resources.some(r => r.id === id)).toBe(false);
