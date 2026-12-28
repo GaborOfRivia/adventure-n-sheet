@@ -1,3 +1,4 @@
+import {HeroGallery} from "./HeroGallery";
 import {useEffect,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {X,Plus,Trash2,Shield,ChevronRight,Sparkles,Swords,Feather} from "lucide-react";
@@ -12,6 +13,8 @@ import "./HeroHall.css";
 export function HeroHall({close,open}:{close:()=>void;open:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
   const [rows,setRows]=useState<HeroRow[]>([]);
+  const [focusId,focus]=useState(activeHero()?.id);
+  const preview=rows.find(row=>row.id===focusId)??rows[0];
   const [owner,setOwner]=useState("");
   const account=useRef("");
   const [busy,setBusy]=useState(true);
@@ -71,7 +74,7 @@ export function HeroHall({close,open}:{close:()=>void;open:()=>void}){
     }catch{setError("A művelet nem sikerült. Frissítsd a listát.");}
     finally{setBusy(false);}
   }
-  return createPortal(<dialog className="ans-heroes" ref={dialog} aria-labelledby="hero-title" onCancel={e=>{e.preventDefault();if(!busy||!owner)close();}}>
+  return createPortal(<dialog data-gallery={!!preview&&!busy&&!error&&!creating&&!remove} className="ans-heroes" ref={dialog} aria-labelledby="hero-title" onCancel={e=>{e.preventDefault();if(!busy||!owner)close();}}>
     <header><div><small>✦ &nbsp; KALANDOROK TERME</small><h2 id="hero-title">{remove?"Karakter törlése":creating?"Új karakter":"Karaktereim"}</h2></div>
       <button type="button" aria-label="Bezárás" disabled={busy&&!!owner} onClick={close}><X/></button></header>
     {error?<p role="alert">{error} <button type="button" onClick={()=>{setCreating(false);setRemove(null);retry(n=>n+1);}}>Frissítés</button></p>:
@@ -82,12 +85,13 @@ export function HeroHall({close,open}:{close:()=>void;open:()=>void}){
       <button className={remove?"danger":"gold"} disabled={busy||!remove&&!name.trim()}>{remove?"Végleges törlés":"Létrehozás és szerkesztés"}</button></footer>
     </form>:busy?<p role="status">Karakterek betöltése…</p>:<>
       {!rows.length&&<div className="empty"><Feather size={36}/><p>Még nincs karaktered.</p></div>}
+      <div className="hero-layout"><div className="hero-list">
       {rows.map(row=>{
         const c=row.sheet,portrait=readPortrait(c.portraitId);
         const Icon=["wizard","sorcerer","warlock"].includes(c.classId)?Sparkles:["rogue","fighter","barbarian"].includes(c.classId)?Swords:Shield;
         const current=activeHero()?.id===row.id;
         return <article key={row.id} data-current={current}>
-          <button type="button" className="pick" onClick={()=>select(row)}>
+          <button type="button" className="pick" aria-pressed={preview?.id===row.id} onClick={()=>focus(row.id)}>
             <span className="crest">{portrait?<img alt="" src={portrait}/>:<Icon/>}</span>
             <span><strong>{c.name||"Névtelen"}</strong><span>{BUILTIN_CONTENT.classes.find(k=>k.id===c.classId)?.name??c.classId} · {c.level}. szint</span>
             {current&&<small>KIVÁLASZTVA</small>}</span><ChevronRight/>
@@ -96,6 +100,7 @@ export function HeroHall({close,open}:{close:()=>void;open:()=>void}){
         </article>;
       })}
       <button className="gold add" type="button" onClick={()=>setCreating(true)}><Plus size={19}/> Új karakter</button>
+      </div>{preview&&<HeroGallery key={preview.id} sheet={preview.sheet} open={()=>select(preview)}/>}</div>
     </>}
   </dialog>,document.body);
 }
