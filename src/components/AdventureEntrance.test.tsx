@@ -191,7 +191,9 @@ describe("Authenticated portal and animated room entrance", () => {
     expect(container.querySelector(".ans-dm-actions")).toBeNull();
     expect(container.querySelectorAll(".ans-scene-target--player").length).toBeGreaterThanOrEqual(2);
     click('[data-target="chair-left"]');
-    expect(select).toHaveBeenLastCalledWith("overview","dm");
+    expect(select).not.toHaveBeenCalled();
+    expect(document.querySelector(".ans-heroes h2")?.textContent).toBe("Karaktereim");
+    act(()=>document.querySelector<HTMLButtonElement>(".ans-heroes header button")!.click());
     const canvas=container.querySelector(".ans-integrated-party");
     expect(canvas).not.toBeNull();
     expect(container.querySelector(".ans-interactive-room-art")?.getAttribute("src")).toBe("/assets/dm-room/integrated-study.jpg");
