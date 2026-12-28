@@ -5,7 +5,7 @@ import {projectMapPoint,type Dimensions,type MapCamera,type Point,type View} fro
 import type {MapToken} from "./battlemapTokens";
 import type {TerrainObject} from "./battlemapTerrain";
 
-export function useMapLighting(key:string|null,gridSize:number){
+export function useMapLighting(key:string|null,gridSize:number,revision=0,onSave?:(key:string)=>void){
   const [record,setRecord]=useState<{key:string|null;loaded?:boolean;lights:MapLight[]}>({key:null,lights:[]});
   const ref=useRef(record);ref.current=record;
   const [kind,setKind]=useState<LightKind>("torch"),[selection,select]=useState(""),[action,setAction]=useState<"add"|"move"|null>(null),[message,setMessage]=useState("");
@@ -13,11 +13,11 @@ export function useMapLighting(key:string|null,gridSize:number){
     let loaded=true,lights:MapLight[]=[];
     try{if(key)lights=normalizeLights(JSON.parse(localStorage.getItem("ans.vtt.lights."+key)||"[]"));}catch{loaded=false;setMessage("A fényforrások helyi mentése nem elérhető.");}
     const next={key,lights,loaded};ref.current=next;setRecord(next);select("");setAction(null);
-  },[key]);
+  },[key,revision]);
   function change(fn:(lights:MapLight[])=>MapLight[]){
     if(!key||ref.current.key!==key)return;
     const next={key,lights:fn(ref.current.lights),loaded:ref.current.loaded};ref.current=next;setRecord(next);
-    try{localStorage.setItem("ans.vtt.lights."+key,JSON.stringify(next.lights));}catch{setMessage("A fényforrások helyi mentése nem sikerült.");}
+    try{localStorage.setItem("ans.vtt.lights."+key,JSON.stringify(next.lights));onSave?.(key);}catch{setMessage("A fényforrások helyi mentése nem sikerült.");}
   }
   function patch(id:string,patch:Partial<MapLight>){change(prev=>prev.map(l=>l.id===id?{...l,...patch}:l));}
   function place(point:Point){
