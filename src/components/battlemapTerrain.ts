@@ -3,8 +3,18 @@ import {isMaterial,type Material} from "./roomMaterials";
 import type {Dimensions,Grid,MapCamera,Point} from "./battlemapMath";
 import {projectVfxPoint} from "./battlemapVfx";
 
-export type TerrainKind="floor"|"tree"|"pine"|"bush"|"rock"|"crate"|"barrel"|"table"|"chair"|"bed"|"pillar"|"wall"|"window"|"door"|"fence"|"well";
+export type TerrainKind="stand"|"shelf"|"books"|"bars"|"chain"|"throne"|"rug"|"chest"|"gold"|"lamp"|"floor"|"tree"|"pine"|"bush"|"rock"|"crate"|"barrel"|"table"|"chair"|"bed"|"pillar"|"wall"|"window"|"door"|"fence"|"well";
 export const TERRAIN_PRESETS: {kind:TerrainKind;name:string;group:string;height:number;line?:boolean}[]=[
+  {kind:"stand",name:"Éjjeliszekrény",group:"Berendezés",height:0.6},
+  {kind:"shelf",name:"Polc",group:"Berendezés",height:1.8},
+  {kind:"books",name:"Könyvespolc",group:"Berendezés",height:2},
+  {kind:"bars",name:"Rács",group:"Berendezés",height:2},
+  {kind:"chain",name:"Lánc",group:"Berendezés",height:0.19},
+  {kind:"throne",name:"Trón",group:"Berendezés",height:1.7},
+  {kind:"rug",name:"Szőnyeg",group:"Berendezés",height:0.03},
+  {kind:"chest",name:"Kincsesláda",group:"Berendezés",height:0.7},
+  {kind:"gold",name:"Aranyhalom",group:"Berendezés",height:0.35},
+  {kind:"lamp",name:"Lámpás",group:"Berendezés",height:1.2},
   {kind:"tree",name:"Lombos fa",group:"Természet",height:2.6},{kind:"pine",name:"Fenyő",group:"Természet",height:3},
   {kind:"bush",name:"Bokor",group:"Természet",height:.7},{kind:"rock",name:"Szikla",group:"Természet",height:.8},
   {kind:"crate",name:"Láda",group:"Berendezés",height:.8},{kind:"barrel",name:"Hordó",group:"Berendezés",height:.9},
@@ -16,7 +26,7 @@ export const TERRAIN_PRESETS: {kind:TerrainKind;name:string;group:string;height:
 ];
 export const TERRAIN_BY_KIND=Object.fromEntries([...TERRAIN_PRESETS.map(p=>[p.kind,p]),["floor",{kind:"floor",name:"Padló",group:"Építmények",height:.15}]]) as Record<TerrainKind,(typeof TERRAIN_PRESETS)[number]>;
 export const MAX_TERRAIN=200;
-export type TerrainObject=Point&{depth?:number;material?:Material;id:string;kind:TerrainKind;unit:number;scale:number;height:number;rotation:number;length:number;open:boolean};
+export type TerrainObject=Point&{furnishedBy?:string;depth?:number;material?:Material;id:string;kind:TerrainKind;unit:number;scale:number;height:number;rotation:number;length:number;open:boolean};
 export type Vertex=Point&{z:number};
 export type Face={vertices:Vertex[];color:string;edge?:string};
 export function snapTerrain(point:Point,grid:Grid,size:Dimensions,snap:boolean):Point{
@@ -63,6 +73,38 @@ export function terrainFaces(o:TerrainObject):Face[]{
     if(r2>0)poly(b,shade(color,1.12),edge);
   };
   switch(o.kind){
+    case "stand":case "chest":{
+      box(0,0,0,u*.86,u*.66,h,"#744323","#482a19");
+      box(0,0,h*.85,u*.92,u*.71,h*.15,"#a16b3f");
+      box(0,u*.35,h*.48,u*.14,u*.06,h*.25,"#eab753");
+      if(o.kind==="chest")for(const x of [-.3,.3])box(x*u,0,0,.07*u,.72*u,h*1.03,"#d4a044");
+      break;
+    }
+    case "shelf":case "books":{
+      for(const x of [-.45,.45])box(x*u,0,0,.07*u,.45*u,h,"#724527");
+      for(let i=0;i<5;i++){
+        box(0,0,i*h*.24,.94*u,.46*u,.04*h,"#a16b3f");
+        if(i<4&&o.kind==="books")for(let j=0;j<7;j++)
+          box((j-3)*u*.115,0,(i*.24+.04)*h,.102*u,.35*u,(.14+.025*((i+j)%3))*h,["#763c38","#36615d","#c38d44","#4b465f"][(i+j)%4]);
+      }
+      break;
+    }
+    case "bars":
+      for(let i=-2;i<=2;i++)box(i*.2*u,0,0,.06*u,.07*u,h,"#50535a");
+      for(const z of [.1,.88])box(0,0,z*h,.96*u,.1*u,.05*h,"#82868e");break;
+    case "chain":
+      for(let i=-3;i<=3;i++)cylinder(i*.11*u,Math.sin(i)*u*.1,0,.075*u,.06*u,h*.5,i%2?"#595861":"#a1a1a1",6);break;
+    case "throne":
+      box(0,0,0,.9*u,.86*u,h*.34,"#a87931");box(0,0,h*.34,.76*u,.76*u,h*.08,"#9f2341");
+      box(0,-.38*u,0,.9*u,.15*u,h,"#b48639");box(0,-.29*u,h*.42,.68*u,.05*u,h*.51,"#87233b");
+      for(const x of [-.42,.42])box(x*u,0,h*.34,.1*u,.8*u,h*.22,"#ddb55b");break;
+    case "rug":
+      box(0,0,0,.96*u,1.94*u,.02*u,"#b98436");box(0,0,.02*u,.83*u,1.8*u,.01*u,"#982f42");break;
+    case "gold":
+      for(let i=0;i<9;i++)cylinder((i%3-1)*.23*u,(Math.floor(i/3)-1)*.23*u,0,.15*u,.12*u,h*(.4+(i*7%5)*.15),"#edb738",8,"#a16b22");break;
+    case "lamp":
+      cylinder(0,0,0,.23*u,.05*u,h*.68,"#543d29");
+      box(0,0,h*.68,.32*u,.32*u,h*.25,"#ffe18a");cylinder(0,0,h*.93,.31*u,.08*u,h*.12,"#946437",6);break;
     case "tree":case "pine":{
       cylinder(0,0,0,u*.10,u*.065,h*.72,"#80613e",8);
       if(o.kind==="pine"){

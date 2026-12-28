@@ -1,3 +1,4 @@
+import {furnish,roomTypes,type RoomType} from "./roomFurnishing";
 import {floorObject,materials,type Material} from "./roomMaterials";
 import { cutOpening } from "./battlemapOpening";
 import { planRoom, roomCorner } from "./battlemapRoom";
@@ -10,6 +11,8 @@ import {projectMapPoint,type Dimensions,type Grid,type MapCamera,type Point,type
 
 export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:string)=>void){
   const [opening,setOpening]=useState<"door"|"window"|null>(null);
+  const [purpose,setPurpose]=useState<RoomType|"">("");
+  const [seed,setSeed]=useState(0);
   const [material,setMaterial]=useState<Material|"">("stone");
   const [room,setRoom]=useState(false);
   const [preview,setPreview]=useState<ReturnType<typeof planRoom>|null>(null);
@@ -30,13 +33,30 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
     if(current.current.key!==mapKey||!mapKey)return;
     const next={key:mapKey,objects:fn(current.current.objects),loaded:current.current.loaded};current.current=next;setRecord(next);if(persist)save();
   }
-  function patch(id:string,patch:Partial<TerrainObject>,persist=true){change(items=>items.map(o=>o.id===id?{...o,...patch}:o),persist);}
+  function patch(id:string,patch:Partial<TerrainObject>,persist=true){change(items=>items.map(o=>o.id===id?{...o,...patch,furnishedBy:undefined}:o),persist);}
   function cancel(){setOpening(null);setArmed(false);setStart(null);setRoom(false);setPreview(null);setMessage("");}
   function beginOpening(value:"door"|"window"){
     cancel();select("");setOpening(value);setArmed(true);
   }
   function beginRoom(){
     cancel();select("");setArmed(true);setRoom(true);
+  }
+  const furniture=useMemo(()=>{
+    if(!preview||!purpose)return [];
+    const free=MAX_TERRAIN-record.objects.length-preview.walls.length-(material?1:0);
+    return furnish(preview.corners[0],preview.columns,preview.rows,grid.size,purpose,seed,record.objects).slice(0,Math.max(0,free));
+  },[preview,purpose,grid.size,seed,record.objects,material]);
+  function regenerate(){
+    if(room){setSeed(n=>n+1);return;}
+    const items=current.current.objects;
+    const floor=items.find(o=>o.id===selection&&o.kind==="floor");
+    if(!floor?.depth||!purpose||current.current.key!==mapKey)return;
+    const kept=items.filter(o=>o.furnishedBy!==floor.id);
+    const fresh=furnish(floor,Math.floor(floor.length/floor.unit),Math.floor(floor.depth/floor.unit),floor.unit,purpose,seed+1,kept);
+    if(!fresh.length){setMessage("Nincs elég szabad hely a berendezéshez.");return;}
+    setSeed(n=>n+1);setMessage("");
+    change(()=>[...kept,...fresh.map(o=>({...o,furnishedBy:floor.id}))]);
+    setLastRoom(ids=>ids.includes(floor.id)?[...ids.filter(id=>kept.some(o=>o.id===id)),...fresh.map(o=>o.id)]:ids);
   }
   function buildRoom(){
     if(!preview||!room||current.current.key!==mapKey)return;
@@ -48,8 +68,10 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
     if(current.current.objects.length+walls.length>MAX_TERRAIN){
       setMessage("A padlóval együtt túl sok tereptárgy lenne. Válassz burkolat nélküli szobát.");return;
     }
+    const selected=material?walls[walls.length-1]:walls[0];
+    walls.push(...furniture.map(o=>({...o,furnishedBy:material?selected.id:undefined})));
     change(items=>[...items,...walls]);
-    setLastRoom(walls.map(w=>w.id));select(material?walls[walls.length-1].id:walls[0].id);cancel();
+    setLastRoom(walls.map(w=>w.id));select(selected.id);cancel();
   }
   function undoRoom(){
     change(items=>items.filter(o=>!lastRoom.includes(o.id)));
@@ -84,7 +106,7 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
     setMessage("");change(items=>[...items,object]);select(object.id);setStart(null);
   }
   const objects=record.key===mapKey?record.objects:[];
-  return {material,setMaterial,opening,beginOpening,room,preview,beginRoom,buildRoom,undoRoom,canUndo:objects.some(o=>lastRoom.includes(o.id)),square:grid.kind==="square",objects,ready:record.key===mapKey&&record.loaded===true,kind,choose,armed,start,arm:()=>{setArmed(true);setStart(null);},cancel,place,snap,setSnap,selection,select,selected:objects.find(o=>o.id===selection),change,patch,save,message};
+  return {purpose,setPurpose,regenerate,furniture,material,setMaterial,opening,beginOpening,room,preview,beginRoom,buildRoom,undoRoom,canUndo:objects.some(o=>lastRoom.includes(o.id)),square:grid.kind==="square",objects,ready:record.key===mapKey&&record.loaded===true,kind,choose,armed,start,arm:()=>{setArmed(true);setStart(null);},cancel,place,snap,setSnap,selection,select,selected:objects.find(o=>o.id===selection),change,patch,save,message};
 }
 type Control=ReturnType<typeof useTerrain>;
 export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?:(o:TerrainObject)=>void}){
@@ -99,6 +121,14 @@ export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?
       </>}
       <button type="button" className="ans-map-button" disabled={!c.square||!c.ready} aria-pressed={c.room} onClick={c.room?c.cancel:c.beginRoom}>{c.room?"Mégse":"Szoba rajzolása"}</button>
       {!c.square&&<span>Négyzetrács szükséges.</span>}
+      </>}
+      {(c.room||(!c.armed&&o?.kind==="floor"))&&<>
+        <label>Berendezés <select value={c.purpose} onChange={e=>c.setPurpose(e.target.value as RoomType|"")}>
+          <option value="">Nincs kiválasztva</option>
+          {Object.entries(roomTypes).map(([id,name])=><option key={id} value={id}>{name}</option>)}
+        </select></label>
+        {c.purpose&&(!c.room||c.preview)&&<button type="button" className="ans-map-button" onClick={c.regenerate}>Újragenerálás</button>}
+        {c.purpose&&c.preview&&<span>{c.furniture.length?c.furniture.length+" tárgy":"Nincs elég hely"}</span>}
       </>}
       {c.room&&<label>Padló <select value={c.material} onChange={e=>c.setMaterial(e.target.value as Material|"")}>
         <option value="">Nincs burkolat</option>
@@ -132,7 +162,7 @@ export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?
 export function TerrainLayer({control:c,size,camera,view,grid,viewport,editing,shadowAngle=135,shadowLength=0,shadowOpacity=0}:{control:Control;size:Dimensions;camera:MapCamera;view:View;grid:Grid;viewport:RefObject<HTMLDivElement|null>;editing:boolean;shadowAngle?:number;shadowLength?:number;shadowOpacity?:number}){
   const canvas=useRef<HTMLCanvasElement>(null);
   const drag=useRef<{id:string;pointer:number;start:Point;anchor:Point;moved:boolean}|null>(null);
-  const faces=useMemo(()=>c.objects.flatMap(terrainFaces).map(f=>({...f,depth:f.vertices.reduce((sum,v)=>sum+terrainDepth(v,size,camera),0)/f.vertices.length})).sort((a,b)=>a.depth-b.depth),[c.objects,size,camera]);
+  const faces=useMemo(()=>[...c.objects,...c.furniture].flatMap(terrainFaces).map(f=>({...f,depth:f.vertices.reduce((sum,v)=>sum+terrainDepth(v,size,camera),0)/f.vertices.length})).sort((a,b)=>a.depth-b.depth),[c.objects,c.furniture,size,camera]);
   useEffect(()=>{
     const el=canvas.current;if(!el||(!c.objects.length&&!c.start))return;
     let ctx:CanvasRenderingContext2D|null;try{ctx=el.getContext("2d");}catch{return;}if(!ctx)return;
