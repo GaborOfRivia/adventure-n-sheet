@@ -1,3 +1,5 @@
+import {monkMartialArtsDieSides} from "@/lib/monk";
+import {mercyHeal,monkAction,bodyPool,mercyPool} from "@/lib/monkActions";
 import {PaladinHands} from "@/components/PaladinHands";
 import {activeHero,startCharacterEditor} from "@/lib/accountHeroes";
 import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
@@ -496,6 +498,13 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [monkMercyHealSelf, setMonkMercyHealSelf] = useState(false);
   const [monkMercyCure, setMonkMercyCure] = useState("");
   const [monkMercyPoison, setMonkMercyPoison] = useState(false);
+  useEffect(()=>{
+    if((character.monkCloakRounds||character.monkElementRounds)&&hasIncapacitatingCondition(character.conditions)){
+      setCharacter(prev=>({...prev,monkCloakRounds:0,monkElementRounds:0}));
+    }
+  },[character.conditions,character.monkCloakRounds,character.monkElementRounds]);
+  const [enhancedMercy,enhanceMercy]=useState(false);
+  const [shadowLight,setShadowLight]=useState(false);
   const [monkMercyHarmFromFlurry, setMonkMercyHarmFromFlurry] = useState(false);
   const [monkMercyHarmHitConfirmed, setMonkMercyHarmHitConfirmed] = useState(false);
   const [monkStunningHitConfirmed, setMonkStunningHitConfirmed] = useState(false);
@@ -2048,6 +2057,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       monkMercyFlurryHarmWindowActive: false,
       monkShadowStepMeleeAdvantage: false,
       monkShadowDarknessMoveAvailable: current.concentrationSpell?.spellId === "darkness" && current.monkShadowDarknessActive === true && !!current.monkShadowDarknessMapMarkerId,
+      monkCloakRounds:hasIncapacitatingCondition(current.conditions)?0:Math.max(0,(current.monkCloakRounds??0)-1),
+      monkElementRounds:hasIncapacitatingCondition(current.conditions)?0:Math.max(0,(current.monkElementRounds??0)-1),
       monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1),
       psiWarriorGuardedMindAvailable: isPsiWarrior && fighterLevel >= 10 && current.conditions.some(condition => condition === "charmed" || condition === "frightened"),
       psiWarriorLeapActive: false,
@@ -5334,6 +5345,13 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             )}            {page === "combat" && monkLevel >= 2 && (() => {
               const focus = derived.resources.find(resource => resource.id === "monk.monks-focus");
               if (!focus) return null;
+              const cloak=monkLevel>=17&&character.subclasses?.monk==="warrior-of-shadow"&&(character.monkCloakRounds??0)>0&&!hasIncapacitatingCondition(character.conditions);
+              const mercy=derived.resources.find(r=>r.id===mercyPool);
+              const enhanced=!!mercy&&mercy.current>0&&enhancedMercy;
+              const body=derived.resources.find(r=>r.id===bodyPool);
+              const die=monkMartialArtsDieSides(monkLevel);
+              const element=character.monkElement??"fire";
+              const elementNames={acid:"Sav",cold:"Hideg",fire:"Tűz",lightning:"Villám",thunder:"Mennydörgés"};
               const adjustFocus = (delta: number) => setCharacter(current => {
                 const spent = current.resources?.featureUses?.[focus.id] ?? focus.max;
                 return { ...current, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: Math.max(0, Math.min(focus.max, spent - delta)) } } };
@@ -5440,16 +5458,16 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                     const formula = monkMercyHandFormula(monkLevel, derived.abilities.wis.modifier);
                     if (!targetName || !formula || (!monkMercyHealSelf && (monkMapDistanceFeet === null || monkMapDistanceFeet > 5)) || focus.current < 1 || character.turnActionUsage?.action || !reserveResource(focus.id)) return;
                     try {
-                      const result = await performRoll(formula, `Gyógyító kéz · ${targetName}`, "heal", false);
+                      const result = await performRoll(formula, `Gyógyító kéz · ${targetName}`, "check", false);
                       if (!result) return;
                       setCharacter(current => {
                         const uses = current.resources?.featureUses ?? {};
                         const remaining = uses[focus.id] ?? focus.max;
                         if (remaining < 1 || current.turnActionUsage?.action) return current;
-                        const updated = monkMercyHealSelf ? adjustHitPoints(current, derived.hitPoints.max, "heal", Math.max(0, result.total)) : current;
+                        const updated = monkMercyHealSelf ? mercyHeal(current,derived.hitPoints.max,result.total,monkLevel,monkMercyCure) : current;
                         return { ...updated, resources: { ...updated.resources, featureUses: { ...uses, [focus.id]: remaining - 1 } }, turnActionUsage: { ...(updated.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), action: true } };
                       });
-                      setSpellCastNotice(`Gyógyító kéz: ${targetName} · ${Math.max(0, result.total)} ÉP gyógyítás.${monkMercyHealSelf ? " A gyógyulást a saját ÉP-re átvezettem." : " A célpont karakterlapján alkalmazandó."}${monkLevel >= 6 && monkMercyCure ? ` Megszüntethető állapot: ${monkMercyCure} (ha fennáll).` : ""}`);
+                      setSpellCastNotice(`Gyógyító kéz: ${targetName} · ${Math.max(0, result.total)} ÉP gyógyítás.${monkMercyHealSelf ? " A gyógyulást a saját ÉP-re átvezettem." : " A célpont karakterlapján alkalmazandó."}${monkLevel >= 6 && !monkMercyHealSelf && monkMercyCure ? ` Megszüntethető állapot: ${monkMercyCure} (ha fennáll).` : ""}`);
                       setMonkMercyCure("");
                     } finally { releaseResource(focus.id); }
                   }}>Gyógyítás dobása · 1 fókuszpont</button>
@@ -5458,16 +5476,16 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                     const formula = monkMercyHandFormula(monkLevel, derived.abilities.wis.modifier);
                     if (!targetName || !formula || (character.monkMercyFlurryHealingRemaining ?? (character.monkMercyFlurryHealingAvailable ? 1 : 0)) < 1 || (!monkMercyHealSelf && (monkMapDistanceFeet === null || monkMapDistanceFeet > 5)) || !reserveResource(focus.id)) return;
                     try {
-                      const result = await performRoll(formula, `Gyógyító kéz · Csapások sorozata · ${targetName}`, "heal", false);
+                      const result = await performRoll(formula, `Gyógyító kéz · Csapások sorozata · ${targetName}`, "check", false);
                       if (!result) return;
                       setCharacter(current => {
                         const remaining = current.monkMercyFlurryHealingRemaining ?? (current.monkMercyFlurryHealingAvailable ? 1 : 0);
                         const next = monkMercyConsumeFlurryHealing(remaining);
                         if (next === null) return current;
-                        const updated = monkMercyHealSelf ? adjustHitPoints(current, derived.hitPoints.max, "heal", Math.max(0, result.total)) : current;
+                        const updated = monkMercyHealSelf ? mercyHeal(current,derived.hitPoints.max,result.total,monkLevel,monkMercyCure) : current;
                         return { ...updated, monkMercyFlurryHealingRemaining: next, monkMercyFlurryHealingAvailable: next > 0 };
                       });
-                      setSpellCastNotice(`Gyógyító kéz: ${targetName} · ${Math.max(0, result.total)} ÉP. Egy sorozatütés helyett, további fókuszpont nélkül.${monkMercyHealSelf ? " A gyógyulást a saját ÉP-re átvezettem." : " A gyógyítást a célpont lapján rögzítsd."}${monkLevel >= 6 && monkMercyCure ? ` Megszüntethető állapot: ${monkMercyCure} (ha fennáll).` : ""}`);
+                      setSpellCastNotice(`Gyógyító kéz: ${targetName} · ${Math.max(0, result.total)} ÉP. Egy sorozatütés helyett, további fókuszpont nélkül.${monkMercyHealSelf ? " A gyógyulást a saját ÉP-re átvezettem." : " A gyógyítást a célpont lapján rögzítsd."}${monkLevel >= 6 && !monkMercyHealSelf && monkMercyCure ? ` Megszüntethető állapot: ${monkMercyCure} (ha fennáll).` : ""}`);
                       setMonkMercyCure("");
                     } finally { releaseResource(focus.id); }
                   }}>Egy sorozatütés helyett gyógyítás · 0 további pont (marad: {character.monkMercyFlurryHealingRemaining ?? (character.monkMercyFlurryHealingAvailable ? 1 : 0)})</button>}
@@ -5694,9 +5712,43 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                     <button type="button" className="ddb-secondary-button" onClick={() => setCharacter(current => ({ ...current, monkShadowStepMeleeAdvantage: false }))}>Előny felhasználva</button>
                   </div>}
                 </div>}
+                {mercy&&<label><input type="checkbox" checked={enhanced} disabled={!mercy.current} onChange={e=>enhanceMercy(e.target.checked)}/> Gyógyítás és ártás rohama · következő sorozat ({mercy.current}/{mercy.max})</label>}
+                {body&&<button type="button" className="ddb-secondary-button" disabled={!rollReady||pendingRolls>0||monkAction(character,"body",derived.hitPoints.max,1,body.max)===character}
+                  onClick={async()=>{
+                    if(!reserveResource(body.id))return;
+                    try{
+                      const result=await performRoll("1d"+die+signed(derived.abilities.wis.modifier),"A test teljessége · gyógyítás","check");
+                      if(result)setCharacter(prev=>monkAction(prev,"body",derived.hitPoints.max,result.total,body.max));
+                    }finally{releaseResource(body.id);}
+                  }}>A test teljessége · bónuszakció ({body.current}/{body.max})</button>}
+                {monkLevel>=17&&character.subclasses?.monk==="warrior-of-shadow"&&<div className="ddb-inline-edit">
+                  {cloak?<><strong>Árnyköpeny · Láthatatlan · {character.monkCloakRounds} kör · ingyenes sorozat</strong>
+                    <button type="button" onClick={()=>setCharacter(prev=>({...prev,monkCloakRounds:0}))}>Kör vége erős fényben</button></>:<>
+                    <label><input type="checkbox" checked={shadowLight} onChange={e=>setShadowLight(e.target.checked)}/> Teljesen félhomályban vagy sötétségben állok</label>
+                    <button type="button" disabled={!shadowLight||monkAction(character,"cloak")===character} onClick={()=>{setCharacter(prev=>monkAction(prev,"cloak"));setShadowLight(false);}}>Árnyköpeny · akció · 3 FP</button></>}
+                </div>}
+                {monkLevel>=3&&character.subclasses?.monk==="warrior-of-elements"&&<div className="ddb-inline-edit">
+                  <label>Elem <select value={element} onChange={e=>{const value=e.target.value as keyof typeof elementNames;setCharacter(prev=>({...prev,monkElement:value}));}}>
+                    {Object.entries(elementNames).map(([k,name])=><option key={k} value={k}>{name}</option>)}
+                  </select></label>
+                  {(character.monkElementRounds??0)>0?<><strong>Ráhangolódás · {character.monkElementRounds} kör · +10 láb pusztakezes elérés</strong>
+                    {monkLevel>=11&&<small>Repülés és úszás · {derived.speed} láb</small>}
+                    {monkLevel>=17&&<small>Ellenállás · {elementNames[element]} (kör elején váltható)</small>}
+                    <button type="button" onClick={()=>setCharacter(prev=>({...prev,monkElementRounds:0}))}>Lezárás</button></>:
+                    <button type="button" disabled={monkAction(character,"attune")===character} onClick={()=>setCharacter(prev=>monkAction(prev,"attune"))}>Elemi ráhangolódás · kör elején · 1 FP</button>}
+                  {monkLevel>=6&&<button type="button" disabled={!rollReady||pendingRolls>0||monkAction(character,"burst")===character} onClick={async()=>{
+                    if(!reserveResource(focus.id))return;
+                    try{
+                      const result=await performRoll("3d"+die,"Elemi kitörés · "+elementNames[element],"damage");
+                      if(!result)return;
+                      setCharacter(prev=>monkAction(prev,"burst"));
+                      setSpellCastNotice("Elemi kitörés · "+elementNames[element]+" · ÜGY mentő DC "+monkFocusSaveDC(derived.proficiencyBonus,derived.abilities.wis.modifier)+" · sikertelen: "+result.total+" · sikeres: "+Math.floor(result.total/2));
+                    }finally{releaseResource(focus.id);}
+                  }}>Elemi kitörés · 3d{die} · 2 FP</button>}
+                </div>}
                 <div className="ddb-inline-edit" aria-label="Fókuszképességek">
                   {([
-                    ["Csapások sorozata · " + (monkLevel >= 10 ? 3 : 2) + " csapás", 1],
+                    ["Csapások sorozata · " + (monkLevel >= 10 ? 3 : 2) + " csapás", cloak?0:1],
                     ["Türelmes védelem · Kihátrálás", 0],
                     ["Türelmes védelem · Kihátrálás és Kitérés", 1],
                     ["Szél lépte · Rohanás", 0],
@@ -5716,8 +5768,12 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                             const remaining = current.resources?.featureUses?.[focus.id] ?? focus.max;
                             const resolved = monkResolveFocusBonusAction(remaining, cost, current.turnActionUsage?.bonusAction === true, hasIncapacitatingCondition(current.conditions), current.hp.temp, result?.total ?? null, grantsTempHp);
                             if (!resolved) return current;
-                            return { ...current, monkMercyFlurryHealingAvailable: label.startsWith("Csapások sorozata") && current.subclasses?.monk === "warrior-of-mercy" && monkLevel >= 3, monkMercyFlurryHealingRemaining: label.startsWith("Csapások sorozata") && current.subclasses?.monk === "warrior-of-mercy" ? monkMercyFlurryHealingSlots(monkLevel) : 0, monkMercyFlurryHarmWindowActive: label.startsWith("Csapások sorozata") && current.subclasses?.monk === "warrior-of-mercy" && monkLevel >= 11, hp: { ...current.hp, temp: resolved.tempHp }, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: resolved.remaining } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true } };
+                            const boost=label.startsWith("Csapások sorozata")&&mercy&&enhanced;
+                            const left=mercy?Math.min(mercy.max,current.resources?.featureUses?.[mercyPool]??mercy.max):0;
+                            if(boost&&left<1)return current;
+                            return { ...current, monkMercyFlurryHealingAvailable: label.startsWith("Csapások sorozata") && current.subclasses?.monk === "warrior-of-mercy" && monkLevel >= 3, monkMercyFlurryHealingRemaining: label.startsWith("Csapások sorozata") && current.subclasses?.monk === "warrior-of-mercy" ? monkMercyFlurryHealingSlots(boost?monkLevel:3) : 0, monkMercyFlurryHarmWindowActive: !!boost, hp: { ...current.hp, temp: resolved.tempHp }, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: resolved.remaining, ...(boost?{[mercyPool]:left-1}:{}) } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true } };
                           });
+                          if(label.startsWith("Csapások sorozata"))enhanceMercy(false);
                           if (stepEffects) {
                             setSpellCastNotice(stepEffects.carryWillingCreature
                               ? "Szél lépte: Rohanás, Kihátrálás, kétszeres ugrástáv. Magaddal vihetsz egy beleegyező, legfeljebb Nagy méretű lényt 5 lábon belülről a köröd végéig; a lény mozgása nem vált ki alkalmi támadást. Válaszd ki és mozgasd a lényt a térképen."
