@@ -83,9 +83,11 @@ export function sculpt(pixels:Uint8ClampedArray,kind:Mini,cloth:number,base:numb
     band(-.66,1.12,.52,.056,.55,.055,leather);
     band(-.66,1.54,.52,.22,.064,.06,gold);
     lathe(-.66,1.6,.52,[[0,.112,.05],[1.03,.095,.044],[1.29,0]],0xd7e3ed,4);
+    band(.51,1.105,.62,.08,.17,.12,leather);
     for(let i=0;i<12;i++){
       const rim=(j:number,r:number,z:number):Vec=>[.467+r*Math.cos(j*Math.PI/6),1.18+r*Math.sin(j*Math.PI/6),z];
       quad(rim(i,.39,.73),rim(i,.46,.66),rim(i+1,.46,.66),rim(i+1,.39,.73),gold);
+      faces.push([[.467,1.18,.64],rim(i+1,.46,.66),rim(i,.46,.66),leather]);
       faces.push([[.467,1.18,.87],rim(i,.39,.73),rim(i+1,.39,.73),cloth]);
     }
     gem(.467,1.05,.86,.12,.26,gold);
@@ -101,6 +103,7 @@ export function sculpt(pixels:Uint8ClampedArray,kind:Mini,cloth:number,base:numb
       const arc=(j:number,d:number):Vec=>[.54+.33*Math.sin(j*Math.PI/16)+d,.4+j*.117,.56];
       quad(arc(i,-.04),arc(i,.04),arc(i+1,.04),arc(i+1,-.04),gold);
     }
+    band(.706,1.2,.56,.18,.12,.06,leather);
     band(.54,.4,.56,.012,1.87,.012,0xf6dfba);
     band(-.54,.45,.49,.048,1.21,.048,leather);
     gem(-.54,1.63,.49,.115,.24,steel);
