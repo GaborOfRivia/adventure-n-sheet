@@ -1,3 +1,4 @@
+import { cutOpening } from "./battlemapOpening";
 import { planRoom, roomCorner } from "./battlemapRoom";
 
 import {useEffect,useMemo,useRef,useState,type PointerEvent,type RefObject} from "react";
@@ -7,10 +8,11 @@ import {unprojectMapPoint} from "./battlemapTokens";
 import {projectMapPoint,type Dimensions,type Grid,type MapCamera,type Point,type View} from "./battlemapMath";
 
 export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:string)=>void){
+  const [opening,setOpening]=useState<"door"|"window"|null>(null);
   const [room,setRoom]=useState(false);
   const [preview,setPreview]=useState<ReturnType<typeof planRoom>|null>(null);
   const [lastRoom,setLastRoom]=useState<string[]>([]);
-  useEffect(()=>{setRoom(false);setPreview(null);setStart(null);setArmed(false);setMessage("");},[grid.kind,grid.size,grid.x,grid.y,mapKey,revision]);
+  useEffect(()=>{setOpening(null);setRoom(false);setPreview(null);setStart(null);setArmed(false);setMessage("");},[grid.kind,grid.size,grid.x,grid.y,mapKey,revision]);
   useEffect(()=>{setLastRoom([]);},[mapKey,revision]);
   const [record,setRecord]=useState<{key:string|null;loaded?:boolean;objects:TerrainObject[]}>({key:null,objects:[]});
   const current=useRef(record);current.current=record;
@@ -27,7 +29,10 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
     const next={key:mapKey,objects:fn(current.current.objects),loaded:current.current.loaded};current.current=next;setRecord(next);if(persist)save();
   }
   function patch(id:string,patch:Partial<TerrainObject>,persist=true){change(items=>items.map(o=>o.id===id?{...o,...patch}:o),persist);}
-  function cancel(){setArmed(false);setStart(null);setRoom(false);setPreview(null);setMessage("");}
+  function cancel(){setOpening(null);setArmed(false);setStart(null);setRoom(false);setPreview(null);setMessage("");}
+  function beginOpening(value:"door"|"window"){
+    cancel();select("");setOpening(value);setArmed(true);
+  }
   function beginRoom(){
     cancel();select("");setArmed(true);setRoom(true);
   }
@@ -44,6 +49,15 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
   function choose(value:TerrainKind){setKind(value);cancel();}
   function place(p:Point,size:Dimensions){
     if(!armed||current.current.key!==mapKey)return;
+    if(opening){
+      try{
+        const cut=cutOpening(current.current.objects,p,opening,grid.size);
+        change(()=>cut.objects);
+        setLastRoom(ids=>ids.flatMap(id=>id===cut.wall.id?cut.parts.map(part=>part.id):[id]));
+        select(cut.opening.id);cancel();
+      }catch(error){setMessage(error instanceof Error?error.message:"A nyílás nem alakítható ki.");}
+      return;
+    }
     if(room){
       setPreview(null);setMessage("");
       try {
@@ -61,19 +75,25 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
     setMessage("");change(items=>[...items,object]);select(object.id);setStart(null);
   }
   const objects=record.key===mapKey?record.objects:[];
-  return {room,preview,beginRoom,buildRoom,undoRoom,canUndo:objects.some(o=>lastRoom.includes(o.id)),square:grid.kind==="square",objects,ready:record.key===mapKey&&record.loaded===true,kind,choose,armed,start,arm:()=>{setArmed(true);setStart(null);},cancel,place,snap,setSnap,selection,select,selected:objects.find(o=>o.id===selection),change,patch,save,message};
+  return {opening,beginOpening,room,preview,beginRoom,buildRoom,undoRoom,canUndo:objects.some(o=>lastRoom.includes(o.id)),square:grid.kind==="square",objects,ready:record.key===mapKey&&record.loaded===true,kind,choose,armed,start,arm:()=>{setArmed(true);setStart(null);},cancel,place,snap,setSnap,selection,select,selected:objects.find(o=>o.id===selection),change,patch,save,message};
 }
 type Control=ReturnType<typeof useTerrain>;
 export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?:(o:TerrainObject)=>void}){
   const groups=[...new Set(TERRAIN_PRESETS.map(p=>p.group))],o=c.selected;
   return <section className="ans-terrain-panel" aria-label="DM tereptár eszköztár">
-    {!c.room&&<div className="ans-terrain-presets" aria-label="Tereptárgyak">{groups.map(group=><div key={group} className="ans-terrain-group"><span>{group}</span><div>{TERRAIN_PRESETS.filter(p=>p.group===group).map(p=><button type="button" className="ans-map-button" key={p.kind} aria-pressed={c.kind===p.kind} onClick={()=>c.choose(p.kind)}>{p.name}</button>)}</div></div>)}</div>}
+    {!c.room&&!c.opening&&<div className="ans-terrain-presets" aria-label="Tereptárgyak">{groups.map(group=><div key={group} className="ans-terrain-group"><span>{group}</span><div>{TERRAIN_PRESETS.filter(p=>p.group===group).map(p=><button type="button" className="ans-map-button" key={p.kind} aria-pressed={c.kind===p.kind} onClick={()=>c.choose(p.kind)}>{p.name}</button>)}</div></div>)}</div>}
     <div className="ans-terrain-controls">
+      {c.opening?<button type="button" className="ans-map-button" onClick={c.cancel}>Mégse</button>:<>
+      {!c.armed&&c.objects.some(item=>item.kind==="wall")&&<>
+        <button type="button" className="ans-map-button" onClick={()=>c.beginOpening("door")}>Ajtó a falba</button>
+        <button type="button" className="ans-map-button" onClick={()=>c.beginOpening("window")}>Ablak a falba</button>
+      </>}
       <button type="button" className="ans-map-button" disabled={!c.square||!c.ready} aria-pressed={c.room} onClick={c.room?c.cancel:c.beginRoom}>{c.room?"Mégse":"Szoba rajzolása"}</button>
       {!c.square&&<span>Négyzetrács szükséges.</span>}
+      </>}
       {c.preview&&<button type="button" className="ans-map-button" onClick={c.buildRoom}>Építés · {c.preview.columns} × {c.preview.rows} mező</button>}
       {c.canUndo&&!c.armed&&<button type="button" className="ans-map-button" onClick={c.undoRoom}>Utolsó szoba visszavonása</button>}
-      {!c.room&&<>
+      {!c.room&&!c.opening&&<>
       <button type="button" className="ans-map-button" onClick={c.armed?c.cancel:c.arm}>{c.armed?"Elhelyezés befejezése":"Tereptárgy elhelyezése"}</button>
       <label><input type="checkbox" checked={c.snap} onChange={e=>c.setSnap(e.target.checked)}/> Rácshoz igazítás (négyzet)</label>
       <select aria-label="Elhelyezett tereptárgy kiválasztása" value={c.selection} onChange={e=>c.select(e.target.value)}><option value="">Tereptárgy kiválasztása</option>{c.objects.map((item,i)=><option key={item.id} value={item.id}>{TERRAIN_BY_KIND[item.kind].name} {i+1}</option>)}</select>
@@ -86,7 +106,7 @@ export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?
       </>}
       </>}
     </div>
-    <div role="status">{c.room?(c.preview?"A második sarkot újabb érintéssel módosíthatod.":c.start?"Jelöld ki a szemközti sarkot.":"Jelöld ki az első sarkot."):c.armed?(TERRAIN_BY_KIND[c.kind].line?(c.start?"Jelöld ki a végpontot.":"Jelöld ki a kezdőpontot."):"Érints a térképre. Több tárgyat is letehetsz."):"Válassz egy tárgyat, majd helyezd el vagy mozgasd a térképen."}</div>
+    <div role="status">{c.opening?(c.opening==="door"?"Érintsd meg a fal tövét az ajtó helyén.":"Érintsd meg a fal tövét az ablak helyén."):c.room?(c.preview?"A második sarkot újabb érintéssel módosíthatod.":c.start?"Jelöld ki a szemközti sarkot.":"Jelöld ki az első sarkot."):c.armed?(TERRAIN_BY_KIND[c.kind].line?(c.start?"Jelöld ki a végpontot.":"Jelöld ki a kezdőpontot."):"Érints a térképre. Több tárgyat is letehetsz."):"Válassz egy tárgyat, majd helyezd el vagy mozgasd a térképen."}</div>
     {c.message&&<div role="alert">{c.message}</div>}
   </section>;
 }
