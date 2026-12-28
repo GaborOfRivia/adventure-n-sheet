@@ -1,3 +1,4 @@
+import {floorObject,materials,type Material} from "./roomMaterials";
 import { cutOpening } from "./battlemapOpening";
 import { planRoom, roomCorner } from "./battlemapRoom";
 
@@ -9,6 +10,7 @@ import {projectMapPoint,type Dimensions,type Grid,type MapCamera,type Point,type
 
 export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:string)=>void){
   const [opening,setOpening]=useState<"door"|"window"|null>(null);
+  const [material,setMaterial]=useState<Material|"">("stone");
   const [room,setRoom]=useState(false);
   const [preview,setPreview]=useState<ReturnType<typeof planRoom>|null>(null);
   const [lastRoom,setLastRoom]=useState<string[]>([]);
@@ -38,9 +40,16 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
   }
   function buildRoom(){
     if(!preview||!room||current.current.key!==mapKey)return;
-    const walls=preview.walls;
+    const walls=[...preview.walls];
+    if(material){
+      const [a,,b]=preview.corners;
+      walls.push(floorObject(a.x,a.y,b.x-a.x,b.y-a.y,grid.size,material));
+    }
+    if(current.current.objects.length+walls.length>MAX_TERRAIN){
+      setMessage("A padlóval együtt túl sok tereptárgy lenne. Válassz burkolat nélküli szobát.");return;
+    }
     change(items=>[...items,...walls]);
-    setLastRoom(walls.map(w=>w.id));select(walls[0].id);cancel();
+    setLastRoom(walls.map(w=>w.id));select(material?walls[walls.length-1].id:walls[0].id);cancel();
   }
   function undoRoom(){
     change(items=>items.filter(o=>!lastRoom.includes(o.id)));
@@ -75,7 +84,7 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
     setMessage("");change(items=>[...items,object]);select(object.id);setStart(null);
   }
   const objects=record.key===mapKey?record.objects:[];
-  return {opening,beginOpening,room,preview,beginRoom,buildRoom,undoRoom,canUndo:objects.some(o=>lastRoom.includes(o.id)),square:grid.kind==="square",objects,ready:record.key===mapKey&&record.loaded===true,kind,choose,armed,start,arm:()=>{setArmed(true);setStart(null);},cancel,place,snap,setSnap,selection,select,selected:objects.find(o=>o.id===selection),change,patch,save,message};
+  return {material,setMaterial,opening,beginOpening,room,preview,beginRoom,buildRoom,undoRoom,canUndo:objects.some(o=>lastRoom.includes(o.id)),square:grid.kind==="square",objects,ready:record.key===mapKey&&record.loaded===true,kind,choose,armed,start,arm:()=>{setArmed(true);setStart(null);},cancel,place,snap,setSnap,selection,select,selected:objects.find(o=>o.id===selection),change,patch,save,message};
 }
 type Control=ReturnType<typeof useTerrain>;
 export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?:(o:TerrainObject)=>void}){
@@ -91,13 +100,23 @@ export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?
       <button type="button" className="ans-map-button" disabled={!c.square||!c.ready} aria-pressed={c.room} onClick={c.room?c.cancel:c.beginRoom}>{c.room?"Mégse":"Szoba rajzolása"}</button>
       {!c.square&&<span>Négyzetrács szükséges.</span>}
       </>}
+      {c.room&&<label>Padló <select value={c.material} onChange={e=>c.setMaterial(e.target.value as Material|"")}>
+        <option value="">Nincs burkolat</option>
+        {Object.entries(materials).map(([id,name])=><option key={id} value={id}>{name}</option>)}
+      </select></label>}
       {c.preview&&<button type="button" className="ans-map-button" onClick={c.buildRoom}>Építés · {c.preview.columns} × {c.preview.rows} mező</button>}
       {c.canUndo&&!c.armed&&<button type="button" className="ans-map-button" onClick={c.undoRoom}>Utolsó szoba visszavonása</button>}
       {!c.room&&!c.opening&&<>
       <button type="button" className="ans-map-button" onClick={c.armed?c.cancel:c.arm}>{c.armed?"Elhelyezés befejezése":"Tereptárgy elhelyezése"}</button>
       <label><input type="checkbox" checked={c.snap} onChange={e=>c.setSnap(e.target.checked)}/> Rácshoz igazítás (négyzet)</label>
       <select aria-label="Elhelyezett tereptárgy kiválasztása" value={c.selection} onChange={e=>c.select(e.target.value)}><option value="">Tereptárgy kiválasztása</option>{c.objects.map((item,i)=><option key={item.id} value={item.id}>{TERRAIN_BY_KIND[item.kind].name} {i+1}</option>)}</select>
-      {o&&<>
+      {o?.kind==="floor"&&<>
+        <label>Burkolat <select value={o.material} onChange={e=>c.patch(o.id,{material:e.target.value as Material})}>
+          {Object.entries(materials).map(([id,name])=><option key={id} value={id}>{name}</option>)}
+        </select></label>
+        <button type="button" className="ans-map-button" onClick={()=>{c.change(items=>items.filter(item=>item.id!==o.id));c.select("");}}>Padló eltávolítása</button>
+      </>}
+      {o&&o.kind!=="floor"&&<>
         <label>Méret {o.scale.toFixed(2)}× <input type="range" min={.25} max={4} step={.25} value={o.scale} onChange={e=>c.patch(o.id,{scale:Number(e.target.value)})}/></label>
         <label>Magasság {o.height.toFixed(1)} mező <input type="range" min={.15} max={6} step={.15} value={o.height} onChange={e=>c.patch(o.id,{height:Number(e.target.value)})}/></label>
         <label>Forgatás {Math.round(o.rotation)}° <input type="range" min={-180} max={180} step={5} value={o.rotation} onChange={e=>c.patch(o.id,{rotation:Number(e.target.value)})}/></label>
@@ -154,7 +173,7 @@ export function TerrainLayer({control:c,size,camera,view,grid,viewport,editing,s
   const point=(e:PointerEvent)=>{const bounds=viewport.current?.getBoundingClientRect();return bounds?unprojectMapPoint({x:(e.clientX-bounds.left-view.x)/view.scale,y:(e.clientY-bounds.top-view.y)/view.scale},size,camera):null;};
   function end(e:PointerEvent){e.stopPropagation();if(drag.current?.pointer===e.pointerId){const {id,moved}=drag.current;drag.current=null;if(!moved)return;const o=c.objects.find(o=>o.id===id);if(o)c.patch(id,snapTerrain(o,grid,size,c.snap));else c.save();}}
   return <div className="ans-terrain-layer"><canvas ref={canvas} aria-hidden="true"/>
-    {editing&&!c.armed&&c.objects.map(o=>{const b=terrainBounds(o,size,camera);return <button key={o.id} type="button" aria-label={TERRAIN_BY_KIND[o.kind].name} aria-pressed={c.selection===o.id} className="ans-terrain-hit" data-terrain-id={o.id} style={{left:view.x+b.left*view.scale,top:view.y+b.top*view.scale,width:Math.max(22,b.width*view.scale),height:Math.max(22,b.height*view.scale)}}
+    {editing&&!c.armed&&c.objects.filter(o=>o.kind!=="floor").map(o=>{const b=terrainBounds(o,size,camera);return <button key={o.id} type="button" aria-label={TERRAIN_BY_KIND[o.kind].name} aria-pressed={c.selection===o.id} className="ans-terrain-hit" data-terrain-id={o.id} style={{left:view.x+b.left*view.scale,top:view.y+b.top*view.scale,width:Math.max(22,b.width*view.scale),height:Math.max(22,b.height*view.scale)}}
       onClick={()=>c.select(o.id)} onPointerDown={e=>{e.stopPropagation();if(e.button!==0||drag.current)return;const p=point(e);if(!p)return;c.select(o.id);drag.current={id:o.id,pointer:e.pointerId,start:p,anchor:{x:o.x,y:o.y},moved:false};e.currentTarget.setPointerCapture?.(e.pointerId);}}
       onPointerMove={e=>{e.stopPropagation();const d=drag.current,p=point(e);if(!p||!d||d.id!==o.id||d.pointer!==e.pointerId)return;d.moved=true;c.patch(o.id,snapTerrain({x:d.anchor.x+p.x-d.start.x,y:d.anchor.y+p.y-d.start.y},grid,size,false),false);}}
       onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
