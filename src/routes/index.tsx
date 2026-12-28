@@ -1,3 +1,4 @@
+import {PaladinHands} from "@/components/PaladinHands";
 import {activeHero,startCharacterEditor} from "@/lib/accountHeroes";
 import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
 import { pickMapPoint, cancelMapPointPicker } from "@/lib/map-point-picker";
@@ -6793,6 +6794,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                           {entry.feature.id === "reckless-attack" && character.barbarianRecklessAttackActive ? " · AKTÍV · az ellened irányuló támadások előnnyel" : ""}{entry.feature.id === "berserker-frenzy" && character.barbarianFrenzyUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}{entry.feature.id === "zealot-divine-fury" && character.barbarianDivineFuryUsedThisTurn ? " · ELHASZNÁLVA EBEN A KÖRBEN" : ""}
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
+                        {resource?.id==="paladin.lay-on-hands"&&<PaladinHands c={character} max={derived.hitPoints.max} left={resource.current} change={setCharacter}/>}
+                        {resource&&["paladin.paladins-smite","paladin.faithful-steed","paladin.channel-divinity"].includes(resource.id)&&
+                          <button type="button" disabled={resource.current<=0} onClick={()=>spendFeatureResource(resource)}>
+                            {resource.id==="paladin.channel-divinity"?"Közvetítés elszámolása":"Ingyenes használat elszámolása"}
+                          </button>}
                         {entry.feature.id === "natural-recovery" && (
                           <div className="ddb-feature-controls">
                             <small>Rövid pihenő után visszanyerhetsz elköltött varázshelyeket összesen legfeljebb {druidNaturalRecoveryBudget(druidLevel)} varázsszint értékben; 6. szintű vagy magasabb varázshely nem választható.</small>
