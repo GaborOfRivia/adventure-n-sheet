@@ -1,3 +1,4 @@
+import {PortraitStudio,type PortraitPair} from "./PortraitStudio";
 import {miniKeys,minis,miniUrl,miniPair,type Mini} from "./miniaturePack";
 
 import { Fragment, useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
@@ -58,17 +59,17 @@ export function TokenPanel({control,size,grid,barriers=[]}:{control:Controller;s
     control.setMessage("");control.patch(t.id,patch);
   }
   const [creating,setCreating]=useState(false);
-  async function addMini(kind:Mini){
-    if(creating||!control.ready)return;
+  async function addMini(kind:Mini,custom?:PortraitPair,label=""){
+    if(creating||!control.ready)return false;
     setCreating(true);
     try{
-      const media=await miniPair(kind);
+      const media=custom??await miniPair(kind);
       const id=crypto.randomUUID();
       let placed=false;
       control.change(prev=>{
         const used=new Set(prev.map(o=>o.name));
-        let name:string=minis[kind],n=2;
-        while(used.has(name))name=minis[kind]+" "+n++;
+        const prefix=label||minis[kind];let name=prefix,n=2;
+        while(used.has(name))name=prefix.slice(0,63)+" "+n++;
         const radius=footprintRadius(grid.size,1);
         const point={x:size.width/2,y:size.height/2};
         for(let r=0;r<=6;r++){
@@ -85,9 +86,9 @@ export function TokenPanel({control,size,grid,barriers=[]}:{control:Controller;s
         if(!placed)return prev;
         return [...prev,{id,name,style:"topdown",scale:1,rotation:0,...point,...media}];
       });
-      if(!placed){control.setMessage("Nincs elég szabad hely a térkép közepén.");return;}
-      control.select(id);control.setMessage("");
-    }catch{control.setMessage("A mini képeit nem sikerült elkészíteni.");}
+      if(!placed){control.setMessage("Nincs elég szabad hely a térkép közepén.");return false;}
+      control.select(id);control.setMessage("");return true;
+    }catch{control.setMessage("A mini képeit nem sikerült elkészíteni.");return false;}
     finally{setCreating(false);}
   }
   function add(){
@@ -108,6 +109,7 @@ export function TokenPanel({control,size,grid,barriers=[]}:{control:Controller;s
         <option value="">Token kiválasztása</option>{control.tokens.map(token=><option key={token.id} value={token.id}>{token.name||"Névtelen token"}</option>)}
       </select>
     </div>
+    {control.ready&&<PortraitStudio place={addMini}/>}
     <details>
       <summary style={{cursor:"pointer",padding:"5px 0"}}>Minik</summary>
       <div className="ans-token-tools">
