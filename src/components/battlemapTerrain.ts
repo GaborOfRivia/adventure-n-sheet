@@ -1,8 +1,9 @@
+import {isMaterial,type Material} from "./roomMaterials";
 
 import type {Dimensions,Grid,MapCamera,Point} from "./battlemapMath";
 import {projectVfxPoint} from "./battlemapVfx";
 
-export type TerrainKind="tree"|"pine"|"bush"|"rock"|"crate"|"barrel"|"table"|"chair"|"bed"|"pillar"|"wall"|"window"|"door"|"fence"|"well";
+export type TerrainKind="floor"|"tree"|"pine"|"bush"|"rock"|"crate"|"barrel"|"table"|"chair"|"bed"|"pillar"|"wall"|"window"|"door"|"fence"|"well";
 export const TERRAIN_PRESETS: {kind:TerrainKind;name:string;group:string;height:number;line?:boolean}[]=[
   {kind:"tree",name:"Lombos fa",group:"Természet",height:2.6},{kind:"pine",name:"Fenyő",group:"Természet",height:3},
   {kind:"bush",name:"Bokor",group:"Természet",height:.7},{kind:"rock",name:"Szikla",group:"Természet",height:.8},
@@ -13,9 +14,9 @@ export const TERRAIN_PRESETS: {kind:TerrainKind;name:string;group:string;height:
   {kind:"window",name:"Ablakkeret",group:"Építmények",height:2.4,line:true},
   {kind:"door",name:"Faajtó",group:"Építmények",height:2,line:true},{kind:"fence",name:"Kerítés",group:"Építmények",height:1.1,line:true},
 ];
-export const TERRAIN_BY_KIND=Object.fromEntries(TERRAIN_PRESETS.map(p=>[p.kind,p])) as Record<TerrainKind,(typeof TERRAIN_PRESETS)[number]>;
+export const TERRAIN_BY_KIND=Object.fromEntries([...TERRAIN_PRESETS.map(p=>[p.kind,p]),["floor",{kind:"floor",name:"Padló",group:"Építmények",height:.15}]]) as Record<TerrainKind,(typeof TERRAIN_PRESETS)[number]>;
 export const MAX_TERRAIN=200;
-export type TerrainObject=Point&{id:string;kind:TerrainKind;unit:number;scale:number;height:number;rotation:number;length:number;open:boolean};
+export type TerrainObject=Point&{depth?:number;material?:Material;id:string;kind:TerrainKind;unit:number;scale:number;height:number;rotation:number;length:number;open:boolean};
 export type Vertex=Point&{z:number};
 export type Face={vertices:Vertex[];color:string;edge?:string};
 export function snapTerrain(point:Point,grid:Grid,size:Dimensions,snap:boolean):Point{
@@ -35,7 +36,7 @@ export function createTerrain(kind:TerrainKind,point:Point,end:Point|null,unit:n
 export function sanitizeTerrain(input:unknown):TerrainObject[]{
   if(!Array.isArray(input))return [];
   const finite=(v:unknown)=>typeof v==="number"&&Number.isFinite(v);
-  return input.filter((o):o is TerrainObject=>!!o&&typeof o.id==="string"&&typeof o.kind==="string"&&Object.prototype.hasOwnProperty.call(TERRAIN_BY_KIND,o.kind)&&[o.x,o.y,o.unit,o.scale,o.height,o.rotation,o.length].every(finite)&&o.unit>0&&o.length>0&&o.height>0&&o.scale>0)
+  return input.filter((o):o is TerrainObject=>!!o&&typeof o.id==="string"&&typeof o.kind==="string"&&Object.prototype.hasOwnProperty.call(TERRAIN_BY_KIND,o.kind)&&[o.x,o.y,o.unit,o.scale,o.height,o.rotation,o.length].every(finite)&&(o.kind!=="floor"||(isMaterial(o.material)&&finite(o.depth)&&o.depth>0&&o.depth<=100000))&&o.unit>0&&o.length>0&&o.height>0&&o.scale>0)
     .slice(0,MAX_TERRAIN).map(o=>({...o,unit:Math.max(1,Math.min(300,o.unit)),scale:Math.max(.25,Math.min(4,o.scale)),height:Math.max(.15,Math.min(6,o.height)),length:Math.min(100000,o.length),open:!!o.open}));
 }
 const shade=(hex:string,factor:number)=>{
