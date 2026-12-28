@@ -563,6 +563,7 @@ export function advanceBarbarianRageTurn(
 }
 
 export const CONDITION_LABELS: Record<ConditionId, string> = {
+  deafened: "Süket",
   charmed: "Bűvölt",
   blinded: "Vak",
   frightened: "Megrémült",
@@ -582,6 +583,7 @@ const CONDITION_ADJUSTMENTS: Record<
   ConditionId,
   Array<{ type: "advantage" | "disadvantage"; on: string }>
 > = {
+  deafened: [],
   charmed: [],
   blinded: [
     { type: "disadvantage", on: "attack" },
