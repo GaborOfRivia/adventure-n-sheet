@@ -51,7 +51,7 @@ export function useMiniSheet(){
 }
 
 type Binding=ReturnType<typeof useMiniSheet>;
-export function MiniVitals({binding,id}:{binding:Binding;id:string}){
+export function MiniVitals({binding,id,display}:{binding:Binding;id:string;display?:Character['miniDisplay']}){
   const [amount,setAmount]=useState("1");
   const {sheet,update,error}=binding;
   if(!sheet)return <small>A szék menüjében válassz karaktert a hozzárendeléshez.</small>;
@@ -60,12 +60,12 @@ export function MiniVitals({binding,id}:{binding:Binding;id:string}){
   const name=c.name||"Névtelen karakter";
   return <section aria-label="Mini karakterlapja" style={{paddingBlock:6}}>
     {error&&<div role="alert">{error}</div>}
-    {!linked?<button type="button" className="ans-map-button" onClick={()=>update(prev=>({...prev,linkedMiniId:id}))}>
+    {!linked?<button type="button" className="ans-map-button" onClick={()=>update(prev=>({...prev,linkedMiniId:id,miniDisplay:display}))}>
       {c.linkedMiniId?"Karakterlap áthelyezése ide":"Karakterlap hozzárendelése"} · {name}
     </button>:<>
       <div className="ans-token-tools">
         <strong>{name} · {c.hp.current}/{max} HP{c.hp.temp>0?" +"+c.hp.temp+" ideiglenes":""}</strong>
-        <button type="button" className="ans-map-button" onClick={()=>update(prev=>({...prev,linkedMiniId:undefined}))}>Leválasztás</button>
+        <button type="button" className="ans-map-button" onClick={()=>update(prev=>({...prev,linkedMiniId:undefined,miniDisplay:undefined}))}>Leválasztás</button>
       </div>
       <div className="ans-token-tools">
         <input aria-label="Életerő módosításának mértéke" type="number" min={1} step={1} value={amount} style={{width:68}} onChange={e=>setAmount(e.target.value)}/>
@@ -73,6 +73,7 @@ export function MiniVitals({binding,id}:{binding:Binding;id:string}){
           disabled={invalid||kind==="healing"&&c.hp.current>=max}
           onClick={()=>update(prev=>adjustHitPoints(prev,max,kind,n))}>{kind==="damage"?"Sebzés":"Gyógyítás"}</button>)}
       </div>
+      {display&&JSON.stringify(display)!==JSON.stringify(c.miniDisplay)&&<button className="ans-map-button" type="button" onClick={()=>update(prev=>({...prev,miniDisplay:display}))}>Galéria frissítése</button>}
       <details><summary style={{cursor:"pointer",paddingBlock:6}}>Állapotok ({c.conditions.length}) {c.conditions.map(k=>icons[k])}</summary>
         <div className="ans-token-tools">{CONDITION_IDS.map(k=>{
           const active=c.conditions.includes(k);
