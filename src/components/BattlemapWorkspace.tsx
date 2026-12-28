@@ -1,3 +1,4 @@
+import {LandscapeLayer} from "./LandscapeLayer";
 import {WallSketch} from "./WallSketch";
 import {createLight} from "./battlemapLighting";
 import {paintFloors,texture,type Material} from "./roomMaterials";
@@ -124,6 +125,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const [terrainOpen,setTerrainOpen]=useState(false);
   const [layerRevision,refreshLayers]=useState(0);
   const terrain=useTerrain(asset ? floorKey(mapIdentity(asset)) : null,grid,layerRevision,saveLayers);
+  const landscape=useMemo(()=>terrain.objects.filter(o=>o.kind==="landscape"),[terrain.objects]);
   const [collisionEnabled,setCollisionEnabled]=useState(true);
   const barriers=useMemo(()=>collisionEnabled?terrainBarriers(terrain.objects):[],[collisionEnabled,terrain.objects]);
   const [cameraOpen,setCameraOpen] = useState(false);
@@ -427,7 +429,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     const sight=computeVision(observer,tokenControl.tokens,terrain.objects,sceneLights,size,grid.size,lighting);
     const regions=sight.regions,point={x:observer.x,y:observer.y};
     const presentation={lighting:fogLighting(tokenControl.tokens,terrain.objects,sceneLights,size,lighting,lightStrength),markers:fogMarkers(observer,tokenControl.tokens,sight,size,grid.size)};
-    const floors=terrain.objects.filter(o=>o.kind==="floor");
+    const floors=terrain.objects.filter(o=>o.kind==="floor"||o.kind==="landscape");
     return {revision:fogRevision(size,regions,point,presentation)+JSON.stringify(floors),capture:previous=>renderFogFrame(source,size,regions,point,previous,presentation,floors)};
   }
   function moveRemoteToken(id:string,x:number,y:number){
@@ -597,6 +599,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
         {size&&terrain.preview&&terrain.material&&<FloorSurface preview size={size} material={terrain.material}
           x={terrain.preview.corners[0].x} y={terrain.preview.corners[0].y} unit={grid.size}
           width={terrain.preview.columns*grid.size} height={terrain.preview.rows*grid.size}/>}
+        {size&&landscape.length>0&&<LandscapeLayer items={landscape} size={size}/>}
         {size&&<MapGrid grid={grid} size={size}/>}
         </div>
       </div>}
@@ -609,8 +612,8 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
       {size&&activeFloor&&<PortalLayer book={book} active={activeFloor} size={size} camera={camera} view={view} canSee={vision.vision?p=>!!vision.vision?.regions.some(r=>inRegion(p,r)):undefined}/>}
       {size&&camera.mode==="tilted"&&miniature>0&&<div aria-hidden="true" className="ans-map-miniature" style={{opacity:miniature/100}}><div/><div/></div>}
       {size&&terrainOpen&&terrain.sketch&&<WallSketch grid={grid} size={size} camera={camera} view={view}
-        snap={terrain.wallSnap} objects={terrain.objects} finish={terrain.acceptSketch}
-        vertices={terrain.polygon?terrain.vertices:undefined} painting={!!terrain.brush}/>}
+        snap={terrain.wallSnap} objects={terrain.objects} finish={path=>terrain.acceptSketch(path,size)}
+        vertices={terrain.polygon?terrain.vertices:undefined} painting={!!terrain.brush||!!terrain.outdoor} landscape={!!terrain.outdoor}/>}
       {!size&&<div className="ans-map-empty">
         <ImagePlus size={42} aria-hidden="true" />
         <h2>{asset&&!error?"A térkép betöltése…":"Nincs megnyitott térkép"}</h2>
