@@ -196,6 +196,9 @@ export interface Character {
   monkMercyHandOfHarmUsedThisTurn?: boolean;
   monkSelfRestorationUsedThisTurn?: boolean;
   /** Remaining full turn intervals of Monk Superior Defense. */
+  monkCloakRounds?: number;
+  monkElementRounds?: number;
+  monkElement?: "acid"|"cold"|"fire"|"lightning"|"thunder";
   monkSuperiorDefenseRounds?: number;
   monkMercyFlurryHealingAvailable?: boolean;
   /** Flurry strikes remaining available as free Hand of Healing substitutions. */
@@ -1233,6 +1236,9 @@ export function normalizeCharacter(
     monkShadowDarknessMapSceneId: typeof r.monkShadowDarknessMapSceneId === "string" && r.monkShadowDarknessMapSceneId.trim() ? r.monkShadowDarknessMapSceneId : undefined,
     monkShadowDarknessMoveAvailable: r.monkShadowDarknessMoveAvailable === true,
     monkShadowStepMeleeAdvantage: r.monkShadowStepMeleeAdvantage === true,
+    monkCloakRounds: subclasses.monk==="warrior-of-shadow"&&Number.isInteger(r.monkCloakRounds)?Math.min(10,Math.max(0,r.monkCloakRounds??0)):0,
+    monkElementRounds: subclasses.monk==="warrior-of-elements"&&Number.isInteger(r.monkElementRounds)?Math.min(100,Math.max(0,r.monkElementRounds??0)):0,
+    monkElement: r.monkElement&&["acid","cold","fire","lightning","thunder"].includes(r.monkElement)?r.monkElement:"fire",
     monkSuperiorDefenseRounds: Number.isSafeInteger(r.monkSuperiorDefenseRounds) ? Math.min(10, Math.max(0, r.monkSuperiorDefenseRounds ?? 0)) : 0,
     psiWarriorStrikeUsedThisTurn: r.psiWarriorStrikeUsedThisTurn === true,
     psiWarriorGuardedMindAvailable: r.psiWarriorGuardedMindAvailable === true,

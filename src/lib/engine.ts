@@ -1091,7 +1091,12 @@ export function deriveSheet(
   if (character.subclasses?.cleric === "trickery-domain" && character.tricksterBlessingActive) {
     rollAdjustments.push({ type: "advantage", on: "skill.stealth", source: "A cselvető áldása" });
   }
-  for (const condition of character.conditions ?? []) {
+  const cloak=monkLevel>=17&&character.subclasses?.monk==="warrior-of-shadow"&&(character.monkCloakRounds??0)>0&&!isIncapacitated;
+  const attuned=monkLevel>=3&&character.subclasses?.monk==="warrior-of-elements"&&(character.monkElementRounds??0)>0&&!isIncapacitated;
+  if(attuned&&monkLevel>=17)damageResistances.push(character.monkElement??"fire");
+  const conditions=new Set(character.conditions??[]);
+  if(cloak)conditions.add("invisible");
+  for (const condition of conditions) {
     for (const adjustment of CONDITION_ADJUSTMENTS[condition]) {
       rollAdjustments.push({ ...adjustment, source: condition });
     }
@@ -1163,9 +1168,10 @@ export function deriveSheet(
     ? Math.max(activeWildShapeForm.speeds.fly ?? 0, isCircleOfTheSea && seaDruidLevel >= 10 && wrathOfSeaActive ? speed : 0, starryDragonFlySpeed)
     : Math.max(isCircleOfTheSea && seaDruidLevel >= 10 && wrathOfSeaActive ? speed : 0, starryDragonFlySpeed);
   const canHover = starryDragonFlySpeed > 0;
-  const swimSpeed = swimSpeedValue > 0 ? swimSpeedValue : undefined;
+  const stride=attuned&&monkLevel>=11?speed:0;
+  const swimSpeed=Math.max(stride,swimSpeedValue)||undefined;
   const psiFlySpeed = fighterLevel >= 7 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorLeapActive === true ? speed * 2 : 0;
-  const flySpeed = Math.max(flySpeedValue, psiFlySpeed) || undefined;
+  const flySpeed = Math.max(flySpeedValue, psiFlySpeed,stride) || undefined;
   const hitPointsMax =
     setValues["hp.max"] ??
     calculateHitPoints(classRules, baseAbilities.con.modifier, character.hitPointGains) + (modifiers["hp.max"] ?? 0);
@@ -1355,6 +1361,8 @@ export function applyRest(
 
   return {
     ...character,
+    monkElementRounds:0,monkCloakRounds:0,monkSuperiorDefenseRounds:0,
+    monkMercyFlurryHealingAvailable:false,monkMercyFlurryHealingRemaining:0,monkMercyFlurryHarmWindowActive:false,
     fighterBattleMasterSuperiorityDiceUsed: 0,
     fighterEldritchKnightAttackActions: {},
     ...(character.subclasses?.fighter === "eldritch-knight" ? { fighterChampionTurnStarted: false, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, turnActionUsage: { action: false, bonusAction: false, reaction: false } } : {}),
