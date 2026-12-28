@@ -14,7 +14,17 @@ export async function decodeMini(bytes:ArrayBuffer){
   manager.setURLModifier(()=>{throw Error();});
   const loader=new GLTFLoader(manager);
   // Geometry and solid colours only. Never fetch linked resources.
-  loader.register(parser=>({name:"ans-solid",loadTexture:()=>Promise.resolve(null)}));
+  loader.register(parser=>{
+    for(const material of parser.json.materials??[]){
+      const baseColorFactor=material.pbrMetallicRoughness?.baseColorFactor;
+      material.pbrMetallicRoughness={baseColorFactor};
+      delete material.extensions;
+      delete material.normalTexture;
+      delete material.occlusionTexture;
+      delete material.emissiveTexture;
+    }
+    return {name:"ans-solid"};
+  });
   const {scene}=await loader.parseAsync(bytes,"");
   scene.updateMatrixWorld(true);
   const faces:Triangle[]=[];
