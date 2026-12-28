@@ -1362,6 +1362,10 @@ export function applyRest(
   return {
     ...character,
     monkElementRounds:0,monkCloakRounds:0,monkSuperiorDefenseRounds:0,
+    ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="monk")?{
+      monkAttacksUsed:0,monkOtherAction:false,fighterChampionTurnStarted:false,monkStunningStrikeUsedThisTurn:false,
+      turnActionUsage:{action:false,bonusAction:false,reaction:false}
+    }:{}),
     monkFlurryRemaining:0,monkMercyFlurryHealingAvailable:false,monkMercyFlurryHealingRemaining:0,monkMercyFlurryHarmWindowActive:false,
     fighterBattleMasterSuperiorityDiceUsed: 0,
     fighterEldritchKnightAttackActions: {},
