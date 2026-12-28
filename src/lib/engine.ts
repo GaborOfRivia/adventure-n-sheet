@@ -805,12 +805,6 @@ export function deriveSheet(
     ? character.wildShapeForms?.find((form) => form.id === character.activeWildShapeFormId)
     : undefined;
   const abilities: ReturnType<typeof deriveAbilities> = { ...baseAbilities };
-  if (monkLevel >= 20) {
-    for (const ability of ["dex", "wis"] as const) {
-      const score = Math.min(25, abilities[ability].score + 4);
-      abilities[ability] = { score, modifier: Math.floor((score - 10) / 2) };
-    }
-  }
   for (const ability of ["str", "dex", "con"] as const) {
     const score = activeWildShapeForm?.abilityScores?.[ability];
     if (score !== undefined) abilities[ability] = { score, modifier: Math.floor((score - 10) / 2) };
@@ -1442,11 +1436,15 @@ function deriveAbilities(
   }
   const barbarianLevel = character.classLevels?.find((item) => item.classId === "barbarian")?.level
     ?? (character.classId === "barbarian" ? character.level : 0);
+  const monkLevel = character.classLevels?.find(item => item.classId === "monk")?.level
+    ?? (character.classId === "monk" ? character.level : 0);
   return Object.fromEntries(
     ABILITY_IDS.map((ability) => {
       const score = character.abilities[ability] + bonuses[ability];
       const primalChampionBonus = barbarianLevel >= 20 && (ability === "str" || ability === "con") ? 4 : 0;
-      const effectiveScore = Math.min(primalChampionBonus ? 25 : 20, score + primalChampionBonus);
+      const bodyAndMind = monkLevel >= 20 && (ability === "dex" || ability === "wis");
+      const bonus = bodyAndMind ? 4 : primalChampionBonus;
+      const effectiveScore = Math.min(bonus ? 25 : 20, score + bonus);
       return [ability, { score: effectiveScore, modifier: Math.floor((effectiveScore - 10) / 2) }];
     }),
   ) as DerivedSheet["abilities"];
