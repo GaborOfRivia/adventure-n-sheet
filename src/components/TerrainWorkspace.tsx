@@ -1,3 +1,4 @@
+import {outdoorStroke,outdoorTools,type Outdoor} from "./outdoorBrush";
 import {brushStroke,enclosedFloor,type Paint} from "./roomOutline";
 import {buildStroke} from "./freehandWalls";
 import {furnish,roomTypes,type RoomType} from "./roomFurnishing";
@@ -14,6 +15,8 @@ import {projectMapPoint,type Dimensions,type Grid,type MapCamera,type Point,type
 export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:string)=>void){
   const [polygon,setPolygon]=useState(false);
   const [vertices,setVertices]=useState<Point[]>([]);
+  const [outdoor,setOutdoor]=useState<Outdoor|null>(null);
+  const [brushWidth,setBrushWidth]=useState(2);
   const [brush,setBrush]=useState<Material|"erase"|null>(null);
   const [history,setHistory]=useState<Paint[]>([]);
   const [sketch,setSketch]=useState(false);
@@ -27,7 +30,7 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
   const [room,setRoom]=useState(false);
   const [preview,setPreview]=useState<ReturnType<typeof planRoom>|null>(null);
   const [lastRoom,setLastRoom]=useState<string[]>([]);
-  useEffect(()=>{setPolygon(false);setVertices([]);setBrush(null);setHistory([]);setSketch(false);setOpening(null);setRoom(false);setPreview(null);setStart(null);setArmed(false);setMessage("");},[grid.kind,grid.size,grid.x,grid.y,mapKey,revision]);
+  useEffect(()=>{setOutdoor(null);setPolygon(false);setVertices([]);setBrush(null);setHistory([]);setSketch(false);setOpening(null);setRoom(false);setPreview(null);setStart(null);setArmed(false);setMessage("");},[grid.kind,grid.size,grid.x,grid.y,mapKey,revision]);
   useEffect(()=>{setLastRoom([]);},[mapKey,revision]);
   const [record,setRecord]=useState<{key:string|null;loaded?:boolean;objects:TerrainObject[]}>({key:null,objects:[]});
   const current=useRef(record);current.current=record;
@@ -44,7 +47,7 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
     const next={key:mapKey,objects:fn(current.current.objects),loaded:current.current.loaded};current.current=next;setRecord(next);if(persist)save();
   }
   function patch(id:string,patch:Partial<TerrainObject>,persist=true){change(items=>items.map(o=>o.id===id?{...o,...patch,furnishedBy:undefined}:o),persist);}
-  function cancel(){setPolygon(false);setVertices([]);setBrush(null);setHistory([]);setSketch(false);setOpening(null);setArmed(false);setStart(null);setRoom(false);setPreview(null);setMessage("");}
+  function cancel(){setOutdoor(null);setPolygon(false);setVertices([]);setBrush(null);setHistory([]);setSketch(false);setOpening(null);setArmed(false);setStart(null);setRoom(false);setPreview(null);setMessage("");}
   function beginOpening(value:"door"|"window"){
     cancel();select("");setOpening(value);setArmed(true);
   }
@@ -54,7 +57,18 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
     if(!history.length)return;
     patch(selection,{paint:history[history.length-1]});setHistory(prev=>prev.slice(0,-1));setMessage("");
   }
-  function acceptSketch(path:Point[]){
+  function beginOutdoor(){cancel();select("");setOutdoor("forest");setSketch(true);setArmed(true);}
+  function acceptSketch(path:Point[],size?:Dimensions){
+    if(outdoor){
+      if(!size||!mapKey||current.current.key!==mapKey)return;
+      try{
+        const added=outdoorStroke(outdoor,path,grid.size,brushWidth,size,current.current.objects);
+        if(!added.length)return;
+        change(items=>[...items,...added]);select(added[0].id);
+        setStrokes(prev=>[...prev,added.map(o=>o.id)].slice(-30));setMessage("");
+      }catch(error){setMessage(error instanceof Error?error.message:"A terep nem festhető ide.");}
+      return;
+    }
     if(brush){
       const floor=current.current.objects.find(o=>o.id===selection&&o.kind==="floor");
       if(!floor||current.current.key!==mapKey)return;
@@ -170,11 +184,22 @@ export function useTerrain(mapKey:string|null,grid:Grid,revision=0,onSave?:(key:
     setMessage("");change(items=>[...items,object]);select(object.id);setStart(null);
   }
   const objects=record.key===mapKey?record.objects:[];
-  return {polygon,vertices,setVertices,brush,setBrush,beginBrush,undoPaint,canUndoPaint:history.length>0,acceptSketch,sketch,wallSnap,setWallSnap,beginSketch,finishStroke,undoStroke,canUndoStroke:strokes.some(ids=>objects.some(o=>ids.includes(o.id))),purpose,setPurpose,regenerate,furniture,material,setMaterial,opening,beginOpening,room,preview,beginRoom,buildRoom,undoRoom,canUndo:objects.some(o=>lastRoom.includes(o.id)),square:grid.kind==="square",objects,ready:record.key===mapKey&&record.loaded===true,kind,choose,armed,start,arm:()=>{setArmed(true);setStart(null);},cancel,place,snap,setSnap,selection,select,selected:objects.find(o=>o.id===selection),change,patch,save,message};
+  return {outdoor,beginOutdoor,setOutdoor,brushWidth,setBrushWidth,polygon,vertices,setVertices,brush,setBrush,beginBrush,undoPaint,canUndoPaint:history.length>0,acceptSketch,sketch,wallSnap,setWallSnap,beginSketch,finishStroke,undoStroke,canUndoStroke:strokes.some(ids=>objects.some(o=>ids.includes(o.id))),purpose,setPurpose,regenerate,furniture,material,setMaterial,opening,beginOpening,room,preview,beginRoom,buildRoom,undoRoom,canUndo:objects.some(o=>lastRoom.includes(o.id)),square:grid.kind==="square",objects,ready:record.key===mapKey&&record.loaded===true,kind,choose,armed,start,arm:()=>{setArmed(true);setStart(null);},cancel,place,snap,setSnap,selection,select,selected:objects.find(o=>o.id===selection),change,patch,save,message};
 }
 type Control=ReturnType<typeof useTerrain>;
 export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?:(o:TerrainObject)=>void}){
   const groups=[...new Set(TERRAIN_PRESETS.map(p=>p.group))],o=c.selected;
+  if(c.outdoor)return <section className="ans-terrain-panel" aria-label="Kültéri terep">
+    <div className="ans-terrain-controls">
+      <label>Ecset <select value={c.outdoor} onChange={e=>c.setOutdoor(e.target.value as Outdoor)}>
+        {Object.entries(outdoorTools).map(([k,name])=><option key={k} value={k}>{name}</option>)}
+      </select></label>
+      {c.outdoor!=="lake"&&<label>Szélesség · {c.brushWidth} mező <input type="range" min={1} max={4} step={1} value={c.brushWidth} onChange={e=>c.setBrushWidth(Number(e.target.value))}/></label>}
+      <button type="button" className="ans-map-button" disabled={!c.canUndoStroke} onClick={c.undoStroke}>Vonás visszavonása</button>
+      <button type="button" className="ans-map-button" onClick={c.cancel}>Kész</button>
+    </div>
+    {c.message?<div role="alert">{c.message}</div>:<div role="status">{c.outdoor==="lake"?"Rajzold körbe a tavat.":c.outdoor==="bridge"||c.outdoor==="ford"?"Húzz vonalat a két part között.":"Húzd végig az ecsetet a térképen."}</div>}
+  </section>;
   if(c.brush)return <section className="ans-terrain-panel" aria-label="Padlófestés">
     <div className="ans-terrain-controls">
       <label>Ecset <select value={c.brush} onChange={e=>c.setBrush(e.target.value as Material|"erase")}>
@@ -213,6 +238,7 @@ export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?
       {c.opening?<button type="button" className="ans-map-button" onClick={c.cancel}>Mégse</button>:<>
       {!c.armed&&<button type="button" className="ans-map-button" disabled={!c.ready} onClick={()=>c.beginSketch()}>Szabadkézi fal</button>}
       {!c.armed&&<button type="button" className="ans-map-button" disabled={!c.ready} onClick={()=>c.beginSketch(true)}>Sokszög</button>}
+      {!c.armed&&<button type="button" className="ans-map-button" disabled={!c.ready} onClick={c.beginOutdoor}>Kültéri terep</button>}
       {!c.armed&&c.objects.some(item=>item.kind==="wall")&&<>
         <button type="button" className="ans-map-button" onClick={()=>c.beginOpening("door")}>Ajtó a falba</button>
         <button type="button" className="ans-map-button" onClick={()=>c.beginOpening("window")}>Ablak a falba</button>
@@ -237,7 +263,7 @@ export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?
       {!c.room&&!c.opening&&<>
       <button type="button" className="ans-map-button" onClick={c.armed?c.cancel:c.arm}>{c.armed?"Elhelyezés befejezése":"Tereptárgy elhelyezése"}</button>
       <label><input type="checkbox" checked={c.snap} onChange={e=>c.setSnap(e.target.checked)}/> Rácshoz igazítás (négyzet)</label>
-      <select aria-label="Elhelyezett tereptárgy kiválasztása" value={c.selection} onChange={e=>c.select(e.target.value)}><option value="">Tereptárgy kiválasztása</option>{c.objects.map((item,i)=><option key={item.id} value={item.id}>{TERRAIN_BY_KIND[item.kind].name} {i+1}</option>)}</select>
+      <select aria-label="Elhelyezett tereptárgy kiválasztása" value={c.selection} onChange={e=>c.select(e.target.value)}><option value="">Tereptárgy kiválasztása</option>{c.objects.map((item,i)=><option key={item.id} value={item.id}>{item.feature&&item.kind==="landscape"?outdoorTools[item.feature]:TERRAIN_BY_KIND[item.kind].name} {i+1}</option>)}</select>
       {o?.kind==="floor"&&<>
         <button type="button" className="ans-map-button" onClick={()=>c.beginBrush(o.material==="stone"?"wood":"stone")}>Padlófestés</button>
         <button type="button" className="ans-map-button" onClick={()=>c.beginBrush("erase")}>Radír</button>
@@ -246,7 +272,8 @@ export function TerrainPanel({control:c,toggleDoor}:{control:Control;toggleDoor?
         </select></label>
         <button type="button" className="ans-map-button" onClick={()=>{c.change(items=>items.filter(item=>item.id!==o.id));c.select("");}}>Padló eltávolítása</button>
       </>}
-      {o&&o.kind!=="floor"&&<>
+      {o?.kind==="landscape"&&<button type="button" className="ans-map-button" onClick={()=>{c.change(items=>items.filter(item=>item.id!==o.id));c.select("");}}>Terepvonás törlése</button>}
+      {o&&o.kind!=="landscape"&&o.kind!=="floor"&&<>
         <label>Méret {o.scale.toFixed(2)}× <input type="range" min={.25} max={4} step={.25} value={o.scale} onChange={e=>c.patch(o.id,{scale:Number(e.target.value)})}/></label>
         <label>Magasság {o.height.toFixed(1)} mező <input type="range" min={.15} max={6} step={.15} value={o.height} onChange={e=>c.patch(o.id,{height:Number(e.target.value)})}/></label>
         <label>Forgatás {Math.round(o.rotation)}° <input type="range" min={-180} max={180} step={5} value={o.rotation} onChange={e=>c.patch(o.id,{rotation:Number(e.target.value)})}/></label>
@@ -267,8 +294,10 @@ export function TerrainLayer({control:c,size,camera,view,grid,viewport,editing,s
   useEffect(()=>{
     const el=canvas.current;if(!el||(!c.objects.length&&!c.start))return;
     let ctx:CanvasRenderingContext2D|null;try{ctx=el.getContext("2d");}catch{return;}if(!ctx)return;
+    const windy=faces.length<2400&&faces.some(f=>f.wind!==undefined)&&!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
     const render=()=>{
-      if(!ctx)return;
+      if(!ctx||document.hidden)return;
+      const time=performance.now()/1100;
       const ratio=Math.min(1.5,window.devicePixelRatio||1),w=el.clientWidth,h=el.clientHeight;
       el.width=Math.round(w*ratio);el.height=Math.round(h*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);
       const screen=(p:Point,z:number)=>{const a=projectVfxPoint(p,z,size,camera);return {x:view.x+a.x*view.scale,y:view.y+a.y*view.scale};};
@@ -290,7 +319,8 @@ export function TerrainLayer({control:c,size,camera,view,grid,viewport,editing,s
         ctx.fillStyle="rgba(22,17,27,"+shadowOpacity*.78+")";ctx.fill();ctx.restore();
       }
       for(const f of faces){
-        const pts=f.vertices.map(v=>screen(v,v.z));
+        const sway=windy&&f.wind!==undefined?.013*Math.sin(time+f.wind):0;
+        const pts=f.vertices.map(v=>screen(sway?{x:v.x+v.z*sway,y:v.y}:v,v.z));
         if(pts.every(p=>p.x < -2)||pts.every(p=>p.y < -2)||pts.every(p=>p.x>w+2)||pts.every(p=>p.y>h+2))continue;
         if(camera.mode==="top"&&f.vertices.some(v=>v.z!==f.vertices[0].z)&&
           (pts.every(p=>p.x===pts[0].x)||pts.every(p=>p.y===pts[0].y)))continue;
@@ -307,12 +337,13 @@ export function TerrainLayer({control:c,size,camera,view,grid,viewport,editing,s
       if(c.start){const q=screen(c.start,0);ctx.beginPath();ctx.arc(q.x,q.y,8,0,2*Math.PI);ctx.strokeStyle="#f5ce78";ctx.lineWidth=2;ctx.stroke();}
     };
     render();const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(render):null;observer?.observe(el);
-    return()=>{observer?.disconnect();ctx?.clearRect(0,0,el.width,el.height);};
+    const windTimer=windy?window.setInterval(render,140):undefined;
+    return()=>{window.clearInterval(windTimer);observer?.disconnect();ctx?.clearRect(0,0,el.width,el.height);};
   },[faces,c.objects.length,c.start,c.preview,size,camera,view,grid.size,shadowAngle,shadowLength,shadowOpacity]);
   const point=(e:PointerEvent)=>{const bounds=viewport.current?.getBoundingClientRect();return bounds?unprojectMapPoint({x:(e.clientX-bounds.left-view.x)/view.scale,y:(e.clientY-bounds.top-view.y)/view.scale},size,camera):null;};
   function end(e:PointerEvent){e.stopPropagation();if(drag.current?.pointer===e.pointerId){const {id,moved}=drag.current;drag.current=null;if(!moved)return;const o=c.objects.find(o=>o.id===id);if(o)c.patch(id,snapTerrain(o,grid,size,c.snap));else c.save();}}
   return <div className="ans-terrain-layer"><canvas ref={canvas} aria-hidden="true"/>
-    {editing&&!c.armed&&c.objects.filter(o=>o.kind!=="floor").map(o=>{const b=terrainBounds(o,size,camera);return <button key={o.id} type="button" aria-label={TERRAIN_BY_KIND[o.kind].name} aria-pressed={c.selection===o.id} className="ans-terrain-hit" data-terrain-id={o.id} style={{left:view.x+b.left*view.scale,top:view.y+b.top*view.scale,width:Math.max(22,b.width*view.scale),height:Math.max(22,b.height*view.scale)}}
+    {editing&&!c.armed&&c.objects.filter(o=>o.kind!=="floor"&&o.kind!=="landscape").map(o=>{const b=terrainBounds(o,size,camera);return <button key={o.id} type="button" aria-label={TERRAIN_BY_KIND[o.kind].name} aria-pressed={c.selection===o.id} className="ans-terrain-hit" data-terrain-id={o.id} style={{left:view.x+b.left*view.scale,top:view.y+b.top*view.scale,width:Math.max(22,b.width*view.scale),height:Math.max(22,b.height*view.scale)}}
       onClick={()=>c.select(o.id)} onPointerDown={e=>{e.stopPropagation();if(e.button!==0||drag.current)return;const p=point(e);if(!p)return;c.select(o.id);drag.current={id:o.id,pointer:e.pointerId,start:p,anchor:{x:o.x,y:o.y},moved:false};e.currentTarget.setPointerCapture?.(e.pointerId);}}
       onPointerMove={e=>{e.stopPropagation();const d=drag.current,p=point(e);if(!p||!d||d.id!==o.id||d.pointer!==e.pointerId)return;d.moved=true;c.patch(o.id,snapTerrain({x:d.anchor.x+p.x-d.start.x,y:d.anchor.y+p.y-d.start.y},grid,size,false),false);}}
       onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
