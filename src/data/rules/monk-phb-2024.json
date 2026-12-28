@@ -158,7 +158,7 @@
             {
               "type": "roll",
               "label": "Támadások eltérítése · csökkentés",
-              "formula": "1d10+@ability.dex.modifier+@class.monk.level"
+              "formula": "1d10+@dex.mod+@class.monk.level"
             }
           ]
         },
@@ -356,7 +356,7 @@
           "description": "A sorozat bármely ütését gyógyításra cserélheted. Egy sebző sorozatütéshez körönként egyszer díjmentes Ártó kezet adhatsz. A megerősített sorozat használatainak száma a Bölcsességmódosítód (legalább 1), hosszú pihenővel töltődik vissza.",
           "effects": [],
           "uses": {
-            "max": "@ability.wis.modifier",
+            "max": "@wis.mod",
             "minimum": 1,
             "recharge": "long"
           }
@@ -371,7 +371,7 @@
             {
               "type": "roll",
               "label": "Végső irgalom keze · ÉP",
-              "formula": "4d10+@ability.wis.modifier"
+              "formula": "4d10+@wis.mod"
             }
           ]
         }
@@ -504,7 +504,7 @@
           "description": "Bónuszakció: Harcművészet-kocka + Bölcsességmódosító ÉP (minimum 1). Használat naponta max(1, Bölcsességmódosító); hosszú pihenőkor visszatér.",
           "effects": [],
           "uses": {
-            "max": "@ability.wis.modifier",
+            "max": "@wis.mod",
             "minimum": 1,
             "recharge": "long"
           }
