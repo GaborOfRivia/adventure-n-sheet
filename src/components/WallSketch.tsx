@@ -5,8 +5,8 @@ import type {TerrainObject} from "./battlemapTerrain";
 import {snapTerrain} from "./battlemapTerrain";
 import {wallPath} from "./freehandWalls";
 
-export function WallSketch({grid,size,camera,view,snap,objects,finish,vertices,painting=false}:{
-  vertices?:Point[];painting?:boolean;
+export function WallSketch({grid,size,camera,view,snap,objects,finish,vertices,painting=false,landscape=false}:{
+  vertices?:Point[];painting?:boolean;landscape?:boolean;
   grid:Grid;size:Dimensions;camera:MapCamera;view:View;snap:boolean;objects:TerrainObject[];finish:(path:Point[])=>void
 }){
   const stroke=useRef<{id:number;points:Point[]}|null>(null);
@@ -43,7 +43,7 @@ export function WallSketch({grid,size,camera,view,snap,objects,finish,vertices,p
     return {x:view.x+q.x*view.scale,y:view.y+q.y*view.scale};
   });
   const line=screen.map(p=>p.x+","+p.y).join(" ");
-  return <svg aria-label={painting?"Padlófestés":vertices?"Sokszögrajzolás":"Szabadkézi falrajzolás"} style={{position:"absolute",inset:0,width:"100%",height:"100%",zIndex:25,touchAction:"none",cursor:"crosshair",pointerEvents:"auto"}}
+  return <svg aria-label={landscape?"Terepfestés":painting?"Padlófestés":vertices?"Sokszögrajzolás":"Szabadkézi falrajzolás"} style={{position:"absolute",inset:0,width:"100%",height:"100%",zIndex:25,touchAction:"none",cursor:"crosshair",pointerEvents:"auto"}}
     onPointerDown={e=>{
       e.stopPropagation();
       if(stroke.current||e.button!==0)return;

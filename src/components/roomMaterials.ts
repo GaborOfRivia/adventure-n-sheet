@@ -1,3 +1,4 @@
+import {paintLandscape} from "./LandscapeLayer";
 import type { TerrainObject } from "./battlemapTerrain";
 
 export const materials = {stone:"Kőlap", wood:"Fa deszka", marble:"Márvány", dirt:"Döngölt föld", cobble:"Macskakő", grass:"Füves talaj"};
@@ -97,4 +98,5 @@ export function paintFloors(ctx:CanvasRenderingContext2D, floors:readonly Terrai
     }
     ctx.restore();
   }
+  if(floors.some(o=>o.kind==="landscape"))paintLandscape(ctx,floors);
 }

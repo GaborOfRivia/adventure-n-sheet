@@ -1,10 +1,11 @@
+import {validFeature,type Feature} from "./outdoorBrush";
 import {validFloorExtras,type Paint} from "./roomOutline";
 import {isMaterial,type Material} from "./roomMaterials";
 
 import type {Dimensions,Grid,MapCamera,Point} from "./battlemapMath";
 import {projectVfxPoint} from "./battlemapVfx";
 
-export type TerrainKind="stand"|"shelf"|"books"|"bars"|"chain"|"throne"|"rug"|"chest"|"gold"|"lamp"|"floor"|"tree"|"pine"|"bush"|"rock"|"crate"|"barrel"|"table"|"chair"|"bed"|"pillar"|"wall"|"window"|"door"|"fence"|"well";
+export type TerrainKind="landscape"|"stand"|"shelf"|"books"|"bars"|"chain"|"throne"|"rug"|"chest"|"gold"|"lamp"|"floor"|"tree"|"pine"|"bush"|"rock"|"crate"|"barrel"|"table"|"chair"|"bed"|"pillar"|"wall"|"window"|"door"|"fence"|"well";
 export const TERRAIN_PRESETS: {kind:TerrainKind;name:string;group:string;height:number;line?:boolean}[]=[
   {kind:"stand",name:"Éjjeliszekrény",group:"Berendezés",height:0.6},
   {kind:"shelf",name:"Polc",group:"Berendezés",height:1.8},
@@ -25,11 +26,11 @@ export const TERRAIN_PRESETS: {kind:TerrainKind;name:string;group:string;height:
   {kind:"window",name:"Ablakkeret",group:"Építmények",height:2.4,line:true},
   {kind:"door",name:"Faajtó",group:"Építmények",height:2,line:true},{kind:"fence",name:"Kerítés",group:"Építmények",height:1.1,line:true},
 ];
-export const TERRAIN_BY_KIND=Object.fromEntries([...TERRAIN_PRESETS.map(p=>[p.kind,p]),["floor",{kind:"floor",name:"Padló",group:"Építmények",height:.15}]]) as Record<TerrainKind,(typeof TERRAIN_PRESETS)[number]>;
+export const TERRAIN_BY_KIND=Object.fromEntries([...TERRAIN_PRESETS.map(p=>[p.kind,p]),["landscape",{kind:"landscape",name:"Terep",group:"Természet",height:.15}],["floor",{kind:"floor",name:"Padló",group:"Építmények",height:.15}]]) as Record<TerrainKind,(typeof TERRAIN_PRESETS)[number]>;
 export const MAX_TERRAIN=200;
-export type TerrainObject=Point&{outline?:Point[];paint?:Paint;furnishedBy?:string;depth?:number;material?:Material;id:string;kind:TerrainKind;unit:number;scale:number;height:number;rotation:number;length:number;open:boolean};
+export type TerrainObject=Point&{feature?:Feature;outline?:Point[];paint?:Paint;furnishedBy?:string;depth?:number;material?:Material;id:string;kind:TerrainKind;unit:number;scale:number;height:number;rotation:number;length:number;open:boolean};
 export type Vertex=Point&{z:number};
-export type Face={vertices:Vertex[];color:string;edge?:string};
+export type Face={wind?:number;vertices:Vertex[];color:string;edge?:string};
 export function snapTerrain(point:Point,grid:Grid,size:Dimensions,snap:boolean):Point{
   const x=snap&&grid.kind==="square"?Math.round((point.x-grid.x)/grid.size)*grid.size+grid.x:point.x;
   const y=snap&&grid.kind==="square"?Math.round((point.y-grid.y)/grid.size)*grid.size+grid.y:point.y;
@@ -47,7 +48,7 @@ export function createTerrain(kind:TerrainKind,point:Point,end:Point|null,unit:n
 export function sanitizeTerrain(input:unknown):TerrainObject[]{
   if(!Array.isArray(input))return [];
   const finite=(v:unknown)=>typeof v==="number"&&Number.isFinite(v);
-  return input.filter((o):o is TerrainObject=>!!o&&typeof o.id==="string"&&typeof o.kind==="string"&&Object.prototype.hasOwnProperty.call(TERRAIN_BY_KIND,o.kind)&&[o.x,o.y,o.unit,o.scale,o.height,o.rotation,o.length].every(finite)&&(o.kind!=="floor"||(isMaterial(o.material)&&validFloorExtras(o)&&finite(o.depth)&&o.depth>0&&o.depth<=100000))&&o.unit>0&&o.length>0&&o.height>0&&o.scale>0)
+  return input.filter((o):o is TerrainObject=>!!o&&typeof o.id==="string"&&typeof o.kind==="string"&&Object.prototype.hasOwnProperty.call(TERRAIN_BY_KIND,o.kind)&&[o.x,o.y,o.unit,o.scale,o.height,o.rotation,o.length].every(finite)&&(o.kind!=="landscape"||validFeature(o))&&(o.kind!=="floor"||(isMaterial(o.material)&&validFloorExtras(o)&&finite(o.depth)&&o.depth>0&&o.depth<=100000))&&o.unit>0&&o.length>0&&o.height>0&&o.scale>0)
     .slice(0,MAX_TERRAIN).map(o=>({...o,unit:Math.max(1,Math.min(300,o.unit)),scale:Math.max(.25,Math.min(4,o.scale)),height:Math.max(.15,Math.min(6,o.height)),length:Math.min(100000,o.length),open:!!o.open}));
 }
 const shade=(hex:string,factor:number)=>{
@@ -191,6 +192,7 @@ export function terrainFaces(o:TerrainObject):Face[]{
       plank(.84,h*.45,u*.087,u*.21,h*.085,"#dfb559");break;}
     case "fence":{const len=o.length*o.scale,n=Math.min(20,Math.max(2,Math.ceil(len/u)+1));for(let i=0;i<n;i++)box(-len/2+len*i/(n-1),0,0,u*.13,u*.13,h,"#89613a");for(const z of [.28,.68])box(0,0,h*z,len,u*.10,h*.10,"#a37b4c");break;}
   }
+  if(o.kind==="tree"||o.kind==="pine"||o.kind==="bush")for(const face of faces)face.wind=(o.x+o.y)/o.unit;
   return faces;
 }
 export function terrainDepth(v:Vertex,size:Dimensions,camera:MapCamera){
