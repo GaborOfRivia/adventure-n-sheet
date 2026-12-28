@@ -1,3 +1,4 @@
+import {PortraitStudio} from "./PortraitStudio";
 import { useEffect,useMemo,useRef,useState,type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowLeft,CloudUpload,EyeOff,X,RefreshCw,Map,Pause,RotateCcw } from "lucide-react";
 import { getLiveMapClient,type LiveMapAsset,type LiveMap } from "@/lib/liveMapClient";
@@ -167,6 +168,8 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
 
 export function SharedMap({campaign,onBack}:{campaign:{id:string;name:string};onBack:()=>void}){
   const room=useRoomTheme(campaign.id,"player");
+  const [personal,setPersonal]=useState<{path:string;id:string;url:string}|null>(null);
+  useEffect(()=>()=>{if(personal)URL.revokeObjectURL(personal.url);},[personal]);
   const api=useMemo(()=>getLiveMapClient(),[]),fog=useMemo(()=>getFogViewClient(),[]);
   const [media,setMedia]=useState<{url:string;kind:"image"|"video";name:string;tokens:LiveToken[];path:string;protected?:boolean}|null>(null);
   const controls=usePlayerTokenControls(campaign.id,media?.protected?null:media?.path??null);
@@ -231,6 +234,9 @@ export function SharedMap({campaign,onBack}:{campaign:{id:string;name:string};on
     <header className="ans-map-top">
       <button className="ans-map-button" type="button" aria-label="Vissza" onClick={onBack}><ArrowLeft size={20}/></button>
       <h1>{campaign.name}</h1>
+      <PortraitStudio owned={media?.tokens.filter(t=>controls.owned.has(t.id))}
+        apply={(id,art)=>{if(media&&controls.owned.has(id))setPersonal({id,path:media.path,url:URL.createObjectURL(art.blob)});}}/>
+      {personal&&<button type="button" className="ans-map-button" onClick={()=>setPersonal(null)}>Eredeti</button>}
       <button className="ans-map-button" type="button" aria-label="Közös térkép frissítése" onClick={()=>refreshRef.current()}><RefreshCw size={18}/></button>
     </header>
     <div ref={stage} className="ans-shared-map-stage">
@@ -239,7 +245,9 @@ export function SharedMap({campaign,onBack}:{campaign:{id:string;name:string};on
         {media.kind==="image"?<img src={media.url} alt={media.name} onLoad={e=>setNatural({width:e.currentTarget.naturalWidth,height:e.currentTarget.naturalHeight})}/>:<video src={media.url} autoPlay loop muted playsInline aria-label={media.name} onLoadedMetadata={e=>setNatural({width:e.currentTarget.videoWidth,height:e.currentTarget.videoHeight})}/>}
         {scale>0&&<div className="ans-shared-token-layer" aria-label="Megosztott tokenek">{media.tokens.map(t=>{
           const owned=controls.owned.has(t.id),pending=controls.pending.has(t.id),style={left:(t.x*100)+"%",top:(t.y*100)+"%",width:(t.diameter*100)+"%"};
-          return owned?<button type="button" key={t.id} aria-label={t.label+" mozgatása"} title={t.label} className="ans-shared-token ans-shared-token-owned" data-art-style={t.art?.style} aria-disabled={pending} style={style} onPointerDown={e=>down(e,t)} onPointerMove={move} onPointerUp={e=>end(e,true)} onPointerCancel={e=>end(e,false)} onLostPointerCapture={e=>end(e,false)} onKeyDown={e=>{const step=t.diameter,vertical=natural?step*natural.width/natural.height:step;const delta:Record<string,[number,number]>={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-vertical],ArrowDown:[0,vertical]};if(delta[e.key]){e.preventDefault();if(!pending)void controls.request(t.id,clamp(t.x+delta[e.key][0]),clamp(t.y+delta[e.key][1]));}}}><SharedTokenGraphic token={t}/></button>:<div key={t.id} role="img" aria-label={t.label} title={t.label} className="ans-shared-token" data-art-style={t.art?.style} style={style}><SharedTokenGraphic token={t}/></div>;
+          return owned?<button type="button" key={t.id} aria-label={t.label+" mozgatása"} title={t.label} className="ans-shared-token ans-shared-token-owned" data-art-style={t.art?.style} aria-disabled={pending} style={style} onPointerDown={e=>down(e,t)} onPointerMove={move} onPointerUp={e=>end(e,true)} onPointerCancel={e=>end(e,false)} onLostPointerCapture={e=>end(e,false)} onKeyDown={e=>{const step=t.diameter,vertical=natural?step*natural.width/natural.height:step;const delta:Record<string,[number,number]>={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-vertical],ArrowDown:[0,vertical]};if(delta[e.key]){e.preventDefault();if(!pending)void controls.request(t.id,clamp(t.x+delta[e.key][0]),clamp(t.y+delta[e.key][1]));}}}>{personal&&personal.id===t.id&&personal.path===media.path?
+            <img draggable={false} src={personal.url} alt="" style={{width:"100%",height:"100%",pointerEvents:"none",objectFit:"contain",transform:"rotate("+(t.art?.rotation??0)+"deg)"}}/>:
+            <SharedTokenGraphic token={t}/>}</button>:<div key={t.id} role="img" aria-label={t.label} title={t.label} className="ans-shared-token" data-art-style={t.art?.style} style={style}><SharedTokenGraphic token={t}/></div>;
         })}{ghost&&<div aria-hidden="true" className="ans-shared-token ans-shared-token-ghost" style={{left:ghost.x*100+"%",top:ghost.y*100+"%",width:(media.tokens.find(t=>t.id===ghost.id)?.diameter??.05)*100+"%"}}/>}</div>}
       </div>:<div className="ans-map-empty"><Map size={40} aria-hidden="true"/><p role="status">{status}</p></div>}
     </div>
