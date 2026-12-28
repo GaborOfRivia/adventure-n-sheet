@@ -1,6 +1,7 @@
 import {it,expect} from "vitest";
-import {attackBudget,canAttack,eligibleStun,recoverPerfectFocus} from "./monkTurn";
-import {defaultCharacter,normalizeCharacter,type Character} from "./character";
+import {attackBudget,canAttack,eligibleStun,recoverPerfectFocus,survivorSave} from "./monkTurn";
+import {defaultCharacter,effectiveAbilities,normalizeCharacter,type Character} from "./character";
+import {deriveSheet} from "./engine";
 import {BUILTIN_CONTENT} from "./content";
 import {fistId} from "./monkStrikes";
 import {mapTargets} from "@/components/monkTargets";
@@ -53,4 +54,34 @@ it("rounds down odd damage and respects reaction availability",()=>{
   expect(monkResolveEvasion(7,15,true,true,true)?.damageTaken).toBe(7);
   expect(monkResolveSlowFall(4,29,true,false)?.damageTaken).toBe(9);
   expect(monkResolveSlowFall(4,29,false,false)).toBeNull();
+});
+
+it("does not refund points spent after initiative when metabolism is declined", () => {
+  const c = monk(15);
+  const id = "monk.monks-focus";
+  c.resources = {featureUses:{[id]:1}};
+  expect(recoverPerfectFocus(c,15,4)).toBe(c);
+  expect(recoverPerfectFocus(c,15,3).resources?.featureUses?.[id]).toBe(2);
+});
+it("keeps a failed save through remote rolls but never reuses a reroll", () => {
+  const save = {localRollId:"a",characterName:"A",kind:"save",target:"save.dex",natural:3,total:8,label:"Ügyesség"};
+  expect(survivorSave([{...save,localRollId:""},save],"A",9)).toBe(save);
+  expect(survivorSave([save],"A",8)).toBeUndefined();
+  expect(survivorSave([save],"B",9)).toBeUndefined();
+  expect(survivorSave([{...save,label:"Fegyelmezett túlélő · Ügyesség"},save],"A",9)).toBeUndefined();
+  expect(survivorSave([{...save,kind:"attack"},save],"A",9)).toBeUndefined();
+});
+it("retains the Body and Mind cap across reloads only at monk 20", () => {
+  for (const level of [19,20]) {
+    const c = monk(level);
+    c.backgroundBoosts = [];
+    c.abilities = {...c.abilities,dex:21,wis:22,str:21};
+    const saved = normalizeCharacter(c,[BUILTIN_CONTENT])!;
+    const expected = level === 20 ? 25 : 20;
+    expect(saved.abilities.str).toBe(20);
+    expect(effectiveAbilities(saved)).toMatchObject({dex:expected,wis:expected});
+    const sheet = deriveSheet(saved,[BUILTIN_CONTENT]);
+    expect(sheet.abilities.dex.score).toBe(expected);
+    expect(sheet.abilities.wis.score).toBe(expected);
+  }
 });

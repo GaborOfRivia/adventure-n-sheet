@@ -19,12 +19,31 @@ export function eligibleStun(a:Attack,natural?:number){
   return natural!==1&&(a.id===fistId||monkWeapon(a.weaponId));
 }
 
-export function recoverPerfectFocus(c:Character,level:number){
+export function recoverPerfectFocus(c:Character,level:number, atInitiative?:number){
   const id="monk.monks-focus";
   const left=c.resources?.featureUses?.[id]??level;
-  if(level<15||left>=4)return c;
-  return {...c,resources:{...c.resources,featureUses:{...c.resources?.featureUses,[id]:4}}};
+  const gain = Math.max(0, 4 - (atInitiative ?? left));
+  if(level<15||left>=4||gain===0)return c;
+  return {...c,resources:{...c.resources,featureUses:{...c.resources?.featureUses,[id]:Math.min(4,left+gain)}}};
 }
 export function canAttack(c:Character){
   return !hasIncapacitatingCondition(c.conditions)&&attackBudget(c).remaining>0;
+}
+
+type SaveEntry = {
+  localRollId?: string;
+  characterName?: string;
+  kind: string;
+  target?: string;
+  natural?: number;
+  label: string;
+  total: number;
+};
+
+export function survivorSave<T extends SaveEntry>(log: readonly T[], name: string, dc: number): T | undefined {
+  if (!Number.isInteger(dc) || dc < 1 || dc > 100) return;
+  const last = log.find(entry => entry.localRollId);
+  if (last?.characterName !== name || last.kind !== "save" || !last.target?.startsWith("save.")) return;
+  if (last.natural === undefined || last.label.startsWith("Fegyelmezett túlélő ·") || last.total >= dc) return;
+  return last;
 }
