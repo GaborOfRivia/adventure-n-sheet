@@ -81,7 +81,9 @@ export function createMapWorkspaceClient(client:SupabaseClient,user:string,scope
           const path=previous?.path??prefix+crypto.randomUUID();
           if(!previous){
             const result=await bucket.upload(path,blob.type===mime?blob:blob.slice(0,blob.size,mime),{contentType:mime,upsert:false});
-            if(result.error)throw result.error;
+            if(result.error?.code==="23514"&&result.error.message?.includes("manifest"))
+          throw new WorkspaceMapSizeError("A térképrétegek és az emeletek leírása meghaladja a 256 KiB-os felhőkorlátot. A helyi példány megmarad.");
+        if(result.error)throw result.error;
             uploaded.push(path);
           }
           floors.push({...meta,path,bytes:blob.size,mime});
