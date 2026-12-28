@@ -666,6 +666,10 @@ export function backgroundAbilityBonuses(c: Character): Record<AbilityId, number
   return bonuses;
 }
 
+export function manualAbilityLimit(levels: Character["classLevels"], ability: AbilityId) {
+  return (ability === "dex" || ability === "wis") && levels?.some(c => c.classId === "monk" && c.level >= 20) ? 21 : 20;
+}
+
 export function effectiveAbilities(c: Character): Record<AbilityId, number> {
   const bonuses = backgroundAbilityBonuses(c);
   const monkLevel=c.classLevels?.find(x=>x.classId==="monk")?.level??(c.classId==="monk"?c.level:0);
@@ -674,7 +678,7 @@ export function effectiveAbilities(c: Character): Record<AbilityId, number> {
   return Object.fromEntries(ABILITY_IDS.map((a) => {
     const score = c.abilities[a] + bonuses[a];
     const primalChampionBonus = barbarianLevel >= 20 && (a === "str" || a === "con") ? 4 : 0;
-    if(monkLevel>=20&&(a==="dex"||a==="wis"))return [a,Math.min(25,Math.min(20,score)+4)];
+    if(monkLevel>=20&&(a==="dex"||a==="wis"))return [a,Math.min(25,score+4)];
     return [a, Math.min(primalChampionBonus ? 25 : 20, score + primalChampionBonus)];
   })) as Record<AbilityId, number>;
 }
@@ -868,7 +872,7 @@ export function normalizeCharacter(
       return [
         ability,
         typeof value === "number" && Number.isFinite(value)
-          ? Math.min(20, Math.max(1, Math.floor(value)))
+          ? Math.min(manualAbilityLimit(classLevels, ability), Math.max(1, Math.floor(value)))
           : d.abilities[ability],
       ];
     }),
