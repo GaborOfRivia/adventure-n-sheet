@@ -1,6 +1,6 @@
 import {it,expect} from "vitest";
 import {defaultCharacter,normalizeCharacter,type Character} from "./character";
-import {deriveSheet,applyRest} from "./engine";
+import {deriveSheet,applyRest,resolveFormula,formulaContextFor} from "./engine";
 import {BUILTIN_CONTENT} from "./content";
 import {monkAction,mercyHeal,mercyPool,bodyPool} from "./monkActions";
 const build=(sub:string,level:number):Character=>({...defaultCharacter(),classId:"monk",level,classLevels:[{classId:"monk",level}],subclasses:{monk:"warrior-of-"+sub},abilities:{...defaultCharacter().abilities,wis:18},hp:{current:4,max:10,temp:3}});
@@ -43,4 +43,13 @@ it("Elements grants movement from 11, resistance from 17 and a separate burst",(
   expect(monkAction(b,"burst")).toBe(b);
   expect(derive(monkAction(build("elements",10),"attune")).flySpeed).toBeUndefined();
   expect(derive(monkAction(build("elements",11),"attune")).damageResistances).not.toContain("fire");
+});
+
+it("resolves every granted monk roll without leaving unknown variables",()=>{
+  for(const sub of ["mercy","open-hand","elements","shadow"]){
+    const c=build(sub,20),sheet=derive(c);
+    for(const entry of sheet.features)for(const effect of entry.feature.effects){
+      if(effect.type==="roll")expect(resolveFormula(effect.formula,formulaContextFor(c,sheet))).not.toContain("@");
+    }
+  }
 });
