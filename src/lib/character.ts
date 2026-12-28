@@ -678,7 +678,7 @@ export function effectiveAbilities(c: Character): Record<AbilityId, number> {
   return Object.fromEntries(ABILITY_IDS.map((a) => {
     const score = c.abilities[a] + bonuses[a];
     const primalChampionBonus = barbarianLevel >= 20 && (a === "str" || a === "con") ? 4 : 0;
-    if(monkLevel>=20&&(a==="dex"||a==="wis"))return [a,Math.min(25,score+4)];
+    if(monkLevel>=20&&(a==="dex"||a==="wis"))return [a,Math.min(25,Math.min(Math.max(20,c.abilities[a]),score)+4)];
     return [a, Math.min(primalChampionBonus ? 25 : 20, score + primalChampionBonus)];
   })) as Record<AbilityId, number>;
 }
