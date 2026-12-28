@@ -1,4 +1,5 @@
-import {MiniPlacement} from "./MiniPlacement";
+import {shelfDrag} from "./MiniShelf";
+import {MiniPlacement,miniGroup} from "./MiniPlacement";
 import {LandscapeLayer} from "./LandscapeLayer";
 import {WallSketch} from "./WallSketch";
 import {createLight} from "./battlemapLighting";
@@ -120,6 +121,8 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     catch { return DEFAULT_CAMERA; }
   });
   const [tokenOpen,setTokenOpen] = useState(false);
+  const copies=useRef(1);
+  const dragged=useRef<MapToken|null>(null);
   const [placing,setPlacing]=useState<MapToken|null>(null);
   useEffect(()=>{setPlacing(null);},[asset?.id]);
   const tokenControl=useMapTokens(asset ? floorKey(mapIdentity(asset)) : null);
@@ -223,7 +226,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     void mapSync.current?.save(saved).catch(()=>{setError("Az emeletek helyi mentése nem sikerült. A változtatások csak ebben a munkamenetben maradhatnak meg.");});
   }
   function closeTools(){setTokenOpen(false);setTerrainOpen(false);setVfxOpen(false);setLightingOpen(false);setVisionOpen(false);terrain.cancel();vfx.cancel();localLights.cancel();}
-  function closePanels(){setPlacing(null);setToolsOpen(false);closeTools();setFloorOpen(false);setDraft(null);setGridOpen(false);setCameraOpen(false);}
+  function closePanels(){dragged.current=null;setPlacing(null);setToolsOpen(false);closeTools();setFloorOpen(false);setDraft(null);setGridOpen(false);setCameraOpen(false);}
   function togglePanel(setter:(value:boolean)=>void,open:boolean){closePanels();setter(!open);}
   function activateFloor(id:string,internal=false){
     if(transferRef.current&&!internal||pending.current)return;
@@ -522,7 +525,14 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const rasterEnabled=!!(size&&asset&&url&&(asset.kind==="video"||/\.(?:jpe?g|png)$/i.test(asset.name)));
   const rasterReady=rasterEnabled&&rasterReadyUrl===url;
   const drawerOpen=!!(floorOpen&&activeFloor||gridOpen||camera.mode==="tilted"&&cameraOpen||lightingOpen||size&&(tokenOpen||vfxOpen||visionOpen||terrainOpen));
-  return <section onKeyDown={e=>{if(e.key==="Escape"&&(drawerOpen||toolsOpen)){e.stopPropagation();closePanels();}}} className="ans-battlemap" data-room-theme={room.theme.id} style={roomAccentStyle(room.theme.accent)} aria-label="Virtuális játékasztal">
+  function placeGroup(mini:MapToken){
+    if(!size||!tokenControl.ready||transferring)return;
+    const group=miniGroup(mini,copies.current,size,grid.size,tokenControl.tokens,barriers);
+    if(!group.length){setPlacing(mini);setStatus("Nincs hely. Koppints szabad területre.");return;}
+    tokenControl.change(items=>[...items,...group]);tokenControl.select(mini.id);
+    setPlacing(null);setStatus(copies.current===1?mini.name+" elhelyezve.":group.length+"/"+copies.current+" figura elhelyezve.");
+  }
+  return <section onDragEnd={()=>{dragged.current=null;}} onKeyDown={e=>{if(e.key==="Escape"&&(drawerOpen||toolsOpen)){e.stopPropagation();closePanels();}}} className="ans-battlemap" data-room-theme={room.theme.id} style={roomAccentStyle(room.theme.accent)} aria-label="Virtuális játékasztal">
     <header className="ans-map-top">
       <button type="button" className="ans-map-button" title="Vissza" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" /> <span className="ans-map-sr">Vissza</span></button>
       <h1 title={campaign?.name}>{campaign?.name??"Virtuális játékasztal"}</h1>
@@ -579,8 +589,10 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     </div>}
     {lightingOpen&&<div className="ans-map-grid-controls"><label>Napszak <select value={lighting} onChange={event=>updateAmbient(event.target.value as typeof lighting,lightStrength)}><option value="day">Nappal</option><option value="dusk">Alkonyat</option><option value="night">Éjszaka</option></select></label><label>Hatás erőssége <input type="range" min={0} max={100} value={lightStrength} onChange={event=>updateAmbient(lighting,Number(event.target.value))}/> <span>{lightStrength}%</span></label><label><input type="checkbox" checked={shadows} onChange={e=>setShadows(e.target.checked)}/> Vetett árnyékok</label><label>Árnyékirány <input type="range" min={0} max={360} value={shadowAngle} onChange={e=>setShadowAngle(Number(e.target.value))}/> {shadowAngle}°</label></div>}
     {lightingOpen&&size&&<LocalLightPanel control={localLights} tokens={tokenControl.tokens} gridSize={grid.size}/>}
-    {tokenOpen&&size&&<TokenPanel campaign={campaign?.name} control={tokenControl} size={size} grid={grid} barriers={barriers} beginPlacement={mini=>{
+    {tokenOpen&&size&&<TokenPanel campaign={campaign?.name} control={tokenControl} size={size} grid={grid} barriers={barriers} beginPlacement={(mini,count=1,drag=false)=>{
       if(currentAsset.current?.id!==asset?.id)return;
+      copies.current=count;
+      if(drag){dragged.current=mini;return;}
       closePanels();vision.setViewer("");setPlacing(mini);
     }}/>}
     {size&&vfxOpen&&<VfxPanel control={vfx}/>}
@@ -589,7 +601,16 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     </aside>}
     <div ref={viewport} className="ans-map-viewport" data-portal-armed={!!draft} data-floor-moving={transferring} data-light-armed={!!localLights.action} data-terrain-armed={terrain.armed} data-terrain-editing={terrainOpen} data-vfx-armed={vfx.armed} data-mode={camera.mode} data-camera-drag={camera.mode==="tilted"&&!panMode?"orbit":"pan"} data-loaded={!!size} tabIndex={0} aria-label="Térkép nézet"
       onContextMenu={event=>{if(camera.mode==='tilted')event.preventDefault();}} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd}
-      onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();loadFile(event.dataTransfer.files[0]);}}
+      onDragOver={event=>event.preventDefault()} onDrop={event=>{
+        event.preventDefault();
+        const mini=dragged.current;
+        if(mini&&size&&event.dataTransfer.types.includes(shelfDrag)){
+          const rect=event.currentTarget.getBoundingClientRect();
+          const p=unprojectMapPoint({x:(event.clientX-rect.left-view.x)/view.scale,y:(event.clientY-rect.top-view.y)/view.scale},size,camera);
+          closePanels();vision.setViewer("");
+          if(p)placeGroup({...mini,...p});else setPlacing(mini);
+        }else if(event.dataTransfer.files[0])loadFile(event.dataTransfer.files[0]);
+      }}
       onKeyDown={event=>{if(!size)return;const shifts:Record<string,Point>={ArrowLeft:{x:40,y:0},ArrowRight:{x:-40,y:0},ArrowUp:{x:0,y:40},ArrowDown:{x:0,y:-40}};if(shifts[event.key]){event.preventDefault();const p=shifts[event.key]!;if(camera.mode==="tilted"&&!panMode)updateCamera(orbitCamera(cameraRef.current,{x:-p.x,y:-p.y}));else setView(v=>({...v,x:v.x+p.x,y:v.y+p.y}));}else if(event.key==="+"||event.key==="="){event.preventDefault();zoom(1.2);}else if(event.key==="-"){event.preventDefault();zoom(1/1.2);}}}>
       {roomAppearance && <DMRoomScenery appearance={roomAppearance} theme={room.theme} mapView={roomMapView} />}
       {size&&roomAppearance&&<div className="ans-map-table-fallback" style={mapStyle}><div style={projectionStyle}><div style={{borderColor:room.theme.table.frameColor}}/></div></div>}
@@ -622,10 +643,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
         vertices={terrain.polygon?terrain.vertices:undefined} painting={!!terrain.brush||!!terrain.outdoor} landscape={!!terrain.outdoor}/>}
       {placing&&size&&tokenControl.ready&&<MiniPlacement mini={placing} size={size} unit={grid.size} tokens={tokenControl.tokens}
         walls={barriers} camera={camera} view={view} cancel={()=>setPlacing(null)}
-        commit={mini=>{
-          tokenControl.change(items=>[...items,mini]);tokenControl.select(mini.id);
-          setPlacing(null);setStatus(mini.name+" elhelyezve.");
-        }}/>}
+        commit={placeGroup}/>}
       {!size&&<div className="ans-map-empty">
         <ImagePlus size={42} aria-hidden="true" />
         <h2>{asset&&!error?"A térkép betöltése…":"Nincs megnyitott térkép"}</h2>
