@@ -1,3 +1,4 @@
+import {WallSketch} from "./WallSketch";
 import {createLight} from "./battlemapLighting";
 import {texture,type Material} from "./roomMaterials";
 import { captureLayers, restoreLayers } from "./floorLayers";
@@ -587,6 +588,8 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
       {size&&!terrainOpen&&!vfxOpen&&!lightingOpen&&<DoorControls doors={terrain.objects.filter(o=>o.kind==="door"&&doorVisible(o))} size={size} camera={camera} view={view} toggle={toggleDoor}/>}
       {size&&activeFloor&&<PortalLayer book={book} active={activeFloor} size={size} camera={camera} view={view} canSee={vision.vision?p=>!!vision.vision?.regions.some(r=>inRegion(p,r)):undefined}/>}
       {size&&camera.mode==="tilted"&&miniature>0&&<div aria-hidden="true" className="ans-map-miniature" style={{opacity:miniature/100}}><div/><div/></div>}
+      {size&&terrainOpen&&terrain.sketch&&<WallSketch grid={grid} size={size} camera={camera} view={view}
+        snap={terrain.wallSnap} objects={terrain.objects} finish={terrain.finishStroke}/>}
       {!size&&<div className="ans-map-empty">
         <ImagePlus size={42} aria-hidden="true" />
         <h2>{asset&&!error?"A térkép betöltése…":"Nincs megnyitott térkép"}</h2>
