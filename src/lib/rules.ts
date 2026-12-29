@@ -82,6 +82,55 @@ export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
     ...FIGHTER_PHB_CONTENT.subclasses,
     ...MONK_PHB_CONTENT.subclasses,
     {
+      "id": "oath-of-the-ancients",
+      "name": "Ősök esküje",
+      "source": "2024 PHB",
+      "classId": "paladin",
+      "selectionLevel": 3,
+      "features": [
+        {
+          "level": 3,
+          "id": "ancients-spells",
+          "name": "Az Ősök esküjének varázslatai",
+          "description": "A 3., 5., 9., 13. és 17. paladinszinten két-két további varázslatod mindig elő van készítve. Ezek nem foglalnak helyet az előkészítési keretben.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "natures-wrath",
+          "name": "A természet haragja",
+          "description": "Mágia akcióval az Isteni erő közvetítésének egy használatát elköltve indákat idézel. A 15 lábon belül látott, általad kiválasztott lények Erő-mentőt dobnak. Kudarc esetén 1 percig lekötözöttek. Minden saját körük végén megismételhetik a mentőt, sikerrel kiszabadulnak.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 7,
+          "id": "aura-of-warding",
+          "name": "Oltalmazó aura",
+          "description": "A védelmi aurádban te és szövetségeseid ellenálltok a nekrotikus, pszichikus és sugárzó sebzésnek.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 15,
+          "id": "undying-sentinel",
+          "name": "Halhatatlan őrszem",
+          "description": "Ha 0 HP-ra kerülnél, de nem halsz meg azonnal, hosszú pihenőnként egyszer 1 HP-n maradhatsz, majd a paladinszinted háromszorosát gyógyulod. Mágia nem öregíthet, és külsőleg nem öregszel tovább.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 20,
+          "id": "elder-champion",
+          "name": "Az ősök bajnoka",
+          "description": "Bónuszakcióval 1 percre felerősíted az aurádat. A benne lévő ellenfelek hátránnyal mentenek varázslataid és közvetítéseid ellen. Köreid elején 10 HP-t gyógyulsz, az egy akciós varázslataidat bónuszakcióval is elmondhatod. Akció nélkül lezárhatod. Hosszú pihenővel vagy egy 5. szintű varázslathely akció nélküli elköltésével újratölthető.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
+    {
       "id": "oath-of-devotion",
       "name": "Odaadás esküje",
       "source": "2024 PHB",
