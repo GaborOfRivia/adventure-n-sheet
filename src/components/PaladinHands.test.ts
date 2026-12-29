@@ -309,3 +309,14 @@ it("observes Nimbus level, bonus action, timed expiry and recharge costs",()=>{
   expect(restored.nimbusSpent).toBe(false);
   expect(applyRest(short,sheet(short),"long").nimbusSpent).toBe(false);
 });
+
+it("grants Ancients oath spells at the correct paladin levels",()=>{
+  const ids=["ensnaring-strike","speak-with-animals","misty-step","moonbeam","plant-growth","protection-from-energy","ice-storm","stoneskin","commune-with-nature","tree-stride"];
+  for(let n=1;n<=20;n++){
+    const c={...paladin(n),subclasses:{paladin:"oath-of-the-ancients"}};
+    const book=paladinBook(c);
+    expect(book.automatic.filter(id=>ids.includes(id))).toEqual(ids.slice(0,2*[3,5,9,13,17].filter(l=>l<=n).length));
+    expect(book.limit).toBe(paladinBook(paladin(n)).limit);
+    expect(paladinBook({...c,subclasses:{}}).automatic.some(id=>ids.includes(id))).toBe(false);
+  }
+});
