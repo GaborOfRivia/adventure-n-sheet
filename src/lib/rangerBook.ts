@@ -179,7 +179,7 @@ export const rangerExtras=[
       "material": true,
       "materialDescription": "legalább 1 réz értékű fegyver"
     },
-    "description": "A fegyvered szellemképei 60 lábas kúpban csapnak le az általad választott látható lényekre. Ügyesség-mentővel felezhető 5d8 erősebzés. Magasabb helyenként +1d8.",
+    "description": "A fegyvered szellemképei 60 lábas kúpban csapnak le az általad választott látható lényekre. Ügyesség-mentővel felezhető 5d8 erősebzés. A 3. felett varázslathelyszintenként +1d8.",
     "features": [],
     "damageFormula": "5d8",
     "damageType": "erő",
@@ -214,6 +214,13 @@ export const rangerExtras=[
     },
     "description": "Közvetlenül fegyveres távolsági támadás után a támadás hatásai helyett találatra 4d8 villámsebzés jár, hibánál ennek fele. A célponttól 10 lábon belüli lények ezenfelül 2d8 villámsebzést kapnak, sikeres Ügyesség-mentővel a felét. A lövedék visszaváltozik. Magasabb helyenként mindkét dobás +1d8.",
     "features": [],
+    "secondaryDamage": {
+      "formula": "2d8",
+      "damageType": "villám",
+      "saveAbility": "dex",
+      "saveSuccess": "half",
+      "upcast": {"formulaPerLevel":"1d8","startsAtLevel":3}
+    },
     "damageFormula": "4d8",
     "damageType": "villám",
     "upcast": {
@@ -240,7 +247,7 @@ export const rangerExtras=[
       "material": true,
       "materialDescription": "legalább 1 réz értékű fegyver"
     },
-    "description": "A kijelölt pont körüli 40 láb sugarú, 20 láb magas hengerben kísérteties fegyverek és lövedékek záporoznak. Az érintett lények 8d8 erősebzést kapnak, sikeres Ügyesség-mentővel a felét.",
+    "description": "A kijelölt pont körüli 40 láb sugarú, 20 láb magas hengerben kísérteties fegyverek és lövedékek záporoznak. A hengerben lévő, általad látott és kiválasztott lények 8d8 erősebzést kapnak, sikeres Ügyesség-mentővel a felét.",
     "features": [],
     "damageFormula": "8d8",
     "damageType": "erő",
@@ -269,7 +276,7 @@ export const rangerExtras=[
       "material": true,
       "materialDescription": "legalább 1 arany értékű tegez"
     },
-    "description": "Elmondáskor és a hatás alatt bónuszakcióként két támadást tehetsz nyílvesszőt vagy számszeríjvesszőt kilövő fegyverrel. A varázslat minden lövéshez közönséges sebzésű lövedéket teremt, amely találat vagy hibázás után elporlad.",
+    "description": "Elmondáskor rögtön, majd a későbbi köreidben egy-egy bónuszakcióval két támadást tehetsz nyílvesszőt vagy számszeríjvesszőt kilövő fegyverrel. A varázslat minden lövéshez közönséges sebzésű lövedéket teremt, amely találat vagy hibázás után elporlad.",
     "features": [],
     "concentration": true
   }
