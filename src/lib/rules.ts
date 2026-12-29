@@ -78,9 +78,58 @@ export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
     rule.id === "paladin" ? paladin : rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule.id === "monk" ? MONK_PHB_CONTENT.classes[0] ?? rule : rule,
   ),
   subclasses: [
-    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.classId !== "fighter" && rule.classId !== "monk"),
+    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.id !== "oath-of-devotion" && rule.classId !== "fighter" && rule.classId !== "monk"),
     ...FIGHTER_PHB_CONTENT.subclasses,
     ...MONK_PHB_CONTENT.subclasses,
+    {
+      "id": "oath-of-devotion",
+      "name": "Odaadás esküje",
+      "source": "2024 PHB",
+      "classId": "paladin",
+      "selectionLevel": 3,
+      "features": [
+        {
+          "level": 3,
+          "id": "devotion-spells",
+          "name": "Az Odaadás esküjének varázslatai",
+          "description": "A 3., 5., 9., 13. és 17. paladinszinten két-két további varázslatod lesz mindig előkészítve. Ezek nem számítanak bele a keretedbe.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "sacred-weapon",
+          "name": "Szent fegyver",
+          "description": "Támadás akció közben az Isteni erő közvetítésének egy használatával megszentelhetsz egy kezedben tartott közelharci fegyvert. 10 percig a támadódobásaihoz hozzáadod Karizma-módosítódat (legalább +1). Találatonként választhatsz az eredeti és a sugárzó sebzéstípus között. A fegyver 20 lábig erős, további 20 lábig gyér fényt áraszt. Akció nélkül megszüntetheted. Újabb használatkor vagy ha már nem hordod a fegyvert, a hatás véget ér.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 7,
+          "id": "aura-of-devotion",
+          "name": "Az odaadás aurája",
+          "description": "A Védelem aurájában te és szövetségeseid immunisak vagytok a bűvölésre. A belépő szövetséges meglévő bűvölésének hatása az aurában szünetel.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 15,
+          "id": "smite-of-protection",
+          "name": "Védelmező sújtás",
+          "description": "Az Isteni sújtás elmondásakor a következő köröd kezdetéig te és szövetségeseid félfedezéket kaptok a Védelem aurájában (+2 VF és +2 Ügyesség-mentő).",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 20,
+          "id": "holy-nimbus",
+          "name": "Szent ragyogás",
+          "description": "Bónuszakcióként 10 percre napfénnyel töltöd meg a Védelem auráját. Előnnyel dobsz a démoni lények és élőholtak által kikényszerített mentőkre. Az aurában kört kezdő ellenség a Karizma-módosítód és a jártassági bónuszod összegével egyenlő sugárzó sebzést kap. Akció nélkül megszüntetheted. Hosszú pihenő vagy egy 5. szintű varázslathely akció nélküli elköltése visszaadja a használatot.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
   ],
   feats: [...BASE_SRD_CONTENT.feats, ...FIGHTER_PHB_CONTENT.feats],
 });

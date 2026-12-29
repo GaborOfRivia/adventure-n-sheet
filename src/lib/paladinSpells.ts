@@ -66,10 +66,21 @@ export const paladinList = [
 ];
 export const paladinLevels = new Map(paladinList.flatMap((group,i)=>group.map(id=>[id,i+1] as const)));
 
+const devotionPairs=[
+  ["protection-from-evil-and-good","shield-of-faith"],
+  ["aid","zone-of-truth"],
+  ["beacon-of-hope","dispel-magic"],
+  ["freedom-of-movement","guardian-of-faith"],
+  ["commune","flame-strike"],
+];
+
 export function paladinBook(c: Character) {
   const level=c.classLevels.find(row=>row.classId==="paladin")?.level??0;
   const limit=[0,2,3,4,5,6,6,7,7,9,9,10,10,11,11,12,12,14,14,15,15][level]??0;
   const automatic=level>=5?["divine-smite","find-steed"]:level>=2?["divine-smite"]:[];
+  if(c.subclasses?.paladin==="oath-of-devotion" && level>=3){
+    automatic.push(...devotionPairs.slice(0,Math.ceil(level/4)).flat());
+  }
   const choices=paladinList.slice(0,Math.ceil(level/4)).flat().filter(id=>!automatic.includes(id));
   const manual=[...new Set(c.paladinPrepared)].filter(id=>choices.includes(id)).slice(0,limit);
   return {limit,automatic,choices,manual};
