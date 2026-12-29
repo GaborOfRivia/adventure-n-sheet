@@ -103,7 +103,13 @@ export function CompanionSheet({c,d,change,rows,busy,dice}:{
           </>}
           {outcome&&<small role="status">{outcome}</small>}
           <button type="button" disabled={busy||!legal||!b.strikes||b.pending} onClick={async()=>{
-            if(!legal||enemy&&target&&!inReach(targetSeparation(c.linkedMiniId,target.id,enemy.id)??distance))return;
+            if(!legal)return;
+            if(enemy&&target){
+              const latest=targetSeparation(c.linkedMiniId,target.id,enemy.id);
+              if(!inReach(latest??(measured===undefined?distance:undefined))){
+                setOutcome("A célpont távolsága változott. Ellenőrizd a térképet.");return;
+              }
+            }
             setOutcome("");setMarked(false);setRush(false);setCritical(false);
             if(await dice("1d20"+signed(s.attack),b.name+" → "+victimName+" · Csapás","attack"))patch({victimId:enemy?.id,victimName,pending:true,strikes:Math.max(0,(b.strikes??0)-1)});
           }}>Csapás {signed(s.attack)} · 5 láb · {b.strikes} maradt</button>
