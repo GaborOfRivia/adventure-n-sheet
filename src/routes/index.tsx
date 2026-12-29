@@ -4,7 +4,7 @@ import {recentTargets} from "@/components/monkTargets";
 import {artsBlock,elements as strikeElements,fistId,monkStrikes,spendFlurry,recordMonkAttack,mercyStrike} from "@/lib/monkStrikes";
 import {monkMartialArtsDieSides} from "@/lib/monk";
 import {elementStart,epitomeActive,strideHit,empoweredHit,shadowStep,canShadowStrike,closeShadowStrike,mercyHeal,monkAction,bodyPool,mercyPool} from "@/lib/monkActions";
-import {PaladinHands,PaladinSmite,smitePayment,smitePool} from "@/components/PaladinHands";
+import {PaladinPower,channelPool,nearby,PaladinHands,PaladinSmite,smitePayment,smitePool} from "@/components/PaladinHands";
 import {activeHero,startCharacterEditor} from "@/lib/accountHeroes";
 import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
 import { pickMapPoint, cancelMapPointPicker } from "@/lib/map-point-picker";
@@ -119,7 +119,7 @@ import {
   improvedPotentSpellcastingTempHp,
   isClericCantrip,
   CONDITION_LABELS,
-  deriveSheet,
+  deriveSheet, tickDivineSense,
   evaluateFormula,
   formulaContextFor,
   resolveFormula,
@@ -1031,6 +1031,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const strikeBlock=artsBlock(character);
   const strikes=[...monkStrikes(character,activeAttacks(character),monkLevel,derived.abilities.str.modifier,derived.abilities.dex.modifier,{ability:strikeAbility,dice:strikeDice,type:strikeType})];
   const paladinLevel=character.classLevels.find(row=>row.classId==="paladin")?.level??0;
+  useEffect(()=>{
+    if(character.paladinSenseRounds && (paladinLevel<3 || character.hp.current<=0 || hasIncapacitatingCondition(character.conditions))){
+      setCharacter(prev=>({...prev,paladinSenseRounds:0}));
+    }
+  },[paladinLevel,character.paladinSenseRounds,character.hp.current,character.conditions]);
   if(paladinLevel && !monkLevel && !character.activeWildShapeFormId){
     strikes.push({id:fistId,name:"Pusztakezes csapás",ability:"str",attackType:"melee",proficient:true,bonus:0,damage:"1",damageType:"zúzó"});
   }
@@ -2044,6 +2049,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
   function toggleCondition(condition: ConditionId) {
     setCharacter((current) => {
+      if(condition==="frightened" && derived.paladinAura.courage && !current.conditions.includes(condition))return current;
       const druidLevel = current.classLevels.find((item) => item.classId === "druid")?.level ?? 0;
       if (condition === "poisoned" && druidNatureWardPoisonedImmunity(druidLevel, current.subclasses?.druid)) return current;
       const barbarianLevel = current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
@@ -2121,6 +2127,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setCharacter((current) => ({
       ...current,
       fighterChampionTurnStarted: true,
+        paladinSenseRounds:tickDivineSense(current),
       monkAttacksUsed:0,monkOtherAction:false,
       fighterEldritchStrikeTargets: (current.fighterEldritchStrikeTargets ?? []).map(mark => ({ ...mark, turnStartsRemaining: mark.turnStartsRemaining - 1 })).filter(mark => mark.turnStartsRemaining > 0),
       psiWarriorStrikeUsedThisTurn: false,
@@ -5415,7 +5422,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             </div>
             </>}
             <div className="combat-effects" aria-label="Aktív állapotok és hatások">
-              {character.conditions.map(condition => <span className="combat-condition" key={condition}>{CONDITION_LABELS[condition]}</span>)}
+              {character.conditions.map(condition => <span className="combat-condition" key={condition}>{CONDITION_LABELS[condition]}{condition==="frightened"&&derived.paladinAura.courage?" · szünetel":""}</span>)}
+              {derived.paladinAura.active&&<span>Védelem aurája · +{derived.paladinAura.bonus} mentő · {derived.paladinAura.radius} láb</span>}
+              {!!character.paladinSenseRounds&&<span>Isteni érzékelés · {character.paladinSenseRounds} kör</span>}
               {character.barbarianRageActive && <span>Dühöngés</span>}
               {activeWildShapeForm && <span>Vad alak · {activeWildShapeForm.name}</span>}
               {character.druidStarryFormActive && <span>Csillagforma</span>}
@@ -6869,6 +6878,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   aria-pressed={character.conditions.includes(condition)}
                   className={character.conditions.includes(condition) ? "active" : ""}
                   disabled={
+                    (condition==="frightened" && derived.paladinAura.courage && !character.conditions.includes(condition)) ||
                     (character.barbarianRageActive === true && character.subclasses?.barbarian === "path-of-the-berserker" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 6 && (condition === "charmed" || condition === "frightened") && !character.conditions.includes(condition)) ||
                     (condition === "poisoned" && druidNatureWardPoisonedImmunity(druidLevel, character.subclasses?.druid) && !character.conditions.includes(condition))
                   }
@@ -7110,10 +7120,23 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         {entry.feature.description && <p>{entry.feature.description}</p>}
                         {resource?.id==="paladin.lay-on-hands"&&<PaladinHands c={character} max={derived.hitPoints.max} left={resource.current} change={setCharacter}/>}
                     {resource?.id===smitePool&&<small>Mindig előkészítve · Találat után a támadásnál használható.</small>}
-                        {resource&&["paladin.faithful-steed","paladin.channel-divinity"].includes(resource.id)&&
-                          <button type="button" disabled={resource.current<=0} onClick={()=>spendFeatureResource(resource)}>
-                            {resource.id==="paladin.channel-divinity"?"Közvetítés elszámolása":"Ingyenes használat elszámolása"}
-                          </button>}
+                        {entry.ownerId==="paladin" && entry.feature.id==="aura-of-protection" &&
+                          <div className="ddb-inline-edit">
+                            {derived.paladinAura.active?<><strong>+{derived.paladinAura.bonus} mentődobásokra · {derived.paladinAura.radius} láb{derived.paladinAura.courage?" · félelemimmunitás":""}</strong>
+                            <details><summary>Közeli figurák · {nearby(targets,derived.paladinAura.radius).length}</summary>
+                              {nearby(targets,derived.paladinAura.radius).map(row=><div key={row.id}>{row.name} · {Math.round(row.distance)} láb</div>)}
+                              <small>Az utolsó térképadatok alapján. Csak a szövetségesekre érvényes. A saját lapodon már szerepel a bónusz, más lapokon kézzel alkalmazandó.</small>
+                            </details></>:<small>Az aura inaktív.</small>}
+                          </div>}
+                        {entry.ownerId==="paladin" && (entry.feature.id==="divine-sense"||entry.feature.id==="abjure-foes"||entry.feature.id==="faithful-steed") &&
+                          <PaladinPower power={entry.feature.id} c={character} change={setCharacter} rows={targets}
+                            busy={pendingRolls>0} cha={derived.abilities.cha.modifier}
+                            dc={8+derived.proficiencyBonus+derived.abilities.cha.modifier}
+                            left={derived.resources.find(r=>r.id===(entry.feature.id==="faithful-steed"?"paladin.faithful-steed":channelPool))?.current??0}/>}
+
+
+
+
                         {entry.feature.id === "natural-recovery" && (
                           <div className="ddb-feature-controls">
                             <small>Rövid pihenő után visszanyerhetsz elköltött varázshelyeket összesen legfeljebb {druidNaturalRecoveryBudget(druidLevel)} varázsszint értékben; 6. szintű vagy magasabb varázshely nem választható.</small>
@@ -8891,7 +8914,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                             <small>Hátralévő hosszú pihenők: {character.divineInterventionCooldown}</small>
                           )}
                       </div>
-                      {entry.ownerId !== "psi-warrior" && (entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && entry.feature.id !== "wild-companion" && entry.feature.id !== "lands-aid" && entry.feature.id !== "moonlight-step" && entry.feature.id !== "natures-sanctuary" && entry.feature.id !== "wrath-of-the-sea" && entry.feature.id !== "starry-form" && entry.feature.id !== "cosmic-omen" && (
+                      {entry.ownerId !== "paladin" && entry.ownerId !== "psi-warrior" && (entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && entry.feature.id !== "wild-companion" && entry.feature.id !== "lands-aid" && entry.feature.id !== "moonlight-step" && entry.feature.id !== "natures-sanctuary" && entry.feature.id !== "wrath-of-the-sea" && entry.feature.id !== "starry-form" && entry.feature.id !== "cosmic-omen" && (
                         <button
                           type="button"
                           disabled={
@@ -9340,7 +9363,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                           <small>Fontos: csak a papi varázslistán szereplő varázslat választható. A jelenlegi választó a karakterlapra felvett varázslatokból szűr; a teljes, kasztonkénti varázslista bővítése külön feladat.</small>
                         </div>
                       )}
-                      {entry.feature.id === "channel-divinity" && character.subclasses?.cleric === "life-domain" && (
+                      {entry.ownerId==="cleric" && entry.feature.id === "channel-divinity" && character.subclasses?.cleric === "life-domain" && (
                         <div className="ddb-inline-editor">
                           <div className="ddb-inline-actions">
                             <button
@@ -9470,7 +9493,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                           <small>A sebzésdobás egyszer történik, eredménye minden célpontra azonos; a mentődobásokat a mesélő kezeli. {coronaOfLightActive ? "A Fénykorona miatt a ragyogó fényben lévő ellenségek hátránnyal dobják ezt a mentőt." : ""}</small>
                         </div>
                       )}
-                      {entry.feature.id === "channel-divinity" && divineSparkOpen && (
+                      {entry.ownerId==="cleric" && entry.feature.id === "channel-divinity" && divineSparkOpen && (
                         <div className="ddb-inline-editor">
                           <label>
                             Célpont neve
@@ -10761,6 +10784,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       ...(hasWarMagic||monkLevel>0||paladinLevel>0 ? { fighterChampionTurnStarted: true, monkAttacksUsed:0,monkOtherAction:false } : {}),
+                    paladinSenseRounds:tickDivineSense(current),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,
                       druidPrimalStrikeUsedThisTurn: false,
