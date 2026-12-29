@@ -304,6 +304,15 @@ export interface Character {
   angelSpent?: boolean;
   rangerStyle?: string;
   rangerTraining?: string;
+  rogueExpertise?:string[];
+  rogueLanguage?:string;
+  rogueSkill?:string;
+  rogueMastery?:string[];
+  rogueLocks?:boolean[];
+  rogueUsed?:boolean;
+  rogueBonus?:string;
+  rogueAim?:boolean;
+  rogueKit?:"A"|"B";
   rangerKit?: "A"|"B";
   rangerWeapons?: string[];
   rangerLocks?: boolean[];
@@ -997,6 +1006,7 @@ export function normalizeCharacter(
   for (const skill of background.skills)
     skills[skill] = Math.max(skills[skill] ?? 0, 1) as ProfLevel;
   for (const skill of classSkills) skills[skill] = Math.max(skills[skill] ?? 0, 1) as ProfLevel;
+  const rogueLevel=classLevels.find(x=>x.classId==="rogue")?.level??0;
   const rangerLevel=classLevels.find(x=>x.classId==="ranger")?.level??0;
   const rangerStyle=rangerLevel>=2&&(r.rangerStyle==="druidic-warrior"||contentPacks.some(p=>p.feats.some(f=>f.id===r.rangerStyle&&f.category==="fighting-style")))?r.rangerStyle:undefined;
   const picks=(values:unknown,n:number):string[]=>Array.isArray(values)?values.slice(0,n).map((id,i,all)=>typeof id==="string"&&all.indexOf(id)===i?id.slice(0,100):""):[];
@@ -1395,6 +1405,15 @@ export function normalizeCharacter(
       ? {id:r.enmity.id,name:r.enmity.name.slice(0,100),rounds:Math.min(10,r.enmity.rounds)}:undefined,
     angelSpent:r.angelSpent===true,
     angelRounds:subclasses.paladin==="oath-of-vengeance" && palLevel>=20 && Number.isInteger(r.angelRounds)?Math.min(100,Math.max(0,r.angelRounds??0)):0,
+    rogueKit:r.rogueKit==="A"||r.rogueKit==="B"?r.rogueKit:undefined,
+    rogueExpertise:picks(r.rogueExpertise,rogueLevel>=6?4:rogueLevel?2:0),
+    rogueSkill:rogueLevel&&typeof r.rogueSkill==="string"?r.rogueSkill:undefined,
+    rogueLanguage:rogueLevel&&typeof r.rogueLanguage==="string"?r.rogueLanguage.slice(0,70):undefined,
+    rogueMastery:picks(r.rogueMastery,rogueLevel?2:0),
+    rogueLocks:rogueLevel&&Array.isArray(r.rogueLocks)?r.rogueLocks.slice(0,2).map(x=>x===true):[],
+    rogueUsed:rogueLevel>0&&r.rogueUsed===true,
+    rogueBonus:rogueLevel>=2&&typeof r.rogueBonus==="string"?r.rogueBonus.slice(0,30):undefined,
+    rogueAim:rogueLevel>=3&&r.rogueBonus==="Biztos célzás"&&r.rogueAim===true,
     rangerStyle,
     rangerTraining:rangerLevel>0&&classLevels[0]?.classId!=="ranger"&&r.rangerTraining&&rangerTraits.skillOptions.includes(r.rangerTraining)?r.rangerTraining:undefined,
     rangerKit:r.rangerKit==="A"||r.rangerKit==="B"?r.rangerKit:undefined,

@@ -1,3 +1,4 @@
+import rogueTraits from "@/data/rules/rogue-class-2024.json";
 import rangerTraits from "@/data/rules/ranger-class-2024.json";
 import {beastRest} from "./primalBeast";
 import { ABILITY_IDS, SKILLS, type AbilityId } from "./rules";
@@ -1129,6 +1130,18 @@ export function deriveSheet(
     else if(training&&rangerTraits.skillOptions.includes(training)&&!skillProficiencies[training])
       skillProficiencies[training]=1;
   }
+  const rogueLevel=classLevelMap.rogue??0;
+  if(rogueLevel){
+    for(const id of ["Light armor","Thieves' Tools","Nyelv · Tolvajnyelv"])otherProficiencies[id]=1;
+    if(character.rogueLanguage)otherProficiencies["Nyelv · "+character.rogueLanguage]=1;
+    if(startingClass?.id==="rogue"){
+      otherProficiencies["Simple weapons"]=1;
+      otherProficiencies["Könnyű vagy finom hadi fegyverek"]=1;
+    }else if(character.rogueSkill&&rogueTraits.skillOptions.includes(character.rogueSkill)&&!skillProficiencies[character.rogueSkill])
+      skillProficiencies[character.rogueSkill]=1;
+    for(const id of (character.rogueExpertise??[]).slice(0,rogueLevel>=6?4:2))
+      if(validSkillIds.has(id)&&skillProficiencies[id]===1)skillProficiencies[id]=2;
+  }
   if(rangerLevel>=2){
     for(const id of (character.rangerExpertise??[]).slice(0,rangerLevel>=9?3:1)){
       if(validSkillIds.has(id)&&skillProficiencies[id]===1)skillProficiencies[id]=2;
@@ -1224,7 +1237,7 @@ export function deriveSheet(
   const baseSpeed=walkSpeed>0?walkSpeed+(gloom>=3&&character.gloomLeap?10:0)+(gloryLevel>=7?10:0)+(rangerLevel>=6&&!wearingHeavyArmor?10:0):walkSpeed;
   const movement = baseSpeed > 0 && attuned && monkLevel >= 17 && character.monkStrideTargets !== undefined
     ? baseSpeed + 20 : baseSpeed;
-  const speed=Math.max(0,movement-5*(character.exhaustion??0));
+  const speed=rogueLevel>=3&&character.rogueBonus==="Biztos célzás"?0:Math.max(0,movement-5*(character.exhaustion??0));
   const swimSpeedValue = activeWildShapeForm
     ? Math.max(activeWildShapeForm.speeds.swim ?? 0, isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0)
     : isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0;
@@ -1241,6 +1254,10 @@ export function deriveSheet(
   const hitPointsMax =
     setValues["hp.max"] ??
     calculateHitPoints(classRules, baseAbilities.con.modifier, character.hitPointGains) + (modifiers["hp.max"] ?? 0);
+  if(rogueLevel>=15){
+    saveProficiencies.wis=saveProficiencies.wis||1;
+    saveProficiencies.cha=saveProficiencies.cha||1;
+  }
   const ironMindChoice=gloom>=7&&!!saveProficiencies.wis;
   if(gloom>=7){
     const mental=ironMindChoice?character.gloomSave:"wis";
@@ -1442,6 +1459,8 @@ export function applyRest(
     gloomStarted:false,gloomOrigin:undefined,gloomFear:[],gloomOpening:false,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,
     feyHits:[],feyEffects:[],
     hunterPreySwap:true,hunterTacticSwap:true,hunterWard:undefined,hunterUsed:false,hunterSpread:false,hunterOpening:undefined,hunterTargets:[],
+    rogueUsed:false,rogueBonus:undefined,rogueAim:false,
+    rogueLocks:rest==="long"?[]:character.rogueLocks,
     rangerSwap:rest==="long"||character.rangerSwap,
     rangerLocks:rest==="long"?[]:character.rangerLocks,
     exhaustion:Math.max(0,(character.exhaustion??0)-Number(rest==="long"||character.classLevels.some(x=>x.classId==="ranger"&&x.level>=10))),
@@ -1465,7 +1484,7 @@ export function applyRest(
       ? {concentrationSpell:undefined} : {}),
     monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false,monkElementRounds:0,monkCloakRounds:0,monkSuperiorDefenseRounds:0,
     monkShadowStrikePending:false,monkShadowStepMeleeAdvantage:false,monkShadowDarknessMoveAvailable:false,
-    ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="monk"||x.classId==="paladin"||x.classId==="ranger")?{
+    ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="monk"||x.classId==="paladin"||x.classId==="ranger"||x.classId==="rogue")?{
       monkAttacksUsed:0,monkOtherAction:false,fighterChampionTurnStarted:false,monkStunningStrikeUsedThisTurn:false,
       turnActionUsage:{action:false,bonusAction:false,reaction:false}
     }:{}),

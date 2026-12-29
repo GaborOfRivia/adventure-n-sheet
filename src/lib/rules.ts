@@ -1,3 +1,4 @@
+import rogue from "@/data/rules/rogue-class-2024.json";
 import {rangerList,rangerExtras} from "./rangerBook";
 import ranger from "@/data/rules/ranger-class-2024.json";
 import { paladinLevels,paladinExtras } from "./paladinSpells";
@@ -77,7 +78,7 @@ const MONK_PHB_CONTENT: ContentPack = contentPackSchema.parse(monkPhbContentData
 export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
   ...BASE_SRD_CONTENT,
   classes: BASE_SRD_CONTENT.classes.map((rule) =>
-    rule.id === "ranger" ? ranger : rule.id === "paladin" ? paladin : rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule.id === "monk" ? MONK_PHB_CONTENT.classes[0] ?? rule : rule,
+    rule.id === "rogue" ? rogue : rule.id === "ranger" ? ranger : rule.id === "paladin" ? paladin : rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule.id === "monk" ? MONK_PHB_CONTENT.classes[0] ?? rule : rule,
   ),
   subclasses: [
     ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.id !== "hunter" && rule.id !== "gloom-stalker" && rule.id !== "fey-wanderer" && rule.id !== "beast-master" && rule.id !== "oath-of-vengeance" && rule.id !== "oath-of-glory" && rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
