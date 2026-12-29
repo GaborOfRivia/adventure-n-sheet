@@ -1363,6 +1363,7 @@ export function applyRest(
   return {
     ...character,
     monkElementRounds:0,monkCloakRounds:0,monkSuperiorDefenseRounds:0,
+    monkShadowStrikePending:false,monkShadowStepMeleeAdvantage:false,monkShadowDarknessMoveAvailable:false,
     ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="monk")?{
       monkAttacksUsed:0,monkOtherAction:false,fighterChampionTurnStarted:false,monkStunningStrikeUsedThisTurn:false,
       turnActionUsage:{action:false,bonusAction:false,reaction:false}
