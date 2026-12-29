@@ -314,9 +314,32 @@ it("grants Ancients oath spells at the correct paladin levels",()=>{
   const ids=["ensnaring-strike","speak-with-animals","misty-step","moonbeam","plant-growth","protection-from-energy","ice-storm","stoneskin","commune-with-nature","tree-stride"];
   for(let n=1;n<=20;n++){
     const c={...paladin(n),subclasses:{paladin:"oath-of-the-ancients"}};
+    if(n>=3)expect(normalizeCharacter(c,[BUILTIN_CONTENT])?.subclasses?.paladin).toBe("oath-of-the-ancients");
+    if(n===17)ids.forEach(id=>expect(BUILTIN_CONTENT.spells.some(s=>s.id===id),id).toBe(true));
     const book=paladinBook(c);
     expect(book.automatic.filter(id=>ids.includes(id))).toEqual(ids.slice(0,2*[3,5,9,13,17].filter(l=>l<=n).length));
     expect(book.limit).toBe(paladinBook(paladin(n)).limit);
     expect(paladinBook({...c,subclasses:{}}).automatic.some(id=>ids.includes(id))).toBe(false);
+  }
+});
+
+const ancient=(n:number):Character=>({...paladin(n),subclasses:{paladin:"oath-of-the-ancients"}});
+it("shares channel uses and requires an action for Nature's Wrath without a charisma cap",()=>{
+  const cast=(c:Character,count=4)=>paladinPower(c,"natures-wrath",count,1);
+  for(const c of [ancient(2),devotedPaladin(3)])expect(cast(c)).toBe(c);
+  const c=ancient(3);
+  expect(cast(c,0)).toBe(c);
+  const next=cast(c);
+  expect(next.resources?.featureUses?.[channelPool]).toBe(1);
+  expect(next.turnActionUsage?.action).toBe(true);
+  expect(cast(next)).toBe(next);
+  expect(cast(paladinPower(c,"divine-sense")).resources?.featureUses?.[channelPool]).toBe(0);
+});
+it("grants warding only inside an active Ancients aura from level seven",()=>{
+  const c=ancient(7);
+  for(const type of ["necrotic","psychic","radiant"]){
+    expect(sheet(c).damageResistances).toContain(type);
+    for(const other of [ancient(6),devotedPaladin(7),{...c,hp:{...c.hp,current:0}}])
+      expect(sheet(other).damageResistances).not.toContain(type);
   }
 });
