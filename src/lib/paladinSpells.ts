@@ -118,6 +118,7 @@ function smite(id:string,name:string,damageFormula:string,damageType:string,extr
 }
 const focus="Összpontosítás, legfeljebb 1 perc";
 export const paladinExtras=[
+  {id:"ensnaring-strike",name:"Gúzsba kötő csapás",level:1,school:"Idézés",duration:"1 perc",concentration:true,classes:["ranger"],damageFormula:"1d6",damageType:"szúró",saveOrAttack:{type:"save",ability:"str"},description:"Közvetlenül egy lény elleni fegyveres találat után idézhetsz indákat. A célpont Erő-mentőt dob, Nagy vagy nagyobb méret esetén előnnyel. Sikerrel a varázslat véget ér. Kudarc esetén a célpont lekötözött, és minden saját köre elején 1d6 szúró sebzést szenved. Ő vagy egy őt elérő lény akcióként Erő (Atlétika) próbát tehet a varázslatod mentő NF-je ellen. Sikerrel a varázslat megszűnik. Az első felett varázslathelyszintenként további 1d6 a sebzés."},
   smite("divine-smite","Isteni sújtás","2d8","sugárzó","Élőholt vagy démoni lény ellen további 1d8."),
   smite("searing-smite","Perzselő sújtás","1d6","tűz","A célpont minden saját köre elején ismét elszenvedi a sebzést, majd Állóképesség-mentőt dob. Siker esetén a varázslat véget ér. A magasabb szint az ismétlődő sebzést is növeli.","1 perc"),
   smite("thunderous-smite","Mennydörgő sújtás","2d6","mennydörgés","A dörrenés 500 lábig hallatszik. Sikertelen Erő-mentő esetén a lény 10 lábbal távolabb lökődik és a földre kerül."),
