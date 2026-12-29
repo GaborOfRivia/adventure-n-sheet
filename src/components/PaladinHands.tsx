@@ -78,14 +78,16 @@ export function PaladinSmite({c,slots,critical,ready,cast}:{
 }
 
 export const channelPool="paladin.channel-divinity";
-type Power="divine-sense"|"abjure-foes"|"faithful-steed";
+type Power="natures-wrath"|"divine-sense"|"abjure-foes"|"faithful-steed";
 export function paladinPower(c:Character, power:Power, count=0, charisma=0):Character{
   const n=level(c);
   const sense=power==="divine-sense", steed=power==="faithful-steed";
   const turn=c.turnActionUsage??{action:false,bonusAction:false,reaction:false};
-  if(n<(sense?3:steed?5:9)||c.hp.current<=0||hasIncapacitatingCondition(c.conditions))return c;
+  const wrath=power==="natures-wrath";
+  if(wrath && c.subclasses?.paladin!=="oath-of-the-ancients")return c;
+  if(n<(sense||wrath?3:steed?5:9)||c.hp.current<=0||hasIncapacitatingCondition(c.conditions))return c;
   if(sense ? turn.bonusAction || (c.paladinSenseRounds??0)>0 : turn.action)return c;
-  if(!sense&&!steed&&(!Number.isInteger(count)||count<1||count>Math.max(1,charisma)))return c;
+  if(!sense&&!steed&&(!Number.isInteger(count)||count<1||(!wrath&&count>Math.max(1,charisma))))return c;
   if(steed && c.barbarianRageActive)return c;
   const id=steed?"paladin.faithful-steed":channelPool;
   const max=steed?1:n>=11?3:2;
@@ -110,16 +112,17 @@ export function PaladinPower({c,power,change,rows,cha,dc,left,busy}:{
   const [manual,setManual]=useState("");
   const [notice,say]=useState("");
   const abjure=power==="abjure-foes", sense=power==="divine-sense";
-  const options=nearby(rows,60);
+  const wrath=power==="natures-wrath";
+  const options=nearby(rows,wrath?15:60);
   const selected=options.filter(row=>picked.includes(row.id));
   const names=[...selected.map(row=>row.name),...manual.split(",").map(x=>x.trim()).filter(Boolean)];
   const limit=Math.max(1,cha);
   const valid=paladinPower(c,power,names.length,cha)!==c;
   return <div className="ddb-inline-edit">
-    {abjure&&<>
-      <small>Látható célpontok 60 lábon belül · {names.length}/{limit} · Bölcsesség DC {dc}</small>
+    {(abjure||wrath)&&<>
+      <small>Látható célpontok {wrath?15:60} lábon belül · {names.length}{!wrath&&"/"+limit} · {wrath?"Erő":"Bölcsesség"} DC {dc}</small>
       {options.map(row=><label key={row.id}><input type="checkbox" checked={picked.includes(row.id)}
-        disabled={!picked.includes(row.id)&&names.length>=limit}
+        disabled={!wrath&&!picked.includes(row.id)&&names.length>=limit}
         onChange={()=>pick(old=>old.includes(row.id)?old.filter(id=>id!==row.id):[...old,row.id])}/>
         {row.name} · {Math.round(row.distance)} láb</label>)}
       <input aria-label="Kézi célpontok" maxLength={240} placeholder="További nevek vesszővel" value={manual} onChange={e=>setManual(e.target.value)}/>
@@ -129,10 +132,11 @@ export function PaladinPower({c,power,change,rows,cha,dc,left,busy}:{
       <button type="button" onClick={()=>change(prev=>({...prev,paladinSenseRounds:0}))}>Lezárás</button></> :
       <button type="button" disabled={busy||!valid||left<1} onClick={()=>{
         change(prev=>paladinPower(prev,power,names.length,cha));
-        say(abjure?names.join(", ")+" · Bölcsesség mentő DC "+dc+" · Kudarc esetén 10 körig vagy sebződésig Megrémült. A hatást a célpont lapján jelöld.":
+        say(wrath?names.join(", ")+" · Erő mentő DC "+dc+" · Kudarc esetén jelöld a célpont lapján a lekötözést 10 körre. Saját köre végén újramenthet, sikerrel kiszabadul.":
+          abjure?names.join(", ")+" · Bölcsesség mentő DC "+dc+" · Kudarc esetén 10 körig vagy sebződésig Megrémült. A hatást a célpont lapján jelöld.":
           sense?"A mesélő jelzi az érzékelt lényeket és helyeket.":"Az ingyenes idézést elszámoltuk. A hátast kézzel helyezd el 30 lábon belül.");
         pick([]);setManual("");
-      }}>{sense?"Érzékelés · bónuszakció":abjure?"Elrettentés · akció":"Hátas idézése · akció"} · {left} {power==="faithful-steed"?"ingyenes":"közvetítés"}</button>}
+      }}>{wrath?"Indák idézése · akció":sense?"Érzékelés · bónuszakció":abjure?"Elrettentés · akció":"Hátas idézése · akció"} · {left} {power==="faithful-steed"?"ingyenes":"közvetítés"}</button>}
     {notice&&<small role="status">{notice}</small>}
   </div>;
 }
