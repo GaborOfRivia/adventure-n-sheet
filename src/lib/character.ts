@@ -918,7 +918,7 @@ export function normalizeCharacter(
   for (const skill of background.skills)
     skills[skill] = Math.max(skills[skill] ?? 0, 1) as ProfLevel;
   for (const skill of classSkills) skills[skill] = Math.max(skills[skill] ?? 0, 1) as ProfLevel;
-  return {
+  return reconcileMonkState({
     ...d,
     ...r,
     miniDisplay: r.linkedMiniId && r.miniDisplay ? {
@@ -1240,6 +1240,8 @@ export function normalizeCharacter(
       : [],
     fighterWeaponMasteryChangedSinceLongRest: r.fighterWeaponMasteryChangedSinceLongRest === true,
     fighterChampionTurnStarted:r.fighterChampionTurnStarted===true,
+    monkShadowStrikePending:false,
+    combatActive:r.combatActive===true,
     monkFleetClosed: r.monkFleetClosed === true,
     monkPalm: subclasses.monk === "warrior-of-open-hand" && typeof r.monkPalm?.target === "string" &&
       r.monkPalm.target.trim() && Number.isInteger(r.monkPalm.days) && r.monkPalm.days > 0
@@ -1329,5 +1331,56 @@ export function normalizeCharacter(
           mastery: WEAPON_MASTERIES.includes(attack.mastery as WeaponMastery) ? attack.mastery as WeaponMastery : undefined,
         }))
       : d.attacks,
-  };
+  });
+}
+
+// Keep saved resources and temporary benefits tied to the current Monk levels.
+export function reconcileMonkState(c: Character, previous?: Character): Character {
+  const levelOf = (sheet:Character) => sheet.classLevels.find(row=>row.classId==="monk")?.level ?? 0;
+  const level=levelOf(c);
+  const old=previous ? levelOf(previous) : level;
+  const sub=level>=3 ? c.subclasses?.monk : undefined;
+  const next={...c};
+  if (!sub && c.subclasses?.monk) {
+    next.subclasses={...c.subclasses};
+    delete next.subclasses.monk;
+  }
+  const id="monk.monks-focus";
+  const uses=c.resources?.featureUses;
+  if (uses && uses[id] !== undefined) {
+    const values={...uses};
+    if (level<2) delete values[id];
+    else values[id]=Math.min(level,Math.max(0,values[id])+(old>=2?Math.max(0,level-old):0));
+    next.resources={...c.resources,featureUses:values};
+  }
+  const flurry=level>=2 && c.turnActionUsage?.bonusAction && Number.isInteger(c.monkFlurryRemaining)
+    ? Math.max(0,Math.min(level>=10?3:2,c.monkFlurryRemaining??0)) : 0;
+  next.monkFlurryRemaining=flurry;
+  const mercy=sub==="warrior-of-mercy";
+  const enhanced=mercy && level>=11 && !!c.monkMercyFlurryHarmWindowActive;
+  next.monkMercyFlurryHarmWindowActive=enhanced;
+  next.monkMercyFlurryHealingRemaining=mercy ? Math.min(flurry,enhanced?3:1,c.monkMercyFlurryHealingRemaining??0) : 0;
+  next.monkMercyFlurryHealingAvailable=next.monkMercyFlurryHealingRemaining>0;
+  if (!mercy) next.monkMercyHandOfHarmUsedThisTurn=false;
+  if (level<17 || sub!=="warrior-of-open-hand") next.monkPalm=undefined;
+  if (level<11 || sub!=="warrior-of-open-hand") next.monkFleetClosed=false;
+  if (sub!=="warrior-of-elements") next.monkElementRounds=0;
+  if (!next.monkElementRounds || level<17) {
+    next.monkStrideTargets=undefined;
+    next.monkEpitomeUsed=false;
+  }
+  const shadow=sub==="warrior-of-shadow";
+  if (!shadow || level<17) next.monkCloakRounds=0;
+  if (!shadow || level<6) next.monkShadowStepMeleeAdvantage=false;
+  if (!shadow || level<11 || !next.monkShadowStepMeleeAdvantage) next.monkShadowStrikePending=false;
+  if (!shadow || c.concentrationSpell?.spellId!=="darkness") {
+    if (c.monkShadowDarknessActive && c.concentrationSpell?.spellId==="darkness") next.concentrationSpell=undefined;
+    next.monkShadowDarknessActive=false;
+    next.monkShadowDarknessMoveAvailable=false;
+  }
+  if (level<18) next.monkSuperiorDefenseRounds=0;
+  if (level<10) next.monkSelfRestorationUsedThisTurn=false;
+  if (level<5) next.monkStunningStrikeUsedThisTurn=false;
+  if (!level) {next.monkAttacksUsed=0;next.monkOtherAction=false;}
+  return next;
 }
