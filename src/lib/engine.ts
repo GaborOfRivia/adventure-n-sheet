@@ -1115,6 +1115,7 @@ export function deriveSheet(
   if(attuned&&monkLevel>=17)damageResistances.push(character.monkElement??"fire");
   const paladinAura=paladinAuraState(classLevelMap.paladin??0, abilities.cha.modifier, isIncapacitated || character.hp.current<=0);
   const rangerLevel=classLevelMap.ranger??0;
+  if(rangerLevel>=15&&character.subclasses?.ranger==="hunter"&&character.hunterWard)damageResistances.push(character.hunterWard);
   const feyGlamour=rangerLevel>=3&&character.subclasses?.ranger==="fey-wanderer"?Math.max(1,abilities.wis.modifier):0;
   const giftSkill=character.feySkill;
   if(feyGlamour&&giftSkill&&["deception","performance","persuasion"].includes(giftSkill)&&!skillProficiencies[giftSkill])
@@ -1431,6 +1432,7 @@ export function applyRest(
     ...beastRest(character,rest==="long"),
     gloomOpening:false,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,
     feyHits:[],
+    hunterPreySwap:true,hunterTacticSwap:true,hunterWard:undefined,hunterUsed:false,hunterSpread:false,hunterOpening:undefined,hunterTargets:[],
     rangerSwap:rest==="long"||character.rangerSwap,
     rangerLocks:rest==="long"?[]:character.rangerLocks,
     exhaustion:Math.max(0,(character.exhaustion??0)-Number(rest==="long"||character.classLevels.some(x=>x.classId==="ranger"&&x.level>=10))),

@@ -80,9 +80,58 @@ export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
     rule.id === "ranger" ? ranger : rule.id === "paladin" ? paladin : rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule.id === "monk" ? MONK_PHB_CONTENT.classes[0] ?? rule : rule,
   ),
   subclasses: [
-    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.id !== "gloom-stalker" && rule.id !== "fey-wanderer" && rule.id !== "beast-master" && rule.id !== "oath-of-vengeance" && rule.id !== "oath-of-glory" && rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
+    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.id !== "hunter" && rule.id !== "gloom-stalker" && rule.id !== "fey-wanderer" && rule.id !== "beast-master" && rule.id !== "oath-of-vengeance" && rule.id !== "oath-of-glory" && rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
     ...FIGHTER_PHB_CONTENT.subclasses,
     ...MONK_PHB_CONTENT.subclasses,
+    {
+      "id": "hunter",
+      "name": "Vadász",
+      "classId": "ranger",
+      "source": "2024 PHB",
+      "selectionLevel": 3,
+      "features": [
+        {
+          "level": 3,
+          "id": "hunters-lore",
+          "name": "A vadász ismeretei",
+          "description": "A Vadász jelével megjelölt lény immunitásait, ellenállásait és sebezhetőségeit ismered.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "hunters-prey",
+          "name": "A vadász prédája",
+          "description": "Rövid vagy hosszú pihenő után cserélhetsz. Óriásölő: körönként egyszer +1d8 fegyversebzés egy sérült lény ellen. Hordatörő: saját körödben egyszer azonos fegyverrel megtámadhatsz egy másik, ebben a körben még nem támadott lényt az eredeti célponttól 5 lábon és a fegyver hatótávján belül.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 7,
+          "id": "defensive-tactics",
+          "name": "Védekező taktikák",
+          "description": "Rövid vagy hosszú pihenő után válthatsz. Kitörés a hordából: az ellened irányuló alkalmi támadások hátrányt kapnak. Védelem több támadás ellen: találat után ugyanaz a lény az adott körben hátránnyal támad ellened.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 11,
+          "id": "superior-hunters-prey",
+          "name": "A vadász prédája – fejlesztés",
+          "description": "Körönként egyszer, amikor sebzést okozol a Vadász jele célpontjának, a jel többletsebzését egy másik, tőle 30 lábon belüli látható lénynek is kioszthatod.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 15,
+          "id": "superior-hunters-defense",
+          "name": "A vadász fejlett védelme",
+          "description": "Sebződéskor reakcióval ellenállást kapsz a kiváltó sebzéssel és a kör végéig minden további azonos típusú sebzéssel szemben.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
     {
       "id": "gloom-stalker",
       "name": "Homályvadász",

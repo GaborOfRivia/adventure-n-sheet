@@ -303,6 +303,16 @@ export interface Character {
   rangerStyle?: string;
   rangerWeapons?: string[];
   rangerLocks?: boolean[];
+  hunterPrey?: "slayer"|"horde";
+  hunterTactic?: "escape"|"multi";
+  hunterPreySwap?: boolean;
+  hunterTacticSwap?: boolean;
+  hunterUsed?: boolean;
+  hunterSpread?: boolean;
+  hunterWard?: DamageType;
+  hunterTargets?: string[];
+  hunterOpening?: {weapon:string;target:string};
+  hunterLore?: {name:string;notes:string[]};
   gloomOpening?: boolean;
   gloomLeap?: boolean;
   gloomUsed?: boolean;
@@ -1376,6 +1386,14 @@ export function normalizeCharacter(
     rangerStyle,
     rangerWeapons:picks(r.rangerWeapons,rangerLevel?2:0).map(id=>WEAPON_CATALOG.some(w=>w.id===id)?id:""),
     rangerLocks:Array.isArray(r.rangerLocks)?r.rangerLocks.slice(0,2).map(x=>x===true):[],
+    hunterPrey:subclasses.ranger==="hunter"&&(r.hunterPrey==="slayer"||r.hunterPrey==="horde")?r.hunterPrey:undefined,
+    hunterTactic:subclasses.ranger==="hunter"&&rangerLevel>=7&&(r.hunterTactic==="escape"||r.hunterTactic==="multi")?r.hunterTactic:undefined,
+    hunterPreySwap:r.hunterPreySwap===true,hunterTacticSwap:r.hunterTacticSwap===true,
+    hunterUsed:r.hunterUsed===true,hunterSpread:r.hunterSpread===true,
+    hunterWard:subclasses.ranger==="hunter"&&rangerLevel>=15&&r.hunterWard&&DAMAGE_TYPES.includes(r.hunterWard)?r.hunterWard:undefined,
+    hunterTargets:picks(r.hunterTargets,60).filter(Boolean),
+    hunterOpening:typeof r.hunterOpening?.weapon==="string"&&typeof r.hunterOpening.target==="string"?{weapon:r.hunterOpening.weapon,target:r.hunterOpening.target}:undefined,
+    hunterLore:typeof r.hunterLore?.name==="string"&&Array.isArray(r.hunterLore.notes)?{name:r.hunterLore.name.slice(0,100),notes:r.hunterLore.notes.slice(0,3).map(v=>typeof v==="string"?v.slice(0,180):"")}:undefined,
     gloomOpening:subclasses.ranger==="gloom-stalker"&&r.gloomOpening===true,
     gloomLeap:subclasses.ranger==="gloom-stalker"&&r.gloomLeap===true&&r.fighterChampionTurnStarted===true,
     gloomUsed:subclasses.ranger==="gloom-stalker"&&r.gloomUsed===true,
