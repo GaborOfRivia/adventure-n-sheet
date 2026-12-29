@@ -1364,7 +1364,7 @@ export function applyRest(
 
   return {
     ...character,
-    monkStrideTargets:undefined,monkEpitomeUsed:false,monkElementRounds:0,monkCloakRounds:0,monkSuperiorDefenseRounds:0,
+    monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false,monkElementRounds:0,monkCloakRounds:0,monkSuperiorDefenseRounds:0,
     monkShadowStrikePending:false,monkShadowStepMeleeAdvantage:false,monkShadowDarknessMoveAvailable:false,
     ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="monk")?{
       monkAttacksUsed:0,monkOtherAction:false,fighterChampionTurnStarted:false,monkStunningStrikeUsedThisTurn:false,
