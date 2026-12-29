@@ -2,6 +2,7 @@ import { advanceSpellDuration } from "./spell-duration";
 import { DAMAGE_TYPES, type ActiveDefense, type DamageType } from "./character";
 
 export interface ActiveSpellEffect {
+  sharedWithBeast?: boolean;
   arrowsLeft?: number;
   spellId: string;
   name: string;

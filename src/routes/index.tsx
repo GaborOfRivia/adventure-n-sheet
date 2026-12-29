@@ -3316,14 +3316,17 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if(spell.id==="divine-smite"&&glory(character,3))setCharacter(prev=>({...prev,inspiringReady:true}));
     if(spell.id==="divine-smite"&&devoted(character,15))setCharacter(prev=>({...prev,devotionCover:true}));
     if(prayer)setCharacter(prev=>spendPrayer(prev,prayer));
+    let shareTimed=false;
     if(beastLevel(character)>=15&&character.companion&&!fallen(character)){
       const pet=character.companion;
       const measured=targets.find(t=>t.id===pet.token)?.distance;
       if((measured===undefined||measured<=30)&&window.confirm(spellDisplayName(spell)+" · Magadat célzod és megosztod a hatást a társaddal ("+pet.name+")?")){
         const feet=measured===undefined?window.prompt("A társ távolsága lábban (legfeljebb 30)")?.trim():String(measured);
-        if(feet&&share(character,Number(feet),spell.name)!==character)
-          setCharacter(prev=>share(prev,Number(feet),spell.name));
-        else setRollError("A megosztáshoz 0–30 láb közötti távolság szükséges. A varázslatot csak magadra alkalmazd.");
+        if(feet&&share(character,Number(feet),spell.name)!==character){
+          shareTimed=["darkvision","barkskin"].includes(spell.id);
+          if(!shareTimed)setCharacter(prev=>share(prev,Number(feet),spell.name));
+        }
+        else setRollError("A megosztáshoz élő társ és 0–30 láb közötti távolság szükséges. A varázslatot csak magadra alkalmazd.");
       }
     }
     const hours=spell.id==="animal-messenger"?messengerHours(slot?.level??2):undefined;
@@ -3361,6 +3364,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               spellId: spell.id,
               name: spellDisplayName(spell),
               ...(spell.duration ? { duration: spell.duration } : {}),
+              ...(shareTimed?{sharedWithBeast:true,targetIsSelf:true}:{}),
               ...(hours?{duration:hours+" óra"}:{}),
               ...(arrowsLeft?{arrowsLeft,slotLevel:slot?.level??2}:{}),
               remainingSeconds: timedDurationSeconds ?? 315360000,

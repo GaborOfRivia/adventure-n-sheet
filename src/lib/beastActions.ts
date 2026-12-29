@@ -7,7 +7,7 @@ export const fallen=(c:Character)=>!!c.resources.deathSaves?.instantDeath||(c.re
 export const independent=(c:Character)=>c.hp.current<=0||hasIncapacitatingCondition(c.conditions);
 export function summon(c:Character,form:Form,name:string,damage:string):Character{
   if(beastLevel(c)<3||fallen(c)||independent(c)||(c.companion&&!c.beastSwap)||!forms[form].types.includes(damage))return c;
-  return {...c,beastSwap:false,companion:{form,name:name.trim().slice(0,60)||forms[form].title,damage,lost:0}};
+  return {...c,activeSpellEffects:c.activeSpellEffects?.map(e=>e.sharedWithBeast?{...e,sharedWithBeast:false}:e),beastSwap:false,companion:{form,name:name.trim().slice(0,60)||forms[form].title,damage,lost:0}};
 }
 export function command(c:Character,way:"bonus"|"attack"|"free",action:string,extra=""):Character{
   const b=c.companion,n=beastLevel(c);
@@ -30,6 +30,6 @@ export function revive(c:Character,slot:DerivedSpellSlot):Character{
     turnActionUsage:{bonusAction:false,reaction:false,...c.turnActionUsage,action:true}};
 }
 export function share(c:Character,distance:number,spell:string):Character{
-  if(beastLevel(c)<15||!c.companion||fallen(c)||!spell||!Number.isFinite(distance)||distance<0||distance>30)return c;
+  if(beastLevel(c)<15||!c.companion||c.companion.lost>=stats(c.companion.form,beastLevel(c),0,0).max||fallen(c)||!spell||!Number.isFinite(distance)||distance<0||distance>30)return c;
   return {...c,companion:{...c.companion,shared:spell}};
 }

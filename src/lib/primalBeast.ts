@@ -8,6 +8,7 @@ export const forms={
 export type Form=keyof typeof forms;
 export type Companion={
   form:Form;name:string;damage:string;lost:number;token?:string;
+  victimId?:string;victimName?:string;
   action?:string;bonus?:string;strikes?:number;pending?:boolean;marked?:boolean;reaction?:boolean;
   revive?:number;deadRounds?:number;shared?:string;
 };
@@ -28,11 +29,12 @@ export function normalizeBeast(b:Companion|undefined,n:number):Companion|undefin
   return {form:b.form,name:label(b.name)||f.title,damage:f.types.includes(b.damage)?b.damage:f.types[0],
     token:label(b.token)||undefined,lost:count(b.lost,stats(b.form,n,0,0).max),
     action:label(b.action),bonus:label(b.bonus),reaction:b.reaction===true,
+    victimId:b.pending?label(b.victimId):undefined,victimName:b.pending?label(b.victimName):undefined,
     pending:b.pending===true,strikes:count(b.strikes,n>=11?2:1),marked:b.marked===true,shared:label(b.shared),
     deadRounds:count(b.deadRounds,600),revive:count(b.revive,10)};
 }
 export function freshTurn(b:Companion):Companion{
-  return {...b,action:undefined,bonus:undefined,pending:false,strikes:0,marked:false,reaction:false};
+  return {...b,victimId:undefined,victimName:undefined,action:undefined,bonus:undefined,pending:false,strikes:0,marked:false,reaction:false};
 }
 export function beastTick(c:Character):Partial<Character>{
   if(!c.companion)return {};
@@ -47,4 +49,21 @@ export function beastRest(c:Character,long:boolean):Partial<Character>{
   const dead=b&&b.lost>=stats(b.form,beastLevel(c),0,0).max;
   return {beastSwap:long||c.beastSwap,companion:b?{...freshTurn(b),revive:0,
     lost:b.revive||long&&!dead?0:b.lost,deadRounds:dead&&!b.revive?600:0,shared:undefined}:undefined};
+}
+
+export function inReach(feet:number|undefined){
+  return feet!==undefined&&Number.isFinite(feet)&&feet>=0&&feet<=5;
+}
+export function beastMark(c:Character){
+  const b=c.companion,m=c.concentrationSpell;
+  if(!b?.pending||b.marked||beastLevel(c)<11||m?.spellId!=="hunters-mark")return false;
+  if(!m.quarryId||!b.victimId)return undefined;
+  return b.victimId===m.quarryId;
+}
+export function companionStats(c:Character,wis:number,pb:number){
+  const b=c.companion!;
+  const n=beastLevel(c),base=stats(b.form,n,wis,pb);
+  const shared=(id:string)=>n>=15&&c.activeSpellEffects?.some(e=>e.spellId===id&&e.sharedWithBeast&&e.remainingSeconds>0);
+  return {...base,ac:shared("barkskin")?Math.max(17,base.ac):base.ac,
+    darkvision:shared("darkvision")?150:base.darkvision};
 }

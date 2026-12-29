@@ -454,9 +454,9 @@ export interface Character {
   divineInterventionCooldown?: number;
   warGodsBlessing?: { shieldOfFaith?: { targetName: string; targetIsSelf: boolean; roundsRemaining: number }; spiritualWeapon?: { location: string; roundsRemaining: number } };
   /** The currently active concentration spell, if any. */
-  concentrationSpell?: { quiverShots?: number; spellId: string; name: string; duration?: string; remainingSeconds?: number; slotLevel?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
+  concentrationSpell?: { quarryId?: string; quiverShots?: number; spellId: string; name: string; duration?: string; remainingSeconds?: number; slotLevel?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
   /** Active non-concentration spells with a finite, trackable duration. */
-  activeSpellEffects?: Array<{ arrowsLeft?: number; spellId: string; name: string; duration?: string; remainingSeconds: number; permanent?: boolean; targetIsSelf?: boolean; damageType?: DamageType; slotLevel?: number; hpBonus?: number; creatureTypes?: Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead">; damageDealt?: number; dailyDamageUsed?: boolean; glyphMode?: "explosive" | "spell"; glyphSpellId?: string; glyphTrigger?: string; glyphTriggered?: boolean }>;
+  activeSpellEffects?: Array<{ sharedWithBeast?: boolean; arrowsLeft?: number; spellId: string; name: string; duration?: string; remainingSeconds: number; permanent?: boolean; targetIsSelf?: boolean; damageType?: DamageType; slotLevel?: number; hpBonus?: number; creatureTypes?: Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead">; damageDealt?: number; dailyDamageUsed?: boolean; glyphMode?: "explosive" | "spell"; glyphSpellId?: string; glyphTrigger?: string; glyphTriggered?: boolean }>;
   /** Manually selected or automatically granted defenses affecting this character. */
   activeDefenses?: ActiveDefense[];
   featIds?: string[];
@@ -1064,6 +1064,7 @@ export function normalizeCharacter(
               ? { slotLevel: r.concentrationSpell.slotLevel }
               : {}),
             ...(r.concentrationSpell.targetIsSelf === true ? { targetIsSelf: true } : {}),
+            ...(r.concentrationSpell.spellId==="hunters-mark"&&typeof r.concentrationSpell.quarryId==="string"?{quarryId:r.concentrationSpell.quarryId.slice(0,100)}:{}),
             ...(Array.isArray(r.concentrationSpell.targetNames) ? { targetNames: r.concentrationSpell.targetNames.filter((name): name is string => typeof name === "string").map((name) => name.trim()).filter(Boolean).slice(0, 20) } : {}),
             ...(typeof r.concentrationSpell.targetLimit === "number" && Number.isFinite(r.concentrationSpell.targetLimit) ? { targetLimit: Math.max(1, Math.min(20, Math.floor(r.concentrationSpell.targetLimit))) } : {}),
             ...(DAMAGE_TYPES.includes(r.concentrationSpell.damageType as DamageType) ? { damageType: r.concentrationSpell.damageType as DamageType } : {}),
@@ -1088,6 +1089,7 @@ export function normalizeCharacter(
             ...(typeof effect.duration === "string" ? { duration: effect.duration } : {}),
             remainingSeconds: Math.min(effect.spellId==="animal-messenger"?15*86400:86400, Math.floor(effect.remainingSeconds)),
             ...(effect.spellId==="cordon-of-arrows"&&Number.isInteger(effect.arrowsLeft)&&effect.arrowsLeft>0&&effect.arrowsLeft<=18?{arrowsLeft:effect.arrowsLeft}:{}),
+            ...(effect.sharedWithBeast===true?{sharedWithBeast:true}:{}),
             ...(effect.targetIsSelf === true ? { targetIsSelf: true } : {}),
             ...(Number.isInteger(effect.slotLevel) && effect.slotLevel >= 1 && effect.slotLevel <= 9 ? { slotLevel: effect.slotLevel } : {}),
             ...(Number.isInteger(effect.hpBonus) && effect.hpBonus > 0 && effect.hpBonus <= 50 ? { hpBonus: effect.hpBonus } : {}),
