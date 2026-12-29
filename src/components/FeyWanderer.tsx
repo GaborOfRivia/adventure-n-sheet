@@ -7,8 +7,9 @@ import type {SpellRule} from "@/types/rules";
 import {feyLevel,feyPool,dread,inRange,beginTwist,resolveTwist,passenger,feyActions,type Row} from "@/lib/feyActions";
 export {feyLevel,feyPool,feySpell,dread,twist} from "@/lib/feyActions";
 export const gifts=["Pihenéskor illuzórikus lepkék vesznek körül.","Hajnalban virágok nyílnak a hajadban.","Nyugtató illat leng körül.","Árnyékod táncol, amikor senki sem nézi.","Szarvad vagy agancsod nő.","Hajnalonként megváltozik a hajad és a bőröd színe."];
-export function FeyPanel({c,d,change,rows,busy,spells,cast,target,select,ward,protect,guest,chooseGuest}:{
+export function FeyPanel({c,d,change,rows,busy,spells,cast,target,select,ward,protect,guest,chooseGuest,brief,chooseBrief}:{
   c:Character;d:DerivedSheet;change:Dispatch<SetStateAction<Character>>;rows:Row[];busy:boolean;spells:SpellRule[];
+  brief?:boolean;chooseBrief?:(on:boolean)=>void;
   guest?:string;chooseGuest?:(id:string)=>void;
   cast:(s:SpellRule)=>void;target:string;select:(id:string)=>void;ward:boolean;protect:(on:boolean)=>void;
 }){
@@ -68,6 +69,7 @@ export function FeyPanel({c,d,change,rows,busy,spells,cast,target,select,ward,pr
           <option value="manual:guest">Kézi · 5 lábon belül</option>
         </select><small>Csak látható, beleegyező társat válassz. Az érkezés után helyezd 5 lábon belüli üres mezőre.</small>
       </label>}
+      {n>=11&&chooseBrief&&<label><input type="checkbox" checked={!!brief} onChange={e=>chooseBrief(e.target.checked)}/>Következő tündéridézés · 1 perc koncentráció nélkül</label>}
       {spells.filter(s=>feyPool(c,s.id)).map(s=>{
         const resource=d.resources.find(r=>r.id===feyPool(c,s.id));
         return <button type="button" key={s.id} disabled={busy||!resource?.current||c.barbarianRageActive} onClick={()=>cast(s)}>
