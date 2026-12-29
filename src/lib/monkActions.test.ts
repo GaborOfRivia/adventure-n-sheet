@@ -2,7 +2,7 @@ import {it,expect} from "vitest";
 import {defaultCharacter,normalizeCharacter,type Character} from "./character";
 import {deriveSheet,applyRest,resolveFormula,formulaContextFor} from "./engine";
 import {BUILTIN_CONTENT} from "./content";
-import {shadowStep,canShadowStrike,closeShadowStrike,monkAction,mercyHeal,mercyPool,bodyPool} from "./monkActions";
+import {elementStart,empoweredHit,strideHit,shadowStep,canShadowStrike,closeShadowStrike,monkAction,mercyHeal,mercyPool,bodyPool} from "./monkActions";
 const build=(sub:string,level:number):Character=>({...defaultCharacter(),classId:"monk",level,classLevels:[{classId:"monk",level}],subclasses:{monk:"warrior-of-"+sub},abilities:{...defaultCharacter().abilities,wis:18},hp:{current:4,max:10,temp:3}});
 const derive=(c:Character)=>deriveSheet(c,[BUILTIN_CONTENT]);
 const focus="monk.monks-focus";
@@ -106,4 +106,43 @@ it("only waives lighting, never sight, vacancy, level, distance or focus",()=>{
   }
   c.conditions=["stunned"];
   expect(shadowStep(c,5,false,false,true,true,true)).toBe(c);
+});
+
+it("allows attunement at turn start, not after actions, while stunned or outside the active combat turn",()=>{
+  const c=build("elements",3);
+  c.combatActive=true;
+  c.fighterChampionTurnStarted=false;
+  expect(monkAction(c,"attune")).toBe(c);
+  c.fighterChampionTurnStarted=true;
+  expect(monkAction(c,"attune").monkElementRounds).toBe(100);
+  c.conditions=["stunned"];
+  expect(elementStart(c)).toBe(false);
+  c.conditions=[];
+  c.turnActionUsage={action:false,bonusAction:true,reaction:false};
+  expect(monkAction(c,"attune")).toBe(c);
+});
+it("adds twenty feet to all three speeds and tracks each nearby creature until rest",()=>{
+  const c=monkAction(build("elements",17),"attune");
+  const speed=derive(c).speed+20;
+  const stride={...c,monkStrideTargets:[] as string[]};
+  expect(derive(stride)).toMatchObject({speed,flySpeed:speed,swimSpeed:speed});
+  expect(strideHit(stride,"a",5.1)).toBe(stride);
+  expect(strideHit(stride,"a",NaN)).toBe(stride);
+  const a=strideHit(stride,"a",5);
+  const saved=normalizeCharacter(a,[BUILTIN_CONTENT])!;
+  expect(strideHit(saved,"a",4)).toBe(saved);
+  expect(strideHit(saved,"b",3).monkStrideTargets).toEqual(["a","b"]);
+  expect(applyRest(saved,derive(saved),"short").monkStrideTargets).toBeUndefined();
+  expect(derive({...stride,monkElementRounds:0}).speed).toBe(speed-20);
+});
+it("limits empowered damage to one use on an attuned monk's own turn",()=>{
+  const c=monkAction(build("elements",17),"attune");
+  const once=empoweredHit(c);
+  expect(once.monkEpitomeUsed).toBe(true);
+  expect(empoweredHit(once)).toBe(once);
+  expect(normalizeCharacter(once,[BUILTIN_CONTENT])?.monkEpitomeUsed).toBe(true);
+  for(const other of [monkAction(build("elements",16),"attune"),build("elements",17),
+    {...c,combatActive:true,fighterChampionTurnStarted:false}]){
+    expect(empoweredHit(other)).toBe(other);
+  }
 });
