@@ -1,3 +1,5 @@
+import {deriveSheet} from "./engine";
+import {SRD_CONTENT} from "./rules";
 import {expect,it} from "vitest";
 import {defaultCharacter,normalizeCharacter,type Character} from "./character";
 import {languages2024,takeRangerKit} from "./rangerKit";
@@ -26,3 +28,19 @@ it("does not grant a secondary class kit",()=>{
   expect(takeRangerKit(c,"B")).toBe(c);
 });
 it("offers the standard and rare languages",()=>expect(new Set(languages2024).size).toBe(19));
+
+it("grants armor and weapon training and a single secondary class skill",()=>{
+  const c=ranger();
+  const first=deriveSheet(c,SRD_CONTENT);
+  for(const key of ["Simple weapons","Martial weapons","Light armor","Medium armor","Shields"])
+    expect(first.otherProficiencies[key]).toBe(1);
+  c.classId="fighter";
+  c.classLevels.unshift({classId:"fighter",level:1});
+  c.level=2;
+  c.skills={};
+  c.rangerTraining="animal-handling";
+  const saved=normalizeCharacter(c)!;
+  expect(saved.rangerTraining).toBe("animal-handling");
+  expect(deriveSheet(saved,SRD_CONTENT).skills["animal-handling"].proficiency).toBe(1);
+  expect(normalizeCharacter({...c,rangerTraining:"arcana"})?.rangerTraining).toBeUndefined();
+});
