@@ -37,3 +37,27 @@ export function rogueDamage(c:Character,max:number,amount:number,choice:string){
  const damage=evade&&choice==="success"?0:dodge||evade?Math.floor(amount/2):amount;
  return damage?adjustHitPoints(next,max,"damage",damage):next;
 }
+
+export function assassinLevel(c:Character){
+ const n=rogueLevel(c);
+ return n>=3&&c.subclasses?.rogue==="assassin"?n:0;
+}
+
+export function takeAssassinTools(c:Character):Character{
+ if(!assassinLevel(c)||c.assassinTools||c.equipment.length>198)return c;
+ const equipment=[...c.equipment];
+ for(const [itemId,name,weight] of [["disguise-kit","Álcázókészlet",3],["poisoners-kit","Méregkeverő készlet",2]] as const){
+   equipment.push({id:"assassin-"+itemId,itemId,name,weight,quantity:1,slot:"other",kind:"gear",equipped:false});
+ }
+ return {...c,equipment,assassinTools:true};
+}
+
+export function assassination(c:Character,firstRound:boolean,beforeTurn:boolean){
+ const level=assassinLevel(c);
+ return {
+   initiative:level>0,
+   advantage:level>0&&firstRound&&beforeTurn,
+   sneakBonus:firstRound?level:0,
+   deathStrike:firstRound&&level>=17,
+ };
+}
