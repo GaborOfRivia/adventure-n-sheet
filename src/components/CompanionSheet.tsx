@@ -60,7 +60,7 @@ export function CompanionSheet({c,d,change,rows,busy,dice}:{
           </div>)}
         </details>
         <button type="button" disabled={b.reaction} onClick={()=>patch({reaction:true})}>{b.reaction?"Reakció elhasználva":"Reakció jelölése"}</button>
-        {!b.action?<><small>Parancs nélkül kitér. A körváltáshoz használd a Vándor körkezelőjét.</small>
+        {!b.action?<><small>Parancs nélkül kitér. Támadás átadásához indítsd el a Vándor körét.</small>
           <select aria-label="Társ akciója" value={action} onChange={e=>setAction(e.target.value)}>
             {["Csapás","Rohanás","Kivonulás","Kitérés","Segítés","Más akció"].map(a=><option key={a}>{a}</option>)}
           </select>
@@ -76,18 +76,20 @@ export function CompanionSheet({c,d,change,rows,busy,dice}:{
           })}
         </>:<strong>{b.action}{b.bonus&&" + "+b.bonus}</strong>}
         {b.action==="Csapás"&&<>
-          <button type="button" disabled={busy||!b.strikes} onClick={async()=>{
-            if(await dice("1d20"+signed(s.attack),b.name+" · Csapás","attack"))patch({strikes:Math.max(0,(b.strikes??0)-1)});
+          <button type="button" disabled={busy||!b.strikes||b.pending} onClick={async()=>{
+            if(await dice("1d20"+signed(s.attack),b.name+" · Csapás","attack"))patch({pending:true,strikes:Math.max(0,(b.strikes??0)-1)});
           }}>Csapás {signed(s.attack)} · 5 láb · {b.strikes} maradt</button>
+          {b.pending&&<>
+          <button type="button" disabled={busy} onClick={()=>{patch({pending:false});setCritical(false);setMarked(false);setRush(false);}}>Nem talált</button>
           {b.form==="land"&&<label><input type="checkbox" checked={rush} onChange={e=>setRush(e.target.checked)}/>Roham</label>}
           {n>=7&&<label><input type="checkbox" checked={force} onChange={e=>setForce(e.target.checked)}/>Erősebzés</label>}
           {n>=11&&quarry&&!b.marked&&<label><input type="checkbox" checked={marked} onChange={e=>setMarked(e.target.checked)}/>{quarry} · +{markDie(c)} erő</label>}
           <label><input type="checkbox" checked={critical} onChange={e=>setCritical(e.target.checked)}/>Kritikus</label>
           <button type="button" disabled={busy} onClick={async()=>{
             if(await dice(dmg+(useMark?"+"+markDie(c):""),b.name+" · "+(force&&n>=7?"erő":b.damage)+(useMark?" + Vadász jele":""),"damage",critical)){
-              if(useMark)patch({marked:true});setCritical(false);setMarked(false);setRush(false);
+              patch({pending:false,marked:b.marked||useMark});setCritical(false);setMarked(false);setRush(false);
             }
-          }}>Sebzés · {dmg}</button>
+          }}>Talált · Sebzés {dmg}</button></>}
         </>}
       </>:b.revive?<small>Feléledés · {b.revive} kör múlva</small>:<>
         <small>0 HP · Felélesztéshez érintés és Mágia akció szükséges.</small>
