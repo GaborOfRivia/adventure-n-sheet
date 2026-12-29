@@ -9,6 +9,7 @@ import {beastLevel,beastTick} from "@/lib/primalBeast";
 import {fallen,share} from "@/lib/beastActions";
 import {RangerChoices,RangerSpellbook} from "@/components/RangerChoices";
 import {arrowImpact,firesQuiver,remainingShots,fireShot,resetShots} from "@/lib/rangerShots";
+import {reconcileRanger,rangerCapacity} from "@/lib/rangerState";
 import {rangerBook} from "@/lib/rangerBook";
 import {RangerPowers,markedName,relentless} from "@/components/RangerPowers";
 import {paladinBook,preparePaladin} from "@/lib/paladinSpells";
@@ -1273,7 +1274,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       if (!validLevel19Feats.some((feat) => feat.id === levelUpFeatId)) return;
       featIds.push(levelUpFeatId);
     }
-    const updated: Character = {
+    const levelDraft: Character = {
       ...character,
       abilities,
       featIds,
@@ -1283,7 +1284,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       hitPointGains,
       resources: { ...character.resources, hitDice },
     };
-    const newMax = deriveSheet(updated, loadedContent).hitPoints.max;
+    const candidate=reconcileRanger(levelDraft);
+    const leveledSheet=deriveSheet(candidate,loadedContent);
+    const updated=rangerCapacity(character,candidate,derived,leveledSheet);
+    const newMax = leveledSheet.hitPoints.max;
     const hpIncrease = newMax - derived.hitPoints.max;
     updated.hp = {
       ...character.hp,
@@ -1364,11 +1368,18 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     event.preventDefault();
     if (!draft) return;
     setSmiteHit(null);
-    const updated = reconcileMonkState(draft, character);
+    const candidate=reconcileRanger(reconcileMonkState(draft, character));
+    const editedSheet=deriveSheet(candidate,loadedContent);
+    const updated=rangerCapacity(character,candidate,derived,editedSheet);
+    if(character.subclasses?.ranger!==updated.subclasses?.ranger||character.classId!==updated.classId){
+      setFeyGuest("");setFeyTarget("");setBriefFey(false);setFeyWard(false);
+      setAmbush("off");setAmbushOrigin("");setExtraVictim("");setManualSudden(false);
+      setDodgePending(false);setUmbral(false);pickHunt("");setHuntFeet("");setHunterReact(false);
+    }
     if (draft.subclasses?.monk !== character.subclasses?.monk || draft.classId !== character.classId || draft.level !== character.level) {
       clearMonkPrompts();
     }
-    const newMax = deriveSheet(updated, loadedContent).hitPoints.max;
+    const newMax = editedSheet.hitPoints.max;
     setCharacter({
       ...updated,
       linkedToken: character.linkedToken,
