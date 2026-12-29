@@ -1132,6 +1132,10 @@ export function deriveSheet(
   }
   const rogueLevel=classLevelMap.rogue??0;
   if(rogueLevel){
+    if(rogueLevel>=3 && character.subclasses?.rogue==="assassin"){
+      otherProficiencies["Álcázókészlet"]=1;
+      otherProficiencies["Méregkeverő készlet"]=1;
+    }
     for(const id of ["Light armor","Thieves' Tools","Nyelv · Tolvajnyelv"])otherProficiencies[id]=1;
     if(character.rogueLanguage)otherProficiencies["Nyelv · "+character.rogueLanguage]=1;
     if(startingClass?.id==="rogue"){
@@ -1237,7 +1241,7 @@ export function deriveSheet(
   const baseSpeed=walkSpeed>0?walkSpeed+(gloom>=3&&character.gloomLeap?10:0)+(gloryLevel>=7?10:0)+(rangerLevel>=6&&!wearingHeavyArmor?10:0):walkSpeed;
   const movement = baseSpeed > 0 && attuned && monkLevel >= 17 && character.monkStrideTargets !== undefined
     ? baseSpeed + 20 : baseSpeed;
-  const speed=rogueLevel>=3&&character.rogueBonus==="Biztos célzás"?0:Math.max(0,movement-5*(character.exhaustion??0));
+  const speed=rogueLevel>=3&&character.rogueBonus==="Biztos célzás"&&!(rogueLevel>=9&&character.subclasses?.rogue==="assassin")?0:Math.max(0,movement-5*(character.exhaustion??0));
   const swimSpeedValue = activeWildShapeForm
     ? Math.max(activeWildShapeForm.speeds.swim ?? 0, isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0)
     : isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0;
