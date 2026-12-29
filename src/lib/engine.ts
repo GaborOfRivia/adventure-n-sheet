@@ -1198,11 +1198,12 @@ export function deriveSheet(
   const flySpeedValue = activeWildShapeForm
     ? Math.max(activeWildShapeForm.speeds.fly ?? 0, isCircleOfTheSea && seaDruidLevel >= 10 && wrathOfSeaActive ? speed : 0, starryDragonFlySpeed)
     : Math.max(isCircleOfTheSea && seaDruidLevel >= 10 && wrathOfSeaActive ? speed : 0, starryDragonFlySpeed);
-  const canHover = starryDragonFlySpeed > 0;
+  const angel=character.subclasses?.paladin==="oath-of-vengeance" && (classLevelMap.paladin??0)>=20 && !!character.angelRounds;
+  const canHover = starryDragonFlySpeed > 0 || angel;
   const stride=attuned&&monkLevel>=11?speed:0;
   const swimSpeed=Math.max(stride,swimSpeedValue)||undefined;
   const psiFlySpeed = fighterLevel >= 7 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorLeapActive === true ? speed * 2 : 0;
-  const flySpeed = Math.max(flySpeedValue, psiFlySpeed,stride) || undefined;
+  const flySpeed = Math.max(flySpeedValue, psiFlySpeed,stride,angel?60:0) || undefined;
   const hitPointsMax =
     setValues["hp.max"] ??
     calculateHitPoints(classRules, baseAbilities.con.modifier, character.hitPointGains) + (modifiers["hp.max"] ?? 0);
@@ -1396,6 +1397,7 @@ export function applyRest(
     ...character,
     paladinSwap:rest==="long" || character.paladinSwap,
     paladinWeaponLocks:rest==="long"?[]:character.paladinWeaponLocks,
+    enmity:undefined,angelRounds:0,angelSpent:rest==="long"?false:character.angelSpent,
     athleteRounds:0,legendRounds:0,inspiringReady:false,legendHit:false,
     legendSpent:rest==="long"?false:character.legendSpent,
     gloryDefenseUsed:rest==="long"?0:character.gloryDefenseUsed,
