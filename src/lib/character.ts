@@ -299,6 +299,16 @@ export interface Character {
   enmity?: {id:string;name:string;rounds:number};
   angelRounds?: number;
   angelSpent?: boolean;
+  rangerStyle?: string;
+  rangerWeapons?: string[];
+  rangerLocks?: boolean[];
+  rangerExpertise?: string[];
+  rangerLanguages?: string[];
+  rangerCantrips?: string[];
+  rangerCantripLevel?: number;
+  rangerPrepared?: string[];
+  rangerSwap?: boolean;
+  exhaustion?: number;
   rangerVeil?: number;
   athleteRounds?: number;
   legendRounds?: number;
@@ -957,6 +967,9 @@ export function normalizeCharacter(
   for (const skill of background.skills)
     skills[skill] = Math.max(skills[skill] ?? 0, 1) as ProfLevel;
   for (const skill of classSkills) skills[skill] = Math.max(skills[skill] ?? 0, 1) as ProfLevel;
+  const rangerLevel=classLevels.find(x=>x.classId==="ranger")?.level??0;
+  const rangerStyle=rangerLevel>=2&&(r.rangerStyle==="druidic-warrior"||contentPacks.some(p=>p.feats.some(f=>f.id===r.rangerStyle&&f.category==="fighting-style")))?r.rangerStyle:undefined;
+  const picks=(values:unknown,n:number):string[]=>Array.isArray(values)?values.slice(0,n).map((id,i,all)=>typeof id==="string"&&all.indexOf(id)===i?id.slice(0,100):""):[];
   const palLevel=classLevels.find(x=>x.classId==="paladin")?.level??0;
   const legacy=palLevel>=2 && !classLevels.some(x=>x.classId==="fighter") && Array.isArray(r.fighterFightingStyleFeatIds);
   const choice=r.paladinStyle ?? (legacy?r.fighterFightingStyleFeatIds?.[0]:undefined);
@@ -1338,7 +1351,7 @@ export function normalizeCharacter(
       return result;
     })(),
     paladinStyle,
-    paladinLightSources: paladinStyle==="two-weapon-fighting" && Array.isArray(r.paladinLightSources)
+    paladinLightSources: (paladinStyle==="two-weapon-fighting"||rangerStyle==="two-weapon-fighting") && Array.isArray(r.paladinLightSources)
       ? r.paladinLightSources.filter(id=>typeof id==="string").slice(0,8):[],
     paladinLightUsed:r.paladinLightUsed===true,
     sacredWeapon:subclasses.paladin==="oath-of-devotion" && typeof r.sacredWeapon?.id==="string" && typeof r.sacredWeapon.weapon==="string" && Number.isInteger(r.sacredWeapon.rounds) && r.sacredWeapon.rounds>0 ? {...r.sacredWeapon,rounds:Math.min(100,r.sacredWeapon.rounds)}:undefined,
@@ -1348,6 +1361,16 @@ export function normalizeCharacter(
       ? {id:r.enmity.id,name:r.enmity.name.slice(0,100),rounds:Math.min(10,r.enmity.rounds)}:undefined,
     angelSpent:r.angelSpent===true,
     angelRounds:subclasses.paladin==="oath-of-vengeance" && palLevel>=20 && Number.isInteger(r.angelRounds)?Math.min(100,Math.max(0,r.angelRounds??0)):0,
+    rangerStyle,
+    rangerWeapons:picks(r.rangerWeapons,rangerLevel?2:0).map(id=>WEAPON_CATALOG.some(w=>w.id===id)?id:""),
+    rangerLocks:Array.isArray(r.rangerLocks)?r.rangerLocks.slice(0,2).map(x=>x===true):[],
+    rangerExpertise:picks(r.rangerExpertise,rangerLevel>=9?3:rangerLevel>=2?1:0),
+    rangerLanguages:picks(r.rangerLanguages,rangerLevel>=2?2:0),
+    rangerCantrips:picks(r.rangerCantrips,rangerLevel>=2?2:0),
+    rangerCantripLevel:Number.isInteger(r.rangerCantripLevel)?r.rangerCantripLevel:undefined,
+    rangerPrepared:picks(r.rangerPrepared,rangerLevel?15:0).filter(Boolean),
+    rangerSwap:rangerLevel>0&&r.rangerSwap===true,
+    exhaustion:Number.isInteger(r.exhaustion)?Math.min(6,Math.max(0,r.exhaustion??0)):0,
     rangerVeil:classLevels.some(x=>x.classId==="ranger"&&x.level>=14)&& (r.rangerVeil===1||r.rangerVeil===2)?r.rangerVeil:0,
     athleteRounds:subclasses.paladin==="oath-of-glory" && palLevel>=3 && Number.isInteger(r.athleteRounds)?Math.min(600,Math.max(0,r.athleteRounds??0)):0,
     legendRounds:subclasses.paladin==="oath-of-glory" && palLevel>=20 && Number.isInteger(r.legendRounds)?Math.min(100,Math.max(0,r.legendRounds??0)):0,
@@ -1360,7 +1383,7 @@ export function normalizeCharacter(
     elderSpent:r.elderSpent===true,
     elderRounds:subclasses.paladin==="oath-of-the-ancients" && palLevel>=20 && Number.isInteger(r.elderRounds)?Math.min(10,Math.max(0,r.elderRounds??0)):0,
     nimbusSpent:r.nimbusSpent===true,
-    paladinGuard:paladinStyle==="protection" && typeof r.paladinGuard?.name==="string" && typeof r.paladinGuard.id==="string" ? r.paladinGuard:undefined,
+    paladinGuard:(paladinStyle==="protection"||rangerStyle==="protection") && typeof r.paladinGuard?.name==="string" && typeof r.paladinGuard.id==="string" ? r.paladinGuard:undefined,
     paladinWeapons:palLevel && Array.isArray(r.paladinWeapons)?r.paladinWeapons.slice(0,2).map((id,i,all)=>
       WEAPON_CATALOG.some(w=>w.id===id) && all.indexOf(id)===i ? id : ""):[],
     paladinPrepared:Array.isArray(r.paladinPrepared)?r.paladinPrepared.filter(id=>typeof id==="string"):[],
@@ -1462,7 +1485,7 @@ export function reconcileMonkState(c: Character, previous?: Character): Characte
 }
 
 export function paladinStyleActive(c:Character,id:string){
-  return c.paladinStyle===id && c.classLevels.some(x=>x.classId==="paladin"&&x.level>=2);
+  return c.classLevels.some(x=>x.level>=2&&((x.classId==="paladin"&&c.paladinStyle===id)||(x.classId==="ranger"&&c.rangerStyle===id)));
 }
 
 export function choosePaladinWeapon(c:Character,index:number,id:string):Character {
@@ -1487,7 +1510,7 @@ export function thrownBonus(c:Character,a:Attack,thrown:boolean){
 export function lightFollowUp(c:Character,a:Attack):"nick"|"bonus"|undefined{
   if(!paladinStyleActive(c,"two-weapon-fighting") || c.paladinLightUsed ||
     !a.weaponProperties?.includes("light") || !c.paladinLightSources?.some(id=>id!==a.id))return;
-  if(a.mastery==="nick" && a.weaponId && (c.paladinWeapons?.includes(a.weaponId) ||
+  if(a.mastery==="nick" && a.weaponId && (c.paladinWeapons?.includes(a.weaponId) || c.rangerWeapons?.includes(a.weaponId) ||
     c.fighterWeaponMasteryChoices?.includes(a.weaponId) || c.barbarianWeaponMasteryChoices?.includes(a.weaponType??"")))return "nick";
   if(!c.turnActionUsage?.bonusAction)return "bonus";
 }
