@@ -324,6 +324,7 @@ export interface Character {
   gloomSkipWis?: boolean;
   feySkill?: string;
   feyGift?: number;
+  feyEffects?: {id:string;name:string;dc:number;fear:boolean;pending:boolean;rounds:number}[];
   feyHits?: string[];
   rangerExpertise?: string[];
   rangerLanguages?: string[];
@@ -1411,6 +1412,10 @@ export function normalizeCharacter(
     gloomSkipWis:r.gloomSkipWis===true,
     feySkill:subclasses.ranger==="fey-wanderer"&&["deception","performance","persuasion"].includes(r.feySkill??"")?r.feySkill:undefined,
     feyGift:subclasses.ranger==="fey-wanderer"&&Number.isInteger(r.feyGift)&&(r.feyGift??0)>=1&&(r.feyGift??0)<=6?r.feyGift:undefined,
+    feyEffects:subclasses.ranger==="fey-wanderer"&&rangerLevel>=7&&Array.isArray(r.feyEffects)
+      ?r.feyEffects.filter(e=>e&&typeof e.id==="string"&&e.id.trim()&&typeof e.name==="string"&&
+          Number.isInteger(e.dc)&&e.dc>=1&&e.dc<=99&&Number.isInteger(e.rounds)&&e.rounds>=1&&e.rounds<=10)
+        .slice(0,30).map(e=>({id:e.id.slice(0,120),name:e.name.slice(0,100),dc:e.dc,fear:e.fear===true,pending:e.pending===true,rounds:e.rounds})):[],
     feyHits:subclasses.ranger==="fey-wanderer"?picks(r.feyHits,50).filter(Boolean):[],
     rangerExpertise:picks(r.rangerExpertise,rangerLevel>=9?3:rangerLevel>=2?1:0),
     rangerLanguages:picks(r.rangerLanguages,rangerLevel>=2?2:0),

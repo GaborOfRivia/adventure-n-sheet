@@ -2,7 +2,8 @@ import {HunterPanel} from "@/components/HunterPanel";
 import {hunterLevel,hunterAttack,hunterDamage,horde,clearHunter} from "@/lib/hunter";
 import {targetSeparation} from "@/components/monkTargets";
 import {gloomLevel,ambushId,beginGloom,gloomStrike,shadowDodge} from "@/lib/gloom";
-import {FeyPanel,feyLevel,feyPool,feySpell,dread} from "@/components/FeyWanderer";
+import {FeyPanel} from "@/components/FeyWanderer";
+import {feyLevel,feyPool,feySpell,dread,passenger,recordDread} from "@/lib/feyActions";
 import {CompanionSheet} from "@/components/CompanionSheet";
 import {beastLevel,beastTick} from "@/lib/primalBeast";
 import {fallen,share} from "@/lib/beastActions";
@@ -490,6 +491,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [warMagicSourceChoice, setWarMagicSourceChoice] = useState<EldritchKnightAttackChoice>("normal");
   const [ambush,setAmbush]=useState<"off"|"none"|"fear"|"attack">("off");
   const gloomTier=gloomLevel(character);
+  const [feyGuest,setFeyGuest]=useState("");
+  const [briefFey,setBriefFey]=useState(false);
   const [feyTarget,setFeyTarget]=useState("");
   const [feyWard,setFeyWard]=useState(false);
   const [vowId,setVowId]=useState("");
@@ -3089,6 +3092,12 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false) {
     if (!rollReady) return;
     const poolId=feyPool(character,spell.id);
+    const travelling=poolId&&spell.id==="misty-step"?feyGuest:"";
+    const guestName=travelling==="manual:guest"?"Kézzel kijelölt társ":passenger(character,targets,travelling)?.name;
+    if(travelling&&!guestName){
+      setRollError("A kiválasztott társ már nincs 5 lábon belül. Válassz másik utast a Tündérvándor panelen, vagy utazz egyedül.");
+      return;
+    }
     const feyResource=freeFey&&poolId?derived.resources.find(r=>r.id===poolId):undefined;
     if(freeFey&&(!feyResource?.current||character.barbarianRageActive||pendingRolls>0))return;
     setRollError("");
@@ -3251,7 +3260,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setRollError("Nincs elérhető varázslathely ehhez a varázslathoz.");
       return;
     }
-    if(poolId&&spell.id==="summon-fey")spell=feySpell(character,spell,window.confirm("Egy percre, koncentráció nélkül idézel? A Mégse a normál, koncentrációs változatot választja."));
+    if(poolId&&spell.id==="summon-fey")spell=feySpell(character,spell,briefFey);
     if(feyResource&&!reserveResource(feyResource.id))return;
     if (slot && !reserveResource(slot.id)) return;
     if (useFreeGuidingBolt && starMapResource && !reserveResource(starMapResource.id)) {
@@ -3291,8 +3300,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setCharacter((current) => ({ ...current, druidNaturalRecoveryFreeCastUsedSinceLongRest: true }));
     }
     if(feyResource)spendFeatureResource(feyResource);
-    if(poolId&&spell.id==="misty-step"&&window.confirm("Magaddal viszel egy 5 lábon belüli, látható és beleegyező lényt?")){
-      setSpellCastNotice("Ködvándor · Helyezd a társadat az érkezési helyedtől legfeljebb 5 lábra, üres mezőre.");
+    if(poolId&&spell.id==="summon-fey")setBriefFey(false);
+    if(travelling&&guestName){
+      setSpellCastNotice("Ködvándor · "+guestName+" veled utazik. Helyezd az érkezési helyedtől legfeljebb 5 lábra, üres mezőre.");
+      setFeyGuest("");
     }
     if (useFreeGuidingBolt && starMapResource) spendFeatureResource(starMapResource);
     if (slot) {
@@ -4727,7 +4738,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         if(option==="fear")setSpellCastNotice("Tömeges félelem · A célpont és a tőle 10 lábon belüli lények Bölcsesség-mentőt dobnak. NF "+(8+derived.proficiencyBonus+derived.abilities.wis.modifier)+". Kudarc esetén a következő köröd kezdetéig megrémülnek.");
       }
       if(result&&psychic&&victim){
-        setCharacter(prev=>({...prev,feyHits:[...new Set([...(prev.feyHits??[]),victim])]}));
+        setCharacter(prev=>recordDread(prev,victim));
         setFeyTarget("");
       }
       if (result && maneuverResource && hitManeuver) {
@@ -11582,7 +11593,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 }}>Árnyékkitérés · Reakció</button>}
               </div></details>}
             {feyLevel(character)>=3&&<FeyPanel c={character} d={derived} change={setCharacter} rows={targets} spells={readySpells}
-              busy={!rollReady||pendingRolls>0} target={feyTarget} select={setFeyTarget} ward={feyWard} protect={setFeyWard}
+              busy={!rollReady||pendingRolls>0} target={feyTarget} select={setFeyTarget} guest={feyGuest} chooseGuest={setFeyGuest} brief={briefFey} chooseBrief={setBriefFey} ward={feyWard} protect={setFeyWard}
               cast={sp=>void castSpell(sp,false,false,undefined,false,false,undefined,undefined,true)}/>}
             {beastLevel(character)>=3&&<CompanionSheet key={character.companion?.form??"new"} c={character} d={derived} change={setCharacter}
               rows={targets} busy={!rollReady||pendingRolls>0} dice={async(formula,label,kind,critical)=>{
