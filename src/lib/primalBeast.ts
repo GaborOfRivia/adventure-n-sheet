@@ -8,7 +8,7 @@ export const forms={
 export type Form=keyof typeof forms;
 export type Companion={
   form:Form;name:string;damage:string;lost:number;token?:string;
-  action?:string;bonus?:string;strikes?:number;marked?:boolean;reaction?:boolean;
+  action?:string;bonus?:string;strikes?:number;pending?:boolean;marked?:boolean;reaction?:boolean;
   revive?:number;deadRounds?:number;shared?:string;
 };
 export function beastLevel(c:Character){
@@ -28,11 +28,11 @@ export function normalizeBeast(b:Companion|undefined,n:number):Companion|undefin
   return {form:b.form,name:label(b.name)||f.title,damage:f.types.includes(b.damage)?b.damage:f.types[0],
     token:label(b.token)||undefined,lost:count(b.lost,stats(b.form,n,0,0).max),
     action:label(b.action),bonus:label(b.bonus),reaction:b.reaction===true,
-    strikes:count(b.strikes,n>=11?2:1),marked:b.marked===true,shared:label(b.shared),
+    pending:b.pending===true,strikes:count(b.strikes,n>=11?2:1),marked:b.marked===true,shared:label(b.shared),
     deadRounds:count(b.deadRounds,600),revive:count(b.revive,10)};
 }
 export function freshTurn(b:Companion):Companion{
-  return {...b,action:undefined,bonus:undefined,strikes:0,marked:false,reaction:false};
+  return {...b,action:undefined,bonus:undefined,pending:false,strikes:0,marked:false,reaction:false};
 }
 export function beastTick(c:Character):Partial<Character>{
   if(!c.companion)return {};
