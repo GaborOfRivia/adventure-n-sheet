@@ -10,7 +10,7 @@ import {fallen,share} from "@/lib/beastActions";
 import {TrickBook, TrickActions} from "@/components/Trickster";
 import {trickIds, trickLevel} from "@/lib/arcane-trickster";
 import {RoguePanel,blankSneak} from "@/components/RoguePanel";
-import {rogueLevel as rogueTier,rogueDamage,sneak,resetRogue,luckId} from "@/lib/rogue";
+import {assassination,rogueLevel as rogueTier,rogueDamage,sneak,resetRogue,luckId} from "@/lib/rogue";
 import {RangerChoices,RangerSpellbook} from "@/components/RangerChoices";
 import {arrowImpact,firesQuiver,remainingShots,fireShot,resetShots} from "@/lib/rangerShots";
 import {reconcileRanger,rangerCapacity} from "@/lib/rangerState";
@@ -495,7 +495,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [sacredChoice,chooseSacred]=useState("");
   const [smiteHit,setSmiteHit]=useState<{id:string;great:boolean;critical:boolean;time:number}|null>(null);
   const [throwMode,setThrowMode]=useState<Record<string,boolean>>({});
-  const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { rogueMode?:RollMode;rogueMiss?:boolean; thrown?:number;great?:boolean;strike?:Character["attacks"][number]; actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; appliedManeuver?: { id: OpeningManeuver | "sweeping-attack"; dieSides: number } }>>({});
+  const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { opening?:boolean;rogueMode?:RollMode;rogueMiss?:boolean; thrown?:number;great?:boolean;strike?:Character["attacks"][number]; actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; appliedManeuver?: { id: OpeningManeuver | "sweeping-attack"; dieSides: number } }>>({});
   const [warMagicSourceChoice, setWarMagicSourceChoice] = useState<EldritchKnightAttackChoice>("normal");
   const [umbral,setUmbral]=useState(false);
   const [dodgePending,setDodgePending]=useState(false);
@@ -3990,7 +3990,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     try {
       const holyWard=nimbus&&kind==="save"&&!isConcentrationSave&&target.startsWith("save.")&&window.confirm("Élőholt vagy démoni lény kényszeríti ki a mentődobást? Igen esetén a Szent ragyogás előnyt ad.");
       const aimed=rogueLevel>=3&&character.rogueAim&&kind==="attack";
-      const rollAdjustments = aimed?[...derived.rollAdjustments,{type:"advantage" as const,on:target,source:"Biztos célzás"}]:holyWard?[...derived.rollAdjustments,{type:"advantage" as const,on:target,source:"Szent ragyogás"}]:kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true
+      const opening=assassination(character,sneakPlan.first,sneakPlan.before);
+      const openingEdge=kind==="initiative"&&opening.initiative||kind==="attack"&&opening.advantage;
+      const rollAdjustments = openingEdge?[...derived.rollAdjustments,{type:"advantage" as const,on:target,source:"Orgyilkosság"}]:aimed?[...derived.rollAdjustments,{type:"advantage" as const,on:target,source:"Biztos célzás"}]:holyWard?[...derived.rollAdjustments,{type:"advantage" as const,on:target,source:"Szent ragyogás"}]:kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true
         ? [...derived.rollAdjustments, { type: "advantage" as const, on: "attack", source: "Holdfénylépés" }]
         : derived.rollAdjustments;
       const sworn=kind==="attack"&&vengeance(character,3)&&(vowAttack||!!character.enmity&&window.confirm("Az Ellenségeskü célpontját támadod? "+character.enmity.name));
@@ -4003,6 +4005,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       const attackAdjustments = hiddenAttack?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Homálylátás"}]:feySave?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Bűvös fordulat"}]:hunt?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Vadász jele"}]:sworn||terror ? [...rollAdjustments,{type:"advantage" as const,on:target,source:sworn?"Ellenségeskü":"Bosszúálló angyal"}] : shadowStepAdvantage ? [...rollAdjustments, { type: "advantage" as const, on: target, source: "Árnyéklépés" }] : rollAdjustments;
       const mode = kind === "damage" || kind === "heal" ? "normal" : resolveRollMode(battleMasterAdvantage ? [...attackAdjustments, { type: "advantage" as const, on: target, source: "Cseles támadás" }] : attackAdjustments, target, modeOverride ?? rollMode);
       const rolledResult = await roll(rollFormula, maneuverApplied ? label + " · " + maneuverLabel : label, { kind, mode, critical, greatWeapon:greatWeaponRoll });
+      if(kind==="attack"&&opening.sneakBonus)setSneakPlan(prev=>({...prev,first:false,before:false}));
       if(aimed)setCharacter(prev=>({...prev,rogueAim:false}));
       if(hiddenAttack)setUmbral(false);
       if(feySave)setFeyWard(false);
@@ -4460,7 +4463,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setPendingAttackContexts((previous) => ({
         ...previous,
         [attack.id]: {
-          rogueMode:result.mode,rogueMiss:result.natural===1,actionType: attackActionType,
+          opening:sneakPlan.first,rogueMode:result.mode,rogueMiss:result.natural===1,actionType: attackActionType,
           thrown,great,...(monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0?{strike:attack}:{}),
           isOnOwnTurn,
           usesBrutalStrike,
@@ -4756,6 +4759,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       const trySneak=rogueLevel>0&&sneakPlan.enabled&&!character.rogueUsed;
       const extraSneak=trySneak&&!attackContext.rogueMiss?sneak(character,attack,attackContext.rogueMode,sneakPlan.ally,sneakPlan.effects,sneakPlan.kit):undefined;
       if(trySneak&&!extraSneak){setRollError("Az Orvtámadás feltételei nem teljesülnek. Ellenőrizd a fegyvert, a dobást és a választott hatásokat, vagy kapcsold ki az Orvtámadást.");return;}
+      const ambushHit=assassination(character,!!extraSneak&&!!attackContext.opening,false);
+      if(ambushHit.sneakBonus)damageParts.push(String(ambushHit.sneakBonus));
       if(extraSneak?.dice)damageParts.push(extraSneak.dice+"d6");
       const victim=feyTarget.startsWith("manual:")?feyTarget.slice(7).trim().toLowerCase():targets.find(t=>t.id===feyTarget)?.id;
       const psychic=attack.weaponId&&victim?dread(character,victim):"";
@@ -4793,14 +4798,16 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         : rageDamage;
       const result = await performRoll(
         formula,
-        `${attack.name} sebzése${extraSneak?" · Orvtámadás "+extraSneak.dice+"d6 "+extraSneak.effects.map(o=>o.name).join(", "):""}${slayer?" · Óriásölő +1d8 "+preyName:""}${stalker?" · Rettegett rajtaütő +"+stalker.die+" pszichikai":""}${psychic?" · Rémítő csapások +"+psychic+" pszichikai":""}${attackContext.great?" · Nagyfegyveres harc (minimum 3)":""}${attackContext.thrown?" · Dobófegyver +2":""}${radiantStrike?" · Sugárzó csapások +1d8":""}${attack.id===fistId||sacred(character,attack)?" · "+attack.damageType:""}${attackContext.appliedManeuver?.id === "feinting-attack" ? " · Cseles támadás" : attackContext.appliedManeuver?.id === "riposte" ? " · Visszavágás" : ""}${hitManeuver ? " · " + hitManeuverName(hitManeuver.id) : ""}${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
+        `${attack.name} sebzése${ambushHit.sneakBonus?" · Orgyilkosság +"+ambushHit.sneakBonus+" "+attack.damageType:""}${extraSneak?" · Orvtámadás "+extraSneak.dice+"d6 "+extraSneak.effects.map(o=>o.name).join(", "):""}${slayer?" · Óriásölő +1d8 "+preyName:""}${stalker?" · Rettegett rajtaütő +"+stalker.die+" pszichikai":""}${psychic?" · Rémítő csapások +"+psychic+" pszichikai":""}${attackContext.great?" · Nagyfegyveres harc (minimum 3)":""}${attackContext.thrown?" · Dobófegyver +2":""}${radiantStrike?" · Sugárzó csapások +1d8":""}${attack.id===fistId||sacred(character,attack)?" · "+attack.damageType:""}${attackContext.appliedManeuver?.id === "feinting-attack" ? " · Cseles támadás" : attackContext.appliedManeuver?.id === "riposte" ? " · Visszavágás" : ""}${hitManeuver ? " · " + hitManeuverName(hitManeuver.id) : ""}${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
         "damage",
         critical,
         "damage", undefined, false, true, false, 20, false, false, !!attackContext.great,
       );
       if(result&&extraSneak){
         setCharacter(prev=>({...prev,rogueUsed:true}));setSneakPlan(blankSneak);
-        if(extraSneak.effects.length)setSpellCastNotice("Ravasz csapás · NF "+(8+derived.proficiencyBonus+derived.abilities.dex.modifier)+" · "+extraSneak.effects.map(o=>o.name+" — "+o.rule+(o.id==="trip"&&trickster>=13&&character.trickHand?" A kéztől 5 lábon belül egy másik lény is buktatható.":"")).join(" "));
+        const strikeDC=8+derived.proficiencyBonus+derived.abilities.dex.modifier;
+        const death=ambushHit.deathStrike?"Halálos csapás · Állóképesség-mentő NF "+strikeDC+" · Siker "+result.total+" · Kudarc "+(2*result.total)+" sebzés. ":"";
+        if(death||extraSneak.effects.length)setSpellCastNotice(death+(extraSneak.effects.length?"Ravasz csapás · NF "+strikeDC+" · ":"")+extraSneak.effects.map(o=>o.name+" — "+o.rule+(o.id==="trip"&&trickster>=13&&character.trickHand?" A kéztől 5 lábon belül egy másik lény is buktatható.":"")).join(" "));
       }
       if(result&&slayer)setCharacter(prev=>({...prev,hunterUsed:true}));
       if(result&&stalker&&option){
@@ -11310,7 +11317,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 const hand=contentSpells.find(s=>s.id==="mage-hand");
                 if(hand) void castSpell(hand,false,false,undefined,false,false,undefined,undefined,false,true);
               }}/>}
-            {rogueLevel>0&&<RoguePanel c={character} d={derived} change={setCharacter} busy={pendingRolls>0} plan={sneakPlan} setPlan={setSneakPlan}/>}
+            {rogueLevel>0&&<RoguePanel poisonRoll={()=>void performRoll("2d6","Mérgezett fegyverek · méregsebzés, ellenállást figyelmen kívül hagy","damage")} c={character} d={derived} change={setCharacter} busy={pendingRolls>0} plan={sneakPlan} setPlan={setSneakPlan}/>}
             {rangerLevel>0&&<RangerChoices c={character} d={derived} spells={contentSpells} change={setCharacter}/>}
             {paladinLevel>=1&&<details className="ddb-feature-controls">
               <summary>Paladin · Fegyvermesterség · {character.paladinWeapons?.filter(Boolean).length??0}/2</summary>

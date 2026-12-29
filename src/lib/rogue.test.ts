@@ -3,7 +3,7 @@ import {defaultCharacter,normalizeCharacter,grantsAbilityScoreImprovement,type C
 import {applyRest,deriveSheet} from "./engine";
 import {BUILTIN_CONTENT} from "./content";
 import {takeRogueKit} from "./rogueKit";
-import {sneak,rogueBonus,rogueDamage,luckId} from "./rogue";
+import {assassination,takeAssassinTools,sneak,rogueBonus,rogueDamage,luckId} from "./rogue";
 const hero=(level:number):Character=>({...defaultCharacter(),classId:"rogue",level,classLevels:[{classId:"rogue",level}],subclasses:{},conditions:[],hp:{current:20,max:20,temp:0},equipment:[],attacks:[],skills:{stealth:1,acrobatics:1}});
 const sheet=(c:Character)=>deriveSheet(c,BUILTIN_CONTENT);
 const [dagger,,,bow]=takeRogueKit(hero(1),"A").attacks;
@@ -65,4 +65,30 @@ it("recharges luck on either rest but mastery only on long rest",()=>{
   expect(next.resources.featureUses?.[luckId]).toBe(1);
   expect(next.rogueLocks).toEqual(rest==="short"?[true,true]:[]);
  }
+});
+
+const assassin=(level:number):Character=>({...hero(level),subclasses:{rogue:"assassin"}});
+it("only gives first-round advantage before the target's turn",()=>{
+ expect(assassination(assassin(3),true,true).advantage).toBe(true);
+ expect(assassination(assassin(3),true,false)).toEqual({initiative:true,advantage:false,sneakBonus:3,deathStrike:false});
+ expect(assassination(assassin(17),false,true)).toEqual({initiative:true,advantage:false,sneakBonus:0,deathStrike:false});
+});
+it("requires the subclass and the right level",()=>{
+ expect(assassination(hero(20),true,true).sneakBonus).toBe(0);
+ expect(assassination(assassin(2),true,true).initiative).toBe(false);
+ expect(assassination(assassin(16),true,true).deathStrike).toBe(false);
+ expect(assassination(assassin(17),true,false).deathStrike).toBe(true);
+});
+it("grants both tools once even after reloading",()=>{
+ const c=normalizeCharacter(takeAssassinTools(assassin(3)),[BUILTIN_CONTENT])!;
+ expect(c.equipment?.length).toBe(2);
+ expect(takeAssassinTools(c)).toBe(c);
+ expect(takeAssassinTools(hero(20)).assassinTools).toBeFalsy();
+});
+it("keeps speed from level nine but spends the bonus action",()=>{
+ const c=assassin(9);
+ const aimed=rogueBonus(c,"Biztos célzás");
+ expect(aimed.turnActionUsage?.bonusAction).toBe(true);
+ expect(sheet(aimed).speed).toBe(sheet(c).speed);
+ expect(sheet(rogueBonus(assassin(8),"Biztos célzás")).speed).toBe(0);
 });

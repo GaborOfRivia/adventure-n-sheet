@@ -2169,7 +2169,48 @@
       "name": "Orgyilkos",
       "source": "2024 PHB",
       "classId": "rogue",
-      "features": []
+      "features": [
+        {
+          "level": 3,
+          "id": "assassinate",
+          "name": "Orgyilkosság",
+          "description": "Előnnyel dobsz kezdeményezést. A harc első fordulójában előnnyel támadod azokat, akiknek még nem volt körük. Ebben a fordulóban minden sikeres Orvtámadás a zsiványszinteddel azonos extra sebzést okoz a fegyver típusával.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "assassins-tools",
+          "name": "Az orgyilkos eszközei",
+          "description": "Álcázókészletet és méregkeverő készletet kapsz, mindkettő használatában jártas vagy.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 9,
+          "id": "infiltration-expertise",
+          "name": "A beszivárgás mestere",
+          "description": "Legalább egy óra tanulmányozás után hibátlanul utánzod mások beszédét, kézírását vagy mindkettőt. A Biztos célzás nem csökkenti a sebességedet.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 13,
+          "id": "envenom-weapons",
+          "name": "Mérgezett fegyverek",
+          "description": "A Ravasz csapás Mérgezés opciójánál minden elbukott mentő után további 2d6 méregsebzést okozol. Ez figyelmen kívül hagyja a méregsebzéssel szembeni ellenállást.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 17,
+          "id": "death-strike",
+          "name": "Halálos csapás",
+          "description": "Az első fordulóban Orvtámadással eltalált célpont Állóképesség-mentőt dob. Az NF 8 + Ügyességmódosító + jártassági bónusz. Kudarc esetén a támadás teljes sebzése megduplázódik.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "soulknife",
