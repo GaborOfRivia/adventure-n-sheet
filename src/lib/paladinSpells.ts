@@ -74,12 +74,23 @@ const devotionPairs=[
   ["commune","flame-strike"],
 ];
 
+const ancientsPairs=[
+  ["ensnaring-strike","speak-with-animals"],
+  ["misty-step","moonbeam"],
+  ["plant-growth","protection-from-energy"],
+  ["ice-storm","stoneskin"],
+  ["commune-with-nature","tree-stride"],
+];
+
 export function paladinBook(c: Character) {
   const level=c.classLevels.find(row=>row.classId==="paladin")?.level??0;
   const limit=[0,2,3,4,5,6,6,7,7,9,9,10,10,11,11,12,12,14,14,15,15][level]??0;
   const automatic=level>=5?["divine-smite","find-steed"]:level>=2?["divine-smite"]:[];
   if(c.subclasses?.paladin==="oath-of-devotion" && level>=3){
     automatic.push(...devotionPairs.slice(0,Math.ceil(level/4)).flat());
+  }
+  if(c.subclasses?.paladin==="oath-of-the-ancients" && level>=3){
+    automatic.push(...ancientsPairs.slice(0,Math.ceil(level/4)).flat());
   }
   const choices=paladinList.slice(0,Math.ceil(level/4)).flat().filter(id=>!automatic.includes(id));
   const manual=[...new Set(c.paladinPrepared)].filter(id=>choices.includes(id)).slice(0,limit);
