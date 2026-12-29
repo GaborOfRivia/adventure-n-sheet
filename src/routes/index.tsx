@@ -1,3 +1,4 @@
+import {FeyPanel,feyLevel,feyPool,feySpell,dread} from "@/components/FeyWanderer";
 import {CompanionSheet} from "@/components/CompanionSheet";
 import {beastLevel,beastTick} from "@/lib/primalBeast";
 import {fallen,share} from "@/lib/beastActions";
@@ -472,6 +473,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [throwMode,setThrowMode]=useState<Record<string,boolean>>({});
   const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { thrown?:number;great?:boolean;strike?:Character["attacks"][number]; actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; appliedManeuver?: { id: OpeningManeuver | "sweeping-attack"; dieSides: number } }>>({});
   const [warMagicSourceChoice, setWarMagicSourceChoice] = useState<EldritchKnightAttackChoice>("normal");
+  const [feyTarget,setFeyTarget]=useState("");
+  const [feyWard,setFeyWard]=useState(false);
   const [vowId,setVowId]=useState("");
   const [vowName,setVowName]=useState("");
   const [vowFeet,setVowFeet]=useState("");
@@ -2153,7 +2156,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setCharacter((current) => ({
       ...current,
       paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,
-        paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...beastTick(current),rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
+        paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...beastTick(current),feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
       monkAttacksUsed:0,monkOtherAction:false,
       fighterEldritchStrikeTargets: (current.fighterEldritchStrikeTargets ?? []).map(mark => ({ ...mark, turnStartsRemaining: mark.turnStartsRemaining - 1 })).filter(mark => mark.turnStartsRemaining > 0),
       psiWarriorStrikeUsedThisTurn: false,
@@ -2189,7 +2192,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setSmiteHit(null);
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
-    setCharacter((current) => ({ ...current,rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
+    setCharacter((current) => ({ ...current,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
     setHandHit(null);setHandTarget("");setPalmPlane(false);
@@ -2891,7 +2894,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
   }
 
-  const rangerIds=new Set(rangerBook(character).manual);
+  const rangerPrayers=rangerBook(character);
+  const rangerIds=new Set([...rangerPrayers.manual,...rangerPrayers.automatic]);
   if(rangerLevel>=2&&character.rangerStyle==="druidic-warrior"){
     for(const sp of contentSpells)if(sp.level===0&&isDruidSpell(sp)&&character.rangerCantrips?.includes(sp.id))rangerIds.add(sp.id);
   }
@@ -2925,7 +2929,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const knownIds = new Set([...classSpellIds, ...wildRitualIds, ...derived.spells
     .filter(spell => !hasWildHeartRitualSpells || spell.id !== "commune-with-nature" || barbarianClassLevel >= 10)
     .map(spell => spell.id)]);
-  const readySpells = contentSpells.filter(spell => knownIds.has(spell.id));
+  const readySpells = contentSpells.filter(spell => knownIds.has(spell.id)).map(spell=>feySpell(character,spell,false));
   const starMap = character.subclasses?.druid === "circle-of-the-stars"
     ? derived.features.find(entry => entry.ownerType === "subclass" && entry.ownerId === "circle-of-the-stars" && entry.feature.id === "star-map")
     : undefined;
@@ -3060,8 +3064,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved") {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false) {
     if (!rollReady) return;
+    const poolId=feyPool(character,spell.id);
+    const feyResource=freeFey&&poolId?derived.resources.find(r=>r.id===poolId):undefined;
+    if(freeFey&&(!feyResource?.current||character.barbarianRageActive||pendingRolls>0))return;
     setRollError("");
     // Shadow Arts supplies a class-feature casting path; it consumes Focus, not spell slots.
     // Reuse the same map point picker and area marker as the combat-panel button.
@@ -3211,11 +3218,13 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setRollError("A Fenség köpenye használata már elfogyott. Hosszú pihenővel vagy legalább 5. szintű varázshely elköltésével töltheted vissza.");
       return;
     }
-    const slot = viaDivineIntervention || asRitual || viaMantleOfMajesty || useFreeGuidingBolt || viaNaturalRecovery ? undefined : availableSpellSlot(spell, preferredSlotLevel);
-    if (!viaDivineIntervention && !asRitual && !viaMantleOfMajesty && !useFreeGuidingBolt && !viaNaturalRecovery && spell.level > 0 && !slot) {
+    const slot = freeFey || viaDivineIntervention || asRitual || viaMantleOfMajesty || useFreeGuidingBolt || viaNaturalRecovery ? undefined : availableSpellSlot(spell, preferredSlotLevel);
+    if (!viaDivineIntervention && !asRitual && !viaMantleOfMajesty && !freeFey && !useFreeGuidingBolt && !viaNaturalRecovery && spell.level > 0 && !slot) {
       setRollError("Nincs elérhető varázslathely ehhez a varázslathoz.");
       return;
     }
+    if(poolId&&spell.id==="summon-fey")spell=feySpell(character,spell,window.confirm("Egy percre, koncentráció nélkül idézel? A Mégse a normál, koncentrációs változatot választja."));
+    if(feyResource&&!reserveResource(feyResource.id))return;
     if (slot && !reserveResource(slot.id)) return;
     if (useFreeGuidingBolt && starMapResource && !reserveResource(starMapResource.id)) {
       if (slot) releaseResource(slot.id);
@@ -3225,6 +3234,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const warMagicLock = warMagicAttackSource || normalEldritchKnightActionSpell ? `eldritch-knight-attack-${warMagicAttackSource ?? "normal"}` : undefined;
     if (warMagicLock && !reserveResource(warMagicLock)) {
       if (slot) releaseResource(slot.id);
+      if(feyResource)releaseResource(feyResource.id);
       if (useFreeGuidingBolt && starMapResource) releaseResource(starMapResource.id);
       if (viaDivineIntervention && interventionResource) releaseResource(interventionResource.id);
       return;
@@ -3233,6 +3243,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     else if (normalEldritchKnightActionSpell) setCharacter(current => ({ ...current, turnActionUsage: { action: true, bonusAction: current.turnActionUsage?.bonusAction ?? false, reaction: current.turnActionUsage?.reaction ?? false } }));
     const targetCount = spellTargetCountForSlot(spell, slot?.level ?? spell.level);
     setSpellCastNotice(
+      freeFey ? spell.name+" · Tündérvándor, varázslathely nélkül" :
       warMagicAttackSource ? (warMagicMode === "improved" ? `${spellDisplayName(spell)}: Fejlesztett háborús mágiával elmondva, két támadás helyett; a varázshely felhasználva.` : `${spellDisplayName(spell)}: Háborús mágiával elmondva, egy támadás helyett; nincs külön akció vagy varázshely.`) :
       viaNaturalRecovery
         ? `${spellDisplayName(spell)}: elmondva a Természetes felépüléssel, varázshely felhasználása nélkül.`
@@ -3250,6 +3261,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     );
     if (viaNaturalRecovery) {
       setCharacter((current) => ({ ...current, druidNaturalRecoveryFreeCastUsedSinceLongRest: true }));
+    }
+    if(feyResource)spendFeatureResource(feyResource);
+    if(poolId&&spell.id==="misty-step"&&window.confirm("Magaddal viszel egy 5 lábon belüli, látható és beleegyező lényt?")){
+      setSpellCastNotice("Ködvándor · Helyezd a társadat az érkezési helyedtől legfeljebb 5 lábra, üres mezőre.");
     }
     if (useFreeGuidingBolt && starMapResource) spendFeatureResource(starMapResource);
     if (slot) {
@@ -3504,6 +3519,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       }
     } finally {
       if (slot) releaseResource(slot.id);
+      if(feyResource)releaseResource(feyResource.id);
       if (useFreeGuidingBolt && starMapResource) releaseResource(starMapResource.id);
       if (viaDivineIntervention && interventionResource) releaseResource(interventionResource.id);
       if (warMagicLock) releaseResource(warMagicLock);
@@ -3884,9 +3900,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       const quarry=markedName(character);
       const tracking=target==="skill.perception"||target==="skill.survival";
       const hunt=quarry&&!sworn&&!terror&&((kind==="attack"&&rangerLevel>=17)||tracking)&&window.confirm(quarry+" · "+(tracking?"A megjelölt lényt keresed?":"A megjelölt lényt támadod?"));
-      const attackAdjustments = hunt?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Vadász jele"}]:sworn||terror ? [...rollAdjustments,{type:"advantage" as const,on:target,source:sworn?"Ellenségeskü":"Bosszúálló angyal"}] : shadowStepAdvantage ? [...rollAdjustments, { type: "advantage" as const, on: target, source: "Árnyéklépés" }] : rollAdjustments;
+      const feySave=kind==="save"&&!isConcentrationSave&&feyWard&&feyLevel(character)>=7;
+      const attackAdjustments = feySave?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Bűvös fordulat"}]:hunt?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Vadász jele"}]:sworn||terror ? [...rollAdjustments,{type:"advantage" as const,on:target,source:sworn?"Ellenségeskü":"Bosszúálló angyal"}] : shadowStepAdvantage ? [...rollAdjustments, { type: "advantage" as const, on: target, source: "Árnyéklépés" }] : rollAdjustments;
       const mode = kind === "damage" || kind === "heal" ? "normal" : resolveRollMode(battleMasterAdvantage ? [...attackAdjustments, { type: "advantage" as const, on: target, source: "Cseles támadás" }] : attackAdjustments, target, modeOverride ?? rollMode);
       const rolledResult = await roll(rollFormula, maneuverApplied ? label + " · " + maneuverLabel : label, { kind, mode, critical, greatWeapon:greatWeaponRoll });
+      if(feySave)setFeyWard(false);
       if (maneuverApplied && ambushResource) {
         setCharacter((current) => ({
           ...current,
@@ -4618,6 +4636,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     try {
       if(sacred(character,attack)&&window.confirm("A Szent fegyver sebzése sugárzó legyen az eredeti helyett?"))attack={...attack,damageType:"sugárzó"};
       const damageParts = [damageFormula(character, attack)];
+      const victim=feyTarget.startsWith("manual:")?feyTarget.slice(7).trim().toLowerCase():targets.find(t=>t.id===feyTarget)?.id;
+      const psychic=attack.weaponId&&victim?dread(character,victim):"";
+      if(psychic)damageParts.push(psychic);
       if(attackContext.thrown)damageParts.push(String(attackContext.thrown));
       const radiantStrike=paladinLevel>=11 && attack.attackType==="melee" && !character.activeWildShapeFormId;
       if(radiantStrike) damageParts.push("1d8");
@@ -4634,11 +4655,15 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         : rageDamage;
       const result = await performRoll(
         formula,
-        `${attack.name} sebzése${attackContext.great?" · Nagyfegyveres harc (minimum 3)":""}${attackContext.thrown?" · Dobófegyver +2":""}${radiantStrike?" · Sugárzó csapások +1d8":""}${attack.id===fistId||sacred(character,attack)?" · "+attack.damageType:""}${attackContext.appliedManeuver?.id === "feinting-attack" ? " · Cseles támadás" : attackContext.appliedManeuver?.id === "riposte" ? " · Visszavágás" : ""}${hitManeuver ? " · " + hitManeuverName(hitManeuver.id) : ""}${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
+        `${attack.name} sebzése${psychic?" · Rémítő csapások +"+psychic+" pszichikai":""}${attackContext.great?" · Nagyfegyveres harc (minimum 3)":""}${attackContext.thrown?" · Dobófegyver +2":""}${radiantStrike?" · Sugárzó csapások +1d8":""}${attack.id===fistId||sacred(character,attack)?" · "+attack.damageType:""}${attackContext.appliedManeuver?.id === "feinting-attack" ? " · Cseles támadás" : attackContext.appliedManeuver?.id === "riposte" ? " · Visszavágás" : ""}${hitManeuver ? " · " + hitManeuverName(hitManeuver.id) : ""}${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
         "damage",
         critical,
         "damage", undefined, false, true, false, 20, false, false, !!attackContext.great,
       );
+      if(result&&psychic&&victim){
+        setCharacter(prev=>({...prev,feyHits:[...new Set([...(prev.feyHits??[]),victim])]}));
+        setFeyTarget("");
+      }
       if (result && maneuverResource && hitManeuver) {
         setCharacter(current => ({ ...current,
           ...(maneuverResource.expendsSuperiorityDie ? { fighterBattleMasterSuperiorityDiceUsed: Math.min(battleMasterSuperiorityDiceCount(bmLevel), (current.fighterBattleMasterSuperiorityDiceUsed ?? 0) + 1) } : {}),
@@ -6510,7 +6535,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   disabled={!rollReady}
                   onClick={() =>
                     void performRoll(
-                      `1d20${signed(abilityMod(scores[id]))}`,
+                      `1d20${signed(abilityMod(scores[id])+(id==="cha"?derived.feyGlamour:0))}`,
                       `${name} próba`,
                       "check",
                       false,
@@ -10975,7 +11000,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       ...(hasWarMagic||monkLevel>0||paladinLevel>0||rangerLevel>0 ? { paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true, monkAttacksUsed:0,monkOtherAction:false } : {}),
-                    paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...beastTick(current),rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
+                    paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...beastTick(current),feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,
                       druidPrimalStrikeUsedThisTurn: false,
@@ -11431,6 +11456,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               busy={!rollReady || pendingRolls > 0 || !!pendingSpellDamage}
               onCast={(spell, source, mode) => void castSpell(spell, false, false, undefined, false, false, source, mode)}
               onManualAttack={source => setCharacter(current => consumeEldritchKnightAttack(current, source))} />}
+            {feyLevel(character)>=3&&<FeyPanel c={character} d={derived} change={setCharacter} rows={targets} spells={readySpells}
+              busy={!rollReady||pendingRolls>0} target={feyTarget} select={setFeyTarget} ward={feyWard} protect={setFeyWard}
+              cast={sp=>void castSpell(sp,false,false,undefined,false,false,undefined,undefined,true)}/>}
             {beastLevel(character)>=3&&<CompanionSheet key={character.companion?.form??"new"} c={character} d={derived} change={setCharacter}
               rows={targets} busy={!rollReady||pendingRolls>0} dice={async(formula,label,kind,critical)=>{
                 if(!rollReady||pendingRolls>0||!reserveResource("beast-roll"))return false;
