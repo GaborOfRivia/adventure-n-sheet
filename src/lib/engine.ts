@@ -1379,7 +1379,7 @@ export function applyRest(
   return {
     ...character,
     paladinWeaponLocks:rest==="long"?[]:character.paladinWeaponLocks,
-    paladinSenseRounds:0,
+    paladinSenseRounds:0,paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,
     monkSelfRestorationUsedThisTurn:false,
     monkShadowDarknessActive:false,
     ...(character.monkShadowDarknessActive && character.concentrationSpell?.spellId==="darkness"
