@@ -2214,10 +2214,51 @@
     },
     {
       "id": "soulknife",
-      "name": "Lélekkés",
+      "name": "Lélekpenge",
       "source": "2024 PHB",
       "classId": "rogue",
-      "features": []
+      "features": [
+        {
+          "level": 3,
+          "id": "soulknife-psionic-power",
+          "name": "Pszionikus erő",
+          "description": "Rövid pihenővel egy, hosszúval minden pszíkockád visszatér. Jártassággal végzett sikertelen készség- vagy eszközpróbához egy kockát adhatsz, csak siker esetén fogy el. A Pszichikus suttogás mágikus akcióval legfeljebb a jártassági bónuszodnak megfelelő számú látható lénnyel kapcsol össze. A kapcsolat a dobott értéknek megfelelő órán át él, egy mérföldön belül. Bárki kiléphet. Hosszú pihenő után az első használat ingyenes.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "psychic-blades",
+          "name": "Pszichikus pengék",
+          "description": "Támadás akció vagy alkalmi támadás során szabad kézben egyszerű, finom, dobható közelharci pengét teremtesz. Hatótáv 60/120 láb. Sebzése 1d6 + tulajdonságmódosító pszichikai. A Vex nem foglal fegyvermesteri helyet. A penge a támadás után nyom nélkül eltűnik. Saját körödben a másik szabad kezeddel bónuszakcióként második pengével támadhatsz, 1d4 sebzéskockával.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 9,
+          "id": "soul-blades",
+          "name": "Lélekpengék",
+          "description": "Elhibázott pengetámadáshoz egy pszíkockát adhatsz. Csak találatnál fogy el. Bónuszakcióként egy pszíkockáért látható, üres helyre teleportálhatsz a dobás tízszeresének megfelelő távolságig lábban.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 13,
+          "id": "psychic-veil",
+          "name": "Pszichikus fátyol",
+          "description": "Mágikus akcióval egy órára láthatatlanná válsz. Megszűnik, ha elengeded, lénynek sebzést okozol vagy mentődobásra kényszeríted. Hosszú pihenővel vagy egy pszíkockával tölthető vissza.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 17,
+          "id": "rend-mind",
+          "name": "Elmeszaggatás",
+          "description": "Pszichikus pengével okozott Orvtámadás-sebzéskor a célpont Bölcsesség-mentőt tesz. Kudarc esetén 1 percig kábult, minden köre végén sikeres új mentővel szabadulhat. Hosszú pihenővel vagy három pszíkockával tölthető vissza.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "thief",
