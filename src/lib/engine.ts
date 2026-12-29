@@ -1,3 +1,4 @@
+import rangerTraits from "@/data/rules/ranger-class-2024.json";
 import {beastRest} from "./primalBeast";
 import { ABILITY_IDS, SKILLS, type AbilityId } from "./rules";
 import type { Attack, Character, ClassLevel, ConditionId, EquipmentEntry, ProfLevel, WildShapeForm } from "./character";
@@ -1120,6 +1121,13 @@ export function deriveSheet(
   const giftSkill=character.feySkill;
   if(feyGlamour&&giftSkill&&["deception","performance","persuasion"].includes(giftSkill)&&!skillProficiencies[giftSkill])
     skillProficiencies[giftSkill]=1;
+  if(rangerLevel>0){
+    for(const key of ["Martial weapons","Light armor","Medium armor","Shields"])otherProficiencies[key]=1;
+    const training=character.rangerTraining;
+    if(startingClass?.id==="ranger")otherProficiencies["Simple weapons"]=1;
+    else if(training&&rangerTraits.skillOptions.includes(training)&&!skillProficiencies[training])
+      skillProficiencies[training]=1;
+  }
   if(rangerLevel>=2){
     for(const id of (character.rangerExpertise??[]).slice(0,rangerLevel>=9?3:1)){
       if(validSkillIds.has(id)&&skillProficiencies[id]===1)skillProficiencies[id]=2;
