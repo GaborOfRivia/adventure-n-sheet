@@ -1,3 +1,5 @@
+import {RangerChoices,RangerSpellbook} from "@/components/RangerChoices";
+import {rangerBook} from "@/lib/rangerBook";
 import {RangerPowers,markedName,relentless} from "@/components/RangerPowers";
 import {paladinBook,preparePaladin} from "@/lib/paladinSpells";
 import {devoted,sacred,afterLightAttack,lightFollowUp,thrownBonus,greatWeapon,choosePaladinWeapon,paladinStyleActive,reconcileMonkState,manualAbilityLimit} from "@/lib/character";
@@ -2882,7 +2884,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
   }
 
-  const classSpellIds = new Set<string>();
+  const rangerIds=new Set(rangerBook(character).manual);
+  if(rangerLevel>=2&&character.rangerStyle==="druidic-warrior"){
+    for(const sp of contentSpells)if(sp.level===0&&isDruidSpell(sp)&&character.rangerCantrips?.includes(sp.id))rangerIds.add(sp.id);
+  }
+  const classSpellIds = new Set<string>(rangerIds);
   const prayerBook=paladinBook(character);
   const paladinIds=new Set([...prayerBook.manual,...prayerBook.automatic]);
   for(const id of paladinIds)classSpellIds.add(id);
@@ -3166,7 +3172,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const smiting=paladinIds.has(spell.id)&&spell.id.endsWith("-smite");
     const elderAction=ancientOath(character,20)&&!!character.elderRounds&&!asRitual&&!viaDivineIntervention&&isOneActionCastingTime(spell.castingTime);
     const swift=elderAction&&!character.turnActionUsage?.bonusAction&&window.confirm("Az ősök bajnoka · Bónuszakcióval mondod el? A Mégse a normál akciót választja.");
-    const standardPrayer=(paladinIds.has(spell.id)||blessedIds.has(spell.id)||elderAction)&&
+    const standardPrayer=(rangerIds.has(spell.id)||paladinIds.has(spell.id)||blessedIds.has(spell.id)||elderAction)&&
       !viaDivineIntervention&&!viaMantleOfMajesty&&!viaNaturalRecovery&&!warMagicAttackSource&&!normalEldritchKnightActionSpell;
     const cost=standardPrayer?prayerCost(character,spell.castingTime,asRitual,swift):null;
     if(cost==="blocked"){
@@ -3346,7 +3352,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             .find((item) => item.id === entry.classId),
         )
         .find((rule) => rule?.spellcasting?.casterType !== "none");
-      const ability = (blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
+      const ability = rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
       const abilityModifier =
         ability && ABILITY_IDS.includes(ability as AbilityId)
           ? derived.abilities[ability as AbilityId].modifier
@@ -3626,7 +3632,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           .map((classId) => spellcastingAbilityByClass[classId])
           .filter((ability): ability is keyof typeof derived.abilities => Boolean(ability)),
       )];
-      const spellcastingAbility = (blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : spellcastingAbilities.length === 1 ? spellcastingAbilities[0] : undefined;
+      const spellcastingAbility = rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : spellcastingAbilities.length === 1 ? spellcastingAbilities[0] : undefined;
       const saveDC = spellcastingAbility
         ? 8 + derived.proficiencyBonus + derived.abilities[spellcastingAbility].modifier
         : undefined;
@@ -3833,7 +3839,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
     const maneuverApplied = ambushResolution || skillManeuverResolution;
     const maneuverLabel = skillManeuverResolution ? (skillManeuver?.id === "commanding-presence" ? "Parancsoló jelenlét" : "Taktikai értékelés") : "Rajtaütés";
-    const rollFormula = maneuverApplied ? formula + "+1d" + ambushDieSides : formula;
+    const fatigue=character.exhaustion??0;
+    const rollFormula=(maneuverApplied?formula+"+1d"+ambushDieSides:formula)+
+      (fatigue&&/d20\b/i.test(formula)&&["attack","check","save","skill","initiative"].includes(kind)?"-"+2*fatigue:"");
     if (battleMasterAmbushArmed && ambushRollType !== "other" && !ambushResolution) {
       setRollError("A Rajtaütés most nem használható: ellenőrizd a manővert, a Cselekvőképtelen állapotot és a Fölénykockákat.");
       setAmbushPayment(null);
@@ -5523,6 +5531,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             </div>
             </>}
             <div className="combat-effects" aria-label="Aktív állapotok és hatások">
+              {(rangerLevel>0||!!character.exhaustion)&&<label>Kimerültség <select value={character.exhaustion??0} onChange={event=>{
+                const exhaustion=Number(event.target.value);setCharacter(prev=>({...prev,exhaustion}));
+              }}>{[0,1,2,3,4,5,6].map(n=><option key={n} value={n}>{n===6?"6 · Halál":n}</option>)}</select></label>}
               {character.conditions.map(condition => <span className="combat-condition" key={condition}>{CONDITION_LABELS[condition]}{(condition==="charmed"&&charmWard)||(condition==="frightened"&&derived.paladinAura.courage)?" · szünetel":""}</span>)}
               {derived.paladinAura.active&&<span>Védelem aurája · +{derived.paladinAura.bonus} mentő · {derived.paladinAura.radius} láb</span>}
               {charmWard&&<span>Bűvölésimmunitás{character.devotionCover&&devoted(character,15)?" · Félfedezék (+2)":""}</span>}
@@ -9710,6 +9721,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 </div>
                 {psiNotice && <small role="status">{psiNotice}</small>}
               </section>}
+              {page==="spells"&&rangerLevel>0&&<RangerSpellbook c={character} change={setCharacter} spells={contentSpells}/>}
               {page==="spells" && paladinLevel>0 && <details className="ddb-card">
                 <summary>Paladin · Előkészítés {prayerBook.manual.length}/{prayerBook.limit}</summary>
                 {prayerBook.automatic.length>0 && <p>Mindig előkészítve · {prayerBook.automatic.map(id=>contentSpells.find(s=>s.id===id)?.name).join(", ")}</p>}
@@ -10995,9 +11007,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 }}>Új kör · körönkénti képességek visszaállítása</button>
             </div>
               {(monkLevel>0||paladinLevel>0||rangerLevel>0)&&<small>{trackMonk?"Támadás akció · "+budget.remaining+"/"+budget.total+" támadás maradt":"A számláláshoz indítsd el a saját körödet."}</small>}
-              {paladinLevel>=2&&(character.paladinStyle==="interception"||character.paladinStyle==="protection")&&
+              {(paladinStyleActive(character,"interception")||paladinStyleActive(character,"protection"))&&
                 <PaladinGuard key={character.paladinStyle} c={character} change={setCharacter} rows={targets}
-                  pb={derived.proficiencyBonus} ready={pendingRolls===0&&(rollReady||character.paladinStyle==="protection")}
+                  pb={derived.proficiencyBonus} ready={pendingRolls===0&&(rollReady||paladinStyleActive(character,"protection"))}
                   reduce={async name=>{
                     if(!reserveResource("paladin-intercept"))return null;
                     try{
@@ -11051,6 +11063,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 </section>
               );
             })()}
+            {rangerLevel>0&&<RangerChoices c={character} d={derived} spells={contentSpells} change={setCharacter}/>}
             {paladinLevel>=1&&<details className="ddb-feature-controls">
               <summary>Paladin · Fegyvermesterség · {character.paladinWeapons?.filter(Boolean).length??0}/2</summary>
               <small>Hosszú pihenés után mindkét fegyvertípust lecserélheted.</small>
@@ -11524,7 +11537,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                             heavy: "Nehéz", versatile: "Sokoldalú", reach: "Elérő", finesse: "Finom", light: "Könnyű",
                             thrown: "Dobható", "two-handed": "Kétkezes", "two-handed-unless-mounted": "Kétkezes (hátason kívül)", loading: "Újratöltés", ammunition: "Lőszer",
                           }[property])).join(" · ")}{attack.weaponId === "lance" && attack.usingMount ? " · Hátason" : ""}
-                          {attack.mastery && (paladinLevel && attack.weaponId && !character.paladinWeapons?.includes(attack.weaponId) &&
+                          {attack.mastery && ((paladinLevel||rangerLevel) && attack.weaponId && !character.rangerWeapons?.includes(attack.weaponId) && !character.paladinWeapons?.includes(attack.weaponId) &&
                             !character.fighterWeaponMasteryChoices?.includes(attack.weaponId) &&
                             !character.barbarianWeaponMasteryChoices?.includes(attack.weaponType??"")
                             ? <span> · {attack.mastery.toUpperCase()} (nincs kiválasztva)</span>
