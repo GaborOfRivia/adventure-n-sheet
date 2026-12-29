@@ -75,7 +75,7 @@
       "source": "PHB2024",
       "level": 1,
       "school": "Idézés",
-      "description": "A hatótávon belül kijelölt pont körül a talajból indák és gyökerek törnek elő, és egy 20 láb oldalhosszúságú négyzetet töltenek ki. A terület a varázslat végéig nehéz terep. Amikor a varázslat létrejön, a területen lévő, általad választott lények kivételével minden lény Erő mentődobást tesz; sikertelenség esetén Megkötözött állapotba kerül. A megkötözött lény akcióként Erő (Atlétika) próbát tehet a varázslat mentődobásának nehézségi foka ellen; siker esetén kiszabadul. Az indák a varázslat végén elszáradnak.",
+      "description": "A hatótávon belüli, 20 láb oldalú négyzetben növények törnek elő a földből. A terület a varázslat végéig nehéz terep. Elmondáskor rajtad kívül minden ott lévő lény Erő-mentődobást tesz. Kudarc esetén a varázslat végéig Megkötözött lesz. A megkötözött lény akcióként Erő (Atlétika) próbát tehet a varázslatod mentő NF-je ellen. Sikerrel kiszabadul. A növények a varázslat végén eltűnnek.",
       "castingTime": "1 akció",
       "range": "90 láb",
       "duration": "Összpontosítás, legfeljebb 1 perc",
@@ -108,7 +108,7 @@
       "source": "PHB2024",
       "level": 1,
       "school": "Idézés",
-      "description": "A hatótávon belül kijelölsz egy pontot, amely körül 20 láb sugarú gömbben sűrű köd jelenik meg. A köd erősen homályosítja a területet: a benne lévő lények és tárgyak nem láthatók, és a ködön keresztül sem lehet látni. A ködöt legalább 10 mérföld/órás szél oszlatja szét; ilyen szélben a varázslat véget ér. Összpontosítást igényel, legfeljebb 1 óráig tart. **Magasabb szintű varázslatként:** a gömb sugara 20 lábbal nő minden 1. szint feletti elhasznált varázslathely után.",
+      "description": "A hatótávon belül választott pont körül 20 láb sugarú ködgömb keletkezik. A terület erősen takart. Az erős szél, például a Széllökés hatása, idő előtt eloszlatja a ködöt. A sugár az 1. felett varázslathelyszintenként 20 lábbal nő.",
       "castingTime": "1 akció",
       "range": "120 láb",
       "duration": "Összpontosítás, legfeljebb 1 óra",
@@ -240,7 +240,11 @@
         "sorcerer",
         "wizard"
       ],
-      "features": []
+      "features": [],
+      "targetUpcast": {
+        "startsAtLevel": 1,
+        "additionalTargetsPerLevel": 1
+      }
     },
     {
       "id": "poison-spray",
