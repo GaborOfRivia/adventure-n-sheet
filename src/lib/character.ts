@@ -191,6 +191,8 @@ export interface Character {
   combatActive?: boolean;
   fighterChampionTurnStarted?: boolean;
   /** Once per turn limit of the Monk Stunning Strike option. */
+  monkFleetClosed?: boolean;
+  monkPalm?: {target:string; days:number};
   monkAttacksUsed?: number;
   monkOtherAction?: boolean;
   monkStunningStrikeUsedThisTurn?: boolean;
@@ -1238,6 +1240,10 @@ export function normalizeCharacter(
       : [],
     fighterWeaponMasteryChangedSinceLongRest: r.fighterWeaponMasteryChangedSinceLongRest === true,
     fighterChampionTurnStarted:r.fighterChampionTurnStarted===true,
+    monkFleetClosed: r.monkFleetClosed === true,
+    monkPalm: subclasses.monk === "warrior-of-open-hand" && typeof r.monkPalm?.target === "string" &&
+      r.monkPalm.target.trim() && Number.isInteger(r.monkPalm.days) && r.monkPalm.days > 0
+      ? {target:r.monkPalm.target.trim().slice(0,100),days:Math.min(20,r.monkPalm.days)} : undefined,
     monkAttacksUsed:r.fighterChampionTurnStarted&&Number.isInteger(r.monkAttacksUsed)?Math.max(0,Math.min(8,r.monkAttacksUsed??0)):0,
     monkOtherAction:r.fighterChampionTurnStarted===true&&r.monkOtherAction===true,
     monkStunningStrikeUsedThisTurn: r.monkStunningStrikeUsedThisTurn === true,
