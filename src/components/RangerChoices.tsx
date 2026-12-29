@@ -1,3 +1,4 @@
+import rangerTraits from "@/data/rules/ranger-class-2024.json";
 import {languages2024,takeRangerKit} from "@/lib/rangerKit";
 import type {Dispatch,SetStateAction} from "react";
 import type {Character} from "@/lib/character";
@@ -28,6 +29,15 @@ export function RangerChoices({c,d,spells,change}:Props&{d:DerivedSheet}){
   const n=level(c);
   const two=[0,1];
   return <details className="ddb-card"><summary>Vándor · Mesterségek és képzettségek</summary>
+    <small>{c.classLevels[0]?.classId==="ranger"?"Egyszerű és harci fegyverek":"Harci fegyverek"} · Könnyű és közepes páncél · Pajzs</small>
+    {c.classLevels[0]?.classId!=="ranger"&&<label className="ddb-inline-edit">Vándor képzettsége
+      <select value={c.rangerTraining??""} onChange={e=>{
+        const id=e.target.value;change(prev=>({...prev,rangerTraining:id||undefined}));
+      }}><option value="">Válassz képzettséget</option>
+        {SKILLS.filter(s=>rangerTraits.skillOptions.includes(s.id)).map(s=>
+          <option key={s.id} value={s.id} disabled={!!d.skills[s.id]?.proficiency&&s.id!==c.rangerTraining}>{s.name}</option>)}
+      </select>
+    </label>}
     {c.classLevels[0]?.classId==="ranger"&&<details>
       <summary>Kezdőfelszerelés{c.rangerKit?" · "+c.rangerKit+" átvéve":""}</summary>
       {!c.rangerKit&&<>
