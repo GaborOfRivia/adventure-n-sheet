@@ -487,6 +487,7 @@ export interface DerivedSheet {
   paladinBlindsight: number;
   darkvisionFeet: number;
   climbSpeed?: number;
+  feyGlamour: number;
   rangerBlindsight: number;
   swimSpeed?: number;
   flySpeed?: number;
@@ -1112,6 +1113,10 @@ export function deriveSheet(
   if(attuned&&monkLevel>=17)damageResistances.push(character.monkElement??"fire");
   const paladinAura=paladinAuraState(classLevelMap.paladin??0, abilities.cha.modifier, isIncapacitated || character.hp.current<=0);
   const rangerLevel=classLevelMap.ranger??0;
+  const feyGlamour=rangerLevel>=3&&character.subclasses?.ranger==="fey-wanderer"?Math.max(1,abilities.wis.modifier):0;
+  const giftSkill=character.feySkill;
+  if(feyGlamour&&giftSkill&&["deception","performance","persuasion"].includes(giftSkill)&&!skillProficiencies[giftSkill])
+    skillProficiencies[giftSkill]=1;
   if(rangerLevel>=2){
     for(const id of (character.rangerExpertise??[]).slice(0,rangerLevel>=9?3:1)){
       if(validSkillIds.has(id)&&skillProficiencies[id]===1)skillProficiencies[id]=2;
@@ -1263,7 +1268,7 @@ export function deriveSheet(
       abilities[ability].modifier + proficiency * proficiencyBonus +
       jackOfAllTradesBonus(bardLevel, proficiencyBonus, proficiency) + (modifiers[`skill.${skillId}`] ?? 0);
     const beastBonus = activeWildShapeForm?.skillBonuses?.[skillId];
-    return { proficiency, bonus: beastBonus === undefined ? characterBonus : Math.max(characterBonus, beastBonus) };
+    return { proficiency, bonus: (ability==="cha"?feyGlamour:0)+(beastBonus === undefined ? characterBonus : Math.max(characterBonus, beastBonus)) };
   }
 
   // Passive Perception always uses Wisdom, even when Rage offers a Strength check.
@@ -1306,6 +1311,7 @@ export function deriveSheet(
     paladinBlindsight:(paladinStyle==="blind-fighting"||rangerStyle==="blind-fighting")?10:0,
     darkvisionFeet,
     climbSpeed:rangerLevel>=6?speed:undefined,
+    feyGlamour,
     rangerBlindsight:rangerLevel>=18?30:0,
     swimSpeed,
     flySpeed,
@@ -1414,6 +1420,7 @@ export function applyRest(
   return {
     ...character,
     ...beastRest(character,rest==="long"),
+    feyHits:[],
     rangerSwap:rest==="long"||character.rangerSwap,
     rangerLocks:rest==="long"?[]:character.rangerLocks,
     exhaustion:Math.max(0,(character.exhaustion??0)-Number(rest==="long"||character.classLevels.some(x=>x.classId==="ranger"&&x.level>=10))),
