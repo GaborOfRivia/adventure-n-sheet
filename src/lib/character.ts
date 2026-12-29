@@ -292,6 +292,9 @@ export interface Character {
   psiWarriorBulwarkTargets?: string[];
 
   paladinStyle?: string;
+  paladinLightSources?: string[];
+  paladinLightUsed?: boolean;
+  paladinGuard?: {id:string;name:string};
   paladinWeapons?: string[];
   paladinWeaponLocks?: boolean[];
   blessedCantrips?: string[];
@@ -1308,6 +1311,10 @@ export function normalizeCharacter(
       return result;
     })(),
     paladinStyle,
+    paladinLightSources: paladinStyle==="two-weapon-fighting" && Array.isArray(r.paladinLightSources)
+      ? r.paladinLightSources.filter(id=>typeof id==="string").slice(0,8):[],
+    paladinLightUsed:r.paladinLightUsed===true,
+    paladinGuard:paladinStyle==="protection" && typeof r.paladinGuard?.name==="string" && typeof r.paladinGuard.id==="string" ? r.paladinGuard:undefined,
     paladinWeapons:palLevel && Array.isArray(r.paladinWeapons)?r.paladinWeapons.slice(0,2).map((id,i,all)=>
       WEAPON_CATALOG.some(w=>w.id===id) && all.indexOf(id)===i ? id : ""):[],
     paladinWeaponLocks:Array.isArray(r.paladinWeaponLocks)?r.paladinWeaponLocks.slice(0,2).map(v=>v===true):[],
@@ -1402,7 +1409,7 @@ export function reconcileMonkState(c: Character, previous?: Character): Characte
   if (level<18) next.monkSuperiorDefenseRounds=0;
   if (level<10) next.monkSelfRestorationUsedThisTurn=false;
   if (level<5) next.monkStunningStrikeUsedThisTurn=false;
-  if (!level) {next.monkAttacksUsed=0;next.monkOtherAction=false;}
+  if (!level && !c.classLevels.some(x=>x.classId==="paladin")) {next.monkAttacksUsed=0;next.monkOtherAction=false;}
   return next;
 }
 
@@ -1417,4 +1424,27 @@ export function choosePaladinWeapon(c:Character,index:number,id:string):Characte
   choices[index]=id;
   locks[index]=true;
   return {...c,paladinWeapons:choices,paladinWeaponLocks:locks};
+}
+
+export function greatWeapon(c:Character,a:Attack){
+  return paladinStyleActive(c,"great-weapon-fighting") && a.attackType==="melee" &&
+    !!(a.weaponProperties?.includes("two-handed") || (a.weaponProperties?.includes("versatile") && a.usingTwoHands));
+}
+
+export function thrownBonus(c:Character,a:Attack,thrown:boolean){
+  return paladinStyleActive(c,"thrown-weapon-fighting") && a.weaponProperties?.includes("thrown") &&
+    (thrown || a.attackType==="ranged") ? 2 : 0;
+}
+
+export function lightFollowUp(c:Character,a:Attack):"nick"|"bonus"|undefined{
+  if(!paladinStyleActive(c,"two-weapon-fighting") || c.paladinLightUsed ||
+    !a.weaponProperties?.includes("light") || !c.paladinLightSources?.some(id=>id!==a.id))return;
+  if(a.mastery==="nick" && a.weaponId && (c.paladinWeapons?.includes(a.weaponId) ||
+    c.fighterWeaponMasteryChoices?.includes(a.weaponId) || c.barbarianWeaponMasteryChoices?.includes(a.weaponType??"")))return "nick";
+  if(!c.turnActionUsage?.bonusAction)return "bonus";
+}
+
+export function afterLightAttack(c:Character,a:Attack,extra:boolean):Partial<Character>{
+  if(!paladinStyleActive(c,"two-weapon-fighting") || !a.weaponProperties?.includes("light"))return {};
+  return extra ? {paladinLightUsed:true} : {paladinLightSources:[...new Set([...(c.paladinLightSources??[]),a.id])]};
 }
