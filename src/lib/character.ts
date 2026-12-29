@@ -301,6 +301,7 @@ export interface Character {
   angelRounds?: number;
   angelSpent?: boolean;
   rangerStyle?: string;
+  rangerKit?: "A"|"B";
   rangerWeapons?: string[];
   rangerLocks?: boolean[];
   hunterPrey?: "slayer"|"horde";
@@ -1384,6 +1385,7 @@ export function normalizeCharacter(
     angelSpent:r.angelSpent===true,
     angelRounds:subclasses.paladin==="oath-of-vengeance" && palLevel>=20 && Number.isInteger(r.angelRounds)?Math.min(100,Math.max(0,r.angelRounds??0)):0,
     rangerStyle,
+    rangerKit:r.rangerKit==="A"||r.rangerKit==="B"?r.rangerKit:undefined,
     rangerWeapons:picks(r.rangerWeapons,rangerLevel?2:0).map(id=>WEAPON_CATALOG.some(w=>w.id===id)?id:""),
     rangerLocks:Array.isArray(r.rangerLocks)?r.rangerLocks.slice(0,2).map(x=>x===true):[],
     hunterPrey:subclasses.ranger==="hunter"&&(r.hunterPrey==="slayer"||r.hunterPrey==="horde")?r.hunterPrey:undefined,
