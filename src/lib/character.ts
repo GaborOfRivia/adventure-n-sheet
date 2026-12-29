@@ -294,6 +294,10 @@ export interface Character {
   paladinStyle?: string;
   paladinLightSources?: string[];
   paladinLightUsed?: boolean;
+  sacredWeapon?: {id:string;weapon:string;rounds:number};
+  devotionCover?: boolean;
+  nimbusRounds?: number;
+  nimbusSpent?: boolean;
   paladinGuard?: {id:string;name:string};
   paladinWeapons?: string[];
   paladinPrepared?: string[];
@@ -737,11 +741,18 @@ export function skillBonus(c: Character, skillId: string) {
 export const initiative = (c: Character) =>
   abilityMod(effectiveAbilities(c).dex) + c.initiativeBonus;
 export const passivePerception = (c: Character) => 10 + skillBonus(c, "perception");
+export function devoted(c:Character,min:number){
+  return c.subclasses?.paladin==="oath-of-devotion" && (c.classLevels.find(row=>row.classId==="paladin")?.level??0)>=min;
+}
+export function sacred(c:Character,a:Attack){
+  const w=c.sacredWeapon;
+  return !!w && w.rounds>0 && devoted(c,3) && a.attackType==="melee" && !!a.weaponId && a.weaponId===w.weapon && a.id===w.id;
+}
 export function attackBonus(c: Character, atk: Attack) {
   return (
     abilityMod(effectiveAbilities(c)[atk.ability]) +
     (atk.proficient ? proficiencyBonus(c.level) : 0) +
-    atk.bonus + (paladinStyleActive(c,"archery") && atk.attackType==="ranged" ? 2 : 0)
+    (sacred(c,atk)?Math.max(1,abilityMod(effectiveAbilities(c).cha)):0) + atk.bonus + (paladinStyleActive(c,"archery") && atk.attackType==="ranged" ? 2 : 0)
   );
 }
 /** Damage formula with the ability modifier added (2024 rules). */
@@ -1316,6 +1327,10 @@ export function normalizeCharacter(
     paladinLightSources: paladinStyle==="two-weapon-fighting" && Array.isArray(r.paladinLightSources)
       ? r.paladinLightSources.filter(id=>typeof id==="string").slice(0,8):[],
     paladinLightUsed:r.paladinLightUsed===true,
+    sacredWeapon:subclasses.paladin==="oath-of-devotion" && typeof r.sacredWeapon?.id==="string" && typeof r.sacredWeapon.weapon==="string" && Number.isInteger(r.sacredWeapon.rounds) && r.sacredWeapon.rounds>0 ? {...r.sacredWeapon,rounds:Math.min(100,r.sacredWeapon.rounds)}:undefined,
+    devotionCover:subclasses.paladin==="oath-of-devotion" && r.devotionCover===true,
+    nimbusRounds:subclasses.paladin==="oath-of-devotion" && Number.isInteger(r.nimbusRounds)?Math.min(100,Math.max(0,r.nimbusRounds??0)):0,
+    nimbusSpent:r.nimbusSpent===true,
     paladinGuard:paladinStyle==="protection" && typeof r.paladinGuard?.name==="string" && typeof r.paladinGuard.id==="string" ? r.paladinGuard:undefined,
     paladinWeapons:palLevel && Array.isArray(r.paladinWeapons)?r.paladinWeapons.slice(0,2).map((id,i,all)=>
       WEAPON_CATALOG.some(w=>w.id===id) && all.indexOf(id)===i ? id : ""):[],
