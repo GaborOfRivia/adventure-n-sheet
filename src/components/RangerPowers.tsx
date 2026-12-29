@@ -13,9 +13,10 @@ export function mark(c:Character,t:Target,pay:"free"|"move"|DerivedSpellSlot):Ch
   const n=level(c),name=t.name.trim().slice(0,100);
   if(!n||unable(c)||c.barbarianRageActive||c.turnActionUsage?.bonusAction||!name||!Number.isFinite(t.distance)||t.distance<0||t.distance>90)return c;
   const turnActionUsage={action:false,reaction:false,...c.turnActionUsage,bonusAction:true};
+  const quarryId=t.id==="manual"?undefined:t.id;
   if(pay==="move"){
-    if(!markedName(c)||!c.concentrationSpell||name===markedName(c))return c;
-    return {...c,turnActionUsage,concentrationSpell:{...c.concentrationSpell,targetNames:[name]}};
+    if(!markedName(c)||!c.concentrationSpell||(quarryId&&c.concentrationSpell.quarryId?quarryId===c.concentrationSpell.quarryId:name===markedName(c)))return c;
+    return {...c,turnActionUsage,concentrationSpell:{...c.concentrationSpell,quarryId,targetNames:[name]}};
   }
   const resources={...c.resources};
   let slotLevel=1;
@@ -33,7 +34,7 @@ export function mark(c:Character,t:Target,pay:"free"|"move"|DerivedSpellSlot):Ch
     slotLevel=pay.level;
   }
   const hours=slotLevel>=5?24:slotLevel>=3?8:1;
-  return {...c,resources,turnActionUsage,concentrationSpell:{spellId:"hunters-mark",name:"Vadász jele",targetNames:[name],targetLimit:1,slotLevel,duration:hours+" óra",remainingSeconds:hours*3600}};
+  return {...c,resources,turnActionUsage,concentrationSpell:{spellId:"hunters-mark",name:"Vadász jele",quarryId,targetNames:[name],targetLimit:1,slotLevel,duration:hours+" óra",remainingSeconds:hours*3600}};
 }
 
 export function rangerPower(c:Character,power:"tireless"|"natures-veil",wis:number,die=0):Character{
