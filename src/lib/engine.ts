@@ -1459,6 +1459,8 @@ export function applyRest(
     gloomStarted:false,gloomOrigin:undefined,gloomFear:[],gloomOpening:false,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,
     feyHits:[],feyEffects:[],
     hunterPreySwap:true,hunterTacticSwap:true,hunterWard:undefined,hunterUsed:false,hunterSpread:false,hunterOpening:undefined,hunterTargets:[],
+    trickHand:false,trickSpent:rest==="long"?false:character.trickSpent,
+    trickStolen:rest==="long"?undefined:character.trickStolen,
     rogueUsed:false,rogueBonus:undefined,rogueAim:false,
     rogueLocks:rest==="long"?[]:character.rogueLocks,
     rangerSwap:rest==="long"||character.rangerSwap,
@@ -1596,10 +1598,11 @@ function deriveSpellSlots(
   classRules: Array<{ classLevel: ClassLevel; rule: ClassRule }>,
   character: Character,
 ): DerivedSpellSlot[] {
-  const singleClassEldritchKnight = classRules.length === 1 &&
-    classRules[0]?.rule.id === "fighter" &&
-    character.subclasses?.fighter === "eldritch-knight";
-  if (singleClassEldritchKnight) {
+  const singleClassThirdCaster = classRules.length === 1 && (
+    (classRules[0]?.rule.id === "fighter" && character.subclasses?.fighter === "eldritch-knight") ||
+    (classRules[0]?.rule.id === "rogue" && character.subclasses?.rogue === "arcane-trickster")
+  );
+  if (singleClassThirdCaster) {
     return eldritchKnightSpellSlots(classRules[0]!.classLevel.level)
       .slice(1)
       .flatMap((max, index) => max > 0 ? [{
@@ -1614,7 +1617,7 @@ function deriveSpellSlots(
   let casterLevel = 0;
   let pactLevel = 0;
   for (const { classLevel, rule } of classRules) {
-    if (rule.id === "fighter" && character.subclasses?.fighter === "eldritch-knight") {
+    if ((rule.id === "fighter" && character.subclasses?.fighter === "eldritch-knight") || (rule.id === "rogue" && character.subclasses?.rogue === "arcane-trickster")) {
       casterLevel += Math.floor(classLevel.level / 3);
     }
     switch (rule.spellcasting?.casterType ?? "none") {

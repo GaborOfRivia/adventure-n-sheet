@@ -312,6 +312,13 @@ export interface Character {
   rogueUsed?:boolean;
   rogueBonus?:string;
   rogueAim?:boolean;
+  trickCantrips?:string[];
+  trickPrepared?:string[];
+  trickCantripLevel?:number;
+  trickPreparedLevel?:number;
+  trickStolen?:string;
+  trickSpent?:boolean;
+  trickHand?:boolean;
   rogueKit?:"A"|"B";
   rangerKit?: "A"|"B";
   rangerWeapons?: string[];
@@ -1405,6 +1412,13 @@ export function normalizeCharacter(
       ? {id:r.enmity.id,name:r.enmity.name.slice(0,100),rounds:Math.min(10,r.enmity.rounds)}:undefined,
     angelSpent:r.angelSpent===true,
     angelRounds:subclasses.paladin==="oath-of-vengeance" && palLevel>=20 && Number.isInteger(r.angelRounds)?Math.min(100,Math.max(0,r.angelRounds??0)):0,
+    trickCantrips:picks(r.trickCantrips,3),
+    trickPrepared:picks(r.trickPrepared,13),
+    trickCantripLevel:typeof r.trickCantripLevel==="number"?r.trickCantripLevel:undefined,
+    trickPreparedLevel:typeof r.trickPreparedLevel==="number"?r.trickPreparedLevel:undefined,
+    trickStolen:rogueLevel>=17&&typeof r.trickStolen==="string"?r.trickStolen:undefined,
+    trickSpent:rogueLevel>=17&&r.trickSpent===true,
+    trickHand:rogueLevel>=3&&r.trickHand===true,
     rogueKit:r.rogueKit==="A"||r.rogueKit==="B"?r.rogueKit:undefined,
     rogueExpertise:picks(r.rogueExpertise,rogueLevel>=6?4:rogueLevel?2:0),
     rogueSkill:rogueLevel&&typeof r.rogueSkill==="string"?r.rogueSkill:undefined,

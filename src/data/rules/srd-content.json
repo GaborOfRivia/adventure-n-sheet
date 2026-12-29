@@ -2121,7 +2121,48 @@
       "name": "Misztikus csaló",
       "source": "2024 PHB",
       "classId": "rogue",
-      "features": []
+      "features": [
+        {
+          "level": 3,
+          "id": "trickster-spellcasting",
+          "name": "Varázslás",
+          "description": "Intelligenciával varázsolsz, arkán fókuszt használhatsz. A Máguskezek állandó. Zsiványszint lépésekor egy másik varázstrükköt és egy előkészített varázslatot cserélhetsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "mage-hand-legerdemain",
+          "name": "Bűvészkéz",
+          "description": "A Máguskezek bónuszakcióval is megidézhető és irányítható. Láthatatlanná teheted a kezet, és Ügyesség (Kézügyesség) próbákat végezhetsz vele.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 9,
+          "id": "magical-ambush",
+          "name": "Mágikus rajtaütés",
+          "description": "Ha láthatatlanul varázsolsz egy lényre, az adott körödben hátránnyal dobja a varázslat elleni mentőit.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 13,
+          "id": "versatile-trickster",
+          "name": "Sokoldalú csaló",
+          "description": "Buktatáskor a mágikus kéztől 5 lábon belül egy másik lényt is megpróbálhatsz felbuktatni.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 17,
+          "id": "spell-thief",
+          "name": "Varázstolvaj",
+          "description": "Ha egy varázslat téged céloz vagy a területén vagy, azonnal reakcióval Intelligencia-mentőre kényszerítheted a varázslót. Kudarc esetén rád nem hat. Ha legalább 1. szintű és ilyen szinten tudsz varázsolni, 8 órára előkészíted, az eredeti varázsló addig nem használhatja. Sikeres lopás után hosszú pihenővel töltődik újra.",
+          "activation": "reaction",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "assassin",

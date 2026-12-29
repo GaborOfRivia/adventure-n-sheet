@@ -7,6 +7,8 @@ import {feyLevel,feyPool,feySpell,dread,passenger,recordDread} from "@/lib/feyAc
 import {CompanionSheet} from "@/components/CompanionSheet";
 import {beastLevel,beastTick} from "@/lib/primalBeast";
 import {fallen,share} from "@/lib/beastActions";
+import {TrickBook, TrickActions} from "@/components/Trickster";
+import {trickIds, trickLevel} from "@/lib/arcane-trickster";
 import {RoguePanel,blankSneak} from "@/components/RoguePanel";
 import {rogueLevel as rogueTier,rogueDamage,sneak,resetRogue,luckId} from "@/lib/rogue";
 import {RangerChoices,RangerSpellbook} from "@/components/RangerChoices";
@@ -2955,7 +2957,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   if(rangerLevel>=2&&character.rangerStyle==="druidic-warrior"){
     for(const sp of contentSpells)if(sp.level===0&&isDruidSpell(sp)&&character.rangerCantrips?.includes(sp.id))rangerIds.add(sp.id);
   }
-  const classSpellIds = new Set<string>(rangerIds);
+  const trickster = trickLevel(character);
+  const trickMaxSlot = Math.max(0,...derived.spellSlots.map(s=>s.level));
+  const trickDC = 8 + derived.proficiencyBonus + derived.abilities.int.modifier;
+  const tricks = trickIds(character,contentSpells,trickMaxSlot);
+  const classSpellIds = new Set<string>([...rangerIds,...tricks]);
   const prayerBook=paladinBook(character);
   const paladinIds=new Set([...prayerBook.manual,...prayerBook.automatic]);
   for(const id of paladinIds)classSpellIds.add(id);
@@ -3120,7 +3126,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false,quickHand=false) {
     if (!rollReady) return;
     const poolId=feyPool(character,spell.id);
     const travelling=poolId&&spell.id==="misty-step"?feyGuest:"";
@@ -3248,9 +3254,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const smiting=paladinIds.has(spell.id)&&spell.id.endsWith("-smite");
     const elderAction=ancientOath(character,20)&&!!character.elderRounds&&!asRitual&&!viaDivineIntervention&&isOneActionCastingTime(spell.castingTime);
     const swift=elderAction&&!character.turnActionUsage?.bonusAction&&window.confirm("Az ősök bajnoka · Bónuszakcióval mondod el? A Mégse a normál akciót választja.");
-    const standardPrayer=(rangerIds.has(spell.id)||paladinIds.has(spell.id)||blessedIds.has(spell.id)||elderAction)&&
+    const standardPrayer=(tricks.has(spell.id)||rangerIds.has(spell.id)||paladinIds.has(spell.id)||blessedIds.has(spell.id)||elderAction)&&
       !viaDivineIntervention&&!viaMantleOfMajesty&&!viaNaturalRecovery&&!warMagicAttackSource&&!normalEldritchKnightActionSpell;
-    const cost=standardPrayer?prayerCost(character,spell.castingTime,asRitual,swift):null;
+    const cost=standardPrayer?prayerCost(character,spell.castingTime,asRitual,swift||quickHand):null;
     if(cost==="blocked"){
       setRollError("0 HP-val vagy cselekvésképtelenül nem varázsolhatsz.");
       return;
@@ -3358,6 +3364,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if(spell.id==="divine-smite"&&glory(character,3))setCharacter(prev=>({...prev,inspiringReady:true}));
     if(spell.id==="divine-smite"&&devoted(character,15))setCharacter(prev=>({...prev,devotionCover:true}));
     if(prayer)setCharacter(prev=>spendPrayer(prev,prayer));
+    if(trickster && spell.id==="mage-hand")setCharacter(prev=>({...prev,trickHand:true}));
     let shareTimed=false;
     if(beastLevel(character)>=15&&character.companion&&!fallen(character)){
       const pet=character.companion;
@@ -3462,7 +3469,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             .find((item) => item.id === entry.classId),
         )
         .find((rule) => rule?.spellcasting?.casterType !== "none");
-      const ability = rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
+      const ability = tricks.has(spell.id)?"int":rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
       const abilityModifier =
         ability && ABILITY_IDS.includes(ability as AbilityId)
           ? derived.abilities[ability as AbilityId].modifier
@@ -3755,7 +3762,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           .map((classId) => spellcastingAbilityByClass[classId])
           .filter((ability): ability is keyof typeof derived.abilities => Boolean(ability)),
       )];
-      const spellcastingAbility = rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : spellcastingAbilities.length === 1 ? spellcastingAbilities[0] : undefined;
+      const spellcastingAbility = tricks.has(spell.id)?"int":rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : spellcastingAbilities.length === 1 ? spellcastingAbilities[0] : undefined;
       const saveDC = spellcastingAbility
         ? 8 + derived.proficiencyBonus + derived.abilities[spellcastingAbility].modifier
         : undefined;
@@ -4793,7 +4800,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       );
       if(result&&extraSneak){
         setCharacter(prev=>({...prev,rogueUsed:true}));setSneakPlan(blankSneak);
-        if(extraSneak.effects.length)setSpellCastNotice("Ravasz csapás · NF "+(8+derived.proficiencyBonus+derived.abilities.dex.modifier)+" · "+extraSneak.effects.map(o=>o.name+" — "+o.rule).join(" "));
+        if(extraSneak.effects.length)setSpellCastNotice("Ravasz csapás · NF "+(8+derived.proficiencyBonus+derived.abilities.dex.modifier)+" · "+extraSneak.effects.map(o=>o.name+" — "+o.rule+(o.id==="trip"&&trickster>=13&&character.trickHand?" A kéztől 5 lábon belül egy másik lény is buktatható.":"")).join(" "));
       }
       if(result&&slayer)setCharacter(prev=>({...prev,hunterUsed:true}));
       if(result&&stalker&&option){
@@ -10915,9 +10922,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   </div>
                 </div>
               )}
-              {(isEldritchKnight || bardLevel > 0 || druidLevel > 0 || clericLevel > 0) && (
+              {(trickster > 0 || isEldritchKnight || bardLevel > 0 || druidLevel > 0 || clericLevel > 0) && (
               <details className="book-management" open={readySpells.length === 0}>
                 <summary>Varázslatok kiválasztása és előkészítése</summary>
+              {trickster>0 && <TrickBook c={character} change={setCharacter} spells={contentSpells} dc={trickDC}/>}
               {isEldritchKnight && (
                 <EldritchKnightSpellbook
                   character={character}
@@ -11297,6 +11305,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 </section>
               );
             })()}
+            {trickster>0&&<TrickActions c={character} change={setCharacter} spells={contentSpells} dc={trickDC} maxSlot={trickMaxSlot} busy={!rollReady||pendingRolls>0}
+              castHand={()=>{
+                const hand=contentSpells.find(s=>s.id==="mage-hand");
+                if(hand) void castSpell(hand,false,false,undefined,false,false,undefined,undefined,false,true);
+              }}/>}
             {rogueLevel>0&&<RoguePanel c={character} d={derived} change={setCharacter} busy={pendingRolls>0} plan={sneakPlan} setPlan={setSneakPlan}/>}
             {rangerLevel>0&&<RangerChoices c={character} d={derived} spells={contentSpells} change={setCharacter}/>}
             {paladinLevel>=1&&<details className="ddb-feature-controls">
