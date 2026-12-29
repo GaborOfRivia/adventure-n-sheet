@@ -2454,7 +2454,8 @@ describe("PHB 2024 detailed spell descriptions", () => {
     expect(core.get("beacon-of-hope")).toContain("halálmentő dobásaira");
     expect(core.get("bestow-curse")).toContain("5–6. szintű hely esetén");
     expect(core.get("blade-barrier")).toContain("háromnegyed fedezéket");
-    expect(core.get("beast-sense")).toContain("saját környezetedben vak és süket vagy");
+    expect(core.get("beast-sense")).toContain("saját érzékeid mellett");
+    expect(core.get("beast-sense")).not.toContain("saját környezetedben vak és süket vagy");
     expect(core.get("burning-hands")).toContain("15 láb hosszú kúpban");
     const druid = new Map(druidPhbContent.spells.map((spell) => [spell.id, spell.description]));
     expect(druid.get("blight")).toContain("nem lénynek számító növényt is megcélozhatsz");
