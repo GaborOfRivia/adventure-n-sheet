@@ -1,5 +1,5 @@
 import {useState,type Dispatch,type SetStateAction} from "react";
-import type {Character,ConditionId} from "@/lib/character";
+import {paladinStyleActive,type Character,type ConditionId} from "@/lib/character";
 import {CONDITION_LABELS,hasIncapacitatingCondition,type DerivedSpellSlot} from "@/lib/engine";
 import {adjustHitPoints} from "@/lib/adjust-hit-points";
 
@@ -133,6 +133,58 @@ export function PaladinPower({c,power,change,rows,cha,dc,left,busy}:{
           sense?"A mesélő jelzi az érzékelt lényeket és helyeket.":"Az ingyenes idézést elszámoltuk. A hátast kézzel helyezd el 30 lábon belül.");
         pick([]);setManual("");
       }}>{sense?"Érzékelés · bónuszakció":abjure?"Elrettentés · akció":"Hátas idézése · akció"} · {left} {power==="faithful-steed"?"ingyenes":"közvetítés"}</button>}
+    {notice&&<small role="status">{notice}</small>}
+  </div>;
+}
+
+export function guardReaction(c:Character,target:Nearby,visible:boolean,weaponHeld=false):Character{
+  const shield=c.usingShield||c.equipment?.some(e=>e.equipped&&e.slot==="shield");
+  const weapon=weaponHeld||c.equipment?.some(e=>e.equipped&&e.kind==="weapon");
+  const protect=paladinStyleActive(c,"protection");
+  if(!visible || !target.name.trim() || (target.id && target.id===c.linkedMiniId) || !nearby([target],5).length ||
+    c.turnActionUsage?.reaction || c.hp.current<=0 || hasIncapacitatingCondition(c.conditions) ||
+    (protect ? !shield : !paladinStyleActive(c,"interception") || (!shield&&!weapon)))return c;
+  return {...c,turnActionUsage:{action:false,bonusAction:false,...c.turnActionUsage,reaction:true},
+    paladinGuard:protect?{id:target.id,name:target.name}:undefined};
+}
+
+export function PaladinGuard({c,rows,change,reduce,ready,pb}:{
+  c:Character;rows:Nearby[];change:Dispatch<SetStateAction<Character>>;
+  reduce:(target:string)=>Promise<number|null>;ready:boolean;pb:number;
+}){
+  const [id,select]=useState(""),[name,type]=useState(""),[damage,amount]=useState("");
+  const [visible,confirm]=useState(false),[held,hold]=useState(false),[notice,say]=useState("");
+  const protect=c.paladinStyle==="protection";
+  const target=id?rows.find(row=>row.id===id):{id:"",name:name.trim(),distance:5};
+  const valid=target&&guardReaction(c,target,visible,held)!==c;
+  const incoming=Number(damage);
+  return <div className="ddb-inline-edit">
+    <strong>{protect?"Oltalmazás · pajzs":"Közbelépés · 1d10 + "+pb} · reakció</strong>
+    {c.paladinGuard?<><small>{c.paladinGuard.name} ellen hátránnyal támadnak a következő köröd kezdetéig, amíg 5 lábon belül maradsz.</small>
+      <button type="button" onClick={()=>change(prev=>({...prev,paladinGuard:undefined}))}>Kilépett a hatótávból</button></>:
+    c.turnActionUsage?.reaction?<small>A reakciót már felhasználtad.</small>:<>
+      <select aria-label="Védett lény" value={id} onChange={e=>{select(e.target.value);confirm(false);}}>
+        <option value="">Kézi célpont</option>
+        {nearby(rows,5).map(row=><option key={row.id} value={row.id}>{row.name} · {row.distance} láb</option>)}
+      </select>
+      {!id&&<input aria-label="Másik lény neve" placeholder="Másik lény neve" maxLength={70} value={name} onChange={e=>{type(e.target.value);confirm(false);}}/>}
+      {!protect&&<>
+        <label>Beérkező sebzés <input type="number" min="0" value={damage} onChange={e=>amount(e.target.value)}/></label>
+        <label><input type="checkbox" checked={held} onChange={e=>hold(e.target.checked)}/> Egyszerű vagy hadi fegyvert tartok</label>
+      </>}
+      <label><input type="checkbox" checked={visible} onChange={e=>confirm(e.target.checked)}/> Látom a támadót, a másik lény 5 lábon belül van{protect?".":" és találat érte."}</label>
+      <button type="button" disabled={!valid||!ready||(!protect&&(!damage||!Number.isSafeInteger(incoming)||incoming<0))}
+        onClick={async()=>{
+          if(!valid||!target)return;
+          if(!protect){
+            const result=await reduce(target.name);
+            if(result===null)return;
+            say(target.name+" · "+incoming+" − "+result+" = "+Math.max(0,incoming-result)+" sebzés. A célpont lapján rögzítsd.");
+          }else say("A kiváltó támadásra is hátrány jár.");
+          change(prev=>guardReaction(prev,target,visible,held));
+          confirm(false);amount("");
+        }}>{protect?"Pajzs közbeemelése":"Sebzés csökkentése"}</button>
+    </>}
     {notice&&<small role="status">{notice}</small>}
   </div>;
 }
