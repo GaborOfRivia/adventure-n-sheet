@@ -4,7 +4,7 @@ import {recentTargets} from "@/components/monkTargets";
 import {artsBlock,elements as strikeElements,fistId,monkStrikes,spendFlurry,recordMonkAttack,mercyStrike} from "@/lib/monkStrikes";
 import {monkMartialArtsDieSides} from "@/lib/monk";
 import {elementStart,epitomeActive,strideHit,empoweredHit,shadowStep,canShadowStrike,closeShadowStrike,mercyHeal,monkAction,bodyPool,mercyPool} from "@/lib/monkActions";
-import {PaladinHands} from "@/components/PaladinHands";
+import {PaladinHands,PaladinSmite,smitePayment,smitePool} from "@/components/PaladinHands";
 import {activeHero,startCharacterEditor} from "@/lib/accountHeroes";
 import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
 import { pickMapPoint, cancelMapPointPicker } from "@/lib/map-point-picker";
@@ -460,6 +460,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [precisionRolls, setPrecisionRolls] = useState<Record<string, { total: number; natural: number; adjusted?: number }>>({});
   const [battleMasterAttackOutcome, setBattleMasterAttackOutcome] = useState<Record<string, "hit" | "miss" | undefined>>({});
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
+  const [smiteHit,setSmiteHit]=useState<{id:string;critical:boolean;time:number}|null>(null);
   const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { strike?:Character["attacks"][number]; actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; appliedManeuver?: { id: OpeningManeuver | "sweeping-attack"; dieSides: number } }>>({});
   const [warMagicSourceChoice, setWarMagicSourceChoice] = useState<EldritchKnightAttackChoice>("normal");
   const [attackActionTypes, setAttackActionTypes] = useState<Record<string, "action" | "bonusAction" | "reaction">>({});
@@ -1028,7 +1029,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [strideId,setStrideId]=useState("");
   const [elementHit,setElementHit]=useState<{type:string;critical:boolean;own:boolean;confirmed:boolean}|null>(null);
   const strikeBlock=artsBlock(character);
-  const strikes=monkStrikes(character,activeAttacks(character),monkLevel,derived.abilities.str.modifier,derived.abilities.dex.modifier,{ability:strikeAbility,dice:strikeDice,type:strikeType});
+  const strikes=[...monkStrikes(character,activeAttacks(character),monkLevel,derived.abilities.str.modifier,derived.abilities.dex.modifier,{ability:strikeAbility,dice:strikeDice,type:strikeType})];
+  const paladinLevel=character.classLevels.find(row=>row.classId==="paladin")?.level??0;
+  if(paladinLevel && !monkLevel && !character.activeWildShapeFormId){
+    strikes.push({id:fistId,name:"Pusztakezes csapás",ability:"str",attackType:"melee",proficient:true,bonus:0,damage:"1",damageType:"zúzó"});
+  }
   const shadowFist = strikes.find(attack => attack.id === fistId);
   const flurryAvailable=(character.monkFlurryRemaining??0)>0;
   const fistBonusBlocked=hasIncapacitatingCondition(character.conditions)||(!flurryAvailable&&(!!strikeBlock||character.turnActionUsage?.bonusAction===true));
@@ -1037,7 +1042,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const hasWarMagic = hasEldritchKnightWarMagic(character);
   const warMagicSource = warMagicSourceChoice === "surge" && !character.fighterActionSurgeUsedThisTurn ? "normal" : warMagicSourceChoice;
   const warMagicOwnTurn = hasWarMagic && character.fighterChampionTurnStarted === true;
-  const trackMonk=monkLevel>0&&!hasWarMagic&&character.fighterChampionTurnStarted===true;
+  const trackMonk= (monkLevel>0||paladinLevel>0)&&!hasWarMagic&&character.fighterChampionTurnStarted===true;
   const budget=attackBudget(character);
   const targets=recentTargets(character.linkedMiniId);
   const chosen=targets.find(t=>t.id===redirectId);
@@ -1284,6 +1289,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   function finishEditing(event: FormEvent) {
     event.preventDefault();
     if (!draft) return;
+    setSmiteHit(null);
     const updated = reconcileMonkState(draft, character);
     if (draft.subclasses?.monk !== character.subclasses?.monk || draft.classId !== character.classId || draft.level !== character.level) {
       clearMonkPrompts();
@@ -1931,7 +1937,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   }
 
   function takeRest(rest: "short" | "long") {
-    if ((hasWarMagic || monkLevel>0) && pendingRolls > 0) return;
+    if ((hasWarMagic || monkLevel>0||paladinLevel>0) && pendingRolls > 0) return;
     clearMonkPrompts();
 
 
@@ -1950,6 +1956,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setBattleMasterAttackOutcome({});
     setPrecisionRolls({});
     setPendingCritical({});
+    setSmiteHit(null);
     setLastResourceUse(null);
     setCharacter((current) => ({
       ...applyRest(current, deriveSheet(current, loadedContent), rest),
@@ -2073,7 +2080,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   }
 
   function startCharacterTurn() {
-    if ((hasWarMagic||monkLevel>0) && pendingRolls > 0) return;
+    if ((hasWarMagic||monkLevel>0||paladinLevel>0) && pendingRolls > 0) return;
+    setSmiteHit(null);
 
 
 
@@ -2144,7 +2152,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   }
 
   function endCharacterTurn() {
-    if ((hasWarMagic||monkLevel>0) && pendingRolls > 0) return;
+    if ((hasWarMagic||monkLevel>0||paladinLevel>0) && pendingRolls > 0) return;
+    setSmiteHit(null);
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
     setCharacter((current) => ({ ...current, monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
@@ -3996,6 +4005,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         }
       }
       setRollLog((previous) => [result, ...previous].slice(0, 20));
+      if(kind!=="damage")setSmiteHit(null);
       if (character.monkShadowStrikePending) setCharacter(current => closeShadowStrike(current, false));
       return result;
     } catch (error) {
@@ -4159,6 +4169,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setPrecisionRolls(previous => ({ ...previous, [attack.id]: { total: result.total, natural: result.natural ?? 0 } }));
       const scoredCriticalHit = result.natural !== undefined &&
         result.natural >= (criticalThreshold ?? 20);
+      if(paladinLevel>=2 && isOnOwnTurn && result.natural!==undefined && result.natural!==1 && attack.attackType==="melee" && !character.activeWildShapeFormId)
+        setSmiteHit({id:attack.id,critical:scoredCriticalHit,time:result.time});
       if(character.subclasses?.monk==="warrior-of-open-hand"){
         setHandHit(handOpportunity(attack.id,result.natural,fistBonus && flurryAvailable));
         setHandTarget("");
@@ -4476,6 +4488,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
     try {
       const damageParts = [damageFormula(character, attack)];
+      const radiantStrike=paladinLevel>=11 && attack.attackType==="melee" && !character.activeWildShapeFormId;
+      if(radiantStrike) damageParts.push("1d8");
       if (maneuverResource) damageParts.push("1d" + maneuverResource.dieSides);
       if (attackContext.appliedManeuver && attackContext.appliedManeuver.dieSides > 0) damageParts.push("1d" + attackContext.appliedManeuver.dieSides);
       if (usesLunging) damageParts.push(`1d${lungingDieSides}`);
@@ -4489,7 +4503,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         : rageDamage;
       const result = await performRoll(
         formula,
-        `${attack.name} sebzése${attack.id===fistId?" · "+attack.damageType:""}${attackContext.appliedManeuver?.id === "feinting-attack" ? " · Cseles támadás" : attackContext.appliedManeuver?.id === "riposte" ? " · Visszavágás" : ""}${hitManeuver ? " · " + hitManeuverName(hitManeuver.id) : ""}${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
+        `${attack.name} sebzése${radiantStrike?" · Sugárzó csapások +1d8":""}${attack.id===fistId?" · "+attack.damageType:""}${attackContext.appliedManeuver?.id === "feinting-attack" ? " · Cseles támadás" : attackContext.appliedManeuver?.id === "riposte" ? " · Visszavágás" : ""}${hitManeuver ? " · " + hitManeuverName(hitManeuver.id) : ""}${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
         "damage",
         critical,
       );
@@ -7095,7 +7109,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         </small>
                         {entry.feature.description && <p>{entry.feature.description}</p>}
                         {resource?.id==="paladin.lay-on-hands"&&<PaladinHands c={character} max={derived.hitPoints.max} left={resource.current} change={setCharacter}/>}
-                        {resource&&["paladin.paladins-smite","paladin.faithful-steed","paladin.channel-divinity"].includes(resource.id)&&
+                    {resource?.id===smitePool&&<small>Mindig előkészítve · Találat után a támadásnál használható.</small>}
+                        {resource&&["paladin.faithful-steed","paladin.channel-divinity"].includes(resource.id)&&
                           <button type="button" disabled={resource.current<=0} onClick={()=>spendFeatureResource(resource)}>
                             {resource.id==="paladin.channel-divinity"?"Közvetítés elszámolása":"Ingyenes használat elszámolása"}
                           </button>}
@@ -10710,8 +10725,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 <span className="ddb-eyebrow">DOBÁSOK</span>
                 <h3>Támadások</h3>
               </div>
-              <button type="button" className="ddb-secondary-button" disabled={(hasWarMagic||monkLevel>0) && pendingRolls > 0} onClick={() => {
-                if(monkLevel>0){
+              <button type="button" className="ddb-secondary-button" disabled={(hasWarMagic||monkLevel>0||paladinLevel>0) && pendingRolls > 0} onClick={() => {
+                  if(monkLevel>0){
                   sourceStrike(null);setMonkStunningHitConfirmed(false);setMonkStunningPendingSave(false);
                   setMonkDeflectCanRedirect(false);setMonkDeflectRemainingDamage(null);setMonkDeflectRedirectRoll(null);
                   setMonkSlowFallRemainingDamage(null);setMonkEvasionRemainingDamage(null);
@@ -10745,7 +10760,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         barbarianZealotFanaticalFocusUsedThisRage: false,
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
-                      ...(hasWarMagic||monkLevel>0 ? { fighterChampionTurnStarted: true } : {}),
+                      ...(hasWarMagic||monkLevel>0||paladinLevel>0 ? { fighterChampionTurnStarted: true, monkAttacksUsed:0,monkOtherAction:false } : {}),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,
                       druidPrimalStrikeUsedThisTurn: false,
@@ -10772,6 +10787,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   setCharacter((current) => ({ ...current, barbarianBerserkerRetaliationUsedThisRound: false }));
                   setBrutalStrikeMessage(null);
                   setPendingCritical({});
+    setSmiteHit(null);
                   setPendingAttackContexts({});
                   setBattleMasterAttackOutcome({});
                   setPrecisionRolls({});
@@ -10792,7 +10808,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   setReactionAttacksOnOwnTurn({});
                 }}>Új kör · körönkénti képességek visszaállítása</button>
             </div>
-              {monkLevel>0&&<small>{trackMonk?"Támadás akció · "+budget.remaining+"/"+budget.total+" támadás maradt":"A számláláshoz indítsd el a saját körödet."}</small>}
+              {(monkLevel>0||paladinLevel>0)&&<small>{trackMonk?"Támadás akció · "+budget.remaining+"/"+budget.total+" támadás maradt":"A számláláshoz indítsd el a saját körödet."}</small>}
             {(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 5 && (
               <section className="ddb-feature-controls" role="status">
                 <strong>Extra Attack · 2 támadás az Attack akcióval</strong>
@@ -11185,7 +11201,22 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         Támadás {signed(attackBonus(character, attack))} ·{" "}
                         {damageFormula(character, attack)}{character.barbarianRageActive && attack.ability === "str" ? ` +${(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 16 ? 4 : (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 9 ? 3 : 2} Dühöngés` : ""} {attack.damageType}
                       </small>
-                        {attack.id===fistId&&<div className="ddb-feature-controls">
+                      {paladinLevel>=11&&attack.attackType==="melee"&&!character.activeWildShapeFormId&&<small> +1d8 sugárzó</small>}
+                      {paladinLevel>=2 && smiteHit?.id===attack.id && !character.turnActionUsage?.bonusAction &&
+                        <PaladinSmite key={smiteHit.time} c={character} slots={derived.spellSlots} critical={smiteHit.critical}
+                          ready={rollReady && pendingRolls===0}
+                          cast={async(slot,special)=>{
+                            const plan=smitePayment(character,slot,special);
+                            const key=slot?.id??smitePool;
+                            if(!plan||pendingRolls>0||!reserveResource(key))return;
+                            try{
+                              const rolled=await performRoll(plan.formula,"Isteni sújtás · "+attack.name+" · sugárzó","damage",smiteHit.critical);
+                              if(!rolled)return;
+                              setCharacter(prev=>smitePayment(prev,slot,special)?.next??prev);
+                              setSmiteHit(null);
+                            }finally{releaseResource(key);}
+                          }}/>}
+                        {monkLevel>0&&attack.id===fistId&&<div className="ddb-feature-controls">
                           {strikeBlock?<small>Harcművészet nem aktív · {strikeBlock}</small>:<>
                             <label className="ddb-inline-edit">Harcművészet
                               <select value={strikeAbility} onChange={e=>setStrikeAbility(e.target.value as typeof strikeAbility)}>

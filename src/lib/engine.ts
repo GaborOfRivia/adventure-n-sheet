@@ -1370,7 +1370,7 @@ export function applyRest(
       ? {concentrationSpell:undefined} : {}),
     monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false,monkElementRounds:0,monkCloakRounds:0,monkSuperiorDefenseRounds:0,
     monkShadowStrikePending:false,monkShadowStepMeleeAdvantage:false,monkShadowDarknessMoveAvailable:false,
-    ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="monk")?{
+    ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="monk"||x.classId==="paladin")?{
       monkAttacksUsed:0,monkOtherAction:false,fighterChampionTurnStarted:false,monkStunningStrikeUsedThisTurn:false,
       turnActionUsage:{action:false,bonusAction:false,reaction:false}
     }:{}),
@@ -1508,7 +1508,7 @@ function deriveSpellSlots(
         casterLevel += classLevel.level;
         break;
       case "half":
-        casterLevel += Math.floor(classLevel.level / 2);
+        casterLevel += rule.id === "paladin" ? Math.ceil(classLevel.level / 2) : Math.floor(classLevel.level / 2);
         break;
       case "third":
         casterLevel += Math.floor(classLevel.level / 3);

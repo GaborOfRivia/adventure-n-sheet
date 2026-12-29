@@ -2,7 +2,7 @@ import {it,expect} from "vitest";
 import {defaultCharacter,type Character} from "@/lib/character";
 import {BUILTIN_CONTENT} from "@/lib/content";
 import {deriveSheet,applyRest} from "@/lib/engine";
-import {useHands} from "./PaladinHands";
+import {smitePayment,smitePool,useHands} from "./PaladinHands";
 
 function paladin(level:number):Character{
   return {...defaultCharacter(),classId:"paladin",level,classLevels:[{classId:"paladin",level}],hp:{current:2,max:10,temp:1},conditions:["poisoned","deafened"]};
@@ -30,4 +30,40 @@ it.each([1,3,10,11,14,20])("scales pools and recovers at paladin level %i",level
   expect(short.resources?.featureUses?.[hands]).toBe(0);
   if(level>=3)expect(short.resources?.featureUses?.[channel]).toBe(1);
   expect(applyRest(c,sheet,"long").resources?.featureUses?.[hands]).toBe(level*5);
+});
+
+it("matches all 20 levels of the 2024 Paladin spell slot table",()=>{
+  const rows=[[2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,2]];
+  for(let n=1;n<=20;n++){
+    expect(deriveSheet(paladin(n),[BUILTIN_CONTENT]).spellSlots.map(s=>s.max)).toEqual(rows[Math.floor((n-1)/2)]);
+  }
+});
+it("shares the bonus action between healing and smiting and rejects incapacitation",()=>{
+  const c=paladin(2);
+  const healed=useHands(c,10,1,[],true);
+  expect(healed.turnActionUsage?.bonusAction).toBe(true);
+  expect(smitePayment(healed,undefined,false)).toBeNull();
+  const hit=smitePayment(c,undefined,false)!;
+  expect(hit.formula).toBe("2d8");
+  expect(useHands(hit.next,10,1,[],true)).toBe(hit.next);
+  c.conditions=["stunned"];
+  expect(useHands(c,10,1,[],true)).toBe(c);
+  expect(smitePayment(c,undefined,false)).toBeNull();
+  expect(smitePayment(paladin(1),undefined,true)).toBeNull();
+});
+it("spends one free use per long rest and tracks upcasting separately",()=>{
+  const c=paladin(5);
+  const hit=smitePayment(c,undefined,true)!;
+  expect(hit.formula).toBe("3d8");
+  const short=applyRest(hit.next,deriveSheet(hit.next,[BUILTIN_CONTENT]),"short");
+  expect(smitePayment(short,undefined,false)).toBeNull();
+  const slot=deriveSheet(short,[BUILTIN_CONTENT]).spellSlots[1]!;
+  const paid=smitePayment(short,slot,true)!;
+  expect(paid.formula).toBe("4d8");
+  expect(paid.next.resources?.spellSlots?.[slot.id]).toBe(1);
+  expect(paid.next.resources?.featureUses?.[smitePool]).toBe(0);
+  expect(smitePayment(short,{...slot,current:0},false)).toBeNull();
+  const long=applyRest(paid.next,deriveSheet(paid.next,[BUILTIN_CONTENT]),"long");
+  expect(smitePayment(long,undefined,false)?.formula).toBe("2d8");
+  expect(long.resources?.spellSlots?.[slot.id]).toBe(2);
 });
