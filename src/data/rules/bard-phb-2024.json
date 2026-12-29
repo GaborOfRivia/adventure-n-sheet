@@ -676,7 +676,11 @@
         "bard",
         "druid",
         "ranger"
-      ]
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "cha"
+      }
     },
     {
       "id": "cloud-of-daggers",

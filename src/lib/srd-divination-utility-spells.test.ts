@@ -21,9 +21,9 @@ describe("PHB 2024 – részletes érzékelő és közüzemi varázslatok", () =
 
   it("explains the limits of Find Traps", () => {
     const description = spell("find-traps")?.description ?? "";
-    expect(description).toContain("általad látott csapdák");
+    expect(description).toContain("látóvonaladba eső");
     expect(description).toContain("pontos helyét");
-    expect(description).toContain("hatástalanításuk módját");
+    expect(description).toContain("veszély általános jellegét");
   });
 
   it("describes Continual Flame as permanent until dispelled and non-heat-producing", () => {

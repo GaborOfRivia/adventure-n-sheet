@@ -30,7 +30,7 @@ describe("PHB 2024 – részletes érzékelő és támogató varázslatok", () =
   it("locates familiar or category-matched objects and respects lead blocking", () => {
     const description = spell("locate-object")?.description ?? "";
     expect(description).toContain("1000 lábon belül");
-    expect(description).toContain("legalább 30 láb távolságból");
+    expect(description).toContain("legfeljebb 30 láb távolságból");
     expect(description).toContain("ólom");
   });
 

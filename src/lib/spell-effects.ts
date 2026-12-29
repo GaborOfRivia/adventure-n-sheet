@@ -2,6 +2,7 @@ import { advanceSpellDuration } from "./spell-duration";
 import { DAMAGE_TYPES, type ActiveDefense, type DamageType } from "./character";
 
 export interface ActiveSpellEffect {
+  arrowsLeft?: number;
   spellId: string;
   name: string;
   duration?: string;
@@ -107,3 +108,11 @@ export function adjustAidHitPoints(hp: HitPointValues, delta: number): HitPointV
     max: Math.max(1, hp.max + delta),
   };
 }
+
+export function triggerCordon(effects:ActiveSpellEffect[]){
+  return effects.flatMap(e=>{
+    if(e.spellId!=="cordon-of-arrows"||!e.arrowsLeft)return [e];
+    return e.arrowsLeft===1?[]:[{...e,arrowsLeft:e.arrowsLeft-1}];
+  });
+}
+export const messengerHours=(slot:number)=>24+48*(slot-2);

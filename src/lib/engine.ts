@@ -809,7 +809,8 @@ export function deriveSheet(
     ? monkShadowArtsDarkvisionRange(monkLevel, baseDarkvision)
     : null;
   const gloom=character.subclasses?.ranger==="gloom-stalker"?(classLevelMap.ranger??0):0;
-  const darkvisionFeet = (shadowDarkvision ?? baseDarkvision)+(gloom>=3?60:0);
+  const timedSelf=(id:string)=>character.activeSpellEffects?.some(e=>e.spellId===id&&e.targetIsSelf&&e.remainingSeconds>0);
+  const darkvisionFeet = Math.max((shadowDarkvision ?? baseDarkvision)+(gloom>=3?60:0),timedSelf("darkvision")?150:0);
   const activeWildShapeForm = character.activeWildShapeFormId
     ? character.wildShapeForms?.find((form) => form.id === character.activeWildShapeFormId)
     : undefined;
@@ -1192,7 +1193,7 @@ export function deriveSheet(
   const shieldOfFaithOnSelf =
     (character.concentrationSpell?.spellId === "shield-of-faith" && character.concentrationSpell.targetIsSelf === true) ||
     character.warGodsBlessing?.shieldOfFaith?.targetIsSelf === true;
-  const barkskinOnSelf = character.concentrationSpell?.spellId === "barkskin" && character.concentrationSpell.targetIsSelf === true;
+  const barkskinOnSelf = timedSelf("barkskin") || character.concentrationSpell?.spellId === "barkskin" && character.concentrationSpell.targetIsSelf === true;
   const shieldBonus = activeWildShapeForm
     ? 0
     : equipmentState.usingShield
