@@ -5,19 +5,29 @@ import {SKILLS} from "@/lib/rules";
 import {WEAPON_CATALOG} from "@/lib/weapons";
 import {languages2024} from "@/lib/rangerKit";
 import {takeRogueKit} from "@/lib/rogueKit";
-import {rogueBonus,rogueLevel,strikeOptions,luckId} from "@/lib/rogue";
+import {takeAssassinTools,assassinLevel,rogueBonus,rogueLevel,strikeOptions,luckId} from "@/lib/rogue";
 import traits from "@/data/rules/rogue-class-2024.json";
 
-export const blankSneak={enabled:false,ally:false,kit:false,effects:[] as string[]};
-export function RoguePanel({c,d,change,plan,setPlan,busy}:{
+export const blankSneak={first:false,before:false,enabled:false,ally:false,kit:false,effects:[] as string[]};
+export function RoguePanel({c,d,change,plan,setPlan,busy,poisonRoll}:{
  c:Character;d:DerivedSheet;change:Dispatch<SetStateAction<Character>>;
- plan:typeof blankSneak;setPlan:(p:typeof blankSneak)=>void;busy:boolean;
+ plan:typeof blankSneak;setPlan:(p:typeof blankSneak)=>void;busy:boolean;poisonRoll:()=>void;
 }){
- const n=rogueLevel(c),dice=Math.ceil(n/2);
+ const assassin=assassinLevel(c),n=rogueLevel(c),dice=Math.ceil(n/2);
  const cost=strikeOptions.reduce((sum,o)=>sum+(plan.effects.includes(o.id)?o.cost:0),0);
  const patch=(p:Partial<Character>)=>change(prev=>({...prev,...p}));
  const dc=8+d.proficiencyBonus+d.abilities.dex.modifier;
  return <section className="ddb-card">
+ {assassin>0&&<details className="book-management">
+ <summary>Orgyilkos · Kezdeményezés előnnyel</summary>
+ {!c.assassinTools&&<button type="button" disabled={busy||(c.equipment?.length??0)>198} onClick={()=>change(takeAssassinTools)}>Álcázó- és méregkeverő készlet átvétele</button>}
+ <label><input type="checkbox" disabled={busy} checked={plan.first} onChange={e=>setPlan({...plan,first:e.target.checked,before:false})}/>Következő támadás · első forduló (+{assassin} Orvtámadáskor)</label>
+ {plan.first&&<label><input type="checkbox" disabled={busy} checked={plan.before} onChange={e=>setPlan({...plan,before:e.target.checked})}/>A célpontnak még nem volt köre · Előny</label>}
+ {assassin>=9&&<p>Biztos célzás után mozoghatsz. Egy óra megfigyelés után hibátlanul utánzod a beszédet és a kézírást.</p>}
+ {assassin>=13&&<><p>Mérgezés · Állóképesség-mentő NF {dc}. Minden kudarc után külön dobj. A méregellenállás nem érvényesül.</p>
+ <button type="button" disabled={busy} onClick={poisonRoll}>Elbukott mentő · 2d6 méreg</button></>}
+ {assassin>=17&&<p>Halálos csapás · Állóképesség-mentő NF {dc}</p>}
+ </details>}
  <details><summary>Zsivány · Szakértelem és felszerelés</summary>
  <div className="ddb-feature-controls">
  {c.classLevels[0]?.classId==="rogue"?!c.rogueKit&&<details><summary>Kezdőfelszerelés · egyszeri választás</summary>
@@ -38,10 +48,10 @@ export function RoguePanel({c,d,change,plan,setPlan,busy}:{
  <div className="ddb-feature-controls">
  {n>=2&&<details><summary>Bónuszakció · {c.rogueBonus??"Ravasz akció"}</summary>
  {["Rohanás","Kivonulás","Rejtőzés",...(n>=3?["Biztos célzás"]:[])].map(a=><button type="button" key={a} disabled={busy||rogueBonus(c,a)===c}
- onClick={()=>{if(a!=="Biztos célzás"||window.confirm("Még nem mozogtál ebben a körben? A sebességed a kör végéig 0 lesz."))change(prev=>rogueBonus(prev,a))}}>{a}</button>)}
+ onClick={()=>{if(a!=="Biztos célzás"||window.confirm(assassin>=9?"Még nem mozogtál ebben a körben? Célzás után mozoghatsz.":"Még nem mozogtál ebben a körben? A sebességed a kör végéig 0 lesz."))change(prev=>rogueBonus(prev,a))}}>{a}</button>)}
  <small>A mozgást és a rejtőzés próbáját külön kezeld.</small></details>}
  {c.rogueUsed?<><strong>Orvtámadás felhasználva</strong>{!c.fighterChampionTurnStarted&&<button type="button" disabled={busy} onClick={()=>patch({rogueUsed:false})}>Másik lény köre kezdődött</button>}</>:
- <><label><input type="checkbox" checked={plan.enabled} onChange={e=>setPlan(e.target.checked?{...plan,enabled:true}:blankSneak)}/>Orvtámadás · {dice-cost}d6</label>
+ <><label><input type="checkbox" checked={plan.enabled} onChange={e=>setPlan(e.target.checked?{...plan,enabled:true}:{...blankSneak,first:plan.first,before:plan.before})}/>Orvtámadás · {dice-cost}d6</label>
  {plan.enabled&&<>
  <small>Előnnyel vagy az alábbi feltétellel. Csak finom vagy távolsági fegyver találatakor.</small>
  <label><input type="checkbox" checked={plan.ally} onChange={e=>setPlan({...plan,ally:e.target.checked})}/>Cselekvőképes szövetséges a célpont 5 lábán belül</label>
