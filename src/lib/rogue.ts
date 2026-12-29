@@ -44,8 +44,8 @@ export function assassinLevel(c:Character){
 }
 
 export function takeAssassinTools(c:Character):Character{
- if(!assassinLevel(c)||c.assassinTools||c.equipment.length>198)return c;
- const equipment=[...c.equipment];
+ if(!assassinLevel(c)||c.assassinTools||(c.equipment?.length??0)>198)return c;
+ const equipment=[...(c.equipment??[])];
  for(const [itemId,name,weight] of [["disguise-kit","Álcázókészlet",3],["poisoners-kit","Méregkeverő készlet",2]] as const){
    equipment.push({id:"assassin-"+itemId,itemId,name,weight,quantity:1,slot:"other",kind:"gear",equipped:false});
  }
