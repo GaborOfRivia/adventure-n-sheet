@@ -96,6 +96,10 @@ export function paladinBook(c: Character) {
     const glory=["guiding-bolt","heroism","enhance-ability","magic-weapon","haste","protection-from-energy","compulsion","freedom-of-movement","legend-lore","yolandes-regal-presence"];
     automatic.push(...glory.slice(0,2*Math.ceil(level/4)));
   }
+  if(c.subclasses?.paladin==="oath-of-vengeance" && level>=3){
+    const vengeance=["bane","hunters-mark","hold-person","misty-step","haste","protection-from-energy","banishment","dimension-door","hold-monster","scrying"];
+    automatic.push(...vengeance.slice(0,2*Math.ceil(level/4)));
+  }
   const choices=paladinList.slice(0,Math.ceil(level/4)).flat().filter(id=>!automatic.includes(id));
   const manual=[...new Set(c.paladinPrepared)].filter(id=>choices.includes(id)).slice(0,limit);
   return {limit,automatic,choices,manual};
@@ -122,6 +126,7 @@ function smite(id:string,name:string,damageFormula:string,damageType:string,extr
 }
 const focus="Összpontosítás, legfeljebb 1 perc";
 export const paladinExtras=[
+  {id:"hunters-mark",level:1,name:"Vadász jele",school:"Jóslás",classes:["ranger"],range:"90 láb",duration:"1 óra",concentration:true,damageFormula:"1d6",damageType:"erő",description:"Jelölj meg egy látható lényt. Amikor támadódobással eltalálod, további 1d6 erősebzést okozol neki. A felkutatásához végzett Bölcsesség (Észlelés vagy Túlélés) próbákra előnyt kapsz. Ha a célpont 0 HP-ra kerül, bónuszakcióval átviheted a jelet egy másik, hatótávon belüli látható lényre. A koncentráció 3–4. szintű varázslathely esetén legfeljebb 8 óráig, 5. vagy magasabb szinten 24 óráig tarthat."},
   {id:"haste",level:3,name:"Gyorsítás",school:"Átalakítás",classes:["sorcerer","wizard"],castingTime:"1 akció",range:"30 láb",duration:"1 perc",concentration:true,components:{verbal:true,somatic:true,material:true,materialDescription:"egy forgács édesgyökér"},description:"Egy látható, beleegyező lény sebessége megduplázódik, +2 VF-et kap, és előnnyel dob Ügyesség-mentőket. Minden körében további egy akciót használhat egyetlen támadásra, rohanásra, kivonulásra, elrejtőzésre vagy tárgyhasználatra. A hatás végén a következő köre végéig cselekvésképtelen, sebessége 0."},
   {id:"ensnaring-strike",name:"Gúzsba kötő csapás",level:1,school:"Idézés",duration:"1 perc",concentration:true,classes:["ranger"],damageFormula:"1d6",damageType:"szúró",saveOrAttack:{type:"save",ability:"str"},description:"Közvetlenül egy lény elleni fegyveres találat után idézhetsz indákat. A célpont Erő-mentőt dob, Nagy vagy nagyobb méret esetén előnnyel. Sikerrel a varázslat véget ér. Kudarc esetén a célpont lekötözött, és minden saját köre elején 1d6 szúró sebzést szenved. Ő vagy egy őt elérő lény akcióként Erő (Atlétika) próbát tehet a varázslatod mentő NF-je ellen. Sikerrel a varázslat megszűnik. Az első felett varázslathelyszintenként további 1d6 a sebzés."},
   smite("divine-smite","Isteni sújtás","2d8","sugárzó","Élőholt vagy démoni lény ellen további 1d8."),
