@@ -296,6 +296,10 @@ export interface Character {
   paladinLightUsed?: boolean;
   sacredWeapon?: {id:string;weapon:string;rounds:number};
   devotionCover?: boolean;
+  sentinelArmed?: boolean;
+  sentinelSpent?: boolean;
+  elderRounds?: number;
+  elderSpent?: boolean;
   nimbusRounds?: number;
   nimbusSpent?: boolean;
   paladinGuard?: {id:string;name:string};
@@ -1330,6 +1334,10 @@ export function normalizeCharacter(
     sacredWeapon:subclasses.paladin==="oath-of-devotion" && typeof r.sacredWeapon?.id==="string" && typeof r.sacredWeapon.weapon==="string" && Number.isInteger(r.sacredWeapon.rounds) && r.sacredWeapon.rounds>0 ? {...r.sacredWeapon,rounds:Math.min(100,r.sacredWeapon.rounds)}:undefined,
     devotionCover:subclasses.paladin==="oath-of-devotion" && r.devotionCover===true,
     nimbusRounds:subclasses.paladin==="oath-of-devotion" && Number.isInteger(r.nimbusRounds)?Math.min(100,Math.max(0,r.nimbusRounds??0)):0,
+    sentinelSpent:r.sentinelSpent===true,
+    sentinelArmed:subclasses.paladin==="oath-of-the-ancients" && palLevel>=15 && r.sentinelSpent!==true && r.sentinelArmed===true,
+    elderSpent:r.elderSpent===true,
+    elderRounds:subclasses.paladin==="oath-of-the-ancients" && palLevel>=20 && Number.isInteger(r.elderRounds)?Math.min(10,Math.max(0,r.elderRounds??0)):0,
     nimbusSpent:r.nimbusSpent===true,
     paladinGuard:paladinStyle==="protection" && typeof r.paladinGuard?.name==="string" && typeof r.paladinGuard.id==="string" ? r.paladinGuard:undefined,
     paladinWeapons:palLevel && Array.isArray(r.paladinWeapons)?r.paladinWeapons.slice(0,2).map((id,i,all)=>
