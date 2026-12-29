@@ -296,6 +296,9 @@ export interface Character {
   paladinLightUsed?: boolean;
   sacredWeapon?: {id:string;weapon:string;rounds:number};
   devotionCover?: boolean;
+  enmity?: {id:string;name:string;rounds:number};
+  angelRounds?: number;
+  angelSpent?: boolean;
   athleteRounds?: number;
   legendRounds?: number;
   legendSpent?: boolean;
@@ -1340,6 +1343,10 @@ export function normalizeCharacter(
     sacredWeapon:subclasses.paladin==="oath-of-devotion" && typeof r.sacredWeapon?.id==="string" && typeof r.sacredWeapon.weapon==="string" && Number.isInteger(r.sacredWeapon.rounds) && r.sacredWeapon.rounds>0 ? {...r.sacredWeapon,rounds:Math.min(100,r.sacredWeapon.rounds)}:undefined,
     devotionCover:subclasses.paladin==="oath-of-devotion" && r.devotionCover===true,
     nimbusRounds:subclasses.paladin==="oath-of-devotion" && Number.isInteger(r.nimbusRounds)?Math.min(100,Math.max(0,r.nimbusRounds??0)):0,
+    enmity:subclasses.paladin==="oath-of-vengeance" && palLevel>=3 && typeof r.enmity?.id==="string" && r.enmity.id && typeof r.enmity.name==="string" && r.enmity.name.trim() && Number.isInteger(r.enmity.rounds) && r.enmity.rounds>0
+      ? {id:r.enmity.id,name:r.enmity.name.slice(0,100),rounds:Math.min(10,r.enmity.rounds)}:undefined,
+    angelSpent:r.angelSpent===true,
+    angelRounds:subclasses.paladin==="oath-of-vengeance" && palLevel>=20 && Number.isInteger(r.angelRounds)?Math.min(100,Math.max(0,r.angelRounds??0)):0,
     athleteRounds:subclasses.paladin==="oath-of-glory" && palLevel>=3 && Number.isInteger(r.athleteRounds)?Math.min(600,Math.max(0,r.athleteRounds??0)):0,
     legendRounds:subclasses.paladin==="oath-of-glory" && palLevel>=20 && Number.isInteger(r.legendRounds)?Math.min(100,Math.max(0,r.legendRounds??0)):0,
     legendSpent:r.legendSpent===true,
