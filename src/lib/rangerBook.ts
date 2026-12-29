@@ -276,9 +276,11 @@ export const rangerExtras=[
 export function rangerBook(c:Character){
   const n=c.classLevels.find(row=>row.classId==="ranger")?.level??0;
   const limit=[0,2,3,4,5,6,6,7,7,9,9,10,10,11,11,12,12,14,14,15,15][n]??0;
-  const choices=rangerList.slice(0,Math.ceil(n/4)).flat().filter(id=>id!=="hunters-mark");
+  const automatic=c.subclasses?.ranger==="fey-wanderer"&&n>=3?
+    ["charm-person","misty-step","summon-fey","dimension-door","mislead"].slice(0,Math.ceil(n/4)):[];
+  const choices=rangerList.slice(0,Math.ceil(n/4)).flat().filter(id=>id!=="hunters-mark"&&!automatic.includes(id));
   const manual=[...new Set(c.rangerPrepared)].filter(id=>choices.includes(id)).slice(0,limit);
-  return {limit,manual,choices};
+  return {limit,manual,choices,automatic};
 }
 export function prepareRanger(c:Character,id:string,out?:string):Character{
   const {limit,manual,choices}=rangerBook(c);
