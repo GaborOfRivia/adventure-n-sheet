@@ -493,7 +493,7 @@
           "name": "Nyitott tenyér technika",
           "level": 3,
           "activation": "free",
-          "description": "Csapások sorozata találatakor válassz: a célpont nem tehet lehetőség szerinti támadást; ERŐ mentő híján 15 lábbal távolodik; vagy ÜGY mentő híján Földre kerül.",
+          "description": "A Csapások sorozata minden találatakor választhatsz egy hatást. Megzavaráskor a célpont a következő köre kezdetéig nem végezhet alkalmi támadást. Sikertelen Erő mentőnél legfeljebb 15 lábbal ellökheted, vagy sikertelen Ügyesség mentőnél feldöntheted.",
           "effects": []
         },
         {
@@ -514,7 +514,7 @@
           "name": "Fürge lépés",
           "level": 11,
           "activation": "bonus",
-          "description": "Szél lépését azonnal használhatod egy másik bónuszakció után is.",
+          "description": "Egy másik bónuszakció után azonnal használhatod a Szél lépte képességet.",
           "effects": []
         },
         {
@@ -522,14 +522,8 @@
           "name": "Rezgő tenyér",
           "level": 17,
           "activation": "free",
-          "description": "Puszta kezes találatkor 4 Fókuszpontért legfeljebb Szerzetes-szint napig tartó rezgéseket keltesz. Ugyanazon létsíkon, egy támadás helyett vagy cselekvéssel feloldva: KON mentő, bukásra 10d12 Erő sebzés, sikerre fele. Egyszerre egy célpont; ártalmatlanul megszüntethető.",
-          "effects": [
-            {
-              "type": "roll",
-              "label": "Rezgő tenyér · Erő sebzés",
-              "formula": "10d12"
-            }
-          ]
+          "description": "Pusztakezes találatkor 4 fókuszpontért egy célpontban a szerzetesi szinteddel azonos számú napig rezgéseket kelthetsz. Azonos létsíkon egy akcióval vagy a saját körödben egy támadás helyett feloldhatod őket. A célpont sikertelen Állóképesség mentőnél 10d12 erősebzést kap, siker esetén a felét. Ártalmatlanul is megszüntetheted a hatást.",
+          "effects": []
         }
       ]
     }
