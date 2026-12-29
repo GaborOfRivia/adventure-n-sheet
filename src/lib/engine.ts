@@ -4,7 +4,7 @@ import type { ClassRule, ContentPack, FeatureEffect, RuleFeature, SpellRule } fr
 import { clericDomainSpellIds } from "./cleric-spellbook";
 import { druidNatureWardResistance } from "./wild-shape";
 import { eldritchKnightSpellSlots } from "./eldritch-knight-spellbook";
-import { DAMAGE_TYPES } from "./character";
+import { devoted, DAMAGE_TYPES } from "./character";
 import { monkSuperiorDefenseResists, monkShadowArtsDarkvisionRange, monkUnarmoredMovementBonus } from "./monk";
 
 export interface FormulaContext {
@@ -1107,6 +1107,9 @@ export function deriveSheet(
   if(attuned&&monkLevel>=17)damageResistances.push(character.monkElement??"fire");
   const paladinAura=paladinAuraState(classLevelMap.paladin??0, abilities.cha.modifier, isIncapacitated || character.hp.current<=0);
   const conditions=new Set(character.conditions??[]);
+  const devotion=devoted(character,7)&&paladinAura.active;
+  const halfCover=devotion&&devoted(character,15)&&character.devotionCover;
+  if(devotion)conditions.delete("charmed");
   if(paladinAura.courage) conditions.delete("frightened");
   if(cloak)conditions.add("invisible");
   for (const condition of conditions) {
@@ -1165,7 +1168,7 @@ export function deriveSheet(
   const armorClass = Math.max(
     baseArmorClass + (paladinStyle==="defense" && wearingArmor && !activeWildShapeForm ? 1 : 0) + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
     barkskinOnSelf ? 17 : 0,
-  ) + (psiBulwarkSelf ? 2 : 0);
+  ) + (psiBulwarkSelf || halfCover ? 2 : 0);
   const initiative =
     setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0);
   const fastMovementBonus = barbarianLevel >= 5 && !wearingHeavyArmor ? 10 : 0;
@@ -1208,7 +1211,7 @@ export function deriveSheet(
         ability,
         {
           proficiency,
-          bonus: paladinAura.bonus + (beastBonus === undefined ? characterBonus : Math.max(characterBonus, beastBonus)) + (ability === "dex" && psiBulwarkSelf ? 2 : 0),
+          bonus: paladinAura.bonus + (beastBonus === undefined ? characterBonus : Math.max(characterBonus, beastBonus)) + (ability === "dex" && (psiBulwarkSelf || halfCover) ? 2 : 0),
         },
       ];
     }),
@@ -1380,6 +1383,7 @@ export function applyRest(
     ...character,
     paladinSwap:rest==="long" || character.paladinSwap,
     paladinWeaponLocks:rest==="long"?[]:character.paladinWeaponLocks,
+    sacredWeapon:undefined,devotionCover:false,nimbusRounds:0,nimbusSpent:rest==="long"?false:character.nimbusSpent,
     paladinSenseRounds:0,paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,
     monkSelfRestorationUsedThisTurn:false,
     monkShadowDarknessActive:false,
