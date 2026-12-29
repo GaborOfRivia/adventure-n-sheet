@@ -763,7 +763,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           dice: shared.dice.map((die, index) => ({ ...die, values: shared.values[index] ?? [] })),
           modifier: shared.modifier,
           total: shared.total,
-          kind: shared.sheetKind && ["attack","damage","initiative","check","skill","save"].includes(shared.sheetKind) ? shared.sheetKind : shared.kind,
+          kind: shared.sheetKind && ["attack","damage","initiative","check","skill","save","heal"].includes(shared.sheetKind) ? shared.sheetKind : shared.kind,
           characterName: typeof shared.characterName === "string" ? shared.characterName : undefined,
           criticalThreshold: shared.criticalThreshold === 18 || shared.criticalThreshold === 19 ? shared.criticalThreshold : 20,
           mode: shared.mode === "adv" ? "advantage" : shared.mode === "dis" ? "disadvantage" : "normal",
@@ -3756,7 +3756,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         ? [...derived.rollAdjustments, { type: "advantage" as const, on: "attack", source: "Holdfénylépés" }]
         : derived.rollAdjustments;
       const attackAdjustments = shadowStepAdvantage ? [...rollAdjustments, { type: "advantage" as const, on: target, source: "Árnyéklépés" }] : rollAdjustments;
-      const mode = kind === "damage" ? "normal" : resolveRollMode(battleMasterAdvantage ? [...attackAdjustments, { type: "advantage" as const, on: target, source: "Cseles támadás" }] : attackAdjustments, target, modeOverride ?? rollMode);
+      const mode = kind === "damage" || kind === "heal" ? "normal" : resolveRollMode(battleMasterAdvantage ? [...attackAdjustments, { type: "advantage" as const, on: target, source: "Cseles támadás" }] : attackAdjustments, target, modeOverride ?? rollMode);
       const rolledResult = await roll(rollFormula, maneuverApplied ? label + " · " + maneuverLabel : label, { kind, mode, critical });
       if (maneuverApplied && ambushResource) {
         setCharacter((current) => ({
