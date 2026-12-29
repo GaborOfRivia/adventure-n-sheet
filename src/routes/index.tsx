@@ -1,11 +1,11 @@
 import {paladinBook,preparePaladin} from "@/lib/paladinSpells";
-import {afterLightAttack,lightFollowUp,thrownBonus,greatWeapon,choosePaladinWeapon,paladinStyleActive,reconcileMonkState,manualAbilityLimit} from "@/lib/character";
+import {devoted,sacred,afterLightAttack,lightFollowUp,thrownBonus,greatWeapon,choosePaladinWeapon,paladinStyleActive,reconcileMonkState,manualAbilityLimit} from "@/lib/character";
 import {fleetStepReady,handOpportunity,startPalm,endPalm,palmDay,attackBudget,canAttack,eligibleStun,recoverPerfectFocus,survivorSave} from "@/lib/monkTurn";
 import {recentTargets} from "@/components/monkTargets";
 import {artsBlock,elements as strikeElements,fistId,monkStrikes,spendFlurry,recordMonkAttack,mercyStrike} from "@/lib/monkStrikes";
 import {monkMartialArtsDieSides} from "@/lib/monk";
 import {elementStart,epitomeActive,strideHit,empoweredHit,shadowStep,canShadowStrike,closeShadowStrike,mercyHeal,monkAction,bodyPool,mercyPool} from "@/lib/monkActions";
-import {PaladinGuard,PaladinPower,channelPool,nearby,PaladinHands,PaladinSmite,smitePayment,smitePool} from "@/components/PaladinHands";
+import {sanctify,tickDevotion,holyNimbus,PaladinGuard,PaladinPower,channelPool,nearby,PaladinHands,PaladinSmite,smitePayment,smitePool} from "@/components/PaladinHands";
 import {activeHero,startCharacterEditor} from "@/lib/accountHeroes";
 import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
 import { pickMapPoint, cancelMapPointPicker } from "@/lib/map-point-picker";
@@ -461,6 +461,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [precisionRolls, setPrecisionRolls] = useState<Record<string, { total: number; natural: number; adjusted?: number }>>({});
   const [battleMasterAttackOutcome, setBattleMasterAttackOutcome] = useState<Record<string, "hit" | "miss" | undefined>>({});
   const [pendingCritical, setPendingCritical] = useState<Record<string, boolean>>({});
+  const [sacredChoice,chooseSacred]=useState("");
   const [smiteHit,setSmiteHit]=useState<{id:string;great:boolean;critical:boolean;time:number}|null>(null);
   const [throwMode,setThrowMode]=useState<Record<string,boolean>>({});
   const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { thrown?:number;great?:boolean;strike?:Character["attacks"][number]; actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; appliedManeuver?: { id: OpeningManeuver | "sweeping-attack"; dieSides: number } }>>({});
@@ -1032,6 +1033,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [elementHit,setElementHit]=useState<{type:string;critical:boolean;own:boolean;confirmed:boolean}|null>(null);
   const strikeBlock=artsBlock(character);
   const strikes=[...monkStrikes(character,activeAttacks(character),monkLevel,derived.abilities.str.modifier,derived.abilities.dex.modifier,{ability:strikeAbility,dice:strikeDice,type:strikeType})];
+  const charmWard=devoted(character,7)&&derived.paladinAura.active;
+  const nimbus=devoted(character,20)&&derived.paladinAura.active&&!!character.nimbusRounds;
+  const fifthSlot=derived.spellSlots.find(s=>s.level===5);
   const paladinLevel=character.classLevels.find(row=>row.classId==="paladin")?.level??0;
   useEffect(()=>{
     if(character.paladinSenseRounds && (paladinLevel<3 || character.hp.current<=0 || hasIncapacitatingCondition(character.conditions))){
@@ -2051,7 +2055,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
   function toggleCondition(condition: ConditionId) {
     setCharacter((current) => {
-      if(condition==="frightened" && derived.paladinAura.courage && !current.conditions.includes(condition))return current;
+      if(((condition==="charmed"&&charmWard)||(condition==="frightened" && derived.paladinAura.courage)) && !current.conditions.includes(condition))return current;
       const druidLevel = current.classLevels.find((item) => item.classId === "druid")?.level ?? 0;
       if (condition === "poisoned" && druidNatureWardPoisonedImmunity(druidLevel, current.subclasses?.druid)) return current;
       const barbarianLevel = current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
@@ -2129,7 +2133,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setCharacter((current) => ({
       ...current,
       paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,
-        paladinSenseRounds:tickDivineSense(current),
+        paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),
       monkAttacksUsed:0,monkOtherAction:false,
       fighterEldritchStrikeTargets: (current.fighterEldritchStrikeTargets ?? []).map(mark => ({ ...mark, turnStartsRemaining: mark.turnStartsRemaining - 1 })).filter(mark => mark.turnStartsRemaining > 0),
       psiWarriorStrikeUsedThisTurn: false,
@@ -3233,6 +3237,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       }));
     }
     if(smiting)setSmiteHit(null);
+    if(spell.id==="divine-smite"&&devoted(character,15))setCharacter(prev=>({...prev,devotionCover:true}));
     if(prayerBonus)setCharacter(prev=>({...prev,turnActionUsage:{...(prev.turnActionUsage??{action:false,reaction:false}),bonusAction:true}}));
     const timedDurationSeconds = spell.concentration ? undefined : spellDurationSeconds(spell.duration);
     if (spell.concentration || timedDurationSeconds) {
@@ -3822,7 +3827,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setPendingRolls((count) => count + 1);
     setRollError("");
     try {
-      const rollAdjustments = kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true
+      const holyWard=nimbus&&kind==="save"&&!isConcentrationSave&&target.startsWith("save.")&&window.confirm("Élőholt vagy démoni lény kényszeríti ki a mentődobást? Igen esetén a Szent ragyogás előnyt ad.");
+      const rollAdjustments = holyWard?[...derived.rollAdjustments,{type:"advantage" as const,on:target,source:"Szent ragyogás"}]:kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true
         ? [...derived.rollAdjustments, { type: "advantage" as const, on: "attack", source: "Holdfénylépés" }]
         : derived.rollAdjustments;
       const attackAdjustments = shadowStepAdvantage ? [...rollAdjustments, { type: "advantage" as const, on: target, source: "Árnyéklépés" }] : rollAdjustments;
@@ -4131,6 +4137,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const fistBonus=!shadowFollowUp && attack.id===fistId&&attackActionType==="bonusAction";
     if(fistBonus&&fistBonusBlocked)return;
     const isReactionAttack = attackActionType === "reaction";
+    const blessWeapon=sacredChoice===attack.id&&attackActionType==="action"&&!extraLight&&!psiBonusAttack&&!shadowFollowUp;
+    const attacker=blessWeapon?sanctify(character,attack):character;
+    if(blessWeapon&&attacker===character){setRollError("A Szent fegyver most nem aktiválható.");return;}
     const countMonk=!extraLight&&trackMonk&&attackActionType==="action";
     if(countMonk&&!canAttack(character)){setRollError("Nincs több támadásod ebben az akcióban.");return;}
     const trackedEldritchKnightAction = !extraLight && warMagicOwnTurn && attackActionType === "action";
@@ -4180,7 +4189,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if (warMagicAttackLock && !reserveResource(warMagicAttackLock)) { if (opening) releaseResource("battle-master-ambush"); return; }
     try {
     const result = await performRoll(
-      `1d20${signed(attackBonus(character, attack))}`,
+      `1d20${signed(attackBonus(attacker, attack))}`,
       `${attack.name} támadása${follow?" · Könnyű fegyver extra támadása":""}${opening ? " · " + (opening.id === "feinting-attack" ? "Cseles támadás" : "Visszavágás") + " · " + opening.target.trim() : ""}${usesBrutalStrike ? " · Brutális csapás (előny nélkül)" : ""}`,
       "attack",
       false,
@@ -4194,6 +4203,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       usesShadowStepAdvantage && !usesBrutalStrike,
     );
     if (result) {
+      if(blessWeapon){setCharacter(prev=>sanctify(prev,attack));chooseSacred("");}
       if (character.subclasses?.monk === "warrior-of-mercy") {
         setMercyHit(mercyStrike(attack.id, result.natural, fistBonus && flurryAvailable, !!character.monkMercyFlurryHarmWindowActive));
         setMonkMercyHarmHitConfirmed(false);
@@ -4527,6 +4537,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
 
     try {
+      if(sacred(character,attack)&&window.confirm("A Szent fegyver sebzése sugárzó legyen az eredeti helyett?"))attack={...attack,damageType:"sugárzó"};
       const damageParts = [damageFormula(character, attack)];
       if(attackContext.thrown)damageParts.push(String(attackContext.thrown));
       const radiantStrike=paladinLevel>=11 && attack.attackType==="melee" && !character.activeWildShapeFormId;
@@ -4544,7 +4555,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         : rageDamage;
       const result = await performRoll(
         formula,
-        `${attack.name} sebzése${attackContext.great?" · Nagyfegyveres harc (minimum 3)":""}${attackContext.thrown?" · Dobófegyver +2":""}${radiantStrike?" · Sugárzó csapások +1d8":""}${attack.id===fistId?" · "+attack.damageType:""}${attackContext.appliedManeuver?.id === "feinting-attack" ? " · Cseles támadás" : attackContext.appliedManeuver?.id === "riposte" ? " · Visszavágás" : ""}${hitManeuver ? " · " + hitManeuverName(hitManeuver.id) : ""}${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
+        `${attack.name} sebzése${attackContext.great?" · Nagyfegyveres harc (minimum 3)":""}${attackContext.thrown?" · Dobófegyver +2":""}${radiantStrike?" · Sugárzó csapások +1d8":""}${attack.id===fistId||sacred(character,attack)?" · "+attack.damageType:""}${attackContext.appliedManeuver?.id === "feinting-attack" ? " · Cseles támadás" : attackContext.appliedManeuver?.id === "riposte" ? " · Visszavágás" : ""}${hitManeuver ? " · " + hitManeuverName(hitManeuver.id) : ""}${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
         "damage",
         critical,
         "damage", undefined, false, true, false, 20, false, false, !!attackContext.great,
@@ -5457,8 +5468,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             </div>
             </>}
             <div className="combat-effects" aria-label="Aktív állapotok és hatások">
-              {character.conditions.map(condition => <span className="combat-condition" key={condition}>{CONDITION_LABELS[condition]}{condition==="frightened"&&derived.paladinAura.courage?" · szünetel":""}</span>)}
+              {character.conditions.map(condition => <span className="combat-condition" key={condition}>{CONDITION_LABELS[condition]}{(condition==="charmed"&&charmWard)||(condition==="frightened"&&derived.paladinAura.courage)?" · szünetel":""}</span>)}
               {derived.paladinAura.active&&<span>Védelem aurája · +{derived.paladinAura.bonus} mentő · {derived.paladinAura.radius} láb</span>}
+              {charmWard&&<span>Bűvölésimmunitás{character.devotionCover&&devoted(character,15)?" · Félfedezék (+2)":""}</span>}
+              {nimbus&&<span>Napfény · {character.nimbusRounds} kör · Ellenség körének elején {derived.abilities.cha.modifier+derived.proficiencyBonus} sugárzó sebzés</span>}
               {!!character.paladinSenseRounds&&<span>Isteni érzékelés · {character.paladinSenseRounds} kör</span>}
               {character.barbarianRageActive && <span>Dühöngés</span>}
               {activeWildShapeForm && <span>Vad alak · {activeWildShapeForm.name}</span>}
@@ -6914,7 +6927,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   aria-pressed={character.conditions.includes(condition)}
                   className={character.conditions.includes(condition) ? "active" : ""}
                   disabled={
-                    (condition==="frightened" && derived.paladinAura.courage && !character.conditions.includes(condition)) ||
+                    (condition==="charmed"&&charmWard&&!character.conditions.includes(condition)) || (condition==="frightened" && derived.paladinAura.courage && !character.conditions.includes(condition)) ||
                     (character.barbarianRageActive === true && character.subclasses?.barbarian === "path-of-the-berserker" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 6 && (condition === "charmed" || condition === "frightened") && !character.conditions.includes(condition)) ||
                     (condition === "poisoned" && druidNatureWardPoisonedImmunity(druidLevel, character.subclasses?.druid) && !character.conditions.includes(condition))
                   }
@@ -10872,7 +10885,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       ...(hasWarMagic||monkLevel>0||paladinLevel>0 ? { paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true, monkAttacksUsed:0,monkOtherAction:false } : {}),
-                    paladinSenseRounds:tickDivineSense(current),
+                    paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,
                       druidPrimalStrikeUsedThisTurn: false,
@@ -11327,6 +11340,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               busy={!rollReady || pendingRolls > 0 || !!pendingSpellDamage}
               onCast={(spell, source, mode) => void castSpell(spell, false, false, undefined, false, false, source, mode)}
               onManualAttack={source => setCharacter(current => consumeEldritchKnightAttack(current, source))} />}
+            {devoted(character,3)&&<div className="ddb-feature-controls">
+              {character.sacredWeapon&&<button type="button" onClick={()=>setCharacter(prev=>({...prev,sacredWeapon:undefined}))}>Szent fegyver megszüntetése</button>}
+              {devoted(character,20)&&<>
+                {character.nimbusRounds?<button type="button" onClick={()=>setCharacter(prev=>({...prev,nimbusRounds:0}))}>Szent ragyogás megszüntetése</button>:
+                <button type="button" disabled={holyNimbus(character)===character} onClick={()=>setCharacter(prev=>holyNimbus(prev))}>Szent ragyogás · Bónuszakció</button>}
+                {character.nimbusSpent&&<button type="button" disabled={!fifthSlot||holyNimbus(character,fifthSlot)===character} onClick={()=>{if(fifthSlot)setCharacter(prev=>holyNimbus(prev,fifthSlot));}}>Visszatöltés · 5. szintű varázslathely</button>}
+              </>}
+            </div>}
             {strikes.length === 0 ? (
               <p className="ddb-muted">Ehhez a karakterhez még nincs támadás felvéve.</p>
             ) : (
@@ -11339,6 +11360,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         Támadás {signed(attackBonus(character, attack))} ·{" "}
                         {damageFormula(character, attack)}{character.barbarianRageActive && attack.ability === "str" ? ` +${(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 16 ? 4 : (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 9 ? 3 : 2} Dühöngés` : ""} {attack.damageType}
                       </small>
+                      {devoted(character,3)&&attack.attackType==="melee"&&attack.weaponId&&<>
+                        {sacred(character,attack)&&<small>Szent fegyver · +{Math.max(1,derived.abilities.cha.modifier)} · {character.sacredWeapon?.rounds} kör · 20 láb erős és 20 láb gyér fény</small>}
+                        <label><input type="checkbox" checked={sacredChoice===attack.id} disabled={sanctify(character,attack)===character&&sacredChoice!==attack.id}
+                          onChange={e=>chooseSacred(e.target.checked?attack.id:"")}/> Szent fegyver a következő Támadás akcióval (1 közvetítés)</label>
+                      </>}
                       {greatWeapon(character,attack)&&<small>Nagyfegyveres harc · minimum 3 kockánként</small>}
                       {paladinStyleActive(character,"thrown-weapon-fighting")&&attack.weaponProperties?.includes("thrown")&&
                         (attack.attackType==="ranged"?<small>Dobófegyver · +2 sebzés</small>:
