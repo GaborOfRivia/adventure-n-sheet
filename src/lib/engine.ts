@@ -1,3 +1,4 @@
+import {beastRest} from "./primalBeast";
 import { ABILITY_IDS, SKILLS, type AbilityId } from "./rules";
 import type { Attack, Character, ClassLevel, ConditionId, EquipmentEntry, ProfLevel, WildShapeForm } from "./character";
 import type { ClassRule, ContentPack, FeatureEffect, RuleFeature, SpellRule } from "@/types/rules";
@@ -1412,6 +1413,7 @@ export function applyRest(
 
   return {
     ...character,
+    ...beastRest(character,rest==="long"),
     rangerSwap:rest==="long"||character.rangerSwap,
     rangerLocks:rest==="long"?[]:character.rangerLocks,
     exhaustion:Math.max(0,(character.exhaustion??0)-Number(rest==="long"||character.classLevels.some(x=>x.classId==="ranger"&&x.level>=10))),
