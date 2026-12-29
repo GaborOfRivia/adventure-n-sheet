@@ -92,6 +92,10 @@ export function paladinBook(c: Character) {
   if(c.subclasses?.paladin==="oath-of-the-ancients" && level>=3){
     automatic.push(...ancientsPairs.slice(0,Math.ceil(level/4)).flat());
   }
+  if(c.subclasses?.paladin==="oath-of-glory" && level>=3){
+    const glory=["guiding-bolt","heroism","enhance-ability","magic-weapon","haste","protection-from-energy","compulsion","freedom-of-movement","legend-lore","yolandes-regal-presence"];
+    automatic.push(...glory.slice(0,2*Math.ceil(level/4)));
+  }
   const choices=paladinList.slice(0,Math.ceil(level/4)).flat().filter(id=>!automatic.includes(id));
   const manual=[...new Set(c.paladinPrepared)].filter(id=>choices.includes(id)).slice(0,limit);
   return {limit,automatic,choices,manual};
@@ -118,6 +122,7 @@ function smite(id:string,name:string,damageFormula:string,damageType:string,extr
 }
 const focus="Összpontosítás, legfeljebb 1 perc";
 export const paladinExtras=[
+  {id:"haste",level:3,name:"Gyorsítás",school:"Átalakítás",classes:["sorcerer","wizard"],castingTime:"1 akció",range:"30 láb",duration:"1 perc",concentration:true,components:{verbal:true,somatic:true,material:true,materialDescription:"egy forgács édesgyökér"},description:"Egy látható, beleegyező lény sebessége megduplázódik, +2 VF-et kap, és előnnyel dob Ügyesség-mentőket. Minden körében további egy akciót használhat egyetlen támadásra, rohanásra, kivonulásra, elrejtőzésre vagy tárgyhasználatra. A hatás végén a következő köre végéig cselekvésképtelen, sebessége 0."},
   {id:"ensnaring-strike",name:"Gúzsba kötő csapás",level:1,school:"Idézés",duration:"1 perc",concentration:true,classes:["ranger"],damageFormula:"1d6",damageType:"szúró",saveOrAttack:{type:"save",ability:"str"},description:"Közvetlenül egy lény elleni fegyveres találat után idézhetsz indákat. A célpont Erő-mentőt dob, Nagy vagy nagyobb méret esetén előnnyel. Sikerrel a varázslat véget ér. Kudarc esetén a célpont lekötözött, és minden saját köre elején 1d6 szúró sebzést szenved. Ő vagy egy őt elérő lény akcióként Erő (Atlétika) próbát tehet a varázslatod mentő NF-je ellen. Sikerrel a varázslat megszűnik. Az első felett varázslathelyszintenként további 1d6 a sebzés."},
   smite("divine-smite","Isteni sújtás","2d8","sugárzó","Élőholt vagy démoni lény ellen további 1d8."),
   smite("searing-smite","Perzselő sújtás","1d6","tűz","A célpont minden saját köre elején ismét elszenvedi a sebzést, majd Állóképesség-mentőt dob. Siker esetén a varázslat véget ér. A magasabb szint az ismétlődő sebzést is növeli.","1 perc"),
