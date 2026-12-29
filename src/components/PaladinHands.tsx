@@ -1,5 +1,5 @@
 import {useState,type Dispatch,type SetStateAction} from "react";
-import {paladinStyleActive,type Character,type ConditionId} from "@/lib/character";
+import {devoted,type Attack,paladinStyleActive,type Character,type ConditionId} from "@/lib/character";
 import {CONDITION_LABELS,hasIncapacitatingCondition,type DerivedSpellSlot} from "@/lib/engine";
 import {adjustHitPoints} from "@/lib/adjust-hit-points";
 
@@ -50,7 +50,7 @@ export function smitePayment(c:Character, slot:DerivedSpellSlot|undefined, speci
   const slots=c.resources?.spellSlots??{};
   const left=slot?Math.min(slot.current,slots[slot.id]??slot.current):(uses[smitePool]??1);
   if(left<1 || (slot && (!Number.isInteger(slot.level)||slot.level<1||slot.level>9)))return null;
-  const next:Character={...c,turnActionUsage:{action:false,reaction:false,...c.turnActionUsage,bonusAction:true},
+  const next:Character={...c,devotionCover:devoted(c,15),turnActionUsage:{action:false,reaction:false,...c.turnActionUsage,bonusAction:true},
     resources:{...c.resources,...(slot?{spellSlots:{...slots,[slot.id]:left-1}}:{featureUses:{...uses,[smitePool]:0}})}};
   return {next,formula:((slot?.level??1)+1+Number(special))+"d8"};
 }
@@ -187,4 +187,32 @@ export function PaladinGuard({c,rows,change,reduce,ready,pb}:{
     </>}
     {notice&&<small role="status">{notice}</small>}
   </div>;
+}
+
+export function sanctify(c:Character,a:Attack):Character{
+  if(!devoted(c,3)||!a.weaponId||a.attackType!=="melee"||c.hp.current<=0||hasIncapacitatingCondition(c.conditions))return c;
+  const uses=c.resources?.featureUses??{};
+  const max=level(c)>=11?3:2;
+  const left=Math.min(max,uses[channelPool]??max);
+  if(left<1)return c;
+  return {...c,sacredWeapon:{id:a.id,weapon:a.weaponId,rounds:100},
+    resources:{...c.resources,featureUses:{...uses,[channelPool]:left-1}}};
+}
+
+export function tickDevotion(c:Character):Partial<Character>{
+  const w=c.sacredWeapon;
+  return {devotionCover:false,nimbusRounds:Math.max(0,(c.nimbusRounds??0)-1),
+    sacredWeapon:w&&w.rounds>1&&c.attacks.some(a=>a.id===w.id&&a.weaponId===w.weapon)?{...w,rounds:w.rounds-1}:undefined};
+}
+
+export function holyNimbus(c:Character,slot?:DerivedSpellSlot):Character{
+  if(!devoted(c,20))return c;
+  if(slot){
+    const slots=c.resources?.spellSlots??{};
+    const left=Math.min(slot.current,slots[slot.id]??slot.current);
+    if(slot.level!==5||left<1||!c.nimbusSpent)return c;
+    return {...c,nimbusSpent:false,resources:{...c.resources,spellSlots:{...slots,[slot.id]:left-1}}};
+  }
+  if(c.nimbusSpent||c.turnActionUsage?.bonusAction||c.nimbusRounds||c.hp.current<=0||hasIncapacitatingCondition(c.conditions))return c;
+  return {...c,nimbusSpent:true,nimbusRounds:100,turnActionUsage:{action:false,reaction:false,...c.turnActionUsage,bonusAction:true}};
 }
