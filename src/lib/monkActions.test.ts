@@ -2,7 +2,7 @@ import {it,expect} from "vitest";
 import {defaultCharacter,normalizeCharacter,type Character} from "./character";
 import {deriveSheet,applyRest,resolveFormula,formulaContextFor} from "./engine";
 import {BUILTIN_CONTENT} from "./content";
-import {monkAction,mercyHeal,mercyPool,bodyPool} from "./monkActions";
+import {shadowStep,canShadowStrike,closeShadowStrike,monkAction,mercyHeal,mercyPool,bodyPool} from "./monkActions";
 const build=(sub:string,level:number):Character=>({...defaultCharacter(),classId:"monk",level,classLevels:[{classId:"monk",level}],subclasses:{monk:"warrior-of-"+sub},abilities:{...defaultCharacter().abilities,wis:18},hp:{current:4,max:10,temp:3}});
 const derive=(c:Character)=>deriveSheet(c,[BUILTIN_CONTENT]);
 const focus="monk.monks-focus";
@@ -67,4 +67,43 @@ it("removes exactly one eligible condition even at full health",()=>{
   for(const [i,name] of ["Süket","Vak","Mérgezett","Bénult","Kábult"].entries()){
     expect(mercyHeal(c,4,8,6,name).conditions).toEqual(c.conditions.filter((_,index)=>index!==i));
   }
+});
+
+it("normal Shadow Step needs shade at both ends and only grants advantage",()=>{
+  const c=build("shadow",6);
+  expect(shadowStep(c,60,true,false,true,true,false)).toBe(c);
+  const next=shadowStep(c,60,true,true,true,true,false);
+  expect(next.monkShadowStepMeleeAdvantage).toBe(true);
+  expect(canShadowStrike(next)).toBe(false);
+  expect(next.resources?.featureUses?.[focus]).toBe(6);
+});
+it("Improved Shadow Step uses one bonus action and one point even with no attacks left",()=>{
+  const c={...build("shadow",11),monkAttacksUsed:2,monkShadowDarknessMoveAvailable:true,
+    turnActionUsage:{action:true,bonusAction:false,reaction:false}};
+  const next=shadowStep(c,60,false,false,true,true,true);
+  expect(next.resources?.featureUses?.[focus]).toBe(10);
+  expect(next.turnActionUsage).toEqual({action:true,bonusAction:true,reaction:false});
+  expect(next.monkShadowDarknessMoveAvailable).toBe(false);
+  expect(canShadowStrike(next)).toBe(true);
+  expect(shadowStep(next,5,true,true,true,true,true)).toBe(next);
+  const hit=closeShadowStrike(next,true);
+  expect(canShadowStrike(hit)).toBe(false);
+  expect(hit.monkAttacksUsed).toBe(2);
+  expect(hit.monkShadowStepMeleeAdvantage).toBe(false);
+  expect(hit.resources?.featureUses?.[focus]).toBe(10);
+  const skip=closeShadowStrike(next,false);
+  expect(canShadowStrike(skip)).toBe(false);
+  expect(skip.monkShadowStepMeleeAdvantage).toBe(true);
+  expect(applyRest(next,derive(next),"short").monkShadowStepMeleeAdvantage).toBe(false);
+});
+it("only waives lighting, never sight, vacancy, level, distance or focus",()=>{
+  const c=build("shadow",11);
+  expect(shadowStep(c,61,false,false,true,true,true)).toBe(c);
+  expect(shadowStep(c,5,false,false,false,true,true)).toBe(c);
+  expect(shadowStep(c,5,false,false,true,false,true)).toBe(c);
+  for(const other of [build("shadow",10),build("mercy",11),{...c,resources:{featureUses:{[focus]:0}}}]){
+    expect(shadowStep(other,5,false,false,true,true,true)).toBe(other);
+  }
+  c.conditions=["stunned"];
+  expect(shadowStep(c,5,false,false,true,true,true)).toBe(c);
 });
