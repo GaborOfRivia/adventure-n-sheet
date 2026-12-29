@@ -1,3 +1,4 @@
+import {paladinBook,preparePaladin,paladinList} from "@/lib/paladinSpells";
 import {it,expect} from "vitest";
 import {registerDiceDriver,roll} from "@/lib/roller";
 import {afterLightAttack,lightFollowUp,greatWeapon,thrownBonus,type Attack,choosePaladinWeapon,normalizeCharacter,attackBonus,damageFormula,defaultCharacter,type Character} from "@/lib/character";
@@ -215,4 +216,37 @@ it("checks range, sight, equipment and reaction use for both defensive styles",(
   const intercept={...c,paladinStyle:"interception"};
   expect(guardReaction(intercept,ally,true)).toBe(intercept);
   expect(guardReaction(intercept,ally,true,true).turnActionUsage?.reaction).toBe(true);
+});
+
+it("loads every PHB paladin spell once with its level and localized description",()=>{
+  expect(new Set(paladinList.flat()).size).toBe(51);
+  paladinList.forEach((ids,index)=>ids.forEach(id=>{
+    const spells=BUILTIN_CONTENT.spells.filter(s=>s.id===id);
+    expect(spells,id).toHaveLength(1);
+    expect(spells[0].level,id).toBe(index+1);
+    expect(spells[0].classIds,id).toContain("paladin");
+    expect(spells[0].description,id).toBeTruthy();
+  }));
+});
+it("separates automatic spells from choices at every tier",()=>{
+  const first=preparePaladin(paladin(1),"divine-smite");
+  expect(paladinBook(first).manual).toEqual(["divine-smite"]);
+  expect(paladinBook({...paladin(2),paladinPrepared:first.paladinPrepared}).manual).toEqual([]);
+  expect(paladinBook(paladin(5)).automatic).toEqual(["divine-smite","find-steed"]);
+  for(let n=1;n<=20;n++){
+    const book=paladinBook(paladin(n));
+    expect(book.limit).toBe([2,3,4,5,6,6,7,7,9,9,10,10,11,11,12,12,14,14,15,15][n-1]);
+    expect(book.choices.length+book.automatic.length).toBe([16,27,37,43,51][Math.floor((n-1)/4)]);
+  }
+});
+it("permits one exchange per long rest and persists the lock",()=>{
+  const c=preparePaladin(preparePaladin(paladin(1),"bless"),"command");
+  expect(preparePaladin(c,"aid")).toBe(c);
+  expect(preparePaladin(c,"heroism")).toBe(c);
+  const short=applyRest(c,sheet(c),"short");
+  expect(preparePaladin(short,"heroism","command")).toBe(short);
+  const long=applyRest(short,sheet(short),"long");
+  const saved=normalizeCharacter(preparePaladin(long,"heroism","command"),[BUILTIN_CONTENT])!;
+  expect(paladinBook(saved).manual).toEqual(["bless","heroism"]);
+  expect(preparePaladin(saved,"command","heroism")).toBe(saved);
 });
