@@ -315,7 +315,7 @@ export interface Character {
   hunterWard?: DamageType;
   hunterTargets?: string[];
   hunterOpening?: {weapon:string;target:string};
-  hunterLore?: {name:string;notes:string[]};
+  hunterLore?: {token?:string;name:string;notes:string[]};
   gloomStarted?:boolean;
   gloomOrigin?:string;
   gloomFear?:{id:string;name:string;dc:number;result:"pending"|"saved"|"afraid"}[];
@@ -1406,7 +1406,7 @@ export function normalizeCharacter(
     hunterWard:subclasses.ranger==="hunter"&&rangerLevel>=15&&r.hunterWard&&DAMAGE_TYPES.includes(r.hunterWard)?r.hunterWard:undefined,
     hunterTargets:picks(r.hunterTargets,60).filter(Boolean),
     hunterOpening:typeof r.hunterOpening?.weapon==="string"&&typeof r.hunterOpening.target==="string"?{weapon:r.hunterOpening.weapon,target:r.hunterOpening.target}:undefined,
-    hunterLore:typeof r.hunterLore?.name==="string"&&Array.isArray(r.hunterLore.notes)?{name:r.hunterLore.name.slice(0,100),notes:r.hunterLore.notes.slice(0,3).map(v=>typeof v==="string"?v.slice(0,180):"")}:undefined,
+    hunterLore:typeof r.hunterLore?.name==="string"&&Array.isArray(r.hunterLore.notes)?{token:typeof r.hunterLore.token==="string"?r.hunterLore.token.slice(0,100):undefined,name:r.hunterLore.name.slice(0,100),notes:r.hunterLore.notes.slice(0,3).map(v=>typeof v==="string"?v.slice(0,180):"")}:undefined,
     gloomStarted:subclasses.ranger==="gloom-stalker"&&r.combatActive===true&&r.gloomStarted===true,
     gloomOrigin:rangerLevel>=11&&subclasses.ranger==="gloom-stalker"&&r.gloomExtra&&typeof r.gloomOrigin==="string"?r.gloomOrigin.slice(0,120):undefined,
     gloomFear:rangerLevel>=11&&subclasses.ranger==="gloom-stalker"&&Array.isArray(r.gloomFear)?
