@@ -519,7 +519,8 @@ it("audits all four oaths at each level against the 2024 Paladin progression",()
   const limits=[2,3,4,5,6,6,7,7,9,9,10,10,11,11,12,12,14,14,15,15];
   for(const build of [devotedPaladin,ancient,glorious,avenger]){
     for(let n=1;n<=20;n++){
-      const c=build(n), d=sheet(c), book=paladinBook(c);
+      if(n<3)expect(()=>sheet(build(n))).toThrow(/3\. szint/);
+      const c=n<3?paladin(n):build(n), d=sheet(c), book=paladinBook(c);
       expect(book.limit).toBe(limits[n-1]);
       expect(attackBudget(c).total).toBe(n>=5?2:1);
       expect(d.paladinAura.radius).toBe(n<6?0:n<18?10:30);
@@ -532,7 +533,7 @@ it("audits all four oaths at each level against the 2024 Paladin progression",()
       const oath=book.automatic.filter(id=>id!=="divine-smite"&&id!=="find-steed");
       expect(new Set(oath).size).toBe(2*[3,5,9,13,17].filter(l=>n>=l).length);
       oath.forEach((id,index)=>expect(BUILTIN_CONTENT.spells.find(s=>s.id===id)?.level,id).toBe(1+Math.floor(index/2)));
-      const subclass=d.features.filter(f=>f.ownerId===c.subclasses?.paladin);
+      const subclass=d.features.filter(f=>f.ownerType==="subclass"&&f.ownerId===c.subclasses?.paladin);
       expect(subclass.map(f=>f.feature.level).sort((a,b)=>a-b)).toEqual(
         [3,3,...(build===glorious?[3]:[]),7,15,20].filter(l=>l<=n));
     }
