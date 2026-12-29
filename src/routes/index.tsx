@@ -158,7 +158,7 @@ import {
 } from "@/lib/engine";
 import { BUILTIN_CONTENT } from "@/lib/content";
 import { advanceSpellDuration, remainingSpellDurationLabel, spellDurationSeconds } from "@/lib/spell-duration";
-import { addActiveSpellEffect, advanceActiveSpellEffect, removeActiveSpellEffect, syncSpellDefenses, removeSpellDefenses, aidHitPointBonus, adjustAidHitPoints } from "@/lib/spell-effects";
+import { triggerCordon, messengerHours, addActiveSpellEffect, advanceActiveSpellEffect, removeActiveSpellEffect, syncSpellDefenses, removeSpellDefenses, aidHitPointBonus, adjustAidHitPoints } from "@/lib/spell-effects";
 import {
   canCastClericSpell,
   clericCantripLimit,
@@ -295,6 +295,7 @@ function spellBaseTargetCount(spell: SpellRule): number | undefined {
     case "bless": return 3;
     case "command":
     case "blindness-deafness":
+    case "enhance-ability":
     case "animal-friendship":
     case "jump":
     case "longstrider":
@@ -3239,6 +3240,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       return;
     }
     const slot = freeFey || viaDivineIntervention || asRitual || viaMantleOfMajesty || useFreeGuidingBolt || viaNaturalRecovery ? undefined : availableSpellSlot(spell, preferredSlotLevel);
+    const cordonMax=2*(slot?.level??spell.level);
+    const arrowsLeft=spell.id==="cordon-of-arrows"?Number(window.prompt("Hány vesszőt állítasz őrségbe? (1–"+cordonMax+")",String(cordonMax))):undefined;
+    if(arrowsLeft!==undefined&&(!Number.isInteger(arrowsLeft)||arrowsLeft<1||arrowsLeft>cordonMax))return;
     if (!viaDivineIntervention && !asRitual && !viaMantleOfMajesty && !freeFey && !useFreeGuidingBolt && !viaNaturalRecovery && spell.level > 0 && !slot) {
       setRollError("Nincs elérhető varázslathely ehhez a varázslathoz.");
       return;
@@ -3318,7 +3322,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         else setRollError("A megosztáshoz 0–30 láb közötti távolság szükséges. A varázslatot csak magadra alkalmazd.");
       }
     }
-    const timedDurationSeconds = spell.concentration ? undefined : spellDurationSeconds(spell.duration);
+    const hours=spell.id==="animal-messenger"?messengerHours(slot?.level??2):undefined;
+    const timedDurationSeconds = spell.concentration ? undefined : hours?hours*3600:spellDurationSeconds(spell.duration);
     if (spell.concentration || timedDurationSeconds) {
       setCharacter((current) => {
         const previousConcentration = current.concentrationSpell;
@@ -3351,6 +3356,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               spellId: spell.id,
               name: spellDisplayName(spell),
               ...(spell.duration ? { duration: spell.duration } : {}),
+              ...(hours?{duration:hours+" óra"}:{}),
+              ...(arrowsLeft?{arrowsLeft,slotLevel:slot?.level??2}:{}),
               remainingSeconds: timedDurationSeconds ?? 315360000,
               ...(tracksGlyph ? { permanent: true, slotLevel: slot?.level ?? spell.level, glyphMode: "explosive" as const, glyphTrigger: "", glyphTriggered: false } : {}),
               ...(spell.id === "aid" ? { slotLevel: slot?.level ?? spell.level, hpBonus: aidHitPointBonus(slot?.level ?? spell.level) } : {}),
@@ -3464,7 +3471,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           ),
         );
 
-      if (spell.id==="ensnaring-strike") {
+      if(spell.id==="cordon-of-arrows"){
+        setSpellCastNotice("Nyílvesszők őrsége · "+arrowsLeft+" vessző. Az aktív hatásnál kezeld a kiváltásokat.");
+      } else if(spell.id==="animal-messenger"||spell.id==="gust-of-wind"){
+        setSpellCastNotice(spell.name+" · "+(spell.id==="animal-messenger"?"Karizma":"Erő")+"-mentő NF "+(8+derived.proficiencyBonus+abilityModifier)+(spell.id==="animal-messenger"?". CR 0 felett automatikus siker.":". A vonalban befejezett kör végén ismételd meg."));
+      } else if (spell.id==="ensnaring-strike") {
         setSpellCastNotice("Gúzsba kötő csapás · Erő-mentő NF "+(8+derived.proficiencyBonus+abilityModifier)+". Nagy vagy nagyobb lény előnnyel dob. Siker esetén zárd le a koncentrációt. Kudarc esetén a célpont Megkötözött, a sebzést a köre elején dobd.");
       } else if (spell.id==="entangle" || spell.id==="animal-friendship") {
         const dc=8+derived.proficiencyBonus+abilityModifier;
@@ -10472,6 +10483,21 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                             {!effect.permanent && ` · ${remainingSpellDurationLabel(effect.remainingSeconds)}`}
                           </span>
 
+                          {(effect.spellId==="barkskin"||effect.spellId==="darkvision")&&(
+                            <button type="button" aria-pressed={!!effect.targetIsSelf} onClick={()=>setCharacter(c=>({...c,
+                              activeSpellEffects:c.activeSpellEffects?.map(e=>e.spellId===effect.spellId?{...e,targetIsSelf:!e.targetIsSelf}:e)
+                            }))}>{effect.targetIsSelf?"Saját hatás levétele":"Magamra alkalmazom"} · {effect.spellId==="barkskin"?"legalább 17 AC":"150 láb sötétlátás"}</button>
+                          )}
+                          {effect.spellId==="cordon-of-arrows"&&!!effect.arrowsLeft&&(
+                            <div>
+                              <small>{effect.arrowsLeft} vessző · Ügyesség-mentő NF {8+derived.proficiencyBonus+derived.abilities.wis.modifier} · 30 lábon belülre lépéskor először körönként vagy ott befejezett kör végén</small>
+                              {[true,false].map(success=><button type="button" key={String(success)} disabled={!rollReady||pendingRolls>0}
+                                onClick={()=>{
+                                  setCharacter(c=>({...c,activeSpellEffects:triggerCordon(c.activeSpellEffects??[])}));
+                                  if(!success)void performRoll("2d4","Nyílvesszők őrsége · szúró sebzés","damage");
+                                }}>{success?"Sikerült · −1 vessző":"Elbukta · −1 vessző és 2d4"}</button>)}
+                            </div>
+                          )}
                           {effect.spellId === "glyph-of-warding" && (
                             <div className="ddb-inline-editor">
                               <p>A rúna addig marad aktív, amíg el nem oszlatják vagy ki nem váltódik. A kiváltó feltételt írd fel, és a játékasztalnál ellenőrizd, teljesült-e.</p>
