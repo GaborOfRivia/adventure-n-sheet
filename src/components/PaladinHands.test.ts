@@ -1,8 +1,8 @@
 import {it,expect} from "vitest";
 import {defaultCharacter,type Character} from "@/lib/character";
 import {BUILTIN_CONTENT} from "@/lib/content";
-import {deriveSheet,applyRest} from "@/lib/engine";
-import {smitePayment,smitePool,useHands} from "./PaladinHands";
+import {tickDivineSense,deriveSheet,applyRest} from "@/lib/engine";
+import {paladinPower,nearby,channelPool,smitePayment,smitePool,useHands} from "./PaladinHands";
 
 function paladin(level:number):Character{
   return {...defaultCharacter(),classId:"paladin",level,classLevels:[{classId:"paladin",level}],hp:{current:2,max:10,temp:1},conditions:["poisoned","deafened"]};
@@ -66,4 +66,60 @@ it("spends one free use per long rest and tracks upcasting separately",()=>{
   const long=applyRest(paid.next,deriveSheet(paid.next,[BUILTIN_CONTENT]),"long");
   expect(smitePayment(long,undefined,false)?.formula).toBe("2d8");
   expect(long.resources?.spellSlots?.[slot.id]).toBe(2);
+});
+
+const sheet=(c:Character)=>deriveSheet(c,[BUILTIN_CONTENT]);
+it("protects all saves at 6, including a minimum bonus and a wider aura at 18",()=>{
+  expect(sheet(paladin(5)).paladinAura.active).toBe(false);
+  const c=paladin(6);
+  c.backgroundBoosts=[];
+  c.abilities.cha=16;
+  const active=sheet(c);
+  const stunned=sheet({...c,conditions:["stunned"]});
+  expect(active.paladinAura).toMatchObject({bonus:3,radius:10,courage:false});
+  expect(stunned.paladinAura.active).toBe(false);
+  for(const key of ["str","dex","con","int","wis","cha"] as const){
+    expect(active.savingThrows[key].bonus-stunned.savingThrows[key].bonus).toBe(3);
+  }
+  c.abilities.cha=8;
+  expect(sheet(c).paladinAura.bonus).toBe(1);
+  expect(sheet(paladin(17)).paladinAura.radius).toBe(10);
+  expect(sheet(paladin(18)).paladinAura.radius).toBe(30);
+  expect(nearby([10,10.1,30,31,NaN].map(distance=>({id:String(distance),name:"A",distance})),30)).toHaveLength(3);
+});
+it("suppresses existing fear without deleting it",()=>{
+  const c=paladin(10);
+  c.conditions=["frightened"];
+  const fear=(x:Character)=>sheet(x).rollAdjustments.some(r=>r.source==="frightened");
+  expect(fear(c)).toBe(false);
+  expect(c.conditions).toContain("frightened");
+  expect(fear({...c,conditions:["frightened","incapacitated"]})).toBe(true);
+  expect(fear({...paladin(9),conditions:["frightened"]})).toBe(true);
+});
+it("shares Channel Divinity between sense and abjure, but not with cleric",()=>{
+  const c=paladin(9);
+  c.resources={featureUses:{"cleric.channel-divinity":1}};
+  const sense=paladinPower(c,"divine-sense");
+  expect(sense.turnActionUsage?.bonusAction).toBe(true);
+  expect(tickDivineSense(sense)).toBe(99);
+  expect(tickDivineSense({...sense,conditions:["unconscious"]})).toBe(0);
+  expect(paladinPower(sense,"divine-sense")).toBe(sense);
+  expect(paladinPower(sense,"abjure-foes",3,2)).toBe(sense);
+  const used=paladinPower(sense,"abjure-foes",2,2);
+  expect(used.turnActionUsage?.action).toBe(true);
+  expect(used.resources?.featureUses).toMatchObject({[channelPool]:0,"cleric.channel-divinity":1});
+  const short=applyRest(used,sheet(used),"short");
+  expect(short.paladinSenseRounds).toBe(0);
+  expect(short.resources?.featureUses?.[channelPool]).toBe(1);
+  expect(paladinPower({...short,resources:used.resources},"abjure-foes",1,0).turnActionUsage?.action).toBe(false);
+});
+it("charges only the action and free steed use, restoring it after a long rest",()=>{
+  const c=paladin(5);
+  const used=paladinPower(c,"faithful-steed");
+  expect(used.turnActionUsage?.action).toBe(true);
+  expect(used.resources?.spellSlots).toEqual(c.resources?.spellSlots);
+  const short=applyRest(used,sheet(used),"short");
+  expect(paladinPower(short,"faithful-steed")).toBe(short);
+  const long=applyRest(short,sheet(short),"long");
+  expect(paladinPower(long,"faithful-steed")).not.toBe(long);
 });
