@@ -36,7 +36,10 @@ it("shares bonus action, caps free casts and retains payment and duration on tra
   const a=mark(c,target,"free");
   expect(a.resources.featureUses?.[favored]).toBe(1);
   expect(mark(a,target,"free")).toBe(a);
-  const moved=mark({...a,turnActionUsage:undefined},{...target,name:"B"},"move");
+  const ready={...a,turnActionUsage:undefined};
+  expect(mark(ready,{...target,name:"B"},"move")).toBe(ready);
+  const moved=mark(ready,{...target,id:"b",name:"B"},"move");
+  expect(moved.concentrationSpell?.quarryId).toBe("b");
   expect(markedName(moved)).toBe("B");
   expect(moved.resources).toBe(a.resources);
   expect(moved.concentrationSpell?.remainingSeconds).toBe(3600);
