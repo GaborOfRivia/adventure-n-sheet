@@ -50,7 +50,7 @@ export function smitePayment(c:Character, slot:DerivedSpellSlot|undefined, speci
   const slots=c.resources?.spellSlots??{};
   const left=slot?Math.min(slot.current,slots[slot.id]??slot.current):(uses[smitePool]??1);
   if(left<1 || (slot && (!Number.isInteger(slot.level)||slot.level<1||slot.level>9)))return null;
-  const next:Character={...c,devotionCover:devoted(c,15),turnActionUsage:{action:false,reaction:false,...c.turnActionUsage,bonusAction:true},
+  const next:Character={...c,inspiringReady:glory(c,3),devotionCover:devoted(c,15),turnActionUsage:{action:false,reaction:false,...c.turnActionUsage,bonusAction:true},
     resources:{...c.resources,...(slot?{spellSlots:{...slots,[slot.id]:left-1}}:{featureUses:{...uses,[smitePool]:0}})}};
   return {next,formula:((slot?.level??1)+1+Number(special))+"d8"};
 }
@@ -251,4 +251,74 @@ export function SentinelControl({c,change}:{c:Character;change:Dispatch<SetState
   return <label><input type="checkbox" checked={!!c.sentinelArmed}
     onChange={event=>{const armed=event.currentTarget.checked;change(prev=>({...prev,sentinelArmed:armed}));}}/>
     Halhatatlan őrszem · A következő nem halálos 0 HP-nál maradjon 1 HP, majd +{3*level(c)} HP</label>;
+}
+
+export function glory(c:Character,min:number){
+  return c.subclasses?.paladin==="oath-of-glory" && level(c)>=min;
+}
+export function tickGlory(c:Character):Partial<Character>{
+  return {athleteRounds:Math.max(0,(c.athleteRounds??0)-1),legendRounds:Math.max(0,(c.legendRounds??0)-1),legendHit:false,inspiringReady:false};
+}
+export function gloryPower(c:Character,power:"athlete"|"inspire"|"defense"|"legend"|"save"|"hit",cha=0):Character{
+  if(!glory(c,power==="athlete"||power==="inspire"?3:power==="defense"?15:20)||
+      c.hp.current<=0||hasIncapacitatingCondition(c.conditions))return c;
+  const turn=c.turnActionUsage??{action:false,bonusAction:false,reaction:false};
+  if(power==="hit")return !c.legendRounds||c.legendHit?c:{...c,legendHit:true};
+  if(power==="save"||power==="defense"){
+    if(turn.reaction)return c;
+    const used=c.gloryDefenseUsed??0;
+    if(power==="save"?!c.legendRounds:used>=Math.max(1,cha))return c;
+    return {...c,turnActionUsage:{...turn,reaction:true},...(power==="defense"?{gloryDefenseUsed:used+1}:{})};
+  }
+  if(power==="legend"){
+    if(turn.bonusAction||c.legendSpent||c.legendRounds)return c;
+    return {...c,legendSpent:true,legendRounds:100,turnActionUsage:{...turn,bonusAction:true}};
+  }
+  const uses=c.resources.featureUses??{};
+  const max=level(c)>=11?3:2;
+  const left=Math.min(max,uses[channelPool]??max);
+  if(left<1||(power==="athlete"?turn.bonusAction||c.athleteRounds:!c.inspiringReady))return c;
+  return {...c,inspiringReady:false,resources:{...c.resources,featureUses:{...uses,[channelPool]:left-1}},
+    ...(power==="athlete"?{athleteRounds:600,turnActionUsage:{...turn,bonusAction:true}}:{})};
+}
+export function chargeLegend(c:Character,slot:DerivedSpellSlot):Character{
+  const slots=c.resources.spellSlots??{};
+  const left=Math.min(slot.current,slots[slot.id]??slot.current);
+  if(!glory(c,20)||!c.legendSpent||slot.level!==5||left<1)return c;
+  return {...c,legendSpent:false,resources:{...c.resources,spellSlots:{...slots,[slot.id]:left-1}}};
+}
+
+export function GloryControls({c,change,cha,slot,busy,rollPool}:{
+  c:Character;change:Dispatch<SetStateAction<Character>>;cha:number;slot?:DerivedSpellSlot;busy:boolean;rollPool:()=>Promise<number|null>;
+}){
+  const [pool,setPool]=useState(0);
+  const [self,setSelf]=useState("0");
+  const [note,setNote]=useState("");
+  const bonus=Math.max(1,cha);
+  const amount=Number(self);
+  return <div className="ddb-feature-controls">
+    {c.athleteRounds?<small>Páratlan atléta · {c.athleteRounds} kör · Ugrás +10 láb</small>:
+      <button type="button" disabled={busy||gloryPower(c,"athlete")===c} onClick={()=>change(prev=>gloryPower(prev,"athlete"))}>Páratlan atléta · Bónuszakció · 1 közvetítés</button>}
+    {c.inspiringReady&&<button type="button" disabled={busy||!!pool||gloryPower(c,"inspire")===c} onClick={async()=>{
+      const total=await rollPool();
+      if(total===null)return;
+      change(prev=>gloryPower(prev,"inspire"));setPool(total);setSelf("0");
+    }}>Ösztönző sújtás · 1 közvetítés</button>}
+    {pool>0&&<div><label>{pool} ideiglenes HP · Magamnak
+      <input type="number" min={0} max={pool} value={self} onChange={e=>setSelf(e.target.value)}/></label>
+      <button type="button" disabled={!Number.isInteger(amount)||amount<0||amount>pool} onClick={()=>{
+        change(prev=>({...prev,hp:{...prev.hp,temp:Math.max(prev.hp.temp,amount)}}));
+        setNote("A többi célpontnak 30 lábon belül összesen "+(pool-amount)+" ideiglenes HP-t ossz ki a lapjaikon.");setPool(0);
+      }}>Kiosztás</button></div>}
+    {glory(c,15)&&<button type="button" disabled={busy||gloryPower(c,"defense",cha)===c} onClick={()=>{
+      if(!window.confirm("Téged vagy egy 10 lábon belüli látható lényt találtak el?"))return;
+      change(prev=>gloryPower(prev,"defense",cha));setNote("Erre a támadásra +"+bonus+" VF. Ha így elvétették, a reakció részeként egyszer támadhatsz fegyverrel, ha eléred a támadót.");
+    }}>Dicsőséges védelem · +{bonus} VF · Reakció · {Math.max(0,bonus-(c.gloryDefenseUsed??0))}/{bonus}</button>}
+    {glory(c,20)&&<>
+      {c.legendRounds?<small>Élő legenda · {c.legendRounds} kör · Karizma-próbák előnnyel</small>:
+        <button type="button" disabled={busy||gloryPower(c,"legend")===c} onClick={()=>change(prev=>gloryPower(prev,"legend"))}>Élő legenda · Bónuszakció</button>}
+      {slot&&c.legendSpent&&<button type="button" disabled={busy||chargeLegend(c,slot)===c} onClick={()=>change(prev=>chargeLegend(prev,slot))}>Élő legenda feltöltése · 5. szintű varázslathely</button>}
+    </>}
+    {note&&<small role="status">{note}</small>}
+  </div>;
 }
