@@ -1,3 +1,4 @@
+import {reconcileRanger} from "./rangerState";
 import rangerTraits from "@/data/rules/ranger-class-2024.json";
 import {normalizeBeast,type Companion} from "./primalBeast";
 import { ABILITY_IDS, SKILLS, type AbilityId } from "./rules";
@@ -1003,7 +1004,7 @@ export function normalizeCharacter(
   const legacy=palLevel>=2 && !classLevels.some(x=>x.classId==="fighter") && Array.isArray(r.fighterFightingStyleFeatIds);
   const choice=r.paladinStyle ?? (legacy?r.fighterFightingStyleFeatIds?.[0]:undefined);
   const paladinStyle=palLevel>=2 && (choice==="blessed-warrior" || contentPacks.some(pack=>pack.feats.some(f=>f.id===choice && f.category==="fighting-style"))) ? choice : undefined;
-  return reconcileMonkState({
+  return reconcileRanger(reconcileMonkState({
     ...d,
     ...r,
     miniDisplay: r.linkedMiniId && r.miniDisplay ? {
@@ -1493,7 +1494,7 @@ export function normalizeCharacter(
           mastery: WEAPON_MASTERIES.includes(attack.mastery as WeaponMastery) ? attack.mastery as WeaponMastery : undefined,
         }))
       : d.attacks,
-  });
+  }));
 }
 
 // Keep saved resources and temporary benefits tied to the current Monk levels.
