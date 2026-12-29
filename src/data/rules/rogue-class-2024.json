@@ -1,0 +1,219 @@
+{
+  "id": "rogue",
+  "name": "Zsivány",
+  "source": "2024 PHB",
+  "hitDie": 8,
+  "primaryAbilities": [
+    "dex"
+  ],
+  "savingThrows": [
+    "dex",
+    "int"
+  ],
+  "skillChoices": 4,
+  "skillOptions": [
+    "acrobatics",
+    "athletics",
+    "deception",
+    "insight",
+    "intimidation",
+    "investigation",
+    "perception",
+    "persuasion",
+    "sleight-of-hand",
+    "stealth"
+  ],
+  "spellcasting": {
+    "casterType": "none"
+  },
+  "features": [
+    {
+      "level": 1,
+      "id": "expertise",
+      "name": "Szakértelem",
+      "description": "Két jártasságodhoz kétszeres jártassági bónuszt kapsz.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 1,
+      "id": "sneak-attack",
+      "name": "Orvtámadás",
+      "description": "Körönként egyszer egy találatkor, finom vagy távolsági fegyverrel. Előny szükséges, vagy hátrány nélkül egy cselekvőképes szövetséges a célpont 5 lábán belül. A többletsebzés a fegyver típusát követi.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 1,
+      "id": "thieves-cant",
+      "name": "Tolvajnyelv",
+      "description": "Ismered a tolvajnyelvet és még egy választott nyelvet.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 1,
+      "id": "weapon-mastery",
+      "name": "Fegyvermesterség",
+      "description": "Két fegyvertípus, amelyben jártas vagy. Hosszú pihenő után cserélhetők.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 2,
+      "id": "cunning-action",
+      "name": "Ravasz akció",
+      "description": "Saját körödben bónuszakcióval rohanhatsz, kivonulhatsz vagy elrejtőzhetsz.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 3,
+      "id": "rogue-subclass",
+      "name": "Zsivány alosztály",
+      "description": "Új alosztályképességeket a 3., 9., 13. és 17. szinten kapsz.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 3,
+      "id": "steady-aim",
+      "name": "Biztos célzás",
+      "description": "Ha még nem mozogtál, bónuszakcióval előnyt kapsz e kör következő támadására. Sebességed a kör végéig 0.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 4,
+      "id": "asi-4",
+      "name": "Tulajdonságnövelés",
+      "description": "Válassz tulajdonságnövelést vagy más elérhető adottságot.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 5,
+      "id": "cunning-strike",
+      "name": "Ravasz csapás",
+      "description": "Orvtámadáskor sebzéskockákat áldozhatsz fel mérgezésért, buktatásért vagy visszavonulásért. Mentő NF = 8 + Ügyességmódosító + jártassági bónusz.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 5,
+      "id": "uncanny-dodge",
+      "name": "Ösztönös kitérés",
+      "description": "Ha egy látható támadó eltalál, reakcióval megfelezheted a támadás sebzését, lefelé kerekítve.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 6,
+      "id": "expertise-6",
+      "name": "További szakértelem",
+      "description": "Két további képzettségedben kapsz szakértelmet.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 7,
+      "id": "evasion",
+      "name": "Elkerülés",
+      "description": "Felezhető sebzés elleni Ügyesség-mentőnél sikerre 0, kudarcra fél sebzés jár. Cselekvésképtelenül nem használható.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 7,
+      "id": "reliable-talent",
+      "name": "Megbízható tehetség",
+      "description": "Jártassággal végzett képzettség- és eszközpróbákon a 10 alatti d20 eredményt 10-nek veheted.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 8,
+      "id": "asi-8",
+      "name": "Tulajdonságnövelés",
+      "description": "Válassz tulajdonságnövelést vagy más elérhető adottságot.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 10,
+      "id": "asi-10",
+      "name": "Tulajdonságnövelés",
+      "description": "Válassz tulajdonságnövelést vagy más elérhető adottságot.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 11,
+      "id": "improved-cunning-strike",
+      "name": "Fejlesztett ravasz csapás",
+      "description": "Két külön hatást választhatsz, mindkét költséget levonva.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 12,
+      "id": "asi-12",
+      "name": "Tulajdonságnövelés",
+      "description": "Válassz tulajdonságnövelést vagy más elérhető adottságot.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 14,
+      "id": "devious-strikes",
+      "name": "Fondorlatos csapások",
+      "description": "Kábítás, kiütés és elvakítás is választható.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 15,
+      "id": "slippery-mind",
+      "name": "Siklós elme",
+      "description": "Jártasságot kapsz Bölcsesség- és Karizma-mentőkre.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 16,
+      "id": "asi-16",
+      "name": "Tulajdonságnövelés",
+      "description": "Válassz tulajdonságnövelést vagy más elérhető adottságot.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 18,
+      "id": "elusive",
+      "name": "Megfoghatatlan",
+      "description": "Amíg nem vagy cselekvésképtelen, az ellened irányuló támadások nem kaphatnak előnyt.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 19,
+      "id": "epic-boon",
+      "name": "Epikus áldás",
+      "description": "Válassz epikus áldást vagy más elérhető adottságot.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "level": 20,
+      "id": "stroke-of-luck",
+      "name": "Szerencsés fordulat",
+      "description": "Egy sikertelen d20-próba kockáját 20-ra változtathatod. Rövid vagy hosszú pihenő után újra használható.",
+      "activation": "passive",
+      "effects": [],
+      "uses": {
+        "max": "1",
+        "recharge": "short"
+      }
+    }
+  ]
+}
