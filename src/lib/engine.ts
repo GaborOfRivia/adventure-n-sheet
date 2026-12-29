@@ -1364,6 +1364,10 @@ export function applyRest(
 
   return {
     ...character,
+    monkSelfRestorationUsedThisTurn:false,
+    monkShadowDarknessActive:false,
+    ...(character.monkShadowDarknessActive && character.concentrationSpell?.spellId==="darkness"
+      ? {concentrationSpell:undefined} : {}),
     monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false,monkElementRounds:0,monkCloakRounds:0,monkSuperiorDefenseRounds:0,
     monkShadowStrikePending:false,monkShadowStepMeleeAdvantage:false,monkShadowDarknessMoveAvailable:false,
     ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="monk")?{

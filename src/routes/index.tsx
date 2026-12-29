@@ -1,4 +1,4 @@
-import {manualAbilityLimit} from "@/lib/character";
+import {reconcileMonkState,manualAbilityLimit} from "@/lib/character";
 import {fleetStepReady,handOpportunity,startPalm,endPalm,palmDay,attackBudget,canAttack,eligibleStun,recoverPerfectFocus,survivorSave} from "@/lib/monkTurn";
 import {recentTargets} from "@/components/monkTargets";
 import {artsBlock,elements as strikeElements,fistId,monkStrikes,spendFlurry,recordMonkAttack,mercyStrike} from "@/lib/monkStrikes";
@@ -1284,9 +1284,13 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   function finishEditing(event: FormEvent) {
     event.preventDefault();
     if (!draft) return;
-    const newMax = deriveSheet(draft, loadedContent).hitPoints.max;
+    const updated = reconcileMonkState(draft, character);
+    if (draft.subclasses?.monk !== character.subclasses?.monk || draft.classId !== character.classId || draft.level !== character.level) {
+      clearMonkPrompts();
+    }
+    const newMax = deriveSheet(updated, loadedContent).hitPoints.max;
     setCharacter({
-      ...draft,
+      ...updated,
       linkedToken: character.linkedToken,
       linkedTokenSceneChoices: character.linkedTokenSceneChoices,
       speed: speciesRules.find((item) => item.id === draft.speciesId)?.speed ?? 30,
@@ -1915,12 +1919,24 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setSpellCastNotice("Visszatértél a normál alakodba. Az ideiglenes ÉP megmarad, amíg el nem fogy vagy új ideiglenes ÉP-t nem kapsz.");
   }
 
-  function takeRest(rest: "short" | "long") {
-    if (hasWarMagic && pendingRolls > 0) return;
+  function clearMonkPrompts() {
+    setInitiativeFocus(null);
+    setElementHit(null);setStrideName("");setStrideId("");
+    setMonkStunningPendingSave(false);setMonkStunningHitConfirmed(false);sourceStrike(null);
+    setMonkDeflectCanRedirect(false);setMonkDeflectRedirectRoll(null);setMonkDeflectRemainingDamage(null);
+    setMonkShadowImprovedStep(false);enhanceMercy(false);
+    setMonkMercyPoison(false);setMonkMercyCure("");
     setHandHit(null);setHandTarget("");setPalmPlane(false);
-    setMercyHit(undefined);
-    setMonkMercyHarmHitConfirmed(false);
-    setMonkMercyDeathConfirmed(false);
+    setMercyHit(undefined);setMonkMercyHarmHitConfirmed(false);setMonkMercyDeathConfirmed(false);
+  }
+
+  function takeRest(rest: "short" | "long") {
+    if ((hasWarMagic || monkLevel>0) && pendingRolls > 0) return;
+    clearMonkPrompts();
+
+
+
+
     setWarMagicSourceChoice("normal");
     setPsiStrikeOpportunity(null);
     setPsiThrustPending(false);
@@ -2058,13 +2074,16 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
   function startCharacterTurn() {
     if ((hasWarMagic||monkLevel>0) && pendingRolls > 0) return;
-    setElementHit(null);setStrideName("");setStrideId("");
-    setHandHit(null);setHandTarget("");setPalmPlane(false);
-    setWarMagicSourceChoice("normal");
+
+
+
     if (character.fighterChampionTurnStarted === true) {
       setSpellCastNotice("Ezt a körkezdetet már rögzítetted. Előbb zárd le az előző körödet.");
       return;
     }
+    setElementHit(null);setStrideName("");setStrideId("");
+    setHandHit(null);setHandTarget("");setPalmPlane(false);
+    setWarMagicSourceChoice("normal");
     setMonkSlowFallRemainingDamage(null);
     setMonkEvasionRemainingDamage(null);
     setMercyHit(undefined);
