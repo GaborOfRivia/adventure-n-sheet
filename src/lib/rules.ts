@@ -84,7 +84,7 @@ export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
     {
       "id": "oath-of-devotion",
       "name": "Odaadás esküje",
-      "source": "PHB2024",
+      "source": "2024 PHB",
       "classId": "paladin",
       "selectionLevel": 3,
       "features": [
