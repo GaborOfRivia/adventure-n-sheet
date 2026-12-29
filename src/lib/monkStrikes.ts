@@ -41,3 +41,15 @@ export function spendFlurry(c:Character,healing=false){
   const remaining=Math.min(left-1,heals-(healing?1:0));
   return {...c,monkFlurryRemaining:left-1,monkMercyFlurryHealingRemaining:remaining,monkMercyFlurryHealingAvailable:remaining>0};
 }
+
+export function recordMonkAttack(c: Character, counted: boolean, flurry: boolean) {
+  const next = flurry ? spendFlurry(c) : c;
+  if (!counted) return next;
+  return {...next, monkAttacksUsed: (c.monkAttacksUsed ?? 0) + 1,
+    monkOtherAction: !!c.monkOtherAction || (!c.monkAttacksUsed && c.turnActionUsage?.action === true)};
+}
+
+export function mercyStrike(id: string, natural: number | undefined, flurry: boolean, enhanced: boolean) {
+  if (id !== fistId || natural === 1 || natural === undefined) return null;
+  return { free: flurry && enhanced, critical: natural === 20 };
+}

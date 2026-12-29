@@ -1,7 +1,7 @@
 import { parseFormula, type DiceTerm } from "./dice";
 
 export type RollMode = "advantage" | "normal" | "disadvantage";
-export type RollKind = "check" | "save" | "skill" | "initiative" | "attack" | "damage";
+export type RollKind = "check" | "save" | "skill" | "initiative" | "attack" | "damage" | "heal";
 
 export interface RolledDie {
   qty: number;
@@ -135,7 +135,7 @@ export function roll(
   if (!parsed) throw new Error("Érvénytelen dobásképlet.");
 
   const kind = options.kind ?? "check";
-  const mode = kind === "damage" ? "normal" : (options.mode ?? "normal");
+  const mode = kind === "damage" || kind === "heal" ? "normal" : (options.mode ?? "normal");
   const critical = kind === "damage" && options.critical === true;
   const dice = parsed.dice.map((term) => ({
     ...term,

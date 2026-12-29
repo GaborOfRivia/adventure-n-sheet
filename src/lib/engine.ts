@@ -1367,6 +1367,8 @@ export function applyRest(
       monkAttacksUsed:0,monkOtherAction:false,fighterChampionTurnStarted:false,monkStunningStrikeUsedThisTurn:false,
       turnActionUsage:{action:false,bonusAction:false,reaction:false}
     }:{}),
+    monkMercyHandOfHarmUsedThisTurn: false,
+    monkMercyUltimateUsedSinceLongRest: rest === "long" ? false : character.monkMercyUltimateUsedSinceLongRest,
     monkFlurryRemaining:0,monkMercyFlurryHealingAvailable:false,monkMercyFlurryHealingRemaining:0,monkMercyFlurryHarmWindowActive:false,
     fighterBattleMasterSuperiorityDiceUsed: 0,
     fighterEldritchKnightAttackActions: {},

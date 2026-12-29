@@ -1,6 +1,6 @@
 import {it,expect} from "vitest";
 import {attackBonus,damageFormula,defaultCharacter,type Attack,type Character,type EquipmentEntry} from "./character";
-import {monkWeapon,monkStrikes,spendFlurry} from "./monkStrikes";
+import {monkWeapon,monkStrikes,spendFlurry,mercyStrike,recordMonkAttack,fistId} from "./monkStrikes";
 import {deriveSheet} from "./engine";
 import {BUILTIN_CONTENT} from "./content";
 const build=(level:number):Character=>({...defaultCharacter(),classId:"monk",level,classLevels:[{classId:"monk",level}],backgroundBoosts:[],abilities:{...defaultCharacter().abilities,str:12,dex:18,wis:16}});
@@ -43,4 +43,19 @@ it("shares flurry slots across harm and healing without allowing an extra replac
   const last=spendFlurry(spendFlurry(first,true));
   expect(last.monkFlurryRemaining).toBe(0);
   expect(spendFlurry(last,true)).toBe(last);
+});
+
+it("counts two attacks separately from bonus flurry and healing",()=>{
+  const c={...build(11),monkAttacksUsed:0,monkFlurryRemaining:3,monkMercyFlurryHealingRemaining:3};
+  const first=recordMonkAttack(c,true,false);
+  const bonus=recordMonkAttack(first,false,true);
+  const second=recordMonkAttack(spendFlurry(bonus,true),true,false);
+  expect(second).toMatchObject({monkAttacksUsed:2,monkFlurryRemaining:1,monkMercyFlurryHealingRemaining:1});
+});
+it("limits free harm to a qualifying enhanced flurry strike",()=>{
+  expect(mercyStrike(fistId,1,true,true)).toBeNull();
+  expect(mercyStrike("sword",20,true,true)).toBeNull();
+  expect(mercyStrike(fistId,12,false,true)?.free).toBe(false);
+  expect(mercyStrike(fistId,12,true,false)?.free).toBe(false);
+  expect(mercyStrike(fistId,20,true,true)).toEqual({free:true,critical:true});
 });
