@@ -3,7 +3,7 @@ import {attackBudget,canAttack,eligibleStun,recoverPerfectFocus,survivorSave} fr
 import {recentTargets} from "@/components/monkTargets";
 import {artsBlock,elements as strikeElements,fistId,monkStrikes,spendFlurry,recordMonkAttack,mercyStrike} from "@/lib/monkStrikes";
 import {monkMartialArtsDieSides} from "@/lib/monk";
-import {shadowStep,canShadowStrike,closeShadowStrike,mercyHeal,monkAction,bodyPool,mercyPool} from "@/lib/monkActions";
+import {elementStart,epitomeActive,strideHit,empoweredHit,shadowStep,canShadowStrike,closeShadowStrike,mercyHeal,monkAction,bodyPool,mercyPool} from "@/lib/monkActions";
 import {PaladinHands} from "@/components/PaladinHands";
 import {activeHero,startCharacterEditor} from "@/lib/accountHeroes";
 import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
@@ -506,7 +506,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   useEffect(()=>{
     if((character.monkShadowStrikePending||character.monkCloakRounds||character.monkElementRounds||character.monkSuperiorDefenseRounds)&&hasIncapacitatingCondition(character.conditions)){
       setCharacter(prev => hasIncapacitatingCondition(prev.conditions)
-        ? {...prev, monkShadowStrikePending:false, monkCloakRounds: 0, monkElementRounds: 0, monkSuperiorDefenseRounds: 0}
+        ? {...prev, monkStrideTargets:undefined, monkShadowStrikePending:false, monkCloakRounds: 0, monkElementRounds: 0, monkSuperiorDefenseRounds: 0}
         : prev);
     }
   },[character.monkShadowStrikePending,character.conditions,character.monkCloakRounds,character.monkElementRounds,character.monkSuperiorDefenseRounds]);
@@ -1019,7 +1019,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const monkLevel = character.classLevels.find((entry) => entry.classId === "monk")?.level ?? (character.classId === "monk" ? character.level : 0);
   const [strikeAbility,setStrikeAbility]=useState<"auto"|"str"|"dex">("auto");
   const [strikeDice,setStrikeDice]=useState<"best"|"normal"|"arts">("best");
-  const [strikeType,setStrikeType]=useState("normal");
+  const [strikeType,setStrikeType]=useState("normal"); 
+  const [burstType,setBurstType]=useState<keyof typeof strikeElements>("fire");
+  const [strideName,setStrideName]=useState("");
+  const [strideId,setStrideId]=useState("");
+  const [elementHit,setElementHit]=useState<{type:string;critical:boolean;own:boolean;confirmed:boolean}|null>(null);
   const strikeBlock=artsBlock(character);
   const strikes=monkStrikes(character,activeAttacks(character),monkLevel,derived.abilities.str.modifier,derived.abilities.dex.modifier,{ability:strikeAbility,dice:strikeDice,type:strikeType});
   const shadowFist = strikes.find(attack => attack.id === fistId);
@@ -2050,6 +2054,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
   function startCharacterTurn() {
     if ((hasWarMagic||monkLevel>0) && pendingRolls > 0) return;
+    setElementHit(null);setStrideName("");setStrideId("");
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted === true) {
       setSpellCastNotice("Ezt a körkezdetet már rögzítetted. Előbb zárd le az előző körödet.");
@@ -2096,7 +2101,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       monkShadowStepMeleeAdvantage: false, monkShadowStrikePending:false,
       monkShadowDarknessMoveAvailable: current.concentrationSpell?.spellId === "darkness" && current.monkShadowDarknessActive === true && !!current.monkShadowDarknessMapMarkerId,
       monkCloakRounds:hasIncapacitatingCondition(current.conditions)?0:Math.max(0,(current.monkCloakRounds??0)-1),
-      monkElementRounds:hasIncapacitatingCondition(current.conditions)?0:Math.max(0,(current.monkElementRounds??0)-1),
+      monkStrideTargets:undefined,monkEpitomeUsed:false,monkElementRounds:hasIncapacitatingCondition(current.conditions)?0:Math.max(0,(current.monkElementRounds??0)-1),
       monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1),
       psiWarriorGuardedMindAvailable: isPsiWarrior && fighterLevel >= 10 && current.conditions.some(condition => condition === "charmed" || condition === "frightened"),
       psiWarriorLeapActive: false,
@@ -2118,8 +2123,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if ((hasWarMagic||monkLevel>0) && pendingRolls > 0) return;
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
-    setCharacter((current) => ({ ...current, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
+    setCharacter((current) => ({ ...current, monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
+    setElementHit(null);setStrideName("");setStrideId("");
     setMercyHit(undefined);
     setMonkMercyHarmHitConfirmed(false);
     setPsiStrikeOpportunity(null);
@@ -4128,6 +4134,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setPrecisionRolls(previous => ({ ...previous, [attack.id]: { total: result.total, natural: result.natural ?? 0 } }));
       const scoredCriticalHit = result.natural !== undefined &&
         result.natural >= (criticalThreshold ?? 20);
+      if(character.subclasses?.monk==="warrior-of-elements"){
+        setElementHit(attack.id===fistId && result.natural!==1 && result.natural!==undefined && (character.monkElementRounds??0)>0
+          ? {type:attack.damageType || "zúzó",critical:scoredCriticalHit,own:isOnOwnTurn,confirmed:false} : null);
+      }
       setPendingCritical((previous) => ({
         ...previous,
         [attack.id]: scoredCriticalHit,
@@ -5407,7 +5417,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               const enhanced=!!mercy&&mercy.current>0&&enhancedMercy;
               const body=derived.resources.find(r=>r.id===bodyPool);
               const die=monkMartialArtsDieSides(monkLevel);
-              const element=character.monkElement??"fire";
+              const element=burstType;
+              const strideTarget=targets.find(t=>t.id===strideId);
+              const strideKey=strideId ? "mini:"+strideId : strideName.trim() ? "name:"+strideName.trim().toLowerCase() : "";
+              const strideDistance=strideId ? (strideTarget?.distance ?? Infinity) : 5;
+              const strideLabel=strideTarget?.name ?? strideName.trim();
               const elementNames={acid:"Sav",cold:"Hideg",fire:"Tűz",lightning:"Villám",thunder:"Mennydörgés"};
               const adjustFocus = (delta: number) => setCharacter(current => {
                 const spent = current.resources?.featureUses?.[focus.id] ?? focus.max;
@@ -5832,14 +5846,47 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                     <button type="button" disabled={!shadowLight||monkAction(character,"cloak")===character} onClick={()=>{setCharacter(prev=>monkAction(prev,"cloak"));setShadowLight(false);}}>Árnyköpeny · akció · 3 FP</button></>}
                 </div>}
                 {monkLevel>=3&&character.subclasses?.monk==="warrior-of-elements"&&<div className="ddb-inline-edit">
-                  <label>Elem <select value={element} onChange={e=>{const value=e.target.value as keyof typeof elementNames;setCharacter(prev=>({...prev,monkElement:value}));}}>
+                  {monkLevel>=6&&<label>Sebzés <select value={element} onChange={e=>setBurstType(e.target.value as keyof typeof elementNames)}>
                     {Object.entries(elementNames).map(([k,name])=><option key={k} value={k}>{name}</option>)}
-                  </select></label>
+                  </select></label>}
                   {(character.monkElementRounds??0)>0?<><strong>Ráhangolódás · {character.monkElementRounds} kör · +10 láb pusztakezes elérés</strong>
                     {monkLevel>=11&&<small>Repülés és úszás · {derived.speed} láb</small>}
-                    {monkLevel>=17&&<small>Ellenállás · {elementNames[element]} (kör elején váltható)</small>}
-                    <button type="button" onClick={()=>setCharacter(prev=>({...prev,monkElementRounds:0}))}>Lezárás</button></>:
-                    <button type="button" disabled={monkAction(character,"attune")===character} onClick={()=>setCharacter(prev=>monkAction(prev,"attune"))}>Elemi ráhangolódás · kör elején · 1 FP</button>}
+                    {elementHit && <div className="ddb-inline-edit">
+                      <label><input type="checkbox" checked={elementHit.confirmed} onChange={e=>setElementHit({...elementHit,confirmed:e.target.checked})}/> Pusztakezes találat · {elementHit.type}</label>
+                      {elementHit.confirmed && Object.values(strikeElements).includes(elementHit.type) &&
+                        <small>ERŐ mentő · DC {monkFocusSaveDC(derived.proficiencyBonus,derived.abilities.wis.modifier)} · Kudarc esetén mozgasd a célpontot legfeljebb 10 lábbal magad felé vagy magadtól távolabb.</small>}
+                      {elementHit.confirmed && elementHit.own && monkLevel>=17 &&
+                        <button type="button" disabled={!rollReady||pendingRolls>0||empoweredHit(character)===character} onClick={async()=>{
+                          if(!reserveResource("epitome-hit"))return;
+                          try {
+                            const result=await performRoll("1d"+die,"Elemi megtestesülés · "+elementHit.type,"damage",elementHit.critical);
+                            if(result)setCharacter(empoweredHit);
+                          } finally {releaseResource("epitome-hit");}
+                        }}>{character.monkEpitomeUsed?"Már felhasználva":"Többletsebzés · "+(elementHit.critical?2:1)+"d"+die+" "+elementHit.type}</button>}
+                    </div>}
+                    {monkLevel>=17&&<label>Ellenállás <select disabled={!elementStart(character)} value={character.monkElement??"fire"} onChange={e=>{
+                      const value=e.target.value as keyof typeof elementNames;
+                      setCharacter(prev=>elementStart(prev)?{...prev,monkElement:value}:prev);
+                    }}>{Object.entries(elementNames).map(([k,name])=><option key={k} value={k}>{name}</option>)}</select></label>}
+                    {epitomeActive(character)&&character.monkStrideTargets&&<div className="ddb-inline-edit">
+                      <strong>Szél lépte · +20 láb a kör végéig</strong>
+                      <small>Akkor dobj, amikor 5 lábon belülre lépsz. Célpontonként egyszer.</small>
+                      <select aria-label="Közeli célpont" value={strideId} onChange={e=>setStrideId(e.target.value)}>
+                        <option value="">Kézi célpont</option>
+                        {targets.filter(t=>t.distance<=5).map(t=><option key={t.id} value={t.id}>{t.name} · {t.distance} láb</option>)}
+                      </select>
+                      {!strideId&&<input aria-label="Közeli lény neve" placeholder="Lény neve" maxLength={70} value={strideName} onChange={e=>setStrideName(e.target.value)}/>}
+                      <button type="button" disabled={!rollReady||pendingRolls>0||strideHit(character,strideKey,strideDistance)===character} onClick={async()=>{
+                        if(!reserveResource("stride-hit"))return;
+                        try{
+                          const result=await performRoll("1d"+die,"Szél lépte · "+strideLabel+" · "+elementNames[element],"damage");
+                          if(result)setCharacter(prev=>strideHit(prev,strideKey,strideDistance));
+                        }finally{releaseResource("stride-hit");}
+                      }}>Sebzés · 1d{die} {elementNames[element]}</button>
+                    </div>}
+                    <button type="button" onClick={()=>{setElementHit(null);setCharacter(prev=>({...prev,monkElementRounds:0,monkStrideTargets:undefined}));}}>Lezárás</button></>:
+                    <button type="button" disabled={monkAction(character,"attune")===character} onClick={()=>{setElementHit(null);setCharacter(prev=>monkAction(prev,"attune"));}}>Elemi ráhangolódás · kör elején · 1 FP</button>}
+                  {monkLevel>=6&&<small>Elemi kitörés · 120 lábon belül · 20 láb sugarú gömb · ÜGY mentő</small>}
                   {monkLevel>=6&&<button type="button" disabled={!rollReady||pendingRolls>0||monkAction(character,"burst")===character} onClick={async()=>{
                     if(!reserveResource(focus.id))return;
                     try{
@@ -5875,7 +5922,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                             const boost=label.startsWith("Csapások sorozata")&&mercy&&enhanced;
                             const left=mercy?Math.min(mercy.max,current.resources?.featureUses?.[mercyPool]??mercy.max):0;
                             if(boost&&left<1)return current;
-                            return { ...current, monkFlurryRemaining:label.startsWith("Csapások sorozata")?(monkLevel>=10?3:2):0, monkMercyFlurryHealingAvailable: label.startsWith("Csapások sorozata") && current.subclasses?.monk === "warrior-of-mercy" && monkLevel >= 3, monkMercyFlurryHealingRemaining: label.startsWith("Csapások sorozata") && current.subclasses?.monk === "warrior-of-mercy" ? monkMercyFlurryHealingSlots(boost?monkLevel:3) : 0, monkMercyFlurryHarmWindowActive: !!boost, hp: { ...current.hp, temp: resolved.tempHp }, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: resolved.remaining, ...(boost?{[mercyPool]:left-1}:{}) } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true } };
+                            return { ...current, ...(stepEffects && epitomeActive(current)?{monkStrideTargets:[]}:{}), monkFlurryRemaining:label.startsWith("Csapások sorozata")?(monkLevel>=10?3:2):0, monkMercyFlurryHealingAvailable: label.startsWith("Csapások sorozata") && current.subclasses?.monk === "warrior-of-mercy" && monkLevel >= 3, monkMercyFlurryHealingRemaining: label.startsWith("Csapások sorozata") && current.subclasses?.monk === "warrior-of-mercy" ? monkMercyFlurryHealingSlots(boost?monkLevel:3) : 0, monkMercyFlurryHarmWindowActive: !!boost, hp: { ...current.hp, temp: resolved.tempHp }, resources: { ...current.resources, featureUses: { ...(current.resources?.featureUses ?? {}), [focus.id]: resolved.remaining, ...(boost?{[mercyPool]:left-1}:{}) } }, turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true } };
                           });
                           if(label.startsWith("Csapások sorozata"))enhanceMercy(false);
                           if (stepEffects) {
@@ -10658,7 +10705,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
                   setSupportNotice("");
                   setSupportConfirmed(false);
-                  setCharacter((current) => ({ ...current, monkShadowStrikePending:false, monkShadowStepMeleeAdvantage:false, monkShadowDarknessMoveAvailable:current.concentrationSpell?.spellId==="darkness" && !!current.monkShadowDarknessActive && !!current.monkShadowDarknessMapMarkerId, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined, monkCloakRounds:Math.max(0,(current.monkCloakRounds??0)-1),monkElementRounds:Math.max(0,(current.monkElementRounds??0)-1),monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn: false, monkMercyHandOfHarmUsedThisTurn: false, monkSelfRestorationUsedThisTurn: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false, monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1) }));
+                  setCharacter((current) => ({ ...current, monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowStepMeleeAdvantage:false, monkShadowDarknessMoveAvailable:current.concentrationSpell?.spellId==="darkness" && !!current.monkShadowDarknessActive && !!current.monkShadowDarknessMapMarkerId, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined, monkCloakRounds:Math.max(0,(current.monkCloakRounds??0)-1),monkElementRounds:Math.max(0,(current.monkElementRounds??0)-1),monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn: false, monkMercyHandOfHarmUsedThisTurn: false, monkSelfRestorationUsedThisTurn: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false, monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1) }));
+    setElementHit(null);setStrideName("");setStrideId("");
                   setMercyHit(undefined); setMonkMercyHarmHitConfirmed(false);
                   setDivineStrikeUsed(false);
                   setAttackActionTypes({});

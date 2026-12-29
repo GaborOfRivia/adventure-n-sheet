@@ -200,6 +200,8 @@ export interface Character {
   /** Remaining full turn intervals of Monk Superior Defense. */
   monkCloakRounds?: number;
   monkElementRounds?: number;
+  monkStrideTargets?: string[];
+  monkEpitomeUsed?: boolean;
   monkElement?: "acid"|"cold"|"fire"|"lightning"|"thunder";
   monkSuperiorDefenseRounds?: number;
   monkMercyFlurryHealingAvailable?: boolean;
@@ -1252,6 +1254,9 @@ export function normalizeCharacter(
     monkShadowDarknessMoveAvailable: r.monkShadowDarknessMoveAvailable === true,
     monkShadowStepMeleeAdvantage: r.monkShadowStepMeleeAdvantage === true,
     monkCloakRounds: subclasses.monk==="warrior-of-shadow"&&Number.isInteger(r.monkCloakRounds)?Math.min(10,Math.max(0,r.monkCloakRounds??0)):0,
+    monkStrideTargets: subclasses.monk === "warrior-of-elements" && Number(r.monkElementRounds) > 0 && Array.isArray(r.monkStrideTargets)
+      ? [...new Set(r.monkStrideTargets.filter((id): id is string => typeof id === "string" && id.length > 0))] : undefined,
+    monkEpitomeUsed: r.monkEpitomeUsed === true,
     monkElementRounds: subclasses.monk==="warrior-of-elements"&&Number.isInteger(r.monkElementRounds)?Math.min(100,Math.max(0,r.monkElementRounds??0)):0,
     monkElement: r.monkElement&&["acid","cold","fire","lightning","thunder"].includes(r.monkElement)?r.monkElement:"fire",
     monkSuperiorDefenseRounds: Number.isSafeInteger(r.monkSuperiorDefenseRounds) ? Math.min(10, Math.max(0, r.monkSuperiorDefenseRounds ?? 0)) : 0,

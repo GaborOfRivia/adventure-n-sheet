@@ -1158,9 +1158,11 @@ export function deriveSheet(
     setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0);
   const fastMovementBonus = barbarianLevel >= 5 && !wearingHeavyArmor ? 10 : 0;
   const monkMovementBonus = monkUnarmoredMovementBonus(monkLevel, wearingArmor, usingShield);
-  const speed = activeWildShapeForm
+  const baseSpeed = activeWildShapeForm
     ? setValues["speed"] === 0 ? 0 : activeWildShapeForm.speeds.walk ?? species.speed
     : setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus + monkMovementBonus;
+  const speed = baseSpeed > 0 && attuned && monkLevel >= 17 && character.monkStrideTargets !== undefined
+    ? baseSpeed + 20 : baseSpeed;
   const swimSpeedValue = activeWildShapeForm
     ? Math.max(activeWildShapeForm.speeds.swim ?? 0, isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0)
     : isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0;
@@ -1362,7 +1364,7 @@ export function applyRest(
 
   return {
     ...character,
-    monkElementRounds:0,monkCloakRounds:0,monkSuperiorDefenseRounds:0,
+    monkStrideTargets:undefined,monkEpitomeUsed:false,monkElementRounds:0,monkCloakRounds:0,monkSuperiorDefenseRounds:0,
     monkShadowStrikePending:false,monkShadowStepMeleeAdvantage:false,monkShadowDarknessMoveAvailable:false,
     ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="monk")?{
       monkAttacksUsed:0,monkOtherAction:false,fighterChampionTurnStarted:false,monkStunningStrikeUsedThisTurn:false,

@@ -16,6 +16,7 @@ export function monkAction(c:Character,kind:"cloak"|"attune"|"burst"|"body",maxH
   const turn=c.turnActionUsage??{action:false,bonusAction:false,reaction:false};
   const action=kind==="cloak"||kind==="burst";
   if(hasIncapacitatingCondition(c.conditions)||action&&turn.action)return c;
+  if(kind==="attune" && !elementStart(c))return c;
   const resources=c.resources?.featureUses??{};
   if(kind==="body"){
     const left=Math.min(uses,resources[bodyPool]??uses);
@@ -59,4 +60,28 @@ export function canShadowStrike(c: Character) {
 export function closeShadowStrike(c: Character, melee: boolean): Character {
   if (!c.monkShadowStrikePending && !(melee && c.monkShadowStepMeleeAdvantage)) return c;
   return {...c, monkShadowStrikePending:false, monkShadowStepMeleeAdvantage: !melee && !!c.monkShadowStepMeleeAdvantage};
+}
+
+export function elementStart(c: Character) {
+  const turn = c.turnActionUsage;
+  return !hasIncapacitatingCondition(c.conditions) && (!c.combatActive || c.fighterChampionTurnStarted === true)
+    && !turn?.action && !turn?.bonusAction && !c.monkAttacksUsed;
+}
+
+export function epitomeActive(c: Character) {
+  const level=c.classLevels.find(x=>x.classId==="monk")?.level??(c.classId==="monk"?c.level:0);
+  return level>=17 && c.subclasses?.monk==="warrior-of-elements" && (c.monkElementRounds??0)>0 &&
+    !hasIncapacitatingCondition(c.conditions);
+}
+
+export function strideHit(c: Character, id: string, distance: number) {
+  const targets=c.monkStrideTargets;
+  if (!epitomeActive(c) || !targets || !id.trim() || targets.includes(id) ||
+    !Number.isFinite(distance) || distance<0 || distance>5) return c;
+  return {...c, monkStrideTargets:[...targets,id]};
+}
+
+export function empoweredHit(c: Character) {
+  if (!epitomeActive(c) || c.monkEpitomeUsed || (c.combatActive && !c.fighterChampionTurnStarted)) return c;
+  return {...c, monkEpitomeUsed:true};
 }
