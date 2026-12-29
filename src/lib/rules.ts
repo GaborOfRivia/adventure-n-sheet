@@ -78,9 +78,66 @@ export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
     rule.id === "paladin" ? paladin : rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule.id === "monk" ? MONK_PHB_CONTENT.classes[0] ?? rule : rule,
   ),
   subclasses: [
-    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
+    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.id !== "oath-of-glory" && rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
     ...FIGHTER_PHB_CONTENT.subclasses,
     ...MONK_PHB_CONTENT.subclasses,
+    {
+      "id": "oath-of-glory",
+      "name": "Dicsőség esküje",
+      "source": "2024 PHB",
+      "classId": "paladin",
+      "selectionLevel": 3,
+      "features": [
+        {
+          "level": 3,
+          "id": "glory-spells",
+          "name": "A Dicsőség esküjének varázslatai",
+          "description": "A 3., 5., 9., 13. és 17. paladinszinten két-két további varázslatot kapsz. Mindig elő vannak készítve, és nem foglalják a keretedet.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "inspiring-smite",
+          "name": "Ösztönző sújtás",
+          "description": "Közvetlenül az Isteni sújtás után egy közvetítéssel 2d8 + paladinszint ideiglenes HP-t oszthatsz szét 30 lábon belül, magadat is beleértve.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "peerless-athlete",
+          "name": "Páratlan atléta",
+          "description": "Bónuszakció és egy közvetítés árán 1 órán át előnnyel dobod az Erő (Atlétika) és Ügyesség (Akrobatika) próbákat. Távol- és magasugrásod 10 lábbal nő, ami ugyanúgy mozgásba kerül.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 7,
+          "id": "aura-of-alacrity",
+          "name": "Fürgeség aurája",
+          "description": "A sebességed 10 lábbal nő. Ha egy szövetséges a védelmi aurádban kezdi a körét, vagy egy körben először belép oda, a következő köre végéig +10 láb sebességet kap.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 15,
+          "id": "glorious-defense",
+          "name": "Dicsőséges védelem",
+          "description": "Ha téged vagy egy 10 lábon belüli látható lényt eltalálnak, reakcióval Karizma-módosítódat (legalább 1) adhatod a célpont VF-jéhez erre a támadásra. Ha így a támadás célt téveszt, ugyanebben a reakcióban egyszer megtámadhatod a támadót egy hatótávon belüli fegyverrel. Hosszú pihenőnként a bónusszal azonos számú használat.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 20,
+          "id": "living-legend",
+          "name": "Élő legenda",
+          "description": "Bónuszakcióval 10 percre előnyt kapsz a Karizma-próbákra. Sikertelen mentőt reakcióval újradobhatsz, az új eredmény kötelező. Saját körödben egyszer egy elhibázott fegyveres támadást találattá tehetsz. Hosszú pihenő vagy egy 5. szintű varázslathely akció nélküli elköltése tölti vissza.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
     {
       "id": "oath-of-the-ancients",
       "name": "Ősök esküje",
