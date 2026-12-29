@@ -32,6 +32,7 @@ export interface RollOptions {
   kind?: RollKind;
   mode?: RollMode;
   critical?: boolean;
+  greatWeapon?: boolean;
   displayResult?: RollResult;
 }
 
@@ -160,6 +161,7 @@ export function roll(
         critical,
         d20Index,
         options.displayResult,
+        options.greatWeapon === true && kind==="damage",
       ),
     () =>
       performRoll(
@@ -171,6 +173,7 @@ export function roll(
         critical,
         d20Index,
         options.displayResult,
+        options.greatWeapon === true && kind==="damage",
       ),
   );
   rollQueue = task.then(
@@ -189,11 +192,12 @@ async function performRoll(
   critical: boolean,
   d20Index: number,
   displayResult?: RollResult,
+  greatWeapon = false,
 ): Promise<RollResult> {
   notifyActivity(true);
   try {
     const rawValues = await getRollValues(dice);
-    const values = dice.map((term, index) => rawValues[index]!);
+    const values = dice.map((term, index) => greatWeapon ? rawValues[index]!.map(v=>Math.max(3,v)) : rawValues[index]!);
     let natural: number | undefined;
     let diceTotal = 0;
     values.forEach((termValues, index) => {

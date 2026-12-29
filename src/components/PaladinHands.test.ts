@@ -1,8 +1,9 @@
 import {it,expect} from "vitest";
-import {choosePaladinWeapon,normalizeCharacter,attackBonus,damageFormula,defaultCharacter,type Character} from "@/lib/character";
+import {registerDiceDriver,roll} from "@/lib/roller";
+import {afterLightAttack,lightFollowUp,greatWeapon,thrownBonus,type Attack,choosePaladinWeapon,normalizeCharacter,attackBonus,damageFormula,defaultCharacter,type Character} from "@/lib/character";
 import {BUILTIN_CONTENT} from "@/lib/content";
 import {chooseBlessedCantrip,tickDivineSense,deriveSheet,applyRest} from "@/lib/engine";
-import {paladinPower,nearby,channelPool,smitePayment,smitePool,useHands} from "./PaladinHands";
+import {guardReaction,paladinPower,nearby,channelPool,smitePayment,smitePool,useHands} from "./PaladinHands";
 
 function paladin(level:number):Character{
   return {...defaultCharacter(),classId:"paladin",level,classLevels:[{classId:"paladin",level}],hp:{current:2,max:10,temp:1},conditions:["poisoned","deafened"]};
@@ -163,4 +164,55 @@ it("keeps fighter picks distinct and applies style effects only when eligible",(
   const migrated=normalizeCharacter({...c,fighterFightingStyleFeatIds:["archery"]},[BUILTIN_CONTENT])!;
   expect(migrated.paladinStyle).toBe("archery");
   expect(migrated.fighterFightingStyleFeatIds).toEqual([]);
+});
+
+const blade:Attack={id:"blade",name:"Tőr",ability:"dex",bonus:0,damage:"1d4",damageType:"szúró",
+  proficient:true,attackType:"melee",weaponId:"dagger",weaponProperties:["light","thrown"],mastery:"nick"};
+it("distinguishes thrown and melee attacks with the same weapon",()=>{
+  const c={...paladin(2),paladinStyle:"thrown-weapon-fighting"};
+  expect(thrownBonus(c,blade,false)).toBe(0);
+  expect(thrownBonus(c,blade,true)).toBe(2);
+  expect(thrownBonus(c,{...blade,weaponProperties:["light"]},true)).toBe(0);
+});
+it("requires a different Light weapon, grants Nick without a bonus action and prevents chaining",()=>{
+  const c={...paladin(5),paladinStyle:"two-weapon-fighting",monkAttacksUsed:1,fighterChampionTurnStarted:true};
+  const first={...blade,id:"first"};
+  const after={...c,...afterLightAttack(c,first,false)};
+  expect(lightFollowUp(after,first)).toBeUndefined();
+  expect(lightFollowUp(after,blade)).toBe("bonus");
+  const spent={...after,turnActionUsage:{bonusAction:true,action:true,reaction:false}};
+  expect(lightFollowUp(spent,blade)).toBeUndefined();
+  const saved=normalizeCharacter({...spent,paladinWeapons:["dagger"]},[BUILTIN_CONTENT])!;
+  expect(saved.monkAttacksUsed).toBe(1);
+  expect(lightFollowUp(saved,blade)).toBe("nick");
+  expect(lightFollowUp({...saved,...afterLightAttack(saved,blade,true)},blade)).toBeUndefined();
+});
+it("floors individual great weapon damage dice even on criticals, preserving the modifier",async()=>{
+  const c={...paladin(2),paladinStyle:"great-weapon-fighting"};
+  expect(greatWeapon(c,blade)).toBe(false);
+  expect(greatWeapon(c,{...blade,weaponProperties:["versatile"],usingTwoHands:true})).toBe(true);
+  expect(greatWeapon(c,{...blade,weaponProperties:["two-handed"],attackType:"ranged"})).toBe(false);
+  const stop=registerDiceDriver(async()=>[[1,2,4,6]]);
+  try{
+    const hit=await roll("2d6+2","test",{kind:"damage",critical:true,greatWeapon:true});
+    expect(hit.dice[0]?.values).toEqual([3,3,4,6]);
+    expect(hit.total).toBe(18);
+    expect((await roll("4d6+2","test",{kind:"damage"})).total).toBe(15);
+  }finally{stop();}
+});
+it("checks range, sight, equipment and reaction use for both defensive styles",()=>{
+  const ally={id:"a",name:"A",distance:5};
+  const c={...paladin(2),paladinStyle:"protection",usingShield:false,equipment:[]};
+  expect(guardReaction(c,ally,true,true)).toBe(c);
+  const shield={...c,usingShield:true};
+  expect(guardReaction(shield,ally,false)).toBe(shield);
+  expect(guardReaction(shield,{...ally,distance:6},true)).toBe(shield);
+  const guard=guardReaction(shield,ally,true);
+  expect(guard.paladinGuard?.name).toBe("A");
+  expect(guard.turnActionUsage?.reaction).toBe(true);
+  expect(guardReaction(guard,ally,true)).toBe(guard);
+  expect(applyRest(guard,sheet(guard),"short").paladinGuard).toBeUndefined();
+  const intercept={...c,paladinStyle:"interception"};
+  expect(guardReaction(intercept,ally,true)).toBe(intercept);
+  expect(guardReaction(intercept,ally,true,true).turnActionUsage?.reaction).toBe(true);
 });
