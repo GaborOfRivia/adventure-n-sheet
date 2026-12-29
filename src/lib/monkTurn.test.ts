@@ -1,5 +1,5 @@
 import {it,expect} from "vitest";
-import {attackBudget,canAttack,eligibleStun,recoverPerfectFocus,survivorSave} from "./monkTurn";
+import {fleetStepReady,handOpportunity,startPalm,palmDay,endPalm,attackBudget,canAttack,eligibleStun,recoverPerfectFocus,survivorSave} from "./monkTurn";
 import {defaultCharacter,effectiveAbilities,normalizeCharacter,type Character} from "./character";
 import {deriveSheet} from "./engine";
 import {BUILTIN_CONTENT} from "./content";
@@ -84,4 +84,46 @@ it("retains the Body and Mind cap across reloads only at monk 20", () => {
     expect(sheet.abilities.dex.score).toBe(expected);
     expect(sheet.abilities.wis.score).toBe(expected);
   }
+});
+
+const openHand=(level:number):Character=>({...monk(level),subclasses:{monk:"warrior-of-open-hand"}});
+it("offers a technique only for qualifying unarmed flurry attacks",()=>{
+  expect(handOpportunity("dagger",20,true)).toBeNull();
+  expect(handOpportunity(fistId,1,true)).toBeNull();
+  expect(handOpportunity(fistId,14,false)?.technique).toBe(false);
+  expect(handOpportunity(fistId,14,true)).toMatchObject({confirmed:false,technique:true});
+  expect(handOpportunity(fistId,20,true)?.confirmed).toBe(true);
+});
+it("offers Fleet Step after a completed bonus action but never chains Step of the Wind",()=>{
+  const turn={action:false,bonusAction:true,reaction:false};
+  const c={...openHand(11),turnActionUsage:turn};
+  expect(fleetStepReady(openHand(11))).toBe(false);
+  expect(fleetStepReady({...openHand(10),turnActionUsage:turn})).toBe(false);
+  expect(fleetStepReady({...c,monkFlurryRemaining:1})).toBe(false);
+  expect(fleetStepReady(c)).toBe(true);
+  expect(fleetStepReady({...c,monkFleetClosed:true})).toBe(false);
+});
+it("stores one confirmed palm for monk level days and charges four focus once",()=>{
+  const c=openHand(17);
+  expect(startPalm(c,"A",false)).toBe(c);
+  expect(startPalm(openHand(16),"A",true).monkPalm).toBeUndefined();
+  expect(startPalm({...c,resources:{featureUses:{"monk.monks-focus":3}}},"A",true).monkPalm).toBeUndefined();
+  const marked=startPalm(c," A ",true);
+  expect(marked.resources?.featureUses?.["monk.monks-focus"]).toBe(13);
+  expect(startPalm(marked,"B",true)).toBe(marked);
+  let saved=normalizeCharacter(marked,[BUILTIN_CONTENT])!;
+  expect(saved.monkPalm).toEqual({target:"A",days:17});
+  for(let i=0;i<17;i++)saved=palmDay(saved);
+  expect(saved.monkPalm).toBeUndefined();
+});
+it("spends only one attack or a full action and respects planar restrictions",()=>{
+  const c=startPalm(openHand(17),"A",true);
+  expect(endPalm(c,"action",false)).toBe(c);
+  expect(endPalm(c,"attack",false)).toBe(c);
+  const a=endPalm(c,"attack",true);
+  expect(attackBudget(a).remaining).toBe(1);
+  expect(a.monkPalm).toBeUndefined();
+  expect(attackBudget(endPalm(c,"action",true)).remaining).toBe(0);
+  expect(attackBudget(endPalm(c,"dismiss",false)).remaining).toBe(2);
+  expect(endPalm({...c,monkAttacksUsed:2},"attack",true).monkPalm).toBeDefined();
 });
