@@ -4,7 +4,7 @@ import {registerDiceDriver,roll} from "@/lib/roller";
 import {afterLightAttack,lightFollowUp,greatWeapon,thrownBonus,type Attack,choosePaladinWeapon,normalizeCharacter,attackBonus,damageFormula,defaultCharacter,type Character} from "@/lib/character";
 import {BUILTIN_CONTENT} from "@/lib/content";
 import {chooseBlessedCantrip,tickDivineSense,deriveSheet,applyRest} from "@/lib/engine";
-import {guardReaction,paladinPower,nearby,channelPool,smitePayment,smitePool,useHands} from "./PaladinHands";
+import {sanctify,tickDevotion,holyNimbus,guardReaction,paladinPower,nearby,channelPool,smitePayment,smitePool,useHands} from "./PaladinHands";
 
 function paladin(level:number):Character{
   return {...defaultCharacter(),classId:"paladin",level,classLevels:[{classId:"paladin",level}],hp:{current:2,max:10,temp:1},conditions:["poisoned","deafened"]};
@@ -265,4 +265,47 @@ it("grants Devotion prayers by paladin level, releases duplicates and respects o
     expect(paladinBook({...c,subclasses:{}}).automatic).not.toContain("shield-of-faith");
     if(n>=3)expect(normalizeCharacter(c,[BUILTIN_CONTENT])?.subclasses?.paladin).toBe("oath-of-devotion");
   }
+});
+
+const devotedPaladin=(n:number):Character=>({...paladin(n),subclasses:{paladin:"oath-of-devotion"}});
+it("binds Sacred Weapon to one melee weapon and shares the channel pool",()=>{
+  const c=devotedPaladin(3);
+  const sword:Attack={...c.attacks[0]!,id:"blade",weaponId:"longsword",attackType:"melee"};
+  c.attacks=[sword];
+  expect(sanctify(c,{...sword,attackType:"ranged"})).toBe(c);
+  const active=sanctify(c,sword);
+  expect(active.resources?.featureUses?.[channelPool]).toBe(1);
+  expect(attackBonus(active,sword)).toBe(attackBonus(c,sword)+Math.max(1,sheet(c).abilities.cha.modifier));
+  expect(attackBonus(active,{...sword,id:"second"})).toBe(attackBonus(c,sword));
+  expect(tickDevotion(active).sacredWeapon?.rounds).toBe(99);
+  expect(tickDevotion({...active,attacks:[]}).sacredWeapon).toBeUndefined();
+  const used=paladinPower(active,"divine-sense");
+  expect(sanctify(used,sword)).toBe(used);
+  expect(applyRest(active,sheet(active),"short").sacredWeapon).toBeUndefined();
+});
+it("protects only while the aura is active until the next turn",()=>{
+  const c=devotedPaladin(15);
+  const hit=smitePayment(c,undefined,false)!.next;
+  expect(sheet(hit).armorClass).toBe(sheet(c).armorClass+2);
+  expect(sheet(hit).savingThrows.dex.bonus).toBe(sheet(c).savingThrows.dex.bonus+2);
+  expect(sheet({...hit,...tickDevotion(hit)}).armorClass).toBe(sheet(c).armorClass);
+  expect(sheet({...hit,conditions:["stunned"]}).armorClass).toBe(sheet(c).armorClass);
+  expect(smitePayment(devotedPaladin(14),undefined,false)?.next.devotionCover).toBe(false);
+});
+it("observes Nimbus level, bonus action, timed expiry and recharge costs",()=>{
+  const early=devotedPaladin(19);
+  expect(holyNimbus(early)).toBe(early);
+  const c=devotedPaladin(20);
+  const active=holyNimbus(c);
+  expect(active.turnActionUsage?.bonusAction).toBe(true);
+  expect(tickDevotion(active).nimbusRounds).toBe(99);
+  expect(tickDevotion({...active,nimbusRounds:1}).nimbusRounds).toBe(0);
+  const short=applyRest(active,sheet(active),"short");
+  expect(holyNimbus(short)).toBe(short);
+  const slot=sheet(short).spellSlots.find(s=>s.level===5)!;
+  expect(holyNimbus(short,{...slot,level:4})).toBe(short);
+  const restored=holyNimbus(short,slot);
+  expect(restored.resources?.spellSlots?.[slot.id]).toBe(slot.current-1);
+  expect(restored.nimbusSpent).toBe(false);
+  expect(applyRest(short,sheet(short),"long").nimbusSpent).toBe(false);
 });
