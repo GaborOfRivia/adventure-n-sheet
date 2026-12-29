@@ -78,7 +78,7 @@ export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
     rule.id === "paladin" ? paladin : rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule.id === "monk" ? MONK_PHB_CONTENT.classes[0] ?? rule : rule,
   ),
   subclasses: [
-    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.id !== "oath-of-devotion" && rule.classId !== "fighter" && rule.classId !== "monk"),
+    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
     ...FIGHTER_PHB_CONTENT.subclasses,
     ...MONK_PHB_CONTENT.subclasses,
     {
