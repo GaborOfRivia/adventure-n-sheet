@@ -3,7 +3,7 @@ import {defaultCharacter,normalizeCharacter,type Character} from "./character";
 import {BUILTIN_CONTENT} from "./content";
 import {deriveSheet,applyRest} from "./engine";
 import {rangerBook} from "./rangerBook";
-import {ambushId,beginGloom,gloomStrike,shadowDodge} from "./gloom";
+import {initiativeGloom,fearGroup,suddenTarget,ambushId,beginGloom,gloomStrike,shadowDodge} from "./gloom";
 
 const stalker=(level:number):Character=>({...defaultCharacter(),classId:"ranger",level,classLevels:[{classId:"ranger",level}],
   subclasses:{ranger:"gloom-stalker"},hp:{current:10,temp:0,max:10},conditions:[]});
@@ -62,4 +62,39 @@ it("reserves the reaction only at level fifteen and while able to act",()=>{
   expect(shadowDodge(used)).toBe(used);
   const down:Character={...c,conditions:["stunned"]};
   expect(shadowDodge(down)).toBe(down);
+});
+
+it("does not grant a second leap on a repeated initiative roll",()=>{
+ const c={...stalker(3),combatActive:true};
+ const first={...c,...beginGloom(c)};
+ expect(first.gloomLeap).toBe(true);
+ const saved=normalizeCharacter({...first,gloomLeap:false},[BUILTIN_CONTENT])!;
+ expect(initiativeGloom(saved)).toBe(saved);
+ expect(beginGloom(saved).gloomLeap).toBe(false);
+});
+it("checks both distances and the original weapon independently",()=>{
+ const c={...stalker(11),gloomExtra:"a",gloomOrigin:"1"};
+ const a={...c.attacks[0],id:"a",weaponId:"longbow",attackType:"ranged" as const,weaponLongRange:600};
+ const row={id:"2",name:"Goblin",distance:600};
+ expect(suddenTarget(c,a,row,5,false)).toBe(true);
+ expect(suddenTarget(c,a,row,5.1,false)).toBe(false);
+ expect(suddenTarget(c,a,{...row,distance:601},4,false)).toBe(false);
+ expect(suddenTarget(c,a,{...row,id:"1"},1,false)).toBe(false);
+ expect(suddenTarget(c,{...a,id:"b"},row,1,false)).toBe(false);
+ expect(suddenTarget(c,a,row,undefined,false)).toBe(false);
+});
+it("honors reach instead of applying bow distances to melee weapons",()=>{
+ const c={...stalker(11),gloomExtra:"a",gloomOrigin:"1"};
+ const a={...c.attacks[0],id:"a",weaponId:"glaive",attackType:"melee" as const};
+ const row={id:"2",name:"Goblin",distance:10};
+ expect(suddenTarget(c,{...a,weaponProperties:["reach"]},row,5,false)).toBe(true);
+ expect(suddenTarget(c,{...a,weaponProperties:[]},row,5,false)).toBe(false);
+});
+it("includes the original target once, preserves saves and expires on the ranger turn",()=>{
+ const rows=["a","b","c","self"].map(id=>({id,name:"Goblin",distance:30}));
+ const fear=fearGroup(rows[0],rows,id=>id==="c"?10.1:10,16);
+ expect(fear.map(e=>e.id)).toEqual(["a","b","self"]);
+ const saved=normalizeCharacter({...stalker(11),gloomFear: fear.map(e=>({...e,result:"afraid"}))},[BUILTIN_CONTENT])!;
+ expect(saved.gloomFear?.[0]).toMatchObject({result:"afraid",dc:16});
+ expect(beginGloom(saved).gloomFear).toEqual([]);
 });
