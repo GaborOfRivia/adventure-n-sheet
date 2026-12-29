@@ -1,3 +1,4 @@
+import {normalizeBeast,type Companion} from "./primalBeast";
 import { ABILITY_IDS, SKILLS, type AbilityId } from "./rules";
 import { BACKGROUNDS, CLASSES, SPECIES, SRD_CONTENT } from "./rules";
 import type { ContentPack } from "@/types/rules";
@@ -309,6 +310,8 @@ export interface Character {
   rangerPrepared?: string[];
   rangerSwap?: boolean;
   exhaustion?: number;
+  companion?: Companion;
+  beastSwap?: boolean;
   rangerVeil?: number;
   athleteRounds?: number;
   legendRounds?: number;
@@ -1371,6 +1374,8 @@ export function normalizeCharacter(
     rangerPrepared:picks(r.rangerPrepared,rangerLevel?15:0).filter(Boolean),
     rangerSwap:rangerLevel>0&&r.rangerSwap===true,
     exhaustion:Number.isInteger(r.exhaustion)?Math.min(6,Math.max(0,r.exhaustion??0)):0,
+    companion:subclasses.ranger==="beast-master"?normalizeBeast(r.companion,rangerLevel):undefined,
+    beastSwap:subclasses.ranger==="beast-master"&&r.beastSwap===true,
     rangerVeil:classLevels.some(x=>x.classId==="ranger"&&x.level>=14)&& (r.rangerVeil===1||r.rangerVeil===2)?r.rangerVeil:0,
     athleteRounds:subclasses.paladin==="oath-of-glory" && palLevel>=3 && Number.isInteger(r.athleteRounds)?Math.min(600,Math.max(0,r.athleteRounds??0)):0,
     legendRounds:subclasses.paladin==="oath-of-glory" && palLevel>=20 && Number.isInteger(r.legendRounds)?Math.min(100,Math.max(0,r.legendRounds??0)):0,

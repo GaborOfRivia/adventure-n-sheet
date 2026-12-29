@@ -80,9 +80,50 @@ export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
     rule.id === "ranger" ? ranger : rule.id === "paladin" ? paladin : rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule.id === "monk" ? MONK_PHB_CONTENT.classes[0] ?? rule : rule,
   ),
   subclasses: [
-    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.id !== "oath-of-vengeance" && rule.id !== "oath-of-glory" && rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
+    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.id !== "beast-master" && rule.id !== "oath-of-vengeance" && rule.id !== "oath-of-glory" && rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
     ...FIGHTER_PHB_CONTENT.subclasses,
     ...MONK_PHB_CONTENT.subclasses,
+    {
+      "id": "beast-master",
+      "name": "Állatmester",
+      "classId": "ranger",
+      "source": "2024 PHB",
+      "selectionLevel": 3,
+      "features": [
+        {
+          "level": 3,
+          "id": "primal-companion",
+          "name": "Ősi állattárs",
+          "description": "A társ a körödben cselekszik, önállóan mozog és reagál. Parancs nélkül kitér, ha cselekvésképtelen vagy, önállóan cselekszik. Bónuszakcióval utasíthatod, vagy egy támadás helyett csapást kérhetsz. Halálodkor eltűnik. Egy órán belül érintéssel, Mágia akcióval és egy varázslathellyel felélesztheted. Egy perc után teljes HP-val tér vissza. Hosszú pihenő végén 5 lábon belüli szabad helyre másik társat idézhetsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 7,
+          "id": "exceptional-training",
+          "name": "Kivételes kiképzés",
+          "description": "Bónuszakciós parancs mellett a társ bónuszakcióként rohanhat, kivonulhat, kitérhet vagy segíthet. Találatkor eredeti sebzése helyett erősebzést választhatsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 11,
+          "id": "bestial-fury",
+          "name": "Állati düh",
+          "description": "A társ parancsra kétszer csaphat le. Körönként az első találata a Vadász jele célpontján a jel kockájával megegyező további erősebzést okoz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 15,
+          "id": "share-spells",
+          "name": "Megosztott varázslatok",
+          "description": "Ha magadat célzod egy varázslattal, a 30 lábon belüli állattársadra is kiterjesztheted a hatását.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
     {
       "id": "oath-of-vengeance",
       "name": "Bosszú esküje",

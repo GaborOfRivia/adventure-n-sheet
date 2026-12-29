@@ -1,3 +1,6 @@
+import {CompanionSheet} from "@/components/CompanionSheet";
+import {beastLevel,beastTick} from "@/lib/primalBeast";
+import {fallen,share} from "@/lib/beastActions";
 import {RangerChoices,RangerSpellbook} from "@/components/RangerChoices";
 import {rangerBook} from "@/lib/rangerBook";
 import {RangerPowers,markedName,relentless} from "@/components/RangerPowers";
@@ -1066,6 +1069,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if(character.concentrationSpell?.spellId==="hunters-mark"&&(character.hp.current<=0||hasIncapacitatingCondition(character.conditions)))
       setCharacter(prev=>prev.concentrationSpell?.spellId==="hunters-mark"?{...prev,concentrationSpell:undefined}:prev);
   },[character.concentrationSpell?.spellId,character.hp.current,character.conditions]);
+  useEffect(()=>{
+    if(character.companion&&fallen(character))
+      setCharacter(prev=>fallen(prev)?{...prev,companion:undefined,beastSwap:false}:prev);
+  },[character.companion,character.resources.deathSaves?.instantDeath,character.resources.deathSaves?.failures]);
   const targets=recentTargets(character.linkedMiniId);
   const vowTarget=vowId?targets.find(t=>t.id===vowId):vowName.trim()?{id:"manual:"+vowName.trim(),name:vowName.trim(),distance:vowFeet.trim()?Number(vowFeet):NaN}:undefined;
   const clearVowChoice=()=>{setVowId("");setVowName("");setVowFeet("");};
@@ -2146,7 +2153,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setCharacter((current) => ({
       ...current,
       paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,
-        paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
+        paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...beastTick(current),rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
       monkAttacksUsed:0,monkOtherAction:false,
       fighterEldritchStrikeTargets: (current.fighterEldritchStrikeTargets ?? []).map(mark => ({ ...mark, turnStartsRemaining: mark.turnStartsRemaining - 1 })).filter(mark => mark.turnStartsRemaining > 0),
       psiWarriorStrikeUsedThisTurn: false,
@@ -3266,6 +3273,16 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if(spell.id==="divine-smite"&&glory(character,3))setCharacter(prev=>({...prev,inspiringReady:true}));
     if(spell.id==="divine-smite"&&devoted(character,15))setCharacter(prev=>({...prev,devotionCover:true}));
     if(prayer)setCharacter(prev=>spendPrayer(prev,prayer));
+    if(beastLevel(character)>=15&&character.companion&&!fallen(character)){
+      const pet=character.companion;
+      const measured=targets.find(t=>t.id===pet.token)?.distance;
+      if((measured===undefined||measured<=30)&&window.confirm(spellDisplayName(spell)+" · Magadat célzod és megosztod a hatást a társaddal ("+pet.name+")?")){
+        const feet=measured===undefined?window.prompt("A társ távolsága lábban (legfeljebb 30)")?.trim():String(measured);
+        if(feet&&share(character,Number(feet),spell.name)!==character)
+          setCharacter(prev=>share(prev,Number(feet),spell.name));
+        else setRollError("A megosztáshoz 0–30 láb közötti távolság szükséges. A varázslatot csak magadra alkalmazd.");
+      }
+    }
     const timedDurationSeconds = spell.concentration ? undefined : spellDurationSeconds(spell.duration);
     if (spell.concentration || timedDurationSeconds) {
       setCharacter((current) => {
@@ -10958,7 +10975,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       ...(hasWarMagic||monkLevel>0||paladinLevel>0||rangerLevel>0 ? { paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true, monkAttacksUsed:0,monkOtherAction:false } : {}),
-                    paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
+                    paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...beastTick(current),rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,
                       druidPrimalStrikeUsedThisTurn: false,
@@ -11414,6 +11431,16 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               busy={!rollReady || pendingRolls > 0 || !!pendingSpellDamage}
               onCast={(spell, source, mode) => void castSpell(spell, false, false, undefined, false, false, source, mode)}
               onManualAttack={source => setCharacter(current => consumeEldritchKnightAttack(current, source))} />}
+            {beastLevel(character)>=3&&<CompanionSheet key={character.companion?.form??"new"} c={character} d={derived} change={setCharacter}
+              rows={targets} busy={!rollReady||pendingRolls>0} dice={async(formula,label,kind,critical)=>{
+                if(!rollReady||pendingRolls>0||!reserveResource("beast-roll"))return false;
+                setPendingRolls(n=>n+1);
+                try{
+                  const result=await roll(formula,label,{kind,critical,mode:rollMode});
+                  setRollLog(old=>[result,...old].slice(0,20));return true;
+                }catch{setRollError("Az állattárs dobása nem sikerült.");return false;}
+                finally{releaseResource("beast-roll");setPendingRolls(n=>Math.max(0,n-1));}
+              }}/>}
             {rangerLevel>0&&<RangerPowers c={character} d={derived} change={setCharacter} rows={targets} busy={!rollReady||pendingRolls>0}
               roll={async(dice,label,heal,critical)=>(await performRoll(dice,label,heal?"heal":"damage",critical))?.total??null}/>}
             {vengeance(character,3)&&<div className="ddb-feature-controls">
