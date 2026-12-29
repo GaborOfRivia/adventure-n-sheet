@@ -1,0 +1,230 @@
+{
+  "id": "ranger",
+  "name": "Vándor",
+  "source": "2024 PHB",
+  "hitDie": 10,
+  "primaryAbilities": [
+    "dex",
+    "wis"
+  ],
+  "savingThrows": [
+    "str",
+    "dex"
+  ],
+  "skillChoices": 3,
+  "skillOptions": [
+    "animal-handling",
+    "athletics",
+    "insight",
+    "investigation",
+    "nature",
+    "perception",
+    "stealth",
+    "survival"
+  ],
+  "spellcasting": {
+    "casterType": "half",
+    "ability": "wis"
+  },
+  "features": [
+    {
+      "id": "spellcasting",
+      "name": "Varázslás",
+      "level": 1,
+      "description": "Bölcsességgel varázsolsz, fókuszként druida fókuszt használhatsz. Hosszú pihenő végén egy előkészített varázslatot cserélhetsz.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "favored-enemy",
+      "name": "Esküdt ellenség",
+      "level": 1,
+      "description": "A Vadász jele mindig előkészített, és nem foglal helyet a keretedben. Hosszú pihenővel minden ingyenes használat visszatér.",
+      "activation": "passive",
+      "effects": [],
+      "uses": {
+        "max": "2",
+        "recharge": "long",
+        "scaling": {
+          "classId": "ranger",
+          "values": [
+            {
+              "level": 1,
+              "value": "2"
+            },
+            {
+              "level": 5,
+              "value": "3"
+            },
+            {
+              "level": 9,
+              "value": "4"
+            },
+            {
+              "level": 13,
+              "value": "5"
+            },
+            {
+              "level": 17,
+              "value": "6"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "weapon-mastery",
+      "name": "Fegyvermesterség",
+      "level": 1,
+      "description": "Válassz két fegyvertípust, amelyekben jártas vagy. A mesterségeket hosszú pihenő után cserélheted.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "deft-explorer",
+      "name": "Tapasztalt felfedező",
+      "level": 2,
+      "description": "Egy jártas képzettségedre szakértelmet kapsz, és két további nyelvet tanulsz.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "fighting-style",
+      "name": "Harci stílus",
+      "level": 2,
+      "description": "Válassz harci stílust vagy két druida trükköt. A trükkök Bölcsességet használnak. Vándorszint lépésekor egyet lecserélhetsz.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "ranger-subclass",
+      "name": "Vándor alosztály",
+      "level": 3,
+      "description": "Válassz alosztályt. További képességeket a 7., 11. és 15. szinten kapsz.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "asi-4",
+      "name": "Tulajdonságfejlesztés",
+      "level": 4,
+      "description": "Válassz tulajdonságfejlesztést vagy más képességet, amelynek előfeltételeit teljesíted.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "extra-attack",
+      "name": "Extra támadás",
+      "level": 5,
+      "description": "Saját körödben a Támadás akcióval kétszer támadhatsz.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "roving",
+      "name": "Barangolás",
+      "level": 6,
+      "description": "Nehéz páncél nélkül +10 láb sebességet kapsz. Mászási és úszási sebességed a járási sebességeddel egyezik meg.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "asi-8",
+      "name": "Tulajdonságfejlesztés",
+      "level": 8,
+      "description": "Válassz tulajdonságfejlesztést vagy más képességet, amelynek előfeltételeit teljesíted.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "expertise",
+      "name": "Szakértelem",
+      "level": 9,
+      "description": "Két további jártas képzettségedre kapsz szakértelmet.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "tireless",
+      "name": "Fáradhatatlan",
+      "level": 10,
+      "description": "Mágia akcióval 1d8 + Bölcsesség-módosító ideiglenes HP-t kapsz, legalább egyet. Rövid pihenő után a kimerültséged egy szinttel csökken.",
+      "activation": "passive",
+      "effects": [],
+      "uses": {
+        "max": "@wis.mod",
+        "minimum": 1,
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "asi-12",
+      "name": "Tulajdonságfejlesztés",
+      "level": 12,
+      "description": "Válassz tulajdonságfejlesztést vagy más képességet, amelynek előfeltételeit teljesíted.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "relentless-hunter",
+      "name": "Rendíthetetlen vadász",
+      "level": 13,
+      "description": "A sebződés nem törheti meg a Vadász jelére fenntartott koncentrációdat.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "natures-veil",
+      "name": "A természet fátyla",
+      "level": 14,
+      "description": "Bónuszakcióval a következő saját köröd végéig láthatatlanná válhatsz.",
+      "activation": "passive",
+      "effects": [],
+      "uses": {
+        "max": "@wis.mod",
+        "minimum": 1,
+        "recharge": "long"
+      }
+    },
+    {
+      "id": "asi-16",
+      "name": "Tulajdonságfejlesztés",
+      "level": 16,
+      "description": "Válassz tulajdonságfejlesztést vagy más képességet, amelynek előfeltételeit teljesíted.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "precise-hunter",
+      "name": "Pontos vadász",
+      "level": 17,
+      "description": "Előnnyel támadsz a Vadász jelével megjelölt lény ellen.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "feral-senses",
+      "name": "Vad érzékek",
+      "level": 18,
+      "description": "30 láb hatótávú vaklátást kapsz.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "epic-boon",
+      "name": "Epikus áldás",
+      "level": 19,
+      "description": "Válassz epikus áldást vagy más elérhető képességet.",
+      "activation": "passive",
+      "effects": []
+    },
+    {
+      "id": "foe-slayer",
+      "name": "Ellenségölő",
+      "level": 20,
+      "description": "A Vadász jele sebzéskockája 1d6 helyett 1d10.",
+      "activation": "passive",
+      "effects": []
+    }
+  ]
+}
