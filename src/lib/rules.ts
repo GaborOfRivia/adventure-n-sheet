@@ -80,9 +80,75 @@ export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
     rule.id === "ranger" ? ranger : rule.id === "paladin" ? paladin : rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule.id === "monk" ? MONK_PHB_CONTENT.classes[0] ?? rule : rule,
   ),
   subclasses: [
-    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.id !== "beast-master" && rule.id !== "oath-of-vengeance" && rule.id !== "oath-of-glory" && rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
+    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.id !== "fey-wanderer" && rule.id !== "beast-master" && rule.id !== "oath-of-vengeance" && rule.id !== "oath-of-glory" && rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
     ...FIGHTER_PHB_CONTENT.subclasses,
     ...MONK_PHB_CONTENT.subclasses,
+    {
+      "id": "fey-wanderer",
+      "name": "Tündérvándor",
+      "classId": "ranger",
+      "source": "2024 PHB",
+      "selectionLevel": 3,
+      "features": [
+        {
+          "level": 3,
+          "id": "dreadful-strikes",
+          "name": "Rémítő csapások",
+          "description": "Fegyveres találatkor célpontonként körönként egyszer +1d4 pszichikai sebzést okozhatsz. A 11. vándorszinttől +1d6 jár.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "fey-wanderer-spells",
+          "name": "Tündérvándor varázslatai",
+          "description": "A 3., 5., 9., 13. és 17. szinten egy-egy varázslatod mindig előkészített a kereteden felül. Válassz egy tündérvilági ajándékot is.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "otherworldly-glamour",
+          "name": "Túlvilági báj",
+          "description": "Minden Karizma-próbádhoz hozzáadod Bölcsesség-módosítódat, legalább +1-et. Válassz jártasságot a Megtévesztés, Előadás és Meggyőzés közül.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 7,
+          "id": "beguiling-twist",
+          "name": "Bűvös fordulat",
+          "description": "Előnnyel menthetsz bűvölés és félelem ellen, illetve ezek megszüntetésére. Ha te vagy egy 120 lábon belül látott lény sikerrel jár, reakcióból egy másik, 120 lábon belüli látható lényt Bölcsesség-mentőre kényszeríthetsz. Kudarc esetén 1 percig elbűvölt vagy megrémült. Minden saját köre végén újramenthet.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 11,
+          "id": "fey-reinforcements",
+          "name": "Tündéri erősítés",
+          "description": "A Tündérlény megidézéséhez nem kell anyagi összetevő. Hosszú pihenőnként egyszer varázslathely nélkül is elmondhatod. Minden elmondáskor választhatod az egyperces, koncentráció nélküli változatot.",
+          "activation": "passive",
+          "effects": [],
+          "uses": {
+            "max": "1",
+            "recharge": "long"
+          }
+        },
+        {
+          "level": 15,
+          "id": "misty-wanderer",
+          "name": "Ködvándor",
+          "description": "Hosszú pihenőnként a Bölcsesség-módosítóddal megegyező alkalommal, de legalább egyszer ingyen használhatod a Ködlépést. Minden Ködlépéssel magaddal vihetsz egy 5 lábon belüli látható, beleegyező lényt. A lény az érkezési pontodtól legfeljebb 5 lábra, üres helyen jelenik meg.",
+          "activation": "passive",
+          "effects": [],
+          "uses": {
+            "max": "@wis.mod",
+            "minimum": 1,
+            "recharge": "long"
+          }
+        }
+      ]
+    },
     {
       "id": "beast-master",
       "name": "Állatmester",
