@@ -316,6 +316,9 @@ export interface Character {
   hunterTargets?: string[];
   hunterOpening?: {weapon:string;target:string};
   hunterLore?: {name:string;notes:string[]};
+  gloomStarted?:boolean;
+  gloomOrigin?:string;
+  gloomFear?:{id:string;name:string;dc:number;result:"pending"|"saved"|"afraid"}[];
   gloomOpening?: boolean;
   gloomLeap?: boolean;
   gloomUsed?: boolean;
@@ -1404,6 +1407,11 @@ export function normalizeCharacter(
     hunterTargets:picks(r.hunterTargets,60).filter(Boolean),
     hunterOpening:typeof r.hunterOpening?.weapon==="string"&&typeof r.hunterOpening.target==="string"?{weapon:r.hunterOpening.weapon,target:r.hunterOpening.target}:undefined,
     hunterLore:typeof r.hunterLore?.name==="string"&&Array.isArray(r.hunterLore.notes)?{name:r.hunterLore.name.slice(0,100),notes:r.hunterLore.notes.slice(0,3).map(v=>typeof v==="string"?v.slice(0,180):"")}:undefined,
+    gloomStarted:subclasses.ranger==="gloom-stalker"&&r.combatActive===true&&r.gloomStarted===true,
+    gloomOrigin:rangerLevel>=11&&subclasses.ranger==="gloom-stalker"&&r.gloomExtra&&typeof r.gloomOrigin==="string"?r.gloomOrigin.slice(0,120):undefined,
+    gloomFear:rangerLevel>=11&&subclasses.ranger==="gloom-stalker"&&Array.isArray(r.gloomFear)?
+      r.gloomFear.filter(e=>e&&typeof e.id==="string"&&typeof e.name==="string"&&Number.isInteger(e.dc)&&e.dc>0&&e.dc<100)
+      .slice(0,100).map(e=>({id:e.id.slice(0,120),name:e.name.slice(0,100),dc:e.dc,result:e.result==="saved"||e.result==="afraid"?e.result:"pending"})):[],
     gloomOpening:subclasses.ranger==="gloom-stalker"&&r.gloomOpening===true,
     gloomLeap:subclasses.ranger==="gloom-stalker"&&r.gloomLeap===true&&r.fighterChampionTurnStarted===true,
     gloomUsed:subclasses.ranger==="gloom-stalker"&&r.gloomUsed===true,

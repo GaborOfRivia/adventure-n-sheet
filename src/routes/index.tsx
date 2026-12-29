@@ -1,7 +1,7 @@
 import {HunterPanel} from "@/components/HunterPanel";
 import {hunterLevel,hunterAttack,hunterDamage,horde,clearHunter} from "@/lib/hunter";
 import {targetSeparation} from "@/components/monkTargets";
-import {gloomLevel,ambushId,beginGloom,gloomStrike,shadowDodge} from "@/lib/gloom";
+import {initiativeGloom,suddenTarget,fearGroup,gloomLevel,ambushId,beginGloom,gloomStrike,shadowDodge} from "@/lib/gloom";
 import {FeyPanel} from "@/components/FeyWanderer";
 import {feyLevel,feyPool,feySpell,dread,passenger,recordDread} from "@/lib/feyActions";
 import {CompanionSheet} from "@/components/CompanionSheet";
@@ -489,8 +489,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [throwMode,setThrowMode]=useState<Record<string,boolean>>({});
   const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { thrown?:number;great?:boolean;strike?:Character["attacks"][number]; actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; appliedManeuver?: { id: OpeningManeuver | "sweeping-attack"; dieSides: number } }>>({});
   const [warMagicSourceChoice, setWarMagicSourceChoice] = useState<EldritchKnightAttackChoice>("normal");
+  const [umbral,setUmbral]=useState(false);
+  const [dodgePending,setDodgePending]=useState(false);
+  const [ambushOrigin,setAmbushOrigin]=useState("");
+  const [extraVictim,setExtraVictim]=useState("");
+  const [manualSudden,setManualSudden]=useState(false);
   const [ambush,setAmbush]=useState<"off"|"none"|"fear"|"attack">("off");
   const gloomTier=gloomLevel(character);
+  useEffect(()=>{if(!character.turnActionUsage?.reaction)setDodgePending(false);},[character.turnActionUsage?.reaction]);
   const [feyGuest,setFeyGuest]=useState("");
   const [briefFey,setBriefFey]=useState(false);
   const [feyTarget,setFeyTarget]=useState("");
@@ -1100,6 +1106,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   },[character.companion,character.resources.deathSaves?.instantDeath,character.resources.deathSaves?.failures]);
   const ambushLeft=derived.resources.find(r=>r.id===ambushId)?.current??0;
   const targets=recentTargets(character.linkedMiniId);
+  const validSudden=(a:Character["attacks"][number],id:string)=>{
+    const row=recentTargets(character.linkedMiniId).find(t=>t.id===id);
+    return !!row&&suddenTarget(character,a,row,targetSeparation(character.linkedMiniId,character.gloomOrigin??"",id),!!throwMode[a.id]);
+  };
   const huntKey=huntTarget.startsWith("manual:")?(huntTarget.slice(7).trim()?"manual:"+huntTarget.slice(7).trim().toLowerCase():""):targets.find(t=>t.id===huntTarget)?.id??"";
   const hordeFeet=targetSeparation(character.linkedMiniId,character.hunterOpening?.target??"",huntKey)??(huntFeet.trim()?Number(huntFeet):NaN);
   const vowTarget=vowId?targets.find(t=>t.id===vowId):vowName.trim()?{id:"manual:"+vowName.trim(),name:vowName.trim(),distance:vowFeet.trim()?Number(vowFeet):NaN}:undefined;
@@ -2217,7 +2227,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setSmiteHit(null);
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
-    setCharacter((current) => ({ ...current,...resetShots(current),...clearHunter,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
+    setCharacter((current) => ({ ...current,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
     setHandHit(null);setHandTarget("");setPalmPlane(false);
@@ -3960,9 +3970,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       const tracking=target==="skill.perception"||target==="skill.survival";
       const hunt=quarry&&!sworn&&!terror&&((kind==="attack"&&rangerLevel>=17)||tracking)&&window.confirm(quarry+" · "+(tracking?"A megjelölt lényt keresed?":"A megjelölt lényt támadod?"));
       const feySave=kind==="save"&&!isConcentrationSave&&feyWard&&feyLevel(character)>=7;
-      const attackAdjustments = feySave?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Bűvös fordulat"}]:hunt?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Vadász jele"}]:sworn||terror ? [...rollAdjustments,{type:"advantage" as const,on:target,source:sworn?"Ellenségeskü":"Bosszúálló angyal"}] : shadowStepAdvantage ? [...rollAdjustments, { type: "advantage" as const, on: target, source: "Árnyéklépés" }] : rollAdjustments;
+      const hiddenAttack=umbral&&gloomTier>=3&&kind==="attack";
+      const attackAdjustments = hiddenAttack?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Homálylátás"}]:feySave?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Bűvös fordulat"}]:hunt?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Vadász jele"}]:sworn||terror ? [...rollAdjustments,{type:"advantage" as const,on:target,source:sworn?"Ellenségeskü":"Bosszúálló angyal"}] : shadowStepAdvantage ? [...rollAdjustments, { type: "advantage" as const, on: target, source: "Árnyéklépés" }] : rollAdjustments;
       const mode = kind === "damage" || kind === "heal" ? "normal" : resolveRollMode(battleMasterAdvantage ? [...attackAdjustments, { type: "advantage" as const, on: target, source: "Cseles támadás" }] : attackAdjustments, target, modeOverride ?? rollMode);
       const rolledResult = await roll(rollFormula, maneuverApplied ? label + " · " + maneuverLabel : label, { kind, mode, critical, greatWeapon:greatWeaponRoll });
+      if(hiddenAttack)setUmbral(false);
       if(feySave)setFeyWard(false);
       if (maneuverApplied && ambushResource) {
         setCharacter((current) => ({
@@ -3993,7 +4005,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         }));
       }
       if (kind === "initiative") {
-        if(gloomTier>=3)setCharacter(prev=>({...prev,gloomOpening:true,gloomLeap:false}));
+        if(gloomTier>=3)setCharacter(initiativeGloom);
         const monkMetabolism = derived.resources.find((resource) => resource.id === "monk.uncanny-metabolism");
         const offered = monkCanOfferUncannyMetabolism(monkLevel, monkMetabolism?.current ?? 0, true);
 
@@ -4270,6 +4282,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setHitManeuverSelections(previous => ({ ...previous, [attack.id]: "" }));
     if(vengeanceReaction&&(!vengeance(character,15)||!character.enmity||attack.attackType!=="melee"||throwMode[attack.id]||hasIncapacitatingCondition(character.conditions)))return;
     const breaking=sudden&&!!attack.weaponId&&horde(character,attack.id,huntKey,hordeFeet);
+    if(sudden&&!breaking&&!(character.gloomOrigin?validSudden(attack,extraVictim):manualSudden))return;
     if(sudden&&!breaking&&(gloomTier<11||!attack.weaponId||character.gloomExtra!==attack.id||hasIncapacitatingCondition(character.conditions)||character.hp.current<=0))return;
     const attackActionType = quiver?"bonusAction":sudden?"action":vengeanceReaction?"reaction":follow==="nick"?"action":follow==="bonus" || shadowFollowUp || psiBonusAttack || monkBonusAttack ? "bonusAction" : opening?.id === "riposte" ? "reaction" : opening?.id === "feinting-attack" ? "action" : attackActionTypes[attack.id] ?? "action";
     if((paladinLevel>0||rangerLevel>0) && attackActionType==="reaction" && character.turnActionUsage?.reaction){
@@ -4339,7 +4352,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     try {
     const result = await performRoll(
       `1d20${signed(attackBonus(attacker, attack))}`,
-      `${attack.name} támadása${follow?" · Könnyű fegyver extra támadása":""}${opening ? " · " + (opening.id === "feinting-attack" ? "Cseles támadás" : "Visszavágás") + " · " + opening.target.trim() : ""}${usesBrutalStrike ? " · Brutális csapás (előny nélkül)" : ""}`,
+      `${attack.name} támadása${sudden&&!breaking?" · Hirtelen csapás → "+(targets.find(t=>t.id===extraVictim)?.name??"kézi célpont"):""}${follow?" · Könnyű fegyver extra támadása":""}${opening ? " · " + (opening.id === "feinting-attack" ? "Cseles támadás" : "Visszavágás") + " · " + opening.target.trim() : ""}${usesBrutalStrike ? " · Brutális csapás (előny nélkül)" : ""}`,
       "attack",
       false,
       target,
@@ -4424,7 +4437,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         return {
           ...recordMonkAttack(closeShadowStrike(tracked, usesShadowStepAdvantage), countMonk, fistBonus && flurryAvailable),
           ...(quiver?fireShot(tracked,attack):{}),
-          ...(sudden?{gloomExtra:undefined}:{}),
+          ...(sudden?{gloomExtra:undefined,gloomOrigin:undefined}:{}),
           ...(attack.weaponId&&isOnOwnTurn?hunterAttack(tracked,attack.id,huntKey,breaking):{}),
           ...((!sudden&&attackActionType==="action"||extraLight) ? afterLightAttack(tracked,attack,extraLight) : {}),
           monkShadowDarknessMoveAvailable:false,
@@ -4709,6 +4722,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       if(slayer)damageParts.push("1d8");
       const option=ambush==="off"?undefined:ambush;
       const stalker=option&&attack.weaponId?gloomStrike(character,attack.id,ambushLeft,option):null;
+      const origin=targets.find(t=>t.id===ambushOrigin);
+      if(stalker&&option!=="none"&&ambushOrigin&&!origin){
+        setRollError("A rajtaütés célpontja már nem látható. Válassz új célpontot vagy kézi kezelést.");return;
+      }
+      const fearDC=8+derived.proficiencyBonus+derived.abilities.wis.modifier;
+      const fearRows=stalker&&option==="fear"&&origin?fearGroup(origin,
+        [...targets,{id:"self",name:character.name,distance:0}],
+        id=>id==="self"?origin.distance:targetSeparation(character.linkedMiniId,origin.id,id),fearDC):[];
       if(stalker)damageParts.push(stalker.die);
       if(attackContext.thrown)damageParts.push(String(attackContext.thrown));
       const radiantStrike=paladinLevel>=11 && attack.attackType==="melee" && !character.activeWildShapeFormId;
@@ -4733,7 +4754,13 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       );
       if(result&&slayer)setCharacter(prev=>({...prev,hunterUsed:true}));
       if(result&&stalker&&option){
-        setCharacter(prev=>gloomStrike(prev,attack.id,ambushLeft,option)?.next??prev);
+        setCharacter(prev=>{
+          const next=gloomStrike(prev,attack.id,ambushLeft,option)?.next;
+          if(!next)return prev;
+          return {...next,gloomOrigin:option==="attack"?origin?.id:undefined,
+            gloomFear:[...(prev.gloomFear??[]).filter(e=>!fearRows.some(t=>t.id===e.id)),...fearRows]};
+        });
+        setAmbushOrigin("");setExtraVictim("");setManualSudden(false);
         setAmbush("off");
         if(option==="fear")setSpellCastNotice("Tömeges félelem · A célpont és a tőle 10 lábon belüli lények Bölcsesség-mentőt dobnak. NF "+(8+derived.proficiencyBonus+derived.abilities.wis.modifier)+". Kudarc esetén a következő köröd kezdetéig megrémülnek.");
       }
@@ -5609,7 +5636,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               <label>
                 <input type="checkbox" checked={character.combatActive === true} onChange={event=>{
                   const combatActive=event.currentTarget.checked;
-                  setCharacter(current=>({...current,combatActive,gloomOpening:combatActive&&gloomLevel(current)>=3&&!current.fighterChampionTurnStarted,gloomLeap:combatActive&&current.gloomLeap}));
+                  setUmbral(false);setDodgePending(false);setAmbush("off");setAmbushOrigin("");
+                  setCharacter(current=>({...current,combatActive,gloomStarted:combatActive&&!!current.fighterChampionTurnStarted,
+                    ...(!combatActive?{gloomFear:[],gloomExtra:undefined,gloomOrigin:undefined,gloomUsed:false}:{}),gloomOpening:combatActive&&gloomLevel(current)>=3&&!current.fighterChampionTurnStarted,gloomLeap:combatActive&&current.gloomLeap}));
                 }} />
                 Harc aktív
               </label>
@@ -11578,7 +11607,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 <label><input type="checkbox" checked={!character.gloomSkipWis} onChange={event=>{
                   const gloomSkipWis=!event.currentTarget.checked;setCharacter(prev=>({...prev,gloomSkipWis}));
                 }}/>Bölcsesség hozzáadása a kezdeményezéshez</label>
-                <small>Teljes sötétségben láthatatlan vagy az ott kizárólag sötétlátással észlelő lényeknek.</small>
+                <label><input type="checkbox" checked={umbral} onChange={e=>setUmbral(e.target.checked)}/>Homálylátás · előny a következő támadásra</label>
+                <small>Csak teljes sötétségben, ha a célpont kizárólag sötétlátással észlelne téged. A vaklátás és az igazlátás hatótávját ellenőrizd.</small>
                 {derived.ironMindChoice&&<label>Vasakarat <select value={character.gloomSave??""} onChange={event=>{
                   const value=event.currentTarget.value;setCharacter(prev=>({...prev,gloomSave:value==="int"||value==="cha"?value:undefined}));
                 }}><option value="">Válassz mentőt</option><option value="int">Intelligencia</option><option value="cha">Karizma</option></select></label>}
@@ -11587,10 +11617,29 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   <option value="off">Normál</option><option value="none">Rajtaütés · pszichikai sebzés</option>
                   {gloomTier>=11&&<><option value="attack">Rajtaütés + új támadás</option><option value="fear">Rajtaütés + tömeges félelem</option></>}
                 </select></label>
+                {(ambush==="attack"||ambush==="fear")&&<label>Eltalált lény
+                  <select value={ambushOrigin} onChange={e=>setAmbushOrigin(e.target.value)}>
+                    <option value="">Kézi célpontkezelés</option>
+                    {targets.map(t=><option key={t.id} value={t.id}>{t.name} · {t.distance.toFixed(1)} láb</option>)}
+                  </select></label>}
+                {!!character.gloomFear?.length&&<details open><summary>Tömeges félelem · a következő saját körödig</summary>
+                  {character.gloomFear.map(t=><label key={t.id}>{t.name} · Bölcsesség NF {t.dc}
+                    <select value={t.result} onChange={e=>{
+                      const result=e.target.value as typeof t.result;
+                      setCharacter(prev=>({...prev,gloomFear:prev.gloomFear?.map(v=>v.id===t.id?{...v,result}:v)}));
+                    }}><option value="pending">Mentőre vár</option><option value="saved">Sikerült</option><option value="afraid">Megrémült</option></select>
+                  </label>)}
+                  <small>A látható figurák listája. A mentőt és az állapotot az érintett lapján is kezeld.</small>
+                </details>}
                 {character.gloomUsed&&!character.fighterChampionTurnStarted&&<button type="button" onClick={()=>setCharacter(prev=>({...prev,gloomUsed:false,gloomExtra:undefined}))}>Másik lény köre kezdődött</button>}
                 {gloomTier>=15&&<button type="button" disabled={pendingRolls>0||shadowDodge(character)===character} onClick={()=>{
-                  setCharacter(prev=>shadowDodge(prev));setSpellCastNotice("Árnyékkitérés · Az ellenfél hátránnyal támad. A dobás után legfeljebb 30 lábra teleportálhatsz látható, üres mezőre.");
+                  setDodgePending(true);setCharacter(prev=>shadowDodge(prev));setSpellCastNotice("Árnyékkitérés · Az ellenfél hátránnyal támad. A dobás után legfeljebb 30 lábra teleportálhatsz látható, üres mezőre.");
                 }}>Árnyékkitérés · Reakció</button>}
+                {gloomTier>=15&&dodgePending&&character.turnActionUsage?.reaction&&<div role="status">
+                  <small>A támadó hátránnyal dob. Találat és tévesztés után is áthelyezheted a figurádat legfeljebb 30 lábra, látható, üres mezőre.</small>
+                  <button type="button" onClick={()=>setDodgePending(false)}>Áthelyeztem</button>
+                  <button type="button" onClick={()=>setDodgePending(false)}>Maradok</button>
+                </div>}
               </div></details>}
             {feyLevel(character)>=3&&<FeyPanel c={character} d={derived} change={setCharacter} rows={targets} spells={readySpells}
               busy={!rollReady||pendingRolls>0} target={feyTarget} select={setFeyTarget} guest={feyGuest} chooseGuest={setFeyGuest} brief={briefFey} chooseBrief={setBriefFey} ward={feyWard} protect={setFeyWard}
@@ -12024,10 +12073,16 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         onClick={()=>void performAttackRoll(attack,undefined,false,false,false,false,false,false,true)}>
                         Gyors tegez · {remainingShots(character)}/2{character.concentrationSpell.quiverShots===undefined?" · Bónuszakció":""}
                       </button>}
-                    {gloomTier>=11&&character.gloomExtra===attack.id&&<button type="button" disabled={!rollReady||pendingRolls>0} onClick={()=>{
-                      if(window.confirm("Másik célpontot támadsz az eredetitől 5 lábon belül és a fegyver hatótávján belül?"))
-                        void performAttackRoll(attack,undefined,false,false,false,false,false,true);
-                    }}>Hirtelen csapás · Extra támadás</button>}
+                    {gloomTier>=11&&character.gloomExtra===attack.id&&<>
+                      {character.gloomOrigin?<label>Hirtelen csapás · másik célpont
+                        <select value={extraVictim} onChange={e=>setExtraVictim(e.target.value)}>
+                          <option value="">5 lábon belül az első célponttól</option>
+                          {targets.filter(t=>validSudden(attack,t.id)).map(t=><option key={t.id} value={t.id}>{t.name} · {t.distance.toFixed(1)} láb</option>)}
+                        </select>
+                      </label>:<label><input type="checkbox" checked={manualSudden} onChange={e=>setManualSudden(e.target.checked)}/>Másik lény az elsőtől 5 lábon belül, a fegyver hatótávjában</label>}
+                      <button type="button" disabled={!rollReady||pendingRolls>0||!(character.gloomOrigin?validSudden(attack,extraVictim):manualSudden)}
+                        onClick={()=>void performAttackRoll(attack,undefined,false,false,false,false,false,true)}>Hirtelen csapás · Extra támadás</button>
+                    </>}
                     {vengeance(character,15)&&character.enmity&&attack.attackType==="melee"&&!throwMode[attack.id]&&
                       <button type="button" disabled={!rollReady||pendingRolls>0||character.turnActionUsage?.reaction} onClick={()=>{
                         if(window.confirm(character.enmity?.name+" épp támadott és közelharci távolságban van?"))
