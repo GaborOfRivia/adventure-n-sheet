@@ -1,4 +1,4 @@
-import {reconcileMonkState,manualAbilityLimit} from "@/lib/character";
+import {choosePaladinWeapon,paladinStyleActive,reconcileMonkState,manualAbilityLimit} from "@/lib/character";
 import {fleetStepReady,handOpportunity,startPalm,endPalm,palmDay,attackBudget,canAttack,eligibleStun,recoverPerfectFocus,survivorSave} from "@/lib/monkTurn";
 import {recentTargets} from "@/components/monkTargets";
 import {artsBlock,elements as strikeElements,fistId,monkStrikes,spendFlurry,recordMonkAttack,mercyStrike} from "@/lib/monkStrikes";
@@ -117,7 +117,7 @@ import {
   preserveLifeTargetLimit,
   potentSpellcastingDamageFormula,
   improvedPotentSpellcastingTempHp,
-  isClericCantrip,
+  isClericCantrip,chooseBlessedCantrip,
   CONDITION_LABELS,
   deriveSheet, tickDivineSense,
   evaluateFormula,
@@ -1037,7 +1037,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
   },[paladinLevel,character.paladinSenseRounds,character.hp.current,character.conditions]);
   if(paladinLevel && !monkLevel && !character.activeWildShapeFormId){
-    strikes.push({id:fistId,name:"Pusztakezes csapás",ability:"str",attackType:"melee",proficient:true,bonus:0,damage:"1",damageType:"zúzó"});
+    strikes.push({id:fistId,name:"Pusztakezes csapás",ability:"str",attackType:"melee",proficient:true,bonus:0,damage:paladinStyleActive(character,"unarmed-fighting")?(character.usingShield||character.equipment?.some(e=>e.equipped&&(e.kind==="weapon"||e.slot==="shield"))?"1d6":"1d8"):"1",damageType:"zúzó"});
   }
   const shadowFist = strikes.find(attack => attack.id === fistId);
   const flurryAvailable=(character.monkFlurryRemaining??0)>0;
@@ -2866,6 +2866,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   }
 
   const classSpellIds = new Set<string>();
+  const blessedIds=new Set(paladinStyleActive(character,"blessed-warrior")?
+    derived.spells.filter(sp=>isClericCantrip(sp) && character.blessedCantrips?.includes(sp.id)).map(sp=>sp.id):[]);
+  for(const id of blessedIds)classSpellIds.add(id);
   if (clericLevel > 0) {
     for (const spell of clericSpellList) {
       if (canCastClericSpell(character, spell, clericAutomaticSpellIds)) classSpellIds.add(spell.id);
@@ -3299,7 +3302,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             .find((item) => item.id === entry.classId),
         )
         .find((rule) => rule?.spellcasting?.casterType !== "none");
-      const ability = isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
+      const ability = blessedIds.has(spell.id) ? "cha" : isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
       const abilityModifier =
         ability && ABILITY_IDS.includes(ability as AbilityId)
           ? derived.abilities[ability as AbilityId].modifier
@@ -3309,7 +3312,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       const canGrantBlessedTempHp =
         !warMagicAttackSource && clericLevel >= 14 &&
         character.blessedStrikes === "potent-spellcasting" &&
-        spell.level === 0 &&
+        !blessedIds.has(spell.id) && spell.level === 0 &&
         isClericCantrip(spell);
       const blessedTempHp = improvedPotentSpellcastingTempHp(derived.abilities.wis.modifier);
       const spellContext = formulaContextFor(character, derived, slotLevel);
@@ -3333,14 +3336,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       if (formula && isHealingSpell && (beaconOfHopeAffectsSelf || (isLifeDomain && clericLevel >= 17))) {
         formula = maximizeHealingFormula(formula);
       }
-      if (!warMagicAttackSource && formula && isClericCantrip(spell) && character.blessedStrikes === "potent-spellcasting") {
+      if (!blessedIds.has(spell.id) && !warMagicAttackSource && formula && isClericCantrip(spell) && character.blessedStrikes === "potent-spellcasting") {
         formula = potentSpellcastingDamageFormula(formula, derived.abilities.wis.modifier);
       }
       if (
         !warMagicAttackSource && formula &&
         druidLevel >= 7 &&
         character.druidElementalFuryChoice === "potent-spellcasting" &&
-        spell.level === 0 &&
+        !blessedIds.has(spell.id) && spell.level === 0 &&
         isDruidSpell(spell)
       ) {
         formula = potentSpellcastingDamageFormula(formula, derived.abilities.wis.modifier);
@@ -3562,7 +3565,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if (
       druidLevel >= 7 &&
       character.druidElementalFuryChoice === "potent-spellcasting" &&
-      spell.level === 0 &&
+      !blessedIds.has(spell.id) && spell.level === 0 &&
       isDruidSpell(spell)
     ) {
       formula = potentSpellcastingDamageFormula(formula, derived.abilities.wis.modifier);
@@ -3579,7 +3582,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           .map((classId) => spellcastingAbilityByClass[classId])
           .filter((ability): ability is keyof typeof derived.abilities => Boolean(ability)),
       )];
-      const spellcastingAbility = spellcastingAbilities.length === 1 ? spellcastingAbilities[0] : undefined;
+      const spellcastingAbility = blessedIds.has(spell.id) ? "cha" : spellcastingAbilities.length === 1 ? spellcastingAbilities[0] : undefined;
       const saveDC = spellcastingAbility
         ? 8 + derived.proficiencyBonus + derived.abilities[spellcastingAbility].modifier
         : undefined;
@@ -6394,6 +6397,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
           <section className="ddb-overview-panel" aria-label="Passzív értékek, védelmek és mentődobások">
             {derived.darkvisionFeet > 0 && <div className="ddb-inline-edit" aria-label="Érzékek · Sötétlátás"><strong>Sötétlátás: {derived.darkvisionFeet} láb</strong><small>Számított érzék; az Árnyék harcosa képessége automatikusan növeli az értéket.</small></div>}
+              {derived.paladinBlindsight>0&&<small>Vaklátás · {derived.paladinBlindsight} láb</small>}
             <div className="overview-passives">
               {([["perception", "Észlelés", "BÖL"], ["insight", "Megérzés", "BÖL"], ["investigation", "Nyomozás", "INT"]] as const).map(([id, name, ability]) => (
                 <div key={id}><span>Passzív {name}</span><b>{derived.passiveScores[id]}</b><small>{ability}</small></div>
@@ -8843,7 +8847,35 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                             </button>
                           </div>
                         )}
-                        {entry.feature.id === "fighting-style" && (
+                        {entry.ownerId==="paladin" && entry.feature.id==="fighting-style" && <div className="ddb-feature-controls">
+                          <label>Paladin harci stílusa
+                            <select value={character.paladinStyle??""} onChange={event=>{
+                              const value=event.currentTarget.value;
+                              setCharacter(prev=>({...prev,paladinStyle:value||undefined}));
+                            }}>
+                              <option value="">Válassz harci stílust</option>
+                              <option value="blessed-warrior">Áldott harcos</option>
+                              {FEATS.filter(f=>f.category==="fighting-style").map(f=><option key={f.id} value={f.id}
+                                disabled={character.fighterFightingStyleFeatIds?.includes(f.id)||character.featIds?.includes(f.id)}>{f.name}</option>)}
+                            </select>
+                          </label>
+                          {character.paladinStyle==="blessed-warrior"?<>
+                            <small>Karizma · Mentő DC {8+derived.proficiencyBonus+derived.abilities.cha.modifier} · Paladinszintenként egy csere</small>
+                            {[0,1].map(n=><label key={n}>Papi varázstrükk {n+1}
+                              <select value={character.blessedCantrips?.[n]??""}
+                                disabled={!!character.blessedCantrips?.[n] && paladinLevel<=(character.blessedChoiceLevel??paladinLevel)}
+                                onChange={e=>{
+                                  const spell=contentSpells.find(sp=>sp.id===e.currentTarget.value);
+                                  if(spell)setCharacter(prev=>chooseBlessedCantrip(prev,n,spell));
+                                }}>
+                                <option value="" disabled>Válassz varázstrükköt</option>
+                                {contentSpells.filter(isClericCantrip).map(sp=><option key={sp.id} value={sp.id}
+                                  disabled={character.blessedCantrips?.[1-n]===sp.id}>{spellDisplayName(sp)}</option>)}
+                              </select>
+                            </label>)}
+                          </>:<small>{FEATS.find(f=>f.id===character.paladinStyle)?.features[0]?.description}</small>}
+                        </div>}
+                        {entry.ownerId==="fighter" && entry.feature.id === "fighting-style" && (
                           <div className="ddb-feature-controls">
                             <label className="ddb-inline-edit">
                               Választott Harcstílus főadottság
@@ -8858,7 +8890,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                               >
                                 <option value="">Válassz harcstílust…</option>
                                 {FEATS.filter((feat) => feat.category === "fighting-style").map((feat) => (
-                                  <option key={feat.id} value={feat.id} disabled={feat.id === character.fighterFightingStyleFeatIds?.[1]}>{feat.name}</option>
+                                  <option key={feat.id} value={feat.id} disabled={feat.id===character.paladinStyle || feat.id === character.fighterFightingStyleFeatIds?.[1]}>{feat.name}</option>
                                 ))}
                               </select>
                             </label>
@@ -8883,7 +8915,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                                 }))}
                               >
                                 <option value="">Válassz második harcstílust…</option>
-                                {FEATS.filter((feat) => feat.category === "fighting-style" && feat.id !== character.fighterFightingStyleFeatIds?.[0]).map((feat) => (
+                                {FEATS.filter((feat) => feat.category === "fighting-style" && feat.id!==character.paladinStyle && feat.id !== character.fighterFightingStyleFeatIds?.[0]).map((feat) => (
                                   <option key={feat.id} value={feat.id}>{feat.name}</option>
                                 ))}
                               </select>
@@ -10879,6 +10911,22 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 </section>
               );
             })()}
+            {paladinLevel>=1&&<details className="ddb-feature-controls">
+              <summary>Paladin · Fegyvermesterség · {character.paladinWeapons?.filter(Boolean).length??0}/2</summary>
+              <small>Hosszú pihenés után mindkét fegyvertípust lecserélheted.</small>
+              {[0,1].map(n=><label key={n} className="ddb-inline-edit">Fegyver {n+1}
+                <select value={character.paladinWeapons?.[n]??""} disabled={!!character.paladinWeaponLocks?.[n]}
+                  onChange={event=>{
+                    const id=event.currentTarget.value;
+                    setCharacter(prev=>choosePaladinWeapon(prev,n,id));
+                  }}>
+                  <option value="" disabled>Válassz fegyvertípust</option>
+                  {WEAPON_CATALOG.map(w=><option key={w.id} value={w.id} disabled={character.paladinWeapons?.[1-n]===w.id}>
+                    {w.name} · {w.mastery.toUpperCase()}
+                  </option>)}
+                </select>
+              </label>)}
+            </details>}
             {(character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0) > 0 && (() => {
               const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
               const choiceCount = fighterWeaponMasteryCount(fighterLevel);
@@ -11275,7 +11323,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                             heavy: "Nehéz", versatile: "Sokoldalú", reach: "Elérő", finesse: "Finom", light: "Könnyű",
                             thrown: "Dobható", "two-handed": "Kétkezes", "two-handed-unless-mounted": "Kétkezes (hátason kívül)", loading: "Újratöltés", ammunition: "Lőszer",
                           }[property])).join(" · ")}{attack.weaponId === "lance" && attack.usingMount ? " · Hátason" : ""}
-                          {attack.mastery ? <span className="ddb-weapon-mastery-highlight">MESTERI TULAJDONSÁG · {attack.mastery.toUpperCase()}</span> : ""}
+                          {attack.mastery && (paladinLevel && attack.weaponId && !character.paladinWeapons?.includes(attack.weaponId) &&
+                            !character.fighterWeaponMasteryChoices?.includes(attack.weaponId) &&
+                            !character.barbarianWeaponMasteryChoices?.includes(attack.weaponType??"")
+                            ? <span> · {attack.mastery.toUpperCase()} (nincs kiválasztva)</span>
+                            : <span className="ddb-weapon-mastery-highlight">MESTERI TULAJDONSÁG · {attack.mastery.toUpperCase()}</span>)}
                         </small>
                       ) : null}
                       {(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 9 && attack.ability === "str" && (

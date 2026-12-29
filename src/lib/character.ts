@@ -291,6 +291,11 @@ export interface Character {
   psiWarriorBulwarkSelf?: boolean;
   psiWarriorBulwarkTargets?: string[];
 
+  paladinStyle?: string;
+  paladinWeapons?: string[];
+  paladinWeaponLocks?: boolean[];
+  blessedCantrips?: string[];
+  blessedChoiceLevel?: number;
   fighterFightingStyleFeatIds?: string[];
   /** Whether Action Surge has already been used on the current turn. */
   fighterActionSurgeUsedThisTurn?: boolean;
@@ -731,12 +736,15 @@ export function attackBonus(c: Character, atk: Attack) {
   return (
     abilityMod(effectiveAbilities(c)[atk.ability]) +
     (atk.proficient ? proficiencyBonus(c.level) : 0) +
-    atk.bonus
+    atk.bonus + (paladinStyleActive(c,"archery") && atk.attackType==="ranged" ? 2 : 0)
   );
 }
 /** Damage formula with the ability modifier added (2024 rules). */
 export function damageFormula(c: Character, atk: Attack) {
-  const mod = abilityMod(effectiveAbilities(c)[atk.ability]);
+  const duel = paladinStyleActive(c,"dueling") && atk.attackType==="melee" && !!atk.weaponId &&
+    !atk.usingTwoHands && !atk.weaponProperties?.includes("two-handed") &&
+    !(c.equipment??[]).some(e=>e.equipped && e.kind==="weapon" && (e.attackId ? e.attackId!==atk.id : e.itemId!==atk.weaponId));
+  const mod = abilityMod(effectiveAbilities(c)[atk.ability]) + (duel?2:0);
   const versatileInUse = atk.weaponProperties?.includes("versatile") && atk.usingTwoHands === true;
   const base = (versatileInUse && atk.versatileDamage?.trim() ? atk.versatileDamage.trim() : atk.damage.trim()) || "0";
   return mod === 0 ? base : `${base}${mod > 0 ? "+" : ""}${mod}`;
@@ -919,6 +927,10 @@ export function normalizeCharacter(
   for (const skill of background.skills)
     skills[skill] = Math.max(skills[skill] ?? 0, 1) as ProfLevel;
   for (const skill of classSkills) skills[skill] = Math.max(skills[skill] ?? 0, 1) as ProfLevel;
+  const palLevel=classLevels.find(x=>x.classId==="paladin")?.level??0;
+  const legacy=palLevel>=2 && !classLevels.some(x=>x.classId==="fighter") && Array.isArray(r.fighterFightingStyleFeatIds);
+  const choice=r.paladinStyle ?? (legacy?r.fighterFightingStyleFeatIds?.[0]:undefined);
+  const paladinStyle=palLevel>=2 && (choice==="blessed-warrior" || contentPacks.some(pack=>pack.feats.some(f=>f.id===choice && f.category==="fighting-style"))) ? choice : undefined;
   return reconcileMonkState({
     ...d,
     ...r,
@@ -1295,7 +1307,13 @@ export function normalizeCharacter(
       }
       return result;
     })(),
-    fighterFightingStyleFeatIds: Array.isArray(r.fighterFightingStyleFeatIds)
+    paladinStyle,
+    paladinWeapons:palLevel && Array.isArray(r.paladinWeapons)?r.paladinWeapons.slice(0,2).map((id,i,all)=>
+      WEAPON_CATALOG.some(w=>w.id===id) && all.indexOf(id)===i ? id : ""):[],
+    paladinWeaponLocks:Array.isArray(r.paladinWeaponLocks)?r.paladinWeaponLocks.slice(0,2).map(v=>v===true):[],
+    blessedCantrips:Array.isArray(r.blessedCantrips)?[...new Set(r.blessedCantrips.filter(id=>typeof id==="string" && contentPacks.some(pack=>pack.spells.some(sp=>sp.id===id&&sp.level===0))))].slice(0,2):[],
+    blessedChoiceLevel:Number.isInteger(r.blessedChoiceLevel)?r.blessedChoiceLevel:palLevel,
+    fighterFightingStyleFeatIds: !legacy && Array.isArray(r.fighterFightingStyleFeatIds)
       ? [...new Set(r.fighterFightingStyleFeatIds.filter((id): id is string =>
           typeof id === "string" &&
           contentPacks.some((pack) => pack.feats.some((feat) => feat.id === id && feat.category === "fighting-style"))
@@ -1386,4 +1404,17 @@ export function reconcileMonkState(c: Character, previous?: Character): Characte
   if (level<5) next.monkStunningStrikeUsedThisTurn=false;
   if (!level) {next.monkAttacksUsed=0;next.monkOtherAction=false;}
   return next;
+}
+
+export function paladinStyleActive(c:Character,id:string){
+  return c.paladinStyle===id && c.classLevels.some(x=>x.classId==="paladin"&&x.level>=2);
+}
+
+export function choosePaladinWeapon(c:Character,index:number,id:string):Character {
+  if(!c.classLevels.some(x=>x.classId==="paladin") || ![0,1].includes(index) ||
+    !WEAPON_CATALOG.some(w=>w.id===id) || c.paladinWeapons?.includes(id) || c.paladinWeaponLocks?.[index])return c;
+  const choices=[...(c.paladinWeapons??["",""])], locks=[...(c.paladinWeaponLocks??[])];
+  choices[index]=id;
+  locks[index]=true;
+  return {...c,paladinWeapons:choices,paladinWeaponLocks:locks};
 }

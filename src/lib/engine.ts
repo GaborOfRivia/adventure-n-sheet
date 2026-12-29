@@ -483,6 +483,7 @@ export interface DerivedSheet {
   initiative: number;
   speed: number;
   /** Darkvision in feet, including subclass improvements. */
+  paladinBlindsight: number;
   darkvisionFeet: number;
   swimSpeed?: number;
   flySpeed?: number;
@@ -859,10 +860,12 @@ export function deriveSheet(
   }
   addFeatures("species", species.id, species.features, level);
   addFeatures("background", background.id, background.features, level);
+  const paladinStyle=(classLevelMap.paladin??0)>=2 ? character.paladinStyle : undefined;
   for (const featId of new Set([
     ...(background.featId ? [background.featId] : []),
     ...(character.featIds ?? []),
     ...(character.fighterFightingStyleFeatIds ?? []),
+    ...(paladinStyle && rules.feats.some(f=>f.id===paladinStyle && f.category==="fighting-style") ? [paladinStyle] : []),
   ])) {
     const feat = findRule(rules.feats, featId, "képesség");
     addFeatures("feat", feat.id, feat.features, level);
@@ -889,6 +892,12 @@ export function deriveSheet(
   if (clericLevel >= 1 && character.divineOrder === "thaumaturge" && character.divineOrderCantripId) {
     const extraCantrip = rules.spells.find((spell) => spell.id === character.divineOrderCantripId && spell.level === 0);
     if (extraCantrip) addSpell(extraCantrip);
+  }
+  if(paladinStyle==="blessed-warrior"){
+    for(const id of (character.blessedCantrips??[]).slice(0,2)){
+      const cantrip=rules.spells.find(sp=>sp.id===id && isClericCantrip(sp));
+      if(cantrip)addSpell(cantrip);
+    }
   }
   for (const spellId of character.spellIds ?? []) {
     addSpell(findRule(rules.spells, spellId, "varázslat"));
@@ -1154,7 +1163,7 @@ export function deriveSheet(
       : character.usingShield === true ? 2 : 0;
   const psiBulwarkSelf = fighterLevel >= 15 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorBulwarkSelf === true && (character.psiWarriorBulwarkRounds ?? 0) > 0 && !isIncapacitated && character.hp.current > 0;
   const armorClass = Math.max(
-    baseArmorClass + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
+    baseArmorClass + (paladinStyle==="defense" && wearingArmor && !activeWildShapeForm ? 1 : 0) + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
     barkskinOnSelf ? 17 : 0,
   ) + (psiBulwarkSelf ? 2 : 0);
   const initiative =
@@ -1261,6 +1270,7 @@ export function deriveSheet(
     armorClass,
     initiative,
     speed,
+    paladinBlindsight:paladinStyle==="blind-fighting"?10:0,
     darkvisionFeet,
     swimSpeed,
     flySpeed,
@@ -1368,6 +1378,7 @@ export function applyRest(
 
   return {
     ...character,
+    paladinWeaponLocks:rest==="long"?[]:character.paladinWeaponLocks,
     paladinSenseRounds:0,
     monkSelfRestorationUsedThisTurn:false,
     monkShadowDarknessActive:false,
@@ -1638,4 +1649,14 @@ export function paladinAuraState(level:number, charisma:number, inactive:boolean
 
 export function tickDivineSense(c:Character) {
   return c.hp.current<=0 || hasIncapacitatingCondition(c.conditions) ? 0 : Math.max(0,(c.paladinSenseRounds??0)-1);
+}
+
+export function chooseBlessedCantrip(c:Character,index:number,spell:SpellRule):Character{
+  const level=c.classLevels.find(row=>row.classId==="paladin")?.level??0;
+  if(level<2 || c.paladinStyle!=="blessed-warrior" || ![0,1].includes(index) || !isClericCantrip(spell))return c;
+  const ids=[...(c.blessedCantrips??["",""])];
+  if(ids.includes(spell.id) || (ids[index] && level<=(c.blessedChoiceLevel??level)))return c;
+  const replacing=!!ids[index];
+  ids[index]=spell.id;
+  return {...c,blessedCantrips:ids,blessedChoiceLevel:replacing?level:c.blessedChoiceLevel??level};
 }
