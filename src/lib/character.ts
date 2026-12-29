@@ -191,6 +191,7 @@ export interface Character {
   combatActive?: boolean;
   fighterChampionTurnStarted?: boolean;
   /** Once per turn limit of the Monk Stunning Strike option. */
+  paladinSenseRounds?: number;
   monkFleetClosed?: boolean;
   monkPalm?: {target:string; days:number};
   monkAttacksUsed?: number;
@@ -1242,6 +1243,8 @@ export function normalizeCharacter(
     fighterChampionTurnStarted:r.fighterChampionTurnStarted===true,
     monkShadowStrikePending:false,
     combatActive:r.combatActive===true,
+    paladinSenseRounds: classLevels.some(row=>row.classId==="paladin" && row.level>=3) && Number.isInteger(r.paladinSenseRounds)
+      ? Math.min(100,Math.max(0,r.paladinSenseRounds??0)) : 0,
     monkFleetClosed: r.monkFleetClosed === true,
     monkPalm: subclasses.monk === "warrior-of-open-hand" && typeof r.monkPalm?.target === "string" &&
       r.monkPalm.target.trim() && Number.isInteger(r.monkPalm.days) && r.monkPalm.days > 0

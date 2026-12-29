@@ -489,6 +489,7 @@ export interface DerivedSheet {
   canHover?: boolean;
   activeWildShapeForm?: WildShapeForm;
   hitPoints: { current: number; max: number; temporary: number };
+  paladinAura: ReturnType<typeof paladinAuraState>;
   savingThrows: Record<AbilityId, { proficiency: ProfLevel; bonus: number }>;
   skills: Record<string, { proficiency: ProfLevel; bonus: number }>;
   otherProficiencies: Record<string, ProfLevel>;
@@ -1095,7 +1096,9 @@ export function deriveSheet(
   const cloak=monkLevel>=17&&character.subclasses?.monk==="warrior-of-shadow"&&(character.monkCloakRounds??0)>0&&!isIncapacitated;
   const attuned=monkLevel>=3&&character.subclasses?.monk==="warrior-of-elements"&&(character.monkElementRounds??0)>0&&!isIncapacitated;
   if(attuned&&monkLevel>=17)damageResistances.push(character.monkElement??"fire");
+  const paladinAura=paladinAuraState(classLevelMap.paladin??0, abilities.cha.modifier, isIncapacitated || character.hp.current<=0);
   const conditions=new Set(character.conditions??[]);
+  if(paladinAura.courage) conditions.delete("frightened");
   if(cloak)conditions.add("invisible");
   for (const condition of conditions) {
     for (const adjustment of CONDITION_ADJUSTMENTS[condition]) {
@@ -1196,7 +1199,7 @@ export function deriveSheet(
         ability,
         {
           proficiency,
-          bonus: (beastBonus === undefined ? characterBonus : Math.max(characterBonus, beastBonus)) + (ability === "dex" && psiBulwarkSelf ? 2 : 0),
+          bonus: paladinAura.bonus + (beastBonus === undefined ? characterBonus : Math.max(characterBonus, beastBonus)) + (ability === "dex" && psiBulwarkSelf ? 2 : 0),
         },
       ];
     }),
@@ -1268,6 +1271,7 @@ export function deriveSheet(
       max: hitPointsMax,
       temporary: character.hp.temp,
     },
+    paladinAura,
     savingThrows,
     skills,
     passiveScores,
@@ -1364,6 +1368,7 @@ export function applyRest(
 
   return {
     ...character,
+    paladinSenseRounds:0,
     monkSelfRestorationUsedThisTurn:false,
     monkShadowDarknessActive:false,
     ...(character.monkShadowDarknessActive && character.concentrationSpell?.spellId==="darkness"
@@ -1623,4 +1628,14 @@ function applyEffect(
 
 export function passiveScore(bonus: number, mode: "advantage" | "normal" | "disadvantage"): number {
   return 10 + bonus + (mode === "advantage" ? 5 : mode === "disadvantage" ? -5 : 0);
+}
+
+export function paladinAuraState(level:number, charisma:number, inactive:boolean) {
+  const radius = level>=18 ? 30 : level>=6 ? 10 : 0;
+  const active = radius>0 && !inactive;
+  return {radius,active,bonus:active?Math.max(1,charisma):0,courage:active && level>=10};
+}
+
+export function tickDivineSense(c:Character) {
+  return c.hp.current<=0 || hasIncapacitatingCondition(c.conditions) ? 0 : Math.max(0,(c.paladinSenseRounds??0)-1);
 }
