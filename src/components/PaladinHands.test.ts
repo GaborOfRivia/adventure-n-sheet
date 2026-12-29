@@ -1,7 +1,7 @@
 import {it,expect} from "vitest";
-import {defaultCharacter,type Character} from "@/lib/character";
+import {choosePaladinWeapon,normalizeCharacter,attackBonus,damageFormula,defaultCharacter,type Character} from "@/lib/character";
 import {BUILTIN_CONTENT} from "@/lib/content";
-import {tickDivineSense,deriveSheet,applyRest} from "@/lib/engine";
+import {chooseBlessedCantrip,tickDivineSense,deriveSheet,applyRest} from "@/lib/engine";
 import {paladinPower,nearby,channelPool,smitePayment,smitePool,useHands} from "./PaladinHands";
 
 function paladin(level:number):Character{
@@ -122,4 +122,45 @@ it("charges only the action and free steed use, restoring it after a long rest",
   expect(paladinPower(short,"faithful-steed")).toBe(short);
   const long=applyRest(short,sheet(short),"long");
   expect(paladinPower(long,"faithful-steed")).not.toBe(long);
+});
+
+it("allows two distinct masteries and resets both choices only on long rest",()=>{
+  const a=choosePaladinWeapon(paladin(1),0,"longsword");
+  expect(a.paladinWeapons?.[0]).toBe("longsword");
+  expect(choosePaladinWeapon(a,1,"longsword")).toBe(a);
+  const c=choosePaladinWeapon(a,1,"dagger");
+  const short=applyRest(c,sheet(c),"short");
+  expect(choosePaladinWeapon(short,1,"javelin")).toBe(short);
+  const long=applyRest(short,sheet(short),"long");
+  const changed=choosePaladinWeapon(choosePaladinWeapon(long,0,"javelin"),1,"longbow");
+  expect(normalizeCharacter(changed,[BUILTIN_CONTENT])?.paladinWeapons).toEqual(["javelin","longbow"]);
+});
+it("adds two distinct cleric cantrips and permits one replacement on a Paladin level gain",()=>{
+  const c=paladin(2);
+  c.paladinStyle="blessed-warrior";
+  const spell=(id:string)=>BUILTIN_CONTENT.spells.find(s=>s.id===id)!;
+  const a=chooseBlessedCantrip(c,0,spell("guidance"));
+  expect(chooseBlessedCantrip(a,1,spell("guidance"))).toBe(a);
+  const b=chooseBlessedCantrip(a,1,spell("sacred-flame"));
+  expect(sheet(b).spells.map(sp=>sp.id)).toEqual(expect.arrayContaining(["guidance","sacred-flame"]));
+  expect(chooseBlessedCantrip(b,1,spell("light"))).toBe(b);
+  const raised={...b,level:3,classLevels:[{classId:"paladin",level:3}]};
+  const replaced=chooseBlessedCantrip(raised,0,spell("light"));
+  expect(replaced.blessedCantrips).toEqual(["light","sacred-flame"]);
+  expect(chooseBlessedCantrip(replaced,1,spell("guidance"))).toBe(replaced);
+  expect(sheet({...replaced,paladinStyle:"defense"}).spells.some(sp=>sp.id==="light")).toBe(false);
+});
+it("keeps fighter picks distinct and applies style effects only when eligible",()=>{
+  const c=paladin(2);
+  const ranged={...c.attacks[0]!,attackType:"ranged" as const,weaponId:"longbow"};
+  expect(attackBonus({...c,paladinStyle:"archery"},ranged)).toBe(attackBonus(c,ranged)+2);
+  c.abilities.str=10;c.backgroundBoosts=[];
+  const sword={...ranged,attackType:"melee" as const,ability:"str" as const,damage:"1d8",weaponId:"longsword"};
+  expect(damageFormula({...c,paladinStyle:"dueling"},sword)).toBe("1d8+2");
+  const armored={...c,wearingArmor:true};
+  expect(sheet({...armored,paladinStyle:"defense"}).armorClass).toBe(sheet(armored).armorClass+1);
+  expect(sheet({...c,paladinStyle:"blind-fighting"}).paladinBlindsight).toBe(10);
+  const migrated=normalizeCharacter({...c,fighterFightingStyleFeatIds:["archery"]},[BUILTIN_CONTENT])!;
+  expect(migrated.paladinStyle).toBe("archery");
+  expect(migrated.fighterFightingStyleFeatIds).toEqual([]);
 });
