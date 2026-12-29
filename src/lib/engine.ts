@@ -485,6 +485,8 @@ export interface DerivedSheet {
   /** Darkvision in feet, including subclass improvements. */
   paladinBlindsight: number;
   darkvisionFeet: number;
+  climbSpeed?: number;
+  rangerBlindsight: number;
   swimSpeed?: number;
   flySpeed?: number;
   canHover?: boolean;
@@ -1106,7 +1108,9 @@ export function deriveSheet(
   const attuned=monkLevel>=3&&character.subclasses?.monk==="warrior-of-elements"&&(character.monkElementRounds??0)>0&&!isIncapacitated;
   if(attuned&&monkLevel>=17)damageResistances.push(character.monkElement??"fire");
   const paladinAura=paladinAuraState(classLevelMap.paladin??0, abilities.cha.modifier, isIncapacitated || character.hp.current<=0);
+  const rangerLevel=classLevelMap.ranger??0;
   const conditions=new Set(character.conditions??[]);
+  if(rangerLevel>=14 && character.rangerVeil)conditions.add("invisible");
   if (paladinAura.active && character.subclasses?.paladin === "oath-of-the-ancients" && (classLevelMap.paladin ?? 0) >= 7) {
     damageResistances.push("necrotic", "psychic", "radiant");
   }
@@ -1188,7 +1192,7 @@ export function deriveSheet(
   const walkSpeed = activeWildShapeForm
     ? setValues["speed"] === 0 ? 0 : activeWildShapeForm.speeds.walk ?? species.speed
     : setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus + monkMovementBonus;
-  const baseSpeed=walkSpeed>0 && gloryLevel>=7?walkSpeed+10:walkSpeed;
+  const baseSpeed=walkSpeed>0?walkSpeed+(gloryLevel>=7?10:0)+(rangerLevel>=6&&!wearingHeavyArmor?10:0):walkSpeed;
   const speed = baseSpeed > 0 && attuned && monkLevel >= 17 && character.monkStrideTargets !== undefined
     ? baseSpeed + 20 : baseSpeed;
   const swimSpeedValue = activeWildShapeForm
@@ -1201,7 +1205,7 @@ export function deriveSheet(
   const angel=character.subclasses?.paladin==="oath-of-vengeance" && (classLevelMap.paladin??0)>=20 && !!character.angelRounds;
   const canHover = starryDragonFlySpeed > 0 || angel;
   const stride=attuned&&monkLevel>=11?speed:0;
-  const swimSpeed=Math.max(stride,swimSpeedValue)||undefined;
+  const swimSpeed=Math.max(stride,swimSpeedValue,rangerLevel>=6?speed:0)||undefined;
   const psiFlySpeed = fighterLevel >= 7 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorLeapActive === true ? speed * 2 : 0;
   const flySpeed = Math.max(flySpeedValue, psiFlySpeed,stride,angel?60:0) || undefined;
   const hitPointsMax =
@@ -1289,6 +1293,8 @@ export function deriveSheet(
     speed,
     paladinBlindsight:paladinStyle==="blind-fighting"?10:0,
     darkvisionFeet,
+    climbSpeed:rangerLevel>=6?speed:undefined,
+    rangerBlindsight:rangerLevel>=18?30:0,
     swimSpeed,
     flySpeed,
     canHover,
@@ -1395,6 +1401,10 @@ export function applyRest(
 
   return {
     ...character,
+    rangerVeil:0,
+    ...(character.concentrationSpell?.spellId==="hunters-mark" && (character.concentrationSpell.remainingSeconds??3600)<=(rest==="short"?3600:28800)
+      ? {concentrationSpell:undefined} : character.concentrationSpell?.spellId==="hunters-mark"
+      ? {concentrationSpell:{...character.concentrationSpell,remainingSeconds:(character.concentrationSpell.remainingSeconds??3600)-(rest==="short"?3600:28800)}}:{}),
     paladinSwap:rest==="long" || character.paladinSwap,
     paladinWeaponLocks:rest==="long"?[]:character.paladinWeaponLocks,
     enmity:undefined,angelRounds:0,angelSpent:rest==="long"?false:character.angelSpent,
@@ -1411,7 +1421,7 @@ export function applyRest(
       ? {concentrationSpell:undefined} : {}),
     monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false,monkElementRounds:0,monkCloakRounds:0,monkSuperiorDefenseRounds:0,
     monkShadowStrikePending:false,monkShadowStepMeleeAdvantage:false,monkShadowDarknessMoveAvailable:false,
-    ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="monk"||x.classId==="paladin")?{
+    ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="monk"||x.classId==="paladin"||x.classId==="ranger")?{
       monkAttacksUsed:0,monkOtherAction:false,fighterChampionTurnStarted:false,monkStunningStrikeUsedThisTurn:false,
       turnActionUsage:{action:false,bonusAction:false,reaction:false}
     }:{}),
@@ -1549,7 +1559,7 @@ function deriveSpellSlots(
         casterLevel += classLevel.level;
         break;
       case "half":
-        casterLevel += rule.id === "paladin" ? Math.ceil(classLevel.level / 2) : Math.floor(classLevel.level / 2);
+        casterLevel += (rule.id === "paladin" || rule.id === "ranger") ? Math.ceil(classLevel.level / 2) : Math.floor(classLevel.level / 2);
         break;
       case "third":
         casterLevel += Math.floor(classLevel.level / 3);

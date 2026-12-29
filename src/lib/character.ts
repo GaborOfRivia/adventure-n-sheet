@@ -299,6 +299,7 @@ export interface Character {
   enmity?: {id:string;name:string;rounds:number};
   angelRounds?: number;
   angelSpent?: boolean;
+  rangerVeil?: number;
   athleteRounds?: number;
   legendRounds?: number;
   legendSpent?: boolean;
@@ -1347,6 +1348,7 @@ export function normalizeCharacter(
       ? {id:r.enmity.id,name:r.enmity.name.slice(0,100),rounds:Math.min(10,r.enmity.rounds)}:undefined,
     angelSpent:r.angelSpent===true,
     angelRounds:subclasses.paladin==="oath-of-vengeance" && palLevel>=20 && Number.isInteger(r.angelRounds)?Math.min(100,Math.max(0,r.angelRounds??0)):0,
+    rangerVeil:classLevels.some(x=>x.classId==="ranger"&&x.level>=14)&& (r.rangerVeil===1||r.rangerVeil===2)?r.rangerVeil:0,
     athleteRounds:subclasses.paladin==="oath-of-glory" && palLevel>=3 && Number.isInteger(r.athleteRounds)?Math.min(600,Math.max(0,r.athleteRounds??0)):0,
     legendRounds:subclasses.paladin==="oath-of-glory" && palLevel>=20 && Number.isInteger(r.legendRounds)?Math.min(100,Math.max(0,r.legendRounds??0)):0,
     legendSpent:r.legendSpent===true,
