@@ -80,9 +80,71 @@ export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
     rule.id === "ranger" ? ranger : rule.id === "paladin" ? paladin : rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule.id === "monk" ? MONK_PHB_CONTENT.classes[0] ?? rule : rule,
   ),
   subclasses: [
-    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.id !== "fey-wanderer" && rule.id !== "beast-master" && rule.id !== "oath-of-vengeance" && rule.id !== "oath-of-glory" && rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
+    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.id !== "gloom-stalker" && rule.id !== "fey-wanderer" && rule.id !== "beast-master" && rule.id !== "oath-of-vengeance" && rule.id !== "oath-of-glory" && rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
     ...FIGHTER_PHB_CONTENT.subclasses,
     ...MONK_PHB_CONTENT.subclasses,
+    {
+      "id": "gloom-stalker",
+      "name": "Homályvadász",
+      "classId": "ranger",
+      "source": "2024 PHB",
+      "selectionLevel": 3,
+      "features": [
+        {
+          "level": 3,
+          "id": "dread-ambusher",
+          "name": "Rettegett rajtaütő",
+          "description": "Az első saját körödben +10 láb sebességet kapsz. A kezdeményezéshez hozzáadhatod a Bölcsesség-módosítódat. Fegyveres találatkor körönként egyszer +2d6 pszichikai sebzést okozhatsz. Hosszú pihenőnként a Bölcsesség-módosítóddal megegyező alkalommal, legalább egyszer használhatod.",
+          "activation": "passive",
+          "effects": [],
+          "uses": {
+            "max": "@wis.mod",
+            "minimum": 1,
+            "recharge": "long"
+          }
+        },
+        {
+          "level": 3,
+          "id": "gloom-stalker-spells",
+          "name": "Homályvadász varázslatai",
+          "description": "A 3., 5., 9., 13. és 17. szinten egy-egy további varázslatod mindig előkészített.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "umbral-sight",
+          "name": "Árnyéklátás",
+          "description": "60 láb sötétlátást kapsz, vagy a meglévő hatótávod nő 60 lábbal. Teljes sötétségben láthatatlan vagy azok számára, akik ott csak sötétlátással látnának.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 7,
+          "id": "iron-mind",
+          "name": "Vasakarat",
+          "description": "Jártasságot kapsz Bölcsesség-mentőkben. Ha már jártas vagy bennük, Intelligencia- vagy Karizma-mentőt választhatsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 11,
+          "id": "stalkers-flurry",
+          "name": "Homályvadász roham",
+          "description": "A rajtaütés sebzése 2d8. Választhatsz egy újabb támadást ugyanazzal a fegyverrel az eredeti célponttól 5 lábon belüli, elérhető másik lény ellen, vagy tömeges félelmet. Utóbbinál a célpont és a tőle 10 lábon belüli lények sikertelen Bölcsesség-mentő esetén a következő köröd kezdetéig megrémülnek.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 15,
+          "id": "shadowy-dodge",
+          "name": "Árnyékkitérés",
+          "description": "Reakcióként hátrányt adhatsz egy ellened irányuló támadódobásra. A dobás után találattól függetlenül legfeljebb 30 lábra teleportálhatsz egy látható, üres helyre.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
     {
       "id": "fey-wanderer",
       "name": "Tündérvándor",
