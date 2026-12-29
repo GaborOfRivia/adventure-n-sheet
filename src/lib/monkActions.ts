@@ -1,3 +1,4 @@
+import {monkShadowStepAllowed} from "./monk";
 import {adjustHitPoints} from "./adjust-hit-points";
 import type {Character,ConditionId} from "./character";
 import {hasIncapacitatingCondition} from "./engine";
@@ -27,7 +28,35 @@ export function monkAction(c:Character,kind:"cloak"|"attune"|"burst"|"body",maxH
   const cost=kind==="cloak"?3:kind==="burst"?2:1;
   const left=Math.min(level,resources["monk.monks-focus"]??level);
   if(left<cost)return c;
-  return {...c,...(kind==="cloak"?{monkCloakRounds:10}:kind==="attune"?{monkElementRounds:100}:{}),
+  return {...c,...(kind==="cloak"?{monkCloakRounds:10,monkShadowDarknessMoveAvailable:false,monkShadowStrikePending:false}:kind==="attune"?{monkElementRounds:100}:{}),
     turnActionUsage:{...turn,action:action||turn.action},
     resources:{...c.resources,featureUses:{...resources,"monk.monks-focus":left-cost}}};
+}
+
+export function shadowStep(c: Character, distance: number, startDim: boolean, endDim: boolean,
+  visible: boolean, unoccupied: boolean, improved: boolean): Character {
+  const level = c.classLevels.find(entry => entry.classId === "monk")?.level ?? (c.classId === "monk" ? c.level : 0);
+  const uses = c.resources?.featureUses ?? {};
+  const focus = "monk.monks-focus";
+  const remaining = uses[focus] ?? level;
+  const turn = c.turnActionUsage ?? {action:false, bonusAction:false, reaction:false};
+  if (c.subclasses?.monk !== "warrior-of-shadow" ||
+      !monkShadowStepAllowed(level, turn.bonusAction, hasIncapacitatingCondition(c.conditions),
+        startDim, endDim, distance, visible, unoccupied, improved, remaining)) return c;
+  return {...c, monkShadowStepMeleeAdvantage:true, monkShadowStrikePending:improved,
+    monkShadowDarknessMoveAvailable:false,
+    turnActionUsage:{...turn, bonusAction:true},
+    resources:{...c.resources, featureUses:{...uses, [focus]:remaining - Number(improved)}}};
+}
+
+export function canShadowStrike(c: Character) {
+  return c.monkShadowStrikePending === true && c.monkShadowStepMeleeAdvantage === true &&
+    c.turnActionUsage?.bonusAction === true && c.subclasses?.monk === "warrior-of-shadow" &&
+    (c.classLevels.find(entry => entry.classId === "monk")?.level ?? (c.classId === "monk" ? c.level : 0)) >= 11 &&
+    !hasIncapacitatingCondition(c.conditions);
+}
+
+export function closeShadowStrike(c: Character, melee: boolean): Character {
+  if (!c.monkShadowStrikePending && !(melee && c.monkShadowStepMeleeAdvantage)) return c;
+  return {...c, monkShadowStrikePending:false, monkShadowStepMeleeAdvantage: !melee && !!c.monkShadowStepMeleeAdvantage};
 }
