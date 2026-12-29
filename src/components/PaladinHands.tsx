@@ -220,3 +220,35 @@ export function holyNimbus(c:Character,slot?:DerivedSpellSlot):Character{
   if(c.nimbusSpent||c.turnActionUsage?.bonusAction||c.nimbusRounds||c.hp.current<=0||hasIncapacitatingCondition(c.conditions))return c;
   return {...c,nimbusSpent:true,nimbusRounds:100,turnActionUsage:{action:false,reaction:false,...c.turnActionUsage,bonusAction:true}};
 }
+
+export function ancientOath(c:Character,min:number){
+  return c.subclasses?.paladin==="oath-of-the-ancients" && level(c)>=min;
+}
+
+export function elderChampion(c:Character,slot?:DerivedSpellSlot):Character{
+  if(!ancientOath(c,20))return c;
+  if(slot){
+    const slots=c.resources.spellSlots??{};
+    const left=Math.min(slot.current,slots[slot.id]??slot.current);
+    if(slot.level!==5||left<1||!c.elderSpent)return c;
+    return {...c,elderSpent:false,resources:{...c.resources,spellSlots:{...slots,[slot.id]:left-1}}};
+  }
+  if(c.elderSpent||c.elderRounds||c.turnActionUsage?.bonusAction||c.hp.current<=0||hasIncapacitatingCondition(c.conditions))return c;
+  return {...c,elderSpent:true,elderRounds:10,turnActionUsage:{action:false,reaction:false,...c.turnActionUsage,bonusAction:true}};
+}
+
+export function tickElder(c:Character,maxHp:number):Partial<Character>{
+  if(!ancientOath(c,20)||!c.elderRounds)return {};
+  const saves=c.resources.deathSaves;
+  if(saves?.instantDeath||(saves?.failures??0)>=3)return {elderRounds:0};
+  const healed=adjustHitPoints(c,maxHp,"healing",10);
+  return {elderRounds:c.elderRounds-1,hp:healed.hp,resources:healed.resources};
+}
+
+export function SentinelControl({c,change}:{c:Character;change:Dispatch<SetStateAction<Character>>}){
+  if(!ancientOath(c,15))return null;
+  if(c.sentinelSpent)return <small>Halhatatlan őrszem · Hosszú pihenő után használható</small>;
+  return <label><input type="checkbox" checked={!!c.sentinelArmed}
+    onChange={event=>{const armed=event.currentTarget.checked;change(prev=>({...prev,sentinelArmed:armed}));}}/>
+    Halhatatlan őrszem · A következő nem halálos 0 HP-nál maradjon 1 HP, majd +{3*level(c)} HP</label>;
+}
