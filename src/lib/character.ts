@@ -303,6 +303,12 @@ export interface Character {
   rangerStyle?: string;
   rangerWeapons?: string[];
   rangerLocks?: boolean[];
+  gloomOpening?: boolean;
+  gloomLeap?: boolean;
+  gloomUsed?: boolean;
+  gloomExtra?: string;
+  gloomSave?: "int"|"cha";
+  gloomSkipWis?: boolean;
   feySkill?: string;
   feyGift?: number;
   feyHits?: string[];
@@ -1370,6 +1376,12 @@ export function normalizeCharacter(
     rangerStyle,
     rangerWeapons:picks(r.rangerWeapons,rangerLevel?2:0).map(id=>WEAPON_CATALOG.some(w=>w.id===id)?id:""),
     rangerLocks:Array.isArray(r.rangerLocks)?r.rangerLocks.slice(0,2).map(x=>x===true):[],
+    gloomOpening:subclasses.ranger==="gloom-stalker"&&r.gloomOpening===true,
+    gloomLeap:subclasses.ranger==="gloom-stalker"&&r.gloomLeap===true&&r.fighterChampionTurnStarted===true,
+    gloomUsed:subclasses.ranger==="gloom-stalker"&&r.gloomUsed===true,
+    gloomExtra:subclasses.ranger==="gloom-stalker"&&rangerLevel>=11&&typeof r.gloomExtra==="string"&&r.gloomUsed===true?r.gloomExtra:undefined,
+    gloomSave:r.gloomSave==="int"||r.gloomSave==="cha"?r.gloomSave:undefined,
+    gloomSkipWis:r.gloomSkipWis===true,
     feySkill:subclasses.ranger==="fey-wanderer"&&["deception","performance","persuasion"].includes(r.feySkill??"")?r.feySkill:undefined,
     feyGift:subclasses.ranger==="fey-wanderer"&&Number.isInteger(r.feyGift)&&(r.feyGift??0)>=1&&(r.feyGift??0)<=6?r.feyGift:undefined,
     feyHits:subclasses.ranger==="fey-wanderer"?picks(r.feyHits,50).filter(Boolean):[],
