@@ -1,3 +1,4 @@
+import {isOneActionCastingTime} from "@/lib/eldritch-knight-war-magic";
 import {useState,type Dispatch,type SetStateAction} from "react";
 import {devoted,type Attack,paladinStyleActive,type Character,type ConditionId} from "@/lib/character";
 import {CONDITION_LABELS,hasIncapacitatingCondition,type DerivedSpellSlot} from "@/lib/engine";
@@ -10,7 +11,7 @@ export function useHands(c:Character,max:number,hp:number,remove:ConditionId[],s
   const n=level(c),limit=n*5;
   const left=Math.min(limit,c.resources?.featureUses?.[pool]??limit);
   const cost=hp+5*remove.length;
-  if(!n||c.turnActionUsage?.bonusAction||hasIncapacitatingCondition(c.conditions)||!Number.isSafeInteger(hp)||hp<0||cost<=0||cost>left||
+  if(!n||c.hp.current<=0||c.turnActionUsage?.bonusAction||hasIncapacitatingCondition(c.conditions)||!Number.isSafeInteger(hp)||hp<0||cost<=0||cost>left||
     self&&hp>0&&hp>max-c.hp.current||new Set(remove).size!==remove.length||
     remove.some(k=>self&&!c.conditions.includes(k)||k!=="poisoned"&&(n<14||!extended.includes(k))))return c;
   const next=self&&hp?adjustHitPoints(c,max,"healing",hp):c;
@@ -45,7 +46,7 @@ export function PaladinHands({c,max,left,change}:{c:Character;max:number;left:nu
 
 export const smitePool="paladin.paladins-smite";
 export function smitePayment(c:Character, slot:DerivedSpellSlot|undefined, special:boolean){
-  if(level(c)<2 || c.turnActionUsage?.bonusAction || hasIncapacitatingCondition(c.conditions) || c.barbarianRageActive) return null;
+  if(level(c)<2 || c.hp.current<=0 || c.turnActionUsage?.bonusAction || hasIncapacitatingCondition(c.conditions) || c.barbarianRageActive) return null;
   const uses=c.resources?.featureUses??{};
   const slots=c.resources?.spellSlots??{};
   const left=slot?Math.min(slot.current,slots[slot.id]??slot.current):(uses[smitePool]??1);
@@ -365,4 +366,20 @@ export function AngelControls({c,change,dc,slot,active}:{
       <button type="button" disabled={avengingAngel(c)===c} onClick={()=>change(prev=>avengingAngel(prev))}>Bosszúálló angyal · Bónuszakció</button>}
     {slot&&c.angelSpent&&<button type="button" disabled={avengingAngel(c,slot)===c} onClick={()=>change(prev=>avengingAngel(prev,slot))}>Angyal feltöltése · 5. szintű varázslathely</button>}
   </>;
+}
+
+export function prayerCost(c:Character,time:string,ritual:boolean,swift:boolean){
+  if(c.hp.current<=0||hasIncapacitatingCondition(c.conditions))return "blocked";
+  if(ritual)return null;
+  if(swift||/bónusz\s*akció|bonus action/i.test(time))return "bonusAction";
+  if(!c.combatActive&&!c.fighterChampionTurnStarted&&!c.elderRounds)return null;
+  if(isOneActionCastingTime(time))return "action";
+  if(/^(?:1\s+)?(?:reakció|reaction)/i.test(time.trim()))return "reaction";
+  return null;
+}
+
+export function spendPrayer(c:Character,cost:"action"|"bonusAction"|"reaction"):Character{
+  const turn=c.turnActionUsage??{action:false,bonusAction:false,reaction:false};
+  if(turn[cost]||c.hp.current<=0||hasIncapacitatingCondition(c.conditions))return c;
+  return {...c,turnActionUsage:{...turn,[cost]:true}};
 }

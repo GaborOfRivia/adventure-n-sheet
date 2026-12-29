@@ -1,3 +1,5 @@
+import {prayerCost,spendPrayer} from "./PaladinHands";
+import {attackBudget} from "@/lib/monkTurn";
 import {vow,tickVengeance,avengingAngel} from "./PaladinHands";
 import {gloryPower,chargeLegend,tickGlory} from "./PaladinHands";
 import {adjustHitPoints} from "@/lib/adjust-hit-points";
@@ -486,4 +488,54 @@ it("charges Avenging Angel once and grants flight and hover only while active",(
   expect(paid.resources.spellSlots?.[slot.id]).toBe(slot.current-1);
   expect(avengingAngel(paid,slot)).toBe(paid);
   expect(applyRest(short,sheet(short),"long").angelSpent).toBe(false);
+});
+
+it("blocks zero-HP healing, smiting and spellcasting without spending uses",()=>{
+  for(const c of [{...paladin(14),hp:{current:0,max:100,temp:5}},{...paladin(14),conditions:["stunned"] as Character["conditions"]}]){
+    expect(useHands(c,100,1,[],true)).toBe(c);
+    expect(useHands(c,100,1,[],false)).toBe(c);
+    expect(smitePayment(c,undefined,false)).toBeNull();
+    expect(prayerCost(c,"1 akció",false,false)).toBe("blocked");
+    expect(spendPrayer(c,"bonusAction")).toBe(c);
+  }
+});
+it("shares the action budget with attacks and keeps swift spells, reactions and rituals distinct",()=>{
+  const c={...ancient(20),combatActive:true};
+  expect(prayerCost(c,"1 akció",false,false)).toBe("action");
+  expect(prayerCost(c,"Akció",false,true)).toBe("bonusAction");
+  expect(prayerCost(c,"1 bónuszakció",false,false)).toBe("bonusAction");
+  expect(prayerCost(c,"Reakció",false,false)).toBe("reaction");
+  expect(prayerCost(c,"1 akció",true,false)).toBeNull();
+  expect(prayerCost(c,"10 perc",false,false)).toBeNull();
+  expect(prayerCost({...c,combatActive:false,fighterChampionTurnStarted:false},"Akció",false,false)).toBeNull();
+  const cast=spendPrayer(c,"action");
+  expect(attackBudget(cast).remaining).toBe(0);
+  expect(spendPrayer(cast,"action")).toBe(cast);
+  const swift=spendPrayer(cast,"bonusAction");
+  expect(smitePayment(swift,undefined,false)).toBeNull();
+  expect(spendPrayer(swift,"reaction").turnActionUsage).toEqual({action:true,bonusAction:true,reaction:true});
+});
+it("audits all four oaths at each level against the 2024 Paladin progression",()=>{
+  const limits=[2,3,4,5,6,6,7,7,9,9,10,10,11,11,12,12,14,14,15,15];
+  for(const build of [devotedPaladin,ancient,glorious,avenger]){
+    for(let n=1;n<=20;n++){
+      if(n<3)expect(()=>sheet(build(n))).toThrow(/3\. szint/);
+      const c=n<3?paladin(n):build(n), d=sheet(c), book=paladinBook(c);
+      expect(book.limit).toBe(limits[n-1]);
+      expect(attackBudget(c).total).toBe(n>=5?2:1);
+      expect(d.paladinAura.radius).toBe(n<6?0:n<18?10:30);
+      expect(d.paladinAura.courage).toBe(n>=10);
+      const maximum=(id:string)=>d.resources.find(r=>r.id===id)?.max;
+      expect(maximum("paladin.lay-on-hands")).toBe(n*5);
+      expect(maximum(smitePool)).toBe(n>=2?1:undefined);
+      expect(maximum(channelPool)).toBe(n<3?undefined:n<11?2:3);
+      expect(maximum("paladin.faithful-steed")).toBe(n>=5?1:undefined);
+      const oath=book.automatic.filter(id=>id!=="divine-smite"&&id!=="find-steed");
+      expect(new Set(oath).size).toBe(2*[3,5,9,13,17].filter(l=>n>=l).length);
+      oath.forEach((id,index)=>expect(BUILTIN_CONTENT.spells.find(s=>s.id===id)?.level,id).toBe(1+Math.floor(index/2)));
+      const subclass=d.features.filter(f=>f.ownerType==="subclass"&&f.ownerId===c.subclasses?.paladin);
+      expect(subclass.map(f=>f.feature.level).sort((a,b)=>a-b)).toEqual(
+        [3,3,...(build===glorious?[3]:[]),7,15,20].filter(l=>l<=n));
+    }
+  }
 });
