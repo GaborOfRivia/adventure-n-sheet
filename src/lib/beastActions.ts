@@ -16,7 +16,7 @@ export function command(c:Character,way:"bonus"|"attack"|"free",action:string,ex
   if(extra&&(way!=="bonus"||n<7||!["Rohanás","Kivonulás","Kitérés","Segítés"].includes(extra)))return c;
   if(way==="free"?action!=="Kitérés"&&!independent(c):independent(c))return c;
   if(way==="bonus"&&turn.bonusAction)return c;
-  if(way==="attack"&&(action!=="Csapás"||!attackBudget(c).remaining))return c;
+  if(way==="attack"&&(!c.fighterChampionTurnStarted||action!=="Csapás"||!attackBudget(c).remaining))return c;
   return {...c,companion:{...b,action,bonus:extra,strikes:action==="Csapás"?(n>=11&&way!=="free"?2:1):0},
     ...(way==="attack"?{monkAttacksUsed:(c.monkAttacksUsed??0)+1,turnActionUsage:{...turn,action:true}}:
       way==="bonus"?{turnActionUsage:{...turn,bonusAction:true}}:{})};
