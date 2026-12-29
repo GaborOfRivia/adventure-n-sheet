@@ -1,3 +1,5 @@
+import {prepareRanger,rangerBook,rangerList} from "@/lib/rangerBook";
+import {rangerWeapon,rangerTrick} from "./RangerChoices";
 import {it,expect} from "vitest";
 import {defaultCharacter,normalizeCharacter,type Character} from "@/lib/character";
 import {deriveSheet,applyRest} from "@/lib/engine";
@@ -65,4 +67,60 @@ it("separates Tireless and Veil uses, preserves larger temporary HP and resets o
   expect(b.rangerVeil).toBe(2);
   expect(b.turnActionUsage?.bonusAction).toBe(true);
   expect(applyRest(b,sheet(b),"long").rangerVeil).toBe(0);
+});
+
+it("loads all 61 PHB Ranger spells once and excludes the always-prepared mark",()=>{
+  expect(new Set(rangerList.flat()).size).toBe(61);
+  rangerList.forEach((group,i)=>group.forEach(id=>{
+    const spells=BUILTIN_CONTENT.spells.filter(s=>s.id===id);
+    expect(spells.length,id).toBe(1);
+    expect(spells[0].level,id).toBe(i+1);
+    expect(spells[0].classIds,id).toContain("ranger");
+    expect(spells[0].description?.length,id).toBeGreaterThan(10);
+  }));
+  const limits=[2,3,4,5,6,6,7,7,9,9,10,10,11,11,12,12,14,14,15,15];
+  for(let n=1;n<=20;n++){
+    const book=rangerBook(ranger(n));
+    expect(book.limit).toBe(limits[n-1]);
+    expect(book.choices).toEqual(rangerList.slice(0,Math.ceil(n/4)).flat().filter(id=>id!=="hunters-mark"));
+  }
+});
+it("replaces a single prepared spell after long rest and persists the lock",()=>{
+  const c=prepareRanger(prepareRanger(ranger(1),"alarm"),"entangle");
+  for(const id of ["hunters-mark","aid","jump"])expect(prepareRanger(c,id)).toBe(c);
+  const rested=applyRest(c,sheet(c),"long");
+  const next=prepareRanger(rested,"jump","alarm");
+  const saved=normalizeCharacter(next,[BUILTIN_CONTENT])!;
+  expect(rangerBook(saved).manual).toEqual(["jump","entangle"]);
+  expect(prepareRanger(saved,"alarm","jump")).toBe(saved);
+});
+it("keeps mastery choices distinct and allows a new pair after long rest",()=>{
+  const a=rangerWeapon(ranger(1),0,"longbow");
+  expect(a.rangerWeapons?.[0]).toBe("longbow");
+  expect(rangerWeapon(a,1,"longbow")).toBe(a);
+  expect(rangerWeapon(a,0,"dagger")).toBe(a);
+  const b=applyRest(a,sheet(a),"long");
+  expect(rangerWeapon(b,0,"dagger").rangerWeapons?.[0]).toBe("dagger");
+});
+it("restricts druidic style swaps to one per gained Ranger level",()=>{
+  const sp=(id:string)=>BUILTIN_CONTENT.spells.find(s=>s.id===id)!;
+  const a=rangerTrick({...ranger(2),rangerStyle:"druidic-warrior"},0,sp("guidance"));
+  const b=rangerTrick(a,1,sp("mending"));
+  expect(b.rangerCantrips).toEqual(["guidance","mending"]);
+  expect(rangerTrick(b,0,sp("resistance"))).toBe(b);
+  const c=rangerTrick({...b,level:3,classLevels:[{classId:"ranger",level:3}]},0,sp("resistance"));
+  expect(c.rangerCantrips?.[0]).toBe("resistance");
+  expect(rangerTrick(c,1,sp("guidance"))).toBe(c);
+});
+it("gates expertise and recovers exhaustion at the Tireless threshold",()=>{
+  for(const n of [2,9,10]){
+    const c:Character={...ranger(n),skills:{stealth:1,survival:1},rangerExpertise:["stealth","survival"],rangerLanguages:["Tünde","Törpe"],exhaustion:2};
+    const d=sheet(c);
+    expect(d.skills.stealth.proficiency).toBe(2);
+    expect(d.skills.survival.proficiency).toBe(n>=9?2:1);
+    expect(d.otherProficiencies["Nyelv · Tünde"]).toBe(1);
+    expect(d.speed).toBe(sheet(ranger(n)).speed-10);
+    expect(applyRest(c,d,"short").exhaustion).toBe(n>=10?1:2);
+    expect(applyRest(c,d,"long").exhaustion).toBe(1);
+  }
 });
