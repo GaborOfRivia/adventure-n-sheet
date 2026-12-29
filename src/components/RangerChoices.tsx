@@ -61,7 +61,7 @@ export function RangerChoices({c,d,spells,change}:Props&{d:DerivedSheet}){
 export function RangerSpellbook({c,change,spells}:Props){
   const book=rangerBook(c);
   return <details className="ddb-card"><summary>Vándor · Előkészítés {book.manual.length}/{book.limit}</summary>
-    <p>Mindig előkészítve · Vadász jele</p>
+    <p>Mindig előkészítve · {["Vadász jele",...book.automatic.map(id=>spells.find(s=>s.id===id)?.name)].join(", ")}</p>
     {Array.from({length:Math.ceil(level(c)/4)},(_,i)=><details key={i}><summary>{i+1}. szint</summary>
       {spells.filter(s=>s.level===i+1&&book.choices.includes(s.id)).sort((a,b)=>a.name.localeCompare(b.name,"hu")).map(s=>
         <details key={s.id}><summary>{book.manual.includes(s.id)?"✓ ":""}{spellDisplayName(s)}</summary>
