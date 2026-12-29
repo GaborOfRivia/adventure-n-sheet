@@ -5,7 +5,7 @@ import {recentTargets} from "@/components/monkTargets";
 import {artsBlock,elements as strikeElements,fistId,monkStrikes,spendFlurry,recordMonkAttack,mercyStrike} from "@/lib/monkStrikes";
 import {monkMartialArtsDieSides} from "@/lib/monk";
 import {elementStart,epitomeActive,strideHit,empoweredHit,shadowStep,canShadowStrike,closeShadowStrike,mercyHeal,monkAction,bodyPool,mercyPool} from "@/lib/monkActions";
-import {vengeance,vow,tickVengeance,AngelControls,glory,gloryPower,GloryControls,tickGlory,ancientOath,elderChampion,tickElder,SentinelControl,sanctify,tickDevotion,holyNimbus,PaladinGuard,PaladinPower,channelPool,nearby,PaladinHands,PaladinSmite,smitePayment,smitePool} from "@/components/PaladinHands";
+import {prayerCost,spendPrayer,vengeance,vow,tickVengeance,AngelControls,glory,gloryPower,GloryControls,tickGlory,ancientOath,elderChampion,tickElder,SentinelControl,sanctify,tickDevotion,holyNimbus,PaladinGuard,PaladinPower,channelPool,nearby,PaladinHands,PaladinSmite,smitePayment,smitePool} from "@/components/PaladinHands";
 import {activeHero,startCharacterEditor} from "@/lib/accountHeroes";
 import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
 import { pickMapPoint, cancelMapPointPicker } from "@/lib/map-point-picker";
@@ -3160,13 +3160,16 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const smiting=paladinIds.has(spell.id)&&spell.id.endsWith("-smite");
     const elderAction=ancientOath(character,20)&&!!character.elderRounds&&!asRitual&&!viaDivineIntervention&&isOneActionCastingTime(spell.castingTime);
     const swift=elderAction&&!character.turnActionUsage?.bonusAction&&window.confirm("Az ősök bajnoka · Bónuszakcióval mondod el? A Mégse a normál akciót választja.");
-    if(elderAction&&!swift&&character.turnActionUsage?.action){
-      setRollError("Az akciódat már felhasználtad.");
+    const standardPrayer=(paladinIds.has(spell.id)||blessedIds.has(spell.id)||elderAction)&&
+      !viaDivineIntervention&&!viaMantleOfMajesty&&!viaNaturalRecovery&&!warMagicAttackSource&&!normalEldritchKnightActionSpell;
+    const cost=standardPrayer?prayerCost(character,spell.castingTime,asRitual,swift):null;
+    if(cost==="blocked"){
+      setRollError("0 HP-val vagy cselekvésképtelenül nem varázsolhatsz.");
       return;
     }
-    const prayerBonus=swift||(paladinIds.has(spell.id)&&/bónuszakció/i.test(spell.castingTime)&&!viaDivineIntervention);
-    if(prayerBonus && character.turnActionUsage?.bonusAction){
-      setRollError("A bónuszakciódat már felhasználtad.");
+    const prayer=cost;
+    if(prayer&&character.turnActionUsage?.[prayer]){
+      setRollError(prayer==="action"?"Az akciódat már felhasználtad.":prayer==="reaction"?"A reakciódat már felhasználtad.":"A bónuszakciódat már felhasználtad.");
       return;
     }
     if(smiting && (!smiteHit || !window.confirm("Megerősíted a legutóbbi közelharci találatot?"))){
@@ -3250,8 +3253,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if(smiting)setSmiteHit(null);
     if(spell.id==="divine-smite"&&glory(character,3))setCharacter(prev=>({...prev,inspiringReady:true}));
     if(spell.id==="divine-smite"&&devoted(character,15))setCharacter(prev=>({...prev,devotionCover:true}));
-    if(elderAction&&!swift)setCharacter(prev=>({...prev,turnActionUsage:{bonusAction:false,reaction:false,...prev.turnActionUsage,action:true}}));
-    if(prayerBonus)setCharacter(prev=>({...prev,turnActionUsage:{...(prev.turnActionUsage??{action:false,reaction:false}),bonusAction:true}}));
+    if(prayer)setCharacter(prev=>spendPrayer(prev,prayer));
     const timedDurationSeconds = spell.concentration ? undefined : spellDurationSeconds(spell.duration);
     if (spell.concentration || timedDurationSeconds) {
       setCharacter((current) => {
