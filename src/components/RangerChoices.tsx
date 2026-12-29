@@ -1,3 +1,4 @@
+import {languages2024,takeRangerKit} from "@/lib/rangerKit";
 import type {Dispatch,SetStateAction} from "react";
 import type {Character} from "@/lib/character";
 import type {DerivedSheet} from "@/lib/engine";
@@ -27,6 +28,18 @@ export function RangerChoices({c,d,spells,change}:Props&{d:DerivedSheet}){
   const n=level(c);
   const two=[0,1];
   return <details className="ddb-card"><summary>Vándor · Mesterségek és képzettségek</summary>
+    {c.classLevels[0]?.classId==="ranger"&&<details>
+      <summary>Kezdőfelszerelés{c.rangerKit?" · "+c.rangerKit+" átvéve":""}</summary>
+      {!c.rangerKit&&<>
+        <p>A · Szegecselt bőrpáncél, handzsár, rövidkard, hosszú íj, 20 nyílvessző, tegez, fagyöngyág, felfedezőcsomag és 7 arany.</p>
+        <small>Egyszer választhatsz. A fegyvereket a felszerelésnél veheted kézbe.</small>
+        {(c.equipment?.length??0)>192&&<p>Az A csomaghoz 8 szabad tárgyhely szükséges.</p>}
+        {(["A","B"] as const).map(kit=><button type="button" className="ddb-secondary-button" key={kit}
+          disabled={kit==="A"&&(c.equipment?.length??0)>192} onClick={()=>{
+            if(window.confirm("Biztosan átveszed a(z) "+kit+" csomagot? Csak egyszer választhatsz."))change(prev=>takeRangerKit(prev,kit));
+          }}>{kit==="A"?"A · Felszerelés és 7 arany":"B · 150 arany"}</button>)}
+      </>}
+    </details>}
     {two.map(i=><label className="ddb-inline-edit" key={i}>Fegyver {i+1}
       <select value={c.rangerWeapons?.[i]??""} disabled={!!c.rangerLocks?.[i]} onChange={e=>{
         const id=e.target.value;change(prev=>rangerWeapon(prev,i,id));
@@ -52,9 +65,11 @@ export function RangerChoices({c,d,spells,change}:Props&{d:DerivedSheet}){
           {SKILLS.filter(s=>d.skills[s.id]?.proficiency===1||c.rangerExpertise?.[i]===s.id).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
         </select></label>)}
       {two.map(i=><label className="ddb-inline-edit" key={"lang"+i}>Nyelv {i+1}
-        <input maxLength={70} value={c.rangerLanguages?.[i]??""} onChange={e=>{
+        <select value={c.rangerLanguages?.[i]??""} onChange={e=>{
           const v=e.target.value;change(prev=>({...prev,rangerLanguages:replace(prev.rangerLanguages,i,v)}));
-        }}/></label>)}
+        }}><option value="">Válassz nyelvet</option>
+          {[...new Set([...languages2024,...(c.rangerLanguages??[]).filter(Boolean)])].map(lang=><option key={lang} value={lang} disabled={lang===c.rangerLanguages?.[1-i]}>{lang}</option>)}
+        </select></label>)}
     </>}
   </details>;
 }
