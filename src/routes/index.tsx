@@ -1,6 +1,6 @@
 import {HunterPanel} from "@/components/HunterPanel";
-import {hunterLevel,hunterAttack,hunterDamage,horde,clearHunter} from "@/lib/hunter";
-import {targetSeparation} from "@/components/monkTargets";
+import {wounded,hunterReach,hunterLevel,hunterAttack,hunterDamage,horde,clearHunter} from "@/lib/hunter";
+import {encounterFor,targetSeparation} from "@/components/monkTargets";
 import {initiativeGloom,suddenTarget,fearGroup,gloomLevel,ambushId,beginGloom,gloomStrike,shadowDodge} from "@/lib/gloom";
 import {FeyPanel} from "@/components/FeyWanderer";
 import {feyLevel,feyPool,feySpell,dread,passenger,recordDread} from "@/lib/feyActions";
@@ -1111,6 +1111,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     return !!row&&suddenTarget(character,a,row,targetSeparation(character.linkedMiniId,character.gloomOrigin??"",id),!!throwMode[a.id]);
   };
   const huntKey=huntTarget.startsWith("manual:")?(huntTarget.slice(7).trim()?"manual:"+huntTarget.slice(7).trim().toLowerCase():""):targets.find(t=>t.id===huntTarget)?.id??"";
+  const hordeRange=(a:Character["attacks"][number])=>{
+    if(huntKey.startsWith("manual:"))return true;
+    const candidate=recentTargets(character.linkedMiniId).find(t=>t.id===huntKey);
+    return !!candidate&&hunterReach(a,candidate.distance,!!throwMode[a.id]);
+  };
   const hordeFeet=targetSeparation(character.linkedMiniId,character.hunterOpening?.target??"",huntKey)??(huntFeet.trim()?Number(huntFeet):NaN);
   const vowTarget=vowId?targets.find(t=>t.id===vowId):vowName.trim()?{id:"manual:"+vowName.trim(),name:vowName.trim(),distance:vowFeet.trim()?Number(vowFeet):NaN}:undefined;
   const clearVowChoice=()=>{setVowId("");setVowName("");setVowFeet("");};
@@ -4281,7 +4286,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setHitManeuverNotice("");
     setHitManeuverSelections(previous => ({ ...previous, [attack.id]: "" }));
     if(vengeanceReaction&&(!vengeance(character,15)||!character.enmity||attack.attackType!=="melee"||throwMode[attack.id]||hasIncapacitatingCondition(character.conditions)))return;
-    const breaking=sudden&&!!attack.weaponId&&horde(character,attack.id,huntKey,hordeFeet);
+    const breaking=sudden&&!!attack.weaponId&&hordeRange(attack)&&horde(character,attack.id,huntKey,
+      targetSeparation(character.linkedMiniId,character.hunterOpening?.target??"",huntKey)??(huntFeet.trim()?Number(huntFeet):NaN));
     if(sudden&&!breaking&&!(character.gloomOrigin?validSudden(attack,extraVictim):manualSudden))return;
     if(sudden&&!breaking&&(gloomTier<11||!attack.weaponId||character.gloomExtra!==attack.id||hasIncapacitatingCondition(character.conditions)||character.hp.current<=0))return;
     const attackActionType = quiver?"bonusAction":sudden?"action":vengeanceReaction?"reaction":follow==="nick"?"action":follow==="bonus" || shadowFollowUp || psiBonusAttack || monkBonusAttack ? "bonusAction" : opening?.id === "riposte" ? "reaction" : opening?.id === "feinting-attack" ? "action" : attackActionTypes[attack.id] ?? "action";
@@ -4352,7 +4358,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     try {
     const result = await performRoll(
       `1d20${signed(attackBonus(attacker, attack))}`,
-      `${attack.name} támadása${sudden&&!breaking?" · Hirtelen csapás → "+(targets.find(t=>t.id===extraVictim)?.name??"kézi célpont"):""}${follow?" · Könnyű fegyver extra támadása":""}${opening ? " · " + (opening.id === "feinting-attack" ? "Cseles támadás" : "Visszavágás") + " · " + opening.target.trim() : ""}${usesBrutalStrike ? " · Brutális csapás (előny nélkül)" : ""}`,
+      `${attack.name} támadása${breaking?" · Hordatörő → "+(targets.find(t=>t.id===huntKey)?.name??huntKey.slice(7)):""}${sudden&&!breaking?" · Hirtelen csapás → "+(targets.find(t=>t.id===extraVictim)?.name??"kézi célpont"):""}${follow?" · Könnyű fegyver extra támadása":""}${opening ? " · " + (opening.id === "feinting-attack" ? "Cseles támadás" : "Visszavágás") + " · " + opening.target.trim() : ""}${usesBrutalStrike ? " · Brutális csapás (előny nélkül)" : ""}`,
       "attack",
       false,
       target,
@@ -4718,7 +4724,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       const victim=feyTarget.startsWith("manual:")?feyTarget.slice(7).trim().toLowerCase():targets.find(t=>t.id===feyTarget)?.id;
       const psychic=attack.weaponId&&victim?dread(character,victim):"";
       if(psychic)damageParts.push(psychic);
-      const slayer=hunterTier>=3&&character.hunterPrey==="slayer"&&!character.hunterUsed&&attack.weaponId&&window.confirm("A célpontnak hiányzik HP-ja? Hozzáadod az Óriásölő +1d8 sebzését?");
+      const prey=hunterTier>=3&&character.hunterPrey==="slayer"&&!character.hunterUsed&&attack.weaponId;
+      const injury=prey?wounded(encounterFor(character.linkedMiniId,huntKey)):undefined;
+      const preyName=targets.find(t=>t.id===huntKey)?.name??(huntKey.startsWith("manual:")?huntKey.slice(7):"");
+      const slayer=prey&&injury!==false&&window.confirm((preyName?preyName+" · ":"")+
+        (injury?"Sérült célpont. ":"A célpontnak hiányzik HP-ja? ")+"Hozzáadod az Óriásölő +1d8 sebzését?");
       if(slayer)damageParts.push("1d8");
       const option=ambush==="off"?undefined:ambush;
       const stalker=option&&attack.weaponId?gloomStrike(character,attack.id,ambushLeft,option):null;
@@ -4747,7 +4757,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         : rageDamage;
       const result = await performRoll(
         formula,
-        `${attack.name} sebzése${slayer?" · Óriásölő +1d8":""}${stalker?" · Rettegett rajtaütő +"+stalker.die+" pszichikai":""}${psychic?" · Rémítő csapások +"+psychic+" pszichikai":""}${attackContext.great?" · Nagyfegyveres harc (minimum 3)":""}${attackContext.thrown?" · Dobófegyver +2":""}${radiantStrike?" · Sugárzó csapások +1d8":""}${attack.id===fistId||sacred(character,attack)?" · "+attack.damageType:""}${attackContext.appliedManeuver?.id === "feinting-attack" ? " · Cseles támadás" : attackContext.appliedManeuver?.id === "riposte" ? " · Visszavágás" : ""}${hitManeuver ? " · " + hitManeuverName(hitManeuver.id) : ""}${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
+        `${attack.name} sebzése${slayer?" · Óriásölő +1d8 "+preyName:""}${stalker?" · Rettegett rajtaütő +"+stalker.die+" pszichikai":""}${psychic?" · Rémítő csapások +"+psychic+" pszichikai":""}${attackContext.great?" · Nagyfegyveres harc (minimum 3)":""}${attackContext.thrown?" · Dobófegyver +2":""}${radiantStrike?" · Sugárzó csapások +1d8":""}${attack.id===fistId||sacred(character,attack)?" · "+attack.damageType:""}${attackContext.appliedManeuver?.id === "feinting-attack" ? " · Cseles támadás" : attackContext.appliedManeuver?.id === "riposte" ? " · Visszavágás" : ""}${hitManeuver ? " · " + hitManeuverName(hitManeuver.id) : ""}${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
         "damage",
         critical,
         "damage", undefined, false, true, false, 20, false, false, !!attackContext.great,
@@ -12064,8 +12074,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         <option value="reaction">Reakció</option>
                       </select>
                     </label>
-                    {attack.weaponId&&horde(character,attack.id,huntKey,hordeFeet)&&<button type="button" disabled={!rollReady||pendingRolls>0} onClick={()=>{
-                      if(window.confirm("Az új célpont a fegyver hatótávján belül van, és ebben a körben még nem támadtad?"))
+                    {attack.weaponId&&hordeRange(attack)&&horde(character,attack.id,huntKey,hordeFeet)&&<button type="button" disabled={!rollReady||pendingRolls>0} onClick={()=>{
+                      if(!huntKey.startsWith("manual:")||window.confirm("Az új célpont a fegyver hatótávján belül van, és ebben a körben még nem támadtad?"))
                         void performAttackRoll(attack,undefined,false,false,false,false,false,true);
                     }}>Hordatörő · Extra támadás</button>}
                     {character.concentrationSpell?.spellId==="swift-quiver"&&firesQuiver(attack)&&

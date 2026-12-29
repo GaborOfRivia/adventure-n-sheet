@@ -26,3 +26,8 @@ export function targetSeparation(source:string|undefined,a:string,b:string){
   const first=last.tokens.find(t=>t.id===a),second=last.tokens.find(t=>t.id===b);
   return first&&second?tokenDistance(first,second,last.grid).spatial:undefined;
 }
+
+export function encounterFor(source:string|undefined,id:string|undefined){
+  if(!id||!recentTargets(source).some(t=>t.id===id))return;
+  return last?.tokens.find(t=>t.id===id)?.encounter;
+}
