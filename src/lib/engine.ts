@@ -1378,6 +1378,7 @@ export function applyRest(
 
   return {
     ...character,
+    paladinSwap:rest==="long" || character.paladinSwap,
     paladinWeaponLocks:rest==="long"?[]:character.paladinWeaponLocks,
     paladinSenseRounds:0,paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,
     monkSelfRestorationUsedThisTurn:false,

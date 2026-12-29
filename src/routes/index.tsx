@@ -1,3 +1,4 @@
+import {paladinBook,preparePaladin} from "@/lib/paladinSpells";
 import {afterLightAttack,lightFollowUp,thrownBonus,greatWeapon,choosePaladinWeapon,paladinStyleActive,reconcileMonkState,manualAbilityLimit} from "@/lib/character";
 import {fleetStepReady,handOpportunity,startPalm,endPalm,palmDay,attackBudget,canAttack,eligibleStun,recoverPerfectFocus,survivorSave} from "@/lib/monkTurn";
 import {recentTargets} from "@/components/monkTargets";
@@ -2867,6 +2868,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   }
 
   const classSpellIds = new Set<string>();
+  const prayerBook=paladinBook(character);
+  const paladinIds=new Set([...prayerBook.manual,...prayerBook.automatic]);
+  for(const id of paladinIds)classSpellIds.add(id);
   const blessedIds=new Set(paladinStyleActive(character,"blessed-warrior")?
     derived.spells.filter(sp=>isClericCantrip(sp) && character.blessedCantrips?.includes(sp.id)).map(sp=>sp.id):[]);
   for(const id of blessedIds)classSpellIds.add(id);
@@ -3144,6 +3148,17 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setRollError("Az Isteni közbeavatkozás csak legfeljebb 5. szintű, nem reakcióként elmondott varázslatra használható.");
       return;
     }
+    const smiting=paladinIds.has(spell.id)&&spell.id.endsWith("-smite");
+    const prayerBonus=paladinIds.has(spell.id)&&/bónuszakció/i.test(spell.castingTime)&&!viaDivineIntervention;
+    if(prayerBonus && character.turnActionUsage?.bonusAction){
+      setRollError("A bónuszakciódat már felhasználtad.");
+      return;
+    }
+    if(smiting && (!smiteHit || !window.confirm("Megerősíted a legutóbbi közelharci találatot?"))){
+      setRollError("Sújtáshoz előbb találj el egy célpontot közelharcban a Harc fülön.");
+      return;
+    }
+    const extraRadiant=smiting && spell.id==="divine-smite" && window.confirm("Élőholt vagy démoni lény a célpont? (+1d8)");
     const tollTheDeadTargetWasMissingHp = spell.id === "toll-the-dead" && tollTheDeadTargetMissingHp;
     const mantleActive = character.concentrationSpell?.spellId === "mantle-of-majesty";
     const mantleResource = derived.resources.find((item) => item.id === "bard.mantle-of-majesty");
@@ -3217,6 +3232,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         turnActionUsage: { ...(current.turnActionUsage ?? { action: false, bonusAction: false, reaction: false }), bonusAction: true },
       }));
     }
+    if(smiting)setSmiteHit(null);
+    if(prayerBonus)setCharacter(prev=>({...prev,turnActionUsage:{...(prev.turnActionUsage??{action:false,reaction:false}),bonusAction:true}}));
     const timedDurationSeconds = spell.concentration ? undefined : spellDurationSeconds(spell.duration);
     if (spell.concentration || timedDurationSeconds) {
       setCharacter((current) => {
@@ -3303,7 +3320,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             .find((item) => item.id === entry.classId),
         )
         .find((rule) => rule?.spellcasting?.casterType !== "none");
-      const ability = blessedIds.has(spell.id) ? "cha" : isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
+      const ability = (blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
       const abilityModifier =
         ability && ABILITY_IDS.includes(ability as AbilityId)
           ? derived.abilities[ability as AbilityId].modifier
@@ -3394,7 +3411,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           : undefined;
         setPendingSpellDamage({
           spellName: spellDisplayName(spell),
-          formula,
+          formula:extraRadiant?formula+"+1d8":formula,
           damageType: spell.damageType,
           ...(spell.saveOrAttack?.type === "save"
             ? {
@@ -3413,7 +3430,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 secondarySaveSuccess: spell.secondaryDamage!.saveSuccess,
               }
             : {}),
-          ...(attackResult?.natural === 20 ? { critical: true } : {}),
+          ...(attackResult?.natural === 20 || (smiting && smiteHit?.critical) ? { critical: true } : {}),
           ...(canGrantBlessedTempHp ? { blessedTempHp } : {}),
         });
         setPendingSpellDamageRoll(null);
@@ -3583,7 +3600,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           .map((classId) => spellcastingAbilityByClass[classId])
           .filter((ability): ability is keyof typeof derived.abilities => Boolean(ability)),
       )];
-      const spellcastingAbility = blessedIds.has(spell.id) ? "cha" : spellcastingAbilities.length === 1 ? spellcastingAbilities[0] : undefined;
+      const spellcastingAbility = (blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : spellcastingAbilities.length === 1 ? spellcastingAbilities[0] : undefined;
       const saveDC = spellcastingAbility
         ? 8 + derived.proficiencyBonus + derived.abilities[spellcastingAbility].modifier
         : undefined;
@@ -4192,7 +4209,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setPrecisionRolls(previous => ({ ...previous, [attack.id]: { total: result.total, natural: result.natural ?? 0 } }));
       const scoredCriticalHit = result.natural !== undefined &&
         result.natural >= (criticalThreshold ?? 20);
-      if(paladinLevel>=2 && isOnOwnTurn && result.natural!==undefined && result.natural!==1 && attack.attackType==="melee" && !character.activeWildShapeFormId)
+      if(paladinLevel>=1 && isOnOwnTurn && result.natural!==undefined && result.natural!==1 && attack.attackType==="melee" && !character.activeWildShapeFormId)
         setSmiteHit({id:attack.id,great,critical:scoredCriticalHit,time:result.time});
       if(character.subclasses?.monk==="warrior-of-open-hand"){
         setHandHit(handOpportunity(attack.id,result.natural,fistBonus && flurryAvailable));
@@ -9621,6 +9638,30 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 </div>
                 {psiNotice && <small role="status">{psiNotice}</small>}
               </section>}
+              {page==="spells" && paladinLevel>0 && <details className="ddb-card">
+                <summary>Paladin · Előkészítés {prayerBook.manual.length}/{prayerBook.limit}</summary>
+                {prayerBook.automatic.length>0 && <p>Mindig előkészítve · {prayerBook.automatic.map(id=>contentSpells.find(s=>s.id===id)?.name).join(", ")}</p>}
+                <small>{character.paladinSwap?"Egy varázslatot lecserélhetsz.":"Hosszú pihenő után egy varázslatot cserélhetsz."}</small>
+                {[1,2,3,4,5].slice(0,Math.ceil(paladinLevel/4)).map(level=><details key={level}>
+                  <summary>{level}. szint</summary>
+                  {contentSpells.filter(s=>s.level===level&&prayerBook.choices.includes(s.id)).sort((a,b)=>a.name.localeCompare(b.name,"hu")).map(s=>
+                    <details key={s.id}>
+                      <summary>{prayerBook.manual.includes(s.id)?"✓ ":""}{spellDisplayName(s)}</summary>
+                      <small>{s.castingTime} · {s.range} · {s.duration}</small>
+                      <p>{s.description}</p>
+                      {!paladinIds.has(s.id)&&<div className="ddb-feature-controls">
+                        {prayerBook.manual.length<prayerBook.limit&&<button type="button" onClick={()=>setCharacter(prev=>preparePaladin(prev,s.id))}>Előkészítés</button>}
+                        {character.paladinSwap&&prayerBook.manual.length>0&&<select aria-label="Lecserélendő varázslat" value="" onChange={event=>{
+                          const out=event.target.value;
+                          if(out)setCharacter(prev=>preparePaladin(prev,s.id,out));
+                        }}>
+                          <option value="">Csere erre · {s.name}</option>
+                          {prayerBook.manual.map(id=><option key={id} value={id}>{contentSpells.find(sp=>sp.id===id)?.name} helyett</option>)}
+                        </select>}
+                      </div>}
+                    </details>)}
+                </details>)}
+              </details>}
               {page === "spells" && <ReadySpellbook
                 spells={readySpells}
                 slots={derived.spellSlots}

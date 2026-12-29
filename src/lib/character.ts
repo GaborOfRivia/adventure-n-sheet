@@ -296,6 +296,8 @@ export interface Character {
   paladinLightUsed?: boolean;
   paladinGuard?: {id:string;name:string};
   paladinWeapons?: string[];
+  paladinPrepared?: string[];
+  paladinSwap?: boolean;
   paladinWeaponLocks?: boolean[];
   blessedCantrips?: string[];
   blessedChoiceLevel?: number;
@@ -1317,6 +1319,8 @@ export function normalizeCharacter(
     paladinGuard:paladinStyle==="protection" && typeof r.paladinGuard?.name==="string" && typeof r.paladinGuard.id==="string" ? r.paladinGuard:undefined,
     paladinWeapons:palLevel && Array.isArray(r.paladinWeapons)?r.paladinWeapons.slice(0,2).map((id,i,all)=>
       WEAPON_CATALOG.some(w=>w.id===id) && all.indexOf(id)===i ? id : ""):[],
+    paladinPrepared:Array.isArray(r.paladinPrepared)?r.paladinPrepared.filter(id=>typeof id==="string"):[],
+    paladinSwap:r.paladinSwap===true,
     paladinWeaponLocks:Array.isArray(r.paladinWeaponLocks)?r.paladinWeaponLocks.slice(0,2).map(v=>v===true):[],
     blessedCantrips:Array.isArray(r.blessedCantrips)?[...new Set(r.blessedCantrips.filter(id=>typeof id==="string" && contentPacks.some(pack=>pack.spells.some(sp=>sp.id===id&&sp.level===0))))].slice(0,2):[],
     blessedChoiceLevel:Number.isInteger(r.blessedChoiceLevel)?r.blessedChoiceLevel:palLevel,
