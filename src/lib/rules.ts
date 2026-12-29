@@ -1,3 +1,4 @@
+import {rangerList,rangerExtras} from "./rangerBook";
 import ranger from "@/data/rules/ranger-class-2024.json";
 import { paladinLevels,paladinExtras } from "./paladinSpells";
 import paladin from "@/data/rules/paladin-class-2024.json";
@@ -355,6 +356,7 @@ PHB_WIZARD_SPELL_IDS_BY_LEVEL.forEach((ids, level) => ids.forEach(id => phbWizar
 const spellContentPacks: ContentPack["spells"][] = [
   SRD_CONTENT.spells,
   paladinExtras,
+  rangerExtras,
   BARD_PHB_CONTENT.spells,
   DRUID_PHB_CONTENT.spells,
   UTILITY_PHB_CONTENT.spells,
@@ -382,6 +384,7 @@ export const SPELLS = (() => {
     const classes = [...new Set([
       ...(spell.classes ?? []), ...(spell.classIds ?? []),
       ...(phbWizardSpellLevels.get(spell.id) === spell.level ? ["wizard"] : []),
+      ...(rangerList[spell.level-1]?.includes(spell.id)?["ranger"]:[]),
       ...(paladinLevels.get(spell.id)===spell.level?["paladin"]:[]),
       ...(phbClericSpellIds.has(spell.id) ? ["cleric"] : []),
       ...(isBardSpell(spell) ? ["bard"] : []),

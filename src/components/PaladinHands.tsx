@@ -159,7 +159,7 @@ export function PaladinGuard({c,rows,change,reduce,ready,pb}:{
 }){
   const [id,select]=useState(""),[name,type]=useState(""),[damage,amount]=useState("");
   const [visible,confirm]=useState(false),[held,hold]=useState(false),[notice,say]=useState("");
-  const protect=c.paladinStyle==="protection";
+  const protect=paladinStyleActive(c,"protection");
   const target=id?rows.find(row=>row.id===id):{id:"",name:name.trim(),distance:5};
   const valid=target&&guardReaction(c,target,visible,held)!==c;
   const incoming=Number(damage);

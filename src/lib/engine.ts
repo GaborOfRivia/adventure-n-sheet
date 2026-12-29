@@ -862,11 +862,13 @@ export function deriveSheet(
   }
   addFeatures("species", species.id, species.features, level);
   addFeatures("background", background.id, background.features, level);
+  const rangerStyle=(classLevelMap.ranger??0)>=2?character.rangerStyle:undefined;
   const paladinStyle=(classLevelMap.paladin??0)>=2 ? character.paladinStyle : undefined;
   for (const featId of new Set([
     ...(background.featId ? [background.featId] : []),
     ...(character.featIds ?? []),
     ...(character.fighterFightingStyleFeatIds ?? []),
+    ...(rangerStyle && rules.feats.some(f=>f.id===rangerStyle && f.category==="fighting-style") ? [rangerStyle] : []),
     ...(paladinStyle && rules.feats.some(f=>f.id===paladinStyle && f.category==="fighting-style") ? [paladinStyle] : []),
   ])) {
     const feat = findRule(rules.feats, featId, "képesség");
@@ -1109,6 +1111,14 @@ export function deriveSheet(
   if(attuned&&monkLevel>=17)damageResistances.push(character.monkElement??"fire");
   const paladinAura=paladinAuraState(classLevelMap.paladin??0, abilities.cha.modifier, isIncapacitated || character.hp.current<=0);
   const rangerLevel=classLevelMap.ranger??0;
+  if(rangerLevel>=2){
+    for(const id of (character.rangerExpertise??[]).slice(0,rangerLevel>=9?3:1)){
+      if(validSkillIds.has(id)&&skillProficiencies[id]===1)skillProficiencies[id]=2;
+    }
+    for(const lang of (character.rangerLanguages??[]).slice(0,2)){
+      if(lang.trim())otherProficiencies["Nyelv · "+lang.trim()]=1;
+    }
+  }
   const conditions=new Set(character.conditions??[]);
   if(rangerLevel>=14 && character.rangerVeil)conditions.add("invisible");
   if (paladinAura.active && character.subclasses?.paladin === "oath-of-the-ancients" && (classLevelMap.paladin ?? 0) >= 7) {
@@ -1173,7 +1183,7 @@ export function deriveSheet(
       : character.usingShield === true ? 2 : 0;
   const psiBulwarkSelf = fighterLevel >= 15 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorBulwarkSelf === true && (character.psiWarriorBulwarkRounds ?? 0) > 0 && !isIncapacitated && character.hp.current > 0;
   const armorClass = Math.max(
-    baseArmorClass + (paladinStyle==="defense" && wearingArmor && !activeWildShapeForm ? 1 : 0) + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
+    baseArmorClass + ((paladinStyle==="defense"||rangerStyle==="defense") && wearingArmor && !activeWildShapeForm ? 1 : 0) + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
     barkskinOnSelf ? 17 : 0,
   ) + (psiBulwarkSelf || halfCover ? 2 : 0);
   const initiative =
@@ -1193,8 +1203,9 @@ export function deriveSheet(
     ? setValues["speed"] === 0 ? 0 : activeWildShapeForm.speeds.walk ?? species.speed
     : setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus + monkMovementBonus;
   const baseSpeed=walkSpeed>0?walkSpeed+(gloryLevel>=7?10:0)+(rangerLevel>=6&&!wearingHeavyArmor?10:0):walkSpeed;
-  const speed = baseSpeed > 0 && attuned && monkLevel >= 17 && character.monkStrideTargets !== undefined
+  const movement = baseSpeed > 0 && attuned && monkLevel >= 17 && character.monkStrideTargets !== undefined
     ? baseSpeed + 20 : baseSpeed;
+  const speed=Math.max(0,movement-5*(character.exhaustion??0));
   const swimSpeedValue = activeWildShapeForm
     ? Math.max(activeWildShapeForm.speeds.swim ?? 0, isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0)
     : isCircleOfTheSea && seaDruidLevel >= 6 ? speed : 0;
@@ -1291,7 +1302,7 @@ export function deriveSheet(
     armorClass,
     initiative,
     speed,
-    paladinBlindsight:paladinStyle==="blind-fighting"?10:0,
+    paladinBlindsight:(paladinStyle==="blind-fighting"||rangerStyle==="blind-fighting")?10:0,
     darkvisionFeet,
     climbSpeed:rangerLevel>=6?speed:undefined,
     rangerBlindsight:rangerLevel>=18?30:0,
@@ -1401,6 +1412,9 @@ export function applyRest(
 
   return {
     ...character,
+    rangerSwap:rest==="long"||character.rangerSwap,
+    rangerLocks:rest==="long"?[]:character.rangerLocks,
+    exhaustion:Math.max(0,(character.exhaustion??0)-Number(rest==="long"||character.classLevels.some(x=>x.classId==="ranger"&&x.level>=10))),
     rangerVeil:0,
     ...(character.concentrationSpell?.spellId==="hunters-mark" && (character.concentrationSpell.remainingSeconds??3600)<=(rest==="short"?3600:28800)
       ? {concentrationSpell:undefined} : character.concentrationSpell?.spellId==="hunters-mark"
