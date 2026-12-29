@@ -5,7 +5,7 @@ import {recentTargets} from "@/components/monkTargets";
 import {artsBlock,elements as strikeElements,fistId,monkStrikes,spendFlurry,recordMonkAttack,mercyStrike} from "@/lib/monkStrikes";
 import {monkMartialArtsDieSides} from "@/lib/monk";
 import {elementStart,epitomeActive,strideHit,empoweredHit,shadowStep,canShadowStrike,closeShadowStrike,mercyHeal,monkAction,bodyPool,mercyPool} from "@/lib/monkActions";
-import {ancientOath,elderChampion,tickElder,SentinelControl,sanctify,tickDevotion,holyNimbus,PaladinGuard,PaladinPower,channelPool,nearby,PaladinHands,PaladinSmite,smitePayment,smitePool} from "@/components/PaladinHands";
+import {glory,gloryPower,GloryControls,tickGlory,ancientOath,elderChampion,tickElder,SentinelControl,sanctify,tickDevotion,holyNimbus,PaladinGuard,PaladinPower,channelPool,nearby,PaladinHands,PaladinSmite,smitePayment,smitePool} from "@/components/PaladinHands";
 import {activeHero,startCharacterEditor} from "@/lib/accountHeroes";
 import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
 import { pickMapPoint, cancelMapPointPicker } from "@/lib/map-point-picker";
@@ -2133,7 +2133,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setCharacter((current) => ({
       ...current,
       paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,
-        paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickElder(current,derived.hitPoints.max),
+        paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickElder(current,derived.hitPoints.max),
       monkAttacksUsed:0,monkOtherAction:false,
       fighterEldritchStrikeTargets: (current.fighterEldritchStrikeTargets ?? []).map(mark => ({ ...mark, turnStartsRemaining: mark.turnStartsRemaining - 1 })).filter(mark => mark.turnStartsRemaining > 0),
       psiWarriorStrikeUsedThisTurn: false,
@@ -3243,6 +3243,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       }));
     }
     if(smiting)setSmiteHit(null);
+    if(spell.id==="divine-smite"&&glory(character,3))setCharacter(prev=>({...prev,inspiringReady:true}));
     if(spell.id==="divine-smite"&&devoted(character,15))setCharacter(prev=>({...prev,devotionCover:true}));
     if(elderAction&&!swift)setCharacter(prev=>({...prev,turnActionUsage:{bonusAction:false,reaction:false,...prev.turnActionUsage,action:true}}));
     if(prayerBonus)setCharacter(prev=>({...prev,turnActionUsage:{...(prev.turnActionUsage??{action:false,reaction:false}),bonusAction:true}}));
@@ -4048,6 +4049,16 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       }
       setRollLog((previous) => [result, ...previous].slice(0, 20));
       if(kind!=="damage")setSmiteHit(null);
+      if(character.inspiringReady&&kind!=="damage"&&label!=="Ösztönző sújtás · ideiglenes HP")
+        setCharacter(prev=>({...prev,inspiringReady:false}));
+      if(kind==="save"&&!label.startsWith("Élő legenda · ")&&gloryPower(character,"save")!==character&&
+        window.confirm(label+" · "+result.total+"\nSikertelen mentő? Reakcióval újradobhatod. Az új eredmény kötelező.")){
+        const again=await performRoll(formula,"Élő legenda · "+label,kind,false,target,mode,false,false,isConcentrationSave);
+        if(again){
+          setCharacter(prev=>gloryPower(prev,"save"));
+          return again;
+        }
+      }
       if (character.monkShadowStrikePending) setCharacter(current => closeShadowStrike(current, false));
       return result;
     } catch (error) {
@@ -4226,7 +4237,13 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setPrecisionRolls(previous => ({ ...previous, [attack.id]: { total: result.total, natural: result.natural ?? 0 } }));
       const scoredCriticalHit = result.natural !== undefined &&
         result.natural >= (criticalThreshold ?? 20);
-      if(paladinLevel>=1 && isOnOwnTurn && result.natural!==undefined && result.natural!==1 && attack.attackType==="melee" && !character.activeWildShapeFormId)
+      const legendHit=isOnOwnTurn&&!!attack.weaponId&&result.natural!==undefined&&!scoredCriticalHit&&gloryPower(character,"hit")!==character&&
+        window.confirm(attack.name+" · "+result.total+"\nElvétetted? Az Élő legenda ebben a körben egyszer találattá teheti.");
+      if(legendHit){
+        setCharacter(prev=>gloryPower(prev,"hit"));
+        setSpellCastNotice("Élő legenda · "+attack.name+" találat. A sebzést külön dobd.");
+      }
+      if(paladinLevel>=1 && isOnOwnTurn && result.natural!==undefined && (result.natural!==1||legendHit) && attack.attackType==="melee" && !character.activeWildShapeFormId)
         setSmiteHit({id:attack.id,great,critical:scoredCriticalHit,time:result.time});
       if(character.subclasses?.monk==="warrior-of-open-hand"){
         setHandHit(handOpportunity(attack.id,result.natural,fistBonus && flurryAvailable));
@@ -10895,7 +10912,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       ...(hasWarMagic||monkLevel>0||paladinLevel>0 ? { paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true, monkAttacksUsed:0,monkOtherAction:false } : {}),
-                    paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickElder(current,derived.hitPoints.max),
+                    paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,
                       druidPrimalStrikeUsedThisTurn: false,
@@ -11350,6 +11367,15 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               busy={!rollReady || pendingRolls > 0 || !!pendingSpellDamage}
               onCast={(spell, source, mode) => void castSpell(spell, false, false, undefined, false, false, source, mode)}
               onManualAttack={source => setCharacter(current => consumeEldritchKnightAttack(current, source))} />}
+            {glory(character,3)&&<GloryControls c={character} change={setCharacter} slot={fifthSlot}
+              cha={derived.abilities.cha.modifier} busy={!rollReady||pendingRolls>0}
+              rollPool={async()=>{
+                if(!reserveResource(channelPool))return null;
+                try{
+                  const rolled=await performRoll("2d8+"+paladinLevel,"Ösztönző sújtás · ideiglenes HP","heal");
+                  return rolled?.total??null;
+                }finally{releaseResource(channelPool);}
+              }}/>}
             {ancientOath(character,15)&&<div className="ddb-feature-controls">
               <SentinelControl c={character} change={setCharacter}/>
               {ancientOath(character,20)&&<>
