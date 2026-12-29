@@ -488,6 +488,7 @@ export interface DerivedSheet {
   darkvisionFeet: number;
   climbSpeed?: number;
   feyGlamour: number;
+  ironMindChoice: boolean;
   rangerBlindsight: number;
   swimSpeed?: number;
   flySpeed?: number;
@@ -806,7 +807,8 @@ export function deriveSheet(
   const shadowDarkvision = character.subclasses?.monk === "warrior-of-shadow"
     ? monkShadowArtsDarkvisionRange(monkLevel, baseDarkvision)
     : null;
-  const darkvisionFeet = shadowDarkvision ?? baseDarkvision;
+  const gloom=character.subclasses?.ranger==="gloom-stalker"?(classLevelMap.ranger??0):0;
+  const darkvisionFeet = (shadowDarkvision ?? baseDarkvision)+(gloom>=3?60:0);
   const activeWildShapeForm = character.activeWildShapeFormId
     ? character.wildShapeForms?.find((form) => form.id === character.activeWildShapeFormId)
     : undefined;
@@ -1193,7 +1195,8 @@ export function deriveSheet(
     barkskinOnSelf ? 17 : 0,
   ) + (psiBulwarkSelf || halfCover ? 2 : 0);
   const initiative =
-    setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0);
+    (setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0))+
+    (gloom>=3&&!character.gloomSkipWis?abilities.wis.modifier:0);
   const fastMovementBonus = barbarianLevel >= 5 && !wearingHeavyArmor ? 10 : 0;
   const monkMovementBonus = monkUnarmoredMovementBonus(monkLevel, wearingArmor, usingShield);
   const gloryLevel=character.subclasses?.paladin==="oath-of-glory"?(classLevelMap.paladin??0):0;
@@ -1208,7 +1211,7 @@ export function deriveSheet(
   const walkSpeed = activeWildShapeForm
     ? setValues["speed"] === 0 ? 0 : activeWildShapeForm.speeds.walk ?? species.speed
     : setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus + monkMovementBonus;
-  const baseSpeed=walkSpeed>0?walkSpeed+(gloryLevel>=7?10:0)+(rangerLevel>=6&&!wearingHeavyArmor?10:0):walkSpeed;
+  const baseSpeed=walkSpeed>0?walkSpeed+(gloom>=3&&character.gloomLeap?10:0)+(gloryLevel>=7?10:0)+(rangerLevel>=6&&!wearingHeavyArmor?10:0):walkSpeed;
   const movement = baseSpeed > 0 && attuned && monkLevel >= 17 && character.monkStrideTargets !== undefined
     ? baseSpeed + 20 : baseSpeed;
   const speed=Math.max(0,movement-5*(character.exhaustion??0));
@@ -1228,6 +1231,11 @@ export function deriveSheet(
   const hitPointsMax =
     setValues["hp.max"] ??
     calculateHitPoints(classRules, baseAbilities.con.modifier, character.hitPointGains) + (modifiers["hp.max"] ?? 0);
+  const ironMindChoice=gloom>=7&&!!saveProficiencies.wis;
+  if(gloom>=7){
+    const mental=ironMindChoice?character.gloomSave:"wis";
+    if(mental&&!saveProficiencies[mental])saveProficiencies[mental]=1;
+  }
   const savingThrows = Object.fromEntries(
     ABILITY_IDS.map((ability) => {
       const proficiency = saveProficiencies[ability] ?? 0;
@@ -1312,6 +1320,7 @@ export function deriveSheet(
     darkvisionFeet,
     climbSpeed:rangerLevel>=6?speed:undefined,
     feyGlamour,
+    ironMindChoice,
     rangerBlindsight:rangerLevel>=18?30:0,
     swimSpeed,
     flySpeed,
@@ -1420,6 +1429,7 @@ export function applyRest(
   return {
     ...character,
     ...beastRest(character,rest==="long"),
+    gloomOpening:false,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,
     feyHits:[],
     rangerSwap:rest==="long"||character.rangerSwap,
     rangerLocks:rest==="long"?[]:character.rangerLocks,
