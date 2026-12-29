@@ -53,3 +53,18 @@ it("resolves every granted monk roll without leaving unknown variables",()=>{
     }
   }
 });
+
+it("clears Hand of Harm on rest but only restores Ultimate Mercy on a long rest",()=>{
+  const c={...build("mercy",17),monkMercyHandOfHarmUsedThisTurn:true,monkMercyUltimateUsedSinceLongRest:true};
+  const short=applyRest(c,derive(c),"short");
+  expect(short.monkMercyHandOfHarmUsedThisTurn).toBe(false);
+  expect(short.monkMercyUltimateUsedSinceLongRest).toBe(true);
+  expect(applyRest(short,derive(short),"long").monkMercyUltimateUsedSinceLongRest).toBe(false);
+});
+it("removes exactly one eligible condition even at full health",()=>{
+  const c=build("mercy",6);
+  c.conditions=["deafened","blinded","poisoned","paralyzed","stunned"];
+  for(const [i,name] of ["Süket","Vak","Mérgezett","Bénult","Kábult"].entries()){
+    expect(mercyHeal(c,4,8,6,name).conditions).toEqual(c.conditions.filter((_,index)=>index!==i));
+  }
+});
