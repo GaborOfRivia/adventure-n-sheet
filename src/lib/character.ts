@@ -217,6 +217,8 @@ export interface Character {
   monkShadowDarknessMoveAvailable?: boolean;
   /** Shadow Step's next melee attack roll has Advantage until the end of this turn. */
   monkShadowStepMeleeAdvantage?: boolean;
+  // Only for the immediate follow-up. Do not restore it when loading a sheet.
+  monkShadowStrikePending?: boolean;
   heroicInspiration?: boolean;
   /** Per-round action economy markers; manually adjustable and reset at the start of a new turn. */
   turnActionUsage?: { action: boolean; bonusAction: boolean; reaction: boolean };
