@@ -1386,6 +1386,8 @@ export function applyRest(
     ...character,
     paladinSwap:rest==="long" || character.paladinSwap,
     paladinWeaponLocks:rest==="long"?[]:character.paladinWeaponLocks,
+    sentinelSpent:rest==="long"?false:character.sentinelSpent,
+    sentinelArmed:false,elderRounds:0,elderSpent:rest==="long"?false:character.elderSpent,
     sacredWeapon:undefined,devotionCover:false,nimbusRounds:0,nimbusSpent:rest==="long"?false:character.nimbusSpent,
     paladinSenseRounds:0,paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,
     monkSelfRestorationUsedThisTurn:false,

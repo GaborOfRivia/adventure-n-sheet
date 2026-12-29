@@ -1,3 +1,5 @@
+import {adjustHitPoints} from "@/lib/adjust-hit-points";
+import {elderChampion,tickElder} from "./PaladinHands";
 import {paladinBook,preparePaladin,paladinList} from "@/lib/paladinSpells";
 import {it,expect} from "vitest";
 import {registerDiceDriver,roll} from "@/lib/roller";
@@ -342,4 +344,39 @@ it("grants warding only inside an active Ancients aura from level seven",()=>{
     for(const other of [ancient(6),devotedPaladin(7),{...c,hp:{...c.hp,current:0}}])
       expect(sheet(other).damageResistances).not.toContain(type);
   }
+});
+
+it("offers Sentinel only for qualifying damage and restores it on long rest",()=>{
+  const damage=(c:Character,n:number)=>adjustHitPoints(c,100,"damage",n);
+  const c={...ancient(15),sentinelArmed:true,hp:{current:2,temp:1,max:100}};
+  expect(damage(c,2).sentinelSpent).toBeFalsy();
+  expect(damage(c,103).resources.deathSaves?.instantDeath).toBe(true);
+  for(const other of [{...c,sentinelArmed:false},{...ancient(14),sentinelArmed:true},{...devotedPaladin(15),sentinelArmed:true}])
+    expect(damage(other,3).hp.current).toBe(0);
+  const saved=damage(c,3);
+  expect(saved.hp).toEqual({...c.hp,current:46,temp:0});
+  expect(damage({...saved,sentinelArmed:true},46).hp.current).toBe(0);
+  expect(applyRest(saved,sheet(saved),"short").sentinelSpent).toBe(true);
+  expect(applyRest(saved,sheet(saved),"long").sentinelSpent).toBe(false);
+});
+it("counts ten Elder turns, caps regeneration and spends exactly one fifth-level slot",()=>{
+  for(const c of [ancient(19),devotedPaladin(20)])expect(elderChampion(c)).toBe(c);
+  const c=ancient(20);
+  let active=elderChampion(c);
+  expect(active.turnActionUsage?.bonusAction).toBe(true);
+  expect(normalizeCharacter(active,[BUILTIN_CONTENT])?.elderRounds).toBe(10);
+  expect(tickElder(active,10).hp?.current).toBe(10);
+  expect(tickElder({...active,resources:{...active.resources,deathSaves:{successes:0,failures:3}}},120)).toEqual({elderRounds:0});
+  for(let n=0;n<11;n++)active={...active,...tickElder(active,120)};
+  expect(active.hp.current).toBe(102);
+  expect(active.elderRounds).toBe(0);
+  const short=applyRest(active,sheet(active),"short");
+  expect(short.elderSpent).toBe(true);
+  const slot=sheet(short).spellSlots.find(s=>s.level===5)!;
+  expect(elderChampion(short,{...slot,current:0})).toBe(short);
+  expect(elderChampion(short,{...slot,level:4})).toBe(short);
+  const paid=elderChampion(short,slot);
+  expect(paid.resources.spellSlots?.[slot.id]).toBe(slot.current-1);
+  expect(elderChampion(paid,slot)).toBe(paid);
+  expect(applyRest(short,sheet(short),"long").elderSpent).toBe(false);
 });

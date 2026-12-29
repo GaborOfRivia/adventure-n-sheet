@@ -5,7 +5,7 @@ import {recentTargets} from "@/components/monkTargets";
 import {artsBlock,elements as strikeElements,fistId,monkStrikes,spendFlurry,recordMonkAttack,mercyStrike} from "@/lib/monkStrikes";
 import {monkMartialArtsDieSides} from "@/lib/monk";
 import {elementStart,epitomeActive,strideHit,empoweredHit,shadowStep,canShadowStrike,closeShadowStrike,mercyHeal,monkAction,bodyPool,mercyPool} from "@/lib/monkActions";
-import {sanctify,tickDevotion,holyNimbus,PaladinGuard,PaladinPower,channelPool,nearby,PaladinHands,PaladinSmite,smitePayment,smitePool} from "@/components/PaladinHands";
+import {ancientOath,elderChampion,tickElder,SentinelControl,sanctify,tickDevotion,holyNimbus,PaladinGuard,PaladinPower,channelPool,nearby,PaladinHands,PaladinSmite,smitePayment,smitePool} from "@/components/PaladinHands";
 import {activeHero,startCharacterEditor} from "@/lib/accountHeroes";
 import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
 import { pickMapPoint, cancelMapPointPicker } from "@/lib/map-point-picker";
@@ -2133,7 +2133,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setCharacter((current) => ({
       ...current,
       paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,
-        paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),
+        paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickElder(current,derived.hitPoints.max),
       monkAttacksUsed:0,monkOtherAction:false,
       fighterEldritchStrikeTargets: (current.fighterEldritchStrikeTargets ?? []).map(mark => ({ ...mark, turnStartsRemaining: mark.turnStartsRemaining - 1 })).filter(mark => mark.turnStartsRemaining > 0),
       psiWarriorStrikeUsedThisTurn: false,
@@ -3153,7 +3153,13 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       return;
     }
     const smiting=paladinIds.has(spell.id)&&spell.id.endsWith("-smite");
-    const prayerBonus=paladinIds.has(spell.id)&&/bónuszakció/i.test(spell.castingTime)&&!viaDivineIntervention;
+    const elderAction=ancientOath(character,20)&&!!character.elderRounds&&!asRitual&&!viaDivineIntervention&&isOneActionCastingTime(spell.castingTime);
+    const swift=elderAction&&!character.turnActionUsage?.bonusAction&&window.confirm("Az ősök bajnoka · Bónuszakcióval mondod el? A Mégse a normál akciót választja.");
+    if(elderAction&&!swift&&character.turnActionUsage?.action){
+      setRollError("Az akciódat már felhasználtad.");
+      return;
+    }
+    const prayerBonus=swift||(paladinIds.has(spell.id)&&/bónuszakció/i.test(spell.castingTime)&&!viaDivineIntervention);
     if(prayerBonus && character.turnActionUsage?.bonusAction){
       setRollError("A bónuszakciódat már felhasználtad.");
       return;
@@ -3238,6 +3244,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
     if(smiting)setSmiteHit(null);
     if(spell.id==="divine-smite"&&devoted(character,15))setCharacter(prev=>({...prev,devotionCover:true}));
+    if(elderAction&&!swift)setCharacter(prev=>({...prev,turnActionUsage:{bonusAction:false,reaction:false,...prev.turnActionUsage,action:true}}));
     if(prayerBonus)setCharacter(prev=>({...prev,turnActionUsage:{...(prev.turnActionUsage??{action:false,reaction:false}),bonusAction:true}}));
     const timedDurationSeconds = spell.concentration ? undefined : spellDurationSeconds(spell.duration);
     if (spell.concentration || timedDurationSeconds) {
@@ -4981,6 +4988,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             <input ref={hpInput} type="number" step="1" min="1" inputMode="numeric" placeholder="0"
               value={hpAdjustmentAmount} onChange={event => setHpAdjustmentAmount(event.target.value)} />
           </label>
+          <SentinelControl c={character} change={setCharacter}/>
           <div className="combat-hp-buttons">
             {(["damage", "healing"] as const).map(type => {
               const next = adjustHitPoints(character, maxHp, type, hpAmount);
@@ -5471,6 +5479,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               {character.conditions.map(condition => <span className="combat-condition" key={condition}>{CONDITION_LABELS[condition]}{(condition==="charmed"&&charmWard)||(condition==="frightened"&&derived.paladinAura.courage)?" · szünetel":""}</span>)}
               {derived.paladinAura.active&&<span>Védelem aurája · +{derived.paladinAura.bonus} mentő · {derived.paladinAura.radius} láb</span>}
               {charmWard&&<span>Bűvölésimmunitás{character.devotionCover&&devoted(character,15)?" · Félfedezék (+2)":""}</span>}
+              {!!character.elderRounds&&ancientOath(character,20)&&<span>Az ősök bajnoka · {character.elderRounds} kör · Kör elején +10 HP{derived.paladinAura.active&&" · Az aurában az ellenség hátránnyal ment a varázslataid és közvetítéseid ellen."}</span>}
               {nimbus&&<span>Napfény · {character.nimbusRounds} kör · Ellenség körének elején {derived.abilities.cha.modifier+derived.proficiencyBonus} sugárzó sebzés</span>}
               {!!character.paladinSenseRounds&&<span>Isteni érzékelés · {character.paladinSenseRounds} kör</span>}
               {character.barbarianRageActive && <span>Dühöngés</span>}
@@ -10886,7 +10895,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       ...(hasWarMagic||monkLevel>0||paladinLevel>0 ? { paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true, monkAttacksUsed:0,monkOtherAction:false } : {}),
-                    paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),
+                    paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,
                       druidPrimalStrikeUsedThisTurn: false,
@@ -11341,6 +11350,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               busy={!rollReady || pendingRolls > 0 || !!pendingSpellDamage}
               onCast={(spell, source, mode) => void castSpell(spell, false, false, undefined, false, false, source, mode)}
               onManualAttack={source => setCharacter(current => consumeEldritchKnightAttack(current, source))} />}
+            {ancientOath(character,15)&&<div className="ddb-feature-controls">
+              <SentinelControl c={character} change={setCharacter}/>
+              {ancientOath(character,20)&&<>
+                {character.elderRounds?<button type="button" onClick={()=>setCharacter(prev=>({...prev,elderRounds:0}))}>Az ősök bajnoka · {character.elderRounds} kör · Lezárás</button>:
+                <button type="button" disabled={elderChampion(character)===character} onClick={()=>setCharacter(prev=>elderChampion(prev))}>Az ősök bajnoka · Bónuszakció</button>}
+                {character.elderSpent&&fifthSlot&&<button type="button" disabled={elderChampion(character,fifthSlot)===character} onClick={()=>setCharacter(prev=>elderChampion(prev,fifthSlot))}>Visszatöltés · 5. szintű varázslathely</button>}
+              </>}
+            </div>}
             {devoted(character,3)&&<div className="ddb-feature-controls">
               {character.sacredWeapon&&<button type="button" onClick={()=>setCharacter(prev=>({...prev,sacredWeapon:undefined}))}>Szent fegyver megszüntetése</button>}
               {devoted(character,20)&&<>

@@ -20,6 +20,16 @@ export function adjustHitPoints(current: Character, maxHp: number, type: "damage
     current.hp.current > 0 &&
     remainingDamage >= current.hp.current + maxHp;
   const nextCurrentHp = Math.max(0, current.hp.current - remainingDamage);
+  if (current.sentinelArmed && !current.sentinelSpent && current.hp.current > 0 &&
+      nextCurrentHp === 0 && !instantDeath && current.subclasses?.paladin === "oath-of-the-ancients") {
+    const level = current.classLevels.find(row => row.classId === "paladin")?.level ?? 0;
+    if (level >= 15) {
+      return adjustHitPoints({
+        ...current, sentinelArmed: false, sentinelSpent: true,
+        hp: { ...current.hp, current: 1, temp: current.hp.temp - absorbedByTempHp },
+      }, maxHp, "healing", 3 * level);
+    }
+  }
   const endsDruidForms = shouldEndDruidFormsOnZeroHitPoints(nextCurrentHp) || instantDeath;
   return {
     ...current,
