@@ -319,6 +319,7 @@ export interface Character {
   trickStolen?:string;
   trickSpent?:boolean;
   trickHand?:boolean;
+  assassinTools?:boolean;
   rogueKit?:"A"|"B";
   rangerKit?: "A"|"B";
   rangerWeapons?: string[];
@@ -1419,6 +1420,7 @@ export function normalizeCharacter(
     trickStolen:rogueLevel>=17&&typeof r.trickStolen==="string"?r.trickStolen:undefined,
     trickSpent:rogueLevel>=17&&r.trickSpent===true,
     trickHand:rogueLevel>=3&&r.trickHand===true,
+    assassinTools:r.assassinTools===true,
     rogueKit:r.rogueKit==="A"||r.rogueKit==="B"?r.rogueKit:undefined,
     rogueExpertise:picks(r.rogueExpertise,rogueLevel>=6?4:rogueLevel?2:0),
     rogueSkill:rogueLevel&&typeof r.rogueSkill==="string"?r.rogueSkill:undefined,
