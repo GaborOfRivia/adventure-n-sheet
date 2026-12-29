@@ -322,3 +322,47 @@ export function GloryControls({c,change,cha,slot,busy,rollPool}:{
     {note&&<small role="status">{note}</small>}
   </div>;
 }
+
+export function vengeance(c:Character,min:number){
+  return c.subclasses?.paladin==="oath-of-vengeance" && level(c)>=min;
+}
+export function tickVengeance(c:Character):Partial<Character>{
+  return {enmity:c.enmity&&c.enmity.rounds>1?{...c.enmity,rounds:c.enmity.rounds-1}:undefined,
+    angelRounds:Math.max(0,(c.angelRounds??0)-1)};
+}
+export function vow(c:Character,target:Nearby,transfer=false):Character{
+  if(!vengeance(c,3)||!target.id||!target.name.trim()||!nearby([target],30).length||
+      c.hp.current<=0||hasIncapacitatingCondition(c.conditions))return c;
+  const mark={id:target.id,name:target.name.trim().slice(0,100)};
+  if(transfer){
+    if(!c.enmity||c.enmity.id===target.id)return c;
+    return {...c,enmity:{...mark,rounds:c.enmity.rounds}};
+  }
+  const uses=c.resources.featureUses??{};
+  const max=level(c)>=11?3:2;
+  const left=Math.min(max,uses[channelPool]??max);
+  if(left<1)return c;
+  return {...c,enmity:{...mark,rounds:10},resources:{...c.resources,featureUses:{...uses,[channelPool]:left-1}}};
+}
+export function avengingAngel(c:Character,slot?:DerivedSpellSlot):Character{
+  if(!vengeance(c,20))return c;
+  if(slot){
+    const slots=c.resources.spellSlots??{};
+    const left=Math.min(slot.current,slots[slot.id]??slot.current);
+    if(slot.level!==5||left<1||!c.angelSpent)return c;
+    return {...c,angelSpent:false,resources:{...c.resources,spellSlots:{...slots,[slot.id]:left-1}}};
+  }
+  if(c.angelSpent||c.angelRounds||c.turnActionUsage?.bonusAction||c.hp.current<=0||hasIncapacitatingCondition(c.conditions))return c;
+  return {...c,angelSpent:true,angelRounds:100,turnActionUsage:{action:false,reaction:false,...c.turnActionUsage,bonusAction:true}};
+}
+export function AngelControls({c,change,dc,slot,active}:{
+  c:Character;change:Dispatch<SetStateAction<Character>>;dc:number;slot?:DerivedSpellSlot;active:boolean;
+}){
+  if(!vengeance(c,20))return null;
+  return <>
+    {c.angelRounds?<><button type="button" onClick={()=>change(prev=>({...prev,angelRounds:0}))}>Bosszúálló angyal · {c.angelRounds} kör · Lezárás</button>
+      <small>Repülés és lebegés · 60 láb{active&&" · Ellenség körének elején az aurában Bölcsesség-mentő NF "+dc+". Kudarc esetén 10 körig vagy sebződésig megrémült. Jelöld a célpont lapján."}</small></>:
+      <button type="button" disabled={avengingAngel(c)===c} onClick={()=>change(prev=>avengingAngel(prev))}>Bosszúálló angyal · Bónuszakció</button>}
+    {slot&&c.angelSpent&&<button type="button" disabled={avengingAngel(c,slot)===c} onClick={()=>change(prev=>avengingAngel(prev,slot))}>Angyal feltöltése · 5. szintű varázslathely</button>}
+  </>;
+}
