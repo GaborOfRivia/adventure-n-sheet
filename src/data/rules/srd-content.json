@@ -4146,7 +4146,7 @@
       "name": "Csend",
       "level": 2,
       "school": "Illúzió",
-      "description": "A hatótávon belül választott pont körüli 20 láb sugarú gömbben teljes csend uralkodik. Hang nem keletkezhet benne és nem juthat át rajta. A teljesen a gömbben lévő lények és tárgyak immunisak a mennydörgéssebzésre. A teljesen bent lévő lények Megsüketült állapotba kerülnek. A területen szóbeli komponenst igénylő varázslatot nem lehet elmondani.",
+      "description": "A hatótávon belül választott pont körüli 20 láb sugarú gömbben teljes csend uralkodik. A gömb a kijelölt pont körül marad. Hang nem keletkezhet benne és nem juthat át rajta. A teljesen a gömbben lévő lények és tárgyak immunisak a mennydörgéssebzésre. A teljesen bent lévő lények Megsüketült állapotba kerülnek. A területen szóbeli komponenst igénylő varázslatot nem lehet elmondani.",
       "castingTime": "1 akció",
       "range": "120 láb",
       "duration": "Összpontosítás, legfeljebb 10 perc",
