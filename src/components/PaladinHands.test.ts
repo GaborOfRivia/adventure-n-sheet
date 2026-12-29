@@ -1,3 +1,4 @@
+import {vow,tickVengeance,avengingAngel} from "./PaladinHands";
 import {gloryPower,chargeLegend,tickGlory} from "./PaladinHands";
 import {adjustHitPoints} from "@/lib/adjust-hit-points";
 import {elderChampion,tickElder} from "./PaladinHands";
@@ -435,4 +436,54 @@ it("limits legend hits per turn, pays for saves and recharges only once",()=>{
   expect(paid.resources.spellSlots?.[slot.id]).toBe(slot.current-1);
   expect(chargeLegend(paid,slot)).toBe(paid);
   expect(applyRest(saved,sheet(saved),"long").legendSpent).toBe(false);
+});
+
+const avenger=(n:number):Character=>({...paladin(n),subclasses:{paladin:"oath-of-vengeance"}});
+it("prepares the Vengeance catalogue without using manual capacity",()=>{
+  const ids=["bane","hunters-mark","hold-person","misty-step","haste","protection-from-energy","banishment","dimension-door","hold-monster","scrying"];
+  for(const id of ids)expect(BUILTIN_CONTENT.spells.some(s=>s.id===id),id).toBe(true);
+  for(let n=1;n<=20;n++){
+    const book=paladinBook(avenger(n));
+    expect(book.automatic.filter(id=>ids.includes(id))).toEqual(ids.slice(0,2*[3,5,9,13,17].filter(x=>n>=x).length));
+    expect(book.choices.some(id=>book.automatic.includes(id))).toBe(false);
+    expect(book.limit).toBe(paladinBook(paladin(n)).limit);
+  }
+});
+it("limits vow targets to 30 ft and preserves duration on a free transfer",()=>{
+  const t={id:"a",name:"A",distance:30};
+  const c=avenger(3);
+  for(const other of [avenger(2),glorious(3)])expect(vow(other,t)).toBe(other);
+  for(const distance of [-1,30.1,NaN])expect(vow(c,{...t,distance})).toBe(c);
+  expect(vow(c,t,true)).toBe(c);
+  const a=vow(c,t);
+  expect(a.resources.featureUses?.[channelPool]).toBe(1);
+  expect(a.enmity?.rounds).toBe(10);
+  expect(vow(a,t,true)).toBe(a);
+  const b=vow({...a,...tickVengeance(a)},{...t,id:"b",name:"B"},true);
+  expect(b.enmity).toEqual({id:"b",name:"B",rounds:9});
+  expect(b.resources).toBe(a.resources);
+  expect(normalizeCharacter(b,[BUILTIN_CONTENT])?.enmity).toEqual(b.enmity);
+  const next=vow(b,t);
+  expect(next.enmity?.rounds).toBe(10);
+  expect(vow(next,t)).toBe(next);
+  expect(tickVengeance({...a,enmity:{id:"a",name:"A",rounds:1}}).enmity).toBeUndefined();
+  expect(applyRest(b,sheet(b),"short").enmity).toBeUndefined();
+});
+it("charges Avenging Angel once and grants flight and hover only while active",()=>{
+  for(const other of [avenger(19),ancient(20)])expect(avengingAngel(other)).toBe(other);
+  const active=avengingAngel(avenger(20));
+  expect(active.turnActionUsage?.bonusAction).toBe(true);
+  expect(sheet(active).flySpeed).toBe(60);
+  expect(sheet(active).canHover).toBe(true);
+  expect(tickVengeance(active).angelRounds).toBe(99);
+  const short=applyRest(active,sheet(active),"short");
+  expect(sheet(short).canHover).toBeFalsy();
+  expect(avengingAngel(short)).toBe(short);
+  const slot=sheet(short).spellSlots.find(s=>s.level===5)!;
+  expect(avengingAngel(short,{...slot,level:4})).toBe(short);
+  expect(avengingAngel(short,{...slot,current:0})).toBe(short);
+  const paid=avengingAngel(short,slot);
+  expect(paid.resources.spellSlots?.[slot.id]).toBe(slot.current-1);
+  expect(avengingAngel(paid,slot)).toBe(paid);
+  expect(applyRest(short,sheet(short),"long").angelSpent).toBe(false);
 });

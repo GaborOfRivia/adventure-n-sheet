@@ -78,9 +78,58 @@ export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
     rule.id === "paladin" ? paladin : rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule.id === "monk" ? MONK_PHB_CONTENT.classes[0] ?? rule : rule,
   ),
   subclasses: [
-    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.id !== "oath-of-glory" && rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
+    ...BASE_SRD_CONTENT.subclasses.filter((rule) => rule.id !== "oath-of-vengeance" && rule.id !== "oath-of-glory" && rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
     ...FIGHTER_PHB_CONTENT.subclasses,
     ...MONK_PHB_CONTENT.subclasses,
+    {
+      "id": "oath-of-vengeance",
+      "name": "Bosszú esküje",
+      "source": "2024 PHB",
+      "classId": "paladin",
+      "selectionLevel": 3,
+      "features": [
+        {
+          "level": 3,
+          "id": "vengeance-spells",
+          "name": "A Bosszú esküjének varázslatai",
+          "description": "A 3., 5., 9., 13. és 17. paladinszinten két-két további varázslat válik állandóan előkészítetté a kereteden felül.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "vow-of-enmity",
+          "name": "Ellenségeskü",
+          "description": "A Támadás akció alatt egy közvetítéssel kijelölhetsz egy 30 lábon belüli látható lényt. Ellene 1 percig vagy az eskü újabb használatáig előnnyel támadsz. Ha 0 HP-ra kerül, akció nélkül áthelyezheted az esküt egy másik, 30 lábon belüli lényre.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 7,
+          "id": "relentless-avenger",
+          "name": "Könyörtelen bosszúálló",
+          "description": "Találó alkalmi támadáskor a célpont sebességét az aktuális kör végéig 0-ra csökkentheted. Ugyanazon reakció részeként legfeljebb a sebességed felét mozoghatod alkalmi támadás kiváltása nélkül.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 15,
+          "id": "soul-of-vengeance",
+          "name": "A bosszú lelke",
+          "description": "Közvetlenül azután, hogy az Ellenségeskü célpontja támadódobással talál vagy célt téveszt, reakcióból közelharci támadást tehetsz ellene, ha eléred.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 20,
+          "id": "avenging-angel",
+          "name": "Bosszúálló angyal",
+          "description": "Bónuszakcióval 10 percre szárnyakat növesztesz. Repülési sebességed 60 láb, lebeghetsz. A védelmi aurádban kört kezdő ellenség Bölcsesség-mentőt dob. Kudarc esetén 1 percig vagy sebződésig megrémül, ellene előnnyel támadnak. Akció nélkül lezárható. Hosszú pihenő vagy egy 5. szintű varázslathely akció nélküli elköltése tölti vissza.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
+    },
     {
       "id": "oath-of-glory",
       "name": "Dicsőség esküje",

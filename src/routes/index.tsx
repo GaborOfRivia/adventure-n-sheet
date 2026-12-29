@@ -5,7 +5,7 @@ import {recentTargets} from "@/components/monkTargets";
 import {artsBlock,elements as strikeElements,fistId,monkStrikes,spendFlurry,recordMonkAttack,mercyStrike} from "@/lib/monkStrikes";
 import {monkMartialArtsDieSides} from "@/lib/monk";
 import {elementStart,epitomeActive,strideHit,empoweredHit,shadowStep,canShadowStrike,closeShadowStrike,mercyHeal,monkAction,bodyPool,mercyPool} from "@/lib/monkActions";
-import {glory,gloryPower,GloryControls,tickGlory,ancientOath,elderChampion,tickElder,SentinelControl,sanctify,tickDevotion,holyNimbus,PaladinGuard,PaladinPower,channelPool,nearby,PaladinHands,PaladinSmite,smitePayment,smitePool} from "@/components/PaladinHands";
+import {vengeance,vow,tickVengeance,AngelControls,glory,gloryPower,GloryControls,tickGlory,ancientOath,elderChampion,tickElder,SentinelControl,sanctify,tickDevotion,holyNimbus,PaladinGuard,PaladinPower,channelPool,nearby,PaladinHands,PaladinSmite,smitePayment,smitePool} from "@/components/PaladinHands";
 import {activeHero,startCharacterEditor} from "@/lib/accountHeroes";
 import { captureSelectedMapToken, readMapTargetDistance, readMapPointDistance, tokenTopLeftForCenter, type MapToken } from "@/lib/map-targeting";
 import { pickMapPoint, cancelMapPointPicker } from "@/lib/map-point-picker";
@@ -466,6 +466,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [throwMode,setThrowMode]=useState<Record<string,boolean>>({});
   const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { thrown?:number;great?:boolean;strike?:Character["attacks"][number]; actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; appliedManeuver?: { id: OpeningManeuver | "sweeping-attack"; dieSides: number } }>>({});
   const [warMagicSourceChoice, setWarMagicSourceChoice] = useState<EldritchKnightAttackChoice>("normal");
+  const [vowId,setVowId]=useState("");
+  const [vowName,setVowName]=useState("");
+  const [vowFeet,setVowFeet]=useState("");
   const [attackActionTypes, setAttackActionTypes] = useState<Record<string, "action" | "bonusAction" | "reaction">>({});
   const [reactionAttacksOnOwnTurn, setReactionAttacksOnOwnTurn] = useState<Record<string, boolean>>({});
   const [brutalStrikeAttackId, setBrutalStrikeAttackId] = useState<string | null>(null);
@@ -1056,6 +1059,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const trackMonk= (monkLevel>0||paladinLevel>0)&&!hasWarMagic&&character.fighterChampionTurnStarted===true;
   const budget=attackBudget(character);
   const targets=recentTargets(character.linkedMiniId);
+  const vowTarget=vowId?targets.find(t=>t.id===vowId):vowName.trim()?{id:"manual:"+vowName.trim(),name:vowName.trim(),distance:vowFeet.trim()?Number(vowFeet):NaN}:undefined;
+  const clearVowChoice=()=>{setVowId("");setVowName("");setVowFeet("");};
   const chosen=targets.find(t=>t.id===redirectId);
   const localTarget=chosen?.name??redirectName.trim();
   const localFeet=chosen?.distance??(redirectFeet.trim()?Number(redirectFeet):NaN);
@@ -2133,7 +2138,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setCharacter((current) => ({
       ...current,
       paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,
-        paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickElder(current,derived.hitPoints.max),
+        paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...tickElder(current,derived.hitPoints.max),
       monkAttacksUsed:0,monkOtherAction:false,
       fighterEldritchStrikeTargets: (current.fighterEldritchStrikeTargets ?? []).map(mark => ({ ...mark, turnStartsRemaining: mark.turnStartsRemaining - 1 })).filter(mark => mark.turnStartsRemaining > 0),
       psiWarriorStrikeUsedThisTurn: false,
@@ -3783,6 +3788,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     battleMasterAdvantage = false,
     shadowStepAdvantage = false,
     greatWeaponRoll = false,
+    vowAttack = false,
   ): Promise<RollResult | null> {
     if (!rollReady) return null;
     const fighterLevelForAmbush = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
@@ -3839,7 +3845,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       const rollAdjustments = holyWard?[...derived.rollAdjustments,{type:"advantage" as const,on:target,source:"Szent ragyogás"}]:kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true
         ? [...derived.rollAdjustments, { type: "advantage" as const, on: "attack", source: "Holdfénylépés" }]
         : derived.rollAdjustments;
-      const attackAdjustments = shadowStepAdvantage ? [...rollAdjustments, { type: "advantage" as const, on: target, source: "Árnyéklépés" }] : rollAdjustments;
+      const sworn=kind==="attack"&&vengeance(character,3)&&(vowAttack||!!character.enmity&&window.confirm("Az Ellenségeskü célpontját támadod? "+character.enmity.name));
+      const terror=kind==="attack"&&!sworn&&vengeance(character,20)&&!!character.angelRounds&&window.confirm("A Bosszúálló angyal aurájától megrémült célpontot támadsz?");
+      const attackAdjustments = sworn||terror ? [...rollAdjustments,{type:"advantage" as const,on:target,source:sworn?"Ellenségeskü":"Bosszúálló angyal"}] : shadowStepAdvantage ? [...rollAdjustments, { type: "advantage" as const, on: target, source: "Árnyéklépés" }] : rollAdjustments;
       const mode = kind === "damage" || kind === "heal" ? "normal" : resolveRollMode(battleMasterAdvantage ? [...attackAdjustments, { type: "advantage" as const, on: target, source: "Cseles támadás" }] : attackAdjustments, target, modeOverride ?? rollMode);
       const rolledResult = await roll(rollFormula, maneuverApplied ? label + " · " + maneuverLabel : label, { kind, mode, critical, greatWeapon:greatWeaponRoll });
       if (maneuverApplied && ambushResource) {
@@ -4131,7 +4139,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
   }
 
-  async function performAttackRoll(attack: Character["attacks"][number], opening?: { id: OpeningManeuver; payment: ManeuverPayment; target: string; confirmed: boolean }, psiBonusAttack = false, monkBonusAttack = false, shadowFollowUp = false, extraLight = false) {
+  async function performAttackRoll(attack: Character["attacks"][number], opening?: { id: OpeningManeuver; payment: ManeuverPayment; target: string; confirmed: boolean }, psiBonusAttack = false, monkBonusAttack = false, shadowFollowUp = false, extraLight = false, vengeanceReaction=false) {
     if (!rollReady || pendingRolls > 0) return;
     const follow=extraLight?lightFollowUp(character,attack):undefined;
     if(extraLight && (!follow || hasIncapacitatingCondition(character.conditions)))return;
@@ -4144,7 +4152,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setRemarkableAthleteMovement(null);
     setHitManeuverNotice("");
     setHitManeuverSelections(previous => ({ ...previous, [attack.id]: "" }));
-    const attackActionType = follow==="nick"?"action":follow==="bonus" || shadowFollowUp || psiBonusAttack || monkBonusAttack ? "bonusAction" : opening?.id === "riposte" ? "reaction" : opening?.id === "feinting-attack" ? "action" : attackActionTypes[attack.id] ?? "action";
+    if(vengeanceReaction&&(!vengeance(character,15)||!character.enmity||attack.attackType!=="melee"||throwMode[attack.id]||hasIncapacitatingCondition(character.conditions)))return;
+    const attackActionType = vengeanceReaction?"reaction":follow==="nick"?"action":follow==="bonus" || shadowFollowUp || psiBonusAttack || monkBonusAttack ? "bonusAction" : opening?.id === "riposte" ? "reaction" : opening?.id === "feinting-attack" ? "action" : attackActionTypes[attack.id] ?? "action";
     if(paladinLevel>0 && attackActionType==="reaction" && character.turnActionUsage?.reaction){
       setRollError("A reakciót már felhasználtad.");return;
     }
@@ -4155,6 +4164,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const fistBonus=!shadowFollowUp && attack.id===fistId&&attackActionType==="bonusAction";
     if(fistBonus&&fistBonusBlocked)return;
     const isReactionAttack = attackActionType === "reaction";
+    const mark=vengeance(character,3)&&attackActionType==="action"&&!extraLight?vowTarget:undefined;
+    if(vengeance(character,3)&&attackActionType==="action"&&!extraLight&&(vowId||vowName.trim())&&(!mark||vow(character,mark)===character)){
+      setRollError("Az eskühöz válassz 30 lábon belüli célpontot és ellenőrizd a közvetítési keretet, vagy töröld a kijelölést.");return;
+    }
     const blessWeapon=sacredChoice===attack.id&&attackActionType==="action"&&!extraLight&&!psiBonusAttack&&!shadowFollowUp;
     const attacker=blessWeapon?sanctify(character,attack):character;
     if(blessWeapon&&attacker===character){setRollError("A Szent fegyver most nem aktiválható.");return;}
@@ -4219,8 +4232,13 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       criticalThreshold ?? 20,
       opening?.id === "feinting-attack" && !usesBrutalStrike,
       usesShadowStepAdvantage && !usesBrutalStrike,
+      false,vengeanceReaction||!!mark,
     );
     if (result) {
+      if(mark){setCharacter(prev=>vow(prev,mark));clearVowChoice();}
+      if(!vengeanceReaction&&isReactionAttack&&attack.attackType==="melee"&&vengeance(character,7)&&result.natural!==1&&window.confirm("Találó alkalmi támadás volt? A Könyörtelen bosszúálló hatását alkalmazod?")){
+        setSpellCastNotice("A célpont sebessége a kör végéig 0. Legfeljebb "+Math.floor(derived.speed/2)+" lábat mozoghatsz alkalmi támadás kiváltása nélkül.");
+      }
       if(blessWeapon){setCharacter(prev=>sanctify(prev,attack));chooseSacred("");}
       if (character.subclasses?.monk === "warrior-of-mercy") {
         setMercyHit(mercyStrike(attack.id, result.natural, fistBonus && flurryAvailable, !!character.monkMercyFlurryHarmWindowActive));
@@ -10912,7 +10930,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       ...(hasWarMagic||monkLevel>0||paladinLevel>0 ? { paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true, monkAttacksUsed:0,monkOtherAction:false } : {}),
-                    paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickElder(current,derived.hitPoints.max),
+                    paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,
                       druidPrimalStrikeUsedThisTurn: false,
@@ -11367,6 +11385,23 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               busy={!rollReady || pendingRolls > 0 || !!pendingSpellDamage}
               onCast={(spell, source, mode) => void castSpell(spell, false, false, undefined, false, false, source, mode)}
               onManualAttack={source => setCharacter(current => consumeEldritchKnightAttack(current, source))} />}
+            {vengeance(character,3)&&<div className="ddb-feature-controls">
+              {character.enmity&&<strong>Ellenségeskü · {character.enmity.name} · {character.enmity.rounds} kör</strong>}
+              <details><summary>Ellenségeskü {vowTarget?"· "+vowTarget.name:"· célpont"}</summary>
+                <small>A következő Támadás akció első dobása a kijelölt, látható lény ellen történik. Költség 1 közvetítés.</small>
+                <select aria-label="Ellenségeskü célpontja" value={vowId} onChange={e=>setVowId(e.target.value)}>
+                  <option value="">Kézi célpont</option>
+                  {nearby(targets,30).map(t=><option key={t.id} value={t.id}>{t.name} · {Math.round(t.distance)} láb</option>)}
+                </select>
+                {!vowId&&<><input aria-label="Ellenség neve" placeholder="Név" maxLength={100} value={vowName} onChange={e=>setVowName(e.target.value)}/>
+                  <input aria-label="Távolság lábban" placeholder="Láb" type="number" min={0} max={30} value={vowFeet} onChange={e=>setVowFeet(e.target.value)}/></>}
+                {character.enmity&&<button type="button" disabled={!vowTarget||vow(character,vowTarget,true)===character||pendingRolls>0} onClick={()=>{
+                  if(vowTarget&&window.confirm("Az előző célpont 0 HP-ra került?")){setCharacter(prev=>vow(prev,vowTarget,true));clearVowChoice();}
+                }}>Áthelyezés · ingyenes</button>}
+                <button type="button" onClick={clearVowChoice}>Kijelölés törlése</button>
+              </details>
+              <AngelControls c={character} change={setCharacter} slot={fifthSlot} active={derived.paladinAura.active} dc={8+derived.proficiencyBonus+derived.abilities.cha.modifier}/>
+            </div>}
             {glory(character,3)&&<GloryControls c={character} change={setCharacter} slot={fifthSlot}
               cha={derived.abilities.cha.modifier} busy={!rollReady||pendingRolls>0}
               rollPool={async()=>{
@@ -11758,6 +11793,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         <option value="reaction">Reakció</option>
                       </select>
                     </label>
+                    {vengeance(character,15)&&character.enmity&&attack.attackType==="melee"&&!throwMode[attack.id]&&
+                      <button type="button" disabled={!rollReady||pendingRolls>0||character.turnActionUsage?.reaction} onClick={()=>{
+                        if(window.confirm(character.enmity?.name+" épp támadott és közelharci távolságban van?"))
+                          void performAttackRoll(attack,undefined,false,false,false,false,true);
+                      }}>A bosszú lelke · Reakció</button>}
                     {attackActionTypes[attack.id] === "reaction" && (
                       <label className="ddb-inline-edit">
                         <input
