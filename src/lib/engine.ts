@@ -1107,6 +1107,9 @@ export function deriveSheet(
   if(attuned&&monkLevel>=17)damageResistances.push(character.monkElement??"fire");
   const paladinAura=paladinAuraState(classLevelMap.paladin??0, abilities.cha.modifier, isIncapacitated || character.hp.current<=0);
   const conditions=new Set(character.conditions??[]);
+  if (paladinAura.active && character.subclasses?.paladin === "oath-of-the-ancients" && (classLevelMap.paladin ?? 0) >= 7) {
+    damageResistances.push("necrotic", "psychic", "radiant");
+  }
   const devotion=devoted(character,7)&&paladinAura.active;
   const halfCover=devotion&&devoted(character,15)&&character.devotionCover;
   if(devotion)conditions.delete("charmed");

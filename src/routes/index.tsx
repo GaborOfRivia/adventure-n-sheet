@@ -7177,7 +7177,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                               <small>Az utolsó térképadatok alapján. Csak a szövetségesekre érvényes. A saját lapodon már szerepel a bónusz, más lapokon kézzel alkalmazandó.</small>
                             </details></>:<small>Az aura inaktív.</small>}
                           </div>}
-                        {entry.ownerId==="paladin" && (entry.feature.id==="divine-sense"||entry.feature.id==="abjure-foes"||entry.feature.id==="faithful-steed") &&
+                        {((entry.ownerId==="oath-of-the-ancients" && entry.feature.id==="natures-wrath") ||
+                          (entry.ownerId==="paladin" && (entry.feature.id==="divine-sense"||entry.feature.id==="abjure-foes"||entry.feature.id==="faithful-steed"))) &&
                           <PaladinPower power={entry.feature.id} c={character} change={setCharacter} rows={targets}
                             busy={pendingRolls>0} cha={derived.abilities.cha.modifier}
                             dc={8+derived.proficiencyBonus+derived.abilities.cha.modifier}

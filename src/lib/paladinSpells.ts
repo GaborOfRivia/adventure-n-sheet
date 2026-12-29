@@ -74,12 +74,23 @@ const devotionPairs=[
   ["commune","flame-strike"],
 ];
 
+const ancientsPairs=[
+  ["ensnaring-strike","speak-with-animals"],
+  ["misty-step","moonbeam"],
+  ["plant-growth","protection-from-energy"],
+  ["ice-storm","stoneskin"],
+  ["commune-with-nature","tree-stride"],
+];
+
 export function paladinBook(c: Character) {
   const level=c.classLevels.find(row=>row.classId==="paladin")?.level??0;
   const limit=[0,2,3,4,5,6,6,7,7,9,9,10,10,11,11,12,12,14,14,15,15][level]??0;
   const automatic=level>=5?["divine-smite","find-steed"]:level>=2?["divine-smite"]:[];
   if(c.subclasses?.paladin==="oath-of-devotion" && level>=3){
     automatic.push(...devotionPairs.slice(0,Math.ceil(level/4)).flat());
+  }
+  if(c.subclasses?.paladin==="oath-of-the-ancients" && level>=3){
+    automatic.push(...ancientsPairs.slice(0,Math.ceil(level/4)).flat());
   }
   const choices=paladinList.slice(0,Math.ceil(level/4)).flat().filter(id=>!automatic.includes(id));
   const manual=[...new Set(c.paladinPrepared)].filter(id=>choices.includes(id)).slice(0,limit);
@@ -107,6 +118,7 @@ function smite(id:string,name:string,damageFormula:string,damageType:string,extr
 }
 const focus="Összpontosítás, legfeljebb 1 perc";
 export const paladinExtras=[
+  {id:"ensnaring-strike",name:"Gúzsba kötő csapás",level:1,school:"Idézés",duration:"1 perc",concentration:true,classes:["ranger"],damageFormula:"1d6",damageType:"szúró",saveOrAttack:{type:"save",ability:"str"},description:"Közvetlenül egy lény elleni fegyveres találat után idézhetsz indákat. A célpont Erő-mentőt dob, Nagy vagy nagyobb méret esetén előnnyel. Sikerrel a varázslat véget ér. Kudarc esetén a célpont lekötözött, és minden saját köre elején 1d6 szúró sebzést szenved. Ő vagy egy őt elérő lény akcióként Erő (Atlétika) próbát tehet a varázslatod mentő NF-je ellen. Sikerrel a varázslat megszűnik. Az első felett varázslathelyszintenként további 1d6 a sebzés."},
   smite("divine-smite","Isteni sújtás","2d8","sugárzó","Élőholt vagy démoni lény ellen további 1d8."),
   smite("searing-smite","Perzselő sújtás","1d6","tűz","A célpont minden saját köre elején ismét elszenvedi a sebzést, majd Állóképesség-mentőt dob. Siker esetén a varázslat véget ér. A magasabb szint az ismétlődő sebzést is növeli.","1 perc"),
   smite("thunderous-smite","Mennydörgő sújtás","2d6","mennydörgés","A dörrenés 500 lábig hallatszik. Sikertelen Erő-mentő esetén a lény 10 lábbal távolabb lökődik és a földre kerül."),
