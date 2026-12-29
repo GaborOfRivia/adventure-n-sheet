@@ -1,3 +1,4 @@
+import {gloryPower,chargeLegend,tickGlory} from "./PaladinHands";
 import {adjustHitPoints} from "@/lib/adjust-hit-points";
 import {elderChampion,tickElder} from "./PaladinHands";
 import {paladinBook,preparePaladin,paladinList} from "@/lib/paladinSpells";
@@ -379,4 +380,59 @@ it("counts ten Elder turns, caps regeneration and spends exactly one fifth-level
   expect(paid.resources.spellSlots?.[slot.id]).toBe(slot.current-1);
   expect(elderChampion(paid,slot)).toBe(paid);
   expect(applyRest(short,sheet(short),"long").elderSpent).toBe(false);
+});
+
+const glorious=(n:number):Character=>({...paladin(n),subclasses:{paladin:"oath-of-glory"}});
+it("prepares the Glory catalogue by paladin level without consuming manual choices",()=>{
+  const ids=["guiding-bolt","heroism","enhance-ability","magic-weapon","haste","protection-from-energy","compulsion","freedom-of-movement","legend-lore","yolandes-regal-presence"];
+  for(const id of ids)expect(BUILTIN_CONTENT.spells.some(s=>s.id===id),id).toBe(true);
+  for(let n=1;n<=20;n++){
+    const c=glorious(n);
+    const book=paladinBook(c);
+    expect(book.automatic.filter(id=>ids.includes(id))).toEqual(ids.slice(0,2*[3,5,9,13,17].filter(x=>n>=x).length));
+    expect(book.choices.some(id=>book.automatic.includes(id))).toBe(false);
+    expect(book.limit).toBe(paladinBook(paladin(n)).limit);
+  }
+});
+it("shares channel uses, gates Inspiring Smite and grants athletic advantages",()=>{
+  const c=glorious(3);
+  expect(gloryPower(c,"inspire")).toBe(c);
+  const hit=smitePayment(c,undefined,false)!.next;
+  const inspired=gloryPower(hit,"inspire");
+  expect(inspired.resources.featureUses?.[channelPool]).toBe(1);
+  expect(gloryPower(inspired,"inspire")).toBe(inspired);
+  expect(gloryPower(inspired,"athlete")).toBe(inspired);
+  const athlete=gloryPower({...inspired,turnActionUsage:undefined},"athlete");
+  expect(athlete.resources.featureUses?.[channelPool]).toBe(0);
+  expect(tickGlory(athlete).athleteRounds).toBe(599);
+  for(const on of ["skill.athletics","skill.acrobatics"])
+    expect(sheet(athlete).rollAdjustments.some(a=>a.on===on&&a.type==="advantage")).toBe(true);
+  expect(sheet(glorious(6)).speed).toBe(sheet(paladin(6)).speed);
+  expect(sheet(glorious(7)).speed).toBe(sheet(paladin(7)).speed+10);
+});
+it("limits Glory defense by reaction and charisma and restores on long rest",()=>{
+  const c=glorious(14);
+  expect(gloryPower(c,"defense",3)).toBe(c);
+  const used=gloryPower(glorious(15),"defense",-1);
+  expect(used.turnActionUsage?.reaction).toBe(true);
+  expect(gloryPower(used,"defense",3)).toBe(used);
+  const short=applyRest(used,sheet(used),"short");
+  expect(short.gloryDefenseUsed).toBe(1);
+  expect(applyRest(short,sheet(short),"long").gloryDefenseUsed).toBe(0);
+});
+it("limits legend hits per turn, pays for saves and recharges only once",()=>{
+  const c=gloryPower(glorious(20),"legend");
+  expect(normalizeCharacter(c,[BUILTIN_CONTENT])?.legendRounds).toBe(100);
+  expect(sheet(c).rollAdjustments.some(a=>a.on==="ability-check.cha")).toBe(true);
+  const hit=gloryPower(c,"hit");
+  expect(gloryPower(hit,"hit")).toBe(hit);
+  expect(tickGlory(hit).legendHit).toBe(false);
+  const saved=gloryPower(hit,"save");
+  expect(gloryPower(saved,"defense",3)).toBe(saved);
+  const slot=sheet(c).spellSlots.find(s=>s.level===5)!;
+  expect(chargeLegend(c,{...slot,level:4})).toBe(c);
+  const paid=chargeLegend(c,slot);
+  expect(paid.resources.spellSlots?.[slot.id]).toBe(slot.current-1);
+  expect(chargeLegend(paid,slot)).toBe(paid);
+  expect(applyRest(saved,sheet(saved),"long").legendSpent).toBe(false);
 });

@@ -1176,9 +1176,19 @@ export function deriveSheet(
     setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0);
   const fastMovementBonus = barbarianLevel >= 5 && !wearingHeavyArmor ? 10 : 0;
   const monkMovementBonus = monkUnarmoredMovementBonus(monkLevel, wearingArmor, usingShield);
-  const baseSpeed = activeWildShapeForm
+  const gloryLevel=character.subclasses?.paladin==="oath-of-glory"?(classLevelMap.paladin??0):0;
+  if(gloryLevel>=3 && character.athleteRounds){
+    for(const on of ["skill.athletics","skill.acrobatics"])
+      rollAdjustments.push({type:"advantage",on,source:"Páratlan atléta"});
+  }
+  if(gloryLevel>=20 && character.legendRounds){
+    for(const on of ["ability-check.cha","skill.deception","skill.intimidation","skill.performance","skill.persuasion"])
+      rollAdjustments.push({type:"advantage",on,source:"Élő legenda"});
+  }
+  const walkSpeed = activeWildShapeForm
     ? setValues["speed"] === 0 ? 0 : activeWildShapeForm.speeds.walk ?? species.speed
     : setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus + monkMovementBonus;
+  const baseSpeed=walkSpeed>0 && gloryLevel>=7?walkSpeed+10:walkSpeed;
   const speed = baseSpeed > 0 && attuned && monkLevel >= 17 && character.monkStrideTargets !== undefined
     ? baseSpeed + 20 : baseSpeed;
   const swimSpeedValue = activeWildShapeForm
@@ -1386,6 +1396,9 @@ export function applyRest(
     ...character,
     paladinSwap:rest==="long" || character.paladinSwap,
     paladinWeaponLocks:rest==="long"?[]:character.paladinWeaponLocks,
+    athleteRounds:0,legendRounds:0,inspiringReady:false,legendHit:false,
+    legendSpent:rest==="long"?false:character.legendSpent,
+    gloryDefenseUsed:rest==="long"?0:character.gloryDefenseUsed,
     sentinelSpent:rest==="long"?false:character.sentinelSpent,
     sentinelArmed:false,elderRounds:0,elderSpent:rest==="long"?false:character.elderSpent,
     sacredWeapon:undefined,devotionCover:false,nimbusRounds:0,nimbusSpent:rest==="long"?false:character.nimbusSpent,

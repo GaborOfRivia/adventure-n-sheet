@@ -296,6 +296,12 @@ export interface Character {
   paladinLightUsed?: boolean;
   sacredWeapon?: {id:string;weapon:string;rounds:number};
   devotionCover?: boolean;
+  athleteRounds?: number;
+  legendRounds?: number;
+  legendSpent?: boolean;
+  legendHit?: boolean;
+  gloryDefenseUsed?: number;
+  inspiringReady?: boolean;
   sentinelArmed?: boolean;
   sentinelSpent?: boolean;
   elderRounds?: number;
@@ -1334,6 +1340,12 @@ export function normalizeCharacter(
     sacredWeapon:subclasses.paladin==="oath-of-devotion" && typeof r.sacredWeapon?.id==="string" && typeof r.sacredWeapon.weapon==="string" && Number.isInteger(r.sacredWeapon.rounds) && r.sacredWeapon.rounds>0 ? {...r.sacredWeapon,rounds:Math.min(100,r.sacredWeapon.rounds)}:undefined,
     devotionCover:subclasses.paladin==="oath-of-devotion" && r.devotionCover===true,
     nimbusRounds:subclasses.paladin==="oath-of-devotion" && Number.isInteger(r.nimbusRounds)?Math.min(100,Math.max(0,r.nimbusRounds??0)):0,
+    athleteRounds:subclasses.paladin==="oath-of-glory" && palLevel>=3 && Number.isInteger(r.athleteRounds)?Math.min(600,Math.max(0,r.athleteRounds??0)):0,
+    legendRounds:subclasses.paladin==="oath-of-glory" && palLevel>=20 && Number.isInteger(r.legendRounds)?Math.min(100,Math.max(0,r.legendRounds??0)):0,
+    legendSpent:r.legendSpent===true,
+    legendHit:r.legendHit===true,
+    gloryDefenseUsed:Number.isSafeInteger(r.gloryDefenseUsed)?Math.max(0,r.gloryDefenseUsed??0):0,
+    inspiringReady:false,
     sentinelSpent:r.sentinelSpent===true,
     sentinelArmed:subclasses.paladin==="oath-of-the-ancients" && palLevel>=15 && r.sentinelSpent!==true && r.sentinelArmed===true,
     elderSpent:r.elderSpent===true,
