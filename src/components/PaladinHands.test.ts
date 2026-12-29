@@ -250,3 +250,19 @@ it("permits one exchange per long rest and persists the lock",()=>{
   expect(paladinBook(saved).manual).toEqual(["bless","heroism"]);
   expect(preparePaladin(saved,"command","heroism")).toBe(saved);
 });
+
+it("grants Devotion prayers by paladin level, releases duplicates and respects oath changes",()=>{
+  for(const n of [2,3,4,5,8,9,12,13,16,17,20]){
+    const c={...paladin(n),subclasses:{paladin:"oath-of-devotion"},paladinPrepared:["shield-of-faith","bless"]};
+    const book=paladinBook(c);
+    expect(book.automatic.length).toBe((n>=5?2:1)+[3,5,9,13,17].filter(level=>level<=n).length*2);
+    expect(book.manual).toEqual(n<3?["shield-of-faith","bless"]:["bless"]);
+    expect(book.limit).toBe(paladinBook(paladin(n)).limit);
+    for(const id of book.automatic){
+      expect(BUILTIN_CONTENT.spells.some(s=>s.id===id),id).toBe(true);
+      expect(book.choices).not.toContain(id);
+    }
+    expect(paladinBook({...c,subclasses:{}}).automatic).not.toContain("shield-of-faith");
+    if(n>=3)expect(normalizeCharacter(c,[BUILTIN_CONTENT])?.subclasses?.paladin).toBe("oath-of-devotion");
+  }
+});
