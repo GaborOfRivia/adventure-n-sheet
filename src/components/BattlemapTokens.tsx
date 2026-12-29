@@ -139,6 +139,22 @@ export function TokenPanel({campaign,control,size,grid,barriers=[],beginPlacemen
     {!control.ready&&<span role="status">Tokenek betöltése…</span>}
     {t&&<div className="ans-token-fields">
       <label>Név <input value={t.name} maxLength={70} onChange={e=>control.patch(t.id,{name:e.target.value})}/></label>
+      <details>
+        <summary>Ellenfél · HP és védelmek</summary>
+        <small>Csak ezen az eszközön. A Vadász ezeket az adatokat használja. Az ismeretlen értékeket hagyd üresen.</small>
+        {(["current","max"] as const).map(key=><label key={key}>{key==="current"?"Aktuális HP":"Maximális HP"}
+          <input type="number" min={key==="max"?1:0} step={1} value={t.encounter?.[key]??""} onChange={e=>{
+            const value=e.target.valueAsNumber;
+            if(e.target.value&&(!Number.isSafeInteger(value)||value<(key==="max"?1:0)))return;
+            control.patch(t.id,{encounter:{...t.encounter,[key]:e.target.value?value:undefined}});
+          }}/>
+        </label>)}
+        {(t.encounter?.current??0)>(t.encounter?.max??Infinity)&&<small>Az aktuális HP meghaladja a maximumot. Ellenőrizd a két értéket.</small>}
+        {(["immune","resist","weak"] as const).map((key,i)=><label key={key}>{["Immunitások","Ellenállások","Sebezhetőségek"][i]}
+          <input maxLength={180} placeholder="Ismeretlen" value={t.encounter?.[key]??""}
+            onChange={e=>control.patch(t.id,{encounter:{...t.encounter,[key]:e.target.value}})}/>
+        </label>)}
+      </details>
       <label>2D stílus <select value={t.style} onChange={e=>control.patch(t.id,{style:e.target.value as MapToken["style"]})}><option value="topdown">Felülnézetes figura</option><option value="portrait">Kör alakú portré</option></select></label>
       <label>2D tokenkép <input aria-label="2D tokenkép" type="file" accept={TOKEN_ACCEPT} onChange={e=>{upload(e.target.files?.[0],"top");e.target.value="";}}/><small>{t.top?.name??"Nincs kép"}</small></label>
       <label>Standee kép <input aria-label="Standee kép" type="file" accept={TOKEN_ACCEPT} onChange={e=>{upload(e.target.files?.[0],"standee");e.target.value="";}}/><small>{t.standee?.name??"A 2D képet használja"}</small></label>
