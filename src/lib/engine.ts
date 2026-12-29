@@ -1440,7 +1440,7 @@ export function applyRest(
     ...character,
     ...beastRest(character,rest==="long"),
     gloomOpening:false,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,
-    feyHits:[],
+    feyHits:[],feyEffects:[],
     hunterPreySwap:true,hunterTacticSwap:true,hunterWard:undefined,hunterUsed:false,hunterSpread:false,hunterOpening:undefined,hunterTargets:[],
     rangerSwap:rest==="long"||character.rangerSwap,
     rangerLocks:rest==="long"?[]:character.rangerLocks,
