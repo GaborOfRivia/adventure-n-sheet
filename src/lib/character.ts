@@ -456,7 +456,7 @@ export interface Character {
   /** The currently active concentration spell, if any. */
   concentrationSpell?: { spellId: string; name: string; duration?: string; remainingSeconds?: number; slotLevel?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
   /** Active non-concentration spells with a finite, trackable duration. */
-  activeSpellEffects?: Array<{ spellId: string; name: string; duration?: string; remainingSeconds: number; permanent?: boolean; targetIsSelf?: boolean; damageType?: DamageType; slotLevel?: number; hpBonus?: number; creatureTypes?: Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead">; damageDealt?: number; dailyDamageUsed?: boolean; glyphMode?: "explosive" | "spell"; glyphSpellId?: string; glyphTrigger?: string; glyphTriggered?: boolean }>;
+  activeSpellEffects?: Array<{ arrowsLeft?: number; spellId: string; name: string; duration?: string; remainingSeconds: number; permanent?: boolean; targetIsSelf?: boolean; damageType?: DamageType; slotLevel?: number; hpBonus?: number; creatureTypes?: Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead">; damageDealt?: number; dailyDamageUsed?: boolean; glyphMode?: "explosive" | "spell"; glyphSpellId?: string; glyphTrigger?: string; glyphTriggered?: boolean }>;
   /** Manually selected or automatically granted defenses affecting this character. */
   activeDefenses?: ActiveDefense[];
   featIds?: string[];
@@ -1085,7 +1085,8 @@ export function normalizeCharacter(
             spellId: effect.spellId.trim(),
             name: effect.name.trim(),
             ...(typeof effect.duration === "string" ? { duration: effect.duration } : {}),
-            remainingSeconds: Math.min(86400, Math.floor(effect.remainingSeconds)),
+            remainingSeconds: Math.min(effect.spellId==="animal-messenger"?15*86400:86400, Math.floor(effect.remainingSeconds)),
+            ...(effect.spellId==="cordon-of-arrows"&&Number.isInteger(effect.arrowsLeft)&&effect.arrowsLeft>0&&effect.arrowsLeft<=18?{arrowsLeft:effect.arrowsLeft}:{}),
             ...(effect.targetIsSelf === true ? { targetIsSelf: true } : {}),
             ...(Number.isInteger(effect.slotLevel) && effect.slotLevel >= 1 && effect.slotLevel <= 9 ? { slotLevel: effect.slotLevel } : {}),
             ...(Number.isInteger(effect.hpBonus) && effect.hpBonus > 0 && effect.hpBonus <= 50 ? { hpBonus: effect.hpBonus } : {}),
