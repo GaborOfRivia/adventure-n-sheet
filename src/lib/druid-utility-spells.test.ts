@@ -14,7 +14,8 @@ describe("PHB 2024 – druida hasznos varázslatok részletes leírásai", () =>
   it("documents Fog Cloud's heavily obscured area, wind, and upcasting", () => {
     expect(description("fog-cloud")).toContain("20 láb sugarú gömb");
     expect(description("fog-cloud")).toContain("erősen homályosítja");
-    expect(description("fog-cloud")).toContain("10 mérföld/órás");
+    expect(description("fog-cloud")).toContain("erős szél");
+    expect(description("fog-cloud")).not.toContain("10 mérföld/órás");
     expect(description("fog-cloud")).toContain("20 lábbal nő");
   });
 

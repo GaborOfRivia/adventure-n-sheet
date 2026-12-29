@@ -288,11 +288,11 @@
       "source": "PHB2024",
       "features": [],
       "description": "Válassz ki egy általad látott Bestiát 30 lábon belül. A célpont Bölcsesség mentődobást tesz; sikertelenség esetén 24 órára Bűvölt állapotba kerül. Ha te vagy valamelyik szövetségesed sebzést okoz neki, a varázslat azonnal véget ér. Magasabb szintű varázslathely használatakor az 1. szint feletti minden további szint után egy további Bestiát célozhatsz meg.",
-      "school": "Enchantment",
+      "school": "Bűbáj",
       "level": 1,
-      "castingTime": "1 action",
-      "range": "30 feet",
-      "duration": "24 hours",
+      "castingTime": "1 akció",
+      "range": "30 láb",
+      "duration": "24 óra",
       "ritual": false,
       "concentration": false,
       "components": {
@@ -308,7 +308,15 @@
       "classIds": [
         "bard",
         "druid"
-      ]
+      ],
+      "saveOrAttack": {
+        "type": "save",
+        "ability": "wis"
+      },
+      "targetUpcast": {
+        "startsAtLevel": 1,
+        "additionalTargetsPerLevel": 1
+      }
     },
     {
       "id": "color-spray",
@@ -521,11 +529,11 @@
       "source": "PHB2024",
       "features": [],
       "description": "Megérintesz egy lényt. A célpont mozgási sebessége 10 lábbal nő 1 órára. Magasabb szintű varázslathely használatakor minden, az 1. szint feletti szint után egy további lényt célozhatsz meg.",
-      "school": "Transmutation",
+      "school": "Transzmutáció",
       "level": 1,
-      "castingTime": "1 action",
-      "range": "Touch",
-      "duration": "1 hour",
+      "castingTime": "1 akció",
+      "range": "Érintés",
+      "duration": "1 óra",
       "ritual": false,
       "concentration": false,
       "components": {
@@ -545,7 +553,11 @@
         "druid",
         "ranger",
         "wizard"
-      ]
+      ],
+      "targetUpcast": {
+        "startsAtLevel": 1,
+        "additionalTargetsPerLevel": 1
+      }
     },
     {
       "id": "silent-image",

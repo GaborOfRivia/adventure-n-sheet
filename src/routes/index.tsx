@@ -295,6 +295,9 @@ function spellBaseTargetCount(spell: SpellRule): number | undefined {
     case "bless": return 3;
     case "command":
     case "blindness-deafness":
+    case "animal-friendship":
+    case "jump":
+    case "longstrider":
     case "hold-person": return 1;
     default: return undefined;
   }
@@ -3213,6 +3216,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setRollError(prayer==="action"?"Az akciódat már felhasználtad.":prayer==="reaction"?"A reakciódat már felhasználtad.":"A bónuszakciódat már felhasználtad.");
       return;
     }
+    if ((spell.id==="ensnaring-strike" || spell.id==="hail-of-thorns") &&
+      !window.confirm(spell.id==="hail-of-thorns"?"Most találtál el egy lényt távolsági fegyverrel?":"Most találtál el egy lényt fegyverrel?")) return;
     if(smiting && (!smiteHit || !window.confirm("Megerősíted a legutóbbi közelharci találatot?"))){
       setRollError("Sújtáshoz előbb találj el egy célpontot közelharcban a Harc fülön.");
       return;
@@ -3459,7 +3464,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           ),
         );
 
-      if (spellRollFeatures.length > 0) {
+      if (spell.id==="ensnaring-strike") {
+        setSpellCastNotice("Gúzsba kötő csapás · Erő-mentő NF "+(8+derived.proficiencyBonus+abilityModifier)+". Nagy vagy nagyobb lény előnnyel dob. Siker esetén zárd le a koncentrációt. Kudarc esetén a célpont Megkötözött, a sebzést a köre elején dobd.");
+      } else if (spell.id==="entangle" || spell.id==="animal-friendship") {
+        const dc=8+derived.proficiencyBonus+abilityModifier;
+        setSpellCastNotice(spell.id==="entangle"?"Indafonat · Rajtad kívül minden érintett lény Erő-mentőt dob (NF "+dc+"). Kudarc esetén Megkötözött.":"Állati barátság · Legfeljebb "+slotLevel+" bestia, Bölcsesség-mentő NF "+dc+". Kudarc esetén Bűvölt.");
+      } else if (spell.id==="fog-cloud") {
+        setSpellCastNotice("Ködfelhő · "+(20*slotLevel)+" láb sugarú gömb. Erős szél eloszlatja.");
+      } else if (spellRollFeatures.length > 0) {
         for (const effect of spellRollFeatures) {
           await executeRollEffect(effect, `${spellDisplayName(spell)} · `, spellContext);
         }
@@ -9871,6 +9883,17 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                           )}
                           {character.concentrationSpell.spellId === "circle-of-power" && (
                             <p className="ddb-muted">Védelem aurája · Te és az aurában lévő szövetségeseid előnnyel dobjátok a varázslatok és mágikus hatások elleni mentődobásokat. Ha egy ilyen hatás sikeres mentő esetén fél sebzést okozna, sikeres mentő esetén nem szenvedtek sebzést. A megfelelő mentődobásoknál válaszd az Előny módot; a sebzés alkalmazását továbbra is a mesélő kezeli.</p>
+                          )}
+                          {character.concentrationSpell.spellId === "ensnaring-strike" && (
+                            <div>
+                              <button type="button" className="ddb-spellbook-cast-button" disabled={!rollReady||pendingRolls>0}
+                                onClick={()=>{
+                                  const strike=contentSpells.find(s=>s.id==="ensnaring-strike");
+                                  const dice=strike&&spellDamageFormulaAtLevel(strike,character.concentrationSpell?.slotLevel??1);
+                                  if(dice)void performRoll(dice,"Gúzsba kötő csapás · Kör eleji szúró sebzés","damage",false,"damage");
+                                }}>Célpont köre · {character.concentrationSpell.slotLevel??1}d6 szúró sebzés</button>
+                              <small>Sikeres Erő-mentő vagy szabadulási próba után fejezd be a koncentrációt.</small>
+                            </div>
                           )}
                           {character.concentrationSpell.spellId === "barkskin" && (
                             <button
