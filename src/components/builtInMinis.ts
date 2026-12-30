@@ -16,8 +16,17 @@ export function includedMini(name:IncludedName):Promise<MapToken>{
     ]);
     if(!response.ok)throw Error(name);
     const file=new File([await response.blob()],name+".glb",{type:"model/gltf-binary"});
-    return {...await importMini(file),id:"included-"+name,category:"Hős"};
+    return {...await importMini(file),glb:name,id:"included-"+name,category:"Hős"};
   })().catch(error=>{cache.delete(name);throw error});
   cache.set(name,task);
   return task;
+}
+
+export type Source=IncludedName|Blob;
+export function original(t:MapToken):Source|undefined{
+  if(t.glb instanceof Blob||typeof t.glb==="string"&&isIncluded(t.glb))return t.glb;
+  // Older saves contain the coloured proxy only. Identify bundled models by
+  // both the triangle count and the stored preview name, including renamed copies.
+  if(t.model?.length===34907&&t.top?.name==="Myna.png")return "Myna";
+  if(t.model?.length===36212&&t.top?.name==="Mivera.png")return "Mivera";
 }

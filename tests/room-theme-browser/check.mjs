@@ -50,8 +50,10 @@ try{
     assert.equal(await page.locator(".mini-card").count(),1);
     await card.click();
     await page.locator('[aria-label="Mini lerakása"]').click();
-    const figure=page.locator('.ans-token img[data-hero="model"]').first();
+    const figure=page.locator('.ans-token img[data-hero="model"][data-original="true"]').first();
     await figure.waitFor();
+    await figure.evaluate(img=>img.decode());
+    await page.screenshot({path:"room-theme-screenshots/"+width+"-original.png"});
     const visiblePixels=await figure.evaluate(async img=>{
       await img.decode();
       const c=document.createElement("canvas");

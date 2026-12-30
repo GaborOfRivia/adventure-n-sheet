@@ -7,7 +7,7 @@ import {faceSize,palette,sculpt,type Triangle} from "./portraitSculpt";
 import {exportModel,paint} from "./miniProjection";
 import type {TokenMedia} from "./battlemapTokens";
 
-export type PortraitPair={model?:Triangle[];hero?:Hero;rotation?:number;top:TokenMedia;standee:TokenMedia};
+export type PortraitPair={glb?:IncludedName;model?:Triangle[];hero?:Hero;rotation?:number;top:TokenMedia;standee:TokenMedia};
 const button="ans-map-button";
 const hex=(n:number)=>"#"+n.toString(16).padStart(6,"0");
 function download(blob:Blob,name:string){
@@ -79,10 +79,10 @@ export function PortraitStudio({place,owned,apply}:Props){
     if(!mesh||busy)return;
     setBusy(true);setError("");
     try{
-      if(action==="glb")download(await exportModel(mesh),"mini.glb");
+      if(action==="glb")download(bundled?await (await import("./originalMini")).sourceFile(bundled):await exportModel(mesh),bundled?bundled+".glb":"mini.glb");
       else if(action==="place"&&place){
         const [top,standee]=await Promise.all([png(mesh,true,0),png(mesh,false,yaw)]);
-        if(await place(kind,{top,standee,...(bundled?{model:mesh,rotation:(360-angle)%360}:figure?{hero:figure,rotation:(360-angle)%360}:{})},name.trim()||bundled||(figure?heroes[figure.type]:"")))dialog.current?.close();
+        if(await place(kind,{top,standee,...(bundled?{glb:bundled,model:mesh,rotation:(360-angle)%360}:figure?{hero:figure,rotation:(360-angle)%360}:{})},name.trim()||bundled||(figure?heroes[figure.type]:"")))dialog.current?.close();
         else setError("Nem sikerült elhelyezni a minit. Ellenőrizd a szabad helyet.");
       }else if(action==="apply"&&apply){
         if(!owned?.some(o=>o.id===owner))return;
