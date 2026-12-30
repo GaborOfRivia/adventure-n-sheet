@@ -21,7 +21,8 @@ it("adds only Sorcerer levels to HP and excludes armor",()=>{
   expect(sheet(c).hitPoints.max-sheet(base).hitPoints.max).toBe(6);
   expect(sheet(c).armorClass).toBe(16);
   expect(sheet({...c,wearingArmor:true}).armorClass).toBe(sheet({...base,wearingArmor:true}).armorClass);
-  expect(sheet(mage(2)).armorClass).toBe(12);
+  expect(()=>sheet(mage(2))).toThrow(/3\. szinttől/);
+  expect(sheet({...mage(2),subclasses:{}}).armorClass).toBe(12);
 });
 it("checks element and level for resistance and damage",()=>{
   const c:Character={...mage(6),dragonElement:"fire"};
