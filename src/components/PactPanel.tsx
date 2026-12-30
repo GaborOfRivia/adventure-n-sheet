@@ -13,7 +13,7 @@ export function PactPanel({c,d,change,busy,notice}:Props){
   return <section className="ddb-card">
     <strong>Paktummágia · {slot.current}/{slot.max} hely · {slot.level}. szint</strong>
     <details className="book-management"><summary>Szint szerinti keretek</summary>
-      <p>{limits.invocations} invokáció · {limits.cantrips} varázstrükk · {limits.prepared} előkészített varázslat</p>
+      <p>{limits.invocations} tiltott fohász · {limits.cantrips} varázstrükk · {limits.prepared} előkészített varázslat</p>
       {limits.arcana.length>0&&<p>Misztikus arkánumok · {limits.arcana.join("., ")}. szint</p>}
       <p>Rövid és hosszú pihenő után minden paktumhely visszatér.</p>
     </details>
