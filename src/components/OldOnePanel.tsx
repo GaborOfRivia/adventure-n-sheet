@@ -13,10 +13,10 @@ export function OldOnePanel({c,d,change,spells}:Props){
    setTarget("");
  }
  return <details className="book-management">
- <summary>Ősi entitás{c.mindRounds?" · "+c.mindTarget+" · "+c.mindRounds+" kör":""}</summary>
+ <summary>Ősi entitás{c.awakenedRounds?" · "+c.mindTarget+" · "+c.awakenedRounds+" kör":""}</summary>
  <p>{oldSpells(c).map(id=>spells.find(s=>s.id===id)?.name??id).join(" · ")}</p>
  <fieldset><legend>Éber elme · bónuszakció · {n} perc · {Math.max(1,cha)} mérföld</legend>
- {!!c.mindRounds&&<p role="status">{c.mindTarget} · {c.mindRounds} kör
+ {!!c.awakenedRounds&&<p role="status">{c.mindTarget} · {c.awakenedRounds} kör
  {n>=6&&c.mindEdge?" · Előnnyel támadod, hátránnyal támad téged.":""}</p>}
  <input maxLength={80} aria-label="Kapcsolat célpontja" placeholder="Látható lény 30 lábon belül" value={target} onChange={e=>setTarget(e.target.value)}/>
  <button type="button" disabled={!target.trim()} onClick={()=>connect()}>Kapcsolódás</button>

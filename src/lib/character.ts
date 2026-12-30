@@ -347,7 +347,7 @@ export interface Character {
   familiar?:import("./bonds").Familiar;
   prayers?:string[];
   mindTarget?:string;
-  mindRounds?:number;
+  awakenedRounds?:number;
   mindEdge?:boolean;
   sightSpent?:boolean;
   darkSpent?:number;
@@ -1546,7 +1546,7 @@ export function normalizeCharacter(
     prayers:picks(r.prayers,10),
     ...(subclasses.warlock==="great-old-one-patron"?{
       mindTarget:typeof r.mindTarget==="string"?r.mindTarget.slice(0,80):undefined,
-      mindRounds:Math.min(200,normalizeResourceMap({n:r.mindRounds}).n??0),
+      awakenedRounds:Math.min(200,normalizeResourceMap({n:r.awakenedRounds}).n??0),
       mindEdge:r.mindEdge===true,sightSpent:r.sightSpent===true
     }:{}),
     darkSpent:normalizeResourceMap({n:r.darkSpent}).n??0,

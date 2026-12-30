@@ -16,12 +16,12 @@ export function oldSpells(c:Character){
 export function bond(c:Character,target:string,failed?:boolean):Character{
  const n=oldLevel(c),combat=failed!==undefined;
  if(n<3||!target.trim()||(combat&&(n<6||c.sightSpent)))return c;
- return {...c,mindTarget:target.trim().slice(0,80),mindRounds:n*10,
+ return {...c,mindTarget:target.trim().slice(0,80),awakenedRounds:n*10,
    mindEdge:failed===true,sightSpent:combat||c.sightSpent};
 }
 export function tickBond(c:Character):Partial<Character>{
- if(!c.mindRounds)return {};
- return c.mindRounds>1?{mindRounds:c.mindRounds-1}:{mindRounds:0,mindTarget:undefined,mindEdge:false};
+ if(!c.awakenedRounds)return {};
+ return c.awakenedRounds>1?{awakenedRounds:c.awakenedRounds-1}:{awakenedRounds:0,mindTarget:undefined,mindEdge:false};
 }
 export function rechargeSight(c:Character,slot?:DerivedSpellSlot):Character{
  if(oldLevel(c)<6||!c.sightSpent||slot?.id!=="pact-slot"||slot.casterType!=="pact")return c;

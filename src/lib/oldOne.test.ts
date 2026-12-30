@@ -19,10 +19,10 @@ it("tracks the bond, resistance and combat use independently",()=>{
  const low=make(5);
  expect(bond(low,"A",true)).toBe(low);
  const c=bond(make(10),"A",true);
- expect(normalizeCharacter(c)?.mindRounds).toBe(100);
+ expect(normalizeCharacter(c)?.awakenedRounds).toBe(100);
  expect(bond(c,"B",false)).toBe(c);
  expect(bond(c,"B").mindEdge).toBe(false);
- expect(tickBond({...c,mindRounds:1}).mindEdge).toBe(false);
+ expect(tickBond({...c,awakenedRounds:1}).mindEdge).toBe(false);
  const d=deriveSheet(c,[BUILTIN_CONTENT]);
  expect(d.damageResistances).toContain("psychic");
  const slot=d.spellSlots.find(s=>s.id==="pact-slot")!;
@@ -30,5 +30,5 @@ it("tracks the bond, resistance and combat use independently",()=>{
  expect(next.resources?.spellSlots?.["pact-slot"]).toBe(slot.max-1);
  expect(bond(next,"B",false).sightSpent).toBe(true);
  expect(applyRest(c,d,"short").sightSpent).toBe(false);
- expect(applyRest(c,d,"long").mindRounds).toBe(0);
+ expect(applyRest(c,d,"long").awakenedRounds).toBe(0);
 });
