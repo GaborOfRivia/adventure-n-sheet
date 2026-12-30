@@ -36,10 +36,6 @@ try{
     await panel.getByRole("button",{name:"Bezárás"}).click();
     assert.equal(await panel.count(),0);
     await checkMap(page,context,width,height);
-    await page.goto(url+"?player");
-    await page.locator(".ans-shared-map").waitFor();
-    assert.equal(await page.getByRole("button",{name:"Szobatéma",exact:true}).count(),0);
-    await context.close();
     if(width!==320){
     const viewToggle=page.getByRole("button",{name:"2.5D"});
     if(await viewToggle.getAttribute("aria-pressed")!=="true")await viewToggle.click();
@@ -69,6 +65,10 @@ try{
     await viewToggle.click();
     await figure.waitFor();
   }
+    await page.goto(url+"?player");
+    await page.locator(".ans-shared-map").waitFor();
+    assert.equal(await page.getByRole("button",{name:"Szobatéma",exact:true}).count(),0);
+    await context.close();
   console.log("Passed "+width+"x"+height+": picker, accent, scenery, local camera and player control isolation");
   }
 }finally{await browser.close();}

@@ -3,7 +3,7 @@ import {MiniBar,MiniVitals,useMiniSheet} from "./MiniVitals";
 import {heroMesh,type Hero} from "./tabletopHeroes";
 import {paint} from "./miniProjection";
 import {PortraitStudio,type PortraitPair} from "./PortraitStudio";
-import {minis,miniPair,type Mini} from "./miniaturePack";
+import {miniKeys,minis,miniUrl,miniPair,type Mini} from "./miniaturePack";
 
 import { Fragment, useMemo, useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { displayedMedia, readTokens, saveTokens, transferStoredToken, tokenMedia, tokenProjection, unprojectMapPoint, TOKEN_ACCEPT, type MapToken, type TokenMedia } from "./battlemapTokens";
@@ -131,6 +131,17 @@ export function TokenPanel({campaign,control,size,grid,barriers=[],beginPlacemen
     {!gallery&&t&&control.binding&&<MiniVitals key={t.id} binding={control.binding} id={t.id} display={{campaign,hero:t.hero}}/>}
     {gallery&&control.ready&&<div className="mini-studio"><PortraitStudio place={addMini}/></div>}
     {control.ready&&beginPlacement&&<MiniShelf gallery={gallery} creating={creating} addMini={kind=>void addMini(kind)} selected={t} place={beginPlacement} patch={p=>{if(t)control.patch(t.id,p);}}/>}
+    {gallery&&!beginPlacement&&<details>
+      <summary style={{cursor:"pointer",padding:"5px 0"}}>Minik</summary>
+      <div className="ans-token-tools">
+        {miniKeys.map(kind=><button type="button" className="ans-map-button" key={kind}
+          disabled={!control.ready||creating} onClick={()=>void addMini(kind)}
+          aria-label={minis[kind]+" hozzáadása"} style={{height:"auto",display:"inline-flex",flexDirection:"column",gap:3,padding:6}}>
+          <img alt="" src={miniUrl(kind,false)} width={40} height={60} draggable={false}/>
+          <span>{minis[kind]}</span>
+        </button>)}
+      </div>
+    </details>}
     {!control.ready&&<span role="status">Tokenek betöltése…</span>}
     {!gallery&&t&&<div className="ans-token-fields">
       <label>Név <input value={t.name} maxLength={70} onChange={e=>control.patch(t.id,{name:e.target.value})}/></label>
