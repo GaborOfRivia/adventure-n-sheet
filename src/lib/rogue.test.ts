@@ -151,7 +151,8 @@ const thief=(level:number):Character=>({...hero(level),subclasses:{rogue:"thief"
 it("grants climbing and Fast Hands only to a Thief from level three",()=>{
  const c=thief(3);
  expect(sheet(c).climbSpeed).toBe(sheet(c).speed);
- expect(sheet(thief(2)).climbSpeed).toBeUndefined();
+ expect(sheet(hero(2)).climbSpeed).toBeUndefined();
+ expect(()=>sheet(thief(2))).toThrow(/3\. szint/);
  expect(rogueBonus(c,"Gyors kezek").turnActionUsage?.bonusAction).toBe(true);
  const other=assassin(17);
  expect(rogueBonus(other,"Gyors kezek")).toBe(other);
