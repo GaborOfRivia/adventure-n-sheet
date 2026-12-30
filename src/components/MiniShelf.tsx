@@ -61,7 +61,7 @@ export function MiniShelf({selected,place,patch,gallery,creating,addMini}:{galle
   const copies=category==="Szörny"?count:1;
   const button="ans-map-button";
   const match=(name:string)=>name.toLocaleLowerCase("hu").includes(query.trim().toLocaleLowerCase("hu"));
-  const cards=[...included,...items].filter(t=>(t.category??"Hős")===category&&match(t.name));
+  const cards=[...included,...items].filter(t=>!t.hero&&(t.category??"Hős")===category&&match(t.name));
   const stock=category==="NPC"?miniKeys.filter(k=>match(minis[k])):[];
   return <div className="mini-shelf">
     {!gallery&&selected&&<strong>{selected.name} · talp és másolatok</strong>}
@@ -75,8 +75,8 @@ export function MiniShelf({selected,place,patch,gallery,creating,addMini}:{galle
     {!gallery&&selected&&<div className="ans-token-tools">
       <label>Talpszín<input type="color" value={selected.ring??"#deb666"} onChange={e=>patch({ring:e.target.value})}/></label>
       <button type="button" className={button} onClick={()=>patch({ring:undefined})}>Alap szín</button>
-      <button type="button" className={button} disabled={!key||busy} onClick={()=>void save(all=>[{...template(selected),category},...all])}>Mentés a figuratárba</button>
-      <button type="button" className={button} onClick={()=>place(template(selected),copies)}>Másolás ×{copies}</button>
+      {!selected.hero&&<button type="button" className={button} disabled={!key||busy} onClick={()=>void save(all=>[{...template(selected),category},...all])}>Mentés a figuratárba</button>}
+      {!selected.hero&&<button type="button" className={button} onClick={()=>place(template(selected),copies)}>Másolás ×{copies}</button>}
     </div>}
     {notice&&<p role="status">{notice}</p>}
     {gallery&&<>

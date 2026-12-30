@@ -187,7 +187,7 @@ export interface EldritchKnightAttackAction { used: number; warMagicUsed: boolea
 
 export interface Character {
   linkedMiniId?: string;
-  miniDisplay?: {hero?:import("../components/tabletopHeroes").Hero;campaign?:string};
+  miniDisplay?: {model?:import("../components/builtInMinis").IncludedName;campaign?:string};
   portraitId?: string;
   /** Persisted Owlbear Rodeo CHARACTER image token assigned to this sheet. */
   linkedToken?: { id: string; name: string; sceneId: string; characterId?: string };
@@ -1106,9 +1106,7 @@ export function normalizeCharacter(
     ...r,
     miniDisplay: r.linkedMiniId && r.miniDisplay ? {
       campaign:typeof r.miniDisplay.campaign==="string"?r.miniDisplay.campaign.slice(0,120):undefined,
-      hero:r.miniDisplay.hero && ["bull","raven"].includes(r.miniDisplay.hero.type) &&
-        Number.isInteger(r.miniDisplay.hero.cloth)&&Number.isInteger(r.miniDisplay.hero.rim)
-        ? {type:r.miniDisplay.hero.type,cloth:r.miniDisplay.hero.cloth&0xffffff,rim:r.miniDisplay.hero.rim&0xffffff}:undefined
+      model:r.miniDisplay.model==="Myna"||r.miniDisplay.model==="Mivera"?r.miniDisplay.model:undefined
     }:undefined,
     linkedMiniId: typeof r.linkedMiniId === "string" && /^[a-f0-9-]{36}$/i.test(r.linkedMiniId) ? r.linkedMiniId : undefined,
     portraitId: typeof r.portraitId === "string" && /^[a-f0-9-]{36}$/.test(r.portraitId) ? r.portraitId : undefined,

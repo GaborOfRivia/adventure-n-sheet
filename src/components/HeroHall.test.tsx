@@ -27,14 +27,23 @@ it("creates from an empty roster and starts the editor once",async()=>{
   expect(startCharacterEditor()).toBe(true);
   expect(startCharacterEditor()).toBe(false);
 });
+it("does not substitute a retired model for an unlinked character",async()=>{
+  db.order.mockResolvedValue({data:[row]});
+  render(<HeroHall open={vi.fn()} close={vi.fn()}/>);
+  fireEvent.click((await screen.findAllByText("Rúna"))[0]);
+  expect(screen.getByText("Nincs modell-előnézet")).toBeTruthy();
+  expect(screen.queryByRole("slider")).toBeNull();
+});
 it("switches the active sheet and only deletes on confirmation",async()=>{
   vi.spyOn(HTMLCanvasElement.prototype,"getContext").mockReturnValue({createImageData:(w:number,h:number)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:vi.fn()} as unknown as CanvasRenderingContext2D);
   chooseHero({...row,id:"other"});
-  db.order.mockResolvedValue({data:[row]});
+  const linked={...row,sheet:{...row.sheet,linkedMiniId:"10000000-0000-4000-8000-000000000001",miniDisplay:{model:"Myna"}}};
+  db.order.mockResolvedValue({data:[linked]});
   db.single.mockResolvedValue({data:{id:"hero"}});
   render(<HeroHall open={vi.fn()} close={vi.fn()}/>);
   fireEvent.click((await screen.findAllByText("Rúna"))[0]);
   expect(activeHero()?.id).toBe("other");
+  expect(screen.getByText("Myna")).toBeTruthy();
   fireEvent.click(screen.getByLabelText("Forgatás balra"));
   expect(screen.getByRole("slider").getAttribute("aria-valuenow")).toBe("330");
   fireEvent.keyDown(screen.getByRole("slider"),{key:"ArrowRight"});

@@ -1,5 +1,4 @@
 import {includedMini,includedNames,isIncluded,type IncludedName} from "./builtInMinis";
-import {heroes,heroMesh,defaultHero,type Hero} from "./tabletopHeroes";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {minis,miniKeys,type Mini} from "./miniaturePack";
@@ -7,7 +6,7 @@ import {faceSize,palette,sculpt,type Triangle} from "./portraitSculpt";
 import {exportModel,paint} from "./miniProjection";
 import type {TokenMedia} from "./battlemapTokens";
 
-export type PortraitPair={glb?:IncludedName;model?:Triangle[];hero?:Hero;rotation?:number;top:TokenMedia;standee:TokenMedia};
+export type PortraitPair={glb?:IncludedName;model?:Triangle[];rotation?:number;top:TokenMedia;standee:TokenMedia};
 const button="ans-map-button";
 const hex=(n:number)=>"#"+n.toString(16).padStart(6,"0");
 function download(blob:Blob,name:string){
@@ -33,7 +32,7 @@ export function PortraitStudio({place,owned,apply}:Props){
   const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");
   const [photo,setPhoto]=useState<ImageBitmap|null>(null);
   const [x,setX]=useState(50),[y,setY]=useState(50),[zoom,setZoom]=useState(1),[angle,setAngle]=useState(0);
-  const [variant,setVariant]=useState<Hero["type"]|"portrait"|IncludedName>("bull");
+  const [variant,setVariant]=useState<"portrait"|IncludedName>(includedNames[0]);
   const [kind,setKind]=useState<Mini>("guard"),[color,setColor]=useState(""),[base,setBase]=useState("#d39f50");
   const [name,setName]=useState(""),[owner,setOwner]=useState("");
   useEffect(()=>()=>photo?.close(),[photo]);
@@ -56,9 +55,8 @@ export function PortraitStudio({place,owned,apply}:Props){
     ctx.drawImage(photo,(photo.width-span)*x/100,(photo.height-span)*y/100,span,span,0,0,faceSize,faceSize);
     return ctx.getImageData(0,0,faceSize,faceSize);
   },[photo,x,y,zoom]);
-  const dye=color||(pixels?hex(palette(pixels.data)):variant==="portrait"||isIncluded(variant)?"#42768a":hex(defaultHero(variant).cloth));
-  const figure=useMemo<Hero|undefined>(()=>variant==="portrait"||isIncluded(variant)?undefined:{type:variant,cloth:parseInt(dye.slice(1),16),rim:parseInt(base.slice(1),16)},[variant,dye,base]);
-  const mesh=useMemo(()=>!open?null:bundled?(asset?.name===bundled?asset.mesh:null):figure?heroMesh(figure):pixels?sculpt(pixels.data,kind,parseInt(dye.slice(1),16),parseInt(base.slice(1),16)):null,[pixels,kind,dye,base,open,figure,bundled,asset]);
+  const dye=color||(pixels?hex(palette(pixels.data)):"#42768a");
+  const mesh=useMemo(()=>!open?null:bundled?(asset?.name===bundled?asset.mesh:null):pixels?sculpt(pixels.data,kind,parseInt(dye.slice(1),16),parseInt(base.slice(1),16)):null,[pixels,kind,dye,base,open,bundled,asset]);
   const yaw=angle*Math.PI/180;
   useEffect(()=>{
     const canvas=preview.current;
@@ -95,7 +93,7 @@ export function PortraitStudio({place,owned,apply}:Props){
       if(action==="glb")download(bundled?await (await import("./originalMini")).sourceFile(bundled):await exportModel(mesh),bundled?bundled+".glb":"mini.glb");
       else if(action==="place"&&place){
         const [top,standee]=await Promise.all([png(mesh,true,0),png(mesh,false,yaw)]);
-        if(await place(kind,{top,standee,...(bundled?{glb:bundled,model:mesh,rotation:(360-angle)%360}:figure?{hero:figure,rotation:(360-angle)%360}:{})},name.trim()||bundled||(figure?heroes[figure.type]:"")))dialog.current?.close();
+        if(await place(kind,{top,standee,...(bundled?{glb:bundled,model:mesh,rotation:(360-angle)%360}:{})},name.trim()||bundled||""))dialog.current?.close();
         else setError("Nem sikerült elhelyezni a minit. Ellenőrizd a szabad helyet.");
       }else if(action==="apply"&&apply){
         if(!owned?.some(o=>o.id===owner))return;
@@ -114,13 +112,11 @@ export function PortraitStudio({place,owned,apply}:Props){
       <label>Modell <select aria-label="Modell" style={{color:"#222",background:"#fff1d2",padding:6,maxWidth:"100%"}} value={variant} onChange={e=>{
         const next=e.target.value as typeof variant;
         setError("");setVariant(next);setColor("");setAngle(0);
-        if(next!=="portrait"&&!isIncluded(next))setBase(hex(defaultHero(next).rim));
       }}>
         {includedNames.map(n=><option key={n} value={n}>{n}</option>)}
-        <option value="bull">{heroes.bull}</option><option value="raven">{heroes.raven}</option>
         <option value="portrait">Portrés mini</option>
       </select></label>
-      {bundled?(!mesh&&!error&&<p role="status">Betöltés…</p>):<><p style={{fontSize:13}}>{figure?"A kép opcionális. A kijelölt rész színét a ruha veszi át.":"A portré kijelölt része a figura arcára kerül."}</p>
+      {bundled?(!mesh&&!error&&<p role="status">Betöltés…</p>):<><p style={{fontSize:13}}>A portré kijelölt része a figura arcára kerül.</p>
       <input aria-label="Portré" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} style={{maxWidth:"100%"}} onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void read(f);}}/></>}
       {mesh&&<>
         <div style={{display:"flex",gap:12,alignItems:"center",margin:"12px 0",flexWrap:"wrap"}}>
@@ -132,7 +128,7 @@ export function PortraitStudio({place,owned,apply}:Props){
           </div>
         </div>
         <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:10}}>
-          {!bundled&&!figure&&<select aria-label="Figura" style={{color:"#222",background:"#fff1d2",padding:5}} value={kind} onChange={e=>setKind(e.target.value as Mini)}>
+          {!bundled&&<select aria-label="Figura" style={{color:"#222",background:"#fff1d2",padding:5}} value={kind} onChange={e=>setKind(e.target.value as Mini)}>
             {miniKeys.map(k=><option key={k} value={k}>{minis[k]}</option>)}
           </select>}
           {!bundled&&<><label>Ruha <input type="color" value={dye} onChange={e=>setColor(e.target.value)}/></label>
@@ -140,7 +136,7 @@ export function PortraitStudio({place,owned,apply}:Props){
           <button type="button" className={button} onClick={()=>setColor("")}>{pixels?"Kép színe":"Alapszín"}</button></>}
         </div>
         {place?<div style={{marginTop:12}}>
-          <input aria-label="Mini neve" placeholder={bundled||(figure?heroes[figure.type]:minis[kind])} style={{background:"#302d30",padding:6,maxWidth:"100%"}} maxLength={70} value={name} onChange={e=>setName(e.target.value)}/>
+          <input aria-label="Mini neve" placeholder={bundled||minis[kind]} style={{background:"#302d30",padding:6,maxWidth:"100%"}} maxLength={70} value={name} onChange={e=>setName(e.target.value)}/>
           <button type="button" className={button} disabled={busy} onClick={()=>void run("place")}>Hely kiválasztása</button>
           <p style={{fontSize:12}}>Megosztott térképen a token képe látható lehet a játékosoknak.</p>
         </div>:<p style={{fontSize:13}}>Új minit a játékmester tehet a közös térképre. Add át neki a két PNG-t.</p>}
