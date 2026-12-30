@@ -1,3 +1,4 @@
+import {dragonSpell} from "./dragonSpell";
 import {clockExtras} from "./clockSpells";
 import {aberrantExtras} from "./aberrant-spells";
 import {sorcererList,sorcererExtras} from "./sorcerer-list";
@@ -582,6 +583,7 @@ const spellContentPacks: ContentPack["spells"][] = [
   sorcererExtras,
   aberrantExtras,
   clockExtras,
+  [dragonSpell],
   BARD_PHB_CONTENT.spells,
   DRUID_PHB_CONTENT.spells,
   UTILITY_PHB_CONTENT.spells,

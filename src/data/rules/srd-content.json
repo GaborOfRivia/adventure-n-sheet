@@ -2529,7 +2529,48 @@
       "name": "Sárkánymágia",
       "source": "2024 PHB",
       "classId": "sorcerer",
-      "features": []
+      "features": [
+        {
+          "level": 3,
+          "id": "draconic-resilience",
+          "name": "Sárkányi szívósság",
+          "description": "Maximális életerőd a mágusszinteddel nő. Páncél nélkül alapvédelmed 10 + Ügyességmódosító + Karizmamódosító.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "draconic-spells",
+          "name": "Sárkányvarázslatok",
+          "description": "A 3., 5., 7. és 9. szinten kapott varázslataid mindig elő vannak készítve, és nem foglalnak helyet a választott varázslataid között.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 6,
+          "id": "elemental-affinity",
+          "name": "Elemi affinitás",
+          "description": "Válassz savat, hideget, tüzet, villámot vagy mérget. Ellenállsz a választott sebzésnek, és amikor ilyen sebzést okozó varázslatot mondasz el, egy sebzésdobásához hozzáadhatod a Karizmamódosítódat.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 14,
+          "id": "dragon-wings",
+          "name": "Sárkányszárnyak",
+          "description": "Bónuszakcióval egy órára szárnyakat növesztesz. Repülési sebességed 60 láb. A szárnyakat akció nélkül eltüntetheted. Hosszú pihenőnként egy használatod van, amelyet 3 pontért akció nélkül visszanyerhetsz.",
+          "activation": "bonus",
+          "effects": []
+        },
+        {
+          "level": 18,
+          "id": "dragon-companion",
+          "name": "Sárkánytárs",
+          "description": "A Sárkány megidézéséhez nem kell anyagi összetevő. Hosszú pihenőnként egyszer varázshely nélkül is elmondhatod. Minden idézéskor dönthetsz úgy, hogy koncentráció nélkül egy percig tartson.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "wild-magic-sorcery",
