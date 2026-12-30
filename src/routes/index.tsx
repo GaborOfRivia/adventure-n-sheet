@@ -2272,7 +2272,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       ...current,
       paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,
         paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
-      monkAttacksUsed:0,monkOtherAction:false,
+      ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,
       fighterEldritchStrikeTargets: (current.fighterEldritchStrikeTargets ?? []).map(mark => ({ ...mark, turnStartsRemaining: mark.turnStartsRemaining - 1 })).filter(mark => mark.turnStartsRemaining > 0),
       psiWarriorStrikeUsedThisTurn: false,
       monkStunningStrikeUsedThisTurn: false,
@@ -2307,7 +2307,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setSmiteHit(null);
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
-    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
+    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
     setHandHit(null);setHandTarget("");setPalmPlane(false);
@@ -4715,6 +4715,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         const tracked = countedWarMagicSource ? consumeEldritchKnightAttack(current, countedWarMagicSource) : current;
         return {
           ...recordMonkAttack(closeShadowStrike(tracked, usesShadowStepAdvantage), countMonk, fistBonus && flurryAvailable),
+          ...(countMonk&&warlockLevel(tracked)>0&&!bonded(tracked,attack.id)?{ordinaryWeaponUsed:true}:{}),
           ...(psychicBlade&&isOnOwnTurn?{soulSecond:attackActionType==="action"}:{}),
           ...(quiver?fireShot(tracked,attack):{}),
           ...(sudden?{gloomExtra:undefined,gloomOrigin:undefined}:{}),
@@ -11464,7 +11465,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         barbarianZealotFanaticalFocusUsedThisRage: false,
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
-                      ...(hasWarMagic||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true, monkAttacksUsed:0,monkOtherAction:false } : {}),
+                      ...(hasWarMagic||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true, ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),
                     paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,
@@ -11504,7 +11505,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
                   setSupportNotice("");
                   setSupportConfirmed(false);
-                  setCharacter((current) => ({ ...current, monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowStepMeleeAdvantage:false, monkShadowDarknessMoveAvailable:current.concentrationSpell?.spellId==="darkness" && !!current.monkShadowDarknessActive && !!current.monkShadowDarknessMapMarkerId, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined, monkCloakRounds:Math.max(0,(current.monkCloakRounds??0)-1),monkElementRounds:Math.max(0,(current.monkElementRounds??0)-1),monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn: false, monkMercyHandOfHarmUsedThisTurn: false, monkSelfRestorationUsedThisTurn: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false, monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1) }));
+                  setCharacter((current) => ({ ...current, monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowStepMeleeAdvantage:false, monkShadowDarknessMoveAvailable:current.concentrationSpell?.spellId==="darkness" && !!current.monkShadowDarknessActive && !!current.monkShadowDarknessMapMarkerId, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined, monkCloakRounds:Math.max(0,(current.monkCloakRounds??0)-1),monkElementRounds:Math.max(0,(current.monkElementRounds??0)-1),ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn: false, monkMercyHandOfHarmUsedThisTurn: false, monkSelfRestorationUsedThisTurn: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false, monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1) }));
     setElementHit(null);setStrideName("");setStrideId("");
     setHandHit(null);setHandTarget("");setPalmPlane(false);
                   setMercyHit(undefined); setMonkMercyHarmHitConfirmed(false);

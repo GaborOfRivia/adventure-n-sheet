@@ -7,7 +7,7 @@ export function attackBudget(c:Character,pact=false){
   const fighter=level("fighter");
   const extra=["monk","fighter","barbarian","paladin","ranger"].some(id=>level(id)>=5)
     ||level("bard")>=6&&c.subclasses?.bard==="college-of-valor";
-  const pactCount=pact&&c.bond&&c.prayers?.includes("thirst")?(c.prayers.includes("devour")?3:2):1;
+  const pactCount=pact&&!c.ordinaryWeaponUsed&&c.bond&&c.prayers?.includes("thirst")?(c.prayers.includes("devour")?3:2):1;
   const perAction=Math.max(pactCount,fighter>=20?4:fighter>=11?3:extra?2:1);
   const used=c.monkAttacksUsed??0;
   const occupied=!!c.monkOtherAction||c.turnActionUsage?.action===true&&used===0;

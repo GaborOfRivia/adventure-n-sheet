@@ -13,6 +13,12 @@ it("summons a single melee weapon, preserving the original attack list",()=>{
  expect(pactAttacks(b,[])).toMatchObject([{ability:"cha",proficient:true,weaponId:"club"}]);
  expect(attackBudget(b,true).total).toBe(3);
  expect(attackBudget(b).total).toBe(1);
+ expect(attackBudget({...b,ordinaryWeaponUsed:true,monkAttacksUsed:1},true).remaining).toBe(0);
+ const magic={...c,attacks:[{...c.attacks[0],id:"bow",weaponId:"longbow",ability:"dex" as const,damageType:"szúró"}]};
+ const bound=bind(magic,"longbow","bow");
+ const changed=pactAttacks({...bound,bond:{...bound.bond!,damage:"sugárzó"}},magic.attacks);
+ expect(changed).toMatchObject([{id:"bow",ability:"cha",damageType:"sugárzó"}]);
+ expect(magic.attacks[0].damageType).toBe("szúró");
  expect(reconcilePrayers({...b,prayers:[]}).bond).toBeUndefined();
  expect(b.attacks).toEqual(c.attacks);
 });

@@ -4,7 +4,7 @@ import {WEAPON_CATALOG} from "./weapons";
 export type Bond={weapon:string;existing?:string;cha:boolean;damage:string};
 export type Familiar={form:string;movement:"fly"|"swim";reaction:boolean};
 export const energies=["","nekrotikus","pszichikai","sugárzó"];
-export const forms=["Pokolfióka (Imp)","Álsárkány","Kvázit","Csontváz","Slaad ebihal","Csodaszfinx","Tündérmanó (Sprite)","Mérges kígyó","Denevér","Macska","Béka","Varjú (holló)","Bagoly","Patkány","Pók","Polip","Rák","Gyík","Sólyom","Csikóhal","Menyét"];
+export const forms=["Pokolfióka (Imp)","Álsárkány","Kvázit","Csontváz","Slaad ebihal","Csodaszfinx","Tündérmanó (Sprite)","Mérges kígyó","Denevér","Macska","Béka","Holló","Bagoly","Patkány","Pók","Polip","Rák","Gyík","Sólyom","Csikóhal","Menyét"];
 export const summonedId="warlock.pact.blade";
 export function cleanBonds(c:Character):Character{
  const b=c.bond,f=c.familiar,d=c.resources?.deathSaves;
@@ -20,7 +20,7 @@ export function pactAttacks(c:Character,attacks:Attack[]):Attack[]{
  const b=c.bond;
  if(!b||!c.prayers?.includes("blade"))return attacks;
  const w=WEAPON_CATALOG.find(x=>x.id===b.weapon&&x.attackType==="melee");
- const extra:Attack[]=!b.existing&&w?[{id:summonedId,name:w.name,weaponId:w.id,attackType:w.attackType,ability:"str",damage:w.damage,damageType:w.damageType,weaponProperties:w.properties,mastery:w.mastery,versatileDamage:w.versatileDamage,bonus:0,proficient:true}]:[];
+ const extra:Attack[]=!b.existing&&w?[{id:summonedId,name:w.name,weaponId:w.id,attackType:w.attackType,ability:"str",damage:w.damage,damageType:w.damageType,weaponProperties:w.properties,weaponNormalRange:w.normalRange,weaponLongRange:w.longRange,mastery:w.mastery,versatileDamage:w.versatileDamage,bonus:0,proficient:true}]:[];
  return [...attacks,...extra].map(a=>bonded(c,a.id)?{...a,name:a.name+" · Paktum",proficient:true,ability:b.cha?"cha":a.ability,damageType:b.damage||a.damageType}:a);
 }
 export function bind(c:Character,weapon:string,existing?:string){

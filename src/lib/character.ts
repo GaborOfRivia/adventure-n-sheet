@@ -200,6 +200,7 @@ export interface Character {
   paladinSenseRounds?: number;
   monkFleetClosed?: boolean;
   monkPalm?: {target:string; days:number};
+  ordinaryWeaponUsed?:boolean;
   monkAttacksUsed?: number;
   monkOtherAction?: boolean;
   monkStunningStrikeUsedThisTurn?: boolean;
@@ -1415,6 +1416,7 @@ export function normalizeCharacter(
     monkPalm: subclasses.monk === "warrior-of-open-hand" && typeof r.monkPalm?.target === "string" &&
       r.monkPalm.target.trim() && Number.isInteger(r.monkPalm.days) && r.monkPalm.days > 0
       ? {target:r.monkPalm.target.trim().slice(0,100),days:Math.min(20,r.monkPalm.days)} : undefined,
+    ordinaryWeaponUsed:r.fighterChampionTurnStarted===true&&r.ordinaryWeaponUsed===true,
     monkAttacksUsed:r.fighterChampionTurnStarted&&Number.isInteger(r.monkAttacksUsed)?Math.max(0,Math.min(8,r.monkAttacksUsed??0)):0,
     monkOtherAction:r.fighterChampionTurnStarted===true&&r.monkOtherAction===true,
     monkStunningStrikeUsedThisTurn: r.monkStunningStrikeUsedThisTurn === true,
