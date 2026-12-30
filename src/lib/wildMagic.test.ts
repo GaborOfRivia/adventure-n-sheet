@@ -47,3 +47,30 @@ it("resolves forced surges even after a check and recharges the daily choice on 
   expect(canTame(applyRest(c,sheet(c),"short"),12)).toBe(false);
   expect(canTame(applyRest(c,sheet(c),"long"),12)).toBe(true);
 });
+
+it("checks once per turn and lets Controlled Chaos select the second result",()=>{
+  let c=mage(14);
+  const values=[20,51,10];
+  const run=()=>resolveWild({c,forced:false,repeat:false,choice:-1,max:20,slots:[],ask:()=>true,
+    log:()=>{},update:fn=>{c=fn(c)},roller:()=>values.shift()!});
+  run();
+  expect(values).toHaveLength(0);
+  expect(c.wildHeal).toBe(10);
+  expect(c.wildShield).toBeUndefined();
+  expect(run()).toBeUndefined();
+  expect(c.wildChecked).toBe(true);
+});
+it("never chains a repeated 01–04 into a new timer",()=>{
+  let c=mage(3);
+  resolveWild({c,forced:false,repeat:true,choice:-1,max:20,slots:[],ask:()=>true,
+    log:()=>{},update:fn=>{c=fn(c)},roller:()=>4});
+  expect(c.wildRepeat).toBeUndefined();
+});
+it("rolls the mandatory spell subtable even for a chosen result",()=>{
+  let c=mage(18);
+  const dice:number[]=[];
+  const message=resolveWild({c,forced:false,repeat:false,choice:14,max:20,slots:[],ask:()=>true,
+    log:()=>{},update:fn=>{c=fn(c)},roller:(_,sides)=>{dice.push(sides);return 2}});
+  expect(dice).toEqual([10]);
+  expect(message).toContain("Tűzgolyó");
+});

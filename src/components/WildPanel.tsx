@@ -17,6 +17,11 @@ export function WildPanel({c,change,busy,choice,select,log}:Props){
   }
   return <section className="ddb-card">
     <strong>Vad mágia</strong>
+    {[
+      ["Ismételt kitörés",c.wildRepeat],["Gyógyulás · 5 ÉP",c.wildHeal],
+      ["Bónuszakciós varázslás",c.wildQuick],["Ellenállás minden sebzésre",c.wildResist],
+      ["+2 VÉ · Varázslövedék elleni immunitás",c.wildShield]
+    ].map(([label,rounds])=>rounds?<p key={label}>{label} · {rounds} kör</p>:null)}
     {c.wildNote&&<p role="status">{c.wildNote}</p>}
     <button type="button" disabled={blocked||c.tidesSpent} aria-pressed={!!c.tidesReady}
       onClick={()=>change(prev=>({...prev,tidesReady:!prev.tidesReady}))}>

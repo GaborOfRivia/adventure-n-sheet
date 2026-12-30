@@ -21,11 +21,12 @@ type Options={
   update:(fn:(prev:Character)=>Character)=>void;
   log:(r:RollResult)=>void;
   ask:(message:string)=>boolean;
+  roller?:typeof wildDie;
 };
-export function resolveWild({c,repeat,forced,choice,max,slots,update,log,ask}:Options){
+export function resolveWild({c,repeat,forced,choice,max,slots,update,log,ask,roller=wildDie}:Options){
   const level=wildLevel(c);
   if(!level)return;
-  const draw=(sides:number,qty=1,label="Vad mágia")=>wildDie(qty,sides,label,log);
+  const draw=(sides:number,qty=1,label="Vad mágia")=>roller(qty,sides,label,log);
   const tame=!repeat&&canTame(c,choice)&&ask("Megszelídített kitörés · "+rangeFor(choice)+"\n"+surgeTable[choice]+"\nFelhasználod a napi választást?");
   if(!repeat){
     if(forced)update(prev=>({...prev,tidesSpent:false,tidesReady:false}));
