@@ -1101,7 +1101,7 @@ export function normalizeCharacter(
             ...(typeof r.concentrationSpell.remainingSeconds === "number" && Number.isFinite(r.concentrationSpell.remainingSeconds) && r.concentrationSpell.remainingSeconds > 0
               ? { remainingSeconds: Math.min(86400, Math.floor(r.concentrationSpell.remainingSeconds)) }
               : {}),
-            extended:r.concentrationSpell.extended===true,
+            ...(r.concentrationSpell.extended===true?{extended:true}:{}),
           ...(r.concentrationSpell.spellId==="swift-quiver"&&[0,1,2].includes(r.concentrationSpell.quiverShots)?{quiverShots:r.concentrationSpell.quiverShots}:{}),
             ...(typeof r.concentrationSpell.slotLevel === "number" && Number.isInteger(r.concentrationSpell.slotLevel) && r.concentrationSpell.slotLevel >= 1 && r.concentrationSpell.slotLevel <= 9
               ? { slotLevel: r.concentrationSpell.slotLevel }
