@@ -1,3 +1,5 @@
+import {BondControls} from "@/components/BondControls";
+import {bonded,pactAttacks,summonedId,type Familiar} from "@/lib/bonds";
 import {PrayerPanel} from "@/components/PrayerPanel";
 import {reconcilePrayers,prayer as invocationRule} from "@/lib/invocations";
 import {PactPanel} from "@/components/PactPanel";
@@ -1125,7 +1127,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [strideId,setStrideId]=useState("");
   const [elementHit,setElementHit]=useState<{type:string;critical:boolean;own:boolean;confirmed:boolean}|null>(null);
   const strikeBlock=artsBlock(character);
-  const strikes=[...monkStrikes(character,activeAttacks(character),monkLevel,derived.abilities.str.modifier,derived.abilities.dex.modifier,{ability:strikeAbility,dice:strikeDice,type:strikeType})];
+  const strikes=pactAttacks(character,[...monkStrikes(character,activeAttacks(character),monkLevel,derived.abilities.str.modifier,derived.abilities.dex.modifier,{ability:strikeAbility,dice:strikeDice,type:strikeType})]);
   const charmWard=devoted(character,7)&&derived.paladinAura.active;
   const nimbus=devoted(character,20)&&derived.paladinAura.active&&!!character.nimbusRounds;
   const fifthSlot=derived.spellSlots.find(s=>s.level===5);
@@ -1147,8 +1149,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const hasWarMagic = hasEldritchKnightWarMagic(character);
   const warMagicSource = warMagicSourceChoice === "surge" && !character.fighterActionSurgeUsedThisTurn ? "normal" : warMagicSourceChoice;
   const warMagicOwnTurn = hasWarMagic && character.fighterChampionTurnStarted === true;
-  const trackMonk= (monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0)&&!hasWarMagic&&character.fighterChampionTurnStarted===true;
-  const budget=attackBudget(character);
+  const trackMonk= (warlockLevel(character)>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0)&&!hasWarMagic&&character.fighterChampionTurnStarted===true;
+  const budget=attackBudget(character,strikes.some(a=>bonded(character,a.id)));
   useEffect(()=>{
     if(character.concentrationSpell?.spellId==="hunters-mark"&&(character.hp.current<=0||hasIncapacitatingCondition(character.conditions)))
       setCharacter(prev=>prev.concentrationSpell?.spellId==="hunters-mark"?{...prev,concentrationSpell:undefined}:prev);
@@ -2270,7 +2272,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       ...current,
       paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,
         paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
-      monkAttacksUsed:0,monkOtherAction:false,
+      ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,
       fighterEldritchStrikeTargets: (current.fighterEldritchStrikeTargets ?? []).map(mark => ({ ...mark, turnStartsRemaining: mark.turnStartsRemaining - 1 })).filter(mark => mark.turnStartsRemaining > 0),
       psiWarriorStrikeUsedThisTurn: false,
       monkStunningStrikeUsedThisTurn: false,
@@ -2305,7 +2307,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setSmiteHit(null);
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
-    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
+    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
     setHandHit(null);setHandTarget("");setPalmPlane(false);
@@ -3188,7 +3190,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false,quickHand=false,scroll=false,psionic=false,freeDragon=false,invocation="") {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false,quickHand=false,scroll=false,psionic=false,freeDragon=false,invocation="",familiar?:Familiar) {
     if(invocation){
       if(!character.prayers?.includes(invocation)||invocationRule(invocation)?.spell!==spell.id||character.barbarianRageActive||pendingRolls>0||!rollReady)return;
       if(invocation==="depths"&&character.depthsSpent)return;
@@ -3436,6 +3438,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
     if (warMagicAttackSource) setCharacter(current => warMagicMode === "improved" ? consumeEldritchKnightImprovedWarMagic(current, warMagicAttackSource, spell) : consumeEldritchKnightAttack(current, warMagicAttackSource, spell));
     else if (normalEldritchKnightActionSpell) setCharacter(current => ({ ...current, turnActionUsage: { action: true, bonusAction: current.turnActionUsage?.bonusAction ?? false, reaction: current.turnActionUsage?.reaction ?? false } }));
+    if(invocation==="chain"&&familiar)setCharacter(prev=>({...prev,familiar}));
     if(invocation==="depths")setCharacter(prev=>({...prev,depthsSpent:true}));
       const effectiveLevel=(slot?.level??spell.level)+Number(twin);
     if(mageTier){
@@ -4579,7 +4582,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const attacker=blessWeapon?sanctify(character,attack):character;
     if(blessWeapon&&attacker===character){setRollError("A Szent fegyver most nem aktiválható.");return;}
     const countMonk=!sudden&&!extraLight&&trackMonk&&attackActionType==="action";
-    if(countMonk&&!canAttack(character)){setRollError("Nincs több támadásod ebben az akcióban.");return;}
+    if(countMonk&&!canAttack(character,!!bonded(character,attack.id))){setRollError("Nincs több támadásod ebben az akcióban.");return;}
     const trackedEldritchKnightAction = !sudden && !extraLight && warMagicOwnTurn && attackActionType === "action";
     const countedWarMagicSource = trackedEldritchKnightAction && warMagicSource !== "extra" ? warMagicSource : undefined;
     if (hasWarMagic && character.combatActive && attackActionType === "action" && !warMagicOwnTurn) {
@@ -4712,6 +4715,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         const tracked = countedWarMagicSource ? consumeEldritchKnightAttack(current, countedWarMagicSource) : current;
         return {
           ...recordMonkAttack(closeShadowStrike(tracked, usesShadowStepAdvantage), countMonk, fistBonus && flurryAvailable),
+          ...(countMonk&&warlockLevel(tracked)>0&&!bonded(tracked,attack.id)?{ordinaryWeaponUsed:true}:{}),
           ...(psychicBlade&&isOnOwnTurn?{soulSecond:attackActionType==="action"}:{}),
           ...(quiver?fireShot(tracked,attack):{}),
           ...(sudden?{gloomExtra:undefined,gloomOrigin:undefined}:{}),
@@ -11177,9 +11181,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 dc={8+derived.proficiencyBonus+derived.abilities.cha.modifier} cha={derived.abilities.cha.modifier} plan={metaPlan}
                 ward={mindWard} protect={setMindWard} cast={spell=>void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,true)}
                 roll={async()=>(await performRoll("5d10","Térroppantás · erősebzés","damage"))?.total}/>}
-              {warlockLevel(character)>0&&<PrayerPanel invoke={(id,spellId)=>{
+              {warlockLevel(character)>0&&<PrayerPanel invoke={(id,spellId,familiar)=>{
             const spell=contentSpells.find(s=>s.id===spellId);
-            if(spell)void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,false,false,id);
+            if(spell)void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,false,false,id,familiar);
           }} c={character} change={setCharacter} spells={contentSpells} feats={feats} known={knownIds}/>}
           {warlockLevel(character)>0&&<PactPanel c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0} notice={setSpellCastNotice}/>}
               {mageTier>0&&<MagePanel c={character} d={derived} change={setCharacter} busy={pendingRolls>0} plan={metaPlan} select={planMeta} element={metaElement} setElement={setMetaElement} notice={mageNotice}/>}
@@ -11461,7 +11465,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         barbarianZealotFanaticalFocusUsedThisRage: false,
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
-                      ...(hasWarMagic||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true, monkAttacksUsed:0,monkOtherAction:false } : {}),
+                      ...(hasWarMagic||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true, ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),
                     paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,
@@ -11501,7 +11505,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
                   setSupportNotice("");
                   setSupportConfirmed(false);
-                  setCharacter((current) => ({ ...current, monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowStepMeleeAdvantage:false, monkShadowDarknessMoveAvailable:current.concentrationSpell?.spellId==="darkness" && !!current.monkShadowDarknessActive && !!current.monkShadowDarknessMapMarkerId, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined, monkCloakRounds:Math.max(0,(current.monkCloakRounds??0)-1),monkElementRounds:Math.max(0,(current.monkElementRounds??0)-1),monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn: false, monkMercyHandOfHarmUsedThisTurn: false, monkSelfRestorationUsedThisTurn: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false, monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1) }));
+                  setCharacter((current) => ({ ...current, monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowStepMeleeAdvantage:false, monkShadowDarknessMoveAvailable:current.concentrationSpell?.spellId==="darkness" && !!current.monkShadowDarknessActive && !!current.monkShadowDarknessMapMarkerId, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined, monkCloakRounds:Math.max(0,(current.monkCloakRounds??0)-1),monkElementRounds:Math.max(0,(current.monkElementRounds??0)-1),ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn: false, monkMercyHandOfHarmUsedThisTurn: false, monkSelfRestorationUsedThisTurn: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false, monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1) }));
     setElementHit(null);setStrideName("");setStrideId("");
     setHandHit(null);setHandTarget("");setPalmPlane(false);
                   setMercyHit(undefined); setMonkMercyHarmHitConfirmed(false);
@@ -12063,6 +12067,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 {character.nimbusSpent&&<button type="button" disabled={!fifthSlot||holyNimbus(character,fifthSlot)===character} onClick={()=>{if(fifthSlot)setCharacter(prev=>holyNimbus(prev,fifthSlot));}}>Visszatöltés · 5. szintű varázslathely</button>}
               </>}
             </div>}
+            {warlockLevel(character)>0&&<BondControls c={character} change={setCharacter} dc={8+derived.proficiencyBonus+derived.abilities.cha.modifier} busy={pendingRolls>0} notice={setSpellCastNotice}/>}
             {strikes.length === 0 ? (
               <p className="ddb-muted">Ehhez a karakterhez még nincs támadás felvéve.</p>
             ) : (
@@ -12195,7 +12200,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                           <small>{brutalStrikeUsedThisTurn ? "Ebben a körben már kiválasztottad a Brutális csapást." : "Aktív Vakmerő támadás szükséges."} A sebzésgombot csak találat után használd; a kiválasztott hatást a célponton kézzel kell követni.</small>
                         </div>
                       )}
-                      {attack.id!==fistId&&<details className="ddb-weapon-details">
+                      {attack.id!==summonedId&&attack.id!==fistId&&<details className="ddb-weapon-details">
                         <summary>Fegyvertulajdonságok és mesteri tulajdonság</summary>
                         <div className="ddb-inline-editor">
                           <label className="ddb-inline-edit">
@@ -12500,7 +12505,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                     })()}
                     <button
                       type="button"
-                      disabled={(trackMonk&&(attackActionTypes[attack.id]??"action")==="action"&&!canAttack(character))||(attack.id===fistId&&attackActionTypes[attack.id]==='bonusAction'&&fistBonusBlocked)||!rollReady || pendingRolls > 0 || (hasWarMagic && (attackActionTypes[attack.id] ?? "action") === "action" && ((character.combatActive && !warMagicOwnTurn) || (warMagicOwnTurn && warMagicSource !== "extra" && !canUseEldritchKnightAttackAction(character, warMagicSource))))}
+                      disabled={(trackMonk&&(attackActionTypes[attack.id]??"action")==="action"&&!canAttack(character,!!bonded(character,attack.id)))||(attack.id===fistId&&attackActionTypes[attack.id]==='bonusAction'&&fistBonusBlocked)||!rollReady || pendingRolls > 0 || (hasWarMagic && (attackActionTypes[attack.id] ?? "action") === "action" && ((character.combatActive && !warMagicOwnTurn) || (warMagicOwnTurn && warMagicSource !== "extra" && !canUseEldritchKnightAttackAction(character, warMagicSource))))}
                       onClick={() => void performAttackRoll(attack)}
                     >
                       {attack.id===fistId&&attackActionTypes[attack.id]==="bonusAction"&&flurryAvailable?"Sorozatütés":"Támadás"}

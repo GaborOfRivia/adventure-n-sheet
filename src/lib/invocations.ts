@@ -1,3 +1,4 @@
+import {cleanBonds} from "./bonds";
 import type {Character} from "./character";
 import {pactLimits,warlockLevel} from "./warlock";
 
@@ -62,5 +63,5 @@ export function reconcilePrayers(c:Character):Character{
  const next={...c,pactTricks:tricks};
  const valid:string[]=[];
  for(const key of c.prayers??[])if(valid.length<limits.invocations&&eligible(next,key,valid))valid.push(key);
- return {...next,prayers:valid,...(!valid.includes("tome")?{tomeTricks:[],tomeRituals:[]}: {})};
+ return cleanBonds({...next,prayers:valid,...(!valid.includes("tome")?{tomeTricks:[],tomeRituals:[]}: {})});
 }

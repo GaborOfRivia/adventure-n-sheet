@@ -200,6 +200,7 @@ export interface Character {
   paladinSenseRounds?: number;
   monkFleetClosed?: boolean;
   monkPalm?: {target:string; days:number};
+  ordinaryWeaponUsed?:boolean;
   monkAttacksUsed?: number;
   monkOtherAction?: boolean;
   monkStunningStrikeUsedThisTurn?: boolean;
@@ -341,6 +342,8 @@ export interface Character {
   tidesSpent?:boolean;
   tamedSpent?:boolean;
   tidesReady?:boolean;
+  bond?:import("./bonds").Bond;
+  familiar?:import("./bonds").Familiar;
   prayers?:string[];
   pactTricks?:string[];
   tomeTricks?:string[];
@@ -1413,6 +1416,7 @@ export function normalizeCharacter(
     monkPalm: subclasses.monk === "warrior-of-open-hand" && typeof r.monkPalm?.target === "string" &&
       r.monkPalm.target.trim() && Number.isInteger(r.monkPalm.days) && r.monkPalm.days > 0
       ? {target:r.monkPalm.target.trim().slice(0,100),days:Math.min(20,r.monkPalm.days)} : undefined,
+    ordinaryWeaponUsed:r.fighterChampionTurnStarted===true&&r.ordinaryWeaponUsed===true,
     monkAttacksUsed:r.fighterChampionTurnStarted&&Number.isInteger(r.monkAttacksUsed)?Math.max(0,Math.min(8,r.monkAttacksUsed??0)):0,
     monkOtherAction:r.fighterChampionTurnStarted===true&&r.monkOtherAction===true,
     monkStunningStrikeUsedThisTurn: r.monkStunningStrikeUsedThisTurn === true,
@@ -1517,6 +1521,7 @@ export function normalizeCharacter(
     imploded:r.imploded===true,
     depthsSpent:r.depthsSpent===true,
     pactRiteSpent:r.pactRiteSpent===true,
+    bond:r.bond,familiar:r.familiar,
     prayers:picks(r.prayers,10),
     pactTricks:picks(r.pactTricks,4),
     tomeTricks:picks(r.tomeTricks,3),
@@ -1694,7 +1699,7 @@ export function reconcileMonkState(c: Character, previous?: Character): Characte
   if (level<18) next.monkSuperiorDefenseRounds=0;
   if (level<10) next.monkSelfRestorationUsedThisTurn=false;
   if (level<5) next.monkStunningStrikeUsedThisTurn=false;
-  if (!level && !c.classLevels.some(x=>x.classId==="paladin")) {next.monkAttacksUsed=0;next.monkOtherAction=false;}
+  if (!level && !c.classLevels.some(x=>x.classId==="paladin"||x.classId==="warlock")) {next.monkAttacksUsed=0;next.monkOtherAction=false;}
   return next;
 }
 
