@@ -37,6 +37,7 @@ export function paint(canvas:HTMLCanvasElement,faces:Triangle[],yaw:number,top=f
   const frame=ctx.createImageData(canvas.width,canvas.height);
   frame.data.set(raster(faces,canvas.width,canvas.height,yaw,top,tableTilt));
   ctx.putImageData(frame,0,0);
+  return frame.data.some((value,index)=>index%4===3&&value!==0);
 }
 
 export async function exportModel(faces:Triangle[]){

@@ -40,7 +40,36 @@ try{
     await page.locator(".ans-shared-map").waitFor();
     assert.equal(await page.getByRole("button",{name:"Szobatéma",exact:true}).count(),0);
     await context.close();
-    console.log("Passed "+width+"x"+height+": picker, accent, scenery, local camera and player control isolation");
+    if(width!==320){
+    const viewToggle=page.getByRole("button",{name:"2.5D"});
+    if(await viewToggle.getAttribute("aria-pressed")!=="true")await viewToggle.click();
+    const tokens=page.locator('button[title="Tokenek"]');
+    if(!await tokens.isVisible())await page.locator(".ans-map-more").click();
+    await tokens.click();
+    const name=width===390?"Mivera":"Myna";
+    const card=page.locator(".mini-card").filter({hasText:name});
+    await card.waitFor();
+    await page.screenshot({path:"room-theme-screenshots/"+width+"-gallery.png"});
+    await page.locator(".mini-find input[type=search]").fill(name);
+    assert.equal(await page.locator(".mini-card").count(),1);
+    await card.click();
+    await page.locator('[aria-label="Mini lerakása"]').click();
+    const figure=page.locator('.ans-token img[data-hero="model"]').first();
+    await figure.waitFor();
+    const visiblePixels=await figure.evaluate(async img=>{
+      await img.decode();
+      const c=document.createElement("canvas");
+      c.width=img.naturalWidth;c.height=img.naturalHeight;
+      const ctx=c.getContext("2d");ctx.drawImage(img,0,0);
+      return ctx.getImageData(0,0,c.width,c.height).data.filter((v,i)=>i%4===3&&v>0).length;
+    });
+    assert.ok(visiblePixels>100,name+" has no visible mesh");
+    await page.screenshot({path:"room-theme-screenshots/"+width+"-mini.png"});
+    await viewToggle.click();
+    await viewToggle.click();
+    await figure.waitFor();
+  }
+  console.log("Passed "+width+"x"+height+": picker, accent, scenery, local camera and player control isolation");
   }
 }finally{await browser.close();}
 

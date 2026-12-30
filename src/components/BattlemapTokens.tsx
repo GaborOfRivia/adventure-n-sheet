@@ -3,9 +3,9 @@ import {MiniBar,MiniVitals,useMiniSheet} from "./MiniVitals";
 import {heroMesh,type Hero} from "./tabletopHeroes";
 import {paint} from "./miniProjection";
 import {PortraitStudio,type PortraitPair} from "./PortraitStudio";
-import {miniKeys,minis,miniUrl,miniPair,type Mini} from "./miniaturePack";
+import {minis,miniPair,type Mini} from "./miniaturePack";
 
-import { Fragment, useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
+import { Fragment, useMemo, useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { displayedMedia, readTokens, saveTokens, transferStoredToken, tokenMedia, tokenProjection, unprojectMapPoint, TOKEN_ACCEPT, type MapToken, type TokenMedia } from "./battlemapTokens";
 import {barriersAtElevation,footprintRadius,moveWithCollision,overlapsBarrier,type Barrier} from "./battlemapCollision";
 import {elevationPatch,elevationPixels,tokenDistance,tokenElevation,tokenMovementMode,MAX_ELEVATION,type ElevationMode} from "./battlemapElevation";
@@ -54,6 +54,8 @@ export function useMapTokens(key:string|null) {
 type Controller=ReturnType<typeof useMapTokens>;
 export function TokenPanel({campaign,control,size,grid,barriers=[],beginPlacement}:{campaign?:string;beginPlacement?:Place;control:Controller;size:Dimensions;grid:Grid;barriers?:readonly Barrier[]}){
   const t=control.selected;
+  const [gallery,openGallery]=useState(!t);
+  useEffect(()=>{openGallery(!t?.id);},[t?.id]);
   const [targetId,setTargetId]=useState("");
   const target=control.tokens.find(other=>other.id===targetId&&other.id!==t?.id);
   const distance=t&&target?tokenDistance(t,target,grid.size):null;
@@ -116,28 +118,21 @@ export function TokenPanel({campaign,control,size,grid,barriers=[],beginPlacemen
     control.setMessage("");control.patch(t.id,{[slot]:media,...(slot==="standee"?{hero:undefined,model:undefined}:{})});
   }
   return <section className="ans-token-panel" aria-label="Tokenek beállításai">
-    <div className="ans-token-tools">
+    <div className="mini-nav">
+      <button type="button" aria-pressed={gallery} onClick={()=>openGallery(true)}>Figuratár</button>
+      <button type="button" aria-pressed={!gallery} onClick={()=>openGallery(false)}>Asztalon · {control.tokens.length}</button>
+    </div>
+    <div className="ans-token-tools" hidden={gallery} style={gallery?{display:"none"}:undefined}>
       <button type="button" className="ans-map-button" disabled={!control.ready} onClick={add}>Új token</button>
       <select aria-label="Token kiválasztása" value={control.selection} onChange={e=>control.select(e.target.value)}>
         <option value="">Token kiválasztása</option>{control.tokens.map(token=><option key={token.id} value={token.id}>{token.name||"Névtelen token"}</option>)}
       </select>
     </div>
-    {t&&control.binding&&<MiniVitals key={t.id} binding={control.binding} id={t.id} display={{campaign,hero:t.hero}}/>}
-    {control.ready&&beginPlacement&&<MiniShelf selected={t} place={beginPlacement} patch={p=>{if(t)control.patch(t.id,p);}}/>}
-    {control.ready&&<PortraitStudio place={addMini}/>}
-    <details>
-      <summary style={{cursor:"pointer",padding:"5px 0"}}>Minik</summary>
-      <div className="ans-token-tools">
-        {miniKeys.map(kind=><button type="button" className="ans-map-button" key={kind}
-          disabled={!control.ready||creating} onClick={()=>void addMini(kind)}
-          aria-label={minis[kind]+" hozzáadása"} style={{height:"auto",display:"inline-flex",flexDirection:"column",gap:3,padding:6}}>
-          <img alt="" src={miniUrl(kind,false)} width={40} height={60} draggable={false}/>
-          <span>{minis[kind]}</span>
-        </button>)}
-      </div>
-    </details>
+    {!gallery&&t&&control.binding&&<MiniVitals key={t.id} binding={control.binding} id={t.id} display={{campaign,hero:t.hero}}/>}
+    {gallery&&control.ready&&<div className="mini-studio"><PortraitStudio place={addMini}/></div>}
+    {control.ready&&beginPlacement&&<MiniShelf gallery={gallery} creating={creating} addMini={kind=>void addMini(kind)} selected={t} place={beginPlacement} patch={p=>{if(t)control.patch(t.id,p);}}/>}
     {!control.ready&&<span role="status">Tokenek betöltése…</span>}
-    {t&&<div className="ans-token-fields">
+    {!gallery&&t&&<div className="ans-token-fields">
       <label>Név <input value={t.name} maxLength={70} onChange={e=>control.patch(t.id,{name:e.target.value})}/></label>
       <details>
         <summary>Ellenfél · HP és védelmek</summary>
@@ -167,30 +162,41 @@ export function TokenPanel({campaign,control,size,grid,barriers=[],beginPlacemen
       <div className="ans-altitude-controls"><button type="button" className="ans-map-button" onClick={()=>setHeight(tokenElevation(t)+5,tokenMovementMode(t)==="hovering"?"hovering":"flying")}>+5 láb</button><button type="button" className="ans-map-button" onClick={()=>setHeight(tokenElevation(t)-5,tokenMovementMode(t)==="hovering"?"hovering":"flying")}>−5 láb</button><button type="button" className="ans-map-button" onClick={()=>setHeight(0,"ground")}>Leszállás</button></div>
       <label>Távolság mérése <select value={target?.id??""} onChange={e=>setTargetId(e.target.value)}><option value="">Célpont kiválasztása</option>{control.tokens.filter(other=>other.id!==t.id).map(other=><option key={other.id} value={other.id}>{other.name}</option>)}</select></label>
       {distance&&<output className="ans-distance">Vízszintes: {distance.horizontal.toFixed(1)} láb · Függőleges: {distance.vertical.toFixed(1)} láb · Térbeli: {distance.spatial.toFixed(1)} láb <small>(5 láb/mező, geometriai távolság)</small></output>}
-      <button type="button" className="ans-map-button" onClick={()=>{if(control.binding?.sheet?.c.linkedMiniId===t.id&&!control.binding.update(c=>({...c,linkedMiniId:undefined,miniDisplay:undefined})))return;control.change(prev=>prev.filter(token=>token.id!==t.id));control.select("");}}>Token eltávolítása</button>
+      <button type="button" className="ans-map-button" onClick={()=>{if(!window.confirm("Eltávolítod a térképről? "+t.name))return;if(control.binding?.sheet?.c.linkedMiniId===t.id&&!control.binding.update(c=>({...c,linkedMiniId:undefined,miniDisplay:undefined})))return;control.change(prev=>prev.filter(token=>token.id!==t.id));control.select("");}}>Token eltávolítása</button>
     </div>}
     {control.message&&<span role="alert">{control.message}</span>}
   </section>;
 }
 // Share geometry across matching copies. Keep only a small number of palettes in memory.
 const meshes=new Map<string,ReturnType<typeof heroMesh>>();
-function TableFigure({hero,model,camera,rotation,width}:{hero?:Hero;model?:MapToken["model"];camera:MapCamera;rotation:number;width:number}){
-  const ref=useRef<HTMLCanvasElement>(null);
-  const resolution=width>135?240:width>65?144:96;
+function TableFigure({hero,model,camera,rotation,width,fallback,name}:{fallback?:TokenMedia;name:string;hero?:Hero;model?:MapToken["model"];camera:MapCamera;rotation:number;width:number}){
+  const resolution=width>135?288:width>65?192:128;
   const {type,cloth,rim}=hero??{type:'raven' as const,cloth:0,rim:0};
-  useEffect(()=>{
-    const canvas=ref.current;if(!canvas)return;
-    const key=[type,cloth,rim].join("/");
-    let mesh=model??meshes.get(key);
-    if(!mesh){
-      mesh=heroMesh({type,cloth,rim});
-      if(meshes.size>=6)meshes.delete(meshes.keys().next().value!);
-      meshes.set(key,mesh);
-    }
-    paint(canvas,mesh,-(camera.yaw+rotation)*Math.PI/180,false,(90-camera.tilt)*Math.PI/180);
+  const image=useMemo(()=>{
+    if(typeof document==="undefined")return "";
+    try{
+      const key=[type,cloth,rim].join("/");
+      let mesh=model??meshes.get(key);
+      if(!mesh){
+        mesh=heroMesh({type,cloth,rim});
+        if(meshes.size>=6)meshes.delete(meshes.keys().next().value!);
+        meshes.set(key,mesh);
+      }
+      const canvas=document.createElement("canvas");
+      canvas.width=resolution;
+      canvas.height=Math.round(resolution*1.92);
+      const yaw=(Number.isFinite(camera.yaw)?camera.yaw:0)+(Number.isFinite(rotation)?rotation:0);
+      const tilt=Number.isFinite(camera.tilt)?camera.tilt:50;
+      if(!paint(canvas,mesh,-yaw*Math.PI/180,false,(90-tilt)*Math.PI/180))return "";
+      return canvas.toDataURL("image/png");
+    }catch{return "";}
   },[model,type,cloth,rim,camera.yaw,camera.tilt,rotation,resolution]);
-  return <canvas aria-hidden="true" data-hero={type} width={resolution} height={Math.round(resolution*1.92)}
-    style={{position:"absolute",width:"136%",height:"auto",maxWidth:"none",left:"-18%",top:"100%",transform:"translateY(-71%)",pointerEvents:"none",filter:"drop-shadow(0 3px 2px #15101580)"}}/>;
+  const [failed,setFailed]=useState("");
+  if(!image||failed===image)return <TokenPicture media={fallback} name={name}/>;
+  return <img aria-hidden="true" alt="" draggable={false} data-hero={model?"model":type} src={image}
+    onError={()=>setFailed(image)}
+    style={{position:"absolute",width:width*1.36,height:width*1.36*1.92,maxWidth:"none",maxHeight:"none",
+      left:-width*.18,top:width*(1.65-1.36*1.92*.71),pointerEvents:"none",objectFit:"fill"}}/>;
 }
 
 function TokenPicture({media,name}:{media:TokenMedia|undefined;name:string}){
@@ -232,7 +238,7 @@ export function TokenLayer({control,size,grid,camera,view,viewport,onSelect,visi
         onPointerMove={e=>{e.stopPropagation();const d=drag.current,p=point(e,d?.z);if(locked||!d||d.pointer!==e.pointerId||d.id!==token.id||!p)return;if(Math.hypot(p.x-d.start.x,p.y-d.start.y)*view.scale>4)moved.current=true;const next=moveWithCollision(d.last,{x:d.anchor.x+p.x-d.start.x,y:d.anchor.y+p.y-d.start.y},footprintRadius(grid.size,token.scale),barriers,size,elevationPixels(token,grid.size));d.last=next.point;control.patch(token.id,next.point,false);}}
         onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
         onKeyDown={e=>{const delta:Record<string,Point>={ArrowLeft:{x:-grid.size,y:0},ArrowRight:{x:grid.size,y:0},ArrowUp:{x:0,y:-grid.size},ArrowDown:{x:0,y:grid.size}};if(locked)return;if(delta[e.key]){e.preventDefault();e.stopPropagation();const p=delta[e.key];const next=moveWithCollision(token,{x:token.x+p.x,y:token.y+p.y},footprintRadius(grid.size,token.scale),barriers,size,elevationPixels(token,grid.size));control.patch(token.id,next.point);onMoveEnd?.(token.id,token,next.point);}}}>
-        {tilted&&(token.hero||token.model)?<TableFigure model={token.model} hero={token.hero} camera={camera} rotation={token.rotation} width={width}/>:
+        {tilted&&(token.hero||token.model)?<TableFigure fallback={displayedMedia(token,camera)} name={token.name} model={token.model} hero={token.hero} camera={camera} rotation={token.rotation} width={width}/>:
           <TokenPicture media={displayedMedia(token,camera)} name={token.name}/>} 
       </button>
       {control.binding?.sheet?.c.linkedMiniId===token.id&&<MiniBar sheet={control.binding.sheet} left={left} top={top-width*(tilted?1.65:.5)-5} width={width}/>}
