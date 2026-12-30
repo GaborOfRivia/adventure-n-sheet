@@ -3484,7 +3484,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               ...(arrowsLeft?{arrowsLeft,slotLevel:slot?.level??2}:{}),
               remainingSeconds: timedDurationSeconds ?? 315360000,
               ...(tracksGlyph ? { permanent: true, slotLevel: slot?.level ?? spell.level, glyphMode: "explosive" as const, glyphTrigger: "", glyphTriggered: false } : {}),
-              ...(spell.id === "aid" ? { slotLevel: slot?.level ?? spell.level, hpBonus: aidHitPointBonuseffectiveLevel } : {}),
+              ...(spell.id === "aid" ? { slotLevel: slot?.level ?? spell.level, hpBonus: aidHitPointBonus(effectiveLevel) } : {}),
               ...(spell.id === "fire-shield" ? { targetIsSelf: true } : {}),
               ...(spell.id === "forbiddance" ? { damageType: "radiant" as DamageType, creatureTypes: [] as Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead"> } : {}),
               ...(spell.id === "guardian-of-faith" ? { damageDealt: 0 } : {}),
