@@ -3,7 +3,7 @@ import {defaultCharacter,normalizeCharacter,type Character} from "./character";
 import {applyRest,deriveSheet} from "./engine";
 import {BUILTIN_CONTENT} from "./content";
 import {sorcererList} from "./sorcerer-list";
-import {book,learn,points,convert,restore,awaken,quote,innateId,mageKit,meta} from "./sorcerer";
+import {mageTargets,book,learn,points,convert,restore,awaken,quote,innateId,mageKit,meta} from "./sorcerer";
 
 const mage=(level:number):Character=>({...defaultCharacter(),classId:"sorcerer",level,classLevels:[{classId:"sorcerer",level}],subclasses:{},conditions:[],hp:{current:20,max:20,temp:0},equipment:[],attacks:[],turnActionUsage:{action:false,bonusAction:false,reaction:false}});
 const sheet=(c:Character)=>deriveSheet(c,BUILTIN_CONTENT);
@@ -76,4 +76,11 @@ it("persists one starting package",()=>{
  expect(a.attacks.length).toBe(3);
  expect(a.equipment?.length).toBe(5);
  expect(mageKit(a,"B")).toBe(a);
+});
+
+it("retains the additional Twinned Spell target on concentration spells",()=>{
+ expect(mageTargets("hold-person",2,3)).toBe(2);
+ expect(mageTargets("banishment",4,6)).toBe(3);
+ expect(mageTargets("chain-lightning",6,7)).toBe(5);
+ expect(mageTargets("fireball",3,4)).toBeUndefined();
 });
