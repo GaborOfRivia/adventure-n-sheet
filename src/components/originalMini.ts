@@ -1,3 +1,4 @@
+import {carvedSurface,lightRig,type Finish} from "./carvedMini";
 import * as THREE from "three";
 import {GLTFLoader} from "three/examples/jsm/loaders/GLTFLoader.js";
 import {isIncluded,type Source} from "./builtInMinis";
@@ -33,11 +34,12 @@ async function load(source:Source){
   const rim=new THREE.DirectionalLight(0xdce9ff,1.6);
   rim.position.set(3,3,-4);
   scene.add(pivot,key,rim,new THREE.HemisphereLight(0xffffff,0xdfd5c9,1.65));
-  return {scene,pivot};
+  return {scene,pivot,key,rim,surface:carvedSurface(pivot)};
 }
 type Asset=Awaited<ReturnType<typeof load>>;
 const cache=new Map<Source,Promise<Asset>>();
-function dispose({scene}:Asset){
+function dispose({scene,surface}:Asset){
+  surface.apply(false);surface.dispose();
   const textures=new Set<THREE.Texture>();
   scene.traverse(obj=>{
     if(!(obj instanceof THREE.Mesh))return;
@@ -49,7 +51,7 @@ function dispose({scene}:Asset){
   });
   for(const t of textures){t.dispose();t.image?.close?.();}
 }
-export async function renderOriginal(source:Source,width:number,yaw:number,tilt:number){
+export async function renderOriginal(source:Source,width:number,yaw:number,tilt:number,finish?:Finish){
   let pending=cache.get(source);
   if(!pending){
     pending=load(source);
@@ -73,6 +75,8 @@ export async function renderOriginal(source:Source,width:number,yaw:number,tilt:
   camera.position.set(0,10*Math.sin(tilt),10*Math.cos(tilt));
   camera.rotation.x=-tilt;
   asset.pivot.rotation.y=yaw;
+  asset.surface.apply(!!finish);
+  lightRig(asset.key,asset.rim,finish);
   renderer.render(asset.scene,camera);
   const result=renderer.domElement.toDataURL("image/png");
   if(result==="data:,"||renderer.getContext().isContextLost())throw Error("Empty frame");

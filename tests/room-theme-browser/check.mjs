@@ -68,6 +68,7 @@ try{
     await viewToggle.click();
     await figure.waitFor();
   }
+    if(width!==320)await checkCarving(page,width);
     await page.goto(url+"?player");
     await page.locator(".ans-shared-map").waitFor();
     assert.equal(await page.getByRole("button",{name:"Szobatéma",exact:true}).count(),0);
@@ -228,4 +229,62 @@ async function checkMap(page,context,width,height){
     await fittedPixels("gpu-fallback");
   }
   console.log("Passed "+width+"x"+height+": 8K map pixels, zoom gestures, camera orbit, pan, fit and control hit tests");
+}
+
+async function checkCarving(page,width){
+  // Small stone-tile fixture keeps the two real bundled models legible at fit zoom.
+  const data=await page.evaluate(()=>{
+    const canvas=document.createElement("canvas");canvas.width=490;canvas.height=350;
+    const c=canvas.getContext("2d");c.fillStyle="#42382d";c.fillRect(0,0,490,350);
+    for(let i=0;i<35;i++){
+      const x=i%7*70,y=Math.floor(i/7)*70;
+      const stone=c.createLinearGradient(x,y,x+60,y+70);
+      stone.addColorStop(0,"#b5a48a");stone.addColorStop(1,"#82735f");
+      c.fillStyle=stone;c.beginPath();c.roundRect(x+1,y+1,68,68,5);c.fill();
+      c.strokeStyle="#dcc9aa";c.stroke();
+    }
+    return canvas.toDataURL().split(",")[1];
+  });
+  await page.locator('input[aria-label="Térképfájl"]').setInputFiles({name:"Udvar.png",mimeType:"image/png",buffer:Buffer.from(data,"base64")});
+  await page.locator('.ans-map-file[title="Udvar.png"]').waitFor({state:"attached"});
+  const view=page.locator(".ans-map-viewport");
+  await page.locator(".ans-map-plane").waitFor();
+  const toggle=page.getByRole("button",{name:"2.5D"});
+  if(await toggle.getAttribute("aria-pressed")!=="true")await toggle.click();
+  const fit=page.getByRole("button",{name:"Illesztés"});
+  await fit.click();
+  for(const name of ["Myna","Mivera"]){
+    const tokens=page.locator('button[title="Tokenek"]');
+    if(!await tokens.isVisible())await page.locator(".ans-map-more").click();
+    await tokens.click();
+    await page.getByRole("button",{name:"Figuratár"}).click();
+    await page.locator(".mini-card").filter({hasText:name}).click();
+    const box=await view.boundingBox();
+    const dx=Math.min(box.width,box.height*1.65)*.105;
+    await page.locator('[aria-label="Mini lerakása"]').click({position:{x:box.width/2+(name==="Myna"?-dx:dx),y:box.height*.55}});
+    await page.locator('.ans-token[aria-label="'+name+'"] img[data-original=true]').waitFor();
+    if(name==="Myna"){
+      await page.locator(".ans-token").first().click();
+      await page.getByLabel(/Figura forgatása/).fill("155");
+      await page.getByRole("button",{name:"Eszközpanel bezárása"}).click();
+    }
+  }
+  const check=async mode=>{
+    await page.waitForFunction(m=>document.querySelectorAll('.ans-token img[data-original=true][data-finish="'+m+'"]').length===2,mode);
+    await page.locator(".ans-token img").evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
+  };
+  await check("carved");
+  await page.locator('button[title="Kamera"]').click();
+  const carve=page.getByRole("button",{name:"Faragott minik"});
+  await carve.click();await check("normal");
+  await carve.click();
+  const low=page.getByRole("button",{name:"Takarékos mód"});
+  await low.click();await check("low");
+  await low.click();await check("carved");
+  await page.getByRole("button",{name:"Eszközpanel bezárása"}).click();
+  for(const size of width===390?[[844,390],[390,844]]:[[1440,900]]){
+    await page.setViewportSize({width:size[0],height:size[1]});
+    await fit.click();await check("carved");
+    await page.screenshot({path:"room-theme-screenshots/carved-"+size[0]+".png"});
+  }
 }

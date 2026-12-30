@@ -141,6 +141,14 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const landscape=useMemo(()=>terrain.objects.filter(o=>o.kind==="landscape"),[terrain.objects]);
   const [collisionEnabled,setCollisionEnabled]=useState(true);
   const barriers=useMemo(()=>collisionEnabled?terrainBarriers(terrain.objects):[],[collisionEnabled,terrain.objects]);
+  const [carved,setCarved]=useState(()=>{try{return localStorage.getItem("ans.mini.carved")!=="0";}catch{return true;}});
+  const [low,setLow]=useState(()=>{try{return localStorage.getItem("ans.mini.low")==="1";}catch{return false;}});
+  useEffect(()=>{
+    try{
+      localStorage.setItem("ans.mini.carved",carved?"1":"0");
+      localStorage.setItem("ans.mini.low",low?"1":"0");
+    }catch{/* Private browsing may disable storage. */}
+  },[carved,low]);
   const [cameraOpen,setCameraOpen] = useState(false);
   const [panMode,setPanMode]=useState(false),[toolsOpen,setToolsOpen]=useState(false);
   const [rasterReadyUrl,setRasterReadyUrl]=useState("");
@@ -591,6 +599,8 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
       <label>Y eltolás <input type="number" min={-300} max={300} value={grid.y} onChange={event=>updateGrid({y:Number(event.target.value)})} /></label>
     </div>}
     {camera.mode==="tilted"&&cameraOpen&&<div className="ans-map-grid-controls ans-map-camera-controls">
+      <button type="button" className="ans-map-button" aria-pressed={carved} onClick={()=>setCarved(v=>!v)}>Faragott minik</button>
+      <button type="button" className="ans-map-button" disabled={!carved} aria-pressed={carved&&low} onClick={()=>setLow(v=>!v)}>Takarékos mód</button>
       <label>Dőlésszög <input type="range" min={20} max={70} value={camera.tilt} onChange={event=>updateCamera({tilt:Number(event.target.value)})} /> <span>{camera.tilt}°</span></label>
       <label>Forgatás <input type="range" min={-180} max={180} value={camera.yaw} onChange={event=>updateCamera({yaw:Number(event.target.value)})} /> <span>{camera.yaw}°</span></label>
       <label>Maketthatás <input type="range" min={0} max={100} value={miniature} onChange={event=>setMiniature(Number(event.target.value))} /> <span>{miniature}%</span></label>
@@ -640,7 +650,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
         </div>
       </div>}
       {size&&<TerrainLayer control={terrain} size={size} camera={camera} view={view} grid={grid} viewport={viewport} editing={terrainOpen} shadowAngle={shadowAngle} shadowLength={lighting==="dusk"?2:lighting==="day"?.65:0} shadowOpacity={shadows&&lighting!=="night"?.35*lightStrength/100:0}/>}
-      {size&&<TokenLayer control={tokenControl} size={size} grid={grid} camera={camera} view={view} viewport={viewport} onSelect={()=>{if(!drawerOpen)setTokenOpen(true);}} barriers={barriers} locked={transferring||!!draft} onMoveEnd={portalMove} visible={vision.vision?t=>{const d=vision.vision?.detections.get(t.id);return !!d&&d!=="tremorsense";}:undefined}/>}
+      {size&&<TokenLayer finish={carved?{light:room.theme.light.main,low}:undefined} control={tokenControl} size={size} grid={grid} camera={camera} view={view} viewport={viewport} onSelect={()=>{if(!drawerOpen)setTokenOpen(true);}} barriers={barriers} locked={transferring||!!draft} onMoveEnd={portalMove} visible={vision.vision?t=>{const d=vision.vision?.detections.get(t.id);return !!d&&d!=="tremorsense";}:undefined}/>}
       {size&&<BattlemapVfxLayer control={vfx} size={size} camera={camera} view={view}/>}
       {size&&<LightingLayer control={{...localLights,lights:sceneLights}} tokens={tokenControl.tokens} terrain={terrain.objects} size={size} camera={camera} view={view} mode={lighting} strength={lightStrength} editing={lightingOpen} sight={vision.vision?.special}/> }
       {size&&vision.vision&&<VisionLayer vision={vision.vision} cells={vision.remember?vision.cells:[]} tokens={tokenControl.tokens} size={size} camera={camera} view={view}/> }
