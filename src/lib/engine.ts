@@ -960,6 +960,8 @@ export function deriveSheet(
   const starryFormActive = isCircleOfTheStars && starsDruidLevel >= 3 && character.druidStarryFormActive === true;
   const starryConstellation = character.druidStarryFormConstellation ?? "archer";
   const damageResistances: string[] = [];
+  const wild=character.subclasses?.sorcerer==="wild-magic-sorcery"&&(classLevelMap.sorcerer??0)>=3;
+  if(wild&&character.wildResist)damageResistances.push(...DAMAGE_TYPES);
   const dragon=dragonLevel(character);
   if(dragon>=6 && isElement(character.dragonElement))damageResistances.push(character.dragonElement);
   const aberrant=character.subclasses?.sorcerer==="aberrant-sorcery"?(classLevelMap.sorcerer??0):0;
@@ -1229,7 +1231,7 @@ export function deriveSheet(
       : character.usingShield === true ? 2 : 0;
   const psiBulwarkSelf = fighterLevel >= 15 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorBulwarkSelf === true && (character.psiWarriorBulwarkRounds ?? 0) > 0 && !isIncapacitated && character.hp.current > 0;
   const armorClass = Math.max(
-    baseArmorClass + ((paladinStyle==="defense"||rangerStyle==="defense") && wearingArmor && !activeWildShapeForm ? 1 : 0) + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
+    baseArmorClass + (wild&&character.wildShield?2:0) + ((paladinStyle==="defense"||rangerStyle==="defense") && wearingArmor && !activeWildShapeForm ? 1 : 0) + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
     barkskinOnSelf ? 17 : 0,
   ) + (psiBulwarkSelf || halfCover ? 2 : 0);
   const initiative =
@@ -1479,6 +1481,8 @@ export function applyRest(
     trickStolen:rest==="long"?undefined:character.trickStolen,
     wingRounds:0,
     ...(rest==="long"?{wingsSpent:false,dragonSummonSpent:false}:{}),
+    wildRepeat:0,wildHeal:0,wildResist:0,wildQuick:0,wildShield:0,wildExtra:false,wildChecked:false,tidesReady:false,
+    ...(rest==="long"?{tidesSpent:false,tamedSpent:false}:{}),
     orderRounds:0,
     ...(rest==="long"?{balanceSpent:0,orderWard:undefined,tranceSpent:false,cavalcadeSpent:false}:{}),
     mindLink:undefined,mindRounds:0,mutations:undefined,mutationRounds:0,imploded:rest==="long"?false:character.imploded,

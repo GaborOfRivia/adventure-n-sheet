@@ -10,6 +10,9 @@ import {fallen,share} from "@/lib/beastActions";
 import {TrickBook, TrickActions} from "@/components/Trickster";
 import {trickIds, trickLevel} from "@/lib/arcane-trickster";
 import {RoguePanel,blankSneak} from "@/components/RoguePanel";
+import {WildPanel} from "@/components/WildPanel";
+import {wildLevel,tickWild} from "@/lib/wildMagic";
+import {resolveWild} from "@/lib/wildFlow";
 import {DragonPanel} from "@/components/DragonPanel";
 import {affinity,companion,dragonIds,dragonLevel,elements} from "@/lib/dragonMagic";
 import {ClockPanel} from "@/components/ClockPanel";
@@ -359,6 +362,18 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [huntTarget,pickHunt]=useState("");
   const [huntFeet,setHuntFeet]=useState("");
   const mageTier=mageLevel(character);
+  const [wildChoice,setWildChoice]=useState(-1);
+  function logWild(result:RollResult){
+    setRollLog(prev=>[result,...prev].slice(0,20));
+  }
+  function triggerWild(repeat:boolean){
+    const note=resolveWild({c:character,repeat,forced:!!character.tidesSpent,choice:wildChoice,
+      max:derived.hitPoints.max,slots:derived.spellSlots,log:logWild,update:setCharacter,ask:msg=>window.confirm(msg)});
+    if(note){
+      setSpellCastNotice(note);
+      if(!repeat)setWildChoice(-1);
+    }
+  }
   const [metaPlan,planMeta]=useState<string[]>([]);
   const [metaElement,setMetaElement]=useState("tűz");
   const [mageNotice,noteMage]=useState("");
@@ -2211,6 +2226,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setSpellCastNotice("Ezt a körkezdetet már rögzítetted. Előbb zárd le az előző körödet.");
       return;
     }
+    if(wildLevel(character)){
+      setCharacter(prev=>({...prev,...tickWild(prev,derived.hitPoints.max)}));
+      if(character.wildRepeat)triggerWild(true);
+    }
     setElementHit(null);setStrideName("");setStrideId("");
     setHandHit(null);setHandTarget("");setPalmPlane(false);
     setWarMagicSourceChoice("normal");
@@ -2279,7 +2298,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setSmiteHit(null);
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
-    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickAberrant(current,1),wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
+    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
     setHandHit(null);setHandTarget("");setPalmPlane(false);
@@ -3328,7 +3347,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if(element)spell={...spell,damageType:metaElement};
     const standardPrayer=(mageCast||quick||scroll||tricks.has(spell.id)||rangerIds.has(spell.id)||paladinIds.has(spell.id)||blessedIds.has(spell.id)||elderAction)&&
       !viaDivineIntervention&&!viaMantleOfMajesty&&!viaNaturalRecovery&&!warMagicAttackSource&&!normalEldritchKnightActionSpell;
-    const cost=standardPrayer?prayerCost(character,spell.castingTime,asRitual,swift||quickHand||quick):null;
+    const wildBonus=!!wildLevel(character)&&!!character.wildQuick&&isOneActionCastingTime(spell.castingTime);
+    const cost=(standardPrayer||wildBonus)?prayerCost(character,spell.castingTime,asRitual,swift||quickHand||quick||wildBonus):null;
     if(cost==="blocked"){
       setRollError("0 HP-val vagy cselekvésképtelenül nem varázsolhatsz.");
       return;
@@ -3439,6 +3459,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if (useFreeGuidingBolt && starMapResource) spendFeatureResource(starMapResource);
     if (slot) {
       spendSpellSlot(slot);
+      if(mageCast&&wildLevel(character))triggerWild(false);
       if (canTriggerBeguilingMagic(bardLevel, character.subclasses?.bard, spell.level, spell.school, true)) {
         setBeguilingMagicPendingSpell(spellDisplayName(spell));
         setBeguilingMagicTarget("");
@@ -4143,7 +4164,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       const feySave=kind==="save"&&!isConcentrationSave&&feyWard&&feyLevel(character)>=7;
       const hiddenAttack=umbral&&gloomTier>=3&&kind==="attack";
       const attackAdjustments = hiddenAttack?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Homálylátás"}]:feySave?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Bűvös fordulat"}]:hunt?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Vadász jele"}]:sworn||terror ? [...rollAdjustments,{type:"advantage" as const,on:target,source:sworn?"Ellenségeskü":"Bosszúálló angyal"}] : shadowStepAdvantage ? [...rollAdjustments, { type: "advantage" as const, on: target, source: "Árnyéklépés" }] : rollAdjustments;
-      let mode = kind === "damage" || kind === "heal" ? "normal" : resolveRollMode(battleMasterAdvantage ? [...attackAdjustments, { type: "advantage" as const, on: target, source: "Cseles támadás" }] : attackAdjustments, target, modeOverride ?? rollMode);
+      const tides=wildLevel(character)&&character.tidesReady&&!character.tidesSpent&&kind!=="damage"&&kind!=="heal"&&/d20\b/i.test(rollFormula);
+      const modeAdjustments=battleMasterAdvantage||tides?
+        [...attackAdjustments,{type:"advantage" as const,on:target,source:tides?"A káosz árja":"Cseles támadás"}]:attackAdjustments;
+      let mode = kind === "damage" || kind === "heal" ? "normal" : resolveRollMode(modeAdjustments, target, modeOverride ?? rollMode);
       const orderLevel = clockLevel(character);
       const orderCha = derived.abilities.cha.modifier;
       const balance = orderLevel && mode !== "normal" && /d20\b/i.test(rollFormula)
@@ -4152,6 +4176,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         && window.confirm(label+" · Egyensúly helyreállítása? Reakcióval semlegesítheted az előnyt vagy hátrányt.");
       if (balance) mode="normal";
       let rolledResult = await roll(rollFormula, maneuverApplied ? label + " · " + maneuverLabel : label, { kind, mode, critical, greatWeapon:greatWeaponRoll });
+      if(tides){
+        setCharacter(prev=>({...prev,tidesReady:false,tidesSpent:true}));
+        rolledResult.label+=" · A káosz árja";
+      }
       if (balance) {
         setCharacter(prev=>clockMove(prev,"balance",orderCha));
         rolledResult.label+=" · Egyensúly";
@@ -11104,6 +11132,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   </div>
                 </div>
               )}
+              {wildLevel(character)>0&&<WildPanel c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
+                log={logWild} choice={wildChoice} select={setWildChoice}/>}
               {dragonLevel(character)>0&&<DragonPanel c={character} change={setCharacter} spells={contentSpells}
                 cha={derived.abilities.cha.modifier} busy={!rollReady||pendingRolls>0}
                 cast={spell=>void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,false,true)}/>}

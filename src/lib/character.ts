@@ -328,6 +328,17 @@ export interface Character {
   soulRendUsed?:boolean;
   soulSecond?:boolean;
   dragonElement?:import("./dragonMagic").DragonElement;
+  wildNote?:string;
+  wildRepeat?:number;
+  wildHeal?:number;
+  wildResist?:number;
+  wildQuick?:number;
+  wildShield?:number;
+  wildExtra?:boolean;
+  wildChecked?:boolean;
+  tidesSpent?:boolean;
+  tamedSpent?:boolean;
+  tidesReady?:boolean;
   wingRounds?:number;
   wingsSpent?:boolean;
   dragonSummonSpent?:boolean;
@@ -1463,6 +1474,19 @@ export function normalizeCharacter(
     soulVeilUsed:r.soulVeilUsed===true,
     soulRendUsed:r.soulRendUsed===true,
     soulSecond:subclasses.rogue==="soulknife"&&rogueLevel>=3&&r.soulSecond===true,
+    ...(subclasses.sorcerer==="wild-magic-sorcery"?{
+      wildNote:typeof r.wildNote==="string"?r.wildNote.slice(0,1500):undefined,
+      wildRepeat:Math.min(10,normalizeResourceMap({n:r.wildRepeat}).n??0),
+      wildHeal:Math.min(10,normalizeResourceMap({n:r.wildHeal}).n??0),
+      wildResist:Math.min(10,normalizeResourceMap({n:r.wildResist}).n??0),
+      wildQuick:Math.min(10,normalizeResourceMap({n:r.wildQuick}).n??0),
+      wildShield:Math.min(10,normalizeResourceMap({n:r.wildShield}).n??0),
+      wildExtra:r.wildExtra===true,
+      wildChecked:r.wildChecked===true,
+      tidesSpent:r.tidesSpent===true,
+      tamedSpent:r.tamedSpent===true,
+      tidesReady:r.tidesReady===true,
+    }:{}),
     ...(subclasses.sorcerer==="draconic-sorcery"?{
       dragonElement:isElement(r.dragonElement)?r.dragonElement:undefined,
       wingRounds:Math.min(600,normalizeResourceMap({n:r.wingRounds}).n??0),

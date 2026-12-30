@@ -2577,7 +2577,48 @@
       "name": "Vad mágia",
       "source": "2024 PHB",
       "classId": "sorcerer",
-      "features": []
+      "features": [
+        {
+          "level": 3,
+          "id": "wild-magic-surge",
+          "name": "Vad mágiakitörés",
+          "description": "Körönként egyszer, közvetlenül egy varázshelyből elmondott mágusvarázslat után dobhatsz 1d20-at. Húszasnál dobj a kitöréstáblán. A táblából eredő varázslatra nem alkalmazható metamágia.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "tides-of-chaos",
+          "name": "A káosz árja",
+          "description": "Egy d20-próbád előtt előnyt kérhetsz. Hosszú pihenő vagy a következő varázshelyes mágusvarázslat tölti vissza. Utóbbi automatikus kitörést okoz.",
+          "activation": "free",
+          "effects": []
+        },
+        {
+          "level": 6,
+          "id": "bend-luck",
+          "name": "Szerencsefordítás",
+          "description": "Közvetlenül egy másik, látható lény d20-próbája után reakcióval 1 pontért hozzáadhatsz vagy levonhatsz 1d4-et.",
+          "activation": "reaction",
+          "effects": []
+        },
+        {
+          "level": 14,
+          "id": "controlled-chaos",
+          "name": "Irányított káosz",
+          "description": "A kitöréstáblán kétszer dobhatsz, és választhatsz az eredmények között.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 18,
+          "id": "tamed-surge",
+          "name": "Megszelídített kitörés",
+          "description": "Hosszú pihenőnként egyszer egy varázshelyes mágusvarázslat után választhatsz a tábláról az utolsó sor kivételével. A választott hatás további dobásait végre kell hajtani.",
+          "activation": "free",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "archfey-patron",
