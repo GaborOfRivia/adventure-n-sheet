@@ -4,7 +4,7 @@ import {defaultCharacter,normalizeCharacter,grantsAbilityScoreImprovement,type C
 import {applyRest,deriveSheet} from "./engine";
 import {BUILTIN_CONTENT} from "./content";
 import {takeRogueKit} from "./rogueKit";
-import {assassination,takeAssassinTools,sneak,rogueBonus,rogueDamage,luckId} from "./rogue";
+import {thiefEnd,scrollDC,resetRogue,assassination,takeAssassinTools,sneak,rogueBonus,rogueDamage,luckId} from "./rogue";
 const hero=(level:number):Character=>({...defaultCharacter(),classId:"rogue",level,classLevels:[{classId:"rogue",level}],subclasses:{},conditions:[],hp:{current:20,max:20,temp:0},equipment:[],attacks:[],skills:{stealth:1,acrobatics:1}});
 const sheet=(c:Character)=>deriveSheet(c,BUILTIN_CONTENT);
 const [dagger,,,bow]=takeRogueKit(hero(1),"A").attacks;
@@ -145,4 +145,47 @@ it("preserves the veil and restores powers at distinct costs",()=>{
  expect(useSoul(b,"rend")).toBe(b);
  expect(useSoul(useSoul(b,"restoreRend"),"restoreVeil").soulSpent).toBe(4);
  expect(useSoul({...b,soulSpent:10},"restoreRend").soulRendUsed).toBe(true);
+});
+
+const thief=(level:number):Character=>({...hero(level),subclasses:{rogue:"thief"}});
+it("grants climbing and Fast Hands only to a Thief from level three",()=>{
+ const c=thief(3);
+ expect(sheet(c).climbSpeed).toBe(sheet(c).speed);
+ expect(sheet(hero(2)).climbSpeed).toBeUndefined();
+ expect(()=>sheet(thief(2))).toThrow(/3\. szint/);
+ expect(rogueBonus(c,"Gyors kezek").turnActionUsage?.bonusAction).toBe(true);
+ const other=assassin(17);
+ expect(rogueBonus(other,"Gyors kezek")).toBe(other);
+});
+it("charges one die for Stealth Attack only on a level nine or higher Thief",()=>{
+ const use=(c:Character)=>sneak(c,dagger,"advantage",false,["stealth-attack"],false);
+ expect(use(thief(8))).toBeUndefined();
+ expect(use(knife(17))).toBeUndefined();
+ expect(use(thief(9))?.dice).toBe(4);
+});
+it("preserves the fourth attunement only for a qualifying Thief",()=>{
+ const count=(c:Character)=>normalizeCharacter({...c,equipment:Array.from({length:5},(_,i)=>({
+ id:"ring-"+i,name:"Gyűrű",quantity:1,weight:0,magic:true,attuned:true,slot:"ring",equipped:true,kind:"gear"
+ }))},[BUILTIN_CONTENT])?.equipment?.filter(e=>e.attuned).length;
+ expect(count(thief(12))).toBe(3);
+ expect(count(thief(13))).toBe(4);
+ expect(count(knife(17))).toBe(3);
+});
+it("requires Arcana for scrolls above first level",()=>{
+ expect([0,1,2,5,9].map(scrollDC)).toEqual([0,0,12,15,19]);
+});
+it("offers the extra turn once, resetting Sneak Attack",()=>{
+ const c={...thief(17),rogueUsed:true,thiefInitiative:7};
+ const second={...c,...thiefEnd(c),...resetRogue};
+ expect(second.thiefFirstDone).toBe(true);
+ expect(sneak(second,dagger,"advantage",false,[],false)?.dice).toBe(9);
+ expect(thiefEnd(second).thiefInitiative).toBeUndefined();
+ expect(thiefEnd({...thief(16),thiefInitiative:8}).thiefFirstDone).toBe(false);
+});
+it("loads every Rogue subclass at the correct feature levels",()=>{
+ for(const id of ["arcane-trickster","assassin","soulknife","thief"]){
+  const features=BUILTIN_CONTENT.subclasses.find(x=>x.id===id&&x.classId==="rogue")!.features;
+  expect(features.map(f=>f.level)).toEqual([3,3,9,13,17]);
+  expect(new Set(features.map(f=>f.id)).size).toBe(5);
+ }
 });
