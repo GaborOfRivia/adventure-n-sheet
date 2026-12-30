@@ -106,7 +106,7 @@ const srd = contentPackSchema.parse({
     },
     {
       id: "wizard",
-      name: "Mágus",
+      name: "Varázsló",
       source: "SRD5.2",
       hitDie: 6,
       savingThrows: ["int", "wis"],
