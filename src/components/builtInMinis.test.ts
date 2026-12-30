@@ -14,3 +14,11 @@ it.each(includedNames)("loads %s as a coloured, placeable model",async name=>{
     expect(pixels.filter((v,i)=>i%4===3&&v>0).length).toBeGreaterThan(500);
   }
 },15000);
+
+import {createHash} from "node:crypto";
+it.each(includedNames)("keeps %s byte-identical to the uploaded GLB",name=>{
+ const file=readFileSync("public/models/original/"+(name==="Myna"?"Myna-v2":"Mivera")+".glb");
+ expect(createHash("sha256").update(file).digest("hex")).toBe(name==="Myna"
+   ?"26495fe02b6efc3cdc575319d66ac5e8c359d51de0bd6cd25a24ef1f0946de8c"
+   :"5504d5fc3974f8b6b2fe9e0e3add2da53b19a5f5217c832cf2d7448a883ded22");
+});

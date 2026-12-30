@@ -65,5 +65,5 @@ export async function importMini(file:File):Promise<MapToken>{
     const blob=await new Promise<Blob>((ok,no)=>c.toBlob(b=>b?ok(b):no()));
     return {blob,name:name+".png",kind:"image" as const};
   }
-  return {model,name,id:crypto.randomUUID(),style:"topdown",rotation:0,scale:1,x:0,y:0,top:await picture(true),standee:await picture(false)};
+  return {glb:file,model,name,id:crypto.randomUUID(),style:"topdown",rotation:0,scale:1,x:0,y:0,top:await picture(true),standee:await picture(false)};
 }
