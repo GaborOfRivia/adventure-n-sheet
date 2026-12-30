@@ -12,6 +12,7 @@ import {trickIds, trickLevel} from "@/lib/arcane-trickster";
 import {RoguePanel,blankSneak} from "@/components/RoguePanel";
 import {AberrantPanel} from "@/components/AberrantPanel";
 import {aberrantLevel,psionicIds,psiCost,tickAberrant} from "@/lib/sorcerer";
+import {empowerDamage} from "@/lib/mageReroll";
 import {MagePanel,MageBook} from "@/components/MagePanel";
 import {book as mageBook,awaken as awakenMage,mageLevel,mageTargets,quote as metaQuote,meta as mageOptions,mageTurn,restore as restoreSorcery} from "@/lib/sorcerer";
 import {SoulPanel} from "@/components/SoulPanel";
@@ -631,6 +632,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     lightningArrow?: boolean;
     missedArrow?: boolean;
     primaryDamageTotal?: number;
+    empoweredUsed?: boolean;
   } | null>(null);
   const [pendingSpellDamageRoll, setPendingSpellDamageRoll] = useState<RollResult | null>(null);
   const [steelWindStrike, setSteelWindStrike] = useState<{
@@ -3626,7 +3628,26 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         });
       } else if (formula && spell.damageType && !isHealingSpell) {
         const attackResult = spell.saveOrAttack?.type === "attack"
-          ? await performRoll(`1d20${signed(derived.proficiencyBonus + abilityModifier)}`, `${spellDisplayName(spell)} · Támadás`, "attack", false, innate?"attack.innate":"attack")
+          ? await performRoll(`1d20${signed(derived.proficiencyBonus + abilityModifier)}`, `${spellDisplayName(spell)} · Támadás`, "attack", false, {
+              target: innate ? "attack.innate" : "attack",
+              after: async original => {
+                const price = metaQuote({...character,
+                  sorcerySpent: (character.sorcerySpent ?? 0) + pricing.cost + mindCost,
+                  sorceryFree: character.sorceryFree || pricing.free}, ["seeking"]);
+                if (!price.valid || original.natural === undefined || original.natural === 20 ||
+                    !window.confirm(original.label + " · " + original.total +
+                      "\nElhibáztad? Célkereső varázslattal újradobhatod a d20-at (" + price.cost + " pont). Az új dobás kötelező.")) return original;
+                const replacement = await roll("1d20", "Célkereső varázslat", {kind:"attack", mode:"normal"});
+                const natural = replacement.natural;
+                if (natural === undefined) return original;
+                const total = original.total - original.natural + natural;
+                payReroll(price);
+                return {...original, natural, total, mode:"normal" as const,
+                  dice: original.dice.map(d => d.sides === 20 ? {...d, qty:1, values:[natural]} : d),
+                  formula: original.formula + " → " + total,
+                  label: original.label + " · Célkereső (" + original.total + " → " + total + ")"};
+              }
+            })
           : null;
         if (spell.saveOrAttack?.type === "attack" && !attackResult) return;
         const twoStage = (spell.id==="ice-knife"||spell.id==="lightning-arrow") && spell.secondaryDamage;
@@ -3751,6 +3772,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setSteelWindStrike(null);
   }
 
+  function payReroll(price: ReturnType<typeof metaQuote>) {
+    setCharacter(prev => ({...prev, sorcerySpent: (prev.sorcerySpent ?? 0) + price.cost,
+      sorceryFree: prev.sorceryFree || price.free}));
+  }
+
   async function rollPendingSpellDamage() {
     const pending = pendingSpellDamage;
     if (!pending || !rollReady || pendingSpellDamageRoll) return;
@@ -3758,15 +3784,30 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const formula = isSecondary ? pending.secondaryFormula : pending.formula;
     const damageType = isSecondary ? pending.secondaryDamageType : pending.damageType;
     if (!formula || !damageType) return;
+    let empoweredUsed = pending.empoweredUsed;
+    const price = metaQuote(character, ["empowered"]);
     const result = await performRoll(
       formula,
       `${pending.spellName} · ${isSecondary ? "Robbanás" : "Sebzés"} (${damageType})`,
       "damage",
       !isSecondary && pending.critical === true,
+      empoweredUsed || !price.valid ? "damage" : {
+        target: "damage",
+        after: async original => {
+          const updated = await empowerDamage(original, derived.abilities.cha.modifier,
+            message => window.prompt("Felerősített varázslat · " + price.cost + " pont\n" + message),
+            async formula => (await roll(formula, "Felerősített varázslat", {kind:"damage"})).dice.flatMap(d => d.values));
+          if (updated !== original) {
+            payReroll(price);
+            empoweredUsed = true;
+          }
+          return updated;
+        }
+      },
     );
     if (!result) return;
     if (pending.stage === "primary" && pending.secondaryFormula) {
-      setPendingSpellDamage({ ...pending, primaryDamageTotal: arrowImpact(result.total,!!pending.missedArrow), stage: "secondary" });
+      setPendingSpellDamage({ ...pending, empoweredUsed, primaryDamageTotal: arrowImpact(result.total,!!pending.missedArrow), stage: "secondary" });
       return;
     }
     if (isSecondary || pending.saveSuccess) {
@@ -3994,7 +4035,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     label: string,
     kind: RollKind,
     critical = false,
-    target: string = kind,
+    requestTarget: string | { target: string; after: (result: RollResult) => Promise<RollResult> } = kind,
     modeOverride?: RollMode,
     isReactionAttack = false,
     countsAsOwnTurnAttack = !isReactionAttack,
@@ -4005,6 +4046,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     greatWeaponRoll = false,
     vowAttack = false,
   ): Promise<RollResult | null> {
+    const target = typeof requestTarget === "string" ? requestTarget : requestTarget.target;
     if (!rollReady) return null;
     if(isConcentrationSave&&relentless(character)&&window.confirm("Sebzés miatt dobnál? A Rendíthetetlen vadász megőrzi a Vadász jelét."))return null;
     const fighterLevelForAmbush = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
@@ -4077,7 +4119,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       const hiddenAttack=umbral&&gloomTier>=3&&kind==="attack";
       const attackAdjustments = hiddenAttack?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Homálylátás"}]:feySave?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Bűvös fordulat"}]:hunt?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Vadász jele"}]:sworn||terror ? [...rollAdjustments,{type:"advantage" as const,on:target,source:sworn?"Ellenségeskü":"Bosszúálló angyal"}] : shadowStepAdvantage ? [...rollAdjustments, { type: "advantage" as const, on: target, source: "Árnyéklépés" }] : rollAdjustments;
       const mode = kind === "damage" || kind === "heal" ? "normal" : resolveRollMode(battleMasterAdvantage ? [...attackAdjustments, { type: "advantage" as const, on: target, source: "Cseles támadás" }] : attackAdjustments, target, modeOverride ?? rollMode);
-      const rolledResult = await roll(rollFormula, maneuverApplied ? label + " · " + maneuverLabel : label, { kind, mode, critical, greatWeapon:greatWeaponRoll });
+      let rolledResult = await roll(rollFormula, maneuverApplied ? label + " · " + maneuverLabel : label, { kind, mode, critical, greatWeapon:greatWeaponRoll });
+      if (typeof requestTarget !== "string") {
+        try {
+          rolledResult = await requestTarget.after(rolledResult);
+        } catch {
+          setRollError("Az újradobás sikertelen. Az eredeti eredmény érvényes, pontot nem költöttél.");
+        }
+      }
       if(kind==="attack")setRendReady(false);
       if(kind==="damage"&&rolledResult.total>0&&character.soulVeil)setCharacter(prev=>({...prev,soulVeil:false}));
       if(kind==="attack"&&opening.sneakBonus)setSneakPlan(prev=>({...prev,first:false,before:false}));
