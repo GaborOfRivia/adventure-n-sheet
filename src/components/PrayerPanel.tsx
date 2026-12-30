@@ -1,3 +1,4 @@
+import {skySpells} from "@/lib/celestial";
 import {forms,type Familiar} from "@/lib/bonds";
 import {useState,type Dispatch,type SetStateAction} from "react";
 import type {Character} from "@/lib/character";
@@ -15,7 +16,7 @@ export function PrayerPanel({c,change,spells,feats,known,invoke}:Props){
    const [,id]=k.split(":");
    return prayer(k)?.name+(id?" · "+((prayer(k)?.target==="feat"?feats:spells).find(x=>x.id===id)?.name??id):"");
  };
- const tricks=[...(c.pactTricks??[]),...(c.tomeTricks??[])];
+ const tricks=[...skySpells(c).filter(id=>id==="light"||id==="sacred-flame"),...(c.pactTricks??[]),...(c.tomeTricks??[])];
  const options=prayers.flatMap(p=>p.target?(p.target==="feat"?feats.map(f=>f.id):tricks).map(id=>p.id+":"+id):[p.id])
    .filter(k=>learnPrayer(c,k,old)!==c);
  function picker(field:"pactTricks"|"tomeTricks"|"tomeRituals",title:string,max:number,pool:Spell[]){

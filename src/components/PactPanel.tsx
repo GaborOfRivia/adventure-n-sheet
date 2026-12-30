@@ -19,7 +19,7 @@ export function PactPanel({c,d,change,busy,notice}:Props){
     </details>
     {n>=2&&<button type="button" disabled={blocked||!amount} onClick={()=>{
       if(!window.confirm("Befejezted az egyperces rítust? Visszanyert paktumhelyek száma: "+amount))return;
-      change(prev=>finishRite(prev,slot));
+      change(prev=>finishRite(prev,slot,d.abilities.cha.modifier));
     }}>Mágikus fortély · {c.pactRiteSpent?"elhasználva":amount?"+"+amount+" hely":"minden hely elérhető"}</button>}
     {n>=9&&<details className="book-management"><summary>Kapcsolat a patrónussal</summary>
       <p>Egyperces varázslás után egy perced van legfeljebb öt kérdésre. A patrónusnak szóló ingyenes kapcsolatfelvételnél az Intelligencia-mentő automatikusan sikerül.</p>

@@ -1,3 +1,4 @@
+import {skyLevel,resilience} from "./celestial";
 import {archLevel} from "./archfey";
 import {dragonLevel,isElement} from "./dragonMagic";
 import rogueTraits from "@/data/rules/rogue-class-2024.json";
@@ -967,6 +968,7 @@ export function deriveSheet(
   const dragon=dragonLevel(character);
   if(dragon>=6 && isElement(character.dragonElement))damageResistances.push(character.dragonElement);
   const aberrant=character.subclasses?.sorcerer==="aberrant-sorcery"?(classLevelMap.sorcerer??0):0;
+  if(skyLevel(character)>=6)damageResistances.push("radiant");
   if(aberrant>=6)damageResistances.push("psychic");
   const mutations=aberrant>=14&&character.mutationRounds?character.mutations??[]:[];
   if (fighterLevel >= 10 && character.subclasses?.fighter === "psi-warrior") damageResistances.push("psychic");
@@ -1491,8 +1493,8 @@ export function applyRest(
     orderRounds:0,
     ...(rest==="long"?{balanceSpent:0,orderWard:undefined,tranceSpent:false,cavalcadeSpent:false}:{}),
     mindLink:undefined,mindRounds:0,mutations:undefined,mutationRounds:0,imploded:rest==="long"?false:character.imploded,
-    archVeil:false,
-    ...(rest==="long"?{archSpent:0,archWardSpent:false,arcanaSpent:[],pactRiteSpent:false,depthsSpent:false,patronContactSpent:false}:{}),
+    archVeil:false,radiantUsed:false,
+    ...(rest==="long"?{lightSpent:0,searingSpent:false,archSpent:0,archWardSpent:false,arcanaSpent:[],pactRiteSpent:false,depthsSpent:false,patronContactSpent:false}:{}),
     innateRounds:0,sorceryFree:false,sorceryQuick:false,sorceryLeveled:false,
     ...(rest==="long"?{sorceryBonus:{},sorcerySpent:0,sorceryRestored:false}:{}),
     thiefInitiative:undefined,thiefFirstDone:false,
@@ -1554,6 +1556,7 @@ export function applyRest(
     divineInterventionCooldown: interventionCooldown,
     hp: {
       ...character.hp,
+      ...(skyLevel(character)>=10?{temp:Math.max(rest==="long"?0:character.hp.temp,resilience(character,derived.abilities.cha.modifier).self)}:{}),
       current:
         rest === "long"
           ? derived.hitPoints.max

@@ -1,3 +1,4 @@
+import {skySpells} from "./celestial";
 import {cleanBook,pactBook} from "./pactBook";
 import {cleanBonds} from "./bonds";
 import type {Character} from "./character";
@@ -44,7 +45,7 @@ export function eligible(c:Character,key:string,known:string[]){
  if(!p.target)return key===p.id;
  if(!target)return false;
  if(p.target==="feat")return originChoices.includes(target)&&!c.featIds?.includes(target);
- if(!c.pactTricks?.includes(target)&&!(known.includes("tome")&&c.tomeTricks?.includes(target)))return false;
+ if(!skySpells(c).includes(target)&&!c.pactTricks?.includes(target)&&!(known.includes("tome")&&c.tomeTricks?.includes(target)))return false;
  const damage=["chill-touch","eldritch-blast","mind-sliver","poison-spray","thunderclap","toll-the-dead","true-strike","fire-bolt","ray-of-frost","acid-splash","sacred-flame","shocking-grasp","sorcerous-burst","vicious-mockery","word-of-radiance","thorn-whip","produce-flame","starry-wisp"];
  if(p.target==="hit")return ["chill-touch","eldritch-blast","poison-spray","true-strike","fire-bolt","ray-of-frost","shocking-grasp","sorcerous-burst","thorn-whip","produce-flame","starry-wisp"].includes(target);
  return damage.includes(target)&&(p.target!=="range"||!["chill-touch","true-strike","thunderclap","word-of-radiance","shocking-grasp"].includes(target));

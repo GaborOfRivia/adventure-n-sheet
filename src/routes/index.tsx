@@ -1,3 +1,5 @@
+import {CelestialPanel} from "@/components/CelestialPanel";
+import {skyLevel,skySpells,radiantSoul} from "@/lib/celestial";
 import {ArchfeyPanel} from "@/components/ArchfeyPanel";
 import {archLevel,archSpells,archWard,bewitch,stepAllowed,type StepMode} from "@/lib/archfey";
 import {PactBookPanel} from "@/components/PactBookPanel";
@@ -2281,7 +2283,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       ...current,
       paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,archVeil:false,
         paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
-      pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,
+      radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,
       fighterEldritchStrikeTargets: (current.fighterEldritchStrikeTargets ?? []).map(mark => ({ ...mark, turnStartsRemaining: mark.turnStartsRemaining - 1 })).filter(mark => mark.turnStartsRemaining > 0),
       psiWarriorStrikeUsedThisTurn: false,
       monkStunningStrikeUsedThisTurn: false,
@@ -2317,7 +2319,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     {setPactHit(null);setSmiteHit(null);}
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
-    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
+    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
     setHandHit(null);setHandTarget("");setPalmPlane(false);
@@ -3033,7 +3035,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const trickDC = 8 + derived.proficiencyBonus + derived.abilities.int.modifier;
   const tricks = trickIds(character,contentSpells,trickMaxSlot);
   const mageIds=new Set([...dragonIds(character),...clockIds(character),...psionicIds(character),...mageBook(character,"cantrip").chosen,...mageBook(character,"prepared").chosen]);
-  const pactIds=new Set([...archSpells(character),...(character.pactPrepared??[]),...(warlockLevel(character)>=9?[contactId]:[]),...(character.pactTricks??[]),...(character.tomeTricks??[]),...(character.tomeRituals??[])]);
+  const pactIds=new Set([...skySpells(character),...archSpells(character),...(character.pactPrepared??[]),...(warlockLevel(character)>=9?[contactId]:[]),...(character.pactTricks??[]),...(character.tomeTricks??[]),...(character.tomeRituals??[])]);
   const classSpellIds = new Set<string>([...rangerIds,...tricks,...mageIds,...pactIds]);
   if(warlockLevel(character)>=9)classSpellIds.add(contactId);
   const prayerBook=paladinBook(character);
@@ -3897,13 +3899,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const damageType = isSecondary ? pending.secondaryDamageType : pending.damageType;
     if (!formula || !damageType) return;
     const chaBonus=derived.abilities.cha.modifier;
+    const soulBonus=chaBonus>0&&radiantSoul(character,damageType)&&window.confirm(pending.spellName+" · Sugárzó lélek · +"+chaBonus+" sebzés egyetlen célpontra?");
     const applyAffinity=!pending.affinityUsed && chaBonus!==0 && affinity(character,damageType) &&
       window.confirm(pending.spellName+" · Elemi affinitás: "+signed(chaBonus)+" sebzés ehhez a dobáshoz?");
     let empoweredUsed = pending.empoweredUsed;
     const price = metaQuote(character, ["empowered"]);
     const result = await performRoll(
-      applyAffinity?formula+signed(chaBonus):formula,
-      `${pending.spellName}${applyAffinity?" · Elemi affinitás":""} · ${isSecondary ? "Robbanás" : "Sebzés"} (${damageType})`,
+      applyAffinity||soulBonus?formula+signed(chaBonus*(Number(applyAffinity)+Number(soulBonus))):formula,
+      `${pending.spellName}${soulBonus?" · Sugárzó lélek (1 célpont)":""}${applyAffinity?" · Elemi affinitás":""} · ${isSecondary ? "Robbanás" : "Sebzés"} (${damageType})`,
       "damage",
       !isSecondary && pending.critical === true,
       empoweredUsed || !price.valid ? "damage" : {
@@ -3921,6 +3924,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       },
     );
     if (!result) return;
+    if(soulBonus)setCharacter(prev=>({...prev,radiantUsed:true}));
     if (pending.stage === "primary" && pending.secondaryFormula) {
       setPendingSpellDamage({ ...pending, empoweredUsed, affinityUsed:!!applyAffinity, primaryDamageTotal: arrowImpact(result.total,!!pending.missedArrow), stage: "secondary" });
       return;
@@ -9569,7 +9573,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                             <small>Hátralévő hosszú pihenők: {character.divineInterventionCooldown}</small>
                           )}
                       </div>
-                      {entry.ownerId !== "paladin" && entry.ownerId !== "psi-warrior" && (entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && entry.feature.id !== "wild-companion" && entry.feature.id !== "lands-aid" && entry.feature.id !== "moonlight-step" && entry.feature.id !== "natures-sanctuary" && entry.feature.id !== "wrath-of-the-sea" && entry.feature.id !== "starry-form" && entry.feature.id !== "cosmic-omen" && (
+                      {!["celestial-light","celestial-vengeance"].includes(entry.feature.id) && entry.ownerId !== "paladin" && entry.ownerId !== "psi-warrior" && (entry.feature.activation !== "passive" || entry.feature.id === "guided-strike" || entry.feature.id === "war-gods-blessing" || entry.feature.id === "reckless-attack") && entry.feature.id !== "wild-companion" && entry.feature.id !== "lands-aid" && entry.feature.id !== "moonlight-step" && entry.feature.id !== "natures-sanctuary" && entry.feature.id !== "wrath-of-the-sea" && entry.feature.id !== "starry-form" && entry.feature.id !== "cosmic-omen" && (
                         <button
                           type="button"
                           disabled={
@@ -11522,7 +11526,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         barbarianZealotFanaticalFocusUsedThisRage: false,
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
-                      ...(hasWarMagic||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,archVeil:false, pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),
+                      ...(hasWarMagic||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,archVeil:false, radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),
                     paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,
@@ -11562,7 +11566,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   setBattleMasterAcBonuses({ bait: 0, evasive: 0 });
                   setSupportNotice("");
                   setSupportConfirmed(false);
-                  setCharacter((current) => ({ ...current, monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowStepMeleeAdvantage:false, monkShadowDarknessMoveAvailable:current.concentrationSpell?.spellId==="darkness" && !!current.monkShadowDarknessActive && !!current.monkShadowDarknessMapMarkerId, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined, monkCloakRounds:Math.max(0,(current.monkCloakRounds??0)-1),monkElementRounds:Math.max(0,(current.monkElementRounds??0)-1),pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn: false, monkMercyHandOfHarmUsedThisTurn: false, monkSelfRestorationUsedThisTurn: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false, monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1) }));
+                  setCharacter((current) => ({ ...current, monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowStepMeleeAdvantage:false, monkShadowDarknessMoveAvailable:current.concentrationSpell?.spellId==="darkness" && !!current.monkShadowDarknessActive && !!current.monkShadowDarknessMapMarkerId, fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {}, fighterBattleMasterRelentlessUsedThisTurn: false, fighterBattleMasterLungingDieSides: undefined, monkCloakRounds:Math.max(0,(current.monkCloakRounds??0)-1),monkElementRounds:Math.max(0,(current.monkElementRounds??0)-1),radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn: false, monkMercyHandOfHarmUsedThisTurn: false, monkSelfRestorationUsedThisTurn: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false, monkSuperiorDefenseRounds: hasIncapacitatingCondition(current.conditions) ? 0 : Math.max(0, (current.monkSuperiorDefenseRounds ?? 0) - 1) }));
     setElementHit(null);setStrideName("");setStrideId("");
     setHandHit(null);setHandTarget("");setPalmPlane(false);
                   setMercyHit(undefined); setMonkMercyHarmHitConfirmed(false);
@@ -12125,6 +12129,16 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               </>}
             </div>}
             {archLevel(character)>=10&&archNotice&&<button type="button" onClick={()=>setArchNotice("")}>{archNotice} ×</button>}
+            {skyLevel(character)>=3&&<CelestialPanel c={character} d={derived} change={setCharacter} spells={contentSpells} targets={targets}
+              busy={!rollReady||pendingRolls>0} roll={async(formula,label,kind)=>{
+                if(!rollReady||pendingRolls>0||!reserveResource("celestial-roll"))return null;
+                setPendingRolls(n=>n+1);
+                try{
+                  const result=await roll(formula,label,{kind,mode:"normal"});
+                  setRollLog(old=>[result,...old].slice(0,20));return result;
+                }catch{setRollError("Az égi képesség dobása sikertelen.");return null;}
+                finally{releaseResource("celestial-roll");setPendingRolls(n=>Math.max(0,n-1));}
+              }}/>}
             {warlockLevel(character)>0&&<BondControls roll={async(formula,label,kind,critical)=>{
               if(!rollReady||pendingRolls>0||!reserveResource("familiar-roll"))return null;
               setPendingRolls(n=>n+1);
