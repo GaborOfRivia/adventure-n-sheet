@@ -2265,7 +2265,48 @@
       "name": "Tolvaj",
       "source": "2024 PHB",
       "classId": "rogue",
-      "features": []
+      "features": [
+        {
+          "level": 3,
+          "id": "fast-hands",
+          "name": "Gyors kezek",
+          "description": "Bónuszakcióként Kézügyességpróbával zsebet metszhetsz, tolvajszerszámmal zárat nyithatsz vagy csapdát hatástalaníthatsz. Használhatsz tárgyat, illetve mágikus akciót igénylő varázstárgyat is.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "second-story-work",
+          "name": "Faljáró",
+          "description": "Mászósebességed megegyezik a sebességeddel. Az ugrástávolság meghatározásához Erő helyett Ügyességet is használhatsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 9,
+          "id": "supreme-sneak",
+          "name": "A lopakodás mestere",
+          "description": "Rejtett támadás (1d6) – Ha Rejtőzésből vagy láthatatlan, a támadás nem szünteti meg ezt az állapotot, amennyiben a körödet háromnegyedes vagy teljes fedezék mögött fejezed be.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 13,
+          "id": "use-magic-device",
+          "name": "Varázstárgyak mestere",
+          "description": "Négy varázstárgyra hangolódhatsz rá. Töltet felhasználásakor dobj 1d6-tal, hatosnál a töltetek megmaradnak. Bármely varázstekercset használhatod Intelligenciával. A 2. szinttől Intelligencia (Mágiaismeret) próba szükséges, NF 10 + varázslatszint. Kudarc esetén a tekercs hatás nélkül elporlad.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 17,
+          "id": "thiefs-reflexes",
+          "name": "Tolvajreflexek",
+          "description": "Az első fordulóban kétszer kerülhetsz sorra. Második köröd kezdeményezése az eredeti értékednél tízzel kevesebb.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "aberrant-sorcery",
