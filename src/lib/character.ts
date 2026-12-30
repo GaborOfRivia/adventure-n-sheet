@@ -346,6 +346,9 @@ export interface Character {
   bond?:import("./bonds").Bond;
   familiar?:import("./bonds").Familiar;
   prayers?:string[];
+  lightSpent?:number;
+  radiantUsed?:boolean;
+  searingSpent?:boolean;
   archSpent?:number;
   archVeil?:boolean;
   archWardSpent?:boolean;
@@ -1532,6 +1535,9 @@ export function normalizeCharacter(
     pactUsed:picks(r.pactUsed,2).filter(x=>x==="smite"||x==="life"),
     bond:r.bond,familiar:r.familiar,
     prayers:picks(r.prayers,10),
+    lightSpent:normalizeResourceMap({n:r.lightSpent}).n??0,
+    radiantUsed:r.radiantUsed===true,
+    searingSpent:r.searingSpent===true,
     archSpent:normalizeResourceMap({n:r.archSpent}).n??0,
     archVeil:r.archVeil===true,
     archWardSpent:r.archWardSpent===true,

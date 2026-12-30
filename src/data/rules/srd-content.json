@@ -2785,7 +2785,48 @@
       "name": "Égi patrónus",
       "source": "2024 PHB",
       "classId": "warlock",
-      "features": []
+      "features": [
+        {
+          "id": "celestial-spells",
+          "name": "Az Égi patrónus varázslatai",
+          "level": 3,
+          "description": "A patrónusodtól kapott varázslatokat mindig előkészítve tartod. A lista a 3., 5., 7. és 9. szinten bővül.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "celestial-light",
+          "name": "Gyógyító fény",
+          "level": 3,
+          "description": "Bónuszakcióként gyógyíthatod magad vagy egy 60 lábon belüli látható lényt. A boszorkánymester-szintednél eggyel több d6-od van. Egyszerre legfeljebb a Karizmamódosítódnak megfelelő kockát költhetsz, minimum egyet. A dobott összegnyi ÉP-t gyógyítasz. Hosszú pihenő után minden kockát visszakapsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "celestial-soul",
+          "name": "Sugárzó lélek",
+          "level": 6,
+          "description": "Ellenállsz a sugárzó sebzésnek. Körönként egyszer egy tűz- vagy sugárzó sebzést okozó varázslatod sebzéséhez hozzáadhatod a Karizmamódosítódat egy célpont ellen.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "celestial-resilience",
+          "name": "Égi szívósság",
+          "level": 10,
+          "description": "A Mágikus fortély használatakor és minden rövid vagy hosszú pihenő végén a boszorkánymester-szinted és a Karizmamódosítód összegével azonos ideiglenes ÉP-t kapsz. Legfeljebb öt látható lénynek a szinted felét és a teljes Karizmamódosítódat adhatod ideiglenes ÉP-ként.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "celestial-vengeance",
+          "name": "Perzselő bosszú",
+          "level": 14,
+          "description": "Amikor te vagy egy 60 lábon belüli szövetségesed halálmentőt dobna, a lény visszanyeri maximális ÉP-je felét, és felállhat. A körülötte lévő 30 lábon belül választott lények 2d8 + Karizmamódosító sugárzó sebzést kapnak és az aktuális kör végéig vakok. Hosszú pihenőnként egyszer használható.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "fiend-patron",

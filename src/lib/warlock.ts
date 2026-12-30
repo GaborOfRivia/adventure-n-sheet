@@ -1,3 +1,4 @@
+import {resilience} from "./celestial";
 import type {Character} from "./character";
 import type {DerivedSheet,DerivedSpellSlot} from "./engine";
 
@@ -18,11 +19,11 @@ export function recoverable(c:Character,slot?:DerivedSpellSlot){
   const current=c.resources?.spellSlots?.[slot.id]??slot.max;
   return Math.max(0,Math.min(slot.max-current,level>=20?slot.max:Math.ceil(slot.max/2)));
 }
-export function finishRite(c:Character,slot:DerivedSpellSlot):Character{
+export function finishRite(c:Character,slot:DerivedSpellSlot,cha=0):Character{
   const amount=recoverable(c,slot);
   if(!amount||c.hp.current<=0)return c;
   const slots=c.resources?.spellSlots??{};
-  return {...c,pactRiteSpent:true,resources:{...c.resources,spellSlots:{...slots,[slot.id]:(slots[slot.id]??slot.max)+amount}}};
+  return {...c,hp:{...c.hp,temp:Math.max(c.hp.temp,resilience(c,cha).self)},pactRiteSpent:true,resources:{...c.resources,spellSlots:{...slots,[slot.id]:(slots[slot.id]??slot.max)+amount}}};
 }
 export function contactPatron(c:Character):Character{
   return warlockLevel(c)>=9&&!c.patronContactSpent&&c.hp.current>0&&!c.barbarianRageActive
