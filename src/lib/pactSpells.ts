@@ -1,0 +1,5 @@
+import {spellSchema} from "@/types/rules";
+export const pactSpells=[
+ spellSchema.parse({id:"eldritch-blast",name:"Túlvilági csapás",englishName:"Eldritch Blast",source:"PHB2024",level:0,classes:["warlock"],castingTime:"1 akció",range:"120 láb",duration:"Azonnali",school:"Evokáció",description:"Sugárnyalábonként külön távolsági varázstámadás. Találatonként 1d10 erősebzés. Az 5., 11. és 17. karakterszinten egy-egy újabb sugarat kapsz, külön célpontokat is választhatsz.",components:{verbal:true,somatic:true,material:false,materialDescription:""},features:[],saveOrAttack:{type:"attack"},damageFormula:"1d10",damageType:"erő"}),
+ spellSchema.parse({id:"find-familiar",name:"Familiáris idézése",englishName:"Find Familiar",source:"PHB2024",level:1,classes:["wizard"],ritual:true,castingTime:"1 óra",range:"10 láb",duration:"Azonnali",school:"Konjuráció",description:"Egy üres helyen állatalakot öltő szellemet idézel meg. Egyszerre egy familiárisod lehet. A Lánc paktumával mágikus akcióként, varázshely nélkül is megidézheted.",components:{verbal:true,somatic:true,material:true,materialDescription:"Legalább 10 arany értékű, elégő füstölő"},features:[]})
+];

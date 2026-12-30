@@ -1,3 +1,4 @@
+import {reconcilePrayers} from "./invocations";
 import {reconcileMage} from "./sorcerer";
 import {isElement} from "./dragonMagic";
 import {reconcileRanger} from "./rangerState";
@@ -340,6 +341,12 @@ export interface Character {
   tidesSpent?:boolean;
   tamedSpent?:boolean;
   tidesReady?:boolean;
+  prayers?:string[];
+  pactTricks?:string[];
+  tomeTricks?:string[];
+  tomeRituals?:string[];
+  prayerSwap?:number;
+  depthsSpent?:boolean;
   pactRiteSpent?:boolean;
   patronContactSpent?:boolean;
   wingRounds?:number;
@@ -1071,7 +1078,7 @@ export function normalizeCharacter(
   const legacy=palLevel>=2 && !classLevels.some(x=>x.classId==="fighter") && Array.isArray(r.fighterFightingStyleFeatIds);
   const choice=r.paladinStyle ?? (legacy?r.fighterFightingStyleFeatIds?.[0]:undefined);
   const paladinStyle=palLevel>=2 && (choice==="blessed-warrior" || contentPacks.some(pack=>pack.feats.some(f=>f.id===choice && f.category==="fighting-style"))) ? choice : undefined;
-  return reconcileMage(reconcileRanger(reconcileMonkState({
+  return reconcilePrayers(reconcileMage(reconcileRanger(reconcileMonkState({
     ...d,
     ...r,
     miniDisplay: r.linkedMiniId && r.miniDisplay ? {
@@ -1508,7 +1515,13 @@ export function normalizeCharacter(
     mutationRounds:Math.min(100,normalizeResourceMap({n:r.mutationRounds}).n??0),
     mutations:subclasses.sorcerer==="aberrant-sorcery"?picks(r.mutations,4).filter(id=>["water","flight","sight","slip"].includes(id)):[],
     imploded:r.imploded===true,
+    depthsSpent:r.depthsSpent===true,
     pactRiteSpent:r.pactRiteSpent===true,
+    prayers:picks(r.prayers,10),
+    pactTricks:picks(r.pactTricks,4),
+    tomeTricks:picks(r.tomeTricks,3),
+    tomeRituals:picks(r.tomeRituals,2),
+    prayerSwap:normalizeResourceMap({n:r.prayerSwap}).n??0,
     patronContactSpent:r.patronContactSpent===true,
     sorcerySpent:Math.min(20,normalizeResourceMap({n:r.sorcerySpent}).n??0),
     sorceryBonus:normalizeResourceMap(r.sorceryBonus),
@@ -1631,7 +1644,7 @@ export function normalizeCharacter(
           mastery: WEAPON_MASTERIES.includes(attack.mastery as WeaponMastery) ? attack.mastery as WeaponMastery : undefined,
         }))
       : d.attacks,
-  })));
+  }))));
 }
 
 // Keep saved resources and temporary benefits tied to the current Monk levels.

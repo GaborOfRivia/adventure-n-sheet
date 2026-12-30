@@ -875,6 +875,7 @@ export function deriveSheet(
   for (const featId of new Set([
     ...(background.featId ? [background.featId] : []),
     ...(character.featIds ?? []),
+    ...(character.prayers??[]).filter(k=>k.startsWith("lessons:")).map(k=>k.slice(8)).filter(id=>rules.feats.some(f=>f.id===id)),
     ...(character.fighterFightingStyleFeatIds ?? []),
     ...(rangerStyle && rules.feats.some(f=>f.id===rangerStyle && f.category==="fighting-style") ? [rangerStyle] : []),
     ...(paladinStyle && rules.feats.some(f=>f.id===paladinStyle && f.category==="fighting-style") ? [paladinStyle] : []),
@@ -1267,7 +1268,7 @@ export function deriveSheet(
   const angel=character.subclasses?.paladin==="oath-of-vengeance" && (classLevelMap.paladin??0)>=20 && !!character.angelRounds;
   const canHover = starryDragonFlySpeed > 0 || angel;
   const stride=attuned&&monkLevel>=11?speed:0;
-  const swimSpeed=Math.max(mutations.includes("water")?2*speed:0,stride,swimSpeedValue,rangerLevel>=6?speed:0)||undefined;
+  const swimSpeed=Math.max(character.prayers?.includes("depths")?speed:0,mutations.includes("water")?2*speed:0,stride,swimSpeedValue,rangerLevel>=6?speed:0)||undefined;
   const psiFlySpeed = fighterLevel >= 7 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorLeapActive === true ? speed * 2 : 0;
   const flySpeed = Math.max(dragon>=14&&character.wingRounds?60:0,mutations.includes("flight")?speed:0,flySpeedValue, psiFlySpeed,stride,angel?60:0) || undefined;
   const hitPointsMax =
@@ -1488,7 +1489,7 @@ export function applyRest(
     orderRounds:0,
     ...(rest==="long"?{balanceSpent:0,orderWard:undefined,tranceSpent:false,cavalcadeSpent:false}:{}),
     mindLink:undefined,mindRounds:0,mutations:undefined,mutationRounds:0,imploded:rest==="long"?false:character.imploded,
-    ...(rest==="long"?{pactRiteSpent:false,patronContactSpent:false}:{}),
+    ...(rest==="long"?{pactRiteSpent:false,depthsSpent:false,patronContactSpent:false}:{}),
     innateRounds:0,sorceryFree:false,sorceryQuick:false,sorceryLeveled:false,
     ...(rest==="long"?{sorceryBonus:{},sorcerySpent:0,sorceryRestored:false}:{}),
     thiefInitiative:undefined,thiefFirstDone:false,
