@@ -2734,13 +2734,13 @@
     },
     {
       "id": "archfey-patron",
-      "name": "Őstündér",
+      "name": "Főtündér",
       "source": "2024 PHB",
       "classId": "warlock",
       "features": [
         {
           "id": "archfey-spells",
-          "name": "Az Őstündér varázslatai",
+          "name": "A Főtündér varázslatai",
           "level": 3,
           "description": "A patrónusodtól kapott varázslatokat mindig előkészítve tartod. A lista a 3., 5., 7. és 9. szinten bővül.",
           "activation": "passive",
@@ -2772,7 +2772,7 @@
         },
         {
           "id": "archfey-weave",
-          "name": "Bűvös szövedék",
+          "name": "Varázslépés",
           "level": 14,
           "description": "Ha akcióval és varázshely felhasználásával Bűbáj vagy Illúzió varázslatot mondasz el, ugyanazon akció részeként azonnal használhatod a Ködlépést újabb varázshely nélkül.",
           "activation": "passive",

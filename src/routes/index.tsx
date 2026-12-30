@@ -3470,7 +3470,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
     const targetCount = mageTargets(spell.id,spell.level,effectiveLevel,spellTargetCountForSlot(spell,effectiveLevel));
     setSpellCastNotice(
-      archFree ? "Őstündér · Ködlépés varázshely nélkül" :
+      archFree ? "Főtündér · Ködlépés varázshely nélkül" :
       arcanum ? "Misztikus arkánum · "+spell.name+" · varázshely nélkül" :
       invocation ? invocationRule(invocation)?.name+" · "+spell.name+" · varázshely nélkül" :
       freeDragon ? "Sárkánytárs · varázshely nélkül · "+spell.duration+(spell.concentration?" · koncentráció":" · koncentráció nélkül") :
