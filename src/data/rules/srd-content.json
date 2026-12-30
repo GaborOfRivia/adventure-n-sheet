@@ -2772,7 +2772,7 @@
         },
         {
           "id": "archfey-weave",
-          "name": "Varázslépés",
+          "name": "Elbűvölő mágia",
           "level": 14,
           "description": "Ha akcióval és varázshely felhasználásával Bűbáj vagy Illúzió varázslatot mondasz el, ugyanazon akció részeként azonnal használhatod a Ködlépést újabb varázshely nélkül.",
           "activation": "passive",
