@@ -1,3 +1,4 @@
+import {archLevel} from "./archfey";
 import {dragonLevel,isElement} from "./dragonMagic";
 import rogueTraits from "@/data/rules/rogue-class-2024.json";
 import rangerTraits from "@/data/rules/ranger-class-2024.json";
@@ -1174,7 +1175,8 @@ export function deriveSheet(
   }
   const devotion=devoted(character,7)&&paladinAura.active;
   const halfCover=devotion&&devoted(character,15)&&character.devotionCover;
-  if(devotion)conditions.delete("charmed");
+  if(devotion||archLevel(character)>=10)conditions.delete("charmed");
+  if(archLevel(character)>=6&&character.archVeil)conditions.add("invisible");
   if(paladinAura.courage) conditions.delete("frightened");
   if(cloak)conditions.add("invisible");
   for (const condition of conditions) {
@@ -1489,7 +1491,8 @@ export function applyRest(
     orderRounds:0,
     ...(rest==="long"?{balanceSpent:0,orderWard:undefined,tranceSpent:false,cavalcadeSpent:false}:{}),
     mindLink:undefined,mindRounds:0,mutations:undefined,mutationRounds:0,imploded:rest==="long"?false:character.imploded,
-    ...(rest==="long"?{arcanaSpent:[],pactRiteSpent:false,depthsSpent:false,patronContactSpent:false}:{}),
+    archVeil:false,
+    ...(rest==="long"?{archSpent:0,archWardSpent:false,arcanaSpent:[],pactRiteSpent:false,depthsSpent:false,patronContactSpent:false}:{}),
     innateRounds:0,sorceryFree:false,sorceryQuick:false,sorceryLeveled:false,
     ...(rest==="long"?{sorceryBonus:{},sorcerySpent:0,sorceryRestored:false}:{}),
     thiefInitiative:undefined,thiefFirstDone:false,

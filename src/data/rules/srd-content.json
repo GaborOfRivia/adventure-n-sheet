@@ -2734,10 +2734,51 @@
     },
     {
       "id": "archfey-patron",
-      "name": "Archfey patrónus",
+      "name": "Őstündér",
       "source": "2024 PHB",
       "classId": "warlock",
-      "features": []
+      "features": [
+        {
+          "id": "archfey-spells",
+          "name": "Az Őstündér varázslatai",
+          "level": 3,
+          "description": "A patrónusodtól kapott varázslatokat mindig előkészítve tartod. A lista a 3., 5., 7. és 9. szinten bővül.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "archfey-steps",
+          "name": "Tündérléptek",
+          "level": 3,
+          "description": "Hosszú pihenőnként a Karizmamódosítódnak megfelelő alkalommal, de legalább egyszer varázshely nélkül használhatod a Ködlépést. Minden Ködlépéskor választhatsz egy kiegészítő hatást.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "archfey-escape",
+          "name": "Ködös menekülés",
+          "level": 6,
+          "description": "Sebzés elszenvedésekor reakcióként is használhatod a Ködlépést. A Tündérléptek lehetőségei az Eltűnő és a Rémítő lépéssel bővülnek.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "archfey-ward",
+          "name": "Tündéri védelem",
+          "level": 10,
+          "description": "Immunis vagy a Bűvölt állapotra. Látható támadó találatakor reakcióval felezheted a sebzést. A támadót Bölcsesség-mentőre kényszerítheted. Kudarcra az elszenvedett sebzéssel azonos pszichikai sebzést kap. Hosszú pihenő vagy egy paktumhely visszatölti a használatot.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "archfey-weave",
+          "name": "Bűvös szövedék",
+          "level": 14,
+          "description": "Ha akcióval és varázshely felhasználásával Bűbáj vagy Illúzió varázslatot mondasz el, ugyanazon akció részeként azonnal használhatod a Ködlépést újabb varázshely nélkül.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "celestial-patron",
