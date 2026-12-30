@@ -380,6 +380,7 @@ it("waits for a map tap before saving a mini from the DM drawer",async()=>{
   const blob=vi.spyOn(HTMLCanvasElement.prototype,"toBlob").mockImplementation(cb=>cb(new Blob(["token"],{type:"image/png"})));
   try{
     vi.mocked(saveTokens).mockClear();
+    await act(async()=>{Array.from(container.querySelectorAll<HTMLButtonElement>(".mini-shelf button")).find(b=>b.textContent==="NPC")!.click();});
     await act(async()=>container.querySelector<HTMLButtonElement>('.ans-token-panel button[aria-label$=" hozzáadása"]')!.click());
     const overlay=container.querySelector('[aria-label="Mini lerakása"]')!;
     expect(overlay).toBeTruthy();
