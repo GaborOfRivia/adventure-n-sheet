@@ -199,6 +199,7 @@ describe("battlemap workspace",()=>{
     expect(container.querySelector('[data-token-id="flyer"]')).toBe(token);
     expect(container.querySelector('[data-token-shadow="flyer"]')).not.toBeNull();
     await act(async()=>token.click());
+    await act(async()=>container.querySelector<HTMLButtonElement>('[aria-label="Mini szerkesztése"]')!.click());
     await act(async()=>[...container.querySelectorAll("button")].find(b=>b.textContent==="Leszállás")!.click());
     expect(container.querySelector('[data-token-shadow="flyer"]')).toBeNull();
     expect(saveTokens).toHaveBeenCalledWith(expect.any(String),[expect.objectContaining({id:"flyer",elevation:0,movementMode:"ground",grounded:true,x:500,y:400})]);

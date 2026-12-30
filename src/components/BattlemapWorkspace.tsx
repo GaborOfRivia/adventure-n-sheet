@@ -542,7 +542,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const drawerOpen=!!(libraryOpen||floorOpen&&activeFloor||gridOpen||camera.mode==="tilted"&&cameraOpen||lightingOpen||size&&(tokenOpen||vfxOpen||visionOpen||terrainOpen));
   function placeGroup(mini:MapToken){
     if(!size||!tokenControl.ready||transferring)return;
-    const group=miniGroup(mini,copies.current,size,grid.size,tokenControl.tokens,barriers);
+    const group=miniGroup(mini,copies.current,size,grid.size,tokenControl.tokens,barriers,grid);
     if(!group.length){setPlacing(mini);setStatus("Nincs hely. Koppints szabad területre.");return;}
     tokenControl.change(items=>[...items,...group]);tokenControl.select(mini.id);
     setPlacing(null);setStatus(copies.current===1?mini.name+" elhelyezve.":group.length+"/"+copies.current+" figura elhelyezve.");
@@ -650,7 +650,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
         </div>
       </div>}
       {size&&<TerrainLayer control={terrain} size={size} camera={camera} view={view} grid={grid} viewport={viewport} editing={terrainOpen} shadowAngle={shadowAngle} shadowLength={lighting==="dusk"?2:lighting==="day"?.65:0} shadowOpacity={shadows&&lighting!=="night"?.35*lightStrength/100:0}/>}
-      {size&&<TokenLayer finish={carved?{light:room.theme.light.main,low}:undefined} control={tokenControl} size={size} grid={grid} camera={camera} view={view} viewport={viewport} onSelect={()=>{if(!drawerOpen)setTokenOpen(true);}} barriers={barriers} locked={transferring||!!draft} onMoveEnd={portalMove} visible={vision.vision?t=>{const d=vision.vision?.detections.get(t.id);return !!d&&d!=="tremorsense";}:undefined}/>}
+      {size&&<TokenLayer quick={!drawerOpen&&!placing&&!toolsOpen} finish={carved?{light:room.theme.light.main,low}:undefined} control={tokenControl} size={size} grid={grid} camera={camera} view={view} viewport={viewport} onSelect={()=>{if(!drawerOpen)setTokenOpen(true);}} barriers={barriers} locked={transferring||!!draft} onMoveEnd={portalMove} visible={vision.vision?t=>{const d=vision.vision?.detections.get(t.id);return !!d&&d!=="tremorsense";}:undefined}/>}
       {size&&<BattlemapVfxLayer control={vfx} size={size} camera={camera} view={view}/>}
       {size&&<LightingLayer control={{...localLights,lights:sceneLights}} tokens={tokenControl.tokens} terrain={terrain.objects} size={size} camera={camera} view={view} mode={lighting} strength={lightStrength} editing={lightingOpen} sight={vision.vision?.special}/> }
       {size&&vision.vision&&<VisionLayer vision={vision.vision} cells={vision.remember?vision.cells:[]} tokens={tokenControl.tokens} size={size} camera={camera} view={view}/> }
@@ -660,7 +660,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
       {size&&terrainOpen&&terrain.sketch&&<WallSketch grid={grid} size={size} camera={camera} view={view}
         snap={terrain.wallSnap} objects={terrain.objects} finish={path=>terrain.acceptSketch(path,size)}
         vertices={terrain.polygon?terrain.vertices:undefined} painting={!!terrain.brush||!!terrain.outdoor} landscape={!!terrain.outdoor}/>}
-      {placing&&size&&tokenControl.ready&&<MiniPlacement mini={placing} size={size} unit={grid.size} tokens={tokenControl.tokens}
+      {placing&&size&&tokenControl.ready&&<MiniPlacement grid={grid} mini={placing} size={size} unit={grid.size} tokens={tokenControl.tokens}
         walls={barriers} camera={camera} view={view} cancel={()=>setPlacing(null)}
         commit={placeGroup}/>}
       {!size&&<div className="ans-map-empty">

@@ -273,6 +273,18 @@ async function checkCarving(page,width){
     await page.waitForFunction(()=>[...document.querySelectorAll(".ans-token img")].every(i=>i.complete&&i.naturalWidth>0));
   };
   await check("carved");
+  const myna=page.locator('.ans-token[aria-label="Myna"]');
+  await myna.click();
+  const snap=page.getByRole("button",{name:"Rácshoz igazítás"});
+  assert.equal(await snap.getAttribute("aria-pressed"),"true");
+  await snap.click();
+  assert.equal(await snap.getAttribute("aria-pressed"),"false");
+  await page.getByRole("button",{name:"Gyorsmenü bezárása"}).click();
+  await myna.click();
+  assert.equal(await snap.getAttribute("aria-pressed"),"false");
+  await snap.click();
+  await page.screenshot({path:"room-theme-screenshots/quick-"+width+".png"});
+  await page.getByRole("button",{name:"Gyorsmenü bezárása"}).click();
   await page.locator('button[title="Kamera"]').click();
   const carve=page.getByRole("button",{name:"Faragott minik"});
   await carve.click();await check("normal");
