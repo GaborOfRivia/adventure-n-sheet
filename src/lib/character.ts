@@ -341,6 +341,8 @@ export interface Character {
   tidesSpent?:boolean;
   tamedSpent?:boolean;
   tidesReady?:boolean;
+  bond?:import("./bonds").Bond;
+  familiar?:import("./bonds").Familiar;
   prayers?:string[];
   pactTricks?:string[];
   tomeTricks?:string[];
@@ -1517,6 +1519,7 @@ export function normalizeCharacter(
     imploded:r.imploded===true,
     depthsSpent:r.depthsSpent===true,
     pactRiteSpent:r.pactRiteSpent===true,
+    bond:r.bond,familiar:r.familiar,
     prayers:picks(r.prayers,10),
     pactTricks:picks(r.pactTricks,4),
     tomeTricks:picks(r.tomeTricks,3),
@@ -1694,7 +1697,7 @@ export function reconcileMonkState(c: Character, previous?: Character): Characte
   if (level<18) next.monkSuperiorDefenseRounds=0;
   if (level<10) next.monkSelfRestorationUsedThisTurn=false;
   if (level<5) next.monkStunningStrikeUsedThisTurn=false;
-  if (!level && !c.classLevels.some(x=>x.classId==="paladin")) {next.monkAttacksUsed=0;next.monkOtherAction=false;}
+  if (!level && !c.classLevels.some(x=>x.classId==="paladin"||x.classId==="warlock")) {next.monkAttacksUsed=0;next.monkOtherAction=false;}
   return next;
 }
 

@@ -2,12 +2,13 @@ import type {Attack,Character} from "./character";
 import {fistId,monkWeapon} from "./monkStrikes";
 import {hasIncapacitatingCondition} from "./engine";
 
-export function attackBudget(c:Character){
+export function attackBudget(c:Character,pact=false){
   const level=(id:string)=>c.classLevels.find(x=>x.classId===id)?.level??(c.classId===id?c.level:0);
   const fighter=level("fighter");
   const extra=["monk","fighter","barbarian","paladin","ranger"].some(id=>level(id)>=5)
     ||level("bard")>=6&&c.subclasses?.bard==="college-of-valor";
-  const perAction=fighter>=20?4:fighter>=11?3:extra?2:1;
+  const pactCount=pact&&c.bond&&c.prayers?.includes("thirst")?(c.prayers.includes("devour")?3:2):1;
+  const perAction=Math.max(pactCount,fighter>=20?4:fighter>=11?3:extra?2:1);
   const used=c.monkAttacksUsed??0;
   const occupied=!!c.monkOtherAction||c.turnActionUsage?.action===true&&used===0;
   const capacity=(Number(!occupied)+Number(fighter>=2&&c.fighterActionSurgeUsedThisTurn===true))*perAction;
@@ -26,8 +27,8 @@ export function recoverPerfectFocus(c:Character,level:number, atInitiative?:numb
   if(level<15||left>=4||gain===0)return c;
   return {...c,resources:{...c.resources,featureUses:{...c.resources?.featureUses,[id]:Math.min(4,left+gain)}}};
 }
-export function canAttack(c:Character){
-  return !hasIncapacitatingCondition(c.conditions)&&attackBudget(c).remaining>0;
+export function canAttack(c:Character,pact=false){
+  return !hasIncapacitatingCondition(c.conditions)&&attackBudget(c,pact).remaining>0;
 }
 
 type SaveEntry = {
