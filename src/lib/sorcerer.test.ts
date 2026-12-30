@@ -3,7 +3,7 @@ import {defaultCharacter,normalizeCharacter,type Character} from "./character";
 import {applyRest,deriveSheet} from "./engine";
 import {BUILTIN_CONTENT} from "./content";
 import {sorcererList} from "./sorcerer-list";
-import {mageTargets,book,learn,points,convert,restore,awaken,quote,innateId,mageKit,meta} from "./sorcerer";
+import {psionicIds,psiCost,aberrantPower,tickAberrant,mageTargets,book,learn,points,convert,restore,awaken,quote,innateId,mageKit,meta} from "./sorcerer";
 
 const mage=(level:number):Character=>({...defaultCharacter(),classId:"sorcerer",level,classLevels:[{classId:"sorcerer",level}],subclasses:{},conditions:[],hp:{current:20,max:20,temp:0},equipment:[],attacks:[],turnActionUsage:{action:false,bonusAction:false,reaction:false}});
 const sheet=(c:Character)=>deriveSheet(c,BUILTIN_CONTENT);
@@ -83,4 +83,58 @@ it("retains the additional Twinned Spell target on concentration spells",()=>{
  expect(mageTargets("banishment",4,6)).toBe(3);
  expect(mageTargets("chain-lightning",6,7)).toBe(5);
  expect(mageTargets("fireball",3,4)).toBeUndefined();
+});
+
+const aberrant=(level:number):Character=>({...mage(level),subclasses:{sorcerer:"aberrant-sorcery"}});
+it("prepares eleven subclass spells outside the ordinary limits",()=>{
+ expect(psionicIds(mage(20))).toHaveLength(0);
+ for(const [level,count] of [[3,5],[5,7],[7,9],[9,11]]){
+  const c=aberrant(level);
+  const ids=psionicIds(c);
+  expect(ids).toHaveLength(count);
+  for(const id of ids){
+   expect(BUILTIN_CONTENT.spells.filter(spell=>spell.id===id),id).toHaveLength(1);
+   expect(book(c,"prepared").ids).not.toContain(id);
+   expect(book(c,"cantrip").ids).not.toContain(id);
+  }
+  expect(book(c,"prepared").limit).toBe(book(mage(level),"prepared").limit);
+ }
+});
+it("limits psionic casting to leveled subclass spells and budgets Metamagic",()=>{
+ const spell={id:"sending",level:3};
+ expect(psiCost(aberrant(5),spell,0)).toBeNull();
+ expect(psiCost(aberrant(6),spell,2)).toBe(3);
+ expect(psiCost({...aberrant(6),sorcerySpent:2},spell,2)).toBeNull();
+ expect(psiCost(aberrant(6),{id:"mind-sliver",level:0},0)).toBeNull();
+ expect(psiCost(aberrant(6),{id:"fireball",level:3},0)).toBeNull();
+});
+it("grants psychic resistance from level six only",()=>{
+ expect(sheet(aberrant(5)).damageResistances).not.toContain("psychic");
+ expect(sheet(aberrant(6)).damageResistances).toContain("psychic");
+ expect(sheet(mage(6)).damageResistances).not.toContain("psychic");
+});
+it("replaces a telepathic partner and expires the link",()=>{
+ const c=aberrantPower(aberrant(3),"speech",[],"Ada");
+ expect(c.mindRounds).toBe(30);
+ expect(aberrantPower(c,"speech",[],"Bela")).toBe(c);
+ const b=aberrantPower({...c,turnActionUsage:undefined},"speech",[],"Bela");
+ expect(b.mindLink).toBe("Bela");
+ expect(tickAberrant(b,30).mindLink).toBeUndefined();
+});
+it("persists two simultaneous mutations and removes movement on expiry",()=>{
+ const c=aberrant(14);
+ expect(aberrantPower(c,"form",["water","water"])).toBe(c);
+ const b=normalizeCharacter(aberrantPower(c,"form",["water","flight"]),[BUILTIN_CONTENT])!;
+ expect(b.sorcerySpent).toBe(2);
+ expect(sheet(b).swimSpeed).toBe(sheet(b).speed*2);
+ expect(sheet(b).flySpeed).toBe(sheet(b).speed);
+ expect(sheet({...b,...tickAberrant(b,100)}).flySpeed).toBe(sheet(c).flySpeed);
+});
+it("requires five points or a long rest to refresh Warping Implosion",()=>{
+ const c=aberrantPower(aberrant(18),"implode");
+ expect(c.turnActionUsage?.action).toBe(true);
+ const b=applyRest(c,sheet(c),"short");
+ expect(aberrantPower(b,"implode")).toBe(b);
+ expect(aberrantPower(b,"restore").sorcerySpent).toBe(5);
+ expect(applyRest(b,sheet(b),"long").imploded).toBe(false);
 });
