@@ -1,6 +1,6 @@
 
 import type {Dimensions,Grid,MapMediaKind,Point} from "./battlemapMath";
-export type FloorAsset={blob:Blob;name:string;kind:MapMediaKind;id?:string};
+export type FloorAsset={blob:Blob;name:string;kind:MapMediaKind;id?:string;mediaId?:string|undefined};
 export type Floor=FloorAsset&{layers?:import("./floorLayers").FloorLayers;id:string;level:number;label:string;width:number;height:number;offsetX:number;offsetY:number};
 export type Cell=Point&{size:number};
 export type Portal={id:string;from:string;to:string;entry:Cell;exit:Cell;bidirectional:boolean;name:string};
@@ -27,7 +27,7 @@ export function normalizeBook(raw:unknown,legacy?:FloorAsset):FloorBook{
     seen.add(f.id);levels.add(f.level);
   }
   if(!floors.length&&legacy&&legacy.blob instanceof Blob&&(legacy.kind==="image"||legacy.kind==="video")){
-    const {blob,name,kind}=legacy;const id=mapIdentity(legacy);floors.push({blob,name,kind,id,level:0,label:floorLabel(0),width:0,height:0,offsetX:0,offsetY:0});seen.add(id);
+    const {blob,name,kind,mediaId}=legacy;const id=mapIdentity(legacy);floors.push({blob,name,kind,mediaId,id,level:0,label:floorLabel(0),width:0,height:0,offsetX:0,offsetY:0});seen.add(id);
   }
   function validCell(c:unknown):c is Cell{
     return !!c&&typeof c==="object"&&["x","y","size"].every(k=>{const v=(c as Record<string,unknown>)[k];return typeof v==="number"&&Number.isFinite(v)&&v>=0;})&&(c as Cell).size>0;
