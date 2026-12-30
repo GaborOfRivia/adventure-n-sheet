@@ -53,7 +53,8 @@ try{
     const figure=page.locator('.ans-token img[data-hero="model"][data-original="true"]').first();
     await figure.waitFor();
     await figure.evaluate(img=>img.decode());
-    await page.screenshot({path:"room-theme-screenshots/"+width+"-original.png"});
+    const raw=await figure.evaluate(img=>img.src.split(",")[1]);
+    await (await import("node:fs/promises")).writeFile("room-theme-screenshots/"+width+"-original.png",Buffer.from(raw,"base64"));
     const visiblePixels=await figure.evaluate(async img=>{
       await img.decode();
       const c=document.createElement("canvas");

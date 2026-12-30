@@ -27,6 +27,10 @@ export function original(t:MapToken):Source|undefined{
   if(t.glb instanceof Blob||typeof t.glb==="string"&&isIncluded(t.glb))return t.glb;
   // Older saves contain the coloured proxy only. Identify bundled models by
   // both the triangle count and the stored preview name, including renamed copies.
+  if(t.top?.name==="mini-2D.png"&&t.standee?.name==="mini-allo.png"){
+    if(t.model?.length===34907)return "Myna";
+    if(t.model?.length===36212)return "Mivera";
+  }
   if(t.model?.length===34907&&t.top?.name==="Myna.png")return "Myna";
   if(t.model?.length===36212&&t.top?.name==="Mivera.png")return "Mivera";
 }

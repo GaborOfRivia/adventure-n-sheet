@@ -61,9 +61,22 @@ export function PortraitStudio({place,owned,apply}:Props){
   const mesh=useMemo(()=>!open?null:bundled?(asset?.name===bundled?asset.mesh:null):figure?heroMesh(figure):pixels?sculpt(pixels.data,kind,parseInt(dye.slice(1),16),parseInt(base.slice(1),16)):null,[pixels,kind,dye,base,open,figure,bundled,asset]);
   const yaw=angle*Math.PI/180;
   useEffect(()=>{
-    if(mesh&&preview.current)paint(preview.current,mesh,yaw);
+    const canvas=preview.current;
+    let active=true;
+    if(mesh&&canvas){
+      paint(canvas,mesh,yaw);
+      if(bundled)void import("./originalMini").then(api=>api.renderOriginal(bundled,640,yaw,.2)).then(async url=>{
+        const img=new Image();img.src=url;await img.decode();
+        if(!active)return;
+        const ctx=canvas.getContext("2d");if(!ctx)return;
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        const h=canvas.width*img.height/img.width;
+        ctx.drawImage(img,0,canvas.height*.9-h*.71,canvas.width,h);
+      }).catch(()=>{/* Keep the software preview on devices without WebGL. */});
+    }
     if(pixels&&crop.current)crop.current.getContext("2d")?.putImageData(pixels,0,0);
-  },[mesh,pixels,yaw,open]);
+    return ()=>{active=false;};
+  },[mesh,pixels,yaw,open,bundled]);
   async function read(file:File){
     if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>20*1024*1024){
       setError("PNG, JPG vagy WebP képet válassz, legfeljebb 20 MB méretben.");return;
@@ -111,7 +124,7 @@ export function PortraitStudio({place,owned,apply}:Props){
       <input aria-label="Portré" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} style={{maxWidth:"100%"}} onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void read(f);}}/></>}
       {mesh&&<>
         <div style={{display:"flex",gap:12,alignItems:"center",margin:"12px 0",flexWrap:"wrap"}}>
-          <canvas width={288} height={456} ref={preview} aria-label="Forgatható mini" style={{width:"42%",minWidth:112,background:"radial-gradient(#534638,#25262c)",borderRadius:12}}/>
+          <canvas width={bundled?576:288} height={bundled?912:456} ref={preview} aria-label="Forgatható mini" style={{width:"42%",minWidth:112,background:"radial-gradient(#534638,#25262c)",borderRadius:12}}/>
           <div style={{display:"grid",gap:5,flex:"1 1 124px",minWidth:0}}>
             {!bundled&&pixels&&<canvas width={64} height={64} ref={crop} aria-label="Arckivágás" style={{borderRadius:"50%"}}/>}
             {([["Nagyítás",zoom,setZoom,1,8,.1],["Vízszintes",x,setX,0,100,1],["Függőleges",y,setY,0,100,1],["Forgatás",angle,setAngle,-180,180,2]] as const).map(([label,value,set,min,max,step])=>
