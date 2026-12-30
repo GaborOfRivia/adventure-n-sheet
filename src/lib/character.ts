@@ -326,6 +326,8 @@ export interface Character {
   soulVeilUsed?:boolean;
   soulRendUsed?:boolean;
   soulSecond?:boolean;
+  thiefInitiative?:number;
+  thiefFirstDone?:boolean;
   assassinTools?:boolean;
   rogueKit?:"A"|"B";
   rangerKit?: "A"|"B";
@@ -1192,7 +1194,7 @@ export function normalizeCharacter(
             name: candidate.name.trim().slice(0, 120),
             kind: candidate.kind === "weapon" || candidate.kind === "consumable" ? candidate.kind : "gear",
             magic: candidate.magic === true,
-            attuned: candidate.magic === true && candidate.attuned === true && attunedCount++ < 3,
+            attuned: candidate.magic === true && candidate.attuned === true && attunedCount++ < (rogueLevel>=13&&subclasses.rogue==="thief"?4:3),
             attackId: candidate.kind === "weapon" && typeof candidate.attackId === "string" ? candidate.attackId : undefined,
             quantity: Number.isFinite(candidate.quantity) ? Math.min(999, Math.max(1, Math.floor(candidate.quantity))) : 1,
             weight: Number.isFinite(candidate.weight) ? Math.min(10000, Math.max(0, candidate.weight)) : 0,
@@ -1434,6 +1436,8 @@ export function normalizeCharacter(
     soulVeilUsed:r.soulVeilUsed===true,
     soulRendUsed:r.soulRendUsed===true,
     soulSecond:subclasses.rogue==="soulknife"&&rogueLevel>=3&&r.soulSecond===true,
+    thiefInitiative:rogueLevel>=17&&subclasses.rogue==="thief"&&Number.isInteger(r.thiefInitiative)?r.thiefInitiative:undefined,
+    thiefFirstDone:r.thiefFirstDone===true,
     assassinTools:r.assassinTools===true,
     rogueKit:r.rogueKit==="A"||r.rogueKit==="B"?r.rogueKit:undefined,
     rogueExpertise:picks(r.rogueExpertise,rogueLevel>=6?4:rogueLevel?2:0),
