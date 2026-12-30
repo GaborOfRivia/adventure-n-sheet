@@ -8,7 +8,7 @@ it("checks level, capacity and prerequisite chains",()=>{
  expect(learnPrayer(one,"chain")).toBe(one);
  expect(learnPrayer(make(5),"thirst").prayers??[]).toEqual([]);
  const high=learnPrayer(learnPrayer(learnPrayer(make(12),"blade"),"thirst"),"devour");
- expect(normalizeCharacter(high).prayers).toEqual(["blade","thirst","devour"]);
+ expect(normalizeCharacter(high)?.prayers).toEqual(["blade","thirst","devour"]);
  expect(learnPrayer(high,"mind","blade")).toBe(high);
  expect(reconcilePrayers({...make(5),prayers:high.prayers}).prayers).toEqual(["blade","thirst"]);
 });

@@ -346,6 +346,7 @@ export interface Character {
   tomeTricks?:string[];
   tomeRituals?:string[];
   prayerSwap?:number;
+  depthsSpent?:boolean;
   pactRiteSpent?:boolean;
   patronContactSpent?:boolean;
   wingRounds?:number;
@@ -1514,6 +1515,7 @@ export function normalizeCharacter(
     mutationRounds:Math.min(100,normalizeResourceMap({n:r.mutationRounds}).n??0),
     mutations:subclasses.sorcerer==="aberrant-sorcery"?picks(r.mutations,4).filter(id=>["water","flight","sight","slip"].includes(id)):[],
     imploded:r.imploded===true,
+    depthsSpent:r.depthsSpent===true,
     pactRiteSpent:r.pactRiteSpent===true,
     prayers:picks(r.prayers,10),
     pactTricks:picks(r.pactTricks,4),

@@ -5,8 +5,8 @@ import {pactLimits,warlockLevel} from "@/lib/warlock";
 
 type Item={id:string;name:string};
 type Spell=Item&{level:number;ritual?:boolean};
-type Props={c:Character;change:Dispatch<SetStateAction<Character>>;spells:Spell[];feats:Item[];known:ReadonlySet<string>};
-export function PrayerPanel({c,change,spells,feats,known}:Props){
+type Props={invoke:(id:string,spell:string)=>void;c:Character;change:Dispatch<SetStateAction<Character>>;spells:Spell[];feats:Item[];known:ReadonlySet<string>};
+export function PrayerPanel({c,change,spells,feats,known,invoke}:Props){
  const [old,swap]=useState(""),[key,choose]=useState("");
  const list=c.prayers??[],limit=pactLimits(c),level=warlockLevel(c);
  const label=(k:string)=>{
@@ -30,7 +30,8 @@ export function PrayerPanel({c,change,spells,feats,known}:Props){
  return <details className="book-management">
    <summary>Tiltott fohász · {list.length}/{limit.invocations}</summary>
    {picker("pactTricks","Boszorkánymester varázstrükkjei",limit.cantrips,spells.filter(s=>!s.level&&pactCantrips.includes(s.id)))}
-   {list.map(k=><details key={k}><summary>{label(k)}</summary><p>{prayer(k)?.rule}</p></details>)}
+   {list.map(k=><details key={k}><summary>{label(k)}</summary><p>{prayer(k)?.rule}</p>
+     {prayer(k)?.spell&&spells.some(s=>s.id===prayer(k)?.spell)&&<button type="button" disabled={k==="depths"&&c.depthsSpent} onClick={()=>invoke(k,prayer(k)!.spell!)}>{k==="depths"&&c.depthsSpent?"Hosszú pihenő szükséges":"Varázslás hely nélkül"}</button>}</details>)}
    {list.includes("tome")&&<fieldset><legend>Árnyak könyve</legend>
      {picker("tomeTricks","Varázstrükkök",3,spells.filter(s=>s.level===0))}
      {picker("tomeRituals","Rituálék",2,spells.filter(s=>s.level===1&&s.ritual))}
