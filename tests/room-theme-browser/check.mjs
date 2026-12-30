@@ -285,6 +285,13 @@ async function checkCarving(page,width){
     await page.setViewportSize({width:size[0],height:size[1]});
     await fit.click();await check("carved");
     await page.waitForTimeout(500);
+    // The 8K lower floor must stay inside the projected 490 × 350 map.
+    const below=page.locator(".ans-map-below-plane");
+    assert.ok(await below.locator(".ans-floor-backdrop").count()>0);
+    assert.ok(await below.evaluate(el=>{
+      const css=getComputedStyle(el);
+      return css.overflowX==="hidden"&&css.overflowY==="hidden"&&el.scrollWidth>el.clientWidth;
+    }),"Oversized lower floor spills onto the room");
     await page.screenshot({path:"room-theme-screenshots/carved-"+size[0]+".png"});
   }
   if(width===1440){
