@@ -10,6 +10,8 @@ import {fallen,share} from "@/lib/beastActions";
 import {TrickBook, TrickActions} from "@/components/Trickster";
 import {trickIds, trickLevel} from "@/lib/arcane-trickster";
 import {RoguePanel,blankSneak} from "@/components/RoguePanel";
+import {ClockPanel} from "@/components/ClockPanel";
+import {clockIds,clockLevel,clockMove,tranceTotal} from "@/lib/clockwork";
 import {AberrantPanel} from "@/components/AberrantPanel";
 import {aberrantLevel,psionicIds,psiCost,tickAberrant} from "@/lib/sorcerer";
 import {empowerDamage} from "@/lib/mageReroll";
@@ -2271,7 +2273,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setSmiteHit(null);
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
-    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickAberrant(current,1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
+    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickAberrant(current,1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
     setHandHit(null);setHandTarget("");setPalmPlane(false);
@@ -2986,7 +2988,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const trickMaxSlot = Math.max(0,...derived.spellSlots.map(s=>s.level));
   const trickDC = 8 + derived.proficiencyBonus + derived.abilities.int.modifier;
   const tricks = trickIds(character,contentSpells,trickMaxSlot);
-  const mageIds=new Set([...psionicIds(character),...mageBook(character,"cantrip").chosen,...mageBook(character,"prepared").chosen]);
+  const mageIds=new Set([...clockIds(character),...psionicIds(character),...mageBook(character,"cantrip").chosen,...mageBook(character,"prepared").chosen]);
   const classSpellIds = new Set<string>([...rangerIds,...tricks,...mageIds]);
   const prayerBook=paladinBook(character);
   const paladinIds=new Set([...prayerBook.manual,...prayerBook.automatic]);
@@ -4118,14 +4120,31 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       const feySave=kind==="save"&&!isConcentrationSave&&feyWard&&feyLevel(character)>=7;
       const hiddenAttack=umbral&&gloomTier>=3&&kind==="attack";
       const attackAdjustments = hiddenAttack?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Homálylátás"}]:feySave?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Bűvös fordulat"}]:hunt?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Vadász jele"}]:sworn||terror ? [...rollAdjustments,{type:"advantage" as const,on:target,source:sworn?"Ellenségeskü":"Bosszúálló angyal"}] : shadowStepAdvantage ? [...rollAdjustments, { type: "advantage" as const, on: target, source: "Árnyéklépés" }] : rollAdjustments;
-      const mode = kind === "damage" || kind === "heal" ? "normal" : resolveRollMode(battleMasterAdvantage ? [...attackAdjustments, { type: "advantage" as const, on: target, source: "Cseles támadás" }] : attackAdjustments, target, modeOverride ?? rollMode);
+      let mode = kind === "damage" || kind === "heal" ? "normal" : resolveRollMode(battleMasterAdvantage ? [...attackAdjustments, { type: "advantage" as const, on: target, source: "Cseles támadás" }] : attackAdjustments, target, modeOverride ?? rollMode);
+      const orderLevel = clockLevel(character);
+      const orderCha = derived.abilities.cha.modifier;
+      const balance = orderLevel && mode !== "normal" && /d20\b/i.test(rollFormula)
+        && !hasIncapacitatingCondition(character.conditions)
+        && clockMove(character,"balance",orderCha)!==character
+        && window.confirm(label+" · Egyensúly helyreállítása? Reakcióval semlegesítheted az előnyt vagy hátrányt.");
+      if (balance) mode="normal";
       let rolledResult = await roll(rollFormula, maneuverApplied ? label + " · " + maneuverLabel : label, { kind, mode, critical, greatWeapon:greatWeaponRoll });
+      if (balance) {
+        setCharacter(prev=>clockMove(prev,"balance",orderCha));
+        rolledResult.label+=" · Egyensúly";
+      }
       if (typeof requestTarget !== "string") {
         try {
           rolledResult = await requestTarget.after(rolledResult);
         } catch {
           setRollError("Az újradobás sikertelen. Az eredeti eredmény érvényes, pontot nem költöttél.");
         }
+      }
+      if (orderLevel>=14 && character.orderRounds && kind!=="damage" && kind!=="heal" &&
+          rolledResult.natural!==undefined && rolledResult.natural<10 &&
+          window.confirm(label+" · A rend transza: "+rolledResult.natural+" helyett 10-et használsz?")) {
+        rolledResult={...rolledResult,total:tranceTotal(rolledResult.total,rolledResult.natural),
+          label:rolledResult.label+" · A rend transza ("+rolledResult.natural+" → 10)",natural:10};
       }
       if(kind==="attack")setRendReady(false);
       if(kind==="damage"&&rolledResult.total>0&&character.soulVeil)setCharacter(prev=>({...prev,soulVeil:false}));
@@ -11062,6 +11081,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   </div>
                 </div>
               )}
+              {clockLevel(character)>0&&<ClockPanel c={character} change={setCharacter} cha={derived.abilities.cha.modifier}
+                busy={!rollReady||pendingRolls>0} draw={async(formula,label)=>(await performRoll(formula,label,"check"))?.total}/>}
               {aberrantLevel(character)>0&&<AberrantPanel c={character} change={setCharacter} spells={contentSpells} busy={!rollReady||pendingRolls>0}
                 dc={8+derived.proficiencyBonus+derived.abilities.cha.modifier} cha={derived.abilities.cha.modifier} plan={metaPlan}
                 ward={mindWard} protect={setMindWard} cast={spell=>void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,true)}

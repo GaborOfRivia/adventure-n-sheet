@@ -2481,7 +2481,48 @@
       "name": "Óraműmágia",
       "source": "2024 PHB",
       "classId": "sorcerer",
-      "features": []
+      "features": [
+        {
+          "level": 3,
+          "id": "clockwork-spells",
+          "name": "Óraművarázslatok",
+          "description": "A 3., 5., 7. és 9. szinten kapott varázslataid mindig elő vannak készítve. Válassz vagy dobj egy megnyilvánulást a varázslásodhoz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "restore-balance",
+          "name": "Egyensúly helyreállítása",
+          "description": "Egy 60 lábon belül látott lény d20-dobása előtt semlegesítheted az előnyt és a hátrányt. Hosszú pihenőnként a Karizmamódosítódnak megfelelő alkalommal, legalább egyszer.",
+          "activation": "reaction",
+          "effects": []
+        },
+        {
+          "level": 6,
+          "id": "bastion-of-law",
+          "name": "A törvény bástyája",
+          "description": "Mágikus akcióval 1–5 pontért ugyanennyi d8 védőkockát adsz magadnak vagy egy 30 lábon belül látott lénynek. Sebzéskor a célpont tetszőleges számú kockát elkölthet, összegükkel csökkentve a sebzést. Új védelem vagy hosszú pihenő lezárja a korábbit.",
+          "activation": "action",
+          "effects": []
+        },
+        {
+          "level": 14,
+          "id": "trance-of-order",
+          "name": "A rend transza",
+          "description": "Egy percig az ellened irányuló támadások nem kaphatnak előnyt. D20-próbáidon a legfeljebb 9-es dobást 10-nek veheted. Hosszú pihenőnként egyszer használható, 5 pontért akció nélkül visszatölthető.",
+          "activation": "bonus",
+          "effects": []
+        },
+        {
+          "level": 18,
+          "id": "clockwork-cavalcade",
+          "name": "Óraműmenet",
+          "description": "Mágikus akcióval egy belőled induló, 30 láb élű kockában eloszthatsz legfeljebb 100 ÉP gyógyítást. A teljesen bent lévő sérült tárgyak megjavulnak, a kiválasztott lényeken és tárgyakon minden legfeljebb 6. szintű varázslat véget ér. Hosszú pihenőnként egyszer, 7 pontért akció nélkül visszatölthető.",
+          "activation": "action",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "draconic-sorcery",
