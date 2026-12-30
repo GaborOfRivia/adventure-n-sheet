@@ -2,7 +2,7 @@ import type {Attack,Character} from "./character";
 import {WEAPON_CATALOG} from "./weapons";
 
 export type Bond={weapon:string;existing?:string;cha:boolean;damage:string};
-export type Familiar={form:string;movement:"fly"|"swim";reaction:boolean};
+export type Familiar={hp?:number;ready?:boolean;form:string;movement:"fly"|"swim";reaction:boolean};
 export const energies=["","nekrotikus","pszichikai","sugárzó"];
 export const forms=["Pokolfióka (Imp)","Álsárkány","Kvázit","Csontváz","Slaad ebihal","Csodaszfinx","Tündérmanó (Sprite)","Mérges kígyó","Denevér","Macska","Béka","Holló","Bagoly","Patkány","Pók","Polip","Rák","Gyík","Sólyom","Csikóhal","Menyét"];
 export const summonedId="warlock.pact.blade";
@@ -11,7 +11,7 @@ export function cleanBonds(c:Character):Character{
  const valid=b&&c.prayers?.includes("blade")&&!d?.instantDeath&&(d?.failures??0)<3&&
  (b.existing?c.attacks.some(a=>a.id===b.existing&&a.weaponId===b.weapon&&!!a.weaponId):WEAPON_CATALOG.some(w=>w.id===b.weapon&&w.attackType==="melee"));
  return {...c,bond:valid?{weapon:b.weapon,existing:b.existing||undefined,cha:b.cha!==false,damage:energies.includes(b.damage)?b.damage:""}:undefined,
- familiar:f&&c.prayers?.includes("chain")&&typeof f.form==="string"&&f.form.trim()?{form:f.form.trim().slice(0,60),movement:f.movement==="swim"?"swim":"fly",reaction:f.reaction===true}:undefined};
+ familiar:f&&c.prayers?.includes("chain")&&typeof f.form==="string"&&f.form.trim()?{form:f.form.trim().slice(0,60),movement:f.movement==="swim"?"swim":"fly",ready:f.ready===true,hp:typeof f.hp==="number"&&Number.isInteger(f.hp)?Math.max(0,f.hp):undefined,reaction:f.reaction===true}:undefined};
 }
 export function bonded(c:Character,id:string){
  return !!c.bond&&c.prayers?.includes("blade")&&id===(c.bond.existing||summonedId);
@@ -34,8 +34,8 @@ export function command(c:Character,mode:"attack"|"bonusAction"|"reaction",canGi
  if(!f||!c.prayers?.includes("chain"))return c;
  if(mode==="attack"){
    if(!c.fighterChampionTurnStarted||f.reaction||!canGiveAttack)return c;
-   return {...c,familiar:{...f,reaction:true},monkAttacksUsed:(c.monkAttacksUsed??0)+1};
+   return {...c,familiar:{...f,reaction:true,ready:true},monkAttacksUsed:(c.monkAttacksUsed??0)+1};
  }
  if(!c.prayers.includes("invest")||t[mode]||mode==="bonusAction"&&!c.fighterChampionTurnStarted)return c;
- return {...c,turnActionUsage:{...t,[mode]:true}};
+ return {...c,familiar:mode==="bonusAction"?{...f,ready:true}:f,turnActionUsage:{...t,[mode]:true}};
 }

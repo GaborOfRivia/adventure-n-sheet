@@ -342,6 +342,7 @@ export interface Character {
   tidesSpent?:boolean;
   tamedSpent?:boolean;
   tidesReady?:boolean;
+  pactUsed?:string[];
   bond?:import("./bonds").Bond;
   familiar?:import("./bonds").Familiar;
   prayers?:string[];
@@ -1521,6 +1522,7 @@ export function normalizeCharacter(
     imploded:r.imploded===true,
     depthsSpent:r.depthsSpent===true,
     pactRiteSpent:r.pactRiteSpent===true,
+    pactUsed:picks(r.pactUsed,2).filter(x=>x==="smite"||x==="life"),
     bond:r.bond,familiar:r.familiar,
     prayers:picks(r.prayers,10),
     pactTricks:picks(r.pactTricks,4),
