@@ -1489,7 +1489,7 @@ export function applyRest(
     orderRounds:0,
     ...(rest==="long"?{balanceSpent:0,orderWard:undefined,tranceSpent:false,cavalcadeSpent:false}:{}),
     mindLink:undefined,mindRounds:0,mutations:undefined,mutationRounds:0,imploded:rest==="long"?false:character.imploded,
-    ...(rest==="long"?{pactRiteSpent:false,depthsSpent:false,patronContactSpent:false}:{}),
+    ...(rest==="long"?{arcanaSpent:[],pactRiteSpent:false,depthsSpent:false,patronContactSpent:false}:{}),
     innateRounds:0,sorceryFree:false,sorceryQuick:false,sorceryLeveled:false,
     ...(rest==="long"?{sorceryBonus:{},sorcerySpent:0,sorceryRestored:false}:{}),
     thiefInitiative:undefined,thiefFirstDone:false,
