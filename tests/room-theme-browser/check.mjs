@@ -270,7 +270,7 @@ async function checkCarving(page,width){
   }
   const check=async mode=>{
     await page.waitForFunction(m=>document.querySelectorAll('.ans-token img[data-original=true][data-finish="'+m+'"]').length===2,mode);
-    await page.locator(".ans-token img").evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
+    await page.waitForFunction(()=>[...document.querySelectorAll(".ans-token img")].every(i=>i.complete&&i.naturalWidth>0));
   };
   await check("carved");
   await page.locator('button[title="Kamera"]').click();
@@ -285,7 +285,6 @@ async function checkCarving(page,width){
     await page.setViewportSize({width:size[0],height:size[1]});
     await fit.click();await check("carved");
     await page.waitForTimeout(500);
-    await page.waitForFunction(()=>[...document.querySelectorAll(".ans-token img")].every(i=>i.complete&&i.naturalWidth));
     await page.screenshot({path:"room-theme-screenshots/carved-"+size[0]+".png"});
   }
   if(width===1440){
@@ -298,6 +297,7 @@ async function checkCarving(page,width){
         await page.getByRole("button",{name:"Eszközpanel bezárása"}).click();
       }
       await check(mode);
+      await page.waitForTimeout(500);
       await view.screenshot({path:"room-theme-screenshots/carved-"+mode+"-detail.png"});
     }
   }
