@@ -219,10 +219,10 @@ function TableFigure({finish,hero,model,source,camera,rotation,width,fallback,na
       canvas.height=Math.round(resolution*1.92);
       const yaw=(Number.isFinite(camera.yaw)?camera.yaw:0)+(Number.isFinite(rotation)?rotation:0);
       const tilt=Number.isFinite(camera.tilt)?camera.tilt:50;
-      if(!paint(canvas,mesh,-yaw*Math.PI/180,false,(90-tilt)*Math.PI/180))return "";
+      if(!paint(canvas,mesh,-yaw*Math.PI/180,false,(90-tilt)*Math.PI/180,finish))return "";
       return canvas.toDataURL("image/png");
     }catch{return "";}
-  },[full,model,type,cloth,rim,camera.yaw,camera.tilt,rotation,resolution]);
+  },[full,style,finish?.light,model,type,cloth,rim,camera.yaw,camera.tilt,rotation,resolution]);
   const [failed,setFailed]=useState("");
   if(!image||failed===image)return <TokenPicture media={fallback} name={name}/>;
   return <img aria-hidden="true" alt="" draggable={false} data-finish={full?frame?.style:style} data-original={!!full} data-hero={model?"model":type} src={image}

@@ -257,7 +257,7 @@ async function checkCarving(page,width){
     const tokens=page.locator('button[title="Tokenek"]');
     if(!await tokens.isVisible())await page.locator(".ans-map-more").click();
     await tokens.click();
-    await page.getByRole("button",{name:"Figuratár"}).click();
+    await page.getByRole("button",{name:"Figuratár",exact:true}).click();
     await page.locator(".mini-card").filter({hasText:name}).click();
     const box=await view.boundingBox();
     const dx=Math.min(box.width,box.height*1.65)*.105;

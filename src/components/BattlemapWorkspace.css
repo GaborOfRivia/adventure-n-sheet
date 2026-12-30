@@ -299,3 +299,4 @@
   width:78%;height:15%;bottom:-7.5%;background:#170d0875;
 }
 .ans-token[data-wood=low] img{filter:none!important}
+.ans-token[data-wood] img[data-original=false]{filter:sepia(.14) saturate(1.05)!important}

@@ -8,6 +8,11 @@ export function carvedSurface(root:THREE.Object3D){
   const geometries=new Set<THREE.BufferGeometry>();
   const switches:Array<(on:boolean)=>void>=[];
   const materials=new Map<THREE.Material,THREE.MeshStandardMaterial>();
+  const originals=new Set<THREE.Material>();
+  root.traverse(obj=>{
+    if(obj instanceof THREE.Mesh)for(const m of [obj.material].flat())originals.add(m);
+  });
+  const separate=originals.size>1;
   function paint(src:THREE.Material){
     const cached=materials.get(src);
     if(cached)return cached;
@@ -17,7 +22,9 @@ export function carvedSurface(root:THREE.Object3D){
     });
     m.flatShading=true;
     m.normalMap=m.bumpMap=m.metalnessMap=m.roughnessMap=null;
-    m.metalness=0;m.roughness=.94;
+    const metal=separate&&/(sword|blade|weapon|shield|ornament|trim|kard|pajzs|dísz)/i.test(src.name);
+    m.metalness=metal ? .42 : 0;
+    m.roughness=metal ? .58 : .94;
     if(m instanceof THREE.MeshPhysicalMaterial){m.clearcoat=0;m.transmission=0;m.sheen=0;}
     m.color.multiply(new THREE.Color(1,.964,.91));
     // The pivot normalizes all models to y=0 at the foot. Tint only the bottom lip.
@@ -52,7 +59,8 @@ export function carvedSurface(root:THREE.Object3D){
 
 export function lightRig(key:THREE.DirectionalLight,rim:THREE.DirectionalLight,finish?:Finish){
   key.color.set(finish?.light.color??0xfff5e5);
-  key.position.set(...(finish?.light.direction??[-3,6,5] as const));
+  const [x,y,z]=finish?.light.direction??[-3,6,5];
+  key.position.set(x,y,z);
   key.intensity=finish?2.45*finish.light.intensity:2.4;
   rim.color.set(finish?0xaccfff:0xdce9ff);
   rim.intensity=finish?.low?0:finish ? .86 : 1.6;
