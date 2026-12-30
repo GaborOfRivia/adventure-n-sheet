@@ -23,7 +23,9 @@ export function book(c:Character,g:Group){
  const n=mageLevel(c);
  const limit=!n?0:g==="cantrip"?4+Number(n>=4)+Number(n>=10):g==="meta"?n<2?0:n<10?2:n<17?4:6:
  [0,2,4,6,7,9,10,11,12,14,15,16,16,17,17,18,18,19,20,21,22][n];
- const ids:string[]=g==="meta"?meta.map(m=>"meta:"+m[0]):g==="cantrip"?sorcererList[0]:sorcererList.slice(1,1+Math.ceil(n/2)).flat();
+ const available:string[]=g==="meta"?meta.map(m=>"meta:"+m[0]):g==="cantrip"?sorcererList[0]:sorcererList.slice(1,1+Math.ceil(n/2)).flat();
+ const automatic=psionicIds(c);
+ const ids=available.filter(id=>!automatic.includes(id));
  const chosen=[...new Set(c.sorceryChoices)].filter(id=>ids.includes(id)).slice(0,limit);
  return {limit,ids,chosen,swap:n>(g==="meta"?2:1)&&(c.sorcerySwaps?.[g]??0)<n};
 }
@@ -87,4 +89,40 @@ export function mageTargets(id:string,base:number,effective:number,ordinary?:num
  const count=id==="chain-lightning"?4:["bless","bane"].includes(id)?3:
  ["charm-person","hold-person","invisibility","enhance-ability","banishment","hold-monster","charm-monster","fly","gaseous-form","spider-climb","blindness-deafness"].includes(id)?1:undefined;
  return count===undefined?ordinary:count+Math.max(0,effective-base);
+}
+
+export const aberrantLevel=(c:Character)=>c.subclasses?.sorcerer==="aberrant-sorcery"&&mageLevel(c)>=3?mageLevel(c):0;
+export function psionicIds(c:Character){
+ const n=aberrantLevel(c);
+ return ["arms-of-hadar","calm-emotions","detect-thoughts","dissonant-whispers","mind-sliver","hunger-of-hadar","sending","evards-black-tentacles","summon-aberration","rarys-telepathic-bond","telekinesis"].slice(0,n>=9?11:n>=7?9:n>=5?7:n?5:0);
+}
+export function psiCost(c:Character,spell:{id:string;level:number},extra:number){
+ if(aberrantLevel(c)<6||spell.level<1||!psionicIds(c).includes(spell.id)||spell.level+extra>points(c))return null;
+ return spell.level;
+}
+export const mutations=[
+ ["water","Vízi alkalmazkodás · Kétszeres úszósebesség és víz alatti légzés"],
+ ["flight","Csillámló repülés · Repülés a sebességeddel és lebegés"],
+ ["sight","Láthatatlan lények észlelése · 60 láb, teljes fedezék kivételével"],
+ ["slip","Hajlékony test · 1 hüvelykes résen is átférsz. 5 láb mozgásért kiszabadulhatsz nem mágikus kötelékből vagy megragadásból."]
+] as const;
+export function aberrantPower(c:Character,p:"speech"|"form"|"implode"|"restore",choices:string[]=[],target=""):Character{
+ const n=aberrantLevel(c);
+ if(n<({speech:3,form:14,implode:18,restore:18})[p]||c.hp.current<=0)return c;
+ const cost=p==="restore"?5:p==="form"?choices.length:0;
+ if(cost>points(c))return c;
+ if(p==="restore")return c.imploded?{...c,imploded:false,sorcerySpent:(c.sorcerySpent??0)+5}:c;
+ if(p==="implode"){
+  if(c.imploded||c.turnActionUsage?.action)return c;
+  return {...c,imploded:true,turnActionUsage:{bonusAction:false,reaction:false,...c.turnActionUsage,action:true}};
+ }
+ if(c.turnActionUsage?.bonusAction)return c;
+ if(p==="speech")return !target.trim()?c:{...c,turnActionUsage:bonus(c),mindLink:target.trim().slice(0,80),mindRounds:10*n};
+ if(!cost||new Set(choices).size!==cost||!choices.every(id=>mutations.some(m=>m[0]===id)))return c;
+ return {...c,turnActionUsage:bonus(c),sorcerySpent:(c.sorcerySpent??0)+cost,mutations:choices,mutationRounds:100};
+}
+export function tickAberrant(c:Character,rounds:number){
+ const mindRounds=Math.max(0,(c.mindRounds??0)-rounds);
+ const mutationRounds=Math.max(0,(c.mutationRounds??0)-rounds);
+ return {mindRounds,mutationRounds,mindLink:mindRounds?c.mindLink:undefined,mutations:mutationRounds?c.mutations:undefined};
 }
