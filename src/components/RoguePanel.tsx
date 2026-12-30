@@ -5,7 +5,7 @@ import {SKILLS} from "@/lib/rules";
 import {WEAPON_CATALOG} from "@/lib/weapons";
 import {languages2024} from "@/lib/rangerKit";
 import {takeRogueKit} from "@/lib/rogueKit";
-import {takeAssassinTools,assassinLevel,rogueBonus,rogueLevel,strikeOptions,luckId} from "@/lib/rogue";
+import {thiefLevel,takeAssassinTools,assassinLevel,rogueBonus,rogueLevel,strikeOptions,luckId} from "@/lib/rogue";
 import traits from "@/data/rules/rogue-class-2024.json";
 
 export const blankSneak={first:false,before:false,enabled:false,ally:false,kit:false,effects:[] as string[]};
@@ -57,7 +57,7 @@ export function RoguePanel({c,d,change,plan,setPlan,busy,poisonRoll}:{
  <label><input type="checkbox" checked={plan.ally} onChange={e=>setPlan({...plan,ally:e.target.checked})}/>Cselekvőképes szövetséges a célpont 5 lábán belül</label>
  {n>=5&&<details><summary>Ravasz csapás · NF {dc} · {cost}d6 költség</summary>
  <label><input type="checkbox" checked={plan.kit} onChange={e=>setPlan({...plan,kit:e.target.checked,effects:plan.effects.filter(x=>x!=="poison")})}/>Van nálam méregkeverő készlet</label>
- {strikeOptions.filter(o=>n>=o.level).map(o=>{
+ {strikeOptions.filter(o=>n>=o.level&&(o.id!=="stealth-attack"||thiefLevel(c)>=9)).map(o=>{
  const on=plan.effects.includes(o.id);
  return <label key={o.id}><input type="checkbox" checked={on} disabled={!on&&(o.cost+cost>dice||plan.effects.length>=(n>=11?2:1)||o.id==="poison"&&!plan.kit)}
  onChange={()=>setPlan({...plan,effects:on?plan.effects.filter(x=>x!==o.id):[...plan.effects,o.id]})}/>{o.name} · {o.cost}d6 <small>{o.rule}</small></label>
