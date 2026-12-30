@@ -2,7 +2,7 @@ import {it,expect} from "vitest";
 import {defaultCharacter,normalizeCharacter,type Character} from "./character";
 import {BUILTIN_CONTENT} from "./content";
 import {applyRest,deriveSheet} from "./engine";
-import {oldSpells,bond,sightTarget,rechargeSight,tickBond} from "./oldOne";
+import {silentPact,psychicCast,thoughtShield,oldSpells,bond,sightTarget,rechargeSight,tickBond} from "./oldOne";
 import {chooseSpell} from "./pactBook";
 const make=(level:number):Character=>({...defaultCharacter(),classId:"warlock",level,classLevels:[{classId:"warlock",level}],subclasses:{warlock:"great-old-one-patron"}});
 it("prepares patron spells and Hex at the correct levels",()=>{
@@ -51,4 +51,36 @@ it("spends a bonus action only on a valid bond and gates attack advantage",()=>{
  expect(sightTarget(bond(c,"B",false),"attack")).toBe("");
  expect(sightTarget(bond(c,"B"),"attack")).toBe("");
  expect(sightTarget({...linked,subclasses:{}},"attack")).toBe("");
+});
+
+it("changes only this Warlock cast and preserves materials and healing",()=>{
+ const c=make(3);
+ const base=BUILTIN_CONTENT.spells.find(s=>s.id==="eldritch-blast")!;
+ expect(base).toBeDefined();
+ const spell={...base,school:"Illúzió",damageType:"erő",components:{verbal:true,somatic:true,material:true,materialDescription:"kristály"},
+  rollOptions:[{id:"a",label:"A",damageType:"tűz",formula:"1d6"},{id:"b",label:"B",damageType:"gyógyítás",formula:"1d4"}],
+  secondaryDamage:{damageType:"hideg",formula:"1d6",saveAbility:"dex" as const,saveSuccess:"half" as const}};
+ const silent=silentPact(c,spell,true);
+ expect(silent.components).toEqual({...spell.components,verbal:false,somatic:false});
+ expect(silentPact(c,{...spell,school:"Enchantment"},true).components.somatic).toBe(false);
+ expect(silentPact(c,spell,false)).toBe(spell);
+ expect(psychicCast(c,spell,false)).toBe(spell);
+ expect(psychicCast(make(2),spell,true)).toBe(spell);
+ const cast=psychicCast(c,silent,true);
+ expect(cast.damageType).toBe("pszichikai");
+ expect(cast.secondaryDamage?.damageType).toBe("pszichikai");
+ expect(cast.rollOptions?.map(o=>o.damageType)).toEqual(["pszichikai","gyógyítás"]);
+ expect(spell.components.verbal).toBe(true);
+ expect(spell.damageType).toBe("erő");
+ expect(psychicCast(c,cast,true)).toBe(cast);
+});
+it("reflects psychic damage after resistance once, including damage absorbed by temporary HP",()=>{
+ const c=make(10);
+ const defense={id:"ward",damageType:"psychic" as const,kind:"resistance" as const,source:"manual" as const,active:true};
+ expect(thoughtShield(make(9),11,true)).toBeUndefined();
+ expect(thoughtShield(c,1,true)).toEqual({taken:0,reflected:0});
+ expect(thoughtShield(c,11,false)).toEqual({taken:5,reflected:0});
+ expect(thoughtShield({...c,hp:{...c.hp,temp:10},activeDefenses:[defense]},11,true)).toEqual({taken:5,reflected:5});
+ expect(thoughtShield({...c,activeDefenses:[{...defense,kind:"immunity"}]},11,true)).toEqual({taken:0,reflected:0});
+ expect(thoughtShield({...c,activeDefenses:[{...defense,kind:"vulnerability"}]},11,true)).toEqual({taken:10,reflected:10});
 });

@@ -555,7 +555,7 @@ export interface Character {
   divineInterventionCooldown?: number;
   warGodsBlessing?: { shieldOfFaith?: { targetName: string; targetIsSelf: boolean; roundsRemaining: number }; spiritualWeapon?: { location: string; roundsRemaining: number } };
   /** The currently active concentration spell, if any. */
-  concentrationSpell?: { extended?:boolean; quarryId?: string; quiverShots?: number; spellId: string; name: string; duration?: string; remainingSeconds?: number; slotLevel?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
+  concentrationSpell?: { psychicCast?:boolean; extended?:boolean; quarryId?: string; quiverShots?: number; spellId: string; name: string; duration?: string; remainingSeconds?: number; slotLevel?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
   /** Active non-concentration spells with a finite, trackable duration. */
   activeSpellEffects?: Array<{ sharedWithBeast?: boolean; arrowsLeft?: number; spellId: string; name: string; duration?: string; remainingSeconds: number; permanent?: boolean; targetIsSelf?: boolean; damageType?: DamageType; slotLevel?: number; hpBonus?: number; creatureTypes?: Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead">; damageDealt?: number; dailyDamageUsed?: boolean; glyphMode?: "explosive" | "spell"; glyphSpellId?: string; glyphTrigger?: string; glyphTriggered?: boolean }>;
   /** Manually selected or automatically granted defenses affecting this character. */
@@ -1159,6 +1159,7 @@ export function normalizeCharacter(
             ...(typeof r.concentrationSpell.remainingSeconds === "number" && Number.isFinite(r.concentrationSpell.remainingSeconds) && r.concentrationSpell.remainingSeconds > 0
               ? { remainingSeconds: Math.min(86400, Math.floor(r.concentrationSpell.remainingSeconds)) }
               : {}),
+            ...(r.concentrationSpell.psychicCast===true?{psychicCast:true}:{}),
             ...(r.concentrationSpell.extended===true?{extended:true}:{}),
           ...(r.concentrationSpell.spellId==="swift-quiver"&&[0,1,2].includes(r.concentrationSpell.quiverShots)?{quiverShots:r.concentrationSpell.quiverShots}:{}),
             ...(typeof r.concentrationSpell.slotLevel === "number" && Number.isInteger(r.concentrationSpell.slotLevel) && r.concentrationSpell.slotLevel >= 1 && r.concentrationSpell.slotLevel <= 9

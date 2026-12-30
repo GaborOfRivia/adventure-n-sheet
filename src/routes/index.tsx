@@ -1,5 +1,5 @@
 import {OldOnePanel} from "@/components/OldOnePanel";
-import {oldLevel,oldSpells,tickBond,sightTarget} from "@/lib/oldOne";
+import {oldLevel,oldSpells,tickBond,sightTarget,silentPact,psychicCast,thoughtShield} from "@/lib/oldOne";
 import {FiendPanel} from "@/components/FiendPanel";
 import {fiendSpells,fiendLevel,luckyRoll,darkLuck} from "@/lib/fiend";
 import {CelestialPanel} from "@/components/CelestialPanel";
@@ -376,6 +376,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const hpAmount = Number(hpAdjustmentAmount);
   const [hunterType,setHunterType]=useState<DamageType|undefined>();
   const [archPending,setArchPending]=useState<"woven"|"step"|null>(null);
+  const [shieldSource,setShieldSource]=useState(true);
+  const [shieldNotice,setShieldNotice]=useState("");
   const [archNotice,setArchNotice]=useState("");
   const [hunterReact,setHunterReact]=useState(false);
   const [huntTarget,pickHunt]=useState("");
@@ -408,6 +410,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const validHpAmount = Number.isSafeInteger(hpAmount) && hpAmount > 0;
   function showHpControls() {
     setRogueDefense("");setHunterType(character.hunterWard);setHunterReact(false);
+    setShieldSource(true);setShieldNotice("");
     setHpAdjustmentAmount("");
     hpDialog.current?.showModal();
     hpInput.current?.focus();
@@ -3071,7 +3074,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const knownIds = new Set([...classSpellIds, ...wildRitualIds, ...derived.spells
     .filter(spell => !hasWildHeartRitualSpells || spell.id !== "commune-with-nature" || barbarianClassLevel >= 10)
     .map(spell => spell.id)]);
-  const readySpells = contentSpells.filter(spell => knownIds.has(spell.id)).map(spell=>feySpell(character,spell,false));
+  const readySpells = contentSpells.filter(spell => knownIds.has(spell.id)).map(spell=>silentPact(character,feySpell(character,spell,false),pactIds.has(spell.id)));
   const starMap = character.subclasses?.druid === "circle-of-the-stars"
     ? derived.features.find(entry => entry.ownerType === "subclass" && entry.ownerId === "circle-of-the-stars" && entry.feature.id === "star-map")
     : undefined;
@@ -3446,6 +3449,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       }
       noteThief(spellDisplayName(spell)+" · Tekercs felhasználva. Vezesd át a felszerelésben.");
     }
+    const oldPact=pactCast&&!scroll&&!viaDivineIntervention&&!viaMantleOfMajesty&&!viaNaturalRecovery&&!freeFey&&!psionic;
+    spell=silentPact(character,spell,oldPact);
+    const converted=psychicCast(character,spell,oldPact);
+    const usePsychic=converted!==spell&&window.confirm(spellDisplayName(spell)+" · Pszichikai sebzésre váltasz ennél a varázslásnál? A Mégse megtartja az eredeti típust.");
+    if(usePsychic)spell=converted;
     if(feyResource&&!reserveResource(feyResource.id))return;
     if (slot && !reserveResource(slot.id)) return;
     if (useFreeGuidingBolt && starMapResource && !reserveResource(starMapResource.id)) {
@@ -3557,6 +3565,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         const nextConcentration = spell.concentration
           ? {
               spellId: spell.id,
+              ...(usePsychic?{psychicCast:true}:{}),
               ...(spell.id==="swift-quiver"?{quiverShots:2}:{}),
               name: spellDisplayName(spell),
               slotLevel: effectiveLevel,
@@ -3963,7 +3972,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   async function rollActiveSpellOption(spellId: string, optionId: string) {
     if (!rollReady || character.concentrationSpell?.spellId !== spellId) return;
     const spell = derived.spells.find((entry) => entry.id === spellId);
-    const option = spell?.rollOptions?.find((entry) => entry.id === optionId);
+    const activeSpell=spell&&character.concentrationSpell.psychicCast?psychicCast(character,spell,true):spell;
+    const option = activeSpell?.rollOptions?.find((entry) => entry.id === optionId);
     if (!spell || !option) return;
     const slotLevel = character.concentrationSpell.slotLevel ?? selectedSpellSlotLevels[spellId] ?? spell.level;
     let formula = resolveFormula(
@@ -5467,6 +5477,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 ))}
               </div>
   );
+  const shieldHit=thoughtShield(character,hpAmount,shieldSource);
   const defenseGroups = (Object.keys(DEFENSE_KIND_LABELS) as DefenseKind[]).map(kind => {
     const types = new Set<string>(kind === "resistance" ? derived.damageResistances : []);
     for (const defense of character.activeDefenses ?? []) {
@@ -5555,6 +5566,18 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               {rogueLevel>=7&&<><option value="success">Felezhető sebzés · sikeres Ügyesség-mentő (0)</option><option value="fail">Felezhető sebzés · elbukott Ügyesség-mentő (fél)</option></>}
             </select></label>}
           <SentinelControl c={character} change={setCharacter}/>
+          {oldLevel(character)>=10&&<fieldset>
+            <legend>Gondolatpajzs · pszichikai sebzés</legend>
+            <small>A fenti mezőbe az ellenállás előtti összeget írd.</small>
+            <label><input type="checkbox" checked={shieldSource} onChange={e=>setShieldSource(e.target.checked)}/> Lény okozta</label>
+            <button type="button" disabled={!shieldHit} onClick={()=>{
+              if(!shieldHit||!hpDialog.current?.open)return;
+              setCharacter(prev=>adjustHitPoints(prev,maxHp,"damage",shieldHit.taken));
+              setShieldNotice("Gondolatpajzs · Elszenvedett sebzés: "+shieldHit.taken+
+                (shieldSource?" · A támadónak felírandó sebzés: "+shieldHit.reflected:" · Nincs visszasebzés."));
+              hpDialog.current.close();
+            }}>Pszichikai sebzés alkalmazása{shieldHit?" · "+shieldHit.taken+(shieldSource?" · vissza "+shieldHit.reflected:""):""}</button>
+          </fieldset>}
           {archLevel(character)>=10&&<button type="button" disabled={!validHpAmount||archWard(character)===character||hasIncapacitatingCondition(character.conditions)} onClick={()=>{
             if(!window.confirm("Most talált el egy látható támadó? A megadott teljes sebzést felezed."))return;
             const taken=Math.floor(hpAmount/2);
@@ -5578,7 +5601,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           <small>A sebzés először az ideiglenes ÉP-t csökkenti. A gyógyítás a maximális ÉP-ig hat.</small>
           <button type="button" className="ddb-secondary-button" onClick={() => hpDialog.current?.close()}>Mégse</button>
         </dialog>
-        {!editing && <div className="sheet-vitals" role="group" aria-label="Harci értékek">
+        {!editing&&oldLevel(character)>=10&&shieldNotice&&<button type="button" onClick={()=>setShieldNotice("")}>{shieldNotice} ×</button>}
+      {!editing && <div className="sheet-vitals" role="group" aria-label="Harci értékek">
           <button type="button" className="sheet-life" onClick={showHpControls} aria-haspopup="dialog" disabled={!hydrated}>
             <Heart aria-hidden="true" size={17} /><span>ÉP ±</span>
             <strong>{Math.min(character.hp.current, maxHp)} / {maxHp}{character.hp.temp > 0 && <em> +{character.hp.temp}</em>}</strong>
