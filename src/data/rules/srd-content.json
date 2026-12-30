@@ -1043,8 +1043,8 @@
         {
           "level": 1,
           "id": "eldritch-invocations",
-          "name": "Titkos invokációk",
-          "description": "Egy invokációt választasz. Szintlépéskor egyet lecserélhetsz, ha másik invokációd nem igényli. Figyelj az előfeltételekre és az ismételhetőségre.",
+          "name": "Tiltott fohász",
+          "description": "Egy tiltott fohászt választasz. Szintlépéskor egyet lecserélhetsz, ha az nem előfeltétele másik ismert fohászodnak. Figyelj az előfeltételekre és az ismételhetőségre.",
           "activation": "passive",
           "effects": []
         },
