@@ -25,8 +25,8 @@ export function ArchfeyPanel({c,change,cha,dc,slot,rows,paid,busy,cast,pending,c
   }}>{title}</button>;
  }
  return <section className="ddb-feature-controls">
- <strong>Őstündér · Tündérléptek {left}/{Math.max(1,cha)}</strong>
- {pending==="woven"&&<fieldset><legend>Bűvös szövedék</legend>
+ <strong>Főtündér · Tündérléptek {left}/{Math.max(1,cha)}</strong>
+ {pending==="woven"&&<fieldset><legend>Varázslépés</legend>
  {step("woven","Ködlépés az akció részeként")}<button type="button" onClick={close}>Kihagyás</button></fieldset>}
  {pending==="step"&&<fieldset disabled={busy}><legend>Ködlépés · Egy hatást választhatsz</legend>
  <small>Teleportálj egy látható, üres helyre 30 lábon belül.</small>
