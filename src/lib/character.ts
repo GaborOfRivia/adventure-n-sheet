@@ -346,6 +346,11 @@ export interface Character {
   bond?:import("./bonds").Bond;
   familiar?:import("./bonds").Familiar;
   prayers?:string[];
+  darkSpent?:number;
+  fiendWard?:DamageType;
+  wardOpen?:boolean;
+  hurlSpent?:boolean;
+  hurlTurn?:boolean;
   lightSpent?:number;
   radiantUsed?:boolean;
   searingSpent?:boolean;
@@ -1535,6 +1540,9 @@ export function normalizeCharacter(
     pactUsed:picks(r.pactUsed,2).filter(x=>x==="smite"||x==="life"),
     bond:r.bond,familiar:r.familiar,
     prayers:picks(r.prayers,10),
+    darkSpent:normalizeResourceMap({n:r.darkSpent}).n??0,
+    fiendWard:subclasses.warlock==="fiend-patron"&&r.fiendWard&&r.fiendWard!=="force"&&DAMAGE_TYPES.includes(r.fiendWard)?r.fiendWard:undefined,
+    wardOpen:r.wardOpen===true,hurlSpent:r.hurlSpent===true,hurlTurn:r.hurlTurn===true,
     lightSpent:normalizeResourceMap({n:r.lightSpent}).n??0,
     radiantUsed:r.radiantUsed===true,
     searingSpent:r.searingSpent===true,
