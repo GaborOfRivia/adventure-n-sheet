@@ -1,3 +1,5 @@
+import {moveMini} from "./miniGrid";
+import {RotateCcw,RotateCw,Settings2,X} from "lucide-react";
 import type {Finish} from "./carvedMini";
 import {original,type Source} from "./builtInMinis";
 import {MiniShelf,type Place} from "./MiniShelf";
@@ -9,7 +11,7 @@ import {miniKeys,minis,miniUrl,miniPair,type Mini} from "./miniaturePack";
 
 import { Fragment, useMemo, useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { displayedMedia, readTokens, saveTokens, transferStoredToken, tokenMedia, tokenProjection, unprojectMapPoint, TOKEN_ACCEPT, type MapToken, type TokenMedia } from "./battlemapTokens";
-import {barriersAtElevation,footprintRadius,moveWithCollision,overlapsBarrier,type Barrier} from "./battlemapCollision";
+import {barriersAtElevation,footprintRadius,overlapsBarrier,type Barrier} from "./battlemapCollision";
 import {elevationPatch,elevationPixels,tokenDistance,tokenElevation,tokenMovementMode,MAX_ELEVATION,type ElevationMode} from "./battlemapElevation";
 import type { Dimensions, Grid, MapCamera, Point, View } from "./battlemapMath";
 
@@ -242,9 +244,21 @@ function TokenPicture({media,name}:{media:TokenMedia|undefined;name:string}){
   if(!url||failed)return <span className="ans-token-placeholder">{name.trim().slice(0,1).toUpperCase()||"?"}</span>;
   return media?.kind==="video"?<video src={url} autoPlay loop muted playsInline onError={()=>setFailed(true)} />:<img src={url} draggable={false} alt="" onError={()=>setFailed(true)} />;
 }
-export function TokenLayer({finish,control,size,grid,camera,view,viewport,onSelect,visible,barriers=[],onMoveEnd,locked=false}:{finish?:Finish;control:Controller;size:Dimensions;grid:Grid;camera:MapCamera;view:View;viewport:RefObject<HTMLDivElement|null>;onSelect:()=>void;visible?:(token:MapToken)=>boolean;barriers?:readonly Barrier[];onMoveEnd?:(id:string,from:Point,to:Point)=>void;locked?:boolean}){
+export function TokenLayer({quick=true,finish,control,size,grid,camera,view,viewport,onSelect,visible,barriers=[],onMoveEnd,locked=false}:{quick?:boolean;finish?:Finish;control:Controller;size:Dimensions;grid:Grid;camera:MapCamera;view:View;viewport:RefObject<HTMLDivElement|null>;onSelect:()=>void;visible?:(token:MapToken)=>boolean;barriers?:readonly Barrier[];onMoveEnd?:(id:string,from:Point,to:Point)=>void;locked?:boolean}){
   const drag=useRef<{id:string;pointer:number;start:Point;anchor:Point;last:Point;z:number}|null>(null);
   const moved=useRef(false);
+  const [menu,showMenu]=useState("");
+  useEffect(()=>{
+    if(!quick||locked||menu!==control.selection){showMenu("");return;}
+    if(!menu)return;
+    function outside(e:Event){
+      if(!(e.target instanceof Element)||!e.target.closest(".ans-mini-quick"))showMenu("");
+    }
+    function escape(e:KeyboardEvent){if(e.key==="Escape")showMenu("");}
+    document.addEventListener("pointerdown",outside,true);
+    document.addEventListener("keydown",escape);
+    return ()=>{document.removeEventListener("pointerdown",outside,true);document.removeEventListener("keydown",escape);};
+  },[menu,quick,locked,control.selection]);
   function point(event:PointerEvent,z=0):Point|null{
     const rect=viewport.current?.getBoundingClientRect();if(!rect)return null;
     return unprojectMapPoint({x:(event.clientX-rect.left-view.x)/view.scale,y:(event.clientY-rect.top-view.y)/view.scale},size,camera,z);
@@ -265,14 +279,40 @@ export function TokenLayer({finish,control,size,grid,camera,view,viewport,onSele
         {token.ring&&<span aria-hidden="true" style={{position:"absolute",pointerEvents:"none",left,top,width:width*1.07,height:width*(tilted?.43:1.07),transform:"translate(-50%,-50%)",borderRadius:"50%",border:"3px solid "+token.ring,boxShadow:"0 1px 3px #100a07,inset 0 0 4px #100a07"}}/>}
         <button type="button" className="ans-token" data-wood={tilted&&finish&&(token.model||token.hero)?(finish.low?"low":"carved"):undefined} data-elevated={elevated} data-style={tilted?"standee":token.style} aria-label={token.name||"Névtelen token"} aria-pressed={control.selection===token.id} data-token-id={token.id}
         style={{left:view.x+anchor.x*view.scale,top:view.y+anchor.y*view.scale,width,height:tilted?width*1.65:width,transform:tilted?"translate(-50%,-100%)":`translate(-50%,-50%) rotate(${token.rotation}deg)`}}
-        onClick={()=>{if(!moved.current){control.select(token.id);onSelect();}moved.current=false;}}
+        onClick={()=>{if(!locked&&!moved.current){control.select(token.id);if(quick)showMenu(token.id);else onSelect();}moved.current=false;}}
         onPointerDown={e=>{e.stopPropagation();if(locked||e.button!==0||drag.current)return;const start=point(e,z);if(!start)return;moved.current=false;control.select(token.id);drag.current={id:token.id,pointer:e.pointerId,start,anchor:{x:token.x,y:token.y},last:{x:token.x,y:token.y},z};e.currentTarget.setPointerCapture?.(e.pointerId);}}
-        onPointerMove={e=>{e.stopPropagation();const d=drag.current,p=point(e,d?.z);if(locked||!d||d.pointer!==e.pointerId||d.id!==token.id||!p)return;if(Math.hypot(p.x-d.start.x,p.y-d.start.y)*view.scale>4)moved.current=true;const next=moveWithCollision(d.last,{x:d.anchor.x+p.x-d.start.x,y:d.anchor.y+p.y-d.start.y},footprintRadius(grid.size,token.scale),barriers,size,elevationPixels(token,grid.size));d.last=next.point;control.patch(token.id,next.point,false);}}
+        onPointerMove={e=>{e.stopPropagation();const d=drag.current,p=point(e,d?.z);if(locked||!d||d.pointer!==e.pointerId||d.id!==token.id||!p)return;if(!moved.current&&Math.hypot(p.x-d.start.x,p.y-d.start.y)*view.scale<=4)return;
+          moved.current=true;
+          const next=moveMini(d.last,{x:d.anchor.x+p.x-d.start.x,y:d.anchor.y+p.y-d.start.y},
+            grid,token.scale,!!token.snapToGrid,barriers,size,elevationPixels(token,grid.size));
+          if(next.x===d.last.x&&next.y===d.last.y)return;
+          d.last=next;control.patch(token.id,next,false);}}
         onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
-        onKeyDown={e=>{const delta:Record<string,Point>={ArrowLeft:{x:-grid.size,y:0},ArrowRight:{x:grid.size,y:0},ArrowUp:{x:0,y:-grid.size},ArrowDown:{x:0,y:grid.size}};if(locked)return;if(delta[e.key]){e.preventDefault();e.stopPropagation();const p=delta[e.key];const next=moveWithCollision(token,{x:token.x+p.x,y:token.y+p.y},footprintRadius(grid.size,token.scale),barriers,size,elevationPixels(token,grid.size));control.patch(token.id,next.point);onMoveEnd?.(token.id,token,next.point);}}}>
+        onKeyDown={e=>{const delta:Record<string,Point>={ArrowLeft:{x:-grid.size,y:0},ArrowRight:{x:grid.size,y:0},ArrowUp:{x:0,y:-grid.size},ArrowDown:{x:0,y:grid.size}};if(locked)return;if(delta[e.key]){e.preventDefault();e.stopPropagation();const p=delta[e.key];const next=moveMini(token,{x:token.x+p.x,y:token.y+p.y},grid,token.scale,!!token.snapToGrid,barriers,size,elevationPixels(token,grid.size));
+          if(next.x===token.x&&next.y===token.y)return;
+          control.patch(token.id,next);onMoveEnd?.(token.id,token,next);}}}>
         {tilted&&(token.hero||token.model)?<TableFigure finish={finish} source={original(token)} fallback={displayedMedia(token,camera)} name={token.name} model={token.model} hero={token.hero} camera={camera} rotation={token.rotation} width={width}/>:
           <TokenPicture media={displayedMedia(token,camera)} name={token.name}/>} 
       </button>
+      {quick&&!locked&&menu===token.id&&control.selection===token.id&&
+        <div className="ans-mini-quick" role="group" aria-label={token.name+" gyorsmenü"}
+          style={{left:"clamp(min(50%,128px),"+left+"px,max(50%,100% - 128px))",
+            top:"clamp(4px,"+(top-width*(tilted?1.65:.5)>85?top-width*(tilted?1.65:.5)-82:top+(tilted?8:width*.5+8))+"px,100% - 76px)"}}
+          onPointerDown={e=>e.stopPropagation()} onKeyDown={e=>{e.stopPropagation();if(e.key==="Escape")showMenu("");}}>
+          <strong>{token.name||"Mini"}</strong>
+          <button type="button" aria-label="Rácshoz igazítás" aria-pressed={!!token.snapToGrid}
+            title={grid.kind==="none"?"A térképen nincs aktív rács":"Rácshoz igazítás"}
+            onClick={()=>{
+              const snapToGrid=!token.snapToGrid;
+              const pos=snapToGrid?moveMini(token,token,grid,token.scale,true,barriers,size,elevationPixels(token,grid.size)):{};
+              control.patch(token.id,{...pos,snapToGrid});
+            }}>Rács {token.snapToGrid?"✓":"–"}</button>
+          {([-1,1] as const).map(dir=><button type="button" key={dir} aria-label={dir<0?"Balra 45°":"Jobbra 45°"}
+            onClick={()=>control.patch(token.id,{rotation:((token.rotation+dir*45+540)%360)-180})}>
+            {dir<0?<RotateCcw size={17}/>:<RotateCw size={17}/>}</button>)}
+          <button type="button" aria-label="Mini szerkesztése" onClick={()=>{showMenu("");onSelect();}}><Settings2 size={18}/></button>
+          <button type="button" aria-label="Gyorsmenü bezárása" onClick={()=>showMenu("")}><X size={17}/></button>
+        </div>}
       {control.binding?.sheet?.c.linkedMiniId===token.id&&<MiniBar sheet={control.binding.sheet} left={left} top={top-width*(tilted?1.65:.5)-5} width={width}/>}
       {elevated&&<span className="ans-altitude-badge" data-token-altitude={token.id} style={{left,top:top+(tilted?0:width*.55)}}>{altitude} láb · {tokenMovementMode(token)==="hovering"?"lebeg":"repül"}</span>}</Fragment>;
     })}

@@ -7,8 +7,8 @@ import {readTokens,saveTokens,type MapToken} from "./battlemapTokens";
 export const shelfDrag="application/x-ans-mini";
 export type Place=(mini:MapToken,count?:number,drag?:boolean)=>void;
 export function template(t:MapToken):MapToken{
-  const {name,rotation,scale,style,hero,model,glb,top,standee,ring,category}=t;
-  return {id:crypto.randomUUID(),x:0,y:0,name:name.trim()||"Mini",rotation,scale,style,hero,model,glb,top,standee,ring,category};
+  const {name,rotation,scale,style,hero,model,glb,snapToGrid,top,standee,ring,category}=t;
+  return {id:crypto.randomUUID(),x:0,y:0,name:name.trim()||"Mini",rotation,scale,style,hero,model,glb,snapToGrid,top,standee,ring,category};
 }
 function Thumb({item}:{item:MapToken}){
   const media=item.standee??item.top;
