@@ -12,7 +12,7 @@ export function includedMini(name:IncludedName):Promise<MapToken>{
   if(loaded)return loaded;
   const task=(async():Promise<MapToken>=>{
     const [response,{importMini}]=await Promise.all([
-      fetch("/models/"+name+".glb"),import("./importMini")
+      fetch("/models/"+name+".glb"+(name==="Myna"?"?v=2":"")),import("./importMini")
     ]);
     if(!response.ok)throw Error(name);
     const file=new File([await response.blob()],name+".glb",{type:"model/gltf-binary"});
