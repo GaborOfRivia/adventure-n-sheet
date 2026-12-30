@@ -137,3 +137,45 @@ export function tickAberrant(c:Character,rounds:number){
  const mutationRounds=Math.max(0,(c.mutationRounds??0)-rounds);
  return {mindRounds,mutationRounds,mindLink:mindRounds?c.mindLink:undefined,mutations:mutationRounds?c.mutations:undefined};
 }
+
+// Rebuild each selection group separately. A newly granted subclass spell
+// must never occupy a manual slot or displace a later Metamagic choice.
+export function reconcileMage(c:Character):Character {
+ const n=mageLevel(c);
+ const sub=n>=3?c.subclasses?.sorcerer:undefined;
+ const next={...c};
+ const clear=(...keys:(keyof Character)[])=>{for(const key of keys)delete next[key]};
+ if(sub!=="aberrant-sorcery"){
+   clear("mindLink","mindRounds","mutationRounds","mutations","imploded");
+ }else{
+   if(n<14)clear("mutationRounds","mutations");
+   if(n<18)clear("imploded");
+ }
+ if(sub!=="clockwork-sorcery")clear("balanceSpent","orderSign");
+ if(sub!=="clockwork-sorcery"||n<6)clear("orderWard");
+ if(sub!=="clockwork-sorcery"||n<14)clear("orderRounds","tranceSpent");
+ if(sub!=="clockwork-sorcery"||n<18)clear("cavalcadeSpent");
+ if(sub!=="draconic-sorcery"||n<6)clear("dragonElement");
+ if(sub!=="draconic-sorcery"||n<14)clear("wingRounds","wingsSpent");
+ if(sub!=="draconic-sorcery"||n<18)clear("dragonSummonSpent");
+ if(sub!=="wild-magic-sorcery")clear("wildRepeat","wildHeal","wildResist","wildQuick","wildShield",
+   "wildNote","wildChecked","wildExtra","tidesReady","tidesSpent");
+ if(sub!=="wild-magic-sorcery"||n<18)clear("tamedSpent");
+ if(!n)clear("innateRounds","sorceryLeveled","sorceryQuick","sorcerySwaps");
+ if(n<20)clear("sorceryFree");
+ if(n<5)clear("sorceryRestored");
+ if(n<2)clear("sorcerySpent","sorceryBonus");
+ else if(c.sorceryBonus){
+   next.sorceryBonus=Object.fromEntries(Object.entries(c.sorceryBonus).filter(([id])=>
+     /^spell-slot-[1-5]$/.test(id)&&2*Number(id.slice(-1))-1<=n));
+ }
+ if(c.sorceryChoices?.length){
+   const keep=new Set([ ...book(c,"cantrip").chosen,...book(c,"prepared").chosen,...book(c,"meta").chosen ]);
+   next.sorceryChoices=[...new Set(c.sorceryChoices)].filter(id=>keep.has(id));
+ }
+ return next;
+}
+
+export function canTwin(id:string,targetUpcast:unknown){
+ return !!targetUpcast || mageTargets(id,1,2)!==undefined;
+}

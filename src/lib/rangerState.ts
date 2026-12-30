@@ -41,14 +41,16 @@ export function reconcileRanger(c:Character):Character{
 
 // Award only newly unlocked capacity, never restore spent uses by lowering a level.
 export function rangerCapacity(before:Character,after:Character,old:DerivedSheet,now:DerivedSheet):Character{
-  if(!level(after)||level(after)===level(before))return after;
+  const mage=(c:Character)=>c.classLevels.find(row=>row.classId==="sorcerer")?.level??0;
+  const rangerChanged=!!level(after)&&level(after)!==level(before);
+  if(!rangerChanged&&(!mage(after)||mage(after)===mage(before)))return after;
   const uses={...after.resources.featureUses},slots={...after.resources.spellSlots};
   const update=(values:Record<string,number>,id:string,max:number,prior?:{current:number;max:number})=>{
     if(values[id]===undefined)return;
     values[id]=prior?Math.min(max,prior.current+Math.max(0,max-prior.max)):Math.min(max,values[id]);
   };
   for(const entry of now.resources){
-    if(/^(ranger|fey-wanderer|gloom-stalker)\./.test(entry.id))
+    if(rangerChanged&&/^(ranger|fey-wanderer|gloom-stalker)\./.test(entry.id))
       update(uses,entry.id,entry.max,old.resources.find(r=>r.id===entry.id));
   }
   for(const slot of now.spellSlots){

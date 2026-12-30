@@ -21,7 +21,7 @@ import {AberrantPanel} from "@/components/AberrantPanel";
 import {aberrantLevel,psionicIds,psiCost,tickAberrant} from "@/lib/sorcerer";
 import {empowerDamage} from "@/lib/mageReroll";
 import {MagePanel,MageBook} from "@/components/MagePanel";
-import {book as mageBook,awaken as awakenMage,mageLevel,mageTargets,quote as metaQuote,meta as mageOptions,mageTurn,restore as restoreSorcery} from "@/lib/sorcerer";
+import {reconcileMage,canTwin,book as mageBook,awaken as awakenMage,mageLevel,mageTargets,quote as metaQuote,meta as mageOptions,mageTurn,restore as restoreSorcery} from "@/lib/sorcerer";
 import {SoulPanel} from "@/components/SoulPanel";
 import {soul} from "@/lib/soulknife";
 import {thiefLevel,thiefEnd,scrollDC,rogueBonus,assassination,rogueLevel as rogueTier,rogueDamage,sneak,resetRogue,luckId} from "@/lib/rogue";
@@ -1332,7 +1332,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       hitPointGains,
       resources: { ...character.resources, hitDice },
     };
-    const candidate=reconcileRanger(levelDraft);
+    const candidate=reconcileMage(reconcileRanger(levelDraft));
     const leveledSheet=deriveSheet(candidate,loadedContent);
     const updated=rangerCapacity(character,candidate,derived,leveledSheet);
     const newMax = leveledSheet.hitPoints.max;
@@ -1416,7 +1416,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     event.preventDefault();
     if (!draft) return;
     setSmiteHit(null);
-    const candidate=reconcileRanger(reconcileMonkState(draft, character));
+    const candidate=reconcileMage(reconcileRanger(reconcileMonkState(draft, character)));
     const editedSheet=deriveSheet(candidate,loadedContent);
     const updated=rangerCapacity(character,candidate,derived,editedSheet);
     if(character.subclasses?.ranger!==updated.subclasses?.ranger||character.classId!==updated.classId){
@@ -1426,6 +1426,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
     if (draft.subclasses?.monk !== character.subclasses?.monk || draft.classId !== character.classId || draft.level !== character.level) {
       clearMonkPrompts();
+    }
+    if(character.subclasses?.sorcerer!==updated.subclasses?.sorcerer || mageLevel(character)!==mageLevel(updated)){
+      setMindWard(false);setWildChoice(-1);planMeta([]);noteMage("");
     }
     const newMax = editedSheet.hitPoints.max;
     setCharacter({
@@ -3341,7 +3344,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if(!pricing.valid||quick&&(!isOneActionCastingTime(spell.castingTime)||character.sorceryLeveled)||
       extended&&(!duration||duration<60)||element&&(!["sav","hideg","tűz","villám","méreg","mennydörgés"].includes(spell.damageType??"")||spell.damageType===metaElement)||
       (mods.includes("careful")||mods.includes("heightened"))&&spell.saveOrAttack?.type!=="save"||
-      twin&&!spell.targetUpcast&& !["blindness-deafness","charm-person","hold-person","invisibility","enhance-ability","banishment","hold-monster","charm-monster"].includes(spell.id)){
+      twin&&!canTwin(spell.id,spell.targetUpcast)){
        setRollError("A kiválasztott metamágia most nem használható. Ellenőrizd a varázslatot és a pontokat.");return;
     }
     if(element)spell={...spell,damageType:metaElement};
