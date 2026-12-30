@@ -58,6 +58,10 @@ export function CelestialPanel({c,d,change,spells,targets,busy,roll}:Props){
  {Array.from({length:pool.limit},(_,i)=><option key={i} value={i+1}>{i+1}d6</option>)}</select>
  <button type="button" disabled={blocked||payLight(c,cha,dice)===c} onClick={heal}>Gyógyítás · Bónuszakció</button>
  {n>=6&&<p>Sugárzó ellenállás · Sugárzó lélek {c.radiantUsed?"elhasználva":"elérhető"}</p>}
+ {n>=6&&cha>0&&!c.radiantUsed&&<button type="button" disabled={busy} onClick={()=>{
+   if(!window.confirm("Most okoztál tűz- vagy sugárzó sebzést varázslattal? Egy célpont sebzéséhez kézzel add hozzá a bónuszt."))return;
+   change(prev=>({...prev,radiantUsed:true}));show("Sugárzó lélek · Egyetlen célpontnak +"+cha+" sebzés.");
+ }}>Sugárzó lélek · Kézi sebzéshez +{cha}</button>}
  {n>=10&&<p>Pihenő vagy Mágikus fortély után {shield.self} ideiglenes ÉP jár neked. Legfeljebb öt látható lénynek egyenként {shield.other} ideiglenes ÉP-t adhatsz a saját lapjukon.</p>}
  {n>=14&&<>
  {self?<label><input type="checkbox" checked={stand} onChange={e=>setStand(e.target.checked)}/> Felállás a halálmentő helyett kapott gyógyuláskor</label>:

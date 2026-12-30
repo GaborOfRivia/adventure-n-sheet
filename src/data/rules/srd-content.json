@@ -2799,7 +2799,7 @@
           "name": "Gyógyító fény",
           "level": 3,
           "description": "Bónuszakcióként gyógyíthatod magad vagy egy 60 lábon belüli látható lényt. A boszorkánymester-szintednél eggyel több d6-od van. Egyszerre legfeljebb a Karizmamódosítódnak megfelelő kockát költhetsz, minimum egyet. A dobott összegnyi ÉP-t gyógyítasz. Hosszú pihenő után minden kockát visszakapsz.",
-          "activation": "passive",
+          "activation": "bonus",
           "effects": []
         },
         {
@@ -2823,7 +2823,7 @@
           "name": "Perzselő bosszú",
           "level": 14,
           "description": "Amikor te vagy egy 60 lábon belüli szövetségesed halálmentőt dobna, a lény visszanyeri maximális ÉP-je felét, és felállhat. A körülötte lévő 30 lábon belül választott lények 2d8 + Karizmamódosító sugárzó sebzést kapnak és az aktuális kör végéig vakok. Hosszú pihenőnként egyszer használható.",
-          "activation": "passive",
+          "activation": "free",
           "effects": []
         }
       ]
