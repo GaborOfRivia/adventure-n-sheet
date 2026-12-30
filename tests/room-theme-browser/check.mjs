@@ -42,6 +42,12 @@ try{
     const tokens=page.locator('button[title="Tokenek"]');
     if(!await tokens.isVisible())await page.locator(".ans-map-more").click();
     await tokens.click();
+    await page.getByRole("button",{name:"3D minik",exact:true}).click();
+    const studio=page.getByRole("dialog",{name:"3D minik"});
+    const models=studio.getByLabel("Modell",{exact:true});
+    assert.deepEqual(await models.locator("option").allTextContents(),["Myna","Mivera","Portrés mini"]);
+    assert.equal(await models.inputValue(),"Myna");
+    await studio.getByRole("button",{name:"Bezárás"}).click();
     const name=width===390?"Mivera":"Myna";
     const card=page.locator(".mini-card").filter({hasText:name});
     await card.waitFor();

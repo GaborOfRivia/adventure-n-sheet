@@ -81,7 +81,7 @@ export function TokenPanel({campaign,control,size,grid,barriers=[],beginPlacemen
         const prefix=label||minis[kind];let name=prefix,n=2;
         while(used.has(name))name=prefix.slice(0,63)+" "+n++;
         control.setMessage("");
-        beginPlacement({id,name,style:"topdown",scale:1,x:0,y:0,...media,rotation:custom?.hero||custom?.model?((custom.rotation??0)+180)%360-180:0});
+        beginPlacement({id,name,style:"topdown",scale:1,x:0,y:0,...media,rotation:custom?.model?((custom.rotation??0)+180)%360-180:0});
         return true;
       }
       let placed=false;
@@ -103,7 +103,7 @@ export function TokenPanel({campaign,control,size,grid,barriers=[],beginPlacemen
           if(found){placed=true;break;}
         }
         if(!placed)return prev;
-        return [...prev,{id,name,style:"topdown",scale:1,...point,...media,rotation:custom?.hero||custom?.model?((custom.rotation??0)+180)%360-180:0}];
+        return [...prev,{id,name,style:"topdown",scale:1,...point,...media,rotation:custom?.model?((custom.rotation??0)+180)%360-180:0}];
       });
       if(!placed){control.setMessage("Nincs elég szabad hely a térkép közepén.");return false;}
       control.select(id);control.setMessage("");return true;
@@ -132,7 +132,7 @@ export function TokenPanel({campaign,control,size,grid,barriers=[],beginPlacemen
         <option value="">Token kiválasztása</option>{control.tokens.map(token=><option key={token.id} value={token.id}>{token.name||"Névtelen token"}</option>)}
       </select>
     </div>
-    {!gallery&&t&&control.binding&&<MiniVitals key={t.id} binding={control.binding} id={t.id} display={{campaign,hero:t.hero}}/>}
+    {!gallery&&t&&control.binding&&<MiniVitals key={t.id} binding={control.binding} id={t.id} display={{campaign,model:typeof t.glb==="string"?t.glb:undefined}}/>}
     {gallery&&control.ready&&<div className="mini-studio"><PortraitStudio place={addMini}/></div>}
     {control.ready&&beginPlacement&&<MiniShelf gallery={gallery} creating={creating} addMini={kind=>void addMini(kind)} selected={t} place={beginPlacement} patch={p=>{if(t)control.patch(t.id,p);}}/>}
     {gallery&&!beginPlacement&&<details>
