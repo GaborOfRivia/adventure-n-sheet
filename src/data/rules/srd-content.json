@@ -855,7 +855,7 @@
     },
     {
       "id": "sorcerer",
-      "name": "Varázsló",
+      "name": "Mágus",
       "source": "SRD5.2",
       "hitDie": 6,
       "primaryAbilities": [
@@ -940,7 +940,7 @@
     },
     {
       "id": "wizard",
-      "name": "Mágus",
+      "name": "Varázsló",
       "source": "SRD5.2",
       "hitDie": 6,
       "primaryAbilities": [
@@ -2746,12 +2746,12 @@
     },
     {
       "id": "magic-initiate-wizard",
-      "name": "Mágikus kezdő (Mágus)",
+      "name": "Mágikus kezdő (Varázsló)",
       "source": "SRD5.2",
       "features": [
         {
           "id": "wizard-spells",
-          "name": "Mágus varázslatai",
+          "name": "Varázsló varázslatai",
           "level": 1,
           "description": "",
           "activation": "passive",
