@@ -11,7 +11,7 @@ import {TrickBook, TrickActions} from "@/components/Trickster";
 import {trickIds, trickLevel} from "@/lib/arcane-trickster";
 import {RoguePanel,blankSneak} from "@/components/RoguePanel";
 import {MagePanel,MageBook} from "@/components/MagePanel";
-import {book as mageBook,awaken as awakenMage,mageLevel,quote as metaQuote,meta as mageOptions,mageTurn,restore as restoreSorcery} from "@/lib/sorcerer";
+import {book as mageBook,awaken as awakenMage,mageLevel,mageTargets,quote as metaQuote,meta as mageOptions,mageTurn,restore as restoreSorcery} from "@/lib/sorcerer";
 import {SoulPanel} from "@/components/SoulPanel";
 import {soul} from "@/lib/soulknife";
 import {thiefLevel,thiefEnd,scrollDC,rogueBonus,assassination,rogueLevel as rogueTier,rogueDamage,sneak,resetRogue,luckId} from "@/lib/rogue";
@@ -3285,12 +3285,16 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const extended=mods.includes("extended");
     const seconds=extended&&duration?Math.min(86400,duration*2):duration;
     const element=mods.includes("transmuted");
+    const distance=spell.range.match(/^(\d+)\s*(láb|ft\.?|mérföld)/i);
+    const reach=mods.includes("distant")?(/érintés|touch/i.test(spell.range)?"30 láb":distance&&(Number(distance[1])>=5||distance[2]==="mérföld")?Number(distance[1])*2+" "+distance[2]:undefined):undefined;
+    if(mods.includes("distant")&&!reach){setRollError("Ez a hatótáv nem növelhető.");return;}
+    if(reach)spell={...spell,range:reach};
     const twin=mods.includes("twinned");
     if(mageTier&&character.sorceryQuick&&spell.level>0){setRollError("Gyorsítás után ebben a körben már csak varázstrükköt mondhatsz el.");return;}
     if(!pricing.valid||quick&&(!isOneActionCastingTime(spell.castingTime)||character.sorceryLeveled)||
       extended&&(!duration||duration<60)||element&&(!["sav","hideg","tűz","villám","méreg","mennydörgés"].includes(spell.damageType??"")||spell.damageType===metaElement)||
       (mods.includes("careful")||mods.includes("heightened"))&&spell.saveOrAttack?.type!=="save"||
-      twin&&!spell.targetUpcast&& !["charm-person","hold-person","invisibility","enhance-ability","banishment","hold-monster","charm-monster"].includes(spell.id)){
+      twin&&!spell.targetUpcast&& !["blindness-deafness","charm-person","hold-person","invisibility","enhance-ability","banishment","hold-monster","charm-monster"].includes(spell.id)){
        setRollError("A kiválasztott metamágia most nem használható. Ellenőrizd a varázslatot és a pontokat.");return;
     }
     if(element)spell={...spell,damageType:metaElement};
@@ -3373,10 +3377,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setCharacter(prev=>({...prev,sorcerySpent:(prev.sorcerySpent??0)+pricing.cost,
         sorceryFree:prev.sorceryFree||pricing.free,sorceryQuick:prev.sorceryQuick||quick,
         sorceryLeveled:prev.sorceryLeveled||spell.level>0}));
-      noteMage(mageOptions.filter(([id])=>mods.includes(id)).map(([,name,,rule])=>name+" · "+rule).join(" "));
+      noteMage((reach?"Hatótáv · "+reach+" · ":"")+mageOptions.filter(([id])=>mods.includes(id)).map(([,name,,rule])=>name+" · "+rule).join(" "));
       planMeta([]);
     }
-    const targetCount = spellTargetCountForSlot(spell,effectiveLevel);
+    const targetCount = mageTargets(spell.id,spell.level,effectiveLevel,spellTargetCountForSlot(spell,effectiveLevel));
     setSpellCastNotice(
       scroll ? spellDisplayName(spell)+" · Varázstekercs, varázshely nélkül" : freeFey ? spell.name+" · Tündérvándor, varázslathely nélkül" :
       warMagicAttackSource ? (warMagicMode === "improved" ? `${spellDisplayName(spell)}: Fejlesztett háborús mágiával elmondva, két támadás helyett; a varázshely felhasználva.` : `${spellDisplayName(spell)}: Háborús mágiával elmondva, egy támadás helyett; nincs külön akció vagy varázshely.`) :
@@ -3453,19 +3457,19 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               slotLevel: effectiveLevel,
               ...(targetCount === undefined ? {} : { targetLimit: targetCount }),
               ...(spell.duration ? { duration: spell.duration } : {}),
-              ...(seconds ? { remainingSeconds: seconds } : {}), extended,
+              ...(seconds ? { remainingSeconds: seconds } : {}), ...(extended?{extended:true}:{}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetIsSelf
                 ? { targetIsSelf: true }
                 : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.damageType
                 ? { damageType: previousConcentration.damageType }
                 : {}),
-              ...(["bless", "bane"].includes(spell.id) ? { targetLimit: 3 + Math.max(0, (slot?.level ?? spell.level) - 1) } : {}),
+              ...(["bless", "bane"].includes(spell.id) ? { targetLimit: 3 + Math.max(0, effectiveLevel - 1) } : {}),
               ...(["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "gate"].includes(spell.id) ? { targetLimit: 1 } : {}),
-              ...(["enhance-ability", "hold-person"].includes(spell.id) ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 2) } : {}),
-              ...(spell.id === "banishment" ? { targetLimit: 1 + Math.max(0, (slot?.level ?? spell.level) - 4) } : {}),
+              ...(["enhance-ability", "hold-person"].includes(spell.id) ? { targetLimit: 1 + Math.max(0, effectiveLevel - 2) } : {}),
+              ...(spell.id === "banishment" ? { targetLimit: 1 + Math.max(0, effectiveLevel - 4) } : {}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
-                ? { targetNames: spell.id === "beacon-of-hope" ? previousConcentration.targetNames : previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, (slot?.level ?? spell.level) - 1) : ["enhance-ability", "hold-person"].includes(spell.id) ? 1 + Math.max(0, (slot?.level ?? spell.level) - 2) : ["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake"].includes(spell.id) ? 1 : spell.id === "banishment" ? 1 + Math.max(0, (slot?.level ?? spell.level) - 4) : 20) }
+                ? { targetNames: spell.id === "beacon-of-hope" ? previousConcentration.targetNames : previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, effectiveLevel - 1) : ["enhance-ability", "hold-person"].includes(spell.id) ? 1 + Math.max(0, effectiveLevel - 2) : ["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake"].includes(spell.id) ? 1 : spell.id === "banishment" ? 1 + Math.max(0, effectiveLevel - 4) : 20) }
                 : {}),
             }
           : current.concentrationSpell;
@@ -3480,7 +3484,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               ...(arrowsLeft?{arrowsLeft,slotLevel:slot?.level??2}:{}),
               remainingSeconds: timedDurationSeconds ?? 315360000,
               ...(tracksGlyph ? { permanent: true, slotLevel: slot?.level ?? spell.level, glyphMode: "explosive" as const, glyphTrigger: "", glyphTriggered: false } : {}),
-              ...(spell.id === "aid" ? { slotLevel: slot?.level ?? spell.level, hpBonus: aidHitPointBonus(slot?.level ?? spell.level) } : {}),
+              ...(spell.id === "aid" ? { slotLevel: slot?.level ?? spell.level, hpBonus: aidHitPointBonuseffectiveLevel } : {}),
               ...(spell.id === "fire-shield" ? { targetIsSelf: true } : {}),
               ...(spell.id === "forbiddance" ? { damageType: "radiant" as DamageType, creatureTypes: [] as Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead"> } : {}),
               ...(spell.id === "guardian-of-faith" ? { damageDealt: 0 } : {}),
