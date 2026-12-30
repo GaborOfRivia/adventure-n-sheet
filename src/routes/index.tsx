@@ -12070,8 +12070,16 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 {character.nimbusSpent&&<button type="button" disabled={!fifthSlot||holyNimbus(character,fifthSlot)===character} onClick={()=>{if(fifthSlot)setCharacter(prev=>holyNimbus(prev,fifthSlot));}}>Visszatöltés · 5. szintű varázslathely</button>}
               </>}
             </div>}
-            {warlockLevel(character)>0&&<BondControls roll={(f,l,k,crit)=>performRoll(f,l,k,crit,"familiar","normal")} c={character} change={setCharacter} dc={8+derived.proficiencyBonus+derived.abilities.cha.modifier} busy={!rollReady||pendingRolls>0} notice={setSpellCastNotice}/>}
-            {pactHit&&<PactHitControls key={pactHit.time} c={character} d={derived} hit={pactHit} change={setCharacter} roll={(f,l,k,crit)=>performRoll(f,l,k,crit,k==="check"?"pact.heal":"damage","normal")} busy={!rollReady||pendingRolls>0}/>}
+            {warlockLevel(character)>0&&<BondControls roll={async(formula,label,kind,critical)=>{
+              if(!rollReady||pendingRolls>0||!reserveResource("familiar-roll"))return null;
+              setPendingRolls(n=>n+1);
+              try{
+                const result=await roll(formula,label,{kind:kind==="check"?"attack":"damage",critical,mode:kind==="check"?rollMode:"normal"});
+                setRollLog(old=>[result,...old].slice(0,20));return result;
+              }catch{setRollError("A familiáris dobása nem sikerült.");return null;}
+              finally{releaseResource("familiar-roll");setPendingRolls(n=>Math.max(0,n-1));}
+            }} c={character} change={setCharacter} dc={8+derived.proficiencyBonus+derived.abilities.cha.modifier} busy={!rollReady||pendingRolls>0} notice={setSpellCastNotice}/>}
+            {pactHit&&<PactHitControls key={pactHit.time} c={character} d={derived} hit={pactHit} change={setCharacter} roll={(f,l,k,crit)=>performRoll(f,l,k==="check"?"heal":k,crit,k==="check"?"pact.heal":"damage","normal")} busy={!rollReady||pendingRolls>0}/>}
             {strikes.length === 0 ? (
               <p className="ddb-muted">Ehhez a karakterhez még nincs támadás felvéve.</p>
             ) : (

@@ -30,7 +30,7 @@ export function BondControls({c,change,dc,busy,notice,roll}:{roll:CompanionRoll;
  const blocked=busy||hasIncapacitatingCondition(c.conditions)||c.hp.current<=0;
  function order(mode:"attack"|"bonusAction"|"reaction",message:string){
    const next=command(c,mode,canAttack(c));
-   return <button type="button" disabled={blocked||next===c||hp===0||mode!=="reaction"&&profile?.attacks.length===0} onClick={()=>{change(next);notice(message)}}>
+   return <button type="button" disabled={blocked||next===c||hp===0||mode!=="reaction"&&profile&&(!profile.attacks.length||f?.ready===true)} onClick={()=>{change(next);notice(message)}}>
      {mode==="attack"?"Támadás átengedése":mode==="bonusAction"?"Támadási parancs · Bónuszakció":"Ellenállás · Reakció"}
    </button>;
  }
@@ -63,6 +63,7 @@ export function BondControls({c,change,dc,busy,notice,roll}:{roll:CompanionRoll;
    <small>{invest?profile.notes.replace(/NF \d+/g,"NF "+dc):profile.notes}</small>
    {invest&&<select aria-label="Familiáris fizikai sebzése" value={energy} onChange={e=>setEnergy(e.target.value)}><option value="">Eredeti típus</option><option>nekrotikus</option><option>sugárzó</option></select>}
    {profile.attacks.map(a=><button type="button" key={a.name} disabled={!f.ready||busy||!hp} onClick={()=>strike(a)}>{a.name} +{a.bonus} · {a.dice} {invest&&energy||a.type}{a.extra?" + "+a.extra+" "+a.energy:""}</button>)}
+   {f.ready&&<button type="button" disabled={busy} onClick={()=>change({...c,familiar:{...f,ready:false}})}>Támadás lezárása dobás nélkül</button>}
    <p role="status">{log}</p>
    </>}
    {order("attack","A familiáris a reakciójával egy támadást tehet.")}
