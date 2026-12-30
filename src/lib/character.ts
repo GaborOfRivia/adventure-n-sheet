@@ -326,6 +326,11 @@ export interface Character {
   soulVeilUsed?:boolean;
   soulRendUsed?:boolean;
   soulSecond?:boolean;
+  mindLink?:string;
+  mindRounds?:number;
+  mutations?:string[];
+  mutationRounds?:number;
+  imploded?:boolean;
   sorcerySpent?:number;
   sorceryBonus?:Record<string,number>;
   sorceryRestored?:boolean;
@@ -1447,6 +1452,11 @@ export function normalizeCharacter(
     soulVeilUsed:r.soulVeilUsed===true,
     soulRendUsed:r.soulRendUsed===true,
     soulSecond:subclasses.rogue==="soulknife"&&rogueLevel>=3&&r.soulSecond===true,
+    mindLink:subclasses.sorcerer==="aberrant-sorcery"&&typeof r.mindLink==="string"?r.mindLink.slice(0,80):undefined,
+    mindRounds:Math.min(200,normalizeResourceMap({n:r.mindRounds}).n??0),
+    mutationRounds:Math.min(100,normalizeResourceMap({n:r.mutationRounds}).n??0),
+    mutations:subclasses.sorcerer==="aberrant-sorcery"?picks(r.mutations,4).filter(id=>["water","flight","sight","slip"].includes(id)):[],
+    imploded:r.imploded===true,
     sorcerySpent:Math.min(20,normalizeResourceMap({n:r.sorcerySpent}).n??0),
     sorceryBonus:normalizeResourceMap(r.sorceryBonus),
     sorceryRestored:r.sorceryRestored===true,

@@ -2422,10 +2422,59 @@
     },
     {
       "id": "aberrant-sorcery",
-      "name": "Abnormális mágia",
+      "name": "Rendellenes mágia",
       "source": "2024 PHB",
       "classId": "sorcerer",
-      "features": []
+      "features": [
+        {
+          "level": 3,
+          "id": "psionic-spells",
+          "name": "Pszionikus varázslatok",
+          "description": "A 3., 5., 7. és 9. mágusszinten kapott varázslatok mindig elő vannak készítve, és nem foglalnak választási helyet.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "telepathic-speech",
+          "name": "Telepatikus beszéd",
+          "description": "Bónuszakcióval egy 30 lábon belül látható lénnyel létesíthetsz kapcsolatot. A megértéshez egymás által ismert nyelven kell gondolkodnotok. Időtartam mágusszintenként egy perc, hatótáv a Karizmamódosítód mérföldben, legalább egy mérföld. Új kapcsolat lezárja a régit.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 6,
+          "id": "psionic-sorcery",
+          "name": "Pszionikus varázslás",
+          "description": "Az alosztály legalább 1. szintű varázslatait a szintjükkel azonos számú varázslópontért is elmondhatod. Ekkor csak az elfogyó vagy meghatározott értékű anyagi összetevőkre van szükség.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 6,
+          "id": "psychic-defenses",
+          "name": "Pszichikai védelem",
+          "description": "Ellenállsz a pszichikai sebzésnek. Előnnyel menthetsz a Bűvölt vagy Megrémült állapot elkerülésére vagy megszüntetésére.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 14,
+          "id": "revelation-in-flesh",
+          "name": "Testi átlényegülés",
+          "description": "Bónuszakcióval 10 percre átalakulhatsz. Egy vagy több előnyt választhatsz, előnyönként egy varázslópontért.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 18,
+          "id": "warping-implosion",
+          "name": "Térroppantás",
+          "description": "Mágikus akcióval legfeljebb 120 lábra, látható üres helyre teleportálsz. A kiindulópont 30 lábas körzetében minden lény Erő-mentőt tesz. Kudarc esetén 5d10 erősebzést kap és a kiindulópont felé húzódik a lehető legközelebbi üres helyig. Siker esetén csak fél sebzést kap. Hosszú pihenő vagy öt varázslópont tölti vissza.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "clockwork-sorcery",
