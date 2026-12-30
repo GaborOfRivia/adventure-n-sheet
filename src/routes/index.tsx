@@ -4062,7 +4062,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         }));
       }
       if (kind === "initiative") {
-        if(thief>=17)setCharacter(prev=>({...prev,thiefInitiative:result.total,thiefFirstDone:false}));
+        
         if(gloomTier>=3)setCharacter(initiativeGloom);
         const monkMetabolism = derived.resources.find((resource) => resource.id === "monk.uncanny-metabolism");
         const offered = monkCanOfferUncannyMetabolism(monkLevel, monkMetabolism?.current ?? 0, true);
@@ -4248,6 +4248,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         }
       }
       setRollLog((previous) => [result, ...previous].slice(0, 20));
+      if(kind==="initiative"&&thief>=17)setCharacter(prev=>({...prev,thiefInitiative:result.total,thiefFirstDone:false}));
       if(kind!=="damage")setSmiteHit(null);
       if(character.inspiringReady&&kind!=="damage"&&label!=="Ösztönző sújtás · ideiglenes HP")
         setCharacter(prev=>({...prev,inspiringReady:false}));
