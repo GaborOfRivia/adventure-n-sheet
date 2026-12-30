@@ -1,3 +1,4 @@
+import {soul,blade,useSoul} from "./soulknife";
 import {it,expect} from "vitest";
 import {defaultCharacter,normalizeCharacter,grantsAbilityScoreImprovement,type Character} from "./character";
 import {applyRest,deriveSheet} from "./engine";
@@ -91,4 +92,57 @@ it("keeps speed from level nine but spends the bonus action",()=>{
  expect(aimed.turnActionUsage?.bonusAction).toBe(true);
  expect(sheet(aimed).speed).toBe(sheet(c).speed);
  expect(sheet(rogueBonus(assassin(8),"Biztos célzás")).speed).toBe(0);
+});
+
+const knife=(level:number):Character=>({...hero(level),subclasses:{rogue:"soulknife"},turnActionUsage:{action:false,bonusAction:false,reaction:false}});
+it("scales only with Soulknife levels",()=>{
+ for(const [n,die,max] of [[3,6,4],[5,8,6],[9,8,8],[11,10,8],[13,10,10],[17,12,12]])
+   expect(soul(knife(n))).toEqual({n,die,max,left:max});
+ expect(soul(assassin(20)).left).toBe(0);
+});
+it("only consumes dice for successful corrections",()=>{
+ for(const p of ["home","knack"] as const){
+  const c=knife(9);
+  expect(useSoul(c,p,false)).toBe(c);
+  expect(soul(useSoul(c,p)).left).toBe(7);
+  const empty={...c,soulSpent:8};
+  expect(useSoul(empty,p)).toBe(empty);
+ }
+});
+it("tracks free whispers, action use and rest recovery",()=>{
+ const c=useSoul(knife(5),"link",true,"A · 3 óra");
+ expect(c.soulSpent).toBe(0);
+ expect(useSoul(c,"link")).toBe(c);
+ const b=useSoul({...c,turnActionUsage:undefined},"link");
+ expect(b.soulSpent).toBe(1);
+ const short=applyRest({...b,soulSpent:3},sheet(b),"short");
+ expect(short.soulSpent).toBe(2);
+ expect(short.soulWhispered).toBe(true);
+ const long=applyRest(short,sheet(short),"long");
+ expect(long.soulSpent).toBe(0);
+ expect(long.soulWhispered).toBe(false);
+});
+it("grants Sneak Attack with either blade and keeps opportunity attacks melee",()=>{
+ expect(blade("reaction",true,false).attackType).toBe("melee");
+ expect(blade("action",false,false).damage).toBe("1d6");
+ expect(blade("bonusAction",true,false).damage).toBe("1d4");
+ for(const k of ["action","bonusAction","reaction"] as const)
+  expect(sneak(knife(5),blade(k,false,false),"advantage",false,[],false)?.dice).toBe(3);
+});
+it("charges teleportation once per bonus action and gates level nine",()=>{
+ const low=knife(8);
+ expect(useSoul(low,"jump")).toBe(low);
+ const c=useSoul(knife(9),"jump");
+ expect(c.soulSpent).toBe(1);
+ expect(c.turnActionUsage?.bonusAction).toBe(true);
+ expect(useSoul(c,"jump")).toBe(c);
+});
+it("preserves the veil and restores powers at distinct costs",()=>{
+ const c=normalizeCharacter(useSoul(knife(17),"veil"),[BUILTIN_CONTENT])!;
+ expect(c.soulVeil).toBe(true);
+ const b=useSoul(c,"rend");
+ expect(b.soulVeil).toBe(false);
+ expect(useSoul(b,"rend")).toBe(b);
+ expect(useSoul(useSoul(b,"restoreRend"),"restoreVeil").soulSpent).toBe(4);
+ expect(useSoul({...b,soulSpent:10},"restoreRend").soulRendUsed).toBe(true);
 });

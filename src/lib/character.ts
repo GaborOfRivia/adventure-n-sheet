@@ -319,6 +319,13 @@ export interface Character {
   trickStolen?:string;
   trickSpent?:boolean;
   trickHand?:boolean;
+  soulSpent?:number;
+  soulWhispered?:boolean;
+  soulLink?:string;
+  soulVeil?:boolean;
+  soulVeilUsed?:boolean;
+  soulRendUsed?:boolean;
+  soulSecond?:boolean;
   assassinTools?:boolean;
   rogueKit?:"A"|"B";
   rangerKit?: "A"|"B";
@@ -1420,6 +1427,13 @@ export function normalizeCharacter(
     trickStolen:rogueLevel>=17&&typeof r.trickStolen==="string"?r.trickStolen:undefined,
     trickSpent:rogueLevel>=17&&r.trickSpent===true,
     trickHand:rogueLevel>=3&&r.trickHand===true,
+    soulSpent:typeof r.soulSpent==="number"&&Number.isInteger(r.soulSpent)?Math.min(12,Math.max(0,r.soulSpent)):0,
+    soulWhispered:r.soulWhispered===true,
+    soulLink:typeof r.soulLink==="string"?r.soulLink.slice(0,320):undefined,
+    soulVeil:subclasses.rogue==="soulknife"&&rogueLevel>=13&&r.soulVeil===true,
+    soulVeilUsed:r.soulVeilUsed===true,
+    soulRendUsed:r.soulRendUsed===true,
+    soulSecond:subclasses.rogue==="soulknife"&&rogueLevel>=3&&r.soulSecond===true,
     assassinTools:r.assassinTools===true,
     rogueKit:r.rogueKit==="A"||r.rogueKit==="B"?r.rogueKit:undefined,
     rogueExpertise:picks(r.rogueExpertise,rogueLevel>=6?4:rogueLevel?2:0),

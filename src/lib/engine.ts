@@ -1155,6 +1155,7 @@ export function deriveSheet(
     }
   }
   const conditions=new Set(character.conditions??[]);
+  if(rogueLevel>=13 && character.subclasses?.rogue==="soulknife" && character.soulVeil)conditions.add("invisible");
   if(rangerLevel>=14 && character.rangerVeil)conditions.add("invisible");
   if (paladinAura.active && character.subclasses?.paladin === "oath-of-the-ancients" && (classLevelMap.paladin ?? 0) >= 7) {
     damageResistances.push("necrotic", "psychic", "radiant");
@@ -1465,6 +1466,11 @@ export function applyRest(
     hunterPreySwap:true,hunterTacticSwap:true,hunterWard:undefined,hunterUsed:false,hunterSpread:false,hunterOpening:undefined,hunterTargets:[],
     trickHand:false,trickSpent:rest==="long"?false:character.trickSpent,
     trickStolen:rest==="long"?undefined:character.trickStolen,
+    soulSpent:rest==="long"?0:Math.max(0,(character.soulSpent??0)-1),
+    soulVeil:false,soulSecond:false,
+    soulVeilUsed:rest==="long"?false:character.soulVeilUsed,
+    soulRendUsed:rest==="long"?false:character.soulRendUsed,
+    soulWhispered:rest==="long"?false:character.soulWhispered,
     rogueUsed:false,rogueBonus:undefined,rogueAim:false,
     rogueLocks:rest==="long"?[]:character.rogueLocks,
     rangerSwap:rest==="long"||character.rangerSwap,

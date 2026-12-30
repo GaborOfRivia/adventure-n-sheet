@@ -10,6 +10,8 @@ import {fallen,share} from "@/lib/beastActions";
 import {TrickBook, TrickActions} from "@/components/Trickster";
 import {trickIds, trickLevel} from "@/lib/arcane-trickster";
 import {RoguePanel,blankSneak} from "@/components/RoguePanel";
+import {SoulPanel} from "@/components/SoulPanel";
+import {soul} from "@/lib/soulknife";
 import {assassination,rogueLevel as rogueTier,rogueDamage,sneak,resetRogue,luckId} from "@/lib/rogue";
 import {RangerChoices,RangerSpellbook} from "@/components/RangerChoices";
 import {arrowImpact,firesQuiver,remainingShots,fireShot,resetShots} from "@/lib/rangerShots";
@@ -348,6 +350,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [huntTarget,pickHunt]=useState("");
   const [huntFeet,setHuntFeet]=useState("");
   const rogueLevel=rogueTier(character);
+  const [rendReady,setRendReady]=useState(false);
   const [rogueDefense,setRogueDefense]=useState("");
   const [sneakPlan,setSneakPlan]=useState(blankSneak);
   const hunterTier=hunterLevel(character);
@@ -2044,7 +2047,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setSupportConfirmed(false);
     setOpeningManeuverDrafts({});
     setHitManeuverConfirmations({});
-    setPendingAttackContexts({});
+    setRendReady(false);setPendingAttackContexts({});
     setBattleMasterAttackOutcome({});
     setPrecisionRolls({});
     setPendingCritical({});
@@ -2214,7 +2217,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setCharacter((current) => ({
       ...current,
       paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,
-        paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
+        paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
       monkAttacksUsed:0,monkOtherAction:false,
       fighterEldritchStrikeTargets: (current.fighterEldritchStrikeTargets ?? []).map(mark => ({ ...mark, turnStartsRemaining: mark.turnStartsRemaining - 1 })).filter(mark => mark.turnStartsRemaining > 0),
       psiWarriorStrikeUsedThisTurn: false,
@@ -2250,7 +2253,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setSmiteHit(null);
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
-    setCharacter((current) => ({ ...current,...resetRogue,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
+    setCharacter((current) => ({ ...current,...resetRogue,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
     setHandHit(null);setHandTarget("");setPalmPlane(false);
@@ -3363,6 +3366,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if(smiting)setSmiteHit(null);
     if(spell.id==="divine-smite"&&glory(character,3))setCharacter(prev=>({...prev,inspiringReady:true}));
     if(spell.id==="divine-smite"&&devoted(character,15))setCharacter(prev=>({...prev,devotionCover:true}));
+    if(character.soulVeil&&spell.saveOrAttack?.type==="save")setCharacter(prev=>({...prev,soulVeil:false}));
     if(prayer)setCharacter(prev=>spendPrayer(prev,prayer));
     if(trickster && spell.id==="mage-hand")setCharacter(prev=>({...prev,trickHand:true}));
     let shareTimed=false;
@@ -4005,6 +4009,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       const attackAdjustments = hiddenAttack?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Homálylátás"}]:feySave?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Bűvös fordulat"}]:hunt?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Vadász jele"}]:sworn||terror ? [...rollAdjustments,{type:"advantage" as const,on:target,source:sworn?"Ellenségeskü":"Bosszúálló angyal"}] : shadowStepAdvantage ? [...rollAdjustments, { type: "advantage" as const, on: target, source: "Árnyéklépés" }] : rollAdjustments;
       const mode = kind === "damage" || kind === "heal" ? "normal" : resolveRollMode(battleMasterAdvantage ? [...attackAdjustments, { type: "advantage" as const, on: target, source: "Cseles támadás" }] : attackAdjustments, target, modeOverride ?? rollMode);
       const rolledResult = await roll(rollFormula, maneuverApplied ? label + " · " + maneuverLabel : label, { kind, mode, critical, greatWeapon:greatWeaponRoll });
+      if(kind==="attack")setRendReady(false);
+      if(kind==="damage"&&rolledResult.total>0&&character.soulVeil)setCharacter(prev=>({...prev,soulVeil:false}));
       if(kind==="attack"&&opening.sneakBonus)setSneakPlan(prev=>({...prev,first:false,before:false}));
       if(aimed)setCharacter(prev=>({...prev,rogueAim:false}));
       if(hiddenAttack)setUmbral(false);
@@ -4325,7 +4331,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       targetSeparation(character.linkedMiniId,character.hunterOpening?.target??"",huntKey)??(huntFeet.trim()?Number(huntFeet):NaN));
     if(sudden&&!breaking&&!(character.gloomOrigin?validSudden(attack,extraVictim):manualSudden))return;
     if(sudden&&!breaking&&(gloomTier<11||!attack.weaponId||character.gloomExtra!==attack.id||hasIncapacitatingCondition(character.conditions)||character.hp.current<=0))return;
-    const attackActionType = quiver?"bonusAction":sudden?"action":vengeanceReaction?"reaction":follow==="nick"?"action":follow==="bonus" || shadowFollowUp || psiBonusAttack || monkBonusAttack ? "bonusAction" : opening?.id === "riposte" ? "reaction" : opening?.id === "feinting-attack" ? "action" : attackActionTypes[attack.id] ?? "action";
+    const psychicBlade=attack.weaponId==="psychic-blade";
+    const bladeCost=attack.id==="soul-reaction"?"reaction":attack.id==="soul-bonusAction"?"bonusAction":"action";
+    if(psychicBlade&&(!soul(character).n||character.turnActionUsage?.[bladeCost]||
+      bladeCost==="bonusAction"&&!character.soulSecond||character.hp.current<=0||hasIncapacitatingCondition(character.conditions)))return;
+    const attackActionType = psychicBlade?bladeCost:quiver?"bonusAction":sudden?"action":vengeanceReaction?"reaction":follow==="nick"?"action":follow==="bonus" || shadowFollowUp || psiBonusAttack || monkBonusAttack ? "bonusAction" : opening?.id === "riposte" ? "reaction" : opening?.id === "feinting-attack" ? "action" : attackActionTypes[attack.id] ?? "action";
     if((paladinLevel>0||rangerLevel>0||rogueLevel>0) && attackActionType==="reaction" && character.turnActionUsage?.reaction){
       setRollError("A reakciót már felhasználtad.");return;
     }
@@ -4477,6 +4487,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         const tracked = countedWarMagicSource ? consumeEldritchKnightAttack(current, countedWarMagicSource) : current;
         return {
           ...recordMonkAttack(closeShadowStrike(tracked, usesShadowStepAdvantage), countMonk, fistBonus && flurryAvailable),
+          ...(psychicBlade&&isOnOwnTurn?{soulSecond:attackActionType==="action"}:{}),
           ...(quiver?fireShot(tracked,attack):{}),
           ...(sudden?{gloomExtra:undefined,gloomOrigin:undefined}:{}),
           ...(attack.weaponId&&isOnOwnTurn?hunterAttack(tracked,attack.id,huntKey,breaking):{}),
@@ -4803,6 +4814,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         critical,
         "damage", undefined, false, true, false, 20, false, false, !!attackContext.great,
       );
+      if(result&&soul(character).n>=17)setRendReady(attack.weaponId==="psychic-blade"&&!!extraSneak?.dice&&result.total>0);
       if(result&&extraSneak){
         setCharacter(prev=>({...prev,rogueUsed:true}));setSneakPlan(blankSneak);
         const strikeDC=8+derived.proficiencyBonus+derived.abilities.dex.modifier;
@@ -11207,7 +11219,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       ...(hasWarMagic||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true, monkAttacksUsed:0,monkOtherAction:false } : {}),
-                    paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
+                    paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,
                       druidPrimalStrikeUsedThisTurn: false,
@@ -11235,7 +11247,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   setBrutalStrikeMessage(null);
                   setPendingCritical({});
     setSmiteHit(null);
-                  setPendingAttackContexts({});
+                  setRendReady(false);setPendingAttackContexts({});
                   setBattleMasterAttackOutcome({});
                   setPrecisionRolls({});
                   setPsiStrikeOpportunity(null);
@@ -11317,6 +11329,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 const hand=contentSpells.find(s=>s.id==="mage-hand");
                 if(hand) void castSpell(hand,false,false,undefined,false,false,undefined,undefined,false,true);
               }}/>}
+            {soul(character).n>0&&<SoulPanel c={character} change={setCharacter} dex={derived.abilities.dex.modifier} pb={derived.proficiencyBonus}
+              busy={!rollReady||pendingRolls>0} last={rollLog[0]} pending={pendingAttackContexts} rolls={precisionRolls}
+              attack={a=>void performAttackRoll(a)} damage={a=>void performDamageRoll(a)}
+              roll={async(formula,label)=>(await performRoll(formula,label,"check",false,"soulknife","normal"))?.total}
+              rend={rendReady} clear={()=>setRendReady(false)}/>}
             {rogueLevel>0&&<RoguePanel poisonRoll={()=>void performRoll("2d6","Mérgezett fegyverek · méregsebzés, ellenállást figyelmen kívül hagy","damage")} c={character} d={derived} change={setCharacter} busy={pendingRolls>0} plan={sneakPlan} setPlan={setSneakPlan}/>}
             {rangerLevel>0&&<RangerChoices c={character} d={derived} spells={contentSpells} change={setCharacter}/>}
             {paladinLevel>=1&&<details className="ddb-feature-controls">
