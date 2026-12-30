@@ -326,6 +326,16 @@ export interface Character {
   soulVeilUsed?:boolean;
   soulRendUsed?:boolean;
   soulSecond?:boolean;
+  sorcerySpent?:number;
+  sorceryBonus?:Record<string,number>;
+  sorceryRestored?:boolean;
+  innateRounds?:number;
+  sorceryFree?:boolean;
+  sorceryQuick?:boolean;
+  sorceryLeveled?:boolean;
+  sorceryKit?:"A"|"B";
+  sorceryChoices?:string[];
+  sorcerySwaps?:Record<string,number>;
   thiefInitiative?:number;
   thiefFirstDone?:boolean;
   assassinTools?:boolean;
@@ -1436,6 +1446,16 @@ export function normalizeCharacter(
     soulVeilUsed:r.soulVeilUsed===true,
     soulRendUsed:r.soulRendUsed===true,
     soulSecond:subclasses.rogue==="soulknife"&&rogueLevel>=3&&r.soulSecond===true,
+    sorcerySpent:Math.min(20,normalizeResourceMap({n:r.sorcerySpent}).n??0),
+    sorceryBonus:normalizeResourceMap(r.sorceryBonus),
+    sorceryRestored:r.sorceryRestored===true,
+    innateRounds:Math.min(10,normalizeResourceMap({n:r.innateRounds}).n??0),
+    sorceryFree:r.sorceryFree===true,
+    sorceryQuick:r.sorceryQuick===true,
+    sorceryLeveled:r.sorceryLeveled===true,
+    sorceryKit:r.sorceryKit==="A"||r.sorceryKit==="B"?r.sorceryKit:undefined,
+    sorceryChoices:picks(r.sorceryChoices,34),
+    sorcerySwaps:normalizeResourceMap(r.sorcerySwaps),
     thiefInitiative:rogueLevel>=17&&subclasses.rogue==="thief"&&Number.isInteger(r.thiefInitiative)?r.thiefInitiative:undefined,
     thiefFirstDone:r.thiefFirstDone===true,
     assassinTools:r.assassinTools===true,
