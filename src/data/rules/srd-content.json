@@ -1016,7 +1016,7 @@
     {
       "id": "warlock",
       "name": "Boszorkánymester",
-      "source": "SRD5.2",
+      "source": "2024 PHB",
       "hitDie": 8,
       "primaryAbilities": [
         "cha"
@@ -1041,10 +1041,122 @@
       },
       "features": [
         {
+          "level": 1,
+          "id": "eldritch-invocations",
+          "name": "Titkos invokációk",
+          "description": "Egy invokációt választasz. Szintlépéskor egyet lecserélhetsz, ha másik invokációd nem igényli. Figyelj az előfeltételekre és az ismételhetőségre.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 1,
           "id": "pact-magic",
           "name": "Paktummágia",
-          "level": 1,
-          "description": "",
+          "description": "Karizmával varázsolsz, arkán fókuszt használhatsz. Azonos szintű paktumhelyeid rövid és hosszú pihenőkor visszatérnek. Szintlépéskor egy varázstrükköt és egy előkészített varázslatot cserélhetsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 2,
+          "id": "magical-cunning",
+          "name": "Mágikus fortély",
+          "description": "Egyperces rítussal visszanyerheted elköltött paktumhelyeidet a maximum feléig, felfelé kerekítve. Hosszú pihenőnként egyszer használható.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "warlock-subclass",
+          "name": "Patrónusválasztás",
+          "description": "A patrónusod a 3., 6., 10. és 14. szinten biztosít képességeket.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 4,
+          "id": "warlock-asi-4",
+          "name": "Tulajdonságnövelés",
+          "description": "Válassz tulajdonságnövelést vagy egy elérhető adottságot.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 8,
+          "id": "warlock-asi-8",
+          "name": "Tulajdonságnövelés",
+          "description": "Válassz tulajdonságnövelést vagy egy elérhető adottságot.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 9,
+          "id": "contact-patron",
+          "name": "Kapcsolat a patrónussal",
+          "description": "A Kapcsolat más síkkal mindig elő van készítve. Hosszú pihenőnként egyszer a patrónusodat varázshely nélkül érheted el, automatikusan sikeres mentővel.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 11,
+          "id": "mystic-arcanum-6",
+          "name": "Misztikus arkánum · 6. szint",
+          "description": "Válassz egy 6. szintű boszorkánymester-varázslatot. Hosszú pihenőnként egyszer varázshely nélkül elmondhatod. Szintlépéskor egy arkánumot azonos szintűre cserélhetsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 12,
+          "id": "warlock-asi-12",
+          "name": "Tulajdonságnövelés",
+          "description": "Válassz tulajdonságnövelést vagy egy elérhető adottságot.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 13,
+          "id": "mystic-arcanum-7",
+          "name": "Misztikus arkánum · 7. szint",
+          "description": "Válassz egy 7. szintű boszorkánymester-varázslatot. Hosszú pihenőnként egyszer varázshely nélkül elmondhatod. Szintlépéskor egy arkánumot azonos szintűre cserélhetsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 15,
+          "id": "mystic-arcanum-8",
+          "name": "Misztikus arkánum · 8. szint",
+          "description": "Válassz egy 8. szintű boszorkánymester-varázslatot. Hosszú pihenőnként egyszer varázshely nélkül elmondhatod. Szintlépéskor egy arkánumot azonos szintűre cserélhetsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 16,
+          "id": "warlock-asi-16",
+          "name": "Tulajdonságnövelés",
+          "description": "Válassz tulajdonságnövelést vagy egy elérhető adottságot.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 17,
+          "id": "mystic-arcanum-9",
+          "name": "Misztikus arkánum · 9. szint",
+          "description": "Válassz egy 9. szintű boszorkánymester-varázslatot. Hosszú pihenőnként egyszer varázshely nélkül elmondhatod. Szintlépéskor egy arkánumot azonos szintűre cserélhetsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 19,
+          "id": "warlock-epic",
+          "name": "Epikus áldás",
+          "description": "Válassz epikus áldást vagy egy elérhető adottságot.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 20,
+          "id": "eldritch-master",
+          "name": "A paktum mestere",
+          "description": "A Mágikus fortély az összes elköltött paktumhelyedet visszaadja.",
           "activation": "passive",
           "effects": []
         }
@@ -3404,6 +3516,34 @@
     }
   ],
   "spells": [
+    {
+      "id": "contact-other-plane",
+      "name": "Kapcsolat más síkkal",
+      "englishName": "Contact Other Plane",
+      "level": 5,
+      "source": "PHB2024",
+      "school": "Jóslás",
+      "castingTime": "1 perc",
+      "duration": "1 perc",
+      "range": "Önmagad",
+      "ritual": true,
+      "components": {
+        "verbal": true,
+        "somatic": false,
+        "material": false,
+        "materialDescription": ""
+      },
+      "description": "Egy másik sík nagy tudású lényével lépsz kapcsolatba. Sikeres NF 15 Intelligencia-mentő után legfeljebb öt kérdésre kaphatsz rövid választ. Kudarc esetén 6d6 pszichikai sebzést szenvedsz és a hosszú pihenő végéig Cselekvőképtelen vagy. A Nagyobb helyreállítás megszünteti ezt a hatást.",
+      "classes": [
+        "warlock",
+        "wizard"
+      ],
+      "classIds": [
+        "warlock",
+        "wizard"
+      ],
+      "features": []
+    },
     {
       "id": "fire-bolt",
       "name": "Tűznyaláb",

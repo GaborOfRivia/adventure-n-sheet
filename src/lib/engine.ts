@@ -1138,6 +1138,8 @@ export function deriveSheet(
     else if(training&&rangerTraits.skillOptions.includes(training)&&!skillProficiencies[training])
       skillProficiencies[training]=1;
   }
+  if(classLevelMap.warlock)otherProficiencies["Light armor"]=1;
+  if(startingClass?.id==="warlock")otherProficiencies["Simple weapons"]=1;
   if(startingClass?.id==="sorcerer")otherProficiencies["Simple weapons"]=1;
   const rogueLevel=classLevelMap.rogue??0;
   if(rogueLevel){
@@ -1486,6 +1488,7 @@ export function applyRest(
     orderRounds:0,
     ...(rest==="long"?{balanceSpent:0,orderWard:undefined,tranceSpent:false,cavalcadeSpent:false}:{}),
     mindLink:undefined,mindRounds:0,mutations:undefined,mutationRounds:0,imploded:rest==="long"?false:character.imploded,
+    ...(rest==="long"?{pactRiteSpent:false,patronContactSpent:false}:{}),
     innateRounds:0,sorceryFree:false,sorceryQuick:false,sorceryLeveled:false,
     ...(rest==="long"?{sorceryBonus:{},sorcerySpent:0,sorceryRestored:false}:{}),
     thiefInitiative:undefined,thiefFirstDone:false,
@@ -1519,7 +1522,7 @@ export function applyRest(
       ? {concentrationSpell:undefined} : {}),
     monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false,monkElementRounds:0,monkCloakRounds:0,monkSuperiorDefenseRounds:0,
     monkShadowStrikePending:false,monkShadowStepMeleeAdvantage:false,monkShadowDarknessMoveAvailable:false,
-    ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="monk"||x.classId==="paladin"||x.classId==="ranger"||x.classId==="rogue"||x.classId==="sorcerer")?{
+    ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="monk"||x.classId==="paladin"||x.classId==="ranger"||x.classId==="rogue"||x.classId==="warlock"||x.classId==="sorcerer")?{
       monkAttacksUsed:0,monkOtherAction:false,fighterChampionTurnStarted:false,monkStunningStrikeUsedThisTurn:false,
       turnActionUsage:{action:false,bonusAction:false,reaction:false}
     }:{}),

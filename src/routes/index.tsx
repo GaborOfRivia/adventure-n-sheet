@@ -1,3 +1,5 @@
+import {PactPanel} from "@/components/PactPanel";
+import {contactId,pactCapacity,warlockLevel} from "@/lib/warlock";
 import {HunterPanel} from "@/components/HunterPanel";
 import {wounded,hunterReach,hunterLevel,hunterAttack,hunterDamage,horde,clearHunter} from "@/lib/hunter";
 import {encounterFor,targetSeparation} from "@/components/monkTargets";
@@ -1334,7 +1336,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     };
     const candidate=reconcileMage(reconcileRanger(levelDraft));
     const leveledSheet=deriveSheet(candidate,loadedContent);
-    const updated=rangerCapacity(character,candidate,derived,leveledSheet);
+    const updated=pactCapacity(rangerCapacity(character,candidate,derived,leveledSheet),derived,leveledSheet);
     const newMax = leveledSheet.hitPoints.max;
     const hpIncrease = newMax - derived.hitPoints.max;
     updated.hp = {
@@ -1418,7 +1420,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setSmiteHit(null);
     const candidate=reconcileMage(reconcileRanger(reconcileMonkState(draft, character)));
     const editedSheet=deriveSheet(candidate,loadedContent);
-    const updated=rangerCapacity(character,candidate,derived,editedSheet);
+    const updated=pactCapacity(rangerCapacity(character,candidate,derived,editedSheet),derived,editedSheet);
     if(character.subclasses?.ranger!==updated.subclasses?.ranger||character.classId!==updated.classId){
       setFeyGuest("");setFeyTarget("");setBriefFey(false);setFeyWard(false);setMindWard(false);
       setAmbush("off");setAmbushOrigin("");setExtraVictim("");setManualSudden(false);
@@ -2220,7 +2222,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   }
 
   function startCharacterTurn() {
-    if ((hasWarMagic||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0) return;
+    if ((hasWarMagic||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0) return;
     setSmiteHit(null);
 
 
@@ -2297,7 +2299,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   }
 
   function endCharacterTurn() {
-    if ((hasWarMagic||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0) return;
+    if ((hasWarMagic||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0) return;
     setSmiteHit(null);
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
@@ -3018,6 +3020,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const tricks = trickIds(character,contentSpells,trickMaxSlot);
   const mageIds=new Set([...dragonIds(character),...clockIds(character),...psionicIds(character),...mageBook(character,"cantrip").chosen,...mageBook(character,"prepared").chosen]);
   const classSpellIds = new Set<string>([...rangerIds,...tricks,...mageIds]);
+  if(warlockLevel(character)>=9)classSpellIds.add(contactId);
   const prayerBook=paladinBook(character);
   const paladinIds=new Set([...prayerBook.manual,...prayerBook.automatic]);
   for(const id of paladinIds)classSpellIds.add(id);
@@ -11146,6 +11149,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 dc={8+derived.proficiencyBonus+derived.abilities.cha.modifier} cha={derived.abilities.cha.modifier} plan={metaPlan}
                 ward={mindWard} protect={setMindWard} cast={spell=>void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,true)}
                 roll={async()=>(await performRoll("5d10","Térroppantás · erősebzés","damage"))?.total}/>}
+              {warlockLevel(character)>0&&<PactPanel c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0} notice={setSpellCastNotice}/>}
               {mageTier>0&&<MagePanel c={character} d={derived} change={setCharacter} busy={pendingRolls>0} plan={metaPlan} select={planMeta} element={metaElement} setElement={setMetaElement} notice={mageNotice}/>}
               {(mageTier>0 || trickster > 0 || isEldritchKnight || bardLevel > 0 || druidLevel > 0 || clericLevel > 0) && (
               <details className="book-management" open={readySpells.length === 0}>
@@ -11390,7 +11394,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 <span className="ddb-eyebrow">DOBÁSOK</span>
                 <h3>Támadások</h3>
               </div>
-              <button type="button" className="ddb-secondary-button" disabled={(hasWarMagic||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0} onClick={() => {
+              <button type="button" className="ddb-secondary-button" disabled={(hasWarMagic||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0} onClick={() => {
                   if(monkLevel>0){
                   sourceStrike(null);setMonkStunningHitConfirmed(false);setMonkStunningPendingSave(false);
                   setMonkDeflectCanRedirect(false);setMonkDeflectRemainingDamage(null);setMonkDeflectRedirectRoll(null);
@@ -11425,7 +11429,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         barbarianZealotFanaticalFocusUsedThisRage: false,
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
-                      ...(hasWarMagic||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true, monkAttacksUsed:0,monkOtherAction:false } : {}),
+                      ...(hasWarMagic||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true, monkAttacksUsed:0,monkOtherAction:false } : {}),
                     paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,

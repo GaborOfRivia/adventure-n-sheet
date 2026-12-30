@@ -340,6 +340,8 @@ export interface Character {
   tidesSpent?:boolean;
   tamedSpent?:boolean;
   tidesReady?:boolean;
+  pactRiteSpent?:boolean;
+  patronContactSpent?:boolean;
   wingRounds?:number;
   wingsSpent?:boolean;
   dragonSummonSpent?:boolean;
@@ -1506,6 +1508,8 @@ export function normalizeCharacter(
     mutationRounds:Math.min(100,normalizeResourceMap({n:r.mutationRounds}).n??0),
     mutations:subclasses.sorcerer==="aberrant-sorcery"?picks(r.mutations,4).filter(id=>["water","flight","sight","slip"].includes(id)):[],
     imploded:r.imploded===true,
+    pactRiteSpent:r.pactRiteSpent===true,
+    patronContactSpent:r.patronContactSpent===true,
     sorcerySpent:Math.min(20,normalizeResourceMap({n:r.sorcerySpent}).n??0),
     sorceryBonus:normalizeResourceMap(r.sorceryBonus),
     sorceryRestored:r.sorceryRestored===true,
