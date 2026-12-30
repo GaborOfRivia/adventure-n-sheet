@@ -13,10 +13,16 @@ export function oldSpells(c:Character){
    ["modify-memory","telekinesis"],["hex"]
  ].flatMap((ids,i)=>n>=[3,5,7,9,10][i]?ids:[]);
 }
-export function bond(c:Character,target:string,failed?:boolean):Character{
+export function sightTarget(c:Character,kind:string){
+ if(kind!=="attack"||oldLevel(c)<6||!c.mindEdge||!(Number(c.awakenedRounds)>0))return "";
+ return c.mindTarget?.trim()??"";
+}
+export function bond(c:Character,target:string,failed?:boolean,feet?:number):Character{
  const n=oldLevel(c),combat=failed!==undefined;
+ if(c.turnActionUsage?.bonusAction||feet!==undefined&&(!Number.isFinite(feet)||feet<0||feet>30))return c;
  if(n<3||!target.trim()||(combat&&(n<6||c.sightSpent)))return c;
- return {...c,mindTarget:target.trim().slice(0,80),awakenedRounds:n*10,
+ return {...c,turnActionUsage:{action:false,reaction:false,...c.turnActionUsage,bonusAction:true},
+   mindTarget:target.trim().slice(0,80),awakenedRounds:n*10,
    mindEdge:failed===true,sightSpent:combat||c.sightSpent};
 }
 export function tickBond(c:Character):Partial<Character>{
