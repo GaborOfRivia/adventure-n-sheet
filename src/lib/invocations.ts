@@ -21,7 +21,7 @@ export const prayers:Prayer[]=[
  {id:"mist",name:"Ködképek",level:2,spell:"silent-image",rule:"Néma kép varázshely nélkül."},
  {id:"leap",name:"Túlvilági ugrás",level:2,spell:"jump",rule:"Ugrás magadra varázshely nélkül."},
  {id:"ascend",name:"Égi lépés",level:5,spell:"levitate",rule:"Lebegtetés magadra varázshely nélkül."},
- {id:"smite",name:"Túlvilági sújtás",level:5,requires:"blade",rule:"Körönként egyszer paktumfegyveres találatkor egy paktumhelyért 1d8 erősebzés és szintenként további 1d8. Hatalmas vagy kisebb célpontot földre dönthetsz."},
+ {id:"smite",name:"Tiltott sújtás",level:5,requires:"blade",rule:"Körönként egyszer paktumfegyveres találatkor egy paktumhelyért 1d8 erősebzés és szintenként további 1d8. Hatalmas vagy kisebb célpontot földre dönthetsz."},
  {id:"gaze",name:"Két elme tekintete",level:5,rule:"Bónuszakcióval érints meg egy beleegyező lényt. A következő köröd végéig az érzékeivel észlelsz, 60 lábon belül a helyéről is varázsolhatsz. Azonos síkon körönként bónuszakcióval fenntartható."},
  {id:"depths",name:"A mélység ajándéka",level:5,spell:"water-breathing",rule:"Víz alatt lélegzel, úszósebességed a sebességeddel azonos. Víz alatti légzés hosszú pihenőnként egyszer varázshely nélkül."},
  {id:"invest",name:"A láncmester hatalma",level:5,requires:"chain",rule:"Familiárisod 40 láb repülést vagy úszást kap, mentőihez a te NF-edet használja. Bónuszakcióval támadásra utasíthatod. Fizikai sebzése helyett nekrotikus vagy sugárzó típust választhatsz. Reakcióval ellenállást adhatsz neki az éppen kapott sebzéssel szemben."},
