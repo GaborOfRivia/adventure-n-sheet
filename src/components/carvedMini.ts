@@ -40,16 +40,12 @@ export function carvedSurface(root:THREE.Object3D){
   root.traverse(obj=>{
     if(!(obj instanceof THREE.Mesh))return;
     const old=obj.material, next=Array.isArray(old)?old.map(paint):paint(old);
-    // Sample one paint colour per triangle. Only the display copy is expanded.
+    // Facet the lighting, not the artwork: interpolated UVs and vertex
+    // colours carry painted faces, heraldry and fine ornament across edges.
+    // Averaging them at the triangle centre produces a broken mosaic.
+    // Only the display copy is expanded; the original GLB stays intact.
     const original:THREE.BufferGeometry=obj.geometry;
     const faces=original.index?original.toNonIndexed():original.clone();
-    for(const attr of ["uv","color"]){
-      const a=faces.getAttribute(attr);if(!a)continue;
-      for(let i=0;i<a.count;i+=3)for(let k=0;k<a.itemSize;k++){
-        const avg=(a.getComponent(i,k)+a.getComponent(i+1,k)+a.getComponent(i+2,k))/3;
-        for(let j=0;j<3;j++)a.setComponent(i+j,k,avg);
-      }
-    }
     geometries.add(faces);
     switches.push(on=>{obj.material=on?next:old;obj.geometry=on?faces:original;});
   });
