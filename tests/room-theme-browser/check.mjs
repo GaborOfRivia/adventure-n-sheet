@@ -252,6 +252,9 @@ async function checkCarving(page,width){
   const toggle=page.getByRole("button",{name:"2.5D"});
   if(await toggle.getAttribute("aria-pressed")!=="true")await toggle.click();
   const fit=page.getByRole("button",{name:"Illesztés"});
+  await page.locator('button[title="Kamera"]').click();
+  await page.getByRole("button",{name:"Kamera alaphelyzet"}).click();
+  await page.getByRole("button",{name:"Eszközpanel bezárása"}).click();
   await fit.click();
   for(const name of ["Myna","Mivera"]){
     const tokens=page.locator('button[title="Tokenek"]');
@@ -260,14 +263,10 @@ async function checkCarving(page,width){
     await page.getByRole("button",{name:"Figuratár",exact:true}).click();
     await page.locator(".mini-card").filter({hasText:name}).click();
     const box=await view.boundingBox();
-    const dx=Math.min(box.width,box.height*1.65)*.105;
+    const dx=Math.min(box.width,box.height*1.7)*.135;
     await page.locator('[aria-label="Mini lerakása"]').click({position:{x:box.width/2+(name==="Myna"?-dx:dx),y:box.height*.55}});
     await page.locator('.ans-token[aria-label="'+name+'"] img[data-original=true]').waitFor();
-    if(name==="Myna"){
-      await page.locator(".ans-token").first().click();
-      await page.getByLabel(/Figura forgatása/).fill("155");
-      await page.getByRole("button",{name:"Eszközpanel bezárása"}).click();
-    }
+
   }
   const check=async mode=>{
     await page.waitForFunction(m=>document.querySelectorAll('.ans-token img[data-original=true][data-finish="'+m+'"]').length===2,mode);
@@ -285,6 +284,7 @@ async function checkCarving(page,width){
   for(const size of width===390?[[844,390],[390,844]]:[[1440,900]]){
     await page.setViewportSize({width:size[0],height:size[1]});
     await fit.click();await check("carved");
+    await page.waitForFunction(()=>[...document.querySelectorAll(".ans-token img")].every(i=>i.complete&&i.naturalWidth));
     await page.screenshot({path:"room-theme-screenshots/carved-"+size[0]+".png"});
   }
 }
