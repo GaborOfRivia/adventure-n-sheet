@@ -326,6 +326,12 @@ export interface Character {
   soulVeilUsed?:boolean;
   soulRendUsed?:boolean;
   soulSecond?:boolean;
+  balanceSpent?:number;
+  orderWard?:{target:string;dice:number};
+  orderRounds?:number;
+  tranceSpent?:boolean;
+  cavalcadeSpent?:boolean;
+  orderSign?:number;
   mindLink?:string;
   mindRounds?:number;
   mutations?:string[];
@@ -1452,6 +1458,14 @@ export function normalizeCharacter(
     soulVeilUsed:r.soulVeilUsed===true,
     soulRendUsed:r.soulRendUsed===true,
     soulSecond:subclasses.rogue==="soulknife"&&rogueLevel>=3&&r.soulSecond===true,
+    ...(subclasses.sorcerer==="clockwork-sorcery" ? {
+      balanceSpent:Math.min(30,normalizeResourceMap({n:r.balanceSpent}).n??0),
+      orderRounds:Math.min(10,normalizeResourceMap({n:r.orderRounds}).n??0),
+      orderSign:Math.min(6,normalizeResourceMap({n:r.orderSign}).n??0),
+      tranceSpent:r.tranceSpent===true,cavalcadeSpent:r.cavalcadeSpent===true,
+      orderWard:r.orderWard && typeof r.orderWard.target==="string" && Number.isInteger(r.orderWard.dice) && r.orderWard.dice>0
+        ? {target:r.orderWard.target.slice(0,80),dice:Math.min(5,r.orderWard.dice)} : undefined,
+    } : {}),
     mindLink:subclasses.sorcerer==="aberrant-sorcery"&&typeof r.mindLink==="string"?r.mindLink.slice(0,80):undefined,
     mindRounds:Math.min(200,normalizeResourceMap({n:r.mindRounds}).n??0),
     mutationRounds:Math.min(100,normalizeResourceMap({n:r.mutationRounds}).n??0),

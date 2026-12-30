@@ -1471,6 +1471,8 @@ export function applyRest(
     hunterPreySwap:true,hunterTacticSwap:true,hunterWard:undefined,hunterUsed:false,hunterSpread:false,hunterOpening:undefined,hunterTargets:[],
     trickHand:false,trickSpent:rest==="long"?false:character.trickSpent,
     trickStolen:rest==="long"?undefined:character.trickStolen,
+    orderRounds:0,
+    ...(rest==="long"?{balanceSpent:0,orderWard:undefined,tranceSpent:false,cavalcadeSpent:false}:{}),
     mindLink:undefined,mindRounds:0,mutations:undefined,mutationRounds:0,imploded:rest==="long"?false:character.imploded,
     innateRounds:0,sorceryFree:false,sorceryQuick:false,sorceryLeveled:false,
     ...(rest==="long"?{sorceryBonus:{},sorcerySpent:0,sorceryRestored:false}:{}),

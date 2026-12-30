@@ -1,3 +1,4 @@
+import {clockExtras} from "./clockSpells";
 import {aberrantExtras} from "./aberrant-spells";
 import {sorcererList,sorcererExtras} from "./sorcerer-list";
 import rogue from "@/data/rules/rogue-class-2024.json";
@@ -580,6 +581,7 @@ const spellContentPacks: ContentPack["spells"][] = [
   rangerExtras,
   sorcererExtras,
   aberrantExtras,
+  clockExtras,
   BARD_PHB_CONTENT.spells,
   DRUID_PHB_CONTENT.spells,
   UTILITY_PHB_CONTENT.spells,
