@@ -1,3 +1,4 @@
+import {oldLevel} from "./oldOne";
 import {fiendLevel} from "./fiend";
 import {skyLevel,resilience} from "./celestial";
 import {archLevel} from "./archfey";
@@ -969,6 +970,7 @@ export function deriveSheet(
   const dragon=dragonLevel(character);
   if(dragon>=6 && isElement(character.dragonElement))damageResistances.push(character.dragonElement);
   const aberrant=character.subclasses?.sorcerer==="aberrant-sorcery"?(classLevelMap.sorcerer??0):0;
+  if(oldLevel(character)>=10)damageResistances.push("psychic");
   if(fiendLevel(character)>=10&&character.fiendWard&&character.fiendWard!=="force")damageResistances.push(character.fiendWard);
   if(skyLevel(character)>=6)damageResistances.push("radiant");
   if(aberrant>=6)damageResistances.push("psychic");
@@ -1495,6 +1497,7 @@ export function applyRest(
     orderRounds:0,
     ...(rest==="long"?{balanceSpent:0,orderWard:undefined,tranceSpent:false,cavalcadeSpent:false}:{}),
     mindLink:undefined,mindRounds:0,mutations:undefined,mutationRounds:0,imploded:rest==="long"?false:character.imploded,
+    sightSpent:false,mindTarget:undefined,mindRounds:0,mindEdge:false,
     wardOpen:fiendLevel(character)>=10,hurlTurn:false,archVeil:false,radiantUsed:false,
     ...(rest==="long"?{darkSpent:0,hurlSpent:false,lightSpent:0,searingSpent:false,archSpent:0,archWardSpent:false,arcanaSpent:[],pactRiteSpent:false,depthsSpent:false,patronContactSpent:false}:{}),
     innateRounds:0,sorceryFree:false,sorceryQuick:false,sorceryLeveled:false,

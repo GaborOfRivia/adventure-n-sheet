@@ -1,0 +1,34 @@
+import {it,expect} from "vitest";
+import {defaultCharacter,normalizeCharacter,type Character} from "./character";
+import {BUILTIN_CONTENT} from "./content";
+import {applyRest,deriveSheet} from "./engine";
+import {oldSpells,bond,rechargeSight,tickBond} from "./oldOne";
+import {chooseSpell} from "./pactBook";
+const make=(level:number):Character=>({...defaultCharacter(),classId:"warlock",level,classLevels:[{classId:"warlock",level}],subclasses:{warlock:"great-old-one-patron"}});
+it("prepares patron spells and Hex at the correct levels",()=>{
+ for(const [level,count] of [[2,0],[3,4],[5,6],[7,8],[9,10],[10,11]]){
+  const c=make(level);
+  expect(oldSpells(c)).toHaveLength(count);
+  for(const id of oldSpells(c)){
+   expect(BUILTIN_CONTENT.spells.some(s=>s.id===id),id).toBe(true);
+   expect(chooseSpell(c,id)).toBe(c);
+  }
+ }
+});
+it("tracks the bond, resistance and combat use independently",()=>{
+ const low=make(5);
+ expect(bond(low,"A",true)).toBe(low);
+ const c=bond(make(10),"A",true);
+ expect(normalizeCharacter(c)?.mindRounds).toBe(100);
+ expect(bond(c,"B",false)).toBe(c);
+ expect(bond(c,"B").mindEdge).toBe(false);
+ expect(tickBond({...c,mindRounds:1}).mindEdge).toBe(false);
+ const d=deriveSheet(c,[BUILTIN_CONTENT]);
+ expect(d.damageResistances).toContain("psychic");
+ const slot=d.spellSlots.find(s=>s.id==="pact-slot")!;
+ const next=rechargeSight(c,slot);
+ expect(next.resources?.spellSlots?.["pact-slot"]).toBe(slot.max-1);
+ expect(bond(next,"B",false).sightSpent).toBe(true);
+ expect(applyRest(c,d,"short").sightSpent).toBe(false);
+ expect(applyRest(c,d,"long").mindRounds).toBe(0);
+});

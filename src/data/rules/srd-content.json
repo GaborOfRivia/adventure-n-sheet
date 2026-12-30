@@ -2881,7 +2881,64 @@
       "name": "Ősi entitás",
       "source": "2024 PHB",
       "classId": "warlock",
-      "features": []
+      "features": [
+        {
+          "id": "old-one-mind",
+          "name": "Éber elme",
+          "level": 3,
+          "description": "Bónuszakcióval összekapcsolhatod az elmédet egy 30 lábon belül látható lényével. Mindketten a másik által ismert nyelven üzenhettek. A kapcsolat boszorkánymester-szintenként egy percig tart. Új célpont választása megszünteti az előző kapcsolatot.",
+          "activation": "bonus",
+          "effects": []
+        },
+        {
+          "id": "old-one-spells",
+          "name": "Az Ősi entitás varázslatai",
+          "level": 3,
+          "description": "A patrónus varázslatai mindig elő vannak készítve, és nem foglalnak helyet az előkészíthető varázslataid között.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "old-one-psychic",
+          "name": "Pszichikai varázslatok",
+          "level": 3,
+          "description": "Boszorkánymester-varázslataid sebzését pszichikaira változtathatod. A bűbáj és illúzió iskolába tartozó boszorkánymester-varázslataid szóbeli és mozdulati összetevők nélkül is működnek.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "old-one-sight",
+          "name": "Harc előrelátással",
+          "level": 6,
+          "description": "Az Éber elme kapcsolatának létrehozásakor Bölcsesség-mentőre kényszerítheted a célpontot. Ha elvéti, a kapcsolat alatt előnnyel támadod, ő hátránnyal támad téged. Rövid vagy hosszú pihenő, illetve egy paktumhely visszatölti a képességet.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "old-one-hex",
+          "name": "Túlvilági átok",
+          "level": 10,
+          "description": "A Hex mindig elő van készítve. A célpont a kiválasztott tulajdonság mentődobásait is hátránnyal végzi a varázslat ideje alatt.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "old-one-shield",
+          "name": "Gondolatpajzs",
+          "level": 10,
+          "description": "Csak az engedélyeddel olvashatják a gondolataidat. Ellenállsz a pszichikai sebzésnek. A sebzést okozó lény ugyanannyi sebzést szenved el, amennyit ténylegesen kaptál.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "old-one-thrall",
+          "name": "Szolga teremtése",
+          "level": 14,
+          "description": "A Summon Aberration koncentráció nélkül is elmondható egyperces időtartammal. Ekkor a lény a boszorkánymester-szinted és Karizmamódosítód összegével azonos ideiglenes ÉP-t kap. Körönként az első találata a Hex hatása alatt álló célpontodon a varázslat bónuszsebzésével egyező extra pszichikai sebzést okoz.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "abjurer",
