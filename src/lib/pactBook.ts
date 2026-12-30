@@ -1,3 +1,4 @@
+import {oldSpells} from "./oldOne";
 import {fiendSpells} from "./fiend";
 import {skySpells} from "./celestial";
 import {archSpells,cleanArch} from "./archfey";
@@ -20,13 +21,13 @@ export const pactRank=(id:string)=>pactBook.findIndex(row=>row.includes(id));
 export const pactMax=(c:Character)=>Math.min(5,Math.ceil(warlockLevel(c)/2));
 export function cleanBook(c:Character):Character{
  const limits=pactLimits(c),max=pactMax(c);
- const prepared=[...new Set(c.pactPrepared)].filter(id=>pactRank(id)>0&&pactRank(id)<=max&&id!==contactId&&!fiendSpells(c).includes(id)&&!skySpells(c).includes(id)&&!archSpells(c).includes(id)&&!c.tomeRituals?.includes(id)).slice(0,limits.prepared);
+ const prepared=[...new Set(c.pactPrepared)].filter(id=>pactRank(id)>0&&pactRank(id)<=max&&id!==contactId&&!oldSpells(c).includes(id)&&!fiendSpells(c).includes(id)&&!skySpells(c).includes(id)&&!archSpells(c).includes(id)&&!c.tomeRituals?.includes(id)).slice(0,limits.prepared);
  const arcana=limits.arcana.flatMap(rank=>(c.arcana??[]).filter(id=>pactRank(id)===rank).slice(0,1));
  return {...cleanArch(c),pactPrepared:prepared,arcana,arcanaSpent:limits.arcana.filter(rank=>c.arcanaSpent?.includes(rank))};
 }
 export function chooseSpell(c:Character,id:string,old=""):Character{
  const rank=pactRank(id),level=warlockLevel(c),limit=pactLimits(c);
- if(!level||rank<0||fiendSpells(c).includes(id)||skySpells(c).includes(id)||archSpells(c).includes(id)||id===contactId||c.tomeTricks?.includes(id)||c.tomeRituals?.includes(id))return c;
+ if(!level||rank<0||oldSpells(c).includes(id)||fiendSpells(c).includes(id)||skySpells(c).includes(id)||archSpells(c).includes(id)||id===contactId||c.tomeTricks?.includes(id)||c.tomeRituals?.includes(id))return c;
  const field=rank===0?"pactTricks":rank<6?"pactPrepared":"arcana";
  const list=c[field]??[];
  if(list.includes(id)||rank>0&&rank<6&&rank>pactMax(c)||rank>=6&&!limit.arcana.includes(rank))return c;

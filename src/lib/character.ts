@@ -346,6 +346,10 @@ export interface Character {
   bond?:import("./bonds").Bond;
   familiar?:import("./bonds").Familiar;
   prayers?:string[];
+  mindTarget?:string;
+  awakenedRounds?:number;
+  mindEdge?:boolean;
+  sightSpent?:boolean;
   darkSpent?:number;
   fiendWard?:DamageType;
   wardOpen?:boolean;
@@ -1540,6 +1544,11 @@ export function normalizeCharacter(
     pactUsed:picks(r.pactUsed,2).filter(x=>x==="smite"||x==="life"),
     bond:r.bond,familiar:r.familiar,
     prayers:picks(r.prayers,10),
+    ...(subclasses.warlock==="great-old-one-patron"?{
+      mindTarget:typeof r.mindTarget==="string"?r.mindTarget.slice(0,80):undefined,
+      awakenedRounds:Math.min(200,normalizeResourceMap({n:r.awakenedRounds}).n??0),
+      mindEdge:r.mindEdge===true,sightSpent:r.sightSpent===true
+    }:{}),
     darkSpent:normalizeResourceMap({n:r.darkSpent}).n??0,
     fiendWard:subclasses.warlock==="fiend-patron"&&r.fiendWard&&r.fiendWard!=="force"&&DAMAGE_TYPES.includes(r.fiendWard)?r.fiendWard:undefined,
     wardOpen:r.wardOpen===true,hurlSpent:r.hurlSpent===true,hurlTurn:r.hurlTurn===true,
