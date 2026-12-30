@@ -1,0 +1,54 @@
+import {useState,type Dispatch,type SetStateAction} from "react";
+import type {Character} from "@/lib/character";
+import {prayer,prayers,pactCantrips,learnPrayer,reconcilePrayers} from "@/lib/invocations";
+import {pactLimits,warlockLevel} from "@/lib/warlock";
+
+type Item={id:string;name:string};
+type Spell=Item&{level:number;ritual?:boolean};
+type Props={c:Character;change:Dispatch<SetStateAction<Character>>;spells:Spell[];feats:Item[];known:ReadonlySet<string>};
+export function PrayerPanel({c,change,spells,feats,known}:Props){
+ const [old,swap]=useState(""),[key,choose]=useState("");
+ const list=c.prayers??[],limit=pactLimits(c),level=warlockLevel(c);
+ const label=(k:string)=>{
+   const [,id]=k.split(":");
+   return prayer(k)?.name+(id?" · "+((prayer(k)?.target==="feat"?feats:spells).find(x=>x.id===id)?.name??id):"");
+ };
+ const tricks=[...(c.pactTricks??[]),...(c.tomeTricks??[])];
+ const options=prayers.flatMap(p=>p.target?(p.target==="feat"?feats.map(f=>f.id):tricks).map(id=>p.id+":"+id):[p.id])
+   .filter(k=>learnPrayer(c,k,old)!==c);
+ function picker(field:"pactTricks"|"tomeTricks"|"tomeRituals",title:string,max:number,pool:Spell[]){
+   const ids=c[field]??[];
+   return <div><strong>{title} · {ids.length}/{max}</strong>
+    {ids.map(id=><div key={id}>{spells.find(s=>s.id===id)?.name??id}</div>)}
+    {ids.length<max&&<select aria-label={title} value="" onChange={e=>{
+      const id=e.target.value;
+      if(id)change(prev=>reconcilePrayers({...prev,[field]:[...(prev[field]??[]),id]}));
+    }}><option value="">Válassz…</option>{pool.filter(s=>!known.has(s.id)).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select>}
+   </div>;
+ }
+ const reset=reconcilePrayers({...c,tomeTricks:[],tomeRituals:[]});
+ return <details className="book-management">
+   <summary>Tiltott fohász · {list.length}/{limit.invocations}</summary>
+   {picker("pactTricks","Boszorkánymester varázstrükkjei",limit.cantrips,spells.filter(s=>!s.level&&pactCantrips.includes(s.id)))}
+   {list.map(k=><details key={k}><summary>{label(k)}</summary><p>{prayer(k)?.rule}</p></details>)}
+   {list.includes("tome")&&<fieldset><legend>Árnyak könyve</legend>
+     {picker("tomeTricks","Varázstrükkök",3,spells.filter(s=>s.level===0))}
+     {picker("tomeRituals","Rituálék",2,spells.filter(s=>s.level===1&&s.ritual))}
+     <button type="button" disabled={reset.prayers?.length!==list.length} onClick={()=>{if(window.confirm("Véget ért a pihenő? Az új könyv felváltja a régit."))change(reset)}}>Új könyv pihenő után</button>
+   </fieldset>}
+   {level>1&&(c.prayerSwap??0)<level&&list.length>0&&<select aria-label="Lecserélendő fohász" value={old} onChange={e=>{swap(e.target.value);choose("")}}>
+    <option value="">Szintlépéskori csere…</option>
+    {list.map(k=><option key={k} value={k} disabled={list.some(x=>prayer(x)?.requires===k)}>{label(k)}</option>)}
+   </select>}
+   {(old||list.length<limit.invocations)&&<>
+     <select aria-label="Tiltott fohász" value={key} onChange={e=>choose(e.target.value)}>
+       <option value="">Válassz fohászt…</option>
+       {options.map(k=><option value={k} key={k}>{label(k)}</option>)}
+     </select>
+     <p>{prayer(key)?.rule}</p>
+     <button type="button" disabled={!options.includes(key)} onClick={()=>{
+       change(prev=>learnPrayer(prev,key,old));choose("");swap("");
+     }}>{old?"Csere":"Megtanulás"}</button>
+   </>}
+ </details>;
+}
