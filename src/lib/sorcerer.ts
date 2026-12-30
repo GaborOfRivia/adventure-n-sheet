@@ -1,3 +1,4 @@
+import {dragonIds} from "./dragonMagic";
 import type {Character,EquipmentEntry,Attack} from "./character";
 import type {DerivedSpellSlot} from "./engine";
 import {WEAPON_BY_ID} from "./weapons";
@@ -34,7 +35,7 @@ export function book(c:Character,g:Group){
  const limit=!n?0:g==="cantrip"?4+Number(n>=4)+Number(n>=10):g==="meta"?n<2?0:n<10?2:n<17?4:6:
  [0,2,4,6,7,9,10,11,12,14,15,16,16,17,17,18,18,19,20,21,22][n];
  const available:string[]=g==="meta"?meta.map(m=>"meta:"+m[0]):g==="cantrip"?sorcererList[0]:sorcererList.slice(1,1+Math.ceil(n/2)).flat();
- const automatic=[...psionicIds(c),...clockIds(c)];
+ const automatic=[...psionicIds(c),...clockIds(c),...dragonIds(c)];
  const ids=available.filter(id=>!automatic.includes(id));
  const chosen=[...new Set(c.sorceryChoices)].filter(id=>ids.includes(id)).slice(0,limit);
  return {limit,ids,chosen,swap:n>(g==="meta"?2:1)&&(c.sorcerySwaps?.[g]??0)<n};

@@ -10,6 +10,8 @@ import {fallen,share} from "@/lib/beastActions";
 import {TrickBook, TrickActions} from "@/components/Trickster";
 import {trickIds, trickLevel} from "@/lib/arcane-trickster";
 import {RoguePanel,blankSneak} from "@/components/RoguePanel";
+import {DragonPanel} from "@/components/DragonPanel";
+import {affinity,companion,dragonIds,dragonLevel} from "@/lib/dragonMagic";
 import {ClockPanel} from "@/components/ClockPanel";
 import {clockIds,clockLevel,clockMove,tranceTotal} from "@/lib/clockwork";
 import {AberrantPanel} from "@/components/AberrantPanel";
@@ -635,6 +637,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     missedArrow?: boolean;
     primaryDamageTotal?: number;
     empoweredUsed?: boolean;
+    affinityUsed?: boolean;
   } | null>(null);
   const [pendingSpellDamageRoll, setPendingSpellDamageRoll] = useState<RollResult | null>(null);
   const [steelWindStrike, setSteelWindStrike] = useState<{
@@ -2273,7 +2276,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setSmiteHit(null);
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
-    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickAberrant(current,1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
+    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickAberrant(current,1),wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
     setHandHit(null);setHandTarget("");setPalmPlane(false);
@@ -2988,7 +2991,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const trickMaxSlot = Math.max(0,...derived.spellSlots.map(s=>s.level));
   const trickDC = 8 + derived.proficiencyBonus + derived.abilities.int.modifier;
   const tricks = trickIds(character,contentSpells,trickMaxSlot);
-  const mageIds=new Set([...clockIds(character),...psionicIds(character),...mageBook(character,"cantrip").chosen,...mageBook(character,"prepared").chosen]);
+  const mageIds=new Set([...dragonIds(character),...clockIds(character),...psionicIds(character),...mageBook(character,"cantrip").chosen,...mageBook(character,"prepared").chosen]);
   const classSpellIds = new Set<string>([...rangerIds,...tricks,...mageIds]);
   const prayerBook=paladinBook(character);
   const paladinIds=new Set([...prayerBook.manual,...prayerBook.automatic]);
@@ -3154,7 +3157,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false,quickHand=false,scroll=false,psionic=false) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false,quickHand=false,scroll=false,psionic=false,freeDragon=false) {
     if(scroll&&(thief<13||pendingRolls>0))return;
     if (!rollReady) return;
     const poolId=scroll?undefined:feyPool(character,spell.id);
@@ -3284,6 +3287,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const elderAction=!scroll&&ancientOath(character,20)&&!!character.elderRounds&&!asRitual&&!viaDivineIntervention&&isOneActionCastingTime(spell.castingTime);
     const swift=elderAction&&!character.turnActionUsage?.bonusAction&&window.confirm("Az ősök bajnoka · Bónuszakcióval mondod el? A Mégse a normál akciót választja.");
     const mageCast=!scroll&&mageIds.has(spell.id);
+    const dragonCast=mageCast&&companion(character,spell.id,freeDragon,false);
+    if(freeDragon&&!dragonCast)return;
+    if(dragonCast){
+      const brief=window.confirm("Sárkánytárs · Egy percig koncentráció nélkül idézel? A Mégse egyórás, koncentrációs idézést választ.");
+      const option=companion(character,spell.id,freeDragon,brief)!;
+      spell={...spell,concentration:option.concentration,duration:option.duration,
+        components:{...spell.components,material:false,materialDescription:""}};
+    }
     const innate=mageCast&&!!character.innateRounds;
     const mods=mageTier&&!scroll&&!asRitual?metaPlan:[];
     const pricing=metaQuote(character,mods);
@@ -3341,12 +3352,12 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setRollError("A Fenség köpenye használata már elfogyott. Hosszú pihenővel vagy legalább 5. szintű varázshely elköltésével töltheted vissza.");
       return;
     }
-    const slot = psionic || scroll || freeFey || viaDivineIntervention || asRitual || viaMantleOfMajesty || useFreeGuidingBolt || viaNaturalRecovery ? undefined : availableSpellSlot(spell, preferredSlotLevel);
+    const slot = freeDragon || psionic || scroll || freeFey || viaDivineIntervention || asRitual || viaMantleOfMajesty || useFreeGuidingBolt || viaNaturalRecovery ? undefined : availableSpellSlot(spell, preferredSlotLevel);
     if(spell.id==="lightning-arrow"&&!window.confirm("Most dobtál távolsági fegyveres támadást? A Villámnyíl a támadás eredeti sebzését és egyéb hatásait helyettesíti. Ne alkalmazd azokat külön."))return;
     const cordonMax=2*(slot?.level??spell.level);
     const arrowsLeft=spell.id==="cordon-of-arrows"?Number(window.prompt("Hány vesszőt állítasz őrségbe? (1–"+cordonMax+")",String(cordonMax))):undefined;
     if(arrowsLeft!==undefined&&(!Number.isInteger(arrowsLeft)||arrowsLeft<1||arrowsLeft>cordonMax))return;
-    if (!psionic && !scroll && !viaDivineIntervention && !asRitual && !viaMantleOfMajesty && !freeFey && !useFreeGuidingBolt && !viaNaturalRecovery && spell.level > 0 && !slot) {
+    if (!freeDragon && !psionic && !scroll && !viaDivineIntervention && !asRitual && !viaMantleOfMajesty && !freeFey && !useFreeGuidingBolt && !viaNaturalRecovery && spell.level > 0 && !slot) {
       setRollError("Nincs elérhető varázslathely ehhez a varázslathoz.");
       return;
     }
@@ -3383,7 +3394,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     else if (normalEldritchKnightActionSpell) setCharacter(current => ({ ...current, turnActionUsage: { action: true, bonusAction: current.turnActionUsage?.bonusAction ?? false, reaction: current.turnActionUsage?.reaction ?? false } }));
     const effectiveLevel=(slot?.level??spell.level)+Number(twin);
     if(mageTier){
-      setCharacter(prev=>({...prev,sorcerySpent:(prev.sorcerySpent??0)+pricing.cost+mindCost,
+      setCharacter(prev=>({...prev,...(freeDragon?{dragonSummonSpent:true}:{}),sorcerySpent:(prev.sorcerySpent??0)+pricing.cost+mindCost,
         sorceryFree:prev.sorceryFree||pricing.free,sorceryQuick:prev.sorceryQuick||quick,
         sorceryLeveled:prev.sorceryLeveled||spell.level>0}));
       noteMage((reach?"Hatótáv · "+reach+" · ":"")+mageOptions.filter(([id])=>mods.includes(id)).map(([,name,,rule])=>name+" · "+rule).join(" "));
@@ -3391,6 +3402,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
     const targetCount = mageTargets(spell.id,spell.level,effectiveLevel,spellTargetCountForSlot(spell,effectiveLevel));
     setSpellCastNotice(
+      freeDragon ? "Sárkánytárs · varázshely nélkül · "+spell.duration+(spell.concentration?" · koncentráció":" · koncentráció nélkül") :
       psionic ? spellDisplayName(spell)+" · Pszionikus varázslás · "+(mindCost+pricing.cost)+" pont" : scroll ? spellDisplayName(spell)+" · Varázstekercs, varázshely nélkül" : freeFey ? spell.name+" · Tündérvándor, varázslathely nélkül" :
       warMagicAttackSource ? (warMagicMode === "improved" ? `${spellDisplayName(spell)}: Fejlesztett háborús mágiával elmondva, két támadás helyett; a varázshely felhasználva.` : `${spellDisplayName(spell)}: Háborús mágiával elmondva, egy támadás helyett; nincs külön akció vagy varázshely.`) :
       viaNaturalRecovery
@@ -3786,11 +3798,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const formula = isSecondary ? pending.secondaryFormula : pending.formula;
     const damageType = isSecondary ? pending.secondaryDamageType : pending.damageType;
     if (!formula || !damageType) return;
+    const chaBonus=derived.abilities.cha.modifier;
+    const applyAffinity=!pending.affinityUsed && chaBonus!==0 && affinity(character,damageType) &&
+      window.confirm(pending.spellName+" · Elemi affinitás: "+signed(chaBonus)+" sebzés ehhez a dobáshoz?");
     let empoweredUsed = pending.empoweredUsed;
     const price = metaQuote(character, ["empowered"]);
     const result = await performRoll(
-      formula,
-      `${pending.spellName} · ${isSecondary ? "Robbanás" : "Sebzés"} (${damageType})`,
+      applyAffinity?formula+signed(chaBonus):formula,
+      `${pending.spellName}${applyAffinity?" · Elemi affinitás":""} · ${isSecondary ? "Robbanás" : "Sebzés"} (${damageType})`,
       "damage",
       !isSecondary && pending.critical === true,
       empoweredUsed || !price.valid ? "damage" : {
@@ -3809,7 +3824,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     );
     if (!result) return;
     if (pending.stage === "primary" && pending.secondaryFormula) {
-      setPendingSpellDamage({ ...pending, empoweredUsed, primaryDamageTotal: arrowImpact(result.total,!!pending.missedArrow), stage: "secondary" });
+      setPendingSpellDamage({ ...pending, empoweredUsed, affinityUsed:!!applyAffinity, primaryDamageTotal: arrowImpact(result.total,!!pending.missedArrow), stage: "secondary" });
       return;
     }
     if (isSecondary || pending.saveSuccess) {
@@ -11081,6 +11096,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   </div>
                 </div>
               )}
+              {dragonLevel(character)>0&&<DragonPanel c={character} change={setCharacter} spells={contentSpells}
+                cha={derived.abilities.cha.modifier} busy={!rollReady||pendingRolls>0}
+                cast={spell=>void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,false,true)}/>}
               {clockLevel(character)>0&&<ClockPanel c={character} change={setCharacter} cha={derived.abilities.cha.modifier}
                 busy={!rollReady||pendingRolls>0} draw={async(formula,label)=>(await performRoll(formula,label,"check"))?.total}/>}
               {aberrantLevel(character)>0&&<AberrantPanel c={character} change={setCharacter} spells={contentSpells} busy={!rollReady||pendingRolls>0}

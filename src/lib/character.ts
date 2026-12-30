@@ -1,3 +1,4 @@
+import {isElement} from "./dragonMagic";
 import {reconcileRanger} from "./rangerState";
 import rangerTraits from "@/data/rules/ranger-class-2024.json";
 import {normalizeBeast,type Companion} from "./primalBeast";
@@ -326,6 +327,10 @@ export interface Character {
   soulVeilUsed?:boolean;
   soulRendUsed?:boolean;
   soulSecond?:boolean;
+  dragonElement?:import("./dragonMagic").DragonElement;
+  wingRounds?:number;
+  wingsSpent?:boolean;
+  dragonSummonSpent?:boolean;
   balanceSpent?:number;
   orderWard?:{target:string;dice:number};
   orderRounds?:number;
@@ -1458,6 +1463,11 @@ export function normalizeCharacter(
     soulVeilUsed:r.soulVeilUsed===true,
     soulRendUsed:r.soulRendUsed===true,
     soulSecond:subclasses.rogue==="soulknife"&&rogueLevel>=3&&r.soulSecond===true,
+    ...(subclasses.sorcerer==="draconic-sorcery"?{
+      dragonElement:isElement(r.dragonElement)?r.dragonElement:undefined,
+      wingRounds:Math.min(600,normalizeResourceMap({n:r.wingRounds}).n??0),
+      wingsSpent:r.wingsSpent===true,dragonSummonSpent:r.dragonSummonSpent===true,
+    }:{}),
     ...(subclasses.sorcerer==="clockwork-sorcery" ? {
       balanceSpent:Math.min(30,normalizeResourceMap({n:r.balanceSpent}).n??0),
       orderRounds:Math.min(10,normalizeResourceMap({n:r.orderRounds}).n??0),

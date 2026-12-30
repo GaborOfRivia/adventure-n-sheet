@@ -1,3 +1,4 @@
+import {dragonLevel,isElement} from "./dragonMagic";
 import rogueTraits from "@/data/rules/rogue-class-2024.json";
 import rangerTraits from "@/data/rules/ranger-class-2024.json";
 import {beastRest} from "./primalBeast";
@@ -959,6 +960,8 @@ export function deriveSheet(
   const starryFormActive = isCircleOfTheStars && starsDruidLevel >= 3 && character.druidStarryFormActive === true;
   const starryConstellation = character.druidStarryFormConstellation ?? "archer";
   const damageResistances: string[] = [];
+  const dragon=dragonLevel(character);
+  if(dragon>=6 && isElement(character.dragonElement))damageResistances.push(character.dragonElement);
   const aberrant=character.subclasses?.sorcerer==="aberrant-sorcery"?(classLevelMap.sorcerer??0):0;
   if(aberrant>=6)damageResistances.push("psychic");
   const mutations=aberrant>=14&&character.mutationRounds?character.mutations??[]:[];
@@ -1192,7 +1195,7 @@ export function deriveSheet(
     wearingArmor,
     usingShield,
   );
-  const calculatedBaseArmorClass = equipmentState.armorClass !== undefined
+  const ordinaryBaseArmorClass = equipmentState.armorClass !== undefined
     ? equipmentState.armorClass + (modifiers["ac"] ?? 0)
     : bardDanceArmorClass !== undefined
       ? bardDanceArmorClass + (modifiers["ac"] ?? 0)
@@ -1203,6 +1206,9 @@ export function deriveSheet(
             monkUsesUnarmoredDefense ? 10 + abilities.dex.modifier + abilities.wis.modifier : 0,
           ) + (modifiers["ac"] ?? 0)
         : 10 + abilities.dex.modifier + (modifiers["ac"] ?? 0);
+  const calculatedBaseArmorClass = dragon && !wearingArmor
+    ? Math.max(ordinaryBaseArmorClass,10+abilities.dex.modifier+abilities.cha.modifier+(modifiers["ac"]??0))
+    : ordinaryBaseArmorClass;
   const moonCircleArmorClass = (classLevelMap.druid ?? 0) >= 3 &&
     character.subclasses?.druid === "circle-of-the-moon"
       ? 13 + abilities.wis.modifier
@@ -1259,10 +1265,10 @@ export function deriveSheet(
   const stride=attuned&&monkLevel>=11?speed:0;
   const swimSpeed=Math.max(mutations.includes("water")?2*speed:0,stride,swimSpeedValue,rangerLevel>=6?speed:0)||undefined;
   const psiFlySpeed = fighterLevel >= 7 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorLeapActive === true ? speed * 2 : 0;
-  const flySpeed = Math.max(mutations.includes("flight")?speed:0,flySpeedValue, psiFlySpeed,stride,angel?60:0) || undefined;
+  const flySpeed = Math.max(dragon>=14&&character.wingRounds?60:0,mutations.includes("flight")?speed:0,flySpeedValue, psiFlySpeed,stride,angel?60:0) || undefined;
   const hitPointsMax =
     setValues["hp.max"] ??
-    calculateHitPoints(classRules, baseAbilities.con.modifier, character.hitPointGains) + (modifiers["hp.max"] ?? 0);
+    calculateHitPoints(classRules, baseAbilities.con.modifier, character.hitPointGains) + dragon + (modifiers["hp.max"] ?? 0);
   if(rogueLevel>=15){
     saveProficiencies.wis=saveProficiencies.wis||1;
     saveProficiencies.cha=saveProficiencies.cha||1;
@@ -1471,6 +1477,8 @@ export function applyRest(
     hunterPreySwap:true,hunterTacticSwap:true,hunterWard:undefined,hunterUsed:false,hunterSpread:false,hunterOpening:undefined,hunterTargets:[],
     trickHand:false,trickSpent:rest==="long"?false:character.trickSpent,
     trickStolen:rest==="long"?undefined:character.trickStolen,
+    wingRounds:0,
+    ...(rest==="long"?{wingsSpent:false,dragonSummonSpent:false}:{}),
     orderRounds:0,
     ...(rest==="long"?{balanceSpent:0,orderWard:undefined,tranceSpent:false,cavalcadeSpent:false}:{}),
     mindLink:undefined,mindRounds:0,mutations:undefined,mutationRounds:0,imploded:rest==="long"?false:character.imploded,
