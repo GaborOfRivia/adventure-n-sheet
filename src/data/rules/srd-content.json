@@ -2830,10 +2830,51 @@
     },
     {
       "id": "fiend-patron",
-      "name": "Alvilági patrónus",
+      "name": "Pokoli patrónus",
       "source": "2024 PHB",
       "classId": "warlock",
-      "features": []
+      "features": [
+        {
+          "id": "fiend-blessing",
+          "name": "A Sötét Úr áldása",
+          "level": 3,
+          "description": "Ha egy ellenséget 0 ÉP-re csökkentesz, a boszorkánymester-szinted és a Karizmamódosítód összegével azonos ideiglenes ÉP-t kapsz (minimum 1). Akkor is jár, ha más csökkent 0 ÉP-re egy tőled legfeljebb 10 lábra lévő ellenséget.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "fiend-spells",
+          "name": "A Pokoli patrónus varázslatai",
+          "level": 3,
+          "description": "A patrónusodtól kapott varázslatokat mindig előkészítve tartod. A lista a 3., 5., 7. és 9. szinten bővül.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "fiend-luck",
+          "name": "A Sötét Úr szerencséje",
+          "level": 6,
+          "description": "Tulajdonságpróbádhoz vagy mentődobásodhoz egyszer 1d10-et adhatsz, akár a dobás után, még a következményei előtt. Hosszú pihenőnként a Karizmamódosítódnak megfelelő alkalommal, de legalább egyszer használhatod.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "fiend-ward",
+          "name": "Pokoli ellenállás",
+          "level": 10,
+          "description": "Rövid vagy hosszú pihenő végén válassz egy sebzéstípust az erősebzés kivételével. Addig ellenállsz neki, amíg másikat nem választasz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "id": "fiend-hurl",
+          "name": "Pokoli száműzetés",
+          "level": 14,
+          "description": "Körönként egyszer támadódobással elért találat után Karizma-mentőre kényszerítheted a célpontot. Kudarcra eltűnik és a következő köröd végéig cselekvésképtelen. Ha nem alvilági lény, 8d10 pszichikai sebzést is kap. Az eredeti vagy a legközelebbi szabad helyre tér vissza. Hosszú pihenő vagy egy paktumhely elköltése visszaadja a használatot.",
+          "activation": "passive",
+          "effects": []
+        }
+      ]
     },
     {
       "id": "great-old-one-patron",
