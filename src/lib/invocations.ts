@@ -1,8 +1,9 @@
+import {cleanBook,pactBook} from "./pactBook";
 import {cleanBonds} from "./bonds";
 import type {Character} from "./character";
 import {pactLimits,warlockLevel} from "./warlock";
 
-export const pactCantrips=["blade-ward","chill-touch","eldritch-blast","friends","mage-hand","mind-sliver","minor-illusion","poison-spray","prestidigitation","thunderclap","toll-the-dead","true-strike"];
+export const pactCantrips=pactBook[0];
 export const originChoices=["alert","crafter","healer","lucky","magic-initiate-cleric","magic-initiate-druid","magic-initiate-wizard","musician","savage-attacker","skilled","tavern-brawler","tough"];
 export type Prayer={id:string;name:string;level:number;rule:string;requires?:string;target?:"hit"|"damage"|"range"|"feat";spell?:string};
 export const prayers:Prayer[]=[
@@ -63,5 +64,5 @@ export function reconcilePrayers(c:Character):Character{
  const next={...c,pactTricks:tricks};
  const valid:string[]=[];
  for(const key of c.prayers??[])if(valid.length<limits.invocations&&eligible(next,key,valid))valid.push(key);
- return cleanBonds({...next,prayers:valid,...(!valid.includes("tome")?{tomeTricks:[],tomeRituals:[]}: {})});
+ return cleanBook(cleanBonds({...next,prayers:valid,...(!valid.includes("tome")?{tomeTricks:[],tomeRituals:[]}: {})}));
 }

@@ -346,6 +346,10 @@ export interface Character {
   bond?:import("./bonds").Bond;
   familiar?:import("./bonds").Familiar;
   prayers?:string[];
+  pactPrepared?:string[];
+  arcana?:string[];
+  arcanaSpent?:number[];
+  pactChanges?:Record<string,number>;
   pactTricks?:string[];
   tomeTricks?:string[];
   tomeRituals?:string[];
@@ -1525,6 +1529,10 @@ export function normalizeCharacter(
     pactUsed:picks(r.pactUsed,2).filter(x=>x==="smite"||x==="life"),
     bond:r.bond,familiar:r.familiar,
     prayers:picks(r.prayers,10),
+    pactPrepared:picks(r.pactPrepared,15),
+    arcana:picks(r.arcana,4),
+    arcanaSpent:Array.isArray(r.arcanaSpent)?r.arcanaSpent:[],
+    pactChanges:normalizeResourceMap(r.pactChanges),
     pactTricks:picks(r.pactTricks,4),
     tomeTricks:picks(r.tomeTricks,3),
     tomeRituals:picks(r.tomeRituals,2),

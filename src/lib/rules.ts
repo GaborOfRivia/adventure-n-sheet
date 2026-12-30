@@ -1,3 +1,5 @@
+import {warlockExtras} from "./warlockExtras";
+import {pactRank} from "./pactBook";
 import {pactSpells} from "./pactSpells";
 import {dragonSpell} from "./dragonSpell";
 import {clockExtras} from "./clockSpells";
@@ -586,6 +588,7 @@ const spellContentPacks: ContentPack["spells"][] = [
   clockExtras,
   [dragonSpell],
   pactSpells,
+  warlockExtras,
   BARD_PHB_CONTENT.spells,
   DRUID_PHB_CONTENT.spells,
   UTILITY_PHB_CONTENT.spells,
@@ -613,6 +616,7 @@ export const SPELLS = (() => {
     const classes = [...new Set([
       ...(spell.classes ?? []), ...(spell.classIds ?? []),
       ...(phbWizardSpellLevels.get(spell.id) === spell.level ? ["wizard"] : []),
+      ...(pactRank(spell.id)===spell.level?["warlock"]:[]),
       ...(sorcererList[spell.level]?.includes(spell.id)?["sorcerer"]:[]),
       ...(rangerList[spell.level-1]?.includes(spell.id)?["ranger"]:[]),
       ...(paladinLevels.get(spell.id)===spell.level?["paladin"]:[]),

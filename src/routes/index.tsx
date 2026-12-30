@@ -1,3 +1,5 @@
+import {PactBookPanel} from "@/components/PactBookPanel";
+import {useArcanum} from "@/lib/pactBook";
 import {PactHitControls} from "@/components/PactHitControls";
 import {BondControls} from "@/components/BondControls";
 import {bonded,pactAttacks,summonedId,type Familiar} from "@/lib/bonds";
@@ -3025,7 +3027,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const trickDC = 8 + derived.proficiencyBonus + derived.abilities.int.modifier;
   const tricks = trickIds(character,contentSpells,trickMaxSlot);
   const mageIds=new Set([...dragonIds(character),...clockIds(character),...psionicIds(character),...mageBook(character,"cantrip").chosen,...mageBook(character,"prepared").chosen]);
-  const pactIds=new Set([...(character.pactTricks??[]),...(character.tomeTricks??[]),...(character.tomeRituals??[])]);
+  const pactIds=new Set([...(character.pactPrepared??[]),...(warlockLevel(character)>=9?[contactId]:[]),...(character.pactTricks??[]),...(character.tomeTricks??[]),...(character.tomeRituals??[])]);
   const classSpellIds = new Set<string>([...rangerIds,...tricks,...mageIds,...pactIds]);
   if(warlockLevel(character)>=9)classSpellIds.add(contactId);
   const prayerBook=paladinBook(character);
@@ -3193,7 +3195,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   }
 
   async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false,quickHand=false,scroll=false,psionic=false,freeDragon=false,invocation="",familiar?:Familiar) {
-    if(invocation){
+    const arcanum=invocation==="arcanum";
+    if(arcanum){
+      if(useArcanum(character,spell.id)===character||pendingRolls>0||!rollReady||hasIncapacitatingCondition(character.conditions))return;
+    }else if(invocation){
       if(!character.prayers?.includes(invocation)||invocationRule(invocation)?.spell!==spell.id||character.barbarianRageActive||pendingRolls>0||!rollReady)return;
       if(invocation==="depths"&&character.depthsSpent)return;
       if(invocation==="shadow"&&!window.confirm("Félhomályban vagy sötétségben állsz?"))return;
@@ -3440,6 +3445,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
     if (warMagicAttackSource) setCharacter(current => warMagicMode === "improved" ? consumeEldritchKnightImprovedWarMagic(current, warMagicAttackSource, spell) : consumeEldritchKnightAttack(current, warMagicAttackSource, spell));
     else if (normalEldritchKnightActionSpell) setCharacter(current => ({ ...current, turnActionUsage: { action: true, bonusAction: current.turnActionUsage?.bonusAction ?? false, reaction: current.turnActionUsage?.reaction ?? false } }));
+    if(arcanum)setCharacter(prev=>useArcanum(prev,spell.id));
     if(invocation==="chain"&&familiar)setCharacter(prev=>({...prev,familiar}));
     if(invocation==="depths")setCharacter(prev=>({...prev,depthsSpent:true}));
       const effectiveLevel=(slot?.level??spell.level)+Number(twin);
@@ -3452,6 +3458,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
     const targetCount = mageTargets(spell.id,spell.level,effectiveLevel,spellTargetCountForSlot(spell,effectiveLevel));
     setSpellCastNotice(
+      arcanum ? "Misztikus arkánum · "+spell.name+" · varázshely nélkül" :
       invocation ? invocationRule(invocation)?.name+" · "+spell.name+" · varázshely nélkül" :
       freeDragon ? "Sárkánytárs · varázshely nélkül · "+spell.duration+(spell.concentration?" · koncentráció":" · koncentráció nélkül") :
       psionic ? spellDisplayName(spell)+" · Pszionikus varázslás · "+(mindCost+pricing.cost)+" pont" : scroll ? spellDisplayName(spell)+" · Varázstekercs, varázshely nélkül" : freeFey ? spell.name+" · Tündérvándor, varázslathely nélkül" :
@@ -3681,6 +3688,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         setSpellCastNotice(spell.id==="entangle"?"Indafonat · Rajtad kívül minden érintett lény Erő-mentőt dob (NF "+dc+"). Kudarc esetén Megkötözött.":"Állati barátság · Legfeljebb "+slotLevel+" bestia, Bölcsesség-mentő NF "+dc+". Kudarc esetén Bűvölt.");
       } else if (spell.id==="fog-cloud") {
         setSpellCastNotice("Ködfelhő · "+(20*slotLevel)+" láb sugarú gömb. Erős szél eloszlatja.");
+      } else if(spell.id==="armor-of-agathys"){
+        const frost=5*slotLevel;
+        setCharacter(prev=>({...prev,hp:{...prev.hp,temp:Math.max(prev.hp.temp,frost)}}));
+        setSpellCastNotice("Agathys vértje · "+frost+" ideiglenes ÉP · Közelharci találatkor "+frost+" hidegsebzés a támadónak.");
       } else if(invocation==="vigor"){
         setCharacter(prev=>({...prev,hp:{...prev.hp,temp:Math.max(prev.hp.temp??0,12)}}));
         setSpellCastNotice("Pokoli életerő · 12 ideiglenes ÉP. A magasabb érték marad.");
@@ -11184,6 +11195,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 dc={8+derived.proficiencyBonus+derived.abilities.cha.modifier} cha={derived.abilities.cha.modifier} plan={metaPlan}
                 ward={mindWard} protect={setMindWard} cast={spell=>void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,true)}
                 roll={async()=>(await performRoll("5d10","Térroppantás · erősebzés","damage"))?.total}/>}
+              {warlockLevel(character)>0&&<PactBookPanel c={character} change={setCharacter} spells={contentSpells} busy={!rollReady||pendingRolls>0}
+                cast={spell=>void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,false,false,"arcanum")}/>}
               {warlockLevel(character)>0&&<PrayerPanel invoke={(id,spellId,familiar)=>{
             const spell=contentSpells.find(s=>s.id===spellId);
             if(spell)void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,false,false,id,familiar);
