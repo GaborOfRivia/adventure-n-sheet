@@ -11,7 +11,7 @@ import {TrickBook, TrickActions} from "@/components/Trickster";
 import {trickIds, trickLevel} from "@/lib/arcane-trickster";
 import {RoguePanel,blankSneak} from "@/components/RoguePanel";
 import {DragonPanel} from "@/components/DragonPanel";
-import {affinity,companion,dragonIds,dragonLevel} from "@/lib/dragonMagic";
+import {affinity,companion,dragonIds,dragonLevel,elements} from "@/lib/dragonMagic";
 import {ClockPanel} from "@/components/ClockPanel";
 import {clockIds,clockLevel,clockMove,tranceTotal} from "@/lib/clockwork";
 import {AberrantPanel} from "@/components/AberrantPanel";
@@ -667,7 +667,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const classes = uniqueRules(loadedContent.map((pack) => pack.classes)).map(toClassDef);
   const subclasses = uniqueRules(loadedContent.map((pack) => pack.subclasses));
   const feats = uniqueRules(loadedContent.map((pack) => pack.feats));
-  const contentSpells = uniqueRules(loadedContent.map((pack) => pack.spells));
+  const contentSpells = uniqueRules(loadedContent.map((pack) => pack.spells)).map(spell =>
+    spell.id==="summon-dragon" && dragonLevel(character)>=18
+      ? {...spell,components:{...spell.components,material:false,materialDescription:""}}
+      : spell);
   const clericCantrips = contentSpells.filter((spell) => isClericSpell(spell) && spell.level === 0 && !(character.spellIds ?? []).includes(spell.id));
   const speciesRules = uniqueRules(loadedContent.map((pack) => pack.species)).map(toSpeciesDef);
   const contentForBackgrounds = {
@@ -3288,12 +3291,17 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const swift=elderAction&&!character.turnActionUsage?.bonusAction&&window.confirm("Az ősök bajnoka · Bónuszakcióval mondod el? A Mégse a normál akciót választja.");
     const mageCast=!scroll&&mageIds.has(spell.id);
     const dragonCast=mageCast&&companion(character,spell.id,freeDragon,false);
-    if(freeDragon&&!dragonCast)return;
+    if(freeDragon&&(!dragonCast||character.barbarianRageActive||pendingRolls>0))return;
     if(dragonCast){
       const brief=window.confirm("Sárkánytárs · Egy percig koncentráció nélkül idézel? A Mégse egyórás, koncentrációs idézést választ.");
       const option=companion(character,spell.id,freeDragon,brief)!;
       spell={...spell,concentration:option.concentration,duration:option.duration,
         components:{...spell.components,material:false,materialDescription:""}};
+    }
+    if(dragonLevel(character)>=6 && character.dragonElement &&
+        ["chromatic-orb","dragons-breath","sorcerous-burst"].includes(spell.id) &&
+        window.confirm(spellDisplayName(spell)+" · A választott sebzéstípus az affinitásod eleme ("+elements[character.dragonElement]+")?")){
+      spell={...spell,damageType:elements[character.dragonElement]};
     }
     const innate=mageCast&&!!character.innateRounds;
     const mods=mageTier&&!scroll&&!asRitual?metaPlan:[];
