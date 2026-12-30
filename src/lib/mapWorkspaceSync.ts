@@ -132,6 +132,9 @@ export function createMapWorkspaceSync({scope,onMap,onState,canApply,connect=con
     generation++;current=map;
     if(!api){await persist(map);return;}
     dirty=true;blocked=false;
+    // Do not advertise the previous revision as saved while the new edit is
+    // waiting for IndexedDB or its subsequent cloud commit.
+    if(conflict)state("conflict");else if(legacy)state("legacy");else if(known)state("saving");else state("offline");
     try{await persist(map);}catch{/* Still try saving to the cloud. */}
     if(conflict){state("conflict");return;}
     if(legacy){state("legacy");return;}

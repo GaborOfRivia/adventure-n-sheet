@@ -235,3 +235,21 @@
 
 /* Match the media stacking level so later floor layers cover the image but stay below the grid. */
 .ans-map-plane > [data-room-floor]{z-index:1}
+
+/* Account library: same compact overlay as other VTT tools, without resizing the map. */
+.ans-media-library{padding:10px 12px;color:#edcf9f;font-size:13px;display:grid;gap:9px}
+.ans-media-heading,.ans-media-actions,.ans-media-pagination{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ans-media-heading{justify-content:space-between}
+.ans-media-heading h2{display:flex;align-items:center;gap:8px;font-size:16px;margin:0}
+.ans-media-library p{margin:0;overflow-wrap:anywhere}
+.ans-media-usage,.ans-media-detail small{color:#c6b297;font-size:11px}
+.ans-media-field{display:flex;align-items:center;gap:8px}
+.ans-media-library input:not([type=file]),.ans-media-library select{min-width:0;width:100%;flex:1;background:#15100b;color:#f5e1be;border:1px solid #806346;border-radius:5px;padding:8px;font:inherit;min-height:40px}
+.ans-media-search{display:flex;align-items:center;gap:8px}
+.ans-media-list{display:grid;gap:5px;list-style:none;padding:0;margin:0}
+.ans-media-list li{display:flex;gap:6px;align-items:center;border:1px solid #654f3b;border-radius:6px;padding:7px;min-width:0}
+.ans-media-list li>svg{flex-shrink:0;color:var(--room-accent,#bb945d)}
+.ans-media-detail{flex:1;min-width:0;display:grid;gap:3px}
+.ans-media-detail strong,.ans-media-detail small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ans-media-list .ans-map-button{flex-shrink:0;font-size:12px;padding:6px;min-height:36px}
+.ans-media-pagination{justify-content:center}

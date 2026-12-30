@@ -44,3 +44,10 @@ jobs:
               supabase/migrations/20261227202728_ans_private_workspace_maps.sql \
               supabase/tests/workspace_map_rls.sql \
             | docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres
+      - name: Verify private media registry and immutable storage permissions
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          cat supabase/migrations/20261227223124_private_media_library.sql \
+              supabase/tests/private_media_library_rls.sql \
+            | docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres

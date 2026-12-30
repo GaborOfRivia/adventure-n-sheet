@@ -55,6 +55,18 @@ describe("private workspace sync lifecycle",()=>{
       expect(f.last()).toBe("saved");
     }finally{f.controller.dispose();}
   });
+  it("shows an unsaved edit immediately while its local cache write is pending",async()=>{
+    const f=fixture(null);try{
+      await f.controller.start();expect(f.last()).toBe("saved");
+      let release!:()=>void;
+      vi.mocked(saveLocalMap).mockImplementationOnce(()=>new Promise<void>(resolve=>{release=resolve;}));
+      const saving=f.controller.save(map("new-floor"));
+      expect(f.last()).toBe("saving");
+      await tick();expect(f.api.save).not.toHaveBeenCalled();
+      release();await saving;await tick();
+      expect(f.api.save).toHaveBeenCalledTimes(1);expect(f.last()).toBe("saved");
+    }finally{f.controller.dispose();}
+  });
   it("preserves standalone local mode without cloud services",async()=>{
     const states:MapSyncState[]=[],first=map("offline");
     vi.mocked(readLocalMap).mockResolvedValue(first);

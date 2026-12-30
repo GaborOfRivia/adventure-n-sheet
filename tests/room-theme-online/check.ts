@@ -170,6 +170,48 @@ try{
   assert.deepEqual(ok(await dm.client.from("user_map_workspaces").select("*").eq("workspace_key",campaign)),[]);
   assert.equal(ok(await dm.client.from("campaign_live_map").select("*").eq("campaign_id",campaign)).length,0);
   await phonePage.reload();await mapName(phonePage,"upstairs-private.png");await synced(phonePage);
+  // One central asset can be added to multiple independent workspaces without
+  // creating a second cloud blob. Verify the actual drawer and download on mobile.
+  const library=async(page:any)=>{await page.getByRole("button",{name:"Médiatár",exact:true}).click();return page.getByRole("region",{name:"Médiatár",exact:true});};
+  let drawer=await library(laptopPage);
+  await drawer.getByLabel("Célmappa").fill("CI forests");
+  await drawer.getByLabel("Médiatár fájl feltöltése").setInputFiles({name:"reusable-forest.png",mimeType:"image/png",buffer:Buffer.from(png,"base64")});
+  await drawer.getByRole("button",{name:"reusable-forest.png használata"}).waitFor({timeout:40000});
+  const registered=ok(await dm.client.from("user_media_assets").select("*").single());
+  assert.equal(registered.folder,"CI forests");
+  assert.equal(registered.bytes,Buffer.from(png,"base64").length);
+  assert.equal(Number(ok(await dm.client.rpc("user_media_usage"))),registered.bytes);
+  await drawer.getByRole("button",{name:"reusable-forest.png használata"}).click();
+  await mapName(laptopPage,"reusable-forest.png");await synced(laptopPage);
+  await mapName(phonePage,"reusable-forest.png");await synced(phonePage);
+  drawer=await library(dmPage);
+  await drawer.getByLabel("Keresés a médiatárban").fill("CI forests");
+  await drawer.getByRole("button",{name:"reusable-forest.png használata"}).click();
+  await mapName(dmPage,"reusable-forest.png");await synced(dmPage);
+  // Wait for the database to contain the exact new media reference in each
+  // workspace, not merely for a previously rendered "saved" badge.
+  let scopes=ok(await dm.client.from("user_map_workspaces").select("workspace_key,manifest"));
+  const deadline=Date.now()+40000;
+  while(Date.now()<deadline&&!(["personal",campaign].every(key=>scopes.some(row=>row.workspace_key===key&&row.manifest.floors.some((f:any)=>f.mediaId===registered.id))))){
+    await sleep(100);
+    scopes=ok(await dm.client.from("user_map_workspaces").select("workspace_key,manifest"));
+  }
+  assert.deepEqual(scopes.map(row=>row.workspace_key).sort(),["personal",campaign].sort(),"Both separate workspaces must be committed");
+  const references=scopes.map(row=>row.manifest.floors.find((f:any)=>f.mediaId===registered.id));
+  assert.ok(references.every(f=>f?.path===registered.user_id+"/"+registered.id),"Both workspaces must reference the registered object");
+  assert.notEqual(references[0].id,references[1].id,"Independent map instances need independent floor IDs");
+  const objects=ok(await dm.client.storage.from("user-media-library").list(registered.user_id));
+  assert.equal(objects.length,1,"Reusable media must occupy one central cloud object");
+  for(const unauthorized of [player.client,outsider.client]){
+    assert.deepEqual(ok(await unauthorized.from("user_media_assets").select("*")),[]);
+    assert.ok((await unauthorized.storage.from("user-media-library").download(references[0].path)).error);
+  }
+  await dmPage.reload();await mapName(dmPage,"reusable-forest.png");await synced(dmPage);
+  await phonePage.reload();await mapName(phonePage,"reusable-forest.png");await synced(phonePage);
+  await phonePage.getByRole("button",{name:"Médiatár",exact:true}).click();
+  await phonePage.getByRole("button",{name:"reusable-forest.png használata"}).waitFor();
+  await phonePage.screenshot({path:"room-theme-online-screenshots/media-library-mobile.png"});
+  console.log("Passed: private library upload, metadata and usage, named folder search, cross-workspace single-object reuse, account isolation and mobile reload");
   await laptop.close();await phone.close();
   console.log("Passed: private map upload, same-account desktop/mobile realtime and reload, multi-floor manifest, immutable asset reuse, stale revision rejection and unauthorized access denial");
   console.log("Passed: real authentication, DM writes, player UI and live INSERT/UPDATE, reconnect, malicious role and cross-campaign Realtime denial, theme-only payload");
