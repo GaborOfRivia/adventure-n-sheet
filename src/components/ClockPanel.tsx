@@ -10,10 +10,12 @@ export function ClockPanel({c,change,cha,busy,draw}:Props){
   const n=clockLevel(c), ward=c.orderWard;
   const [target,setTarget]=useState(""), [count,setCount]=useState(1);
   const [note,report]=useState("");
+  const [pool,setPool]=useState<number|null>(null);
+  const [amount,setAmount]=useState(1);
   const blocked=busy||hasIncapacitatingCondition(c.conditions??[]);
   function button(move:ClockMove,label:string,message=""){
     return <button type="button" disabled={blocked||clockMove(c,move,cha,count,target)===c}
-      onClick={()=>{change(prev=>clockMove(prev,move,cha,count,target));report(message)}}>{label}</button>;
+      onClick={()=>{change(prev=>clockMove(prev,move,cha,count,target));report(message);if(move==="cavalcade")setPool(100)}}>{label}</button>;
   }
   async function reduce(k:number){
     if(!ward||busy)return;
@@ -49,6 +51,14 @@ export function ClockPanel({c,change,cha,busy,draw}:Props){
     {n>=18&&<details className="book-management"><summary>Óraműmenet</summary>
       <p>30 láb élű kocka · 100 ÉP elosztása, tárgyjavítás, legfeljebb 6. szintű varázslatok megszüntetése.</p>
       {c.cavalcadeSpent?button("restoreCavalcade","Visszatöltés · 7 pont"):button("cavalcade","Óraműmenet · akció","Oszd el a gyógyítást, majd vezesd át a javításokat és a megszűnt hatásokat az érintett lapokon.")}
+      {pool!==null&&<div>
+        <p>Maradék gyógyítás · {pool} / 100 ÉP</p>
+        <input type="number" aria-label="Kiosztandó ÉP" min={1} max={pool} value={amount}
+          onChange={e=>setAmount(Number(e.target.value))}/>
+        <button type="button" disabled={!Number.isInteger(amount)||amount<1||amount>pool}
+          onClick={()=>{setPool(pool-amount);report(amount+" ÉP kiosztva. Vezesd át a célpont lapjára.")}}>Kiosztás</button>
+        <button type="button" onClick={()=>setPool(null)}>Elosztás lezárása</button>
+      </div>}
     </details>}
     {note&&<p role="status">{note}</p>}
   </section>;

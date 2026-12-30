@@ -1,3 +1,4 @@
+import {book} from "./sorcerer";
 import {it,expect} from "vitest";
 import {defaultCharacter,normalizeCharacter,type Character} from "./character";
 import {deriveSheet,applyRest} from "./engine";
@@ -41,4 +42,11 @@ it("charges restoration separately from activation",()=>{
   const d=clockMove(b,"cavalcade",2);
   expect(clockMove(d,"restoreCavalcade",2).sorcerySpent).toBe(12);
   expect(clockMove({...d,sorcerySpent:12},"restoreCavalcade",2).cavalcadeSpent).toBe(true);
+});
+
+it("frees a manual selection when the subclass grants it",()=>{
+  const c={...mage(5),sorceryChoices:["dispel-magic","shield"]};
+  expect(book(c,"prepared").chosen).toEqual(["shield"]);
+  expect(book(c,"prepared").ids).not.toContain("dispel-magic");
+  expect(book(c,"prepared").limit).toBe(9);
 });

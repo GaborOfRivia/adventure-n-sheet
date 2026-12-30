@@ -1,16 +1,7 @@
 import type { Character } from "./character";
-import { mageLevel, points } from "./sorcerer";
+import { clockLevel, points } from "./sorcerer";
 
-export const clockLevel = (c: Character) =>
-  c.subclasses?.sorcerer === "clockwork-sorcery" && mageLevel(c) >= 3 ? mageLevel(c) : 0;
-
-export function clockIds(c: Character) {
-  const n = clockLevel(c);
-  return ["aid","alarm","lesser-restoration","protection-from-evil-and-good",
-    "dispel-magic","protection-from-energy","freedom-of-movement","summon-construct",
-    "greater-restoration","wall-of-force"].slice(0, !n ? 0 : n < 5 ? 4 : n < 7 ? 6 : n < 9 ? 8 : 10);
-}
-
+export {clockLevel,clockIds} from "./sorcerer";
 export type ClockMove = "balance" | "ward" | "trance" | "cavalcade" | "restoreTrance" | "restoreCavalcade";
 export function clockMove(c: Character, move: ClockMove, cha: number, count = 0, target = ""): Character {
   const n = clockLevel(c);

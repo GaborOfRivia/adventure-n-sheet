@@ -19,12 +19,22 @@ export const meta=[
  ["twinned","Ikerített varázslat",1,"Ha magasabb szinten további lényt célozhatsz, a varázslat tényleges szintje eggyel nő."]
 ] as const;
 export type Group="cantrip"|"prepared"|"meta";
+export const clockLevel = (c: Character) =>
+  c.subclasses?.sorcerer === "clockwork-sorcery" && mageLevel(c) >= 3 ? mageLevel(c) : 0;
+
+export function clockIds(c: Character) {
+  const n = clockLevel(c);
+  return ["aid","alarm","lesser-restoration","protection-from-evil-and-good",
+    "dispel-magic","protection-from-energy","freedom-of-movement","summon-construct",
+    "greater-restoration","wall-of-force"].slice(0, !n ? 0 : n < 5 ? 4 : n < 7 ? 6 : n < 9 ? 8 : 10);
+}
+
 export function book(c:Character,g:Group){
  const n=mageLevel(c);
  const limit=!n?0:g==="cantrip"?4+Number(n>=4)+Number(n>=10):g==="meta"?n<2?0:n<10?2:n<17?4:6:
  [0,2,4,6,7,9,10,11,12,14,15,16,16,17,17,18,18,19,20,21,22][n];
  const available:string[]=g==="meta"?meta.map(m=>"meta:"+m[0]):g==="cantrip"?sorcererList[0]:sorcererList.slice(1,1+Math.ceil(n/2)).flat();
- const automatic=psionicIds(c);
+ const automatic=[...psionicIds(c),...clockIds(c)];
  const ids=available.filter(id=>!automatic.includes(id));
  const chosen=[...new Set(c.sorceryChoices)].filter(id=>ids.includes(id)).slice(0,limit);
  return {limit,ids,chosen,swap:n>(g==="meta"?2:1)&&(c.sorcerySwaps?.[g]??0)<n};
