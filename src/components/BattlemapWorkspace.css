@@ -273,3 +273,21 @@
 .ans-token-panel .ans-token-fields label{min-width:0;flex:1 1 155px;max-width:100%}
 .ans-token-fields input,.ans-token-fields select{min-width:0;width:100%}
 .ans-token-fields input[type=checkbox]{width:20px}
+
+.mini-nav button{background:#251b12;border:1px solid #73532e;border-radius:6px;color:#e3cda9}
+.mini-nav button[aria-pressed=true]{border-color:#e4b25c}
+.mini-card img{transform:scale(1.23);pointer-events:none}
+.ans-map-tool-drawer:has(.mini-nav){max-height:calc(100% - 8px)}
+@media(max-height:520px){
+ .ans-map-tool-drawer:has(.mini-nav) .ans-map-drawer-head{position:absolute;right:3px;top:2px;background:transparent;border:0;padding:0}
+ .ans-map-tool-drawer:has(.mini-nav) .ans-map-drawer-head button{min-height:34px;height:34px}
+ .ans-token-panel .mini-nav{margin:0 48px 4px 0}
+ .mini-nav button{padding:7px 0}
+ .mini-studio{float:right;margin:0}
+ .mini-shelf,.mini-shelf .ans-token-tools,.mini-find{margin-block:4px}
+ .mini-shelf>small{display:none}
+ .mini-shelf .ans-map-button,.mini-studio .ans-map-button,.ans-token-panel .mini-find input[type=search]{min-height:34px;height:34px}
+ .mini-cards{margin-top:5px}
+ .mini-card{min-height:94px;padding:4px}
+ .mini-card img{height:60px;margin:0}
+}
