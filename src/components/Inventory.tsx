@@ -29,6 +29,7 @@ export function Inventory({character,setCharacter,strength,ac}:{character:Charac
   const edit = (index:number,patch:Partial<EquipmentEntry>) => save(items.map((item,i)=>index===i?{...item,...patch}:item));
   const weight = Number(inventoryWeight(character).toFixed(4));
   const limit = strength * (character.carryFactor ?? 15);
+  const slots=character.subclasses?.rogue==="thief"&&character.classLevels.some(x=>x.classId==="rogue"&&x.level>=13)?4:3;
   const used = items.filter(i=>i.attuned).length;
   const visible = items.map((item,index)=>({item,index})).filter(({item})=>
     (!filter || filter===category(item) || (filter==="magic" && item.magic) || (filter==="equipped" && item.equipped)) &&
@@ -37,7 +38,7 @@ export function Inventory({character,setCharacter,strength,ac}:{character:Charac
   return <section className="pack">
     <div className="pack-stats">
       <div>Páncélosztály<b>{ac}{character.acOverride != null && " · kézi"}</b></div>
-      <div>Ráhangolódás<b>{used} / 3</b></div>
+      <div>Ráhangolódás<b>{used} / {slots}</b></div>
       <div>Teher érmékkel<b>{weight.toLocaleString("hu-HU")} / {limit} font</b><progress aria-label="Terhelés" value={weight} max={limit || 1}/>{weight>limit && <strong role="alert">Túlterhelve</strong>}</div>
     </div>
     <details><summary>Pénztárca és teherbírás</summary>
@@ -108,7 +109,7 @@ export function Inventory({character,setCharacter,strength,ac}:{character:Charac
       <p>{item.armorClass && "Alap AC " + item.armorClass}{item.slot==="shield" && "Pajzs +" + (item.shieldBonus ?? 2)} {item.attackId && "Támadás · " + (character.attacks.find(a=>a.id===item.attackId)?.name ?? "hiányzik")}</p>
       <div className="pack-buttons">
       <button type="button" aria-pressed={item.equipped} onClick={()=>save(equip(items,index,!item.equipped))}>{item.equipped?"Levétel":"Felszerelés"}</button>
-      {item.magic && <button type="button" disabled={!item.attuned && used>=3} aria-pressed={!!item.attuned} onClick={()=>edit(index,{attuned:!item.attuned})}>{item.attuned?"Ráhangolás megszüntetése":"Ráhangolódás"}</button>}
+      {item.magic && <button type="button" disabled={!item.attuned && used>=slots} aria-pressed={!!item.attuned} onClick={()=>edit(index,{attuned:!item.attuned})}>{item.attuned?"Ráhangolás megszüntetése":"Ráhangolódás"}</button>}
       <button type="button" disabled={item.quantity===1 && item.kind!=="consumable"} onClick={()=>{
         if(item.quantity>1) edit(index,{quantity:item.quantity-1});
         else if(window.confirm("Felhasználod az utolsó darabot?")) save(items.filter((_,i)=>i!==index));
