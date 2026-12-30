@@ -1,3 +1,4 @@
+import type {SpellRule} from "@/types/rules";
 import type {Character} from "./character";
 import type {DerivedSpellSlot} from "./engine";
 
@@ -34,4 +35,29 @@ export function rechargeSight(c:Character,slot?:DerivedSpellSlot):Character{
  const slots=c.resources?.spellSlots??{},left=slots[slot.id]??slot.current;
  if(left<1)return c;
  return {...c,sightSpent:false,resources:{...c.resources,spellSlots:{...slots,[slot.id]:left-1}}};
+}
+
+export function silentPact(c:Character,spell:SpellRule,pact:boolean):SpellRule{
+ if(!pact||oldLevel(c)<3||!/^(bűbáj|illúzió|enchantment|illusion)$/i.test(spell.school??""))return spell;
+ return {...spell,components:{...spell.components,verbal:false,somatic:false}};
+}
+
+const convertible=(type?:string)=>!!type&&!/gyógyítás|healing|pszichikai|pszichikus|psychic/i.test(type);
+export function psychicCast(c:Character,spell:SpellRule,pact:boolean):SpellRule{
+ if(!pact||oldLevel(c)<3)return spell;
+ const primary=convertible(spell.damageType);
+ const secondary=spell.secondaryDamage;
+ const extra=secondary&&convertible(secondary.damageType);
+ const options=spell.rollOptions?.some(o=>convertible(o.damageType));
+ if(!primary&&!extra&&!options)return spell;
+ return {...spell,...(primary?{damageType:"pszichikai"}:{}),
+   ...(extra?{secondaryDamage:{...secondary,damageType:"pszichikai"}}:{}),
+   ...(options?{rollOptions:spell.rollOptions?.map(o=>convertible(o.damageType)?{...o,damageType:"pszichikai"}:o)}:{})};
+}
+
+export function thoughtShield(c:Character,raw:number,creature:boolean){
+ if(oldLevel(c)<10||!Number.isSafeInteger(raw)||raw<=0)return;
+ const active=(kind:string)=>c.activeDefenses?.some(d=>d.active&&d.damageType==="psychic"&&d.kind===kind);
+ const taken=active("immunity")?0:Math.floor(raw/2)*(active("vulnerability")?2:1);
+ return {taken,reflected:creature?taken:0};
 }

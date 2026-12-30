@@ -45,7 +45,7 @@ export function OldOnePanel({c,d,change,spells}:Props){
  <button type="button" disabled={!ready} onClick={()=>connect(true)}>Sikertelen mentő</button></>}</>}
  </fieldset>
  <p>A varázslat sebzését pszichikaira válthatod. Bűbájhoz és illúzióhoz elhagyhatod a szót és a mozdulatot. Csak boszorkánymester-varázslatokra érvényes.</p>
- {n>=10&&<p>Hex · A választott tulajdonság mentőire is hátrány jár. Gondolatpajzs · A támadónak is írd fel az elszenvedett pszichikai sebzést.</p>}
+ {n>=10&&<p>Hex · A választott tulajdonság mentőire is hátrány jár. Gondolatpajzs · Az ÉP ± menüben a teljes pszichikai sebzést add meg. A visszasebzést a támadó lapján kell rögzíteni.</p>}
  {n>=14&&<p>Szolga teremtése · 1 perc koncentráció nélkül · {n+cha} ideiglenes ÉP. Hex ellen körönként az első találat extra pszichikai sebzést okoz.</p>}
  </details>;
 }
