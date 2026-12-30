@@ -75,7 +75,7 @@ export function TokenPanel({campaign,control,size,grid,barriers=[],beginPlacemen
         const prefix=label||minis[kind];let name=prefix,n=2;
         while(used.has(name))name=prefix.slice(0,63)+" "+n++;
         control.setMessage("");
-        beginPlacement({id,name,style:"topdown",scale:1,x:0,y:0,...media,rotation:custom?.hero?((custom.rotation??0)+180)%360-180:0});
+        beginPlacement({id,name,style:"topdown",scale:1,x:0,y:0,...media,rotation:custom?.hero||custom?.model?((custom.rotation??0)+180)%360-180:0});
         return true;
       }
       let placed=false;
@@ -97,7 +97,7 @@ export function TokenPanel({campaign,control,size,grid,barriers=[],beginPlacemen
           if(found){placed=true;break;}
         }
         if(!placed)return prev;
-        return [...prev,{id,name,style:"topdown",scale:1,...point,...media,rotation:custom?.hero?((custom.rotation??0)+180)%360-180:0}];
+        return [...prev,{id,name,style:"topdown",scale:1,...point,...media,rotation:custom?.hero||custom?.model?((custom.rotation??0)+180)%360-180:0}];
       });
       if(!placed){control.setMessage("Nincs elég szabad hely a térkép közepén.");return false;}
       control.select(id);control.setMessage("");return true;
@@ -159,7 +159,7 @@ export function TokenPanel({campaign,control,size,grid,barriers=[],beginPlacemen
       <label>2D tokenkép <input aria-label="2D tokenkép" type="file" accept={TOKEN_ACCEPT} onChange={e=>{upload(e.target.files?.[0],"top");e.target.value="";}}/><small>{t.top?.name??"Nincs kép"}</small></label>
       <label>Standee kép <input aria-label="Standee kép" type="file" accept={TOKEN_ACCEPT} onChange={e=>{upload(e.target.files?.[0],"standee");e.target.value="";}}/><small>{t.standee?.name??"A 2D képet használja"}</small></label>
       <label>Méret ({t.scale.toFixed(1)} mező) <input type="range" min={.5} max={4} step={.5} value={t.scale} onChange={e=>control.patch(t.id,{scale:Number(e.target.value)})}/></label>
-      <label>{t.hero?"Figura forgatása":"2D forgatás"} ({t.rotation}°) <input type="range" min={-180} max={180} value={t.rotation} onChange={e=>control.patch(t.id,{rotation:Number(e.target.value)})}/></label>
+      <label>{t.hero||t.model?"Figura forgatása":"2D forgatás"} ({t.rotation}°) <input type="range" min={-180} max={180} value={t.rotation} onChange={e=>control.patch(t.id,{rotation:Number(e.target.value)})}/></label>
       <label><input type="checkbox" checked={t.invisible===true} onChange={e=>control.patch(t.id,{invisible:e.target.checked})}/> Láthatatlan</label>
       <label><input type="checkbox" checked={t.illusion===true} onChange={e=>control.patch(t.id,{illusion:e.target.checked})}/> Illúzió</label>
       <label>Mozgásmód <select value={tokenMovementMode(t)} onChange={e=>{const mode=e.target.value as ElevationMode;setHeight(mode==="ground"?0:tokenElevation(t)||5,mode);}}><option value="ground">Talajon</option><option value="flying">Repül</option><option value="hovering">Lebeg</option></select></label>
