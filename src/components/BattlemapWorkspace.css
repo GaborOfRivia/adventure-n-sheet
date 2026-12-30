@@ -291,3 +291,12 @@
  .mini-card{min-height:94px;padding:4px}
  .mini-card img{height:60px;margin:0}
 }
+
+.ans-token[data-wood][data-style=standee][data-elevated=false]::before{
+  width:98%;height:20%;bottom:-10%;background:radial-gradient(ellipse,#170c06dc 4%,#1a0e0880 43%,transparent 71%);
+}
+.ans-token[data-wood=low][data-style=standee][data-elevated=false]::before{
+  width:78%;height:15%;bottom:-7.5%;background:#170d0875;
+}
+.ans-token[data-wood=low] img{filter:none!important}
+.ans-token[data-wood] img[data-original=false]{filter:sepia(.14) saturate(1.05)!important}
