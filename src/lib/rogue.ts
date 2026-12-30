@@ -3,7 +3,14 @@ import {hasIncapacitatingCondition} from "./engine";
 import {adjustHitPoints} from "./adjust-hit-points";
 export const rogueLevel=(c:Character)=>c.classLevels.find(x=>x.classId==="rogue")?.level??0;
 export const luckId="rogue.stroke-of-luck";
+export const thiefLevel=(c:Character)=>c.subclasses?.rogue==="thief"&&rogueLevel(c)>=3?rogueLevel(c):0;
+export const scrollDC=(level:number)=>level>=2?10+level:0;
+export function thiefEnd(c:Character){
+ return thiefLevel(c)>=17&&c.thiefInitiative!==undefined&&!c.thiefFirstDone?
+  {thiefFirstDone:true}:{thiefFirstDone:false,thiefInitiative:undefined};
+}
 export const strikeOptions=[
+ {id:"stealth-attack",name:"Rejtett támadás",level:9,cost:1,rule:"Rejtőzésből láthatatlan maradsz, ha a kör végén legalább háromnegyedes fedezékben vagy."},
  {id:"poison",name:"Mérgezés",cost:1,level:5,rule:"Méregkeverő készlet szükséges. Állóképesség-mentő, kudarcra Mérgezett 1 percig. Minden saját kör végén új mentő."},
  {id:"trip",name:"Buktatás",cost:1,level:5,rule:"Nagy vagy kisebb célpont, Ügyesség-mentő. Kudarcra Fekvő."},
  {id:"withdraw",name:"Visszavonulás",cost:1,level:5,rule:"Azonnal mozoghatsz a sebességed feléig alkalmi támadás nélkül."},
@@ -15,7 +22,7 @@ export function sneak(c:Character,a:Attack,mode:string|undefined,ally:boolean,ch
  const n=rogueLevel(c);
  if(!n||c.rogueUsed||!a.weaponId||!(a.attackType==="ranged"||a.weaponProperties?.includes("finesse"))||
    !(mode==="advantage"||mode==="normal"&&ally))return;
- const effects=strikeOptions.filter(o=>choices.includes(o.id)&&o.level<=n);
+ const effects=strikeOptions.filter(o=>choices.includes(o.id)&&o.level<=n&&(o.id!=="stealth-attack"||thiefLevel(c)>=9));
  if(effects.length!==choices.length||effects.length>(n>=11?2:1)||(!kit&&choices.includes("poison")))return;
  const dice=Math.ceil(n/2)-effects.reduce((sum,o)=>sum+o.cost,0);
  if(dice<0)return;
@@ -23,7 +30,7 @@ export function sneak(c:Character,a:Attack,mode:string|undefined,ally:boolean,ch
 }
 export function rogueBonus(c:Character,action:string):Character{
  const n=rogueLevel(c),aim=action==="Biztos célzás";
- if(n<(aim?3:2)||!["Biztos célzás","Rohanás","Kivonulás","Rejtőzés"].includes(action)||
+ if(n<(aim?3:2)||!["Biztos célzás","Rohanás","Kivonulás","Rejtőzés",...(thiefLevel(c)?["Gyors kezek"]:[])].includes(action)||
    c.turnActionUsage?.bonusAction||c.hp.current<=0||hasIncapacitatingCondition(c.conditions)||
    (c.combatActive&&!c.fighterChampionTurnStarted))return c;
  return {...c,rogueBonus:action,rogueAim:aim,turnActionUsage:{action:false,reaction:false,...c.turnActionUsage,bonusAction:true}};
