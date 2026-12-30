@@ -959,6 +959,9 @@ export function deriveSheet(
   const starryFormActive = isCircleOfTheStars && starsDruidLevel >= 3 && character.druidStarryFormActive === true;
   const starryConstellation = character.druidStarryFormConstellation ?? "archer";
   const damageResistances: string[] = [];
+  const aberrant=character.subclasses?.sorcerer==="aberrant-sorcery"?(classLevelMap.sorcerer??0):0;
+  if(aberrant>=6)damageResistances.push("psychic");
+  const mutations=aberrant>=14&&character.mutationRounds?character.mutations??[]:[];
   if (fighterLevel >= 10 && character.subclasses?.fighter === "psi-warrior") damageResistances.push("psychic");
   const featureResources: DerivedResource[] = [];
   const landWardResistance = druidNatureWardResistance(
@@ -1254,9 +1257,9 @@ export function deriveSheet(
   const angel=character.subclasses?.paladin==="oath-of-vengeance" && (classLevelMap.paladin??0)>=20 && !!character.angelRounds;
   const canHover = starryDragonFlySpeed > 0 || angel;
   const stride=attuned&&monkLevel>=11?speed:0;
-  const swimSpeed=Math.max(stride,swimSpeedValue,rangerLevel>=6?speed:0)||undefined;
+  const swimSpeed=Math.max(mutations.includes("water")?2*speed:0,stride,swimSpeedValue,rangerLevel>=6?speed:0)||undefined;
   const psiFlySpeed = fighterLevel >= 7 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorLeapActive === true ? speed * 2 : 0;
-  const flySpeed = Math.max(flySpeedValue, psiFlySpeed,stride,angel?60:0) || undefined;
+  const flySpeed = Math.max(mutations.includes("flight")?speed:0,flySpeedValue, psiFlySpeed,stride,angel?60:0) || undefined;
   const hitPointsMax =
     setValues["hp.max"] ??
     calculateHitPoints(classRules, baseAbilities.con.modifier, character.hitPointGains) + (modifiers["hp.max"] ?? 0);
@@ -1468,6 +1471,7 @@ export function applyRest(
     hunterPreySwap:true,hunterTacticSwap:true,hunterWard:undefined,hunterUsed:false,hunterSpread:false,hunterOpening:undefined,hunterTargets:[],
     trickHand:false,trickSpent:rest==="long"?false:character.trickSpent,
     trickStolen:rest==="long"?undefined:character.trickStolen,
+    mindLink:undefined,mindRounds:0,mutations:undefined,mutationRounds:0,imploded:rest==="long"?false:character.imploded,
     innateRounds:0,sorceryFree:false,sorceryQuick:false,sorceryLeveled:false,
     ...(rest==="long"?{sorceryBonus:{},sorcerySpent:0,sorceryRestored:false}:{}),
     thiefInitiative:undefined,thiefFirstDone:false,
