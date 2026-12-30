@@ -1,5 +1,5 @@
 import {OldOnePanel} from "@/components/OldOnePanel";
-import {oldLevel,oldSpells,tickBond} from "@/lib/oldOne";
+import {oldLevel,oldSpells,tickBond,sightTarget} from "@/lib/oldOne";
 import {FiendPanel} from "@/components/FiendPanel";
 import {fiendSpells,fiendLevel,luckyRoll,darkLuck} from "@/lib/fiend";
 import {CelestialPanel} from "@/components/CelestialPanel";
@@ -4240,7 +4240,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       const hunt=quarry&&!sworn&&!terror&&((kind==="attack"&&rangerLevel>=17)||tracking)&&window.confirm(quarry+" · "+(tracking?"A megjelölt lényt keresed?":"A megjelölt lényt támadod?"));
       const feySave=kind==="save"&&!isConcentrationSave&&feyWard&&feyLevel(character)>=7;
       const hiddenAttack=umbral&&gloomTier>=3&&kind==="attack";
-      const attackAdjustments = hiddenAttack?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Homálylátás"}]:feySave?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Bűvös fordulat"}]:hunt?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Vadász jele"}]:sworn||terror ? [...rollAdjustments,{type:"advantage" as const,on:target,source:sworn?"Ellenségeskü":"Bosszúálló angyal"}] : shadowStepAdvantage ? [...rollAdjustments, { type: "advantage" as const, on: target, source: "Árnyéklépés" }] : rollAdjustments;
+      const linkedFoe=sightTarget(character,kind);
+      const foresight=linkedFoe&&window.confirm("Harc előrelátással · "+linkedFoe+" a támadás célpontja? Igen esetén előnnyel támadsz.");
+      const attackAdjustments = foresight?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Harc előrelátással"}]:hiddenAttack?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Homálylátás"}]:feySave?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Bűvös fordulat"}]:hunt?[...rollAdjustments,{type:"advantage" as const,on:target,source:"Vadász jele"}]:sworn||terror ? [...rollAdjustments,{type:"advantage" as const,on:target,source:sworn?"Ellenségeskü":"Bosszúálló angyal"}] : shadowStepAdvantage ? [...rollAdjustments, { type: "advantage" as const, on: target, source: "Árnyéklépés" }] : rollAdjustments;
       const tides=wildLevel(character)&&character.tidesReady&&!character.tidesSpent&&kind!=="damage"&&kind!=="heal"&&/d20\b/i.test(rollFormula);
       const modeAdjustments=battleMasterAdvantage||tides?
         [...attackAdjustments,{type:"advantage" as const,on:target,source:tides?"A káosz árja":"Cseles támadás"}]:attackAdjustments;
@@ -4253,6 +4255,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         && window.confirm(label+" · Egyensúly helyreállítása? Reakcióval semlegesítheted az előnyt vagy hátrányt.");
       if (balance) mode="normal";
       let rolledResult = await roll(rollFormula, maneuverApplied ? label + " · " + maneuverLabel : label, { kind, mode, critical, greatWeapon:greatWeaponRoll });
+      if(foresight)rolledResult.label+=" · Harc előrelátással";
       if(tides){
         setCharacter(prev=>({...prev,tidesReady:false,tidesSpent:true}));
         rolledResult.label+=" · A káosz árja";
