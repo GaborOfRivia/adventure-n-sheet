@@ -2643,7 +2643,7 @@
     },
     {
       "id": "great-old-one-patron",
-      "name": "Ősi patrónus",
+      "name": "Ősi entitás",
       "source": "2024 PHB",
       "classId": "warlock",
       "features": []
