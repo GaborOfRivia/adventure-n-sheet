@@ -1130,6 +1130,7 @@ export function deriveSheet(
     else if(training&&rangerTraits.skillOptions.includes(training)&&!skillProficiencies[training])
       skillProficiencies[training]=1;
   }
+  if(startingClass?.id==="sorcerer")otherProficiencies["Simple weapons"]=1;
   const rogueLevel=classLevelMap.rogue??0;
   if(rogueLevel){
     if(rogueLevel>=3 && character.subclasses?.rogue==="assassin"){
@@ -1441,7 +1442,8 @@ export function applyRest(
 
   const spellSlots = { ...(character.resources?.spellSlots ?? {}) };
   for (const slot of derived.spellSlots) {
-    if (rest === "long" || slot.recharge === "short") spellSlots[slot.id] = slot.max;
+    if(rest==="long"&&character.sorceryBonus?.[slot.id])delete spellSlots[slot.id];
+    else if (rest === "long" || slot.recharge === "short") spellSlots[slot.id] = slot.max;
   }
 
   const hitDice = { ...(character.resources?.hitDice ?? {}) };
@@ -1466,6 +1468,8 @@ export function applyRest(
     hunterPreySwap:true,hunterTacticSwap:true,hunterWard:undefined,hunterUsed:false,hunterSpread:false,hunterOpening:undefined,hunterTargets:[],
     trickHand:false,trickSpent:rest==="long"?false:character.trickSpent,
     trickStolen:rest==="long"?undefined:character.trickStolen,
+    innateRounds:0,sorceryFree:false,sorceryQuick:false,sorceryLeveled:false,
+    ...(rest==="long"?{sorceryBonus:{},sorcerySpent:0,sorceryRestored:false}:{}),
     thiefInitiative:undefined,thiefFirstDone:false,
     soulSpent:rest==="long"?0:Math.max(0,(character.soulSpent??0)-1),
     soulVeil:false,soulSecond:false,
@@ -1497,7 +1501,7 @@ export function applyRest(
       ? {concentrationSpell:undefined} : {}),
     monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false,monkElementRounds:0,monkCloakRounds:0,monkSuperiorDefenseRounds:0,
     monkShadowStrikePending:false,monkShadowStepMeleeAdvantage:false,monkShadowDarknessMoveAvailable:false,
-    ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="monk"||x.classId==="paladin"||x.classId==="ranger"||x.classId==="rogue")?{
+    ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="monk"||x.classId==="paladin"||x.classId==="ranger"||x.classId==="rogue"||x.classId==="sorcerer")?{
       monkAttacksUsed:0,monkOtherAction:false,fighterChampionTurnStarted:false,monkStunningStrikeUsedThisTurn:false,
       turnActionUsage:{action:false,bonusAction:false,reaction:false}
     }:{}),
@@ -1648,8 +1652,10 @@ function deriveSpellSlots(
   }
   const slots: DerivedSpellSlot[] = [];
   const fullTable = FULL_CASTER_SLOTS[Math.min(20, casterLevel)] ?? [];
-  fullTable.forEach((max, index) => {
+  fullTable.forEach((base, index) => {
     const id = `spell-slot-${index + 1}`;
+    const sorcerer=classRules.find(row=>row.rule.id==="sorcerer")?.classLevel.level??0;
+    const max=base+(index<5&&sorcerer>=Math.max(2,index*2+1)?Math.min(99,character.sorceryBonus?.[id]??0):0);
     slots.push({
       id,
       level: index + 1,

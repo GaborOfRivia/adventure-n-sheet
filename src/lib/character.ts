@@ -326,6 +326,16 @@ export interface Character {
   soulVeilUsed?:boolean;
   soulRendUsed?:boolean;
   soulSecond?:boolean;
+  sorcerySpent?:number;
+  sorceryBonus?:Record<string,number>;
+  sorceryRestored?:boolean;
+  innateRounds?:number;
+  sorceryFree?:boolean;
+  sorceryQuick?:boolean;
+  sorceryLeveled?:boolean;
+  sorceryKit?:"A"|"B";
+  sorceryChoices?:string[];
+  sorcerySwaps?:Record<string,number>;
   thiefInitiative?:number;
   thiefFirstDone?:boolean;
   assassinTools?:boolean;
@@ -485,7 +495,7 @@ export interface Character {
   divineInterventionCooldown?: number;
   warGodsBlessing?: { shieldOfFaith?: { targetName: string; targetIsSelf: boolean; roundsRemaining: number }; spiritualWeapon?: { location: string; roundsRemaining: number } };
   /** The currently active concentration spell, if any. */
-  concentrationSpell?: { quarryId?: string; quiverShots?: number; spellId: string; name: string; duration?: string; remainingSeconds?: number; slotLevel?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
+  concentrationSpell?: { extended?:boolean; quarryId?: string; quiverShots?: number; spellId: string; name: string; duration?: string; remainingSeconds?: number; slotLevel?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
   /** Active non-concentration spells with a finite, trackable duration. */
   activeSpellEffects?: Array<{ sharedWithBeast?: boolean; arrowsLeft?: number; spellId: string; name: string; duration?: string; remainingSeconds: number; permanent?: boolean; targetIsSelf?: boolean; damageType?: DamageType; slotLevel?: number; hpBonus?: number; creatureTypes?: Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead">; damageDealt?: number; dailyDamageUsed?: boolean; glyphMode?: "explosive" | "spell"; glyphSpellId?: string; glyphTrigger?: string; glyphTriggered?: boolean }>;
   /** Manually selected or automatically granted defenses affecting this character. */
@@ -1091,7 +1101,8 @@ export function normalizeCharacter(
             ...(typeof r.concentrationSpell.remainingSeconds === "number" && Number.isFinite(r.concentrationSpell.remainingSeconds) && r.concentrationSpell.remainingSeconds > 0
               ? { remainingSeconds: Math.min(86400, Math.floor(r.concentrationSpell.remainingSeconds)) }
               : {}),
-            ...(r.concentrationSpell.spellId==="swift-quiver"&&[0,1,2].includes(r.concentrationSpell.quiverShots)?{quiverShots:r.concentrationSpell.quiverShots}:{}),
+            ...(r.concentrationSpell.extended===true?{extended:true}:{}),
+          ...(r.concentrationSpell.spellId==="swift-quiver"&&[0,1,2].includes(r.concentrationSpell.quiverShots)?{quiverShots:r.concentrationSpell.quiverShots}:{}),
             ...(typeof r.concentrationSpell.slotLevel === "number" && Number.isInteger(r.concentrationSpell.slotLevel) && r.concentrationSpell.slotLevel >= 1 && r.concentrationSpell.slotLevel <= 9
               ? { slotLevel: r.concentrationSpell.slotLevel }
               : {}),
@@ -1436,6 +1447,16 @@ export function normalizeCharacter(
     soulVeilUsed:r.soulVeilUsed===true,
     soulRendUsed:r.soulRendUsed===true,
     soulSecond:subclasses.rogue==="soulknife"&&rogueLevel>=3&&r.soulSecond===true,
+    sorcerySpent:Math.min(20,normalizeResourceMap({n:r.sorcerySpent}).n??0),
+    sorceryBonus:normalizeResourceMap(r.sorceryBonus),
+    sorceryRestored:r.sorceryRestored===true,
+    innateRounds:Math.min(10,normalizeResourceMap({n:r.innateRounds}).n??0),
+    sorceryFree:r.sorceryFree===true,
+    sorceryQuick:r.sorceryQuick===true,
+    sorceryLeveled:r.sorceryLeveled===true,
+    sorceryKit:r.sorceryKit==="A"||r.sorceryKit==="B"?r.sorceryKit:undefined,
+    sorceryChoices:picks(r.sorceryChoices,34),
+    sorcerySwaps:normalizeResourceMap(r.sorcerySwaps),
     thiefInitiative:rogueLevel>=17&&subclasses.rogue==="thief"&&Number.isInteger(r.thiefInitiative)?r.thiefInitiative:undefined,
     thiefFirstDone:r.thiefFirstDone===true,
     assassinTools:r.assassinTools===true,

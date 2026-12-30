@@ -883,7 +883,7 @@
           "id": "innate-sorcery",
           "name": "Ösztönös varázslás",
           "level": 1,
-          "description": "",
+          "description": "Bónuszakcióval 1 percre felébreszted a benned rejlő mágiát. Mágusvarázslataid mentőinek NF-je 1-gyel nő, varázstámadásaikat előnnyel dobod. Hosszú pihenőnként kétszer használható.",
           "activation": "bonus",
           "uses": {
             "max": "2",
@@ -898,6 +898,118 @@
               "recharge": "long"
             }
           ]
+        },
+        {
+          "level": 1,
+          "id": "sorcerer-spellcasting",
+          "name": "Varázslás",
+          "description": "Karizmával varázsolsz, arkán fókuszt használhatsz. Mágusszint lépésekor egy varázstrükköt és egy előkészített varázslatot cserélhetsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 2,
+          "id": "font-of-magic",
+          "name": "A mágia forrása",
+          "description": "Varázslópontjaid száma a mágusszinteddel azonos. Varázshelyből akció nélkül nyerhetsz pontokat, bónuszakcióval új helyet teremthetsz. Hosszú pihenőkor a pontok visszatérnek, az új helyek eltűnnek.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 2,
+          "id": "metamagic",
+          "name": "Metamágia",
+          "description": "Két lehetőséget tanulsz. Szintlépéskor egyet cserélhetsz. Egy varázslatot általában egy módon változtathatsz meg.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 3,
+          "id": "sorcerer-subclass",
+          "name": "Mágus alosztály",
+          "description": "Válassz mágikus eredetet. További képességeket a 6., 14. és 18. szinten kapsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 4,
+          "id": "sorcerer-asi-4",
+          "name": "Tulajdonságnövelés",
+          "description": "Válassz tulajdonságnövelést vagy egy elérhető adottságot.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 5,
+          "id": "sorcerous-restoration",
+          "name": "Mágikus megújulás",
+          "description": "Rövid pihenő végén visszanyerheted a mágusszinted felének megfelelő számú elköltött pontot lefelé kerekítve. Hosszú pihenőnként egyszer.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 7,
+          "id": "sorcery-incarnate",
+          "name": "Megtestesült mágia",
+          "description": "Ha elfogytak az Ösztönös varázslás használatai, két pontért aktiválhatod. Amíg aktív, egy varázslaton két metamágia alkalmazható.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 8,
+          "id": "sorcerer-asi-8",
+          "name": "Tulajdonságnövelés",
+          "description": "Válassz tulajdonságnövelést vagy egy elérhető adottságot.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 10,
+          "id": "metamagic-10",
+          "name": "További metamágia",
+          "description": "Két új metamágia-lehetőséget tanulsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 12,
+          "id": "sorcerer-asi-12",
+          "name": "Tulajdonságnövelés",
+          "description": "Válassz tulajdonságnövelést vagy egy elérhető adottságot.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 16,
+          "id": "sorcerer-asi-16",
+          "name": "Tulajdonságnövelés",
+          "description": "Válassz tulajdonságnövelést vagy egy elérhető adottságot.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 17,
+          "id": "metamagic-17",
+          "name": "További metamágia",
+          "description": "Két új metamágia-lehetőséget tanulsz.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 19,
+          "id": "sorcerer-epic",
+          "name": "Epikus áldás",
+          "description": "Válassz epikus áldást vagy egy elérhető adottságot.",
+          "activation": "passive",
+          "effects": []
+        },
+        {
+          "level": 20,
+          "id": "arcane-apotheosis",
+          "name": "Arkán megdicsőülés",
+          "description": "Aktív Ösztönös varázslás mellett saját körönként egy metamágia ingyenes.",
+          "activation": "passive",
+          "effects": []
         }
       ]
     },
