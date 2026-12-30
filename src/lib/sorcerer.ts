@@ -82,3 +82,9 @@ export function mageKit(c:Character,kit:"A"|"B"):Character{
   equipment.push({id:"sorcerer-kit-"+id,itemId:id,name,weight,quantity:1,slot:"other",kind:"gear",equipped:false});
  return {...next,equipment,attacks};
 }
+
+export function mageTargets(id:string,base:number,effective:number,ordinary?:number){
+ const count=id==="chain-lightning"?4:["bless","bane"].includes(id)?3:
+ ["charm-person","hold-person","invisibility","enhance-ability","banishment","hold-monster","charm-monster","fly","gaseous-form","spider-climb","blindness-deafness"].includes(id)?1:undefined;
+ return count===undefined?ordinary:count+Math.max(0,effective-base);
+}
