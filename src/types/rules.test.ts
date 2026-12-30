@@ -4,6 +4,17 @@ import { isClericSpell } from "@/lib/cleric-spellbook";
 import { validateContentPack } from "./rules";
 
 describe("rules content schema", () => {
+  it("keeps the Hungarian caster names tied to their class IDs", () => {
+    for (const [id, name] of Object.entries({
+      sorcerer: "Mágus", warlock: "Boszorkánymester", wizard: "Varázsló",
+    })) {
+      expect(SRD_CONTENT.classes.find(c => c.id === id)?.name).toBe(name);
+    }
+    const feat = SRD_CONTENT.feats.find(f => f.id === "magic-initiate-wizard");
+    expect(feat?.name).toBe("Mágikus kezdő (Varázsló)");
+    expect(feat?.features.find(f => f.id === "wizard-spells")?.name).toBe("Varázsló varázslatai");
+  });
+
   it("validates the shipped SRD pack and its modeled entities", () => {
     const result = validateContentPack(SRD_CONTENT);
 
