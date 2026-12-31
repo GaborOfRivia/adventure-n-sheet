@@ -363,6 +363,16 @@ export interface Character {
   archSpent?:number;
   archVeil?:boolean;
   archWardSpent?:boolean;
+  wizardTricks?:string[];
+  wizardLearned?:string[];
+  wizardCopied?:string[];
+  wizardPrepared?:string[];
+  wizardStudy?:string;
+  wizardRecoverOpen?:boolean;
+  wizardRecovered?:boolean;
+  wizardPrepareOpen?:boolean;
+  wizardSwap?:boolean;
+  wizardTrickSwap?:boolean;
   pactPrepared?:string[];
   arcana?:string[];
   arcanaSpent?:number[];
@@ -1566,6 +1576,12 @@ export function normalizeCharacter(
     archSpent:normalizeResourceMap({n:r.archSpent}).n??0,
     archVeil:r.archVeil===true,
     archWardSpent:r.archWardSpent===true,
+    wizardTricks:picks(r.wizardTricks,5),wizardLearned:picks(r.wizardLearned,44),
+    wizardCopied:picks(r.wizardCopied,500),wizardPrepared:picks(r.wizardPrepared,25),
+    wizardStudy:typeof r.wizardStudy==="string"?r.wizardStudy.slice(0,24):undefined,
+    wizardRecoverOpen:r.wizardRecoverOpen===true,wizardRecovered:r.wizardRecovered===true,
+    wizardPrepareOpen:r.wizardPrepareOpen===true,
+    wizardSwap:r.wizardSwap===true,wizardTrickSwap:r.wizardTrickSwap===true,
     pactPrepared:picks(r.pactPrepared,15),
     arcana:picks(r.arcana,4),
     arcanaSpent:Array.isArray(r.arcanaSpent)?r.arcanaSpent:[],

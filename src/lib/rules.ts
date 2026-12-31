@@ -85,6 +85,7 @@ const MONK_PHB_CONTENT: ContentPack = contentPackSchema.parse(monkPhbContentData
 export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
   ...BASE_SRD_CONTENT,
   classes: BASE_SRD_CONTENT.classes.map((rule) =>
+    rule.id==="wizard"?{...rule,features:rule.features.map(f=>f.id==="spellcasting"?{...f,effects:[]}:f)}:
     rule.id === "rogue" ? rogue : rule.id === "ranger" ? ranger : rule.id === "paladin" ? paladin : rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule.id === "monk" ? MONK_PHB_CONTENT.classes[0] ?? rule : rule,
   ),
   subclasses: [
