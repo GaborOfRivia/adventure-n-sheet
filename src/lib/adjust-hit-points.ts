@@ -1,3 +1,4 @@
+import {absorbWard} from "./abjurer";
 import type { Character } from "./character";
 import { shouldEndDruidFormsOnZeroHitPoints } from "./wild-shape";
 
@@ -14,6 +15,10 @@ export function adjustHitPoints(current: Character, maxHp: number, type: "damage
       },
     };
   }
+  const ward=absorbWard(current,amount);
+  current=ward.next;
+  amount=ward.remaining;
+  if(!amount)return current;
   const absorbedByTempHp = Math.min(current.hp.temp, amount);
   const remainingDamage = amount - absorbedByTempHp;
   const instantDeath =

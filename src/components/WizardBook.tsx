@@ -7,7 +7,7 @@ import {selectWizardSpecial,wizardBook,recoverWizard,studies} from "@/lib/wizard
 export function WizardBook({c,d,spells,change}:{c:Character;d:DerivedSheet;spells:SpellRule[];change:Dispatch<SetStateAction<Character>>}){
  const [plan,setPlan]=useState<number[]>([]);
  const [old,replace]=useState("");
- const {pool,limits:l,tricks,book,learned,prepared,rituals,canLearn,eligible,always,mastery,signatures}=wizardBook(c,spells);
+ const {bonus,bonusLimit,canStudy,pool,limits:l,tricks,book,learned,prepared,rituals,canLearn,eligible,always,mastery,signatures}=wizardBook(c,spells);
  const name=(id:string)=>pool.find(s=>s.id===id)?.name??id;
  const patch=(data:Partial<Character>)=>change(prev=>({...prev,...data}));
  function picker(title:string,options:SpellRule[],pick:(s:SpellRule)=>void){
@@ -30,6 +30,10 @@ export function WizardBook({c,d,spells,change}:{c:Character;d:DerivedSheet;spell
      {tricks.map(id=><div key={id}>{name(id)} {c.wizardTrickSwap&&<button type="button" onClick={()=>patch({wizardTricks:tricks.filter(t=>t!==id),wizardTrickSwap:false})}>Csere</button>}</div>)}
      {tricks.length<l.tricks&&picker("Új varázstrükk",pool.filter(s=>!s.level&&!tricks.includes(s.id)),s=>patch({wizardTricks:[...tricks,s.id]}))}
    </fieldset>
+   {bonusLimit>0&&<fieldset><legend>A védelem tudósa · {bonus.length}/{bonusLimit}</legend>
+     {bonus.map(id=><div key={id}>{name(id)}</div>)}
+     {bonus.length<bonusLimit&&picker("Ingyenes abjuráció",pool.filter(canStudy),s=>patch({abjurerSpells:[...bonus,s.id]}))}
+   </fieldset>}
    <fieldset><legend>Tanulás · {learned.length}/{l.book}</legend>
      {learned.length<l.book&&picker("Szintlépéssel tanult varázslat",pool.filter(canLearn),s=>patch({wizardLearned:[...learned,s.id]}))}
      {picker("Másolás külső forrásból",pool.filter(s=>s.level>0&&!book.includes(s.id)),s=>{

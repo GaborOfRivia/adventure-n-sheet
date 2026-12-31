@@ -1,3 +1,4 @@
+import {abjurer,abjuration,breakers} from "./abjurer";
 import {isOneActionCastingTime} from "./actionCastingTime";
 import type {Character} from "./character";
 import type {DerivedSpellSlot} from "./engine";
@@ -17,7 +18,17 @@ export function wizardBook(c:Character,spells:SpellRule[]){
  const unique=(ids:string[]=[])=>[...new Set(ids)];
  const tricks=unique(c.wizardTricks).filter(id=>byId.get(id)?.level===0).slice(0,limits.tricks);
  const learned=unique(c.wizardLearned).filter(id=>!!byId.get(id)?.level).slice(0,limits.book);
- const book=unique([...learned,...(c.wizardCopied??[])]).filter(id=>!!byId.get(id)?.level);
+ const n=abjurer(c),bonusLimit=n>=3?limits.rank:0;
+ const bonus=unique(c.abjurerSpells).filter(id=>{
+   const s=byId.get(id);
+   return s&&s.level>0&&abjuration(s);
+ }).slice(0,bonusLimit);
+ const book=unique([...bonus,...learned,...(c.wizardCopied??[])]).filter(id=>!!byId.get(id)?.level);
+ function canStudy(s:SpellRule){
+   if(!s.level||!abjuration(s)||book.includes(s.id)||bonus.length>=bonusLimit)return false;
+   const ranks=[...bonus.map(id=>byId.get(id)!.level),s.level].sort((a,b)=>b-a);
+   return ranks.every((rank,i)=>rank<=Math.max(2,bonusLimit-i));
+ }
  const eligible=(s:SpellRule)=>book.includes(s.id)&&(
    s.level===3?limits.n>=20:limits.n>=18&&(s.level===1||s.level===2)&&isOneActionCastingTime(s.castingTime)
  );
@@ -30,7 +41,7 @@ export function wizardBook(c:Character,spells:SpellRule[]){
    if(match)mastery.push(match);
  }
  const signatures=unique(c.wizardSignatures).filter(id=>byId.get(id)?.level===3&&book.includes(id)&&limits.n>=20).slice(0,2);
- const always=[...mastery,...signatures];
+ const always=[...new Set([...mastery,...signatures,...(n>=10?breakers:[])])];
  const prepared=unique(c.wizardPrepared).filter(id=>book.includes(id)&&!always.includes(id)).slice(0,limits.prepared);
  const rituals=book.filter(id=>byId.get(id)?.ritual&&!prepared.includes(id)&&!always.includes(id));
  // Each pair of level-up picks must fit the rank available at that level.
@@ -39,7 +50,7 @@ export function wizardBook(c:Character,spells:SpellRule[]){
    const levels=[...learned.map(id=>byId.get(id)!.level),s.level].sort((a,b)=>a-b);
    return levels.every((rank,i)=>(rank===1||levels.length-i<=2*(limits.n-2*rank+2)));
  }
- return {limits,pool,tricks,learned,book,prepared,rituals,canLearn,eligible,always,mastery,signatures};
+ return {bonus,bonusLimit,canStudy,limits,pool,tricks,learned,book,prepared,rituals,canLearn,eligible,always,mastery,signatures};
 }
 export function recoverWizard(c:Character,slots:DerivedSpellSlot[],plan:number[]):Character{
  const limits=wizardLimits(c);

@@ -1500,6 +1500,7 @@ export function applyRest(
     orderRounds:0,
     ...(rest==="long"?{balanceSpent:0,orderWard:undefined,tranceSpent:false,cavalcadeSpent:false}:{}),
     mindLink:undefined,mindRounds:0,mutations:undefined,mutationRounds:0,imploded:rest==="long"?false:character.imploded,
+    arcaneWard:rest==="long"?undefined:character.arcaneWard,breakerSlot:undefined,
     wizardSignatureSpent:[],wizardMasterySwap:rest==="long"&&wizardLimits(character).n>=18,
     wizardRecovered:rest==="long"?false:character.wizardRecovered,
     wizardRecoverOpen:rest==="short"&&wizardLimits(character).n>0&&!character.wizardRecovered,
