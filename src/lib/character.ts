@@ -1,3 +1,4 @@
+import {cleanDiscoveries} from "./discoveries";
 import {known as knownBombs} from "./bombRolls";
 import {loadPotions} from "./brewing";
 import {reconcilePrayers} from "./invocations";
@@ -328,6 +329,9 @@ export interface Character {
   soulSpent?:number;
   soulWhispered?:boolean;
   soulLink?:string;
+  discoveries?:string[];
+  discoverySwap?:boolean;
+  brewingBonus?:number;
   bombFormulas?:string[];
   bombSwap?:boolean;
   alchemistPotions?:string[];
@@ -1547,6 +1551,9 @@ export function normalizeCharacter(
     soulSpent:typeof r.soulSpent==="number"&&Number.isInteger(r.soulSpent)?Math.min(12,Math.max(0,r.soulSpent)):0,
     soulWhispered:r.soulWhispered===true,
     soulLink:typeof r.soulLink==="string"?r.soulLink.slice(0,320):undefined,
+    discoveries:cleanDiscoveries(r.discoveries,classLevels.find(x=>x.classId==="alchemist")?.level??0,subclasses.alchemist),
+    discoverySwap:r.discoverySwap===true,
+    brewingBonus:Number.isInteger(r.brewingBonus)?Math.max(0,Math.min(4,r.brewingBonus)):4,
     bombFormulas:knownBombs(r.bombFormulas,classLevels.find(x=>x.classId==="alchemist")?.level??0,subclasses.alchemist),
     bombSwap:r.bombSwap===true,
     alchemistPotions:loadPotions(r.alchemistPotions,classLevels.find(x=>x.classId==="alchemist")?.level??0,subclasses.alchemist),

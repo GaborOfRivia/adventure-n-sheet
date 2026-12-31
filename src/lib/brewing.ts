@@ -1,3 +1,4 @@
+import {activeDiscoveries} from "./discoveries";
 import type {Character} from "./character";
 
 type Recipe={id:string;name:string;level:number;cost:number};
@@ -13,35 +14,72 @@ const rows:[string,string,number,number][]=[
 ];
 export const recipes:Recipe[]=rows.map(([id,name,level,cost])=>({id,name,level,cost}));
 export const alchemistLevel=(c:Character)=>c.classLevels.find(x=>x.classId==="alchemist")?.level??0;
-export function availableRecipes(level:number,sub?:string){
- return recipes.filter(r=>level>=r.level&&(r.id!=="love"||sub==="amorist"));
+const extra:[string,string,string,number,number][]=[
+ ["alter","gas","Gáznemű alak",5,2],["alter","mind","Gondolatolvasás",5,1],["alter","animal","Állatbarátság",5,1],
+ ["alter","ether","Éterolaj",9,3],["alter","slip","Síkosság olaja",13,5],
+ ["restore","health","Egészségelixír",5,2],["restore","long","Hosszú élet",9,4],["restore","vital","Életerő itala",13,4],["restore","supreme","Legfelsőbb gyógyital",13,6],
+ ["poison","crawler","Dögmászó nyálkája",5,2],["poison","lolth","Lolth fullánkja",5,2],["poison","snake","Kígyóméreg",5,2],
+ ["poison","malice","Rosszindulat",9,3],["poison","othur","Othur lángjai",9,3],["poison","taggit","Taggit olaja",9,3],["poison","wyvern","Sárkánygyíkméreg",13,4],
+];
+const expanded=extra.map(([group,id,name,level,cost])=>({group,id,name,level,cost}));
+export function availableRecipes(level:number,sub?:string,ids:string[]=[]){
+ const base=recipes.filter(r=>level>=r.level&&(r.id!=="love"||sub==="amorist"||level>=5&&ids.includes("alter")));
+ return [...base,...expanded.filter(r=>ids.includes(r.group)&&(level>=r.level||sub==="venomsmith"&&r.group==="poison"&&r.level===5&&level>=3))];
+}
+// Keep old single-dose IDs readable. New batches retain the source of their reagents.
+const healing=["heal","greater","superior"];
+export function batch(token:string){
+ const [id,paid="0",state="single"]=token.split(":");
+ return {id,paid:Number(paid),state};
 }
 export function loadPotions(raw:unknown,level:number,sub?:string){
  if(!level||!Array.isArray(raw))return [];
- const options=availableRecipes(level,sub);
- return raw.filter((id):id is string=>options.some(r=>r.id===id)).slice(0,10);
+ return raw.filter((token):token is string=>{
+  if(typeof token!=="string"||!/^\w+(:[0-4]:(single|double|partial))?$/.test(token))return false;
+  const {id,paid,state}=batch(token);
+  const r=[...recipes,...expanded].find(x=>x.id===id);
+  return !!r&&paid<=r.cost&&(state==="single"||healing.includes(id))&&(sub==="venomsmith"&&level>=3&&expanded.some(x=>x.id===id&&x.group==="poison"&&x.level===5)||level>=r.level&&(id!=="love"||level>=5||sub==="amorist"));
+ }).slice(0,16);
 }
 const key="alchemist.reagents";
 export function workshop(c:Character,int:number){
- const level=alchemistLevel(c),max=level*2;
+ const level=alchemistLevel(c),max=level*2,ids=activeDiscoveries(c);
  const stock=Math.max(0,Math.min(max,c.resources?.featureUses?.[key]??max));
- return {level,max,stock,limit:Math.max(1,int),items:c.alchemistPotions??[],options:availableRecipes(level,c.subclasses?.alchemist)};
+ const bonus=ids.includes("alter")?c.brewingBonus??4:0;
+ const limit=Math.max(1,int)+2*ids.filter(id=>["alter","restore","poison"].includes(id)).length;
+ return {level,max,stock,bonus,limit,items:c.alchemistPotions??[],options:availableRecipes(level,c.subclasses?.alchemist,ids)};
+}
+export function refund(token:string,stock:number,max:number,bonus:number){
+ const {id,paid,state}=batch(token),recipe=[...recipes,...expanded].find(r=>r.id===id);
+ const normal=recipe&&state!=="partial"?Math.min(max-stock,recipe.cost-paid):0;
+ const special=state==="partial"?0:Math.min(4-bonus,paid);
+ return {recipe,normal,special,state};
 }
 type Order={type:"brew";id:string}|{type:"use"|"distill";index:number;id:string};
 export function craft(c:Character,int:number,order:Order):Character{
- const {level,max,stock,limit,items,options}=workshop(c,int);
- const recipe=options.find(r=>r.id===order.id);
- if(!level||!recipe)return c;
- let next=stock;
+ const {level,max,stock,bonus,limit,items,options}=workshop(c,int);
+ if(!level)return c;
+ let next=stock,reserve=c.brewingBonus??4;
  const potions=[...items];
  if(order.type==="brew"){
-  if(items.length>=limit||stock<recipe.cost)return c;
-  next-=recipe.cost;
-  potions.push(recipe.id);
+  const recipe=options.find(r=>r.id===order.id);
+  if(!recipe||items.length>=limit||stock+bonus<recipe.cost)return c;
+  const paid=Math.min(bonus,recipe.cost);
+  reserve-=paid;
+  next-=recipe.cost-paid;
+  const double=healing.includes(recipe.id)&&activeDiscoveries(c).includes("restore");
+  potions.push(double||paid?recipe.id+":"+paid+":"+(double?"double":"single"):recipe.id);
  }else{
-  if(!Number.isInteger(order.index)||items[order.index]!==recipe.id)return c;
-  potions.splice(order.index,1);
-  if(order.type==="distill")next=Math.min(max,stock+recipe.cost);
+  if(!Number.isInteger(order.index)||items[order.index]!==order.id)return c;
+  const {normal,special,state,recipe}=refund(order.id,stock,max,reserve);
+  if(!recipe)return c;
+  if(order.type==="distill"){
+   if(!normal&&!special)return c;
+   next+=normal;
+   reserve+=special;
+  }
+  if(order.type==="use"&&state==="double")potions[order.index]=recipe.id+":0:partial";
+  else potions.splice(order.index,1);
  }
- return {...c,alchemistPotions:potions,resources:{...c.resources,featureUses:{...c.resources?.featureUses,[key]:next}}};
+ return {...c,alchemistPotions:potions,brewingBonus:reserve,resources:{...c.resources,featureUses:{...c.resources?.featureUses,[key]:next}}};
 }
