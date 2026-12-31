@@ -135,3 +135,19 @@ describe("standalone dice roller", () => {
     unregister();
   });
 });
+
+it("substitutes Portent without rolling a d20 and preserves bonus dice and modifiers",async()=>{
+ const driver=vi.fn(async()=>[[3]]);
+ const unregister=registerDiceDriver(driver);
+ try{
+   const result=await roll("1d20+1d4+5","Jóslat",{kind:"attack",mode:"disadvantage",portent:20});
+   expect(driver).toHaveBeenCalledWith([{qty:1,sides:4}],expect.any(AbortSignal));
+   expect(result).toMatchObject({total:28,natural:20,mode:"normal"});
+   expect(result.dice[0].values).toEqual([20]);
+   const save=await roll("1d20-1","Mentő",{kind:"save",mode:"advantage",portent:1});
+   expect(save.total).toBe(0);
+   expect(driver).toHaveBeenCalledTimes(1);
+   expect(()=>roll("1d20","Sebzés",{kind:"damage",portent:5})).toThrow();
+   expect(()=>roll("1d20","Próba",{portent:21})).toThrow();
+ }finally{unregister();}
+});

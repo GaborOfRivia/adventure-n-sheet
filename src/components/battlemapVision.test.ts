@@ -49,3 +49,11 @@ it("applies pact senses only to the linked observer without overwriting map sett
  const hidden=token("hidden",200,100,{invisible:true});
  expect(computeVision(seen,[t,hidden],[],[],size,grid,"night").detections.get("hidden")).toBe("truesight");
 });
+
+it("applies Third Eye darkvision only to the current linked diviner",()=>{
+ const hero={linkedMiniId:"hero",thirdEye:"dark",subclasses:{wizard:"diviner"},classLevels:[{classId:"wizard",level:10}]};
+ const t=token("hero",20,20);
+ expect(pactObserver(t,hero).senses?.darkvision).toBe(120);
+ expect(pactObserver(t,{...hero,thirdEye:"read"})).toBe(t);
+ expect(pactObserver(t,{...hero,linkedMiniId:"other"})).toBe(t);
+});

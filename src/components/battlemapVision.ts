@@ -64,12 +64,13 @@ export function explore(previous:readonly number[],regions:Region[],size:Dimensi
 export function normalizeMemory(raw:unknown):number[]{return Array.isArray(raw)?[...new Set(raw.filter(n=>Number.isInteger(n)&&n>=0&&n<MEMORY_GRID**2))]:[];}
 
 // Apply only to the current observer. Never write class bonuses into map data.
-export function pactObserver(t:MapToken,hero?:{linkedMiniId?:string;prayers?:string[]}):MapToken{
+export function pactObserver(t:MapToken,hero?:{linkedMiniId?:string;prayers?:string[];thirdEye?:string;subclasses?:Record<string,string>;classLevels?:{classId:string;level:number}[]}):MapToken{
   if(!hero?.linkedMiniId||hero.linkedMiniId!==t.id)return t;
   const devil=hero.prayers?.includes("devil"),witch=hero.prayers?.includes("witch");
-  if(!devil&&!witch)return t;
+  const darkEye=hero.thirdEye==="dark"&&hero.subclasses?.wizard==="diviner"&&hero.classLevels?.some(c=>c.classId==="wizard"&&c.level>=10);
+  if(!devil&&!witch&&!darkEye)return t;
   const senses=normalizeSenses(t.senses);
-  if(devil)senses.darkvision=Math.max(120,senses.darkvision);
+  if(devil||darkEye)senses.darkvision=Math.max(120,senses.darkvision);
   if(witch)senses.truesight=Math.max(60,senses.truesight);
   return {...t,senses};
 }
