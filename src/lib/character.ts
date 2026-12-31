@@ -363,6 +363,11 @@ export interface Character {
   archSpent?:number;
   archVeil?:boolean;
   archWardSpent?:boolean;
+  illusionSpells?:string[];
+  illusionTrick?:string;
+  phantasmSpent?:string[];
+  duplicateUsed?:boolean;
+  realObjects?:{name:string;rounds:number}[];
   evokerSpells?:string[];
   overchannelUses?:number;
   divinerSpells?:string[];
@@ -581,9 +586,9 @@ export interface Character {
   divineInterventionCooldown?: number;
   warGodsBlessing?: { shieldOfFaith?: { targetName: string; targetIsSelf: boolean; roundsRemaining: number }; spiritualWeapon?: { location: string; roundsRemaining: number } };
   /** The currently active concentration spell, if any. */
-  concentrationSpell?: { hexTokenId?:string; hexAbility?:string; thrallHit?:boolean; psychicCast?:boolean; extended?:boolean; quarryId?: string; quiverShots?: number; spellId: string; name: string; duration?: string; remainingSeconds?: number; slotLevel?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
+  concentrationSpell?: { realityReady?:boolean; spectralHp?:number; hexTokenId?:string; hexAbility?:string; thrallHit?:boolean; psychicCast?:boolean; extended?:boolean; quarryId?: string; quiverShots?: number; spellId: string; name: string; duration?: string; remainingSeconds?: number; slotLevel?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
   /** Active non-concentration spells with a finite, trackable duration. */
-  activeSpellEffects?: Array<{ thrallTemp?:number; sharedWithBeast?: boolean; arrowsLeft?: number; spellId: string; name: string; duration?: string; remainingSeconds: number; permanent?: boolean; targetIsSelf?: boolean; damageType?: DamageType; slotLevel?: number; hpBonus?: number; creatureTypes?: Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead">; damageDealt?: number; dailyDamageUsed?: boolean; glyphMode?: "explosive" | "spell"; glyphSpellId?: string; glyphTrigger?: string; glyphTriggered?: boolean }>;
+  activeSpellEffects?: Array<{ realityReady?:boolean; thrallTemp?:number; sharedWithBeast?: boolean; arrowsLeft?: number; spellId: string; name: string; duration?: string; remainingSeconds: number; permanent?: boolean; targetIsSelf?: boolean; damageType?: DamageType; slotLevel?: number; hpBonus?: number; creatureTypes?: Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead">; damageDealt?: number; dailyDamageUsed?: boolean; glyphMode?: "explosive" | "spell"; glyphSpellId?: string; glyphTrigger?: string; glyphTriggered?: boolean }>;
   /** Manually selected or automatically granted defenses affecting this character. */
   activeDefenses?: ActiveDefense[];
   featIds?: string[];
@@ -1180,6 +1185,8 @@ export function normalizeCharacter(
       r.concentrationSpell.name.trim().length > 0
         ? {
             spellId: r.concentrationSpell.spellId.trim(),
+            ...(r.concentrationSpell.realityReady===true?{realityReady:true}:{}),
+            ...(typeof r.concentrationSpell.spectralHp==="number"&&r.concentrationSpell.spectralHp>0?{spectralHp:Math.min(100,r.concentrationSpell.spectralHp)}:{}),
             name: r.concentrationSpell.name.trim(),
             ...(typeof r.concentrationSpell.duration === "string" ? { duration: r.concentrationSpell.duration } : {}),
             ...(typeof r.concentrationSpell.remainingSeconds === "number" && Number.isFinite(r.concentrationSpell.remainingSeconds) && r.concentrationSpell.remainingSeconds > 0
@@ -1216,6 +1223,7 @@ export function normalizeCharacter(
           .slice(0, 30)
           .map((effect) => ({
             spellId: effect.spellId.trim(),
+            ...(effect.realityReady===true?{realityReady:true}:{}),
             name: effect.name.trim(),
             ...(typeof effect.duration === "string" ? { duration: effect.duration } : {}),
             remainingSeconds: Math.min(effect.spellId==="animal-messenger"?15*86400:86400, Math.floor(effect.remainingSeconds)),
@@ -1590,6 +1598,9 @@ export function normalizeCharacter(
     archSpent:normalizeResourceMap({n:r.archSpent}).n??0,
     archVeil:r.archVeil===true,
     archWardSpent:r.archWardSpent===true,
+    illusionSpells:picks(r.illusionSpells,9),illusionTrick:typeof r.illusionTrick==="string"?r.illusionTrick.slice(0,100):undefined,
+    phantasmSpent:picks(r.phantasmSpent,2),duplicateUsed:r.duplicateUsed===true,
+    realObjects:Array.isArray(r.realObjects)?r.realObjects.slice(-10).flatMap(o=>o&&typeof o.name==="string"&&Number.isInteger(o.rounds)&&o.rounds>0?[{name:o.name.slice(0,80),rounds:Math.min(10,o.rounds)}]:[]):[],
     evokerSpells:picks(r.evokerSpells,9),
     overchannelUses:Math.min(999,normalizeResourceMap({n:r.overchannelUses}).n??0),
     divinerSpells:picks(r.divinerSpells,9),
