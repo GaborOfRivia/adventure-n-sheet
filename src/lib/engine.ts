@@ -1,3 +1,4 @@
+import {studies,wizardLimits} from "./wizard";
 import {oldLevel} from "./oldOne";
 import {fiendLevel} from "./fiend";
 import {skyLevel,resilience} from "./celestial";
@@ -1165,6 +1166,8 @@ export function deriveSheet(
     for(const id of (character.rogueExpertise??[]).slice(0,rogueLevel>=6?4:2))
       if(validSkillIds.has(id)&&skillProficiencies[id]===1)skillProficiencies[id]=2;
   }
+  const study=character.wizardStudy;
+  if(study&&Object.hasOwn(studies,study)&&wizardLimits(character).n>=2&&skillProficiencies[study]===1)skillProficiencies[study]=2;
   if(rangerLevel>=2){
     for(const id of (character.rangerExpertise??[]).slice(0,rangerLevel>=9?3:1)){
       if(validSkillIds.has(id)&&skillProficiencies[id]===1)skillProficiencies[id]=2;
@@ -1497,6 +1500,11 @@ export function applyRest(
     orderRounds:0,
     ...(rest==="long"?{balanceSpent:0,orderWard:undefined,tranceSpent:false,cavalcadeSpent:false}:{}),
     mindLink:undefined,mindRounds:0,mutations:undefined,mutationRounds:0,imploded:rest==="long"?false:character.imploded,
+    wizardRecovered:rest==="long"?false:character.wizardRecovered,
+    wizardRecoverOpen:rest==="short"&&wizardLimits(character).n>0&&!character.wizardRecovered,
+    wizardSwap:rest==="short"&&wizardLimits(character).n>=5,
+    wizardTrickSwap:rest==="long"&&wizardLimits(character).n>0,
+    wizardPrepareOpen:rest==="long"&&wizardLimits(character).n>0,
     gazeTurns:0,gazeTarget:undefined,sightSpent:false,mindTarget:undefined,awakenedRounds:0,mindEdge:false,
     wardOpen:fiendLevel(character)>=10,hurlTurn:false,archVeil:false,radiantUsed:false,
     ...(rest==="long"?{pageSpent:false,darkSpent:0,hurlSpent:false,lightSpent:0,searingSpent:false,archSpent:0,archWardSpent:false,arcanaSpent:[],pactRiteSpent:false,depthsSpent:false,patronContactSpent:false}:{}),

@@ -1,3 +1,5 @@
+import {WizardBook} from "@/components/WizardBook";
+import {wizardBook} from "@/lib/wizard";
 import {endGazeTurn,pactRange} from "@/lib/pactLinks";
 import {hexAbilities,hexHours,thrallHp,markThrallHit,thrallReady} from "@/lib/oldOne";
 import {HexTarget,OldOnePanel} from "@/components/OldOnePanel";
@@ -3046,7 +3048,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const tricks = trickIds(character,contentSpells,trickMaxSlot);
   const mageIds=new Set([...dragonIds(character),...clockIds(character),...psionicIds(character),...mageBook(character,"cantrip").chosen,...mageBook(character,"prepared").chosen]);
   const pactIds=new Set([...oldSpells(character),...fiendSpells(character),...skySpells(character),...archSpells(character),...(character.pactPrepared??[]),...(warlockLevel(character)>=9?[contactId]:[]),...(character.pactTricks??[]),...(character.tomeTricks??[]),...(character.tomeRituals??[])]);
-  const classSpellIds = new Set<string>([...rangerIds,...tricks,...mageIds,...pactIds]);
+  const wizardChoices=wizardBook(character,contentSpells);
+  const wizardIds=new Set([...wizardChoices.tricks,...wizardChoices.prepared]);
+  const classSpellIds = new Set<string>([...wizardIds,...rangerIds,...tricks,...mageIds,...pactIds]);
   if(warlockLevel(character)>=9)classSpellIds.add(contactId);
   const prayerBook=paladinBook(character);
   const paladinIds=new Set([...prayerBook.manual,...prayerBook.automatic]);
@@ -3073,8 +3077,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   }
   const wildRitualIds = new Set(hasWildHeartRitualSpells
     ? ["speak-with-animals", "beast-sense", ...(barbarianClassLevel >= 10 ? ["commune-with-nature"] : [])] : []);
-  const ritualOnly = (spell: SpellRule) => wildRitualIds.has(spell.id) && !classSpellIds.has(spell.id);
-  const knownIds = new Set([...classSpellIds, ...wildRitualIds, ...derived.spells
+  const ritualOnly = (spell: SpellRule) => (wildRitualIds.has(spell.id)||(wizardChoices.rituals.includes(spell.id)&&!derived.spells.some(s=>s.id===spell.id))) && !classSpellIds.has(spell.id);
+  const knownIds = new Set([...classSpellIds,...wizardChoices.rituals, ...wildRitualIds, ...derived.spells
     .filter(spell => !hasWildHeartRitualSpells || spell.id !== "commune-with-nature" || barbarianClassLevel >= 10)
     .map(spell => spell.id)]);
   const readySpells = contentSpells.filter(spell => knownIds.has(spell.id)).map(spell=>silentPact(character,feySpell(character,spell,false),pactIds.has(spell.id)));
@@ -3289,7 +3293,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
     const isWildHeartRitualSpell = !scroll && ritualOnly(spell);
     if (isWildHeartRitualSpell && !asRitual) {
-      setRollError("A Vad szív útjának ezek a varázslatai kizárólag rituáléként mondhatók el.");
+      setRollError("Ezt a varázslatot jelenleg csak rituáléként mondhatod el.");
       return;
     }
     if (asRitual && (viaDivineIntervention || !spell.ritual || spell.level === 0)) {
@@ -3395,7 +3399,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
        setRollError("A kiválasztott metamágia most nem használható. Ellenőrizd a varázslatot és a pontokat.");return;
     }
     if(element)spell={...spell,damageType:metaElement};
-    const standardPrayer=(pactCast||mageCast||quick||scroll||tricks.has(spell.id)||rangerIds.has(spell.id)||paladinIds.has(spell.id)||blessedIds.has(spell.id)||elderAction)&&
+    const standardPrayer=(wizardIds.has(spell.id)||pactCast||mageCast||quick||scroll||tricks.has(spell.id)||rangerIds.has(spell.id)||paladinIds.has(spell.id)||blessedIds.has(spell.id)||elderAction)&&
       !viaDivineIntervention&&!viaMantleOfMajesty&&!viaNaturalRecovery&&!warMagicAttackSource&&!normalEldritchKnightActionSpell;
     const wildBonus=!!wildLevel(character)&&!!character.wildQuick&&isOneActionCastingTime(spell.castingTime);
     const cost=archMode==="woven"?null:archMode==="escape"||archMode==="paidEscape"?"reaction":(standardPrayer||wildBonus)?prayerCost(character,spell.castingTime,asRitual,swift||quickHand||quick||wildBonus):null;
@@ -3446,6 +3450,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         const check=await performRoll("1d20"+signed(derived.skills.arcana?.bonus??derived.abilities.int.modifier),spellDisplayName(spell)+" · Tekercs · NF "+dc,"skill",false,"skill.arcana");
         if(!check)return;
         if(check.total<dc){
+          if(wizardLevel>0)setCharacter(prev=>({...prev,wizardPrepareOpen:false,wizardSwap:false,wizardTrickSwap:false,wizardRecoverOpen:false}));
           if(prayer)setCharacter(prev=>spendPrayer(prev,prayer));
           noteThief("Sikertelen próba · A tekercs hatás nélkül elporlad.");
           return;
@@ -3551,6 +3556,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if(spell.id==="divine-smite"&&glory(character,3))setCharacter(prev=>({...prev,inspiringReady:true}));
     if(spell.id==="divine-smite"&&devoted(character,15))setCharacter(prev=>({...prev,devotionCover:true}));
     if(character.soulVeil&&spell.saveOrAttack?.type==="save")setCharacter(prev=>({...prev,soulVeil:false}));
+    if(wizardLevel>0)setCharacter(prev=>({...prev,wizardPrepareOpen:false,wizardSwap:false,wizardTrickSwap:false,wizardRecoverOpen:false}));
     if(prayer)setCharacter(prev=>spendPrayer(prev,prayer));
     if(archLevel(character)>=3){
       if(character.archVeil||archMode==="free"||archMode==="escape")setCharacter(prev=>({...prev,archVeil:false,
@@ -3667,7 +3673,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             .find((item) => item.id === entry.classId),
         )
         .find((rule) => rule?.spellcasting?.casterType !== "none");
-      const ability = pactCast||mageCast?"cha":scroll||tricks.has(spell.id)?"int":rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
+      const ability = pactCast||mageCast?"cha":scroll||tricks.has(spell.id)||wizardIds.has(spell.id)||wizardChoices.rituals.includes(spell.id)?"int":rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
       const abilityModifier =
         ability && ABILITY_IDS.includes(ability as AbilityId)
           ? derived.abilities[ability as AbilityId].modifier
@@ -11298,6 +11304,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   const spell=contentSpells.find(s=>s.id==="misty-step");
                   if(spell)void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,false,false,"",undefined,mode);
                 }}/>}
+              {wizardLevel>0&&<WizardBook c={character} d={derived} spells={contentSpells} change={setCharacter}/>}
               {warlockLevel(character)>0&&<PactBookPanel c={character} change={setCharacter} spells={contentSpells} busy={!rollReady||pendingRolls>0}
                 cast={spell=>void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,false,false,"arcanum")}/>}
               {warlockLevel(character)>0&&<PrayerPanel cha={derived.abilities.cha.modifier} invoke={(id,spellId,familiar)=>{

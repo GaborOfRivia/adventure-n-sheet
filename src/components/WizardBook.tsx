@@ -1,0 +1,58 @@
+import {useState,type Dispatch,type SetStateAction} from "react";
+import type {Character} from "@/lib/character";
+import type {DerivedSheet} from "@/lib/engine";
+import type {SpellRule} from "@/types/rules";
+import {wizardBook,recoverWizard,studies} from "@/lib/wizard";
+
+export function WizardBook({c,d,spells,change}:{c:Character;d:DerivedSheet;spells:SpellRule[];change:Dispatch<SetStateAction<Character>>}){
+ const [plan,setPlan]=useState<number[]>([]);
+ const [old,replace]=useState("");
+ const {pool,limits:l,tricks,book,learned,prepared,rituals,canLearn}=wizardBook(c,spells);
+ const name=(id:string)=>pool.find(s=>s.id===id)?.name??id;
+ const patch=(data:Partial<Character>)=>change(prev=>({...prev,...data}));
+ function picker(title:string,options:SpellRule[],pick:(s:SpellRule)=>void){
+   return <select value="" aria-label={title} onChange={e=>{
+     const spell=options.find(s=>s.id===e.target.value);
+     if(spell)pick(spell);
+   }}><option value="">{title}</option>{options.map(s=><option key={s.id} value={s.id}>{s.level||"◇"} · {s.name}</option>)}</select>;
+ }
+ const free=pool.filter(s=>book.includes(s.id)&&!prepared.includes(s.id));
+ const swap=prepared.includes(old)&&(c.wizardSwap||c.wizardPrepareOpen);
+ return <details className="book-management" open={!book.length}>
+   <summary>Varázskönyv · {book.length} bejegyzés · {prepared.length}/{l.prepared} előkészítve</summary>
+   {l.n>=2&&<label>Tudós · szakértelem
+     <select value={c.wizardStudy??""} onChange={e=>patch({wizardStudy:e.target.value})}>
+       <option value="">Válassz jártasságot</option>
+       {Object.entries(studies).filter(([id])=>d.skills[id]?.proficiency===1||id===c.wizardStudy).map(([id,title])=><option key={id} value={id}>{title}</option>)}
+     </select>
+   </label>}
+   <fieldset><legend>Varázstrükkök · {tricks.length}/{l.tricks}</legend>
+     {tricks.map(id=><div key={id}>{name(id)} {c.wizardTrickSwap&&<button type="button" onClick={()=>patch({wizardTricks:tricks.filter(t=>t!==id),wizardTrickSwap:false})}>Csere</button>}</div>)}
+     {tricks.length<l.tricks&&picker("Új varázstrükk",pool.filter(s=>!s.level&&!tricks.includes(s.id)),s=>patch({wizardTricks:[...tricks,s.id]}))}
+   </fieldset>
+   <fieldset><legend>Tanulás · {learned.length}/{l.book}</legend>
+     {learned.length<l.book&&picker("Szintlépéssel tanult varázslat",pool.filter(canLearn),s=>patch({wizardLearned:[...learned,s.id]}))}
+     {picker("Másolás külső forrásból",pool.filter(s=>s.level>0&&!book.includes(s.id)),s=>{
+       if(window.confirm(s.name+" · "+2*s.level+" óra és "+50*s.level+" arany. A költséget külön számold el. Beírod a könyvbe?"))patch({wizardCopied:[...(c.wizardCopied??[]),s.id]});
+     })}
+     <details><summary>Bejegyzések · {book.length}</summary>{book.map(id=><div key={id}>{name(id)}{rituals.includes(id)?" · rituálé":""}</div>)}</details>
+   </fieldset>
+   <fieldset><legend>Előkészítés · {prepared.length}/{l.prepared}</legend>
+     {prepared.map(id=><div key={id}>{name(id)} {(c.wizardSwap||c.wizardPrepareOpen)&&<button type="button" onClick={()=>replace(id===old?"":id)}>{id===old?"Mégse":"Csere"}</button>}</div>)}
+     {(swap||prepared.length<l.prepared)&&picker(swap?name(old)+" helyett…":"Előkészítés a könyvből",free,s=>{
+       patch({wizardPrepared:swap?prepared.map(id=>id===old?s.id:id):[...prepared,s.id],...(swap?{wizardSwap:false}:{})});replace("");
+     })}
+     {c.wizardSwap&&<small>Memorizálás · Egy varázslatot cserélhetsz.</small>}
+     {c.wizardPrepareOpen&&<button type="button" onClick={()=>patch({wizardPrepareOpen:false})}>Előkészítés lezárása</button>}
+     {!!rituals.length&&<p>Előkészítés nélkül, rituáléként · {rituals.map(name).join(", ")}</p>}
+   </fieldset>
+   <fieldset><legend>Arkán visszanyerés · {l.recovery} szint</legend>
+     {c.wizardRecoverOpen&&!c.wizardRecovered?<div>
+       {d.spellSlots.filter(s=>s.casterType==="spell"&&s.level<=5&&s.current<s.max).map(s=><button type="button" key={s.id} disabled={recoverWizard(c,d.spellSlots,[...plan,s.level])===c} onClick={()=>setPlan([...plan,s.level])}>+{s.level}. szint</button>)}
+       <p>{plan.join(" + ")||"Válassz elhasznált varázshelyeket."}</p>
+       <button type="button" onClick={()=>setPlan([])}>Törlés</button>
+       <button type="button" disabled={recoverWizard(c,d.spellSlots,plan)===c} onClick={()=>{change(prev=>recoverWizard(prev,d.spellSlots,plan));setPlan([]);}}>Visszanyerés</button>
+     </div>:<small>{c.wizardRecovered?"Hosszú pihenő szükséges.":"Rövid pihenő végén használható."}</small>}
+   </fieldset>
+ </details>;
+}
