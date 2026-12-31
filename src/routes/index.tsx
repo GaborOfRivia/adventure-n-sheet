@@ -1,3 +1,4 @@
+import {BombPanel} from "@/components/BombPanel";
 import {AlchemistWorkshop} from "@/components/AlchemistWorkshop";
 import {trainingLabel} from "@/lib/phbTraining";
 import {IllusionistPanel} from "@/components/IllusionistPanel";
@@ -12329,6 +12330,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               key={character.concentrationSpell.hexTokenId??character.concentrationSpell.targetNames?.[0]??""}
               c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
+            {character.classLevels.some(x=>x.classId==="alchemist")&&<BombPanel key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0} roll={(formula,label,kind,crit)=>performRoll(formula,label,kind,crit)}/>}
             {character.classLevels.some(x=>x.classId==="alchemist")&&<AlchemistWorkshop c={character} int={derived.abilities.int.modifier} change={setCharacter}/>}
             {oldLevel(character)>=3&&<OldOnePanel hit={async()=>{
               if(!rollReady||!thrallReady(character)||!window.confirm("A szolga ebben a körben először találta el ezt a célpontot? "+(character.concentrationSpell?.targetNames?.[0]??"Hex célpontja")))return;
