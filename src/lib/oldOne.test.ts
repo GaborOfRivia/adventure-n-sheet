@@ -84,3 +84,19 @@ it("reflects psychic damage after resistance once, including damage absorbed by 
  expect(thoughtShield({...c,activeDefenses:[{...defense,kind:"immunity"}]},11,true)).toEqual({taken:0,reflected:0});
  expect(thoughtShield({...c,activeDefenses:[{...defense,kind:"vulnerability"}]},11,true)).toEqual({taken:10,reflected:10});
 });
+
+import {hexHours,thrallHp,markThrallHit,thrallReady} from "./oldOne";
+it("tracks the servant separately from Hex across saves",()=>{
+ expect([1,2,3,4,5].map(hexHours)).toEqual([1,4,8,8,24]);
+ expect(thrallHp(make(13),"summon-aberration",4)).toBeUndefined();
+ expect(thrallHp(make(14),"summon-aberration",4)).toBe(18);
+ const c:Character={...make(14),concentrationSpell:{spellId:"hex",name:"Hex",hexAbility:"Erő",remainingSeconds:3600},
+ activeSpellEffects:[{spellId:"summon-aberration",name:"Szolga",remainingSeconds:60,thrallTemp:18}]};
+ expect(thrallReady(c)).toBe(true);
+ expect(thrallReady({...c,activeSpellEffects:[]})).toBe(false);
+ expect(thrallReady({...c,concentrationSpell:undefined})).toBe(false);
+ const saved=normalizeCharacter(markThrallHit(c))!;
+ expect(saved.activeSpellEffects?.[0].thrallTemp).toBe(18);
+ expect(saved.concentrationSpell?.hexAbility).toBe("Erő");
+ expect(thrallReady(saved)).toBe(false);
+});

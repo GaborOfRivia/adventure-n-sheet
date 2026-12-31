@@ -1,3 +1,4 @@
+import {thrallReady} from "@/lib/oldOne";
 import {hasIncapacitatingCondition} from "@/lib/engine";
 import {recentTargets} from "./monkTargets";
 import {useState,type Dispatch,type SetStateAction} from "react";
@@ -5,8 +6,8 @@ import type {Character} from "@/lib/character";
 import type {DerivedSheet} from "@/lib/engine";
 import {bond,oldLevel,oldSpells,rechargeSight} from "@/lib/oldOne";
 
-type Props={c:Character;d:DerivedSheet;change:Dispatch<SetStateAction<Character>>;spells:{id:string;name:string}[]};
-export function OldOnePanel({c,d,change,spells}:Props){
+type Props={hit:()=>void;c:Character;d:DerivedSheet;change:Dispatch<SetStateAction<Character>>;spells:{id:string;name:string}[]};
+export function OldOnePanel({c,d,change,spells,hit}:Props){
  const [target,setTarget]=useState(""),[id,select]=useState("");
  const rows=recentTargets(c.linkedMiniId);
  const selected=rows.find(row=>row.id===id);
@@ -14,6 +15,8 @@ export function OldOnePanel({c,d,change,spells}:Props){
    c.turnActionUsage?.bonusAction?"A bónuszakciódat már felhasználtad.":"";
  const ready=!blocked&&(id?!!selected&&selected.distance<=30:!!target.trim());
  const n=oldLevel(c),cha=d.abilities.cha.modifier;
+ const servant=c.activeSpellEffects?.find(e=>e.spellId==="summon-aberration"&&e.thrallTemp!==undefined);
+ const hex=c.concentrationSpell?.spellId==="hex"?c.concentrationSpell:undefined;
  const slot=d.spellSlots.find(s=>s.id==="pact-slot");
  function connect(failed?:boolean){
    if(!ready)return;
@@ -45,7 +48,14 @@ export function OldOnePanel({c,d,change,spells}:Props){
  <button type="button" disabled={!ready} onClick={()=>connect(true)}>Sikertelen mentő</button></>}</>}
  </fieldset>
  <p>A varázslat sebzését pszichikaira válthatod. Bűbájhoz és illúzióhoz elhagyhatod a szót és a mozdulatot. Csak boszorkánymester-varázslatokra érvényes.</p>
- {n>=10&&<p>Hex · A választott tulajdonság mentőire is hátrány jár. Gondolatpajzs · Az ÉP ± menüben a teljes pszichikai sebzést add meg. A visszasebzést a támadó lapján kell rögzíteni.</p>}
- {n>=14&&<p>Szolga teremtése · 1 perc koncentráció nélkül · {n+cha} ideiglenes ÉP. Hex ellen körönként az első találat extra pszichikai sebzést okoz.</p>}
+ {n>=10&&<p>Tiltott átok · {hex?.hexAbility??'A választott tulajdonság'} próbáira és mentőire hátrány jár. Gondolatpajzs · Az ÉP ± menüben a teljes pszichikai sebzést add meg. A visszasebzést a támadó lapján kell rögzíteni.</p>}
+ {n>=14&&<fieldset><legend>Szolga teremtése</legend>
+ {servant?<><p>{Math.ceil(servant.remainingSeconds/6)} kör · {servant.thrallTemp} ideiglenes ÉP</p>
+ <button type="button" onClick={()=>{
+   const amount=Number(window.prompt("A szolgát ért sebzés"));
+   if(Number.isSafeInteger(amount)&&amount>0)change(prev=>({...prev,activeSpellEffects:prev.activeSpellEffects?.map(e=>e.spellId===servant.spellId&&e.thrallTemp!==undefined?{...e,thrallTemp:Math.max(0,e.thrallTemp-amount)}:e)}));
+ }}>Ideiglenes ÉP csökkentése</button>
+ {hex?<button type="button" disabled={!thrallReady(c)} onClick={hit}>{hex.thrallHit?"Ebben a körben már felhasználtad":"Hex · első találat +1d6 pszichikai"}</button>:<small>Az extra sebzéshez aktív Hex kell.</small>}</>:<small>Idézéskor választható · 1 perc koncentráció nélkül · {n+cha} ideiglenes ÉP</small>}
+ </fieldset>}
  </details>;
 }

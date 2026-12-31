@@ -1,3 +1,4 @@
+import {hexAbilities,hexHours,thrallHp,markThrallHit,thrallReady} from "@/lib/oldOne";
 import {OldOnePanel} from "@/components/OldOnePanel";
 import {oldLevel,oldSpells,tickBond,sightTarget,silentPact,psychicCast,thoughtShield} from "@/lib/oldOne";
 import {FiendPanel} from "@/components/FiendPanel";
@@ -2326,7 +2327,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     {setPactHit(null);setSmiteHit(null);}
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
-    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickBond(current),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
+    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickBond(current),
+      ...(current.concentrationSpell?.thrallHit?{concentrationSpell:{...current.concentrationSpell,thrallHit:false}}:{}),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
     setHandHit(null);setHandTarget("");setPalmPlane(false);
@@ -3450,6 +3452,16 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       noteThief(spellDisplayName(spell)+" · Tekercs felhasználva. Vezesd át a felszerelésben.");
     }
     const oldPact=pactCast&&!scroll&&!viaDivineIntervention&&!viaMantleOfMajesty&&!viaNaturalRecovery&&!freeFey&&!psionic;
+    const temp=thrallHp(character,spell.id,derived.abilities.cha.modifier);
+    const thrall=temp!==undefined&&window.confirm("Szolga teremtése · 1 perc koncentráció nélkül · "+temp+" ideiglenes ÉP. A Mégse a szokásos idézést választja.");
+    if(thrall)spell={...spell,concentration:false,duration:"1 perc"};
+    let hexAbility:string|undefined;
+    if(spell.id==="hex"&&oldLevel(character)>=10){
+      const choice=window.prompt("Tiltott átok · Add meg a tulajdonság számát!\n"+hexAbilities.map((a,i)=>(i+1)+" · "+a).join("\n"));
+      if(!choice||! /^[1-6]$/.test(choice.trim()))return;
+      hexAbility=hexAbilities[Number(choice)-1];
+      spell={...spell,concentration:true,duration:hexHours(slot?.level??1)+" óra"};
+    }
     spell=silentPact(character,spell,oldPact);
     const converted=psychicCast(character,spell,oldPact);
     const usePsychic=converted!==spell&&window.confirm(spellDisplayName(spell)+" · Pszichikai sebzésre váltasz ennél a varázslásnál? A Mégse megtartja az eredeti típust.");
@@ -3558,7 +3570,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       }
     }
     const hours=spell.id==="animal-messenger"?messengerHours(slot?.level??2):undefined;
-    const timedDurationSeconds = spell.concentration ? undefined : hours?hours*3600:seconds;
+    const timedDurationSeconds = spell.concentration ? undefined : thrall?60:hours?hours*3600:seconds;
     if (spell.concentration || timedDurationSeconds) {
       setCharacter((current) => {
         const previousConcentration = current.concentrationSpell;
@@ -3566,12 +3578,13 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           ? {
               spellId: spell.id,
               ...(usePsychic?{psychicCast:true}:{}),
+              ...(hexAbility?{hexAbility}:{}),
               ...(spell.id==="swift-quiver"?{quiverShots:2}:{}),
               name: spellDisplayName(spell),
               slotLevel: effectiveLevel,
               ...(targetCount === undefined ? {} : { targetLimit: targetCount }),
               ...(spell.duration ? { duration: spell.duration } : {}),
-              ...(seconds ? { remainingSeconds: seconds } : {}), ...(extended?{extended:true}:{}),
+              ...(hexAbility?{remainingSeconds:Math.min(86400,hexHours(effectiveLevel)*3600*(extended?2:1))}:seconds ? { remainingSeconds: seconds } : {}), ...(extended?{extended:true}:{}),
               ...(previousConcentration?.spellId === spell.id && previousConcentration.targetIsSelf
                 ? { targetIsSelf: true }
                 : {}),
@@ -3593,6 +3606,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               spellId: spell.id,
               name: spellDisplayName(spell),
               ...(spell.duration ? { duration: spell.duration } : {}),
+              ...(thrall?{thrallTemp:temp,slotLevel:effectiveLevel,name:"Szolga teremtése"}:{}),
               ...(shareTimed?{sharedWithBeast:true,targetIsSelf:true}:{}),
               ...(hours?{duration:hours+" óra"}:{}),
               ...(arrowsLeft?{arrowsLeft,slotLevel:slot?.level??2}:{}),
@@ -12168,7 +12182,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               </>}
             </div>}
             {archLevel(character)>=10&&archNotice&&<button type="button" onClick={()=>setArchNotice("")}>{archNotice} ×</button>}
-            {oldLevel(character)>=3&&<OldOnePanel c={character} d={derived} spells={contentSpells} change={setCharacter}/>}
+            {oldLevel(character)>=3&&<OldOnePanel hit={async()=>{
+              if(!rollReady||!thrallReady(character)||!window.confirm("A szolga ebben a körben először találta el a Hex célpontját?"))return;
+              const hit=await performRoll("1d6","Szolga teremtése · pszichikai sebzés","damage");
+              if(hit)setCharacter(markThrallHit);
+            }} c={character} d={derived} spells={contentSpells} change={setCharacter}/>}
             {fiendLevel(character)>=3&&<FiendPanel c={character} d={derived} spells={contentSpells} change={setCharacter}
               labels={DAMAGE_TYPE_LABELS} busy={!rollReady||pendingRolls>0}
               roll={async()=> (await performRoll("8d10","Pokoli száműzetés · pszichikai","damage"))?.total}/>}
