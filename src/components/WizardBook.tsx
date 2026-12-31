@@ -8,6 +8,7 @@ export function WizardBook({c,d,spells,change}:{c:Character;d:DerivedSheet;spell
  const [plan,setPlan]=useState<number[]>([]);
  const [old,replace]=useState("");
  const {bonus,bonusLimit,canStudy,pool,limits:l,tricks,book,learned,prepared,rituals,canLearn,eligible,always,mastery,signatures}=wizardBook(c,spells);
+ const ev=c.subclasses?.wizard==="evoker";
  const seer=c.subclasses?.wizard==="diviner";
  const name=(id:string)=>pool.find(s=>s.id===id)?.name??id;
  const patch=(data:Partial<Character>)=>change(prev=>({...prev,...data}));
@@ -31,9 +32,10 @@ export function WizardBook({c,d,spells,change}:{c:Character;d:DerivedSheet;spell
      {tricks.map(id=><div key={id}>{name(id)} {c.wizardTrickSwap&&<button type="button" onClick={()=>patch({wizardTricks:tricks.filter(t=>t!==id),wizardTrickSwap:false})}>Csere</button>}</div>)}
      {tricks.length<l.tricks&&picker("Új varázstrükk",pool.filter(s=>!s.level&&!tricks.includes(s.id)),s=>patch({wizardTricks:[...tricks,s.id]}))}
    </fieldset>
-   {bonusLimit>0&&<fieldset><legend>{seer?"A jóslás tudósa":"A védelem tudósa"} · {bonus.length}/{bonusLimit}</legend>
+   {ev&&l.n>=14&&<small>Túlcsatornázás · {c.overchannelUses?"Következő ár szintenként "+(c.overchannelUses+1)+"d12 nekrotikus sebzés":"Az első használat ingyenes"}</small>}
+   {bonusLimit>0&&<fieldset><legend>{ev?"Az evokáció tudósa":seer?"A jóslás tudósa":"A védelem tudósa"} · {bonus.length}/{bonusLimit}</legend>
      {bonus.map(id=><div key={id}>{name(id)}</div>)}
-     {bonus.length<bonusLimit&&picker(seer?"Ingyenes jóslás":"Ingyenes abjuráció",pool.filter(canStudy),s=>patch(seer?{divinerSpells:[...bonus,s.id]}:{abjurerSpells:[...bonus,s.id]}))}
+     {bonus.length<bonusLimit&&picker(ev?"Ingyenes evokáció":seer?"Ingyenes jóslás":"Ingyenes abjuráció",pool.filter(canStudy),s=>patch(ev?{evokerSpells:[...bonus,s.id]}:seer?{divinerSpells:[...bonus,s.id]}:{abjurerSpells:[...bonus,s.id]}))}
    </fieldset>}
    <fieldset><legend>Tanulás · {learned.length}/{l.book}</legend>
      {learned.length<l.book&&picker("Szintlépéssel tanult varázslat",pool.filter(canLearn),s=>patch({wizardLearned:[...learned,s.id]}))}

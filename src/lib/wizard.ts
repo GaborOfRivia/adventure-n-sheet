@@ -1,3 +1,4 @@
+import {evocation,evoker} from "./evoker";
 import {diviner,divination,eyeSpell} from "./diviner";
 import {abjurer,abjuration,breakers} from "./abjurer";
 import {isOneActionCastingTime} from "./actionCastingTime";
@@ -19,9 +20,9 @@ export function wizardBook(c:Character,spells:SpellRule[]){
  const unique=(ids:string[]=[])=>[...new Set(ids)];
  const tricks=unique(c.wizardTricks).filter(id=>byId.get(id)?.level===0).slice(0,limits.tricks);
  const learned=unique(c.wizardLearned).filter(id=>!!byId.get(id)?.level).slice(0,limits.book);
- const n=abjurer(c),seer=diviner(c),bonusLimit=Math.max(n,seer)>=3?limits.rank:0;
- const school=seer?divination:abjuration;
- const bonus=unique(seer?c.divinerSpells:c.abjurerSpells).filter(id=>{
+ const n=abjurer(c),seer=diviner(c),ev=evoker(c),bonusLimit=Math.max(n,seer,ev)>=3?limits.rank:0;
+ const school=ev?evocation:seer?divination:abjuration;
+ const bonus=unique(ev?c.evokerSpells:seer?c.divinerSpells:c.abjurerSpells).filter(id=>{
    const s=byId.get(id);
    return s&&s.level>0&&school(s);
  }).slice(0,bonusLimit);
