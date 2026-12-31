@@ -1,3 +1,4 @@
+import {cleanStudies,loadCompanion,type HomunculusState} from "./alchemistStudies";
 import {cleanDiscoveries} from "./discoveries";
 import {known as knownBombs} from "./bombRolls";
 import {loadPotions} from "./brewing";
@@ -333,6 +334,10 @@ export interface Character {
   discoverySwap?:boolean;
   brewingBonus?:number;
   bombFormulas?:string[];
+  homunculus?:HomunculusState;
+  studyIds?:string[];
+  studySpent?:number[];
+  studySwap?:boolean;
   lazarusUsed?:boolean;
   bombSwap?:boolean;
   alchemistPotions?:string[];
@@ -1556,6 +1561,10 @@ export function normalizeCharacter(
     discoverySwap:r.discoverySwap===true,
     brewingBonus:Number.isInteger(r.brewingBonus)?Math.max(0,Math.min(4,r.brewingBonus)):4,
     bombFormulas:knownBombs(r.bombFormulas,classLevels.find(x=>x.classId==="alchemist")?.level??0,subclasses.alchemist),
+    homunculus:loadCompanion(r.homunculus,classLevels.find(x=>x.classId==="alchemist")?.level??0),
+    studyIds:cleanStudies(r.studyIds,contentPacks.flatMap(pack=>pack.spells)),
+    studySpent:[1,2].filter(l=>Array.isArray(r.studySpent)&&r.studySpent.includes(l)),
+    studySwap:r.studySwap===true,
     lazarusUsed:r.lazarusUsed===true,
     bombSwap:r.bombSwap===true,
     alchemistPotions:loadPotions(r.alchemistPotions,classLevels.find(x=>x.classId==="alchemist")?.level??0,subclasses.alchemist),
