@@ -2,7 +2,7 @@ import {it,expect} from "vitest";
 import {defaultCharacter,normalizeCharacter,type Character} from "./character";
 import {applyRest,deriveSheet} from "./engine";
 import {BUILTIN_CONTENT} from "./content";
-import {editPage,gaze,endGazeTurn} from "./pactLinks";
+import {editPage,gaze,endGazeTurn,pactRange} from "./pactLinks";
 const make=():Character=>({...defaultCharacter(),classId:"warlock",level:9,classLevels:[{classId:"warlock",level:9}],prayers:["tome","guard","gaze"]});
 
 it("expires shared senses at the end of the next turn unless maintained",()=>{
@@ -28,4 +28,10 @@ it("shares protection across names and restores it only on a long rest",()=>{
  const erased=editPage(used,"B",2,"erase");
  expect(erased.pageNames).toEqual(["A"]);
  expect(editPage(erased,"A",2,"erase")).toBe(erased);
+});
+
+it("extends only the selected cantrip by 30 feet per warlock level",()=>{
+ const c={...make(),prayers:["spear:fire-bolt"]};
+ expect(pactRange(c,{id:"fire-bolt",range:"120 láb"})).toBe("390 láb");
+ expect(pactRange(c,{id:"eldritch-blast",range:"120 láb"})).toBe("120 láb");
 });

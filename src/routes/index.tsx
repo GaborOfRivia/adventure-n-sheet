@@ -1,4 +1,4 @@
-import {endGazeTurn} from "@/lib/pactLinks";
+import {endGazeTurn,pactRange} from "@/lib/pactLinks";
 import {hexAbilities,hexHours,thrallHp,markThrallHit,thrallReady} from "@/lib/oldOne";
 import {HexTarget,OldOnePanel} from "@/components/OldOnePanel";
 import {oldLevel,oldSpells,tickBond,sightTarget,silentPact,psychicCast,thoughtShield} from "@/lib/oldOne";
@@ -3381,6 +3381,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const extended=mods.includes("extended");
     const seconds=extended&&duration?Math.min(86400,duration*2):duration;
     const element=mods.includes("transmuted");
+    if(pactCast)spell={...spell,range:pactRange(character,spell)};
     const distance=spell.range.match(/^(\d+)\s*(láb|ft\.?|mérföld)/i);
     const reach=mods.includes("distant")?(/érintés|touch/i.test(spell.range)?"30 láb":distance&&(Number(distance[1])>=5||distance[2]==="mérföld")?Number(distance[1])*2+" "+distance[2]:undefined):undefined;
     if(mods.includes("distant")&&!reach){setRollError("Ez a hatótáv nem növelhető.");return;}
@@ -3748,7 +3749,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         setSpellCastNotice("Pokoli életerő · 12 ideiglenes ÉP. A magasabb érték marad.");
       } else if(spell.id==="eldritch-blast"){
         const count=1+[5,11,17].filter(n=>totalCharacterLevel>=n).length;
-        const range=120+(character.prayers?.includes("spear:"+spell.id)?30*warlockLevel(character):0);
+        const range=Number.parseInt(spell.range,10)||120;
         const push=character.prayers?.includes("repel:"+spell.id)?" · Nagy vagy kisebb célpontot 10 lábbal eltolhatsz.":"";
         for(let i=1;i<=count;i++){
           const label="Túlvilági csapás · "+i+"/"+count+" · "+range+" láb";
@@ -3794,6 +3795,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             })
           : null;
         if (spell.saveOrAttack?.type === "attack" && !attackResult) return;
+        if(pactCast&&attackResult&&attackResult.natural!==1&&character.prayers?.includes("repel:"+spell.id))setSpellCastNotice("Taszító csapás · Találatkor a Nagy vagy kisebb célpontot legfeljebb 10 lábbal eltolhatod.");
         const twoStage = (spell.id==="ice-knife"||spell.id==="lightning-arrow") && spell.secondaryDamage;
         const secondaryUpcast = spell.secondaryDamage?.upcast;
         const secondaryFormula = spell.secondaryDamage
@@ -11388,7 +11390,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                                 <p>{spell.description || "Ehhez a varázslathoz még nincs leírás."}</p>
                                 <div className="ddb-spellbook-metadata">
                                   <span>Varázslási idő: {spell.castingTime}</span>
-                                  <span>Hatótáv: {spell.range}</span>
+                                  <span>Hatótáv: {pactRange(character,spell)}</span>
                                   <span>Időtartam: {spell.duration ?? "—"}</span>
                                   <span>Összetevők: {[
                                     spell.components.verbal ? "V" : "",
@@ -11427,7 +11429,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                                 <p>{spell.description || "Ehhez a varázslathoz még nincs leírás."}</p>
                                 <div className="ddb-spellbook-metadata">
                                   <span>Varázslási idő: {spell.castingTime}</span>
-                                  <span>Hatótáv: {spell.range}</span>
+                                  <span>Hatótáv: {pactRange(character,spell)}</span>
                                   <span>Időtartam: {spell.duration ?? "—"}</span>
                                   <span>Összetevők: {[spell.components.verbal ? "V" : "", spell.components.somatic ? "S" : "", spell.components.material ? "M" : ""].filter(Boolean).join(", ") || "—"}{spell.components.material && spell.components.materialDescription ? ` · ${spell.components.materialDescription}` : ""}</span>
                                   <span>{spell.concentration ? "Összpontosítást igényel" : "Nem igényel összpontosítást"}</span>
@@ -11482,7 +11484,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                             <p>{spell.description || "Ehhez a varázslathoz még nincs leírás."}</p>
                             <div className="ddb-spellbook-metadata">
                               <span>Varázslási idő: {spell.castingTime}</span>
-                              <span>Hatótáv: {spell.range}</span>
+                              <span>Hatótáv: {pactRange(character,spell)}</span>
                               <span>Időtartam: {spell.duration ?? "—"}</span>
                               <span>Összetevők: {components || "—"}{spell.components.material && spell.components.materialDescription ? " · " + spell.components.materialDescription : ""}</span>
                               <span>{spell.concentration ? "Összpontosítást igényel" : "Nem igényel összpontosítást"}</span>

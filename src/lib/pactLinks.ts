@@ -25,3 +25,9 @@ export function editPage(c:Character,name:string,cha:number,mode:"add"|"erase"|"
  return {...c,pageNames:names.filter(n=>n!==target),
    turnActionUsage:{bonusAction:false,reaction:false,...c.turnActionUsage,action:true}};
 }
+
+export function pactRange(c:Character,spell:{id:string;range:string}){
+ const level=c.classLevels.find(row=>row.classId==="warlock")?.level??0;
+ if(!level||!c.prayers?.includes("spear:"+spell.id))return spell.range;
+ return spell.range.replace(/^(\d+)(?=\s*(?:láb|ft\.?|feet))/i,(raw,n)=>Number(n)>=10?String(Number(n)+30*level):raw);
+}

@@ -20,7 +20,7 @@ import {LightingLayer,LocalLightPanel,useMapLighting} from "./LightingWorkspace"
 import {useVision,VisionPanel,VisionLayer} from "./VisionWorkspace";
 import {elevationPixels,tokenGrounded} from "./battlemapElevation";
 import {barriersAtElevation,footprintRadius,moveWithCollision,overlapsBarrier,terrainBarriers} from "./battlemapCollision";
-import {computeVision,inRegion} from "./battlemapVision";
+import {computeVision,inRegion,pactObserver} from "./battlemapVision";
 import type {TerrainObject} from "./battlemapTerrain";
 import {emptyBook,floorLabel,findPortal,mapIdentity,MAX_FLOORS,normalizeBook,normalizeDepth,nextLevel,portalCell,type Floor,type FloorBook,type DepthSettings} from "./battlemapFloors";
 import {FloorBackdrop,FloorPanel,PortalLayer,transitionStyle,type PortalDraft} from "./FloorWorkspace";
@@ -162,7 +162,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const [visionOpen,setVisionOpen]=useState(false);
   const sceneLights=useMemo(()=>[...localLights.lights,...terrain.objects.filter(o=>o.kind==="lamp")
     .map(o=>createLight("lantern",o,o.unit,"lamp-"+o.id))].slice(0,MAX_LIGHTS),[localLights.lights,terrain.objects]);
-  const vision=useVision({key:asset?floorKey(mapIdentity(asset)):null,tokens:tokenControl.tokens,terrain:terrain.objects,lights:sceneLights,size,grid:grid.size,mode:lighting});
+  const vision=useVision({hero:tokenControl.binding?.sheet?.c,key:asset?floorKey(mapIdentity(asset)):null,tokens:tokenControl.tokens,terrain:terrain.objects,lights:sceneLights,size,grid:grid.size,mode:lighting});
   const activeFloor=book.floors.find(f=>f.id===asset?.id);
   useEffect(()=>{
     const next=follow.current;if(next&&next.floor===asset?.id&&tokenControl.ready){
@@ -447,7 +447,7 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
     if(!observer||!source)return null;
     if(asset.kind==="image"&&(!(source as HTMLImageElement).complete||!(source as HTMLImageElement).naturalWidth))return null;
     if(asset.kind==="video"&&(source as HTMLVideoElement).readyState<2)return null;
-    const sight=computeVision(observer,tokenControl.tokens,terrain.objects,sceneLights,size,grid.size,lighting);
+    const sight=computeVision(pactObserver(observer,tokenControl.binding?.sheet?.c),tokenControl.tokens,terrain.objects,sceneLights,size,grid.size,lighting);
     const regions=sight.regions,point={x:observer.x,y:observer.y};
     const presentation={lighting:fogLighting(tokenControl.tokens,terrain.objects,sceneLights,size,lighting,lightStrength),markers:fogMarkers(observer,tokenControl.tokens,sight,size,grid.size)};
     const floors=terrain.objects.filter(o=>o.kind==="floor"||o.kind==="landscape");
