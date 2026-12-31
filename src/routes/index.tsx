@@ -1,3 +1,4 @@
+import {trainingLabel} from "@/lib/phbTraining";
 import {IllusionistPanel} from "@/components/IllusionistPanel";
 import {illusionist,illusion,improved,canSummon,phantasms,summonHP,tickReality} from "@/lib/illusionist";
 import {evoker,evocation,shape,empower,backlash,maximum,potent} from "@/lib/evoker";
@@ -6026,7 +6027,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         value={levelUpReward}
                         onChange={(event) => setLevelUpReward(event.target.value === "feat" ? "feat" : "asi")}
                       >
-                        <option value="asi">Képességpont-növelés</option>
+                        <option value="asi">Tulajdonságnövelés</option>
                         <option value="feat">Másik választható képesség</option>
                       </select>
                     </label>
@@ -7233,6 +7234,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           </section>
           <details className="ddb-panel ddb-skills-panel overview-fold" id="kepzettsegek" open>
             <summary>Képzettségek</summary>
+            <details className="book-management">
+              <summary>Fegyverek, páncélok és egyéb jártasságok</summary>
+              <p>{Object.keys(derived.otherProficiencies).filter(id=>derived.otherProficiencies[id]>0).map(trainingLabel).join(" · ")}</p>
+            </details>
             <small>J · Jártasság　 E · Szakértelem</small>
             <div className="ddb-skills-grid">
               {SKILLS.map((skill) => {
@@ -11788,7 +11793,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               const choices = character.barbarianWeaponMasteryChoices ?? [];
               return (
                 <section className="ddb-feature-controls">
-                  <strong>Fegyverjártasság (Weapon Mastery) · {choices.filter(Boolean).length}/{choiceCount}</strong>
+                  <strong>Fegyvermesterség (Weapon Mastery) · {choices.filter(Boolean).length}/{choiceCount}</strong>
                   <small>Bármely egyszerű vagy hadi közelharci fegyvertípus közül választhatsz. A 4. barbárszinten 3-ra, a 10. szinten 4-re nő a választási keret.</small>
                   {Array.from({ length: choiceCount }, (_, index) => (
                     <label className="ddb-inline-edit" key={index}>
@@ -11891,7 +11896,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               const choices = character.fighterWeaponMasteryChoices ?? [];
               return (
                 <section className="ddb-feature-controls">
-                  <strong>Fegyvermesteri jártasság (Weapon Mastery) · {choices.filter(Boolean).length}/{choiceCount}</strong>
+                  <strong>Fegyvermesterség (Weapon Mastery) · {choices.filter(Boolean).length}/{choiceCount}</strong>
                   <small>Három egyszerű vagy hadi fegyvertípus közül választhatsz, közelharci és távolsági fegyvereket is beleértve. A választási keret a 4., 10. és 16. Harcos-szinten nő eggyel. Hosszú pihenőnként egy korábbi választást cserélhetsz le.</small>
                   {Array.from({ length: choiceCount }, (_, index) => (
                     <label className="ddb-inline-edit" key={index}>
@@ -12567,7 +12572,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                           </label>
                           {(character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) > 0 && <>
                             <label className="ddb-inline-edit">
-                              Fegyvertípus a Barbár Fegyverjártassághoz
+                              Fegyvertípus a barbár fegyvermesterségéhez
                               <select
                                 value={attack.weaponType ?? ""}
                                 onChange={(event) => setCharacter((current) => ({
@@ -12581,7 +12586,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                             </label>
                             {attack.weaponType && (character.barbarianWeaponMasteryChoices ?? []).includes(attack.weaponType)
                               ? <small>Ez a fegyvertípus szerepel a Barbár választásai között.</small>
-                              : attack.weaponType ? <small>Ehhez a fegyvertípushoz a Barbár nem választott Fegyverjártasságot.</small> : null}
+                              : attack.weaponType ? <small>Ehhez a fegyvertípushoz a Barbár nem választott fegyvermesterséget.</small> : null}
                           </>}
                           {attack.weaponId === "lance" && (
                             <div className="ddb-feature-controls">
