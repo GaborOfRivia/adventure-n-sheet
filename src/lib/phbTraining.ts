@@ -1,6 +1,7 @@
 const martial="Martial weapons",light="Light armor",medium="Medium armor",heavy="Heavy armor",shield="Shields";
 const armored=[martial,light,medium,shield];
 const additional:Record<string,string[]>={
+ alchemist:[light,"Alkimistafelszerelés","Alkimista bombák"],
  barbarian:[martial,shield],bard:[light],cleric:[light,medium,shield],druid:[light,shield],
  fighter:armored,monk:[],paladin:armored,ranger:armored,rogue:[light,"Thieves' Tools"],
  sorcerer:[],warlock:[light],wizard:[],

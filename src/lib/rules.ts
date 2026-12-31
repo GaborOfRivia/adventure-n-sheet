@@ -1,3 +1,4 @@
+import {alchemist,alchemistSubclasses} from "./alchemist";
 import {wizardFeatures} from "./wizardFeatures";
 import {illusionistFeatures} from "./illusionist";
 import {evokerFeatures} from "./evoker";
@@ -89,7 +90,7 @@ const FIGHTER_PHB_CONTENT: ContentPack = contentPackSchema.parse(fighterPhbConte
 const MONK_PHB_CONTENT: ContentPack = contentPackSchema.parse(monkPhbContentData);
 export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
   ...BASE_SRD_CONTENT,
-  classes: BASE_SRD_CONTENT.classes.map((rule) =>
+  classes: [...BASE_SRD_CONTENT.classes,alchemist].map((rule) =>
     rule.id==="wizard"?{...rule,source:"2024 PHB",features:wizardFeatures}:
     rule.id === "rogue" ? rogue : rule.id === "ranger" ? ranger : rule.id === "paladin" ? paladin : rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule.id === "monk" ? MONK_PHB_CONTENT.classes[0] ?? rule : rule,
   ).map(rule=>({...rule,features:rule.features.map(f=>{
@@ -98,6 +99,7 @@ export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
     return name?{...f,name}:f;
   })})),
   subclasses: [
+    ...alchemistSubclasses,
     ...BASE_SRD_CONTENT.subclasses.map(s=>s.id==="illusionist"?{...s,name:"Illuzionista",features:illusionistFeatures}:s.id==="evoker"?{...s,name:"Evokátor",features:evokerFeatures}:s.id==="diviner"?{...s,name:"Jós",features:divinerFeatures}:s.id==="abjurer"?{...s,name:"Védelmező",features:abjurerFeatures}:s).filter((rule) => rule.id !== "hunter" && rule.id !== "gloom-stalker" && rule.id !== "fey-wanderer" && rule.id !== "beast-master" && rule.id !== "oath-of-vengeance" && rule.id !== "oath-of-glory" && rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
     ...FIGHTER_PHB_CONTENT.subclasses,
     ...MONK_PHB_CONTENT.subclasses,
