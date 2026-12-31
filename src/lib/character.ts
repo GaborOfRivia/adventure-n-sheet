@@ -1,3 +1,4 @@
+import {known as knownBombs} from "./bombRolls";
 import {loadPotions} from "./brewing";
 import {reconcilePrayers} from "./invocations";
 import {reconcileMage} from "./sorcerer";
@@ -327,6 +328,8 @@ export interface Character {
   soulSpent?:number;
   soulWhispered?:boolean;
   soulLink?:string;
+  bombFormulas?:string[];
+  bombSwap?:boolean;
   alchemistPotions?:string[];
   soulVeil?:boolean;
   soulVeilUsed?:boolean;
@@ -1544,6 +1547,8 @@ export function normalizeCharacter(
     soulSpent:typeof r.soulSpent==="number"&&Number.isInteger(r.soulSpent)?Math.min(12,Math.max(0,r.soulSpent)):0,
     soulWhispered:r.soulWhispered===true,
     soulLink:typeof r.soulLink==="string"?r.soulLink.slice(0,320):undefined,
+    bombFormulas:knownBombs(r.bombFormulas,classLevels.find(x=>x.classId==="alchemist")?.level??0,subclasses.alchemist),
+    bombSwap:r.bombSwap===true,
     alchemistPotions:loadPotions(r.alchemistPotions,classLevels.find(x=>x.classId==="alchemist")?.level??0,subclasses.alchemist),
     soulVeil:subclasses.rogue==="soulknife"&&rogueLevel>=13&&r.soulVeil===true,
     soulVeilUsed:r.soulVeilUsed===true,

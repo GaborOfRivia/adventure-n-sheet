@@ -1485,6 +1485,7 @@ export function applyRest(
 
   return {
     ...character,
+    bombSwap:rest==="long"?character.classLevels.some(x=>x.classId==="alchemist"&&x.level>=2):character.bombSwap,
     alchemistPotions:rest==="long"?[]:character.alchemistPotions,
     ...beastRest(character,rest==="long"),
     gloomStarted:false,gloomOrigin:undefined,gloomFear:[],gloomOpening:false,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,
