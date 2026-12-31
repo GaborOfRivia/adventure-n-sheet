@@ -2,12 +2,12 @@ import {useState,type Dispatch,type SetStateAction} from "react";
 import type {Character} from "@/lib/character";
 import type {DerivedSheet} from "@/lib/engine";
 import type {SpellRule} from "@/types/rules";
-import {wizardBook,recoverWizard,studies} from "@/lib/wizard";
+import {selectWizardSpecial,wizardBook,recoverWizard,studies} from "@/lib/wizard";
 
 export function WizardBook({c,d,spells,change}:{c:Character;d:DerivedSheet;spells:SpellRule[];change:Dispatch<SetStateAction<Character>>}){
  const [plan,setPlan]=useState<number[]>([]);
  const [old,replace]=useState("");
- const {pool,limits:l,tricks,book,learned,prepared,rituals,canLearn}=wizardBook(c,spells);
+ const {pool,limits:l,tricks,book,learned,prepared,rituals,canLearn,eligible,always,mastery,signatures}=wizardBook(c,spells);
  const name=(id:string)=>pool.find(s=>s.id===id)?.name??id;
  const patch=(data:Partial<Character>)=>change(prev=>({...prev,...data}));
  function picker(title:string,options:SpellRule[],pick:(s:SpellRule)=>void){
@@ -16,7 +16,7 @@ export function WizardBook({c,d,spells,change}:{c:Character;d:DerivedSheet;spell
      if(spell)pick(spell);
    }}><option value="">{title}</option>{options.map(s=><option key={s.id} value={s.id}>{s.level||"◇"} · {s.name}</option>)}</select>;
  }
- const free=pool.filter(s=>book.includes(s.id)&&!prepared.includes(s.id));
+ const free=pool.filter(s=>book.includes(s.id)&&!prepared.includes(s.id)&&!always.includes(s.id));
  const swap=prepared.includes(old)&&(c.wizardSwap||c.wizardPrepareOpen);
  return <details className="book-management" open={!book.length}>
    <summary>Varázskönyv · {book.length} bejegyzés · {prepared.length}/{l.prepared} előkészítve</summary>
@@ -37,6 +37,26 @@ export function WizardBook({c,d,spells,change}:{c:Character;d:DerivedSheet;spell
      })}
      <details><summary>Bejegyzések · {book.length}</summary>{book.map(id=><div key={id}>{name(id)}{rituals.includes(id)?" · rituálé":""}</div>)}</details>
    </fieldset>
+   {l.n>=18&&<fieldset><legend>Varázslat-mesterség</legend>
+     <small>Mindig előkészítve · Alapszinten korlátlanul, varázshely nélkül.</small>
+     {[1,2].map(rank=>{
+       const current=mastery.find(id=>pool.some(s=>s.id===id&&s.level===rank));
+       return <div key={rank}>
+         {current&&<p>{rank}. szint · {name(current)}</p>}
+         {(!current||c.wizardMasterySwap)&&picker(rank+". szint · "+(current?"Csere hosszú pihenő után":"Egy akciós varázslat"),
+           pool.filter(s=>s.level===rank&&eligible(s)&&s.id!==current),s=>{
+             if(window.confirm(s.name+" · "+(current?"Ezt követően a következő hosszú pihenőig nem cserélhetsz újra.":"Választod a varázslatot?")))change(prev=>selectWizardSpecial(prev,spells,s.id));
+           })}
+       </div>;
+     })}
+   </fieldset>}
+   {l.n>=20&&<fieldset><legend>Védjegyvarázslatok · {signatures.length}/2</legend>
+     {signatures.map(id=><p key={id}>{name(id)} · {c.wizardSignatureSpent?.includes(id)?"Pihenő szükséges":"1 ingyenes használat"}</p>)}
+     {signatures.length<2&&picker("3. szintű varázslat",pool.filter(s=>s.level===3&&eligible(s)&&!signatures.includes(s.id)),s=>{
+       if(window.confirm(s.name+" · Véglegesen védjegyvarázslatnak választod?"))change(prev=>selectWizardSpecial(prev,spells,s.id));
+     })}
+     <small>Mindig előkészítve · Rövid vagy hosszú pihenő után újra használhatók.</small>
+   </fieldset>}
    <fieldset><legend>Előkészítés · {prepared.length}/{l.prepared}</legend>
      {prepared.map(id=><div key={id}>{name(id)} {(c.wizardSwap||c.wizardPrepareOpen)&&<button type="button" onClick={()=>replace(id===old?"":id)}>{id===old?"Mégse":"Csere"}</button>}</div>)}
      {(swap||prepared.length<l.prepared)&&picker(swap?name(old)+" helyett…":"Előkészítés a könyvből",free,s=>{

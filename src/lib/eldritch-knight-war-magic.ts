@@ -5,7 +5,8 @@ import { eldritchKnightLevel, isWizardSpell } from "./eldritch-knight-spellbook"
 
 export function eldritchKnightAttackCount(level: number): number { return level >= 20 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1; }
 export function hasEldritchKnightWarMagic(c: Character): boolean { return c.subclasses?.fighter === "eldritch-knight" && eldritchKnightLevel(c) >= 7; }
-export function isOneActionCastingTime(time: string): boolean { return /^(?:1\s+)?(?:akció|action)(?:\s*\(1\s+(?:akció|action)\))?$/i.test(time.trim()); }
+import {isOneActionCastingTime} from "./actionCastingTime";
+export {isOneActionCastingTime};
 export function isEldritchKnightWarMagicCantrip(c: Character, s: SpellRule): boolean { return hasEldritchKnightWarMagic(c) && s.level === 0 && isWizardSpell(s) && isOneActionCastingTime(s.castingTime) && (c.fighterEldritchKnightCantripIds ?? []).includes(s.id); }
 export function isEldritchKnightImprovedWarMagicSpell(c: Character, s: SpellRule): boolean { return c.subclasses?.fighter === "eldritch-knight" && eldritchKnightLevel(c) >= 18 && (s.level === 1 || s.level === 2) && isWizardSpell(s) && isOneActionCastingTime(s.castingTime) && (c.fighterEldritchKnightPreparedSpellIds ?? []).includes(s.id); }
 export function eldritchKnightAttackActionState(c: Character, src: EldritchKnightAttackSource): EldritchKnightAttackAction | undefined { return c.fighterEldritchKnightAttackActions?.[src]; }
