@@ -1,6 +1,6 @@
 
 import {describe,it,expect} from "vitest";
-import {computeVision,normalizeSenses,explore,inRegion,MEMORY_GRID,normalizeMemory} from "./battlemapVision";
+import {pactObserver,computeVision,normalizeSenses,explore,inRegion,MEMORY_GRID,normalizeMemory} from "./battlemapVision";
 import {createTerrain} from "./battlemapTerrain";
 import {createLight} from "./battlemapLighting";
 import type {MapToken} from "./battlemapTokens";
@@ -36,4 +36,16 @@ describe("native VTT vision",()=>{
     const second=explore(first,[],size);expect(second).toBe(first);
     expect(normalizeMemory([0,0,-1,MEMORY_GRID**2,"1"])).toEqual([0]);
   });
+});
+
+it("applies pact senses only to the linked observer without overwriting map settings",()=>{
+ const hero={linkedMiniId:"hero",prayers:["devil","witch"]};
+ const t=token("hero",100,100,{senses:normalizeSenses({darkvision:150})});
+ const seen=pactObserver(t,hero);
+ expect(seen.senses).toMatchObject({darkvision:150,truesight:60});
+ expect(t.senses?.truesight).toBe(0);
+ expect(pactObserver(t,{...hero,linkedMiniId:"other"})).toBe(t);
+ expect(pactObserver({...t,senses:undefined},hero).senses?.darkvision).toBe(120);
+ const hidden=token("hidden",200,100,{invisible:true});
+ expect(computeVision(seen,[t,hidden],[],[],size,grid,"night").detections.get("hidden")).toBe("truesight");
 });

@@ -346,6 +346,8 @@ export interface Character {
   bond?:import("./bonds").Bond;
   familiar?:import("./bonds").Familiar;
   prayers?:string[];
+  gazeTarget?:string; gazeTurns?:number;
+  pageNames?:string[]; pageSpent?:boolean;
   mindTarget?:string;
   awakenedRounds?:number;
   mindEdge?:boolean;
@@ -555,7 +557,7 @@ export interface Character {
   divineInterventionCooldown?: number;
   warGodsBlessing?: { shieldOfFaith?: { targetName: string; targetIsSelf: boolean; roundsRemaining: number }; spiritualWeapon?: { location: string; roundsRemaining: number } };
   /** The currently active concentration spell, if any. */
-  concentrationSpell?: { hexAbility?:string; thrallHit?:boolean; psychicCast?:boolean; extended?:boolean; quarryId?: string; quiverShots?: number; spellId: string; name: string; duration?: string; remainingSeconds?: number; slotLevel?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
+  concentrationSpell?: { hexTokenId?:string; hexAbility?:string; thrallHit?:boolean; psychicCast?:boolean; extended?:boolean; quarryId?: string; quiverShots?: number; spellId: string; name: string; duration?: string; remainingSeconds?: number; slotLevel?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
   /** Active non-concentration spells with a finite, trackable duration. */
   activeSpellEffects?: Array<{ thrallTemp?:number; sharedWithBeast?: boolean; arrowsLeft?: number; spellId: string; name: string; duration?: string; remainingSeconds: number; permanent?: boolean; targetIsSelf?: boolean; damageType?: DamageType; slotLevel?: number; hpBonus?: number; creatureTypes?: Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead">; damageDealt?: number; dailyDamageUsed?: boolean; glyphMode?: "explosive" | "spell"; glyphSpellId?: string; glyphTrigger?: string; glyphTriggered?: boolean }>;
   /** Manually selected or automatically granted defenses affecting this character. */
@@ -1159,6 +1161,7 @@ export function normalizeCharacter(
             ...(typeof r.concentrationSpell.remainingSeconds === "number" && Number.isFinite(r.concentrationSpell.remainingSeconds) && r.concentrationSpell.remainingSeconds > 0
               ? { remainingSeconds: Math.min(86400, Math.floor(r.concentrationSpell.remainingSeconds)) }
               : {}),
+            ...(r.concentrationSpell.spellId==="hex" && typeof r.concentrationSpell.hexTokenId==="string"?{hexTokenId:r.concentrationSpell.hexTokenId.slice(0,100)}:{}),
             ...(r.concentrationSpell.spellId==="hex" && typeof r.concentrationSpell.hexAbility==="string"
               ? {hexAbility:r.concentrationSpell.hexAbility.slice(0,24),thrallHit:r.concentrationSpell.thrallHit===true}:{}),
             ...(r.concentrationSpell.psychicCast===true?{psychicCast:true}:{}),
@@ -1546,6 +1549,9 @@ export function normalizeCharacter(
     pactUsed:picks(r.pactUsed,2).filter(x=>x==="smite"||x==="life"),
     bond:r.bond,familiar:r.familiar,
     prayers:picks(r.prayers,10),
+    gazeTarget:typeof r.gazeTarget==="string"?r.gazeTarget.slice(0,80):undefined,
+    gazeTurns:r.gazeTurns===2?2:r.gazeTurns===1?1:0,
+    pageNames:picks(r.pageNames,10).filter(Boolean),pageSpent:r.pageSpent===true,
     ...(subclasses.warlock==="great-old-one-patron"?{
       mindTarget:typeof r.mindTarget==="string"?r.mindTarget.slice(0,80):undefined,
       awakenedRounds:Math.min(200,normalizeResourceMap({n:r.awakenedRounds}).n??0),

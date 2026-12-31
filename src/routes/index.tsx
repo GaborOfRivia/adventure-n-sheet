@@ -1,5 +1,6 @@
+import {endGazeTurn,pactRange} from "@/lib/pactLinks";
 import {hexAbilities,hexHours,thrallHp,markThrallHit,thrallReady} from "@/lib/oldOne";
-import {OldOnePanel} from "@/components/OldOnePanel";
+import {HexTarget,OldOnePanel} from "@/components/OldOnePanel";
 import {oldLevel,oldSpells,tickBond,sightTarget,silentPact,psychicCast,thoughtShield} from "@/lib/oldOne";
 import {FiendPanel} from "@/components/FiendPanel";
 import {fiendSpells,fiendLevel,luckyRoll,darkLuck} from "@/lib/fiend";
@@ -2327,7 +2328,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     {setPactHit(null);setSmiteHit(null);}
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
-    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickBond(current),
+    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
       ...(current.concentrationSpell?.thrallHit?{concentrationSpell:{...current.concentrationSpell,thrallHit:false}}:{}),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
@@ -3380,6 +3381,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const extended=mods.includes("extended");
     const seconds=extended&&duration?Math.min(86400,duration*2):duration;
     const element=mods.includes("transmuted");
+    if(pactCast)spell={...spell,range:pactRange(character,spell)};
     const distance=spell.range.match(/^(\d+)\s*(láb|ft\.?|mérföld)/i);
     const reach=mods.includes("distant")?(/érintés|touch/i.test(spell.range)?"30 láb":distance&&(Number(distance[1])>=5||distance[2]==="mérföld")?Number(distance[1])*2+" "+distance[2]:undefined):undefined;
     if(mods.includes("distant")&&!reach){setRollError("Ez a hatótáv nem növelhető.");return;}
@@ -3456,8 +3458,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const thrall=temp!==undefined&&window.confirm("Szolga teremtése · 1 perc koncentráció nélkül · "+temp+" ideiglenes ÉP. A Mégse a szokásos idézést választja.");
     if(thrall)spell={...spell,concentration:false,duration:"1 perc"};
     let hexAbility:string|undefined;
-    if(spell.id==="hex"&&oldLevel(character)>=10){
-      const choice=window.prompt("Tiltott átok · Add meg a tulajdonság számát!\n"+hexAbilities.map((a,i)=>(i+1)+" · "+a).join("\n"));
+    if(spell.id==="hex"&&warlockLevel(character)>0){
+      if(character.turnActionUsage?.bonusAction){setSpellCastNotice("A bónuszakciódat már felhasználtad.");return;}
+      const choice=window.prompt("Rontás · Add meg a tulajdonság számát!\n"+hexAbilities.map((a,i)=>(i+1)+" · "+a).join("\n"));
       if(!choice||! /^[1-6]$/.test(choice.trim()))return;
       hexAbility=hexAbilities[Number(choice)-1];
       spell={...spell,concentration:true,duration:hexHours(slot?.level??1)+" óra"};
@@ -3595,7 +3598,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               ...(["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "gate"].includes(spell.id) ? { targetLimit: 1 } : {}),
               ...(["enhance-ability", "hold-person"].includes(spell.id) ? { targetLimit: 1 + Math.max(0, effectiveLevel - 2) } : {}),
               ...(spell.id === "banishment" ? { targetLimit: 1 + Math.max(0, effectiveLevel - 4) } : {}),
-              ...(previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
+              ...(!hexAbility && previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
                 ? { targetNames: spell.id === "beacon-of-hope" ? previousConcentration.targetNames : previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, effectiveLevel - 1) : ["enhance-ability", "hold-person"].includes(spell.id) ? 1 + Math.max(0, effectiveLevel - 2) : ["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake"].includes(spell.id) ? 1 : spell.id === "banishment" ? 1 + Math.max(0, effectiveLevel - 4) : 20) }
                 : {}),
             }
@@ -3639,6 +3642,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         if (refreshedEffect) activeDefenses = syncSpellDefenses(activeDefenses, refreshedEffect);
         return {
           ...current,
+          ...(hexAbility?{turnActionUsage:{action:false,reaction:false,...current.turnActionUsage,bonusAction:true}}:{}),
           ...(spell.concentration ? { concentrationSpell: nextConcentration } : {}),
           ...(timedDurationSeconds ? { activeSpellEffects: nextEffects } : {}),
           ...(spell.id === "aid" && refreshedEffect?.targetIsSelf
@@ -3745,7 +3749,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         setSpellCastNotice("Pokoli életerő · 12 ideiglenes ÉP. A magasabb érték marad.");
       } else if(spell.id==="eldritch-blast"){
         const count=1+[5,11,17].filter(n=>totalCharacterLevel>=n).length;
-        const range=120+(character.prayers?.includes("spear:"+spell.id)?30*warlockLevel(character):0);
+        const range=Number.parseInt(spell.range,10)||120;
         const push=character.prayers?.includes("repel:"+spell.id)?" · Nagy vagy kisebb célpontot 10 lábbal eltolhatsz.":"";
         for(let i=1;i<=count;i++){
           const label="Túlvilági csapás · "+i+"/"+count+" · "+range+" láb";
@@ -3791,6 +3795,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             })
           : null;
         if (spell.saveOrAttack?.type === "attack" && !attackResult) return;
+        if(pactCast&&attackResult&&attackResult.natural!==1&&character.prayers?.includes("repel:"+spell.id))setSpellCastNotice("Taszító csapás · Találatkor a Nagy vagy kisebb célpontot legfeljebb 10 lábbal eltolhatod.");
         const twoStage = (spell.id==="ice-knife"||spell.id==="lightning-arrow") && spell.secondaryDamage;
         const secondaryUpcast = spell.secondaryDamage?.upcast;
         const secondaryFormula = spell.secondaryDamage
@@ -11295,7 +11300,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 }}/>}
               {warlockLevel(character)>0&&<PactBookPanel c={character} change={setCharacter} spells={contentSpells} busy={!rollReady||pendingRolls>0}
                 cast={spell=>void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,false,false,"arcanum")}/>}
-              {warlockLevel(character)>0&&<PrayerPanel invoke={(id,spellId,familiar)=>{
+              {warlockLevel(character)>0&&<PrayerPanel cha={derived.abilities.cha.modifier} invoke={(id,spellId,familiar)=>{
             const spell=contentSpells.find(s=>s.id===spellId);
             if(spell)void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,false,false,id,familiar);
           }} c={character} change={setCharacter} spells={contentSpells} feats={feats} known={knownIds}/>}
@@ -11385,7 +11390,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                                 <p>{spell.description || "Ehhez a varázslathoz még nincs leírás."}</p>
                                 <div className="ddb-spellbook-metadata">
                                   <span>Varázslási idő: {spell.castingTime}</span>
-                                  <span>Hatótáv: {spell.range}</span>
+                                  <span>Hatótáv: {pactRange(character,spell)}</span>
                                   <span>Időtartam: {spell.duration ?? "—"}</span>
                                   <span>Összetevők: {[
                                     spell.components.verbal ? "V" : "",
@@ -11424,7 +11429,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                                 <p>{spell.description || "Ehhez a varázslathoz még nincs leírás."}</p>
                                 <div className="ddb-spellbook-metadata">
                                   <span>Varázslási idő: {spell.castingTime}</span>
-                                  <span>Hatótáv: {spell.range}</span>
+                                  <span>Hatótáv: {pactRange(character,spell)}</span>
                                   <span>Időtartam: {spell.duration ?? "—"}</span>
                                   <span>Összetevők: {[spell.components.verbal ? "V" : "", spell.components.somatic ? "S" : "", spell.components.material ? "M" : ""].filter(Boolean).join(", ") || "—"}{spell.components.material && spell.components.materialDescription ? ` · ${spell.components.materialDescription}` : ""}</span>
                                   <span>{spell.concentration ? "Összpontosítást igényel" : "Nem igényel összpontosítást"}</span>
@@ -11479,7 +11484,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                             <p>{spell.description || "Ehhez a varázslathoz még nincs leírás."}</p>
                             <div className="ddb-spellbook-metadata">
                               <span>Varázslási idő: {spell.castingTime}</span>
-                              <span>Hatótáv: {spell.range}</span>
+                              <span>Hatótáv: {pactRange(character,spell)}</span>
                               <span>Időtartam: {spell.duration ?? "—"}</span>
                               <span>Összetevők: {components || "—"}{spell.components.material && spell.components.materialDescription ? " · " + spell.components.materialDescription : ""}</span>
                               <span>{spell.concentration ? "Összpontosítást igényel" : "Nem igényel összpontosítást"}</span>
@@ -12182,8 +12187,12 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               </>}
             </div>}
             {archLevel(character)>=10&&archNotice&&<button type="button" onClick={()=>setArchNotice("")}>{archNotice} ×</button>}
+            {warlockLevel(character)>0&&character.concentrationSpell?.spellId==="hex"&&<HexTarget
+              key={character.concentrationSpell.hexTokenId??character.concentrationSpell.targetNames?.[0]??""}
+              c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
+              roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
             {oldLevel(character)>=3&&<OldOnePanel hit={async()=>{
-              if(!rollReady||!thrallReady(character)||!window.confirm("A szolga ebben a körben először találta el a Hex célpontját?"))return;
+              if(!rollReady||!thrallReady(character)||!window.confirm("A szolga ebben a körben először találta el ezt a célpontot? "+(character.concentrationSpell?.targetNames?.[0]??"Hex célpontja")))return;
               const hit=await performRoll("1d6","Szolga teremtése · pszichikai sebzés","damage");
               if(hit)setCharacter(markThrallHit);
             }} c={character} d={derived} spells={contentSpells} change={setCharacter}/>}

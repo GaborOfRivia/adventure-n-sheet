@@ -1,4 +1,4 @@
-import {thrallReady} from "@/lib/oldOne";
+import {assignHex,thrallReady} from "@/lib/oldOne";
 import {hasIncapacitatingCondition} from "@/lib/engine";
 import {recentTargets} from "./monkTargets";
 import {useState,type Dispatch,type SetStateAction} from "react";
@@ -55,7 +55,38 @@ export function OldOnePanel({c,d,change,spells,hit}:Props){
    const amount=Number(window.prompt("A szolgát ért sebzés"));
    if(Number.isSafeInteger(amount)&&amount>0)change(prev=>({...prev,activeSpellEffects:prev.activeSpellEffects?.map(e=>e.spellId===servant.spellId&&e.thrallTemp!==undefined?{...e,thrallTemp:Math.max(0,e.thrallTemp-amount)}:e)}));
  }}>Ideiglenes ÉP csökkentése</button>
- {hex?<button type="button" disabled={!thrallReady(c)} onClick={hit}>{hex.thrallHit?"Ebben a körben már felhasználtad":"Hex · első találat +1d6 pszichikai"}</button>:<small>Az extra sebzéshez aktív Hex kell.</small>}</>:<small>Idézéskor választható · 1 perc koncentráció nélkül · {n+cha} ideiglenes ÉP</small>}
+ {hex?<button type="button" disabled={!thrallReady(c)} onClick={hit}>{hex.thrallHit?"Ebben a körben már felhasználtad":"Rontás · első találat +1d6 pszichikai"}</button>:<small>Az extra sebzéshez aktív Rontás kell.</small>}</>:<small>Idézéskor választható · 1 perc koncentráció nélkül · {n+cha} ideiglenes ÉP</small>}
  </fieldset>}
  </details>;
+}
+
+export function HexTarget({c,change,roll,busy}:Pick<Props,"c"|"change">&{roll:(crit:boolean)=>void;busy:boolean}){
+ const [id,select]=useState("");
+ const [name,edit]=useState("");
+ const rows=recentTargets(c.linkedMiniId);
+ const selected=rows.find(row=>row.id===id);
+ const target=id?selected?.name??"":name.trim();
+ const previous=c.concentrationSpell?.targetNames?.[0];
+ const blocked=busy||(!previous&&!!selected&&selected.distance>90)||hasIncapacitatingCondition(c.conditions)||!!(previous&&c.turnActionUsage?.bonusAction);
+ function apply(){
+   if(previous&&!window.confirm(previous+" egy korábbi körben 0 ÉP-re esett? Az átok áthelyezése egy bónuszakcióba kerül. Új célpont: "+target))return;
+   change(current=>current.concentrationSpell!==c.concentrationSpell||hasIncapacitatingCondition(current.conditions)
+     ?current:assignHex(current,target,!!previous,selected?.id));
+ }
+ return <details className="book-management">
+   <summary>Rontás · {previous??"Célpont rögzítése"}</summary>
+   <p>{c.concentrationSpell?.hexAbility} · {oldLevel(c)>=10?"Hátrány a próbákra és a mentődobásokra":"Hátrány a próbákra"}</p>
+   {previous&&<div>
+     <button type="button" disabled={busy} onClick={()=>roll(false)}>Találat · +1d6 nekrotikus</button>
+     <button type="button" disabled={busy} onClick={()=>roll(true)}>Kritikus · +2d6</button>
+   </div>}
+   {(rows.length>0||id)&&<select aria-label="Az átok célpontja" value={id} onChange={e=>select(e.target.value)}>
+     <option value="">Kézi megadás</option>
+     {rows.map(row=><option key={row.id} value={row.id} disabled={!previous&&row.distance>90}>{row.name} · {Math.ceil(row.distance)} láb</option>)}
+   </select>}
+   {!id&&<input maxLength={80} aria-label="Az átkozott lény neve" value={name} onChange={e=>edit(e.target.value)}/>}
+   <button type="button" disabled={blocked||assignHex(c,target,!!previous,selected?.id)===c} onClick={apply}>
+     {previous?"Áthelyezés · bónuszakció":"Célpont rögzítése"}
+   </button>
+ </details>
 }

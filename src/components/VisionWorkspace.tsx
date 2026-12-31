@@ -1,17 +1,17 @@
 
 import {useEffect,useId,useMemo,useState} from "react";
-import {computeVision,explore,MEMORY_GRID,normalizeMemory,normalizeSenses,SENSES,type Vision} from "./battlemapVision";
+import {pactObserver,computeVision,explore,MEMORY_GRID,normalizeMemory,normalizeSenses,SENSES,type Vision} from "./battlemapVision";
 import {projectMapPoint,type Dimensions,type MapCamera,type Point,type View} from "./battlemapMath";
 import type {MapToken} from "./battlemapTokens";
 import type {MapLight} from "./battlemapLighting";
 import type {TerrainObject} from "./battlemapTerrain";
-type Args={key:string|null;tokens:MapToken[];terrain:TerrainObject[];lights:MapLight[];size:Dimensions|null;grid:number;mode:"day"|"dusk"|"night"};
-export function useVision({key,tokens,terrain,lights,size,grid,mode}:Args){
+type Args={hero?:Parameters<typeof pactObserver>[1];key:string|null;tokens:MapToken[];terrain:TerrainObject[];lights:MapLight[];size:Dimensions|null;grid:number;mode:"day"|"dusk"|"night"};
+export function useVision({hero,key,tokens,terrain,lights,size,grid,mode}:Args){
   const [viewer,setViewer]=useState(""),[remember,setRemember]=useState(true);
   const [memory,setMemory]=useState<{key:string;cells:number[]}>({key:"",cells:[]});
   const observer=tokens.find(t=>t.id===viewer);
   const storageKey=key&&observer?"ans.vtt.vision."+JSON.stringify([key,observer.id]):"";
-  const vision=useMemo(()=>observer&&size?computeVision(observer,tokens,terrain,lights,size,grid,mode):null,[observer,tokens,terrain,lights,size,grid,mode]);
+  const vision=useMemo(()=>observer&&size?computeVision(pactObserver(observer,hero),tokens,terrain,lights,size,grid,mode):null,[hero,observer,tokens,terrain,lights,size,grid,mode]);
   const cells=memory.key===storageKey?memory.cells:[];
   useEffect(()=>{setViewer("");},[key]);
   useEffect(()=>{

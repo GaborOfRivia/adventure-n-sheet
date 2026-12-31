@@ -62,3 +62,14 @@ export function explore(previous:readonly number[],regions:Region[],size:Dimensi
   return seen.size===previous.length?previous as number[]:[...seen].sort((a,b)=>a-b);
 }
 export function normalizeMemory(raw:unknown):number[]{return Array.isArray(raw)?[...new Set(raw.filter(n=>Number.isInteger(n)&&n>=0&&n<MEMORY_GRID**2))]:[];}
+
+// Apply only to the current observer. Never write class bonuses into map data.
+export function pactObserver(t:MapToken,hero?:{linkedMiniId?:string;prayers?:string[]}):MapToken{
+  if(!hero?.linkedMiniId||hero.linkedMiniId!==t.id)return t;
+  const devil=hero.prayers?.includes("devil"),witch=hero.prayers?.includes("witch");
+  if(!devil&&!witch)return t;
+  const senses=normalizeSenses(t.senses);
+  if(devil)senses.darkvision=Math.max(120,senses.darkvision);
+  if(witch)senses.truesight=Math.max(60,senses.truesight);
+  return {...t,senses};
+}
