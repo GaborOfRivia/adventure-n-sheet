@@ -100,3 +100,28 @@ it("tracks the servant separately from Hex across saves",()=>{
  expect(saved.concentrationSpell?.hexAbility).toBe("Erő");
  expect(thrallReady(saved)).toBe(false);
 });
+
+import {assignHex} from "./oldOne";
+it("records Hex after casting and transfers it without refreshing concentration or thrall damage",()=>{
+ const c:Character={...make(14),turnActionUsage:{action:true,bonusAction:true,reaction:false},
+   concentrationSpell:{spellId:"hex",name:"Hex",remainingSeconds:123,hexAbility:"Erő",thrallHit:true}};
+ const first=assignHex(c," Goblin ",false,"a");
+ expect(first.concentrationSpell?.targetNames).toEqual(["Goblin"]);
+ expect(assignHex(first,"B",true)).toBe(first);
+ const later={...first,turnActionUsage:undefined};
+ expect(assignHex(later,"B",false)).toBe(later);
+ expect(assignHex(later,"Goblin",true,"a")).toBe(later);
+ const next=assignHex(later,"Goblin",true,"b");
+ expect(next.turnActionUsage?.bonusAction).toBe(true);
+ expect(normalizeCharacter(next)?.concentrationSpell).toMatchObject({...c.concentrationSpell,hexTokenId:"b",targetNames:["Goblin"]});
+ expect(assignHex(c," ",false)).toBe(c);
+});
+
+it("tracks ordinary Hex before a patron is chosen and rejects expired or replaced spells",()=>{
+ const c={...make(1),subclasses:{},concentrationSpell:{spellId:"hex",name:"Rontás",remainingSeconds:60}};
+ expect(assignHex(c,"A",false).concentrationSpell?.targetNames).toEqual(["A"]);
+ for(const spell of [{...c.concentrationSpell,remainingSeconds:0},{...c.concentrationSpell,spellId:"bless"}]){
+   const inactive={...c,concentrationSpell:spell};
+   expect(assignHex(inactive,"A",false)).toBe(inactive);
+ }
+});

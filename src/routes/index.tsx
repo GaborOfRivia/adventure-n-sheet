@@ -1,5 +1,5 @@
 import {hexAbilities,hexHours,thrallHp,markThrallHit,thrallReady} from "@/lib/oldOne";
-import {OldOnePanel} from "@/components/OldOnePanel";
+import {HexTarget,OldOnePanel} from "@/components/OldOnePanel";
 import {oldLevel,oldSpells,tickBond,sightTarget,silentPact,psychicCast,thoughtShield} from "@/lib/oldOne";
 import {FiendPanel} from "@/components/FiendPanel";
 import {fiendSpells,fiendLevel,luckyRoll,darkLuck} from "@/lib/fiend";
@@ -3456,8 +3456,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const thrall=temp!==undefined&&window.confirm("Szolga teremtése · 1 perc koncentráció nélkül · "+temp+" ideiglenes ÉP. A Mégse a szokásos idézést választja.");
     if(thrall)spell={...spell,concentration:false,duration:"1 perc"};
     let hexAbility:string|undefined;
-    if(spell.id==="hex"&&oldLevel(character)>=10){
-      const choice=window.prompt("Tiltott átok · Add meg a tulajdonság számát!\n"+hexAbilities.map((a,i)=>(i+1)+" · "+a).join("\n"));
+    if(spell.id==="hex"&&warlockLevel(character)>0){
+      if(character.turnActionUsage?.bonusAction){setSpellCastNotice("A bónuszakciódat már felhasználtad.");return;}
+      const choice=window.prompt("Rontás · Add meg a tulajdonság számát!\n"+hexAbilities.map((a,i)=>(i+1)+" · "+a).join("\n"));
       if(!choice||! /^[1-6]$/.test(choice.trim()))return;
       hexAbility=hexAbilities[Number(choice)-1];
       spell={...spell,concentration:true,duration:hexHours(slot?.level??1)+" óra"};
@@ -3595,7 +3596,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               ...(["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake", "gate"].includes(spell.id) ? { targetLimit: 1 } : {}),
               ...(["enhance-ability", "hold-person"].includes(spell.id) ? { targetLimit: 1 + Math.max(0, effectiveLevel - 2) } : {}),
               ...(spell.id === "banishment" ? { targetLimit: 1 + Math.max(0, effectiveLevel - 4) } : {}),
-              ...(previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
+              ...(!hexAbility && previousConcentration?.spellId === spell.id && previousConcentration.targetNames?.length
                 ? { targetNames: spell.id === "beacon-of-hope" ? previousConcentration.targetNames : previousConcentration.targetNames.slice(0, ["bless", "bane"].includes(spell.id) ? 3 + Math.max(0, effectiveLevel - 1) : ["enhance-ability", "hold-person"].includes(spell.id) ? 1 + Math.max(0, effectiveLevel - 2) : ["protection-from-energy", "locate-creature", "scrying", "bestow-curse", "clairvoyance", "silence", "insect-plague", "blade-barrier", "summon-celestial", "locate-object", "control-water", "find-the-path", "sunbeam", "dispel-evil-and-good", "control-weather", "earthquake"].includes(spell.id) ? 1 : spell.id === "banishment" ? 1 + Math.max(0, effectiveLevel - 4) : 20) }
                 : {}),
             }
@@ -3639,6 +3640,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         if (refreshedEffect) activeDefenses = syncSpellDefenses(activeDefenses, refreshedEffect);
         return {
           ...current,
+          ...(hexAbility?{turnActionUsage:{action:false,reaction:false,...current.turnActionUsage,bonusAction:true}}:{}),
           ...(spell.concentration ? { concentrationSpell: nextConcentration } : {}),
           ...(timedDurationSeconds ? { activeSpellEffects: nextEffects } : {}),
           ...(spell.id === "aid" && refreshedEffect?.targetIsSelf
@@ -12182,8 +12184,12 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               </>}
             </div>}
             {archLevel(character)>=10&&archNotice&&<button type="button" onClick={()=>setArchNotice("")}>{archNotice} ×</button>}
+            {warlockLevel(character)>0&&character.concentrationSpell?.spellId==="hex"&&<HexTarget
+              key={character.concentrationSpell.hexTokenId??character.concentrationSpell.targetNames?.[0]??""}
+              c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
+              roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
             {oldLevel(character)>=3&&<OldOnePanel hit={async()=>{
-              if(!rollReady||!thrallReady(character)||!window.confirm("A szolga ebben a körben először találta el a Hex célpontját?"))return;
+              if(!rollReady||!thrallReady(character)||!window.confirm("A szolga ebben a körben először találta el ezt a célpontot? "+(character.concentrationSpell?.targetNames?.[0]??"Hex célpontja")))return;
               const hit=await performRoll("1d6","Szolga teremtése · pszichikai sebzés","damage");
               if(hit)setCharacter(markThrallHit);
             }} c={character} d={derived} spells={contentSpells} change={setCharacter}/>}

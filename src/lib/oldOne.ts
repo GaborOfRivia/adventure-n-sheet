@@ -79,3 +79,18 @@ export function markThrallHit(c:Character):Character{
  return thrallReady(c)&&c.concentrationSpell
    ? {...c,concentrationSpell:{...c.concentrationSpell,thrallHit:true}} : c;
 }
+
+export function assignHex(c:Character, name:string, previousFellOnEarlierTurn:boolean, tokenId?:string):Character {
+ const hex=c.concentrationSpell;
+ const target=name.trim().slice(0,80);
+ if(!c.classLevels.some(row=>row.classId==="warlock"&&row.level>0) || hex?.spellId!=="hex" || !target || (hex.remainingSeconds??1)<=0)return c;
+ const previous=hex.targetNames?.[0];
+ if(previous){
+   if(!previousFellOnEarlierTurn || c.turnActionUsage?.bonusAction)return c;
+   if(tokenId && hex.hexTokenId ? tokenId===hex.hexTokenId : previous===target)return c;
+ }
+ return {...c,
+   ...(previous?{turnActionUsage:{action:false,reaction:false,...c.turnActionUsage,bonusAction:true}}:{}),
+   concentrationSpell:{...hex,targetNames:[target],hexTokenId:tokenId}
+ };
+}
