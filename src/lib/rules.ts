@@ -90,7 +90,7 @@ const MONK_PHB_CONTENT: ContentPack = contentPackSchema.parse(monkPhbContentData
 export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
   ...BASE_SRD_CONTENT,
   classes: BASE_SRD_CONTENT.classes.map((rule) =>
-    rule.id==="wizard"?{...rule,source:"PHB2024",features:wizardFeatures}:
+    rule.id==="wizard"?{...rule,source:"2024 PHB",features:wizardFeatures}:
     rule.id === "rogue" ? rogue : rule.id === "ranger" ? ranger : rule.id === "paladin" ? paladin : rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule.id === "monk" ? MONK_PHB_CONTENT.classes[0] ?? rule : rule,
   ).map(rule=>({...rule,features:rule.features.map(f=>{
     const names:Record<string,string>={"weapon-mastery":"Fegyvermesterség","fighting-style":"Harci stílus","unarmored-defense":"Páncél nélküli védelem",evasion:"Elkerülés"};
