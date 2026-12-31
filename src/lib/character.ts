@@ -363,6 +363,9 @@ export interface Character {
   archSpent?:number;
   archVeil?:boolean;
   archWardSpent?:boolean;
+  arcaneWard?:number;
+  abjurerSpells?:string[];
+  breakerSlot?:string;
   wizardMastery?:string[];
   wizardSignatures?:string[];
   wizardSignatureSpent?:string[];
@@ -1580,6 +1583,9 @@ export function normalizeCharacter(
     archSpent:normalizeResourceMap({n:r.archSpent}).n??0,
     archVeil:r.archVeil===true,
     archWardSpent:r.archWardSpent===true,
+    arcaneWard:typeof r.arcaneWard==="number"&&Number.isSafeInteger(r.arcaneWard)?Math.max(0,Math.min(50,r.arcaneWard)):undefined,
+    abjurerSpells:picks(r.abjurerSpells,9),
+    breakerSlot:typeof r.breakerSlot==="string"&&/^(pact-slot|spell-slot-[3-9])$/.test(r.breakerSlot)?r.breakerSlot:undefined,
     wizardMastery:picks(r.wizardMastery,2),wizardSignatures:picks(r.wizardSignatures,2),
     wizardSignatureSpent:picks(r.wizardSignatureSpent,2),wizardMasterySwap:r.wizardMasterySwap===true,
     wizardTricks:picks(r.wizardTricks,5),wizardLearned:picks(r.wizardLearned,44),

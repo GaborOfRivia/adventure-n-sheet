@@ -1,3 +1,5 @@
+import {abjurer,abjuration,breakers,wardCast} from "@/lib/abjurer";
+import {AbjurerPanel} from "@/components/AbjurerPanel";
 import {WizardBook} from "@/components/WizardBook";
 import {wizardBook,wizardFreeCast,spendSignature} from "@/lib/wizard";
 import {endGazeTurn,pactRange} from "@/lib/pactLinks";
@@ -3401,6 +3403,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
        setRollError("A kiválasztott metamágia most nem használható. Ellenőrizd a varázslatot és a pontokat.");return;
     }
     if(element)spell={...spell,damageType:metaElement};
+    if(abjurer(character)>=10&&spell.id==="dispel-magic"&&!asRitual&&!scroll&&!character.turnActionUsage?.bonusAction&&
+      window.confirm("Varázstörő · Bónuszakcióként mondod el? A Mégse a normál akciót választja."))spell={...spell,castingTime:"1 bónuszakció"};
     const standardPrayer=(wizardIds.has(spell.id)||pactCast||mageCast||quick||scroll||tricks.has(spell.id)||rangerIds.has(spell.id)||paladinIds.has(spell.id)||blessedIds.has(spell.id)||elderAction)&&
       !viaDivineIntervention&&!viaMantleOfMajesty&&!viaNaturalRecovery&&!warMagicAttackSource&&!normalEldritchKnightActionSpell;
     const wildBonus=!!wildLevel(character)&&!!character.wildQuick&&isOneActionCastingTime(spell.castingTime);
@@ -3446,6 +3450,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       return;
     }
     if(poolId&&spell.id==="summon-fey")spell=feySpell(character,spell,briefFey);
+    if(slot&&abjurer(character)>=10&&breakers.includes(spell.id)&&character.breakerSlot){
+      setRollError("Előbb rögzítsd az előző megszakítás eredményét a Védelmező panelen.");return;
+    }
     if(scroll){
       const dc=scrollDC(spell.level);
       if(dc){
@@ -3540,6 +3547,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if (useFreeGuidingBolt && starMapResource) spendFeatureResource(starMapResource);
     if (slot) {
       spendSpellSlot(slot);
+      if(abjurer(character)>=10&&breakers.includes(spell.id))setCharacter(prev=>({...prev,breakerSlot:slot.id}));
+      if(abjurer(character)>=3&&abjuration(spell)&&(character.arcaneWard!==undefined||window.confirm("Létrehozod az Arkán védőburkot?"))){
+        setCharacter(prev=>wardCast(prev,slot.level,derived.abilities.int.modifier));
+      }
       if(mageCast&&wildLevel(character))triggerWild(false);
       if (canTriggerBeguilingMagic(bardLevel, character.subclasses?.bard, spell.level, spell.school, true)) {
         setBeguilingMagicPendingSpell(spellDisplayName(spell));
@@ -4268,7 +4279,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       const opening=assassination(character,sneakPlan.first,sneakPlan.before);
       const openingEdge=kind==="initiative"&&opening.initiative||kind==="attack"&&opening.advantage;
       const psychicSave=kind==="save"&&!isConcentrationSave&&mindWard&&aberrantLevel(character)>=6;
-      const mageEdge=isConcentrationSave&&character.prayers?.includes("mind")||psychicSave||target==="attack.innate"||isConcentrationSave&&character.concentrationSpell?.extended;
+      const spellGuard=abjurer(character)>=14&&kind==="save"&&!isConcentrationSave&&target.startsWith("save.")&&window.confirm("Varázslat ellen teszel mentődobást? Ilyenkor előnyöd van.");
+      const mageEdge=spellGuard||isConcentrationSave&&character.prayers?.includes("mind")||psychicSave||target==="attack.innate"||isConcentrationSave&&character.concentrationSpell?.extended;
       const rollAdjustments = mageEdge?[...derived.rollAdjustments,{type:"advantage" as const,on:target,source:"Mágus"}]:openingEdge?[...derived.rollAdjustments,{type:"advantage" as const,on:target,source:"Orgyilkosság"}]:aimed?[...derived.rollAdjustments,{type:"advantage" as const,on:target,source:"Biztos célzás"}]:holyWard?[...derived.rollAdjustments,{type:"advantage" as const,on:target,source:"Szent ragyogás"}]:kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true
         ? [...derived.rollAdjustments, { type: "advantage" as const, on: "attack", source: "Holdfénylépés" }]
         : derived.rollAdjustments;
@@ -5618,6 +5630,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             setArchNotice("Tündéri védelem · "+taken+" elszenvedett sebzés. A támadót BÖL mentőre kényszerítheted (NF "+dc+"). Kudarcra "+taken+" pszichikai sebzést kap.");
             hpDialog.current?.close();
           }}>Tündéri védelem · Reakció{validHpAmount?" · −"+Math.floor(hpAmount/2)+" ÉP":""}</button>}
+          {abjurer(character)>=14&&<button type="button" disabled={!validHpAmount} onClick={()=>{
+            setCharacter(prev=>adjustHitPoints(prev,maxHp,"damage",Math.floor(hpAmount/2)));
+            hpDialog.current?.close();
+          }}>Varázslat sebzése · ellenállással {validHpAmount?Math.floor(hpAmount/2):"–"} ÉP</button>}
           <div className="combat-hp-buttons">
             {(["damage", "healing"] as const).map(type => {
               const next = type==="damage"&&rogueLevel>=5&&rogueDefense?rogueDamage(character,maxHp,hpAmount,rogueDefense):type==="damage"&&hunterTier>=15?hunterDamage(character,maxHp,hpAmount,hunterType,hunterReact):adjustHitPoints(character, maxHp, type, hpAmount);
@@ -5627,7 +5643,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               </button>;
             })}
           </div>
-          <small>A sebzés először az ideiglenes ÉP-t csökkenti. A gyógyítás a maximális ÉP-ig hat.</small>
+          {abjurer(character)>=3&&character.arcaneWard!==undefined?<small>Arkán védőburok · {character.arcaneWard} ÉP. Az ellenállások után a burok, majd az ideiglenes ÉP fogy.</small>:<small>A sebzés először az ideiglenes ÉP-t csökkenti. A gyógyítás a maximális ÉP-ig hat.</small>}
           <button type="button" className="ddb-secondary-button" onClick={() => hpDialog.current?.close()}>Mégse</button>
         </dialog>
         {!editing&&oldLevel(character)>=10&&shieldNotice&&<button type="button" onClick={()=>setShieldNotice("")}>{shieldNotice} ×</button>}
@@ -11312,6 +11328,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   const spell=contentSpells.find(s=>s.id==="misty-step");
                   if(spell)void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,false,false,"",undefined,mode);
                 }}/>}
+              {abjurer(character)>=3&&<AbjurerPanel c={character} d={derived} change={setCharacter}
+                check={()=>void performRoll("1d20"+signed(derived.abilities.int.modifier+derived.proficiencyBonus),"Varázstörő · Mágia eloszlatása","check")}/>}
               {wizardLevel>0&&<WizardBook c={character} d={derived} spells={contentSpells} change={setCharacter}/>}
               {warlockLevel(character)>0&&<PactBookPanel c={character} change={setCharacter} spells={contentSpells} busy={!rollReady||pendingRolls>0}
                 cast={spell=>void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,false,false,"arcanum")}/>}
