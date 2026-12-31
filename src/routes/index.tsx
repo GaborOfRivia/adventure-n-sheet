@@ -1,3 +1,4 @@
+import {endGazeTurn} from "@/lib/pactLinks";
 import {hexAbilities,hexHours,thrallHp,markThrallHit,thrallReady} from "@/lib/oldOne";
 import {HexTarget,OldOnePanel} from "@/components/OldOnePanel";
 import {oldLevel,oldSpells,tickBond,sightTarget,silentPact,psychicCast,thoughtShield} from "@/lib/oldOne";
@@ -2327,7 +2328,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     {setPactHit(null);setSmiteHit(null);}
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
-    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickBond(current),
+    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
       ...(current.concentrationSpell?.thrallHit?{concentrationSpell:{...current.concentrationSpell,thrallHit:false}}:{}),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
@@ -11297,7 +11298,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 }}/>}
               {warlockLevel(character)>0&&<PactBookPanel c={character} change={setCharacter} spells={contentSpells} busy={!rollReady||pendingRolls>0}
                 cast={spell=>void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,false,false,"arcanum")}/>}
-              {warlockLevel(character)>0&&<PrayerPanel invoke={(id,spellId,familiar)=>{
+              {warlockLevel(character)>0&&<PrayerPanel cha={derived.abilities.cha.modifier} invoke={(id,spellId,familiar)=>{
             const spell=contentSpells.find(s=>s.id===spellId);
             if(spell)void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,false,false,id,familiar);
           }} c={character} change={setCharacter} spells={contentSpells} feats={feats} known={knownIds}/>}

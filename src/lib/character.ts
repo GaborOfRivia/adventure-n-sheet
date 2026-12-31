@@ -346,6 +346,8 @@ export interface Character {
   bond?:import("./bonds").Bond;
   familiar?:import("./bonds").Familiar;
   prayers?:string[];
+  gazeTarget?:string; gazeTurns?:number;
+  pageNames?:string[]; pageSpent?:boolean;
   mindTarget?:string;
   awakenedRounds?:number;
   mindEdge?:boolean;
@@ -1547,6 +1549,9 @@ export function normalizeCharacter(
     pactUsed:picks(r.pactUsed,2).filter(x=>x==="smite"||x==="life"),
     bond:r.bond,familiar:r.familiar,
     prayers:picks(r.prayers,10),
+    gazeTarget:typeof r.gazeTarget==="string"?r.gazeTarget.slice(0,80):undefined,
+    gazeTurns:r.gazeTurns===2?2:r.gazeTurns===1?1:0,
+    pageNames:picks(r.pageNames,10).filter(Boolean),pageSpent:r.pageSpent===true,
     ...(subclasses.warlock==="great-old-one-patron"?{
       mindTarget:typeof r.mindTarget==="string"?r.mindTarget.slice(0,80):undefined,
       awakenedRounds:Math.min(200,normalizeResourceMap({n:r.awakenedRounds}).n??0),

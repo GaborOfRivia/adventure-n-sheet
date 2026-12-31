@@ -65,5 +65,5 @@ export function reconcilePrayers(c:Character):Character{
  const next={...c,pactTricks:tricks};
  const valid:string[]=[];
  for(const key of c.prayers??[])if(valid.length<limits.invocations&&eligible(next,key,valid))valid.push(key);
- return cleanBook(cleanBonds({...next,prayers:valid,...(!valid.includes("tome")?{tomeTricks:[],tomeRituals:[]}: {})}));
+ return cleanBook(cleanBonds({...next,prayers:valid,...(!valid.includes("guard")?{pageNames:[]}:{}),...(!valid.includes("gaze")?{gazeTurns:0,gazeTarget:undefined}:{}),...(!valid.includes("tome")?{tomeTricks:[],tomeRituals:[]}: {})}));
 }
