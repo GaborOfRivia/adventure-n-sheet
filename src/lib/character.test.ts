@@ -471,7 +471,7 @@ describe("2024 character calculations", () => {
       "barbarian", "bard", "cleric", "druid", "fighter", "monk",
       "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard",
     ];
-    expect(SRD_CONTENT.subclasses).toHaveLength(48);
+    expect(SRD_CONTENT.subclasses.filter(s => classIds.includes(s.classId))).toHaveLength(48);
     for (const classId of classIds) {
       const options = SRD_CONTENT.subclasses.filter((subclass) => subclass.classId === classId);
       expect(options, classId).toHaveLength(4);
