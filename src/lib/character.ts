@@ -845,6 +845,7 @@ export function grantsAbilityScoreImprovement(classId: string, classLevel: numbe
 
 /** The 2024 PHB grants an Epic Boon at class level 19 for all twelve core classes. */
 const CORE_2024_CLASS_IDS = [
+  "alchemist",
   "barbarian", "bard", "cleric", "druid", "fighter", "monk",
   "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard",
 ] as const;
