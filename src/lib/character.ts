@@ -555,9 +555,9 @@ export interface Character {
   divineInterventionCooldown?: number;
   warGodsBlessing?: { shieldOfFaith?: { targetName: string; targetIsSelf: boolean; roundsRemaining: number }; spiritualWeapon?: { location: string; roundsRemaining: number } };
   /** The currently active concentration spell, if any. */
-  concentrationSpell?: { psychicCast?:boolean; extended?:boolean; quarryId?: string; quiverShots?: number; spellId: string; name: string; duration?: string; remainingSeconds?: number; slotLevel?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
+  concentrationSpell?: { hexAbility?:string; thrallHit?:boolean; psychicCast?:boolean; extended?:boolean; quarryId?: string; quiverShots?: number; spellId: string; name: string; duration?: string; remainingSeconds?: number; slotLevel?: number; targetIsSelf?: boolean; damageType?: DamageType; targetNames?: string[]; targetLimit?: number };
   /** Active non-concentration spells with a finite, trackable duration. */
-  activeSpellEffects?: Array<{ sharedWithBeast?: boolean; arrowsLeft?: number; spellId: string; name: string; duration?: string; remainingSeconds: number; permanent?: boolean; targetIsSelf?: boolean; damageType?: DamageType; slotLevel?: number; hpBonus?: number; creatureTypes?: Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead">; damageDealt?: number; dailyDamageUsed?: boolean; glyphMode?: "explosive" | "spell"; glyphSpellId?: string; glyphTrigger?: string; glyphTriggered?: boolean }>;
+  activeSpellEffects?: Array<{ thrallTemp?:number; sharedWithBeast?: boolean; arrowsLeft?: number; spellId: string; name: string; duration?: string; remainingSeconds: number; permanent?: boolean; targetIsSelf?: boolean; damageType?: DamageType; slotLevel?: number; hpBonus?: number; creatureTypes?: Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead">; damageDealt?: number; dailyDamageUsed?: boolean; glyphMode?: "explosive" | "spell"; glyphSpellId?: string; glyphTrigger?: string; glyphTriggered?: boolean }>;
   /** Manually selected or automatically granted defenses affecting this character. */
   activeDefenses?: ActiveDefense[];
   featIds?: string[];
@@ -1159,6 +1159,8 @@ export function normalizeCharacter(
             ...(typeof r.concentrationSpell.remainingSeconds === "number" && Number.isFinite(r.concentrationSpell.remainingSeconds) && r.concentrationSpell.remainingSeconds > 0
               ? { remainingSeconds: Math.min(86400, Math.floor(r.concentrationSpell.remainingSeconds)) }
               : {}),
+            ...(r.concentrationSpell.spellId==="hex" && typeof r.concentrationSpell.hexAbility==="string"
+              ? {hexAbility:r.concentrationSpell.hexAbility.slice(0,24),thrallHit:r.concentrationSpell.thrallHit===true}:{}),
             ...(r.concentrationSpell.psychicCast===true?{psychicCast:true}:{}),
             ...(r.concentrationSpell.extended===true?{extended:true}:{}),
           ...(r.concentrationSpell.spellId==="swift-quiver"&&[0,1,2].includes(r.concentrationSpell.quiverShots)?{quiverShots:r.concentrationSpell.quiverShots}:{}),
@@ -1191,6 +1193,7 @@ export function normalizeCharacter(
             ...(typeof effect.duration === "string" ? { duration: effect.duration } : {}),
             remainingSeconds: Math.min(effect.spellId==="animal-messenger"?15*86400:86400, Math.floor(effect.remainingSeconds)),
             ...(effect.spellId==="cordon-of-arrows"&&Number.isInteger(effect.arrowsLeft)&&effect.arrowsLeft>0&&effect.arrowsLeft<=18?{arrowsLeft:effect.arrowsLeft}:{}),
+            ...(effect.spellId==="summon-aberration"&&Number.isSafeInteger(effect.thrallTemp)&&effect.thrallTemp>=0?{thrallTemp:effect.thrallTemp}:{}),
             ...(effect.sharedWithBeast===true?{sharedWithBeast:true}:{}),
             ...(effect.targetIsSelf === true ? { targetIsSelf: true } : {}),
             ...(Number.isInteger(effect.slotLevel) && effect.slotLevel >= 1 && effect.slotLevel <= 9 ? { slotLevel: effect.slotLevel } : {}),

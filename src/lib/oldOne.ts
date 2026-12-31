@@ -61,3 +61,21 @@ export function thoughtShield(c:Character,raw:number,creature:boolean){
  const taken=active("immunity")?0:Math.floor(raw/2)*(active("vulnerability")?2:1);
  return {taken,reflected:creature?taken:0};
 }
+
+export const hexAbilities = ["Erő","Ügyesség","Állóképesség","Intelligencia","Bölcsesség","Karizma"];
+export function hexHours(level:number){
+ return level>=5?24:level>=3?8:level===2?4:1;
+}
+export function thrallHp(c:Character,id:string,cha:number){
+ const level=oldLevel(c);
+ return level>=14 && id==="summon-aberration" ? level+cha : undefined;
+}
+export function thrallReady(c:Character){
+ const hex=c.concentrationSpell;
+ return oldLevel(c)>=14 && hex?.spellId==="hex" && !hex.thrallHit &&
+   !!c.activeSpellEffects?.some(e=>e.spellId==="summon-aberration"&&e.thrallTemp!==undefined&&e.remainingSeconds>0);
+}
+export function markThrallHit(c:Character):Character{
+ return thrallReady(c)&&c.concentrationSpell
+   ? {...c,concentrationSpell:{...c.concentrationSpell,thrallHit:true}} : c;
+}
