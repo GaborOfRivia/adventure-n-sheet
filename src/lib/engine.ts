@@ -1,3 +1,4 @@
+import {activeDiscoveries} from "./discoveries";
 import {classTraining} from "./phbTraining";
 import {portentCount} from "./diviner";
 import {studies,wizardLimits} from "./wizard";
@@ -1058,6 +1059,9 @@ export function deriveSheet(
     modifiers["skill.nature"] = (modifiers["skill.nature"] ?? 0) + wisdomBonus;
   }
 
+  const research=activeDiscoveries(character);
+  if(research.includes("combat"))for(const key of ["Martial weapons","Medium armor","Shields"])otherProficiencies[key]=1;
+  if(research.includes("poison"))otherProficiencies["Méregkeverő készlet"]=1;
   const startingClass = classRules[0]?.rule;
   for(const [index,{rule}] of classRules.entries()){
     for(const key of classTraining(rule.id,index===0))otherProficiencies[key]=1;
@@ -1485,6 +1489,8 @@ export function applyRest(
 
   return {
     ...character,
+    brewingBonus:rest==="long"?4:character.brewingBonus,
+    discoverySwap:rest==="long"&&character.classLevels.some(x=>x.classId==="alchemist"&&x.level>=18)?true:character.discoverySwap,
     bombSwap:rest==="long"?character.classLevels.some(x=>x.classId==="alchemist"&&x.level>=2):character.bombSwap,
     alchemistPotions:rest==="long"?[]:character.alchemistPotions,
     ...beastRest(character,rest==="long"),

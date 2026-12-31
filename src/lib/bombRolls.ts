@@ -1,3 +1,4 @@
+import {activeDiscoveries} from "./discoveries";
 import type {Character} from "./character";
 import {alchemistLevel,workshop} from "./brewing";
 
@@ -59,7 +60,8 @@ export function plan(c:Character,id:string,int:number,ability:number,pb:number,a
  const extra=level>=14&&c.subclasses?.alchemist==="mad-bomber"&&cost===pb?2:0;
  const dice=1+Number(level>=5)+Number(level>=11)+Number(level>=17)+cost+extra;
  const die=id==="holy"&&holy?12:f.die;
- return {f,attack:"1d20"+signed(ability+pb),dc:8+pb+Math.max(int,ability),
+ const research=activeDiscoveries(c),guided=research.includes("guided"),precision=research.includes("precision")?(level>=11?2:1):0;
+ return {f,guided,precision,attack:"1d20"+signed(ability+pb+Number(guided)),dc:8+pb+Math.max(int+precision,ability),
  damage:die?dice+"d"+die+signed(int+(area?Math.min(0,ability):ability)):"",
  radius:id==="smoke"?10:5*(1+cost+extra)};
 }

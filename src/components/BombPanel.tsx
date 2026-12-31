@@ -56,11 +56,12 @@ export function BombPanel({c,d,busy,change,roll}:Props){
    </details>}
    <div className="flex flex-wrap gap-2">
     <select aria-label="Bomba" value={f.id} onChange={e=>{pick(e.target.value);setAmount(0);setHoly(false)}}>{list.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>
-    <select aria-label="Támadás módja" value={area?"area":"direct"} onChange={e=>toggle(e.target.value==="area")}><option value="direct">Dobás · 30/90 láb</option><option value="area">Robbanás · 30 láb</option></select>
+    <select aria-label="Támadás módja" value={area?"area":"direct"} onChange={e=>toggle(e.target.value==="area")}><option value="direct">Dobás · {p.guided?"60/180":"30/90"} láb</option><option value="area">Robbanás · {p.guided?60:30} láb</option></select>
     {!!f.die&&<select aria-label="Reagensek" value={cost} onChange={e=>setAmount(Number(e.target.value))}>{Array.from({length:max+1},(_,i)=><option key={i} value={i}>{i} reagens</option>)}</select>}
    </div>
    {f.id==="holy"&&<label><input type="checkbox" checked={holy} onChange={e=>setHoly(e.target.checked)}/> Élőholt vagy pokolfajzat</label>}
    <p>{area?(f.id==="teleport"?"Becsapódási pont":(radius>5&&f.id!=="smoke"?"5–":"")+radius+" láb sugár")+(f.save?" · "+f.save+" NF "+dc:""):attack} {damage&&" · "+damage+" "+f.type}</p>
+   {area&&!!p.precision&&<p>Védhető célpontok száma · {Math.max(1,int.modifier)}</p>}
    {f.note&&<p>{f.note}</p>}
    <div className="flex flex-wrap gap-2">
     {!area&&<button type="button" disabled={blocked} onClick={()=>void execute("attack")}>Támadás</button>}

@@ -1,3 +1,4 @@
+import {Discoveries} from "@/components/Discoveries";
 import {BombPanel} from "@/components/BombPanel";
 import {AlchemistWorkshop} from "@/components/AlchemistWorkshop";
 import {trainingLabel} from "@/lib/phbTraining";
@@ -1373,6 +1374,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       featIds,
       classId: nextClassLevels[0]!.classId,
       classLevels: nextClassLevels,
+      discoverySwap:nextClassLevels.some(x=>x.classId==="alchemist"&&x.level>(character.classLevels.find(y=>y.classId==="alchemist")?.level??0)&&x.level>5)&&!!character.discoveries?.length||character.discoverySwap,
       level: nextClassLevels.reduce((sum, item) => sum + item.level, 0),
       hitPointGains,
       resources: { ...character.resources, hitDice },
@@ -12331,6 +12333,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
             {character.classLevels.some(x=>x.classId==="alchemist")&&<BombPanel key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0} roll={(formula,label,kind,crit)=>performRoll(formula,label,kind,crit)}/>}
+            {character.classLevels.some(x=>x.classId==="alchemist")&&<Discoveries key={character.name} c={character} change={setCharacter} int={derived.abilities.int.modifier} pb={derived.proficiencyBonus}/>}
             {character.classLevels.some(x=>x.classId==="alchemist")&&<AlchemistWorkshop c={character} int={derived.abilities.int.modifier} change={setCharacter}/>}
             {oldLevel(character)>=3&&<OldOnePanel hit={async()=>{
               if(!rollReady||!thrallReady(character)||!window.confirm("A szolga ebben a körben először találta el ezt a célpontot? "+(character.concentrationSpell?.targetNames?.[0]??"Hex célpontja")))return;
