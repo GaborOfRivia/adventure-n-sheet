@@ -1491,6 +1491,7 @@ export function applyRest(
     ...character,
     brewingBonus:rest==="long"?4:character.brewingBonus,
     discoverySwap:rest==="long"&&character.classLevels.some(x=>x.classId==="alchemist"&&x.level>=18)?true:character.discoverySwap,
+    lazarusUsed:rest==="long"?false:character.lazarusUsed,
     bombSwap:rest==="long"?character.classLevels.some(x=>x.classId==="alchemist"&&x.level>=2):character.bombSwap,
     alchemistPotions:rest==="long"?[]:character.alchemistPotions,
     ...beastRest(character,rest==="long"),
