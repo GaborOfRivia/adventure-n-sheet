@@ -333,6 +333,7 @@ export interface Character {
   discoverySwap?:boolean;
   brewingBonus?:number;
   bombFormulas?:string[];
+  lazarusUsed?:boolean;
   bombSwap?:boolean;
   alchemistPotions?:string[];
   soulVeil?:boolean;
@@ -1555,6 +1556,7 @@ export function normalizeCharacter(
     discoverySwap:r.discoverySwap===true,
     brewingBonus:Number.isInteger(r.brewingBonus)?Math.max(0,Math.min(4,r.brewingBonus)):4,
     bombFormulas:knownBombs(r.bombFormulas,classLevels.find(x=>x.classId==="alchemist")?.level??0,subclasses.alchemist),
+    lazarusUsed:r.lazarusUsed===true,
     bombSwap:r.bombSwap===true,
     alchemistPotions:loadPotions(r.alchemistPotions,classLevels.find(x=>x.classId==="alchemist")?.level??0,subclasses.alchemist),
     soulVeil:subclasses.rogue==="soulknife"&&rogueLevel>=13&&r.soulVeil===true,
