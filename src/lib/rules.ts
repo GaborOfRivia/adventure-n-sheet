@@ -1,3 +1,4 @@
+import {illusionistFeatures} from "./illusionist";
 import {evokerFeatures} from "./evoker";
 import {divinerFeatures} from "./diviner";
 import {abjurerFeatures} from "./abjurer";
@@ -92,7 +93,7 @@ export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
     rule.id === "rogue" ? rogue : rule.id === "ranger" ? ranger : rule.id === "paladin" ? paladin : rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule.id === "monk" ? MONK_PHB_CONTENT.classes[0] ?? rule : rule,
   ),
   subclasses: [
-    ...BASE_SRD_CONTENT.subclasses.map(s=>s.id==="evoker"?{...s,name:"Evokátor",features:evokerFeatures}:s.id==="diviner"?{...s,name:"Jós",features:divinerFeatures}:s.id==="abjurer"?{...s,name:"Védelmező",features:abjurerFeatures}:s).filter((rule) => rule.id !== "hunter" && rule.id !== "gloom-stalker" && rule.id !== "fey-wanderer" && rule.id !== "beast-master" && rule.id !== "oath-of-vengeance" && rule.id !== "oath-of-glory" && rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
+    ...BASE_SRD_CONTENT.subclasses.map(s=>s.id==="illusionist"?{...s,name:"Illuzionista",features:illusionistFeatures}:s.id==="evoker"?{...s,name:"Evokátor",features:evokerFeatures}:s.id==="diviner"?{...s,name:"Jós",features:divinerFeatures}:s.id==="abjurer"?{...s,name:"Védelmező",features:abjurerFeatures}:s).filter((rule) => rule.id !== "hunter" && rule.id !== "gloom-stalker" && rule.id !== "fey-wanderer" && rule.id !== "beast-master" && rule.id !== "oath-of-vengeance" && rule.id !== "oath-of-glory" && rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
     ...FIGHTER_PHB_CONTENT.subclasses,
     ...MONK_PHB_CONTENT.subclasses,
     {

@@ -1,0 +1,70 @@
+import {it,expect} from "vitest";
+import {defaultCharacter,normalizeCharacter,type Character} from "./character";
+import {applyRest,deriveSheet,type DerivedSpellSlot} from "./engine";
+import {BUILTIN_CONTENT} from "./content";
+import {canSummon,duplicate,improved,realize,summonHP,tangible,tickReality} from "./illusionist";
+import {wizardBook} from "./wizard";
+const make=(level:number):Character=>({...defaultCharacter(),classId:"wizard",level,classLevels:[{classId:"wizard",level}],subclasses:{wizard:"illusionist"},spellIds:[]});
+const spells=BUILTIN_CONTENT.spells;
+const spell=(id:string)=>spells.find(s=>s.id===id)!;
+it("grants illusion savant and a bonus cantrip without spending a normal choice",()=>{
+ const c=make(3),w=wizardBook(c,spells);
+ expect(w.bonusLimit).toBe(2);
+ expect(w.canStudy(spell("silent-image"))).toBe(true);
+ expect(w.canStudy(spell("shield"))).toBe(false);
+ expect(w.always).toContain("minor-illusion");
+ expect(w.tricks).toHaveLength(0);
+ const old=wizardBook({...c,wizardTricks:["minor-illusion"],illusionTrick:"fire-bolt"},spells);
+ expect(old.always).toContain("fire-bolt");
+ expect(old.tricks).toEqual(["minor-illusion"]);
+ expect(wizardBook({...c,pactTricks:["minor-illusion"],illusionTrick:"light"},spells).always).toContain("light");
+});
+it("adds sixty feet only at ten feet or more and removes verbal components",()=>{
+ const c=make(3),minor=spell("minor-illusion");
+ expect(improved(c,minor).range).toBe("90 láb");
+ expect(improved(c,{...minor,range:"5 láb"}).range).toBe("5 láb");
+ expect(improved(c,{...minor,range:"10 ft."}).range).toBe("70 láb");
+ expect(improved(c,spell("silent-image")).components.verbal).toBe(false);
+ expect(improved(c,spell("shield"))).toBe(spell("shield"));
+});
+it("keeps the free spectral summons separate from paid casts and each other",()=>{
+ const c={...make(6),phantasmSpent:["summon-beast"]};
+ const w=wizardBook(c,spells);
+ expect(w.always).toEqual(expect.arrayContaining(["summon-fey","summon-beast"]));
+ expect(canSummon(c,"summon-fey")).toBe(true);
+ expect(canSummon(make(5),"summon-beast")).toBe(false);
+ const d=deriveSheet(c,[BUILTIN_CONTENT]);
+ expect(canSummon(applyRest(c,d,"short"),"summon-beast")).toBe(false);
+ expect(canSummon(applyRest(c,d,"long"),"summon-beast")).toBe(true);
+ expect(improved(c,spell("summon-fey"),true).range).toBe("150 láb");
+ expect(summonHP("summon-beast",2,true,true)).toBe(10);
+ expect(summonHP("summon-beast",2,false,true)).toBe(15);
+ expect(summonHP("summon-fey",3,false,true)).toBe(15);
+ expect(summonHP("summon-fey",5,false,false)).toBe(50);
+});
+it("restores a duplicate without restoring the reaction",()=>{
+ const slot:DerivedSpellSlot={id:"spell-slot-2",casterType:"spell",level:2,max:3,current:3,recharge:"long"};
+ const low=make(9);
+ expect(duplicate(low)).toBe(low);
+ const used=duplicate(make(10));
+ expect(used.duplicateUsed).toBe(true);
+ expect(duplicate(used,{...slot,level:1})).toBe(used);
+ const restored=duplicate(used,slot);
+ expect(restored.resources?.spellSlots?.[slot.id]).toBe(2);
+ expect(duplicate(restored)).toBe(restored);
+ expect(applyRest(used,deriveSheet(used,[BUILTIN_CONTENT]),"short").duplicateUsed).toBe(false);
+});
+it("allows one object per active paid illusion on the caster's turn for ten rounds",()=>{
+ const c:Character={...make(14),concentrationSpell:{spellId:"silent-image",name:"Kép",remainingSeconds:60,realityReady:true},
+ activeSpellEffects:[{spellId:"minor-illusion",name:"Kisebb illúzió",remainingSeconds:60}]};
+ expect(realize(c,"silent-image","híd")).toBe(c);
+ const own={...c,fighterChampionTurnStarted:true};
+ expect(tangible(own)).toHaveLength(1);
+ const made=normalizeCharacter(realize(own,"silent-image","híd"))!;
+ expect(made.turnActionUsage?.bonusAction).toBe(true);
+ expect(tangible(made)).toHaveLength(0);
+ expect(made.realObjects).toEqual([{name:"híd",rounds:10}]);
+ let next:Character={...made,concentrationSpell:undefined};
+ for(let i=0;i<10;i++)next={...next,realObjects:tickReality(next)};
+ expect(next.realObjects).toEqual([]);
+});

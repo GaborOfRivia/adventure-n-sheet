@@ -1,3 +1,4 @@
+import {illusionist,illusion,phantasms} from "./illusionist";
 import {evocation,evoker} from "./evoker";
 import {diviner,divination,eyeSpell} from "./diviner";
 import {abjurer,abjuration,breakers} from "./abjurer";
@@ -20,9 +21,9 @@ export function wizardBook(c:Character,spells:SpellRule[]){
  const unique=(ids:string[]=[])=>[...new Set(ids)];
  const tricks=unique(c.wizardTricks).filter(id=>byId.get(id)?.level===0).slice(0,limits.tricks);
  const learned=unique(c.wizardLearned).filter(id=>!!byId.get(id)?.level).slice(0,limits.book);
- const n=abjurer(c),seer=diviner(c),ev=evoker(c),bonusLimit=Math.max(n,seer,ev)>=3?limits.rank:0;
- const school=ev?evocation:seer?divination:abjuration;
- const bonus=unique(ev?c.evokerSpells:seer?c.divinerSpells:c.abjurerSpells).filter(id=>{
+ const n=abjurer(c),seer=diviner(c),ev=evoker(c),ill=illusionist(c),bonusLimit=Math.max(n,seer,ev,ill)>=3?limits.rank:0;
+ const school=ill?illusion:ev?evocation:seer?divination:abjuration;
+ const bonus=unique(ill?c.illusionSpells:ev?c.evokerSpells:seer?c.divinerSpells:c.abjurerSpells).filter(id=>{
    const s=byId.get(id);
    return s&&s.level>0&&school(s);
  }).slice(0,bonusLimit);
@@ -44,7 +45,9 @@ export function wizardBook(c:Character,spells:SpellRule[]){
    if(match)mastery.push(match);
  }
  const signatures=unique(c.wizardSignatures).filter(id=>byId.get(id)?.level===3&&book.includes(id)&&limits.n>=20).slice(0,2);
- const always=[...new Set([...mastery,...signatures,...(n>=10?breakers:[])])];
+ const knownTricks=new Set([tricks,c.spellIds,c.pactTricks,c.tomeTricks,c.sorceryChoices,c.trickCantrips,c.fighterEldritchKnightCantripIds].flatMap(ids=>ids??[]));
+ const bonusTrick=ill>=3?(knownTricks.has("minor-illusion")?c.illusionTrick:"minor-illusion"):undefined;
+ const always=[...new Set([...(bonusTrick&&byId.get(bonusTrick)?.level===0&&!tricks.includes(bonusTrick)?[bonusTrick]:[]),...(ill>=6?phantasms:[]),...mastery,...signatures,...(n>=10?breakers:[])])];
  const prepared=unique(c.wizardPrepared).filter(id=>book.includes(id)&&!always.includes(id)).slice(0,limits.prepared);
  const rituals=book.filter(id=>byId.get(id)?.ritual&&!prepared.includes(id)&&!always.includes(id));
  // Each pair of level-up picks must fit the rank available at that level.
@@ -53,7 +56,7 @@ export function wizardBook(c:Character,spells:SpellRule[]){
    const levels=[...learned.map(id=>byId.get(id)!.level),s.level].sort((a,b)=>a-b);
    return levels.every((rank,i)=>(rank===1||levels.length-i<=2*(limits.n-2*rank+2)));
  }
- return {bonus,bonusLimit,canStudy,limits,pool,tricks,learned,book,prepared,rituals,canLearn,eligible,always,mastery,signatures};
+ return {knownTricks,bonus,bonusLimit,canStudy,limits,pool,tricks,learned,book,prepared,rituals,canLearn,eligible,always,mastery,signatures};
 }
 export function recoverWizard(c:Character,slots:DerivedSpellSlot[],plan:number[]):Character{
  const limits=wizardLimits(c);
