@@ -1,3 +1,4 @@
+import {wizardFeatures} from "./wizardFeatures";
 import {illusionistFeatures} from "./illusionist";
 import {evokerFeatures} from "./evoker";
 import {divinerFeatures} from "./diviner";
@@ -89,9 +90,13 @@ const MONK_PHB_CONTENT: ContentPack = contentPackSchema.parse(monkPhbContentData
 export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
   ...BASE_SRD_CONTENT,
   classes: BASE_SRD_CONTENT.classes.map((rule) =>
-    rule.id==="wizard"?{...rule,features:rule.features.map(f=>f.id==="spellcasting"?{...f,effects:[]}:f)}:
+    rule.id==="wizard"?{...rule,source:"2024 PHB",features:wizardFeatures}:
     rule.id === "rogue" ? rogue : rule.id === "ranger" ? ranger : rule.id === "paladin" ? paladin : rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule.id === "monk" ? MONK_PHB_CONTENT.classes[0] ?? rule : rule,
-  ),
+  ).map(rule=>({...rule,features:rule.features.map(f=>{
+    const names:Record<string,string>={"weapon-mastery":"Fegyvermesterség","fighting-style":"Harci stílus","unarmored-defense":"Páncél nélküli védelem",evasion:"Elkerülés"};
+    const name=f.id==="ability-score-improvement"||/(^|-)asi-\d+$/.test(f.id)?"Tulajdonságnövelés":names[f.id];
+    return name?{...f,name}:f;
+  })})),
   subclasses: [
     ...BASE_SRD_CONTENT.subclasses.map(s=>s.id==="illusionist"?{...s,name:"Illuzionista",features:illusionistFeatures}:s.id==="evoker"?{...s,name:"Evokátor",features:evokerFeatures}:s.id==="diviner"?{...s,name:"Jós",features:divinerFeatures}:s.id==="abjurer"?{...s,name:"Védelmező",features:abjurerFeatures}:s).filter((rule) => rule.id !== "hunter" && rule.id !== "gloom-stalker" && rule.id !== "fey-wanderer" && rule.id !== "beast-master" && rule.id !== "oath-of-vengeance" && rule.id !== "oath-of-glory" && rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
     ...FIGHTER_PHB_CONTENT.subclasses,

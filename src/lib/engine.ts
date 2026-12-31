@@ -1,3 +1,4 @@
+import {classTraining} from "./phbTraining";
 import {portentCount} from "./diviner";
 import {studies,wizardLimits} from "./wizard";
 import {oldLevel} from "./oldOne";
@@ -1058,6 +1059,9 @@ export function deriveSheet(
   }
 
   const startingClass = classRules[0]?.rule;
+  for(const [index,{rule}] of classRules.entries()){
+    for(const key of classTraining(rule.id,index===0))otherProficiencies[key]=1;
+  }
   for (const ability of startingClass?.savingThrows ?? []) {
     if (ABILITY_IDS.includes(ability as AbilityId)) {
       const key = ability as AbilityId;
@@ -1142,27 +1146,19 @@ export function deriveSheet(
   if(feyGlamour&&giftSkill&&["deception","performance","persuasion"].includes(giftSkill)&&!skillProficiencies[giftSkill])
     skillProficiencies[giftSkill]=1;
   if(rangerLevel>0){
-    for(const key of ["Martial weapons","Light armor","Medium armor","Shields"])otherProficiencies[key]=1;
     const training=character.rangerTraining;
-    if(startingClass?.id==="ranger")otherProficiencies["Simple weapons"]=1;
-    else if(training&&rangerTraits.skillOptions.includes(training)&&!skillProficiencies[training])
+    if(startingClass?.id!=="ranger"&&training&&rangerTraits.skillOptions.includes(training)&&!skillProficiencies[training])
       skillProficiencies[training]=1;
   }
-  if(classLevelMap.warlock)otherProficiencies["Light armor"]=1;
-  if(startingClass?.id==="warlock")otherProficiencies["Simple weapons"]=1;
-  if(startingClass?.id==="sorcerer")otherProficiencies["Simple weapons"]=1;
   const rogueLevel=classLevelMap.rogue??0;
   if(rogueLevel){
     if(rogueLevel>=3 && character.subclasses?.rogue==="assassin"){
       otherProficiencies["Álcázókészlet"]=1;
       otherProficiencies["Méregkeverő készlet"]=1;
     }
-    for(const id of ["Light armor","Thieves' Tools","Nyelv · Tolvajnyelv"])otherProficiencies[id]=1;
+    otherProficiencies["Nyelv · Tolvajnyelv"]=1;
     if(character.rogueLanguage)otherProficiencies["Nyelv · "+character.rogueLanguage]=1;
-    if(startingClass?.id==="rogue"){
-      otherProficiencies["Simple weapons"]=1;
-      otherProficiencies["Könnyű vagy finom hadi fegyverek"]=1;
-    }else if(character.rogueSkill&&rogueTraits.skillOptions.includes(character.rogueSkill)&&!skillProficiencies[character.rogueSkill])
+    if(startingClass?.id!=="rogue"&&character.rogueSkill&&rogueTraits.skillOptions.includes(character.rogueSkill)&&!skillProficiencies[character.rogueSkill])
       skillProficiencies[character.rogueSkill]=1;
     for(const id of (character.rogueExpertise??[]).slice(0,rogueLevel>=6?4:2))
       if(validSkillIds.has(id)&&skillProficiencies[id]===1)skillProficiencies[id]=2;
@@ -1662,28 +1658,15 @@ function deriveSpellSlots(
   classRules: Array<{ classLevel: ClassLevel; rule: ClassRule }>,
   character: Character,
 ): DerivedSpellSlot[] {
-  const singleClassThirdCaster = classRules.length === 1 && (
-    (classRules[0]?.rule.id === "fighter" && character.subclasses?.fighter === "eldritch-knight") ||
-    (classRules[0]?.rule.id === "rogue" && character.subclasses?.rogue === "arcane-trickster")
-  );
-  if (singleClassThirdCaster) {
-    return eldritchKnightSpellSlots(classRules[0]!.classLevel.level)
-      .slice(1)
-      .flatMap((max, index) => max > 0 ? [{
-        id: `spell-slot-${index + 1}`,
-        level: index + 1,
-        max,
-        current: clampResource(character.resources?.spellSlots?.[`spell-slot-${index + 1}`], max),
-        casterType: "spell" as const,
-        recharge: "long" as const,
-      }] : []);
-  }
+  // Pact Magic is separate. Only combine levels if two classes grant Spellcasting.
+  const thirdCaster=(id:string)=>(id==="fighter"&&character.subclasses?.fighter==="eldritch-knight")||
+    (id==="rogue"&&character.subclasses?.rogue==="arcane-trickster");
+  const casters=classRules.filter(({rule})=>thirdCaster(rule.id)||["full","half","third"].includes(rule.spellcasting?.casterType??"none"));
+  const soleThird=casters.length===1&&thirdCaster(casters[0].rule.id)?casters[0].classLevel.level:0;
   let casterLevel = 0;
   let pactLevel = 0;
   for (const { classLevel, rule } of classRules) {
-    if ((rule.id === "fighter" && character.subclasses?.fighter === "eldritch-knight") || (rule.id === "rogue" && character.subclasses?.rogue === "arcane-trickster")) {
-      casterLevel += Math.floor(classLevel.level / 3);
-    }
+    if(thirdCaster(rule.id))casterLevel+=Math.floor(classLevel.level/3);
     switch (rule.spellcasting?.casterType ?? "none") {
       case "full":
         casterLevel += classLevel.level;
@@ -1700,7 +1683,9 @@ function deriveSpellSlots(
     }
   }
   const slots: DerivedSpellSlot[] = [];
-  const fullTable = FULL_CASTER_SLOTS[Math.min(20, casterLevel)] ?? [];
+  const fullTable = soleThird
+    ? eldritchKnightSpellSlots(soleThird).slice(1).filter(max=>max>0)
+    : FULL_CASTER_SLOTS[Math.min(20, casterLevel)] ?? [];
   fullTable.forEach((base, index) => {
     const id = `spell-slot-${index + 1}`;
     const sorcerer=classRules.find(row=>row.rule.id==="sorcerer")?.classLevel.level??0;

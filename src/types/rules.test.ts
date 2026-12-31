@@ -23,12 +23,13 @@ describe("rules content schema", () => {
     expect(SRD_CONTENT.classes.find(c=>c.id==="rogue")?.source).toBe("2024 PHB");
     expect(SRD_CONTENT.classes.find(c=>c.id==="ranger")?.source).toBe("2024 PHB");
     expect(SRD_CONTENT.classes.find(c=>c.id==="warlock")?.source).toBe("2024 PHB");
+    expect(SRD_CONTENT.classes.find(c=>c.id==="wizard")?.source).toBe("2024 PHB");
     expect(SRD_CONTENT.classes.length).toBeGreaterThan(0);
     expect(SRD_CONTENT.spells.length).toBeGreaterThan(0);
     expect(
       [...SRD_CONTENT.classes, ...SRD_CONTENT.species, ...SRD_CONTENT.backgrounds].every(
         (entity) =>
-          (entity.source === "SRD5.2" || ((entity.id === "fighter" && entity.source === "PHB2024") || (["monk","paladin","ranger","rogue","warlock"].includes(entity.id) && entity.source === "2024 PHB"))) &&
+          (entity.source === "SRD5.2" || ((entity.id === "fighter" && entity.source === "PHB2024") || (["monk","paladin","ranger","rogue","warlock","wizard"].includes(entity.id) && entity.source === "2024 PHB"))) &&
           Array.isArray(entity.features),
       ),
     ).toBe(true);

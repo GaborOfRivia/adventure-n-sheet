@@ -2359,7 +2359,7 @@ describe("Druida · Ősi rend", () => {
     expect(unchosenSheet.skills.arcana?.bonus).toBe(1);
     expect(unchosenSheet.otherProficiencies["Martial weapons"]).toBeUndefined();
 
-    const otherClass = characterWithClass("fighter", 5);
+    const otherClass = characterWithClass("wizard", 5);
     otherClass.druidPrimalOrder = "warden";
     const otherClassSheet = deriveSheet(otherClass, SRD_CONTENT);
     expect(otherClassSheet.otherProficiencies["Martial weapons"]).toBeUndefined();
