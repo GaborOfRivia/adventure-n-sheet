@@ -45,6 +45,7 @@ export function options(c:Character){
  const n=alchemistLevel(c),sub=c.subclasses?.alchemist;
  const ids=known(c.bombFormulas,n,sub);
  const list=formulas.filter(f=>ids.includes(f.id));
+ if(n>=3&&sub==="amorist")list.push(entry("pheromone","Feromon",0,"",wis,"Találat vagy sikertelen mentő esetén elbájol a következő köröd kezdetéig vagy sebződésig."));
  if(n>=3&&sub==="venomsmith")list.push(entry("laugh","Kacagógáz",10,"méreg",con,formulas[8].note+" Természetes 1-es mentőnél elesik és sebessége 0 a következő köröd kezdetéig."));
  return [standard,...list];
 }

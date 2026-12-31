@@ -63,7 +63,7 @@ export function craft(c:Character,int:number,order:Order):Character{
  const potions=[...items];
  if(order.type==="brew"){
   const recipe=options.find(r=>r.id===order.id);
-  if(!recipe||items.length>=limit||stock+bonus<recipe.cost)return c;
+  if(!recipe||items.length+(c.vialGroups?.length??0)>=limit||stock+bonus<recipe.cost)return c;
   const paid=Math.min(bonus,recipe.cost);
   reserve-=paid;
   next-=recipe.cost-paid;
@@ -82,4 +82,7 @@ export function craft(c:Character,int:number,order:Order):Character{
   else potions.splice(order.index,1);
  }
  return {...c,alchemistPotions:potions,brewingBonus:reserve,resources:{...c.resources,featureUses:{...c.resources?.featureUses,[key]:next}}};
+}
+export function cleanVials(raw:unknown){
+ return Array.isArray(raw)?raw.filter((x):x is string=>typeof x==="string"&&/^[0-3]{1,4}$/.test(x)).slice(0,16):[];
 }

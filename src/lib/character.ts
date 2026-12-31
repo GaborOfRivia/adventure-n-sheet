@@ -1,7 +1,7 @@
 import {cleanStudies,loadCompanion,type HomunculusState} from "./alchemistStudies";
 import {cleanDiscoveries} from "./discoveries";
 import {known as knownBombs} from "./bombRolls";
-import {loadPotions} from "./brewing";
+import {loadPotions,cleanVials} from "./brewing";
 import {reconcilePrayers} from "./invocations";
 import {reconcileMage} from "./sorcerer";
 import {isElement} from "./dragonMagic";
@@ -338,6 +338,7 @@ export interface Character {
   studyIds?:string[];
   studySpent?:number[];
   studySwap?:boolean;
+  vialGroups?:string[];
   lazarusUsed?:boolean;
   bombSwap?:boolean;
   alchemistPotions?:string[];
@@ -1565,6 +1566,7 @@ export function normalizeCharacter(
     studyIds:cleanStudies(r.studyIds,contentPacks.flatMap(pack=>pack.spells)),
     studySpent:[1,2].filter(l=>Array.isArray(r.studySpent)&&r.studySpent.includes(l)),
     studySwap:r.studySwap===true,
+    vialGroups:cleanVials(r.vialGroups),
     lazarusUsed:r.lazarusUsed===true,
     bombSwap:r.bombSwap===true,
     alchemistPotions:loadPotions(r.alchemistPotions,classLevels.find(x=>x.classId==="alchemist")?.level??0,subclasses.alchemist),
