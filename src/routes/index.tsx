@@ -1,3 +1,4 @@
+import {evoker,evocation,shape,empower,backlash,maximum,potent} from "@/lib/evoker";
 import {DivinerPanel} from "@/components/DivinerPanel";
 import {diviner,eyeSpell,portent,portentCount,regain,usePortent} from "@/lib/diviner";
 import {secureRandomValues} from "@/lib/roller";
@@ -682,6 +683,12 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     secondarySaveSuccess?: "half" | "none";
     lightningArrow?: boolean;
     missedArrow?: boolean;
+    potentAttack?:boolean;
+    potentMiss?:boolean;
+    potentSave?:boolean;
+    maximized?:boolean;
+    sculpted?:string[];
+    evocationBonus?:number;
     primaryDamageTotal?: number;
     empoweredUsed?: boolean;
     affinityUsed?: boolean;
@@ -691,6 +698,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     spellName: string;
     formula: string;
     attackBonus: number;
+    maximized?:boolean;
     beam: number;
     totalDamage: number;
     phase: "attack" | "result" | "damage";
@@ -2338,6 +2346,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     {setPactHit(null);setSmiteHit(null);}
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
+    setPendingSpellDamage(p=>p?.maximized?{...p,maximized:false}:p);
+    setSteelWindStrike(p=>p?.maximized?{...p,maximized:false}:p);
     setCharacter((current) => ({ ...current,portentUsed:false,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
       ...(current.concentrationSpell?.thrallHit?{concentrationSpell:{...current.concentrationSpell,thrallHit:false}}:{}),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
@@ -3765,7 +3775,38 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           ),
         );
 
-      if(spell.id==="cordon-of-arrows"){
+      const wizardSource=wizardIds.has(spell.id)&&!scroll&&!pactCast&&!mageCast;
+      const bonus=empower(character,spell,wizardSource,derived.abilities.int.modifier);
+      const costDice=backlash(character,wizardSource,slot?.level);
+      const missiles=spell.id==="magic-missile"&&evoker(character)>=3;
+      const maximized=costDice!==undefined&&(missiles||!!formula&&!!spell.damageType)&&!isHealingSpell&&!spellRollFeatures.length&&
+        window.confirm(spell.name+" · Túlcsatornázás? Maximális sebzés ebben a körben. "+(costDice?costDice+"d12 nekrotikus sebzést szenvedsz.":"Az első használat ingyenes."));
+      if(maximized){
+        setCharacter(prev=>({...prev,overchannelUses:(prev.overchannelUses??0)+1}));
+        for(let left=costDice??0;left>0;left-=50){
+          const recoil=await roll(Math.min(50,left)+"d12","Túlcsatornázás · nekrotikus önsebzés",{kind:"damage"});
+          logWild(recoil);
+          setCharacter(prev=>adjustHitPoints(prev,maxHp,"damage",recoil.total));
+        }
+      }
+      let sculpted:string[]=[];
+      if(evoker(character)>=6&&evocation(spell)&&spell.saveOrAttack?.type==="save"){
+        const names=window.prompt("Varázslatformálás · Legfeljebb "+(slotLevel+1)+" másik látható lény neve, vesszővel elválasztva. Üresen kihagyod."+
+          (targets.length?"\nTérképen: "+targets.map(t=>t.name).join(", "):""));
+        sculpted=shape(character,spell,slotLevel,(names??"").split(","));
+        if(sculpted.length)setSpellCastNotice("Automatikus sikeres mentő, sebzés nélkül · "+sculpted.join(", "));
+      }
+      if(missiles){
+        const count=slotLevel+2;
+        const chosen=bonus&&window.confirm("Felerősített evokáció · "+signed(bonus)+" sebzés egy lövedékre?")?
+          Math.max(1,Math.min(count,Math.trunc(Number(window.prompt("Melyik lövedékre? 1–"+count,"1"))||1))):0;
+        const result=await performRoll(maximized?String(count*5+(chosen?bonus:0)):count+"d4"+signed(count+(chosen?bonus:0)),
+          spell.name+(maximized?" · Túlcsatornázás":"")+" · "+count+" lövedék · erő","damage");
+        if(result){
+          const hits=Array.from({length:count},(_,i)=>(maximized?5:1+(result.dice[0]?.values[i]??0))+(chosen===i+1?bonus:0));
+          setSpellCastNotice("Mágikus lövedék · "+hits.join(" + ")+" = "+result.total+" erősebzés. Oszd el a lövedékeket a célpontok között.");
+        }
+      } else if(spell.id==="cordon-of-arrows"){
         setSpellCastNotice("Nyílvesszők őrsége · "+arrowsLeft+" vessző. Az aktív hatásnál kezeld a kiváltásokat.");
       } else if(spell.id==="animal-messenger"||spell.id==="gust-of-wind"){
         setSpellCastNotice(spell.name+" · "+(spell.id==="animal-messenger"?"Karizma":"Erő")+"-mentő NF "+(8+derived.proficiencyBonus+abilityModifier)+(spell.id==="animal-messenger"?". CR 0 felett automatikus siker.":". A vonalban befejezett kör végén ismételd meg."));
@@ -3800,6 +3841,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         }
       } else if (spell.id === "steel-wind-strike" && formula && spell.damageType) {
         setSteelWindStrike({
+          maximized,
           spellName: spellDisplayName(spell),
           formula: resolveFormula(formula, spellContext),
           attackBonus: derived.proficiencyBonus + abilityModifier,
@@ -3843,7 +3885,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               ).filter(Boolean),
             ].join("+")
           : undefined;
+        const potentAttack=potent(character,spell)&&!!attackResult;
+        const potentSave=potent(character,spell)&&spell.saveOrAttack?.type==="save";
         setPendingSpellDamage({
+          maximized,sculpted,evocationBonus:bonus,potentAttack,potentSave,
+          ...(potentAttack&&attackResult?.natural!==20?{stage:"attack-result" as const}:{}),
           spellName: spellDisplayName(spell),
           formula:extraRadiant?formula+"+1d8":formula,
           damageType: spell.damageType,
@@ -3851,7 +3897,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             ? {
                 saveDC: 8 + derived.proficiencyBonus + abilityModifier + Number(innate),
                 ...(spell.saveOrAttack.ability ? { saveAbility: spell.saveOrAttack.ability } : {}),
-                ...(spell.saveSuccess ? { saveSuccess: spell.saveSuccess } : {}),
+                ...(potentSave?{saveSuccess:"half" as const}:spell.saveSuccess ? { saveSuccess: spell.saveSuccess } : {}),
               }
             : {}),
           ...(twoStage && secondaryFormula
@@ -3931,8 +3977,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const pending = steelWindStrike;
     if (!pending || pending.phase !== "damage" || !rollReady) return;
     const result = await performRoll(
-      pending.formula,
-      `${pending.spellName} · ${pending.beam}. célpont sebzése (erő)`,
+      pending.maximized?String(maximum(pending.formula,!!pending.critical)):pending.formula,
+      `${pending.spellName} · ${pending.beam}. célpont sebzése (erő)${pending.maximized?" · Túlcsatornázás":""}`,
       "damage",
       pending.critical === true,
     );
@@ -3963,21 +4009,26 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const pending = pendingSpellDamage;
     if (!pending || !rollReady || pendingSpellDamageRoll) return;
     const isSecondary = pending.stage === "secondary";
-    const formula = isSecondary ? pending.secondaryFormula : pending.formula;
+    let formula = isSecondary ? pending.secondaryFormula : pending.formula;
     const damageType = isSecondary ? pending.secondaryDamageType : pending.damageType;
     if (!formula || !damageType) return;
     const chaBonus=derived.abilities.cha.modifier;
     const soulBonus=chaBonus>0&&radiantSoul(character,damageType)&&window.confirm(pending.spellName+" · Sugárzó lélek · +"+chaBonus+" sebzés egyetlen célpontra?");
     const applyAffinity=!pending.affinityUsed && chaBonus!==0 && affinity(character,damageType) &&
       window.confirm(pending.spellName+" · Elemi affinitás: "+signed(chaBonus)+" sebzés ehhez a dobáshoz?");
+    const addInt=!!pending.evocationBonus&&window.confirm("Felerősített evokáció · "+signed(pending.evocationBonus)+" sebzés ehhez a dobáshoz?");
+    if(addInt)formula+=signed(pending.evocationBonus!);
+    if(applyAffinity||soulBonus)formula+=signed(chaBonus*(Number(applyAffinity)+Number(soulBonus)));
+    if(pending.maximized)formula=String(maximum(formula,!isSecondary&&!!pending.critical));
     let empoweredUsed = pending.empoweredUsed;
     const price = metaQuote(character, ["empowered"]);
     const result = await performRoll(
-      applyAffinity||soulBonus?formula+signed(chaBonus*(Number(applyAffinity)+Number(soulBonus))):formula,
-      `${pending.spellName}${soulBonus?" · Sugárzó lélek (1 célpont)":""}${applyAffinity?" · Elemi affinitás":""} · ${isSecondary ? "Robbanás" : "Sebzés"} (${damageType})`,
+      formula,
+      `${pending.spellName}${pending.maximized?" · Túlcsatornázás":""}${addInt?" · Felerősített evokáció":""}${pending.potentMiss?" · Tévesztés · fél sebzés":""}${soulBonus?" · Sugárzó lélek (1 célpont)":""}${applyAffinity?" · Elemi affinitás":""} · ${isSecondary ? "Robbanás" : "Sebzés"} (${damageType})`,
       "damage",
       !isSecondary && pending.critical === true,
-      empoweredUsed || !price.valid ? "damage" : {
+      pending.potentMiss?{target:"damage",after:async original=>({...original,total:Math.floor(original.total/2)})}:
+      pending.maximized || empoweredUsed || !price.valid ? "damage" : {
         target: "damage",
         after: async original => {
           const updated = await empowerDamage(original, derived.abilities.cha.modifier,
@@ -3994,14 +4045,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if (!result) return;
     if(soulBonus)setCharacter(prev=>({...prev,radiantUsed:true}));
     if (pending.stage === "primary" && pending.secondaryFormula) {
-      setPendingSpellDamage({ ...pending, empoweredUsed, affinityUsed:!!applyAffinity, primaryDamageTotal: arrowImpact(result.total,!!pending.missedArrow), stage: "secondary" });
+      setPendingSpellDamage({ ...pending, evocationBonus:addInt?0:pending.evocationBonus, empoweredUsed, affinityUsed:!!applyAffinity, primaryDamageTotal: arrowImpact(result.total,!!pending.missedArrow), stage: "secondary" });
       return;
     }
     if (isSecondary || pending.saveSuccess) {
       setPendingSpellDamageRoll(result);
       return;
     }
-    setSpellCastNotice(`${pending.spellName}: ${result.total} ${damageType} sebzés.`);
+    setSpellCastNotice(`${pending.spellName}: ${result.total} ${damageType} sebzés.${pending.potentMiss?" Tévesztés · nincs további hatás.":""}`);
     if (pending.blessedTempHp !== undefined) setPendingBlessedTempHp(pending.blessedTempHp);
     setPendingSpellDamage(null);
   }
@@ -4017,7 +4068,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       ? ` Elsődleges sebzés · ${pendingSpellDamage.primaryDamageTotal} ${pendingSpellDamage.damageType}.`
       : "";
     const eldritchStrikeApplied = hasEldritchStrikeTarget(character, pendingSpellDamage.saveTargetName);
-    setSpellCastNotice(`${pendingSpellDamage.spellName} robbanása: ${finalDamage} ${damageType} sebzés (${outcomeLabel}).${primary}${eldritchStrikeApplied ? " Eldritch Strike felhasználva: a célpont mentője hátránnyal történt." : ""}`);
+    setSpellCastNotice(`${pendingSpellDamage.spellName}${pendingSpellDamage.secondaryFormula?" robbanása":""}${successfulSave&&pendingSpellDamage.potentSave?" · nincs további hatás":""}: ${finalDamage} ${damageType} sebzés (${outcomeLabel}).${primary}${eldritchStrikeApplied ? " Eldritch Strike felhasználva: a célpont mentője hátránnyal történt." : ""}`);
     if (eldritchStrikeApplied) setCharacter(current => consumeEldritchStrikeTarget(current, pendingSpellDamage.saveTargetName));
     if (pendingSpellDamage.blessedTempHp !== undefined) setPendingBlessedTempHp(pendingSpellDamage.blessedTempHp);
     setPendingSpellDamage(null);
@@ -13676,10 +13727,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       {pendingSpellDamage && (
         <aside className="ddb-spell-damage-launcher" aria-live="polite">
           <div>
-            <strong>{pendingSpellDamage.spellName}</strong>
+            <strong>{pendingSpellDamage.spellName}{pendingSpellDamage.maximized?" · Maximális sebzés":""}</strong>
+            {!!pendingSpellDamage.sculpted?.length&&<small>Védett lények · {pendingSpellDamage.sculpted.join(", ")} · 0 sebzés</small>}
             <span>
               {pendingSpellDamage.stage === "attack-result"
-                ? pendingSpellDamage.lightningArrow?"Az előző támadás eredménye · találatnál teljes, tévesztésnél fél sebzés":"Találat esetén 1d10 szúró sebzés · a robbanás mindig bekövetkezik"
+                ? pendingSpellDamage.potentAttack?"Tévesztésnél fél sebzés, egyéb hatás nélkül":pendingSpellDamage.lightningArrow?"Az előző támadás eredménye · találatnál teljes, tévesztésnél fél sebzés":"Találat esetén 1d10 szúró sebzés · a robbanás mindig bekövetkezik"
                 : pendingSpellDamage.stage === "secondary"
                   ? `${pendingSpellDamage.lightningArrow?"Célpont · "+pendingSpellDamage.primaryDamageTotal+" villámsebzés. 10 lábon belül · ":""}${pendingSpellDamage.secondaryFormula} · ${pendingSpellDamage.secondaryDamageType} robbanás`
                   : `${pendingSpellDamage.formula} · ${pendingSpellDamage.damageType}`}
@@ -13688,7 +13740,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           {pendingSpellDamage.stage === "attack-result" ? (
             <div className="ddb-ice-knife-hit-actions">
               <button type="button" onClick={() => setPendingSpellDamage({ ...pendingSpellDamage, stage: "primary" })}>Találat</button>
-              <button type="button" onClick={() => setPendingSpellDamage({ ...pendingSpellDamage, stage: pendingSpellDamage.lightningArrow?"primary":"secondary",missedArrow:!!pendingSpellDamage.lightningArrow })}>Elhibázta</button>
+              <button type="button" onClick={() => setPendingSpellDamage({ ...pendingSpellDamage, stage: pendingSpellDamage.potentAttack||pendingSpellDamage.lightningArrow?"primary":"secondary",potentMiss:pendingSpellDamage.potentAttack,missedArrow:!!pendingSpellDamage.lightningArrow })}>Elhibázta</button>
             </div>
           ) : (
             <button type="button" onClick={() => void rollPendingSpellDamage()} disabled={!rollReady || pendingSpellDamageRoll !== null}>
@@ -13703,6 +13755,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           <section className="ddb-spell-save-dialog" role="dialog" aria-modal="true" aria-labelledby="ddb-spell-save-title">
             <span className="ddb-spell-save-eyebrow">MENTŐDOBÁS EREDMÉNYE</span>
             <h2 id="ddb-spell-save-title">{pendingSpellDamage.spellName}</h2>
+            {!!pendingSpellDamage.sculpted?.length&&<p>Automatikus siker · 0 sebzés · {pendingSpellDamage.sculpted.join(", ")}. Az alábbi eredmény a többi célpontra vonatkozik.</p>}
+            {pendingSpellDamage.potentSave&&<p>Sikeres mentőnél nincs további hatás.</p>}
             <p className="ddb-spell-save-raw">{pendingSpellDamageRoll.total} {pendingSpellDamage.secondaryDamageType ?? pendingSpellDamage.damageType} sebzés dobva</p>
             <p className="ddb-spell-save-instruction">{(pendingSpellDamage.secondarySaveDC ?? pendingSpellDamage.saveDC) ? `Mentő DC ${pendingSpellDamage.secondarySaveDC ?? pendingSpellDamage.saveDC}. ` : ""}Mit mondott a KM a célpont mentődobásáról?</p>
             {(character.fighterEldritchStrikeTargets ?? []).length > 0 && <>

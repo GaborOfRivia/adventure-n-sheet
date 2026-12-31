@@ -363,6 +363,8 @@ export interface Character {
   archSpent?:number;
   archVeil?:boolean;
   archWardSpent?:boolean;
+  evokerSpells?:string[];
+  overchannelUses?:number;
   divinerSpells?:string[];
   portents?:number[];
   portentUsed?:boolean;
@@ -1588,6 +1590,8 @@ export function normalizeCharacter(
     archSpent:normalizeResourceMap({n:r.archSpent}).n??0,
     archVeil:r.archVeil===true,
     archWardSpent:r.archWardSpent===true,
+    evokerSpells:picks(r.evokerSpells,9),
+    overchannelUses:Math.min(999,normalizeResourceMap({n:r.overchannelUses}).n??0),
     divinerSpells:picks(r.divinerSpells,9),
     portents:Array.isArray(r.portents)?r.portents.filter((v):v is number=>typeof v==="number"&&Number.isInteger(v)&&v>=1&&v<=20).slice(0,3):[],
     portentUsed:r.portentUsed===true,

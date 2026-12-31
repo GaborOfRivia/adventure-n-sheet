@@ -1502,6 +1502,7 @@ export function applyRest(
     orderRounds:0,
     ...(rest==="long"?{balanceSpent:0,orderWard:undefined,tranceSpent:false,cavalcadeSpent:false}:{}),
     mindLink:undefined,mindRounds:0,mutations:undefined,mutationRounds:0,imploded:rest==="long"?false:character.imploded,
+    overchannelUses:rest==="long"?0:character.overchannelUses,
     portents:rest==="long"?predictions.slice(0,portentCount(character)):character.portents,
     portentUsed:false,portentIndex:undefined,thirdEye:undefined,
     arcaneWard:rest==="long"?undefined:character.arcaneWard,breakerSlot:undefined,
