@@ -33,6 +33,7 @@ export interface RollOptions {
   mode?: RollMode;
   critical?: boolean;
   greatWeapon?: boolean;
+  portent?: number;
   displayResult?: RollResult;
 }
 
@@ -136,13 +137,15 @@ export function roll(
   if (!parsed) throw new Error("Érvénytelen dobásképlet.");
 
   const kind = options.kind ?? "check";
-  const mode = kind === "damage" || kind === "heal" ? "normal" : (options.mode ?? "normal");
+  const mode = options.portent!==undefined || kind === "damage" || kind === "heal" ? "normal" : (options.mode ?? "normal");
   const critical = kind === "damage" && options.critical === true;
   const dice = parsed.dice.map((term) => ({
     ...term,
     qty: critical ? term.qty * 2 : term.qty,
   }));
   const d20Index = dice.findIndex((term) => term.sides === 20);
+  if(options.portent!==undefined&&(!Number.isInteger(options.portent)||options.portent<1||options.portent>20||
+      kind==="damage"||kind==="heal"||dice.filter(d=>d.sides===20).length!==1||dice[d20Index]?.qty!==1))throw new Error("A jóslat egyetlen d20-at helyettesíthet.");
   if (kind !== "damage" && mode !== "normal") {
     if (d20Index < 0 || dice[d20Index]!.qty !== 1) {
       throw new Error("Előnyhöz vagy hátrányhoz egyetlen d20 dobás szükséges.");
@@ -162,6 +165,7 @@ export function roll(
         d20Index,
         options.displayResult,
         options.greatWeapon === true && kind==="damage",
+        options.portent,
       ),
     () =>
       performRoll(
@@ -174,6 +178,7 @@ export function roll(
         d20Index,
         options.displayResult,
         options.greatWeapon === true && kind==="damage",
+        options.portent,
       ),
   );
   rollQueue = task.then(
@@ -193,10 +198,12 @@ async function performRoll(
   d20Index: number,
   displayResult?: RollResult,
   greatWeapon = false,
+  portent?:number,
 ): Promise<RollResult> {
   notifyActivity(true);
   try {
-    const rawValues = await getRollValues(dice);
+    const rawValues = await getRollValues(portent===undefined?dice:dice.filter((_,i)=>i!==d20Index));
+    if(portent!==undefined)rawValues.splice(d20Index,0,[portent]);
     const values = dice.map((term, index) => greatWeapon ? rawValues[index]!.map(v=>Math.max(3,v)) : rawValues[index]!);
     let natural: number | undefined;
     let diceTotal = 0;
@@ -311,7 +318,7 @@ function formatFormula(
   return `${formula}${modifier > 0 ? "+" : ""}${modifier}`;
 }
 
-function secureRandomValues(dice: DiceTerm[]): number[][] {
+export function secureRandomValues(dice: DiceTerm[]): number[][] {
   return dice.map(({ qty, sides }) => {
     const values = new Uint32Array(qty);
     globalThis.crypto.getRandomValues(values);

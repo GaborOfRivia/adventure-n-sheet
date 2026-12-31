@@ -1,3 +1,4 @@
+import {portentCount} from "./diviner";
 import {studies,wizardLimits} from "./wizard";
 import {oldLevel} from "./oldOne";
 import {fiendLevel} from "./fiend";
@@ -1435,6 +1436,7 @@ export function applyRest(
   character: Character,
   derived: DerivedSheet,
   rest: "short" | "long",
+  predictions:number[]=[],
 ): Character {
   const featureUses = { ...(character.resources?.featureUses ?? {}) };
   const clericLevel = character.classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;
@@ -1500,6 +1502,8 @@ export function applyRest(
     orderRounds:0,
     ...(rest==="long"?{balanceSpent:0,orderWard:undefined,tranceSpent:false,cavalcadeSpent:false}:{}),
     mindLink:undefined,mindRounds:0,mutations:undefined,mutationRounds:0,imploded:rest==="long"?false:character.imploded,
+    portents:rest==="long"?predictions.slice(0,portentCount(character)):character.portents,
+    portentUsed:false,portentIndex:undefined,thirdEye:undefined,
     arcaneWard:rest==="long"?undefined:character.arcaneWard,breakerSlot:undefined,
     wizardSignatureSpent:[],wizardMasterySwap:rest==="long"&&wizardLimits(character).n>=18,
     wizardRecovered:rest==="long"?false:character.wizardRecovered,

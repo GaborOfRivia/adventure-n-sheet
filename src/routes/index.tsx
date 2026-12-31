@@ -1,3 +1,6 @@
+import {DivinerPanel} from "@/components/DivinerPanel";
+import {diviner,eyeSpell,portent,portentCount,regain,usePortent} from "@/lib/diviner";
+import {secureRandomValues} from "@/lib/roller";
 import {abjurer,abjuration,breakers,wardCast} from "@/lib/abjurer";
 import {AbjurerPanel} from "@/components/AbjurerPanel";
 import {WizardBook} from "@/components/WizardBook";
@@ -2102,7 +2105,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   }
 
   function takeRest(rest: "short" | "long") {
-    if(mageTier&&pendingRolls>0)return;
+    if((mageTier||diviner(character))&&pendingRolls>0)return;
     const recoverMage=rest==="short"&&restoreSorcery(character)!==character&&window.confirm("Mágikus megújulás · Visszanyersz "+Math.min(character.sorcerySpent??0,Math.floor(mageTier/2))+" pontot? Hosszú pihenőnként egyszer használható.");
     planMeta([]);noteMage("");
     if ((hasWarMagic || monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0) return;
@@ -2126,8 +2129,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setPendingCritical({});
     {setPactHit(null);setSmiteHit(null);}
     setLastResourceUse(null);
+    const count=rest==="long"?portentCount(character):0;
+    const predictions=count?secureRandomValues([{qty:count,sides:20}])[0]:[];
+    if(count)logWild({label:"Jóslat · "+predictions.join(" · "),formula:count+"d20",dice:[{qty:count,sides:20,values:predictions}],modifier:0,total:predictions.reduce((a,b)=>a+b,0),kind:"check",mode:"normal",critical:false,time:Date.now()});
     setCharacter((current) => ({
-      ...applyRest(recoverMage?restoreSorcery(current):current, deriveSheet(current, loadedContent), rest),
+      ...applyRest(recoverMage?restoreSorcery(current):current, deriveSheet(current, loadedContent), rest,predictions),
       ...(rest === "short" ? {
         druidNaturalRecoveryAvailable:
           current.subclasses?.druid === "circle-of-the-land" &&
@@ -2294,7 +2300,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const gainsInspiration = isChampion && fighterLevel >= 10 && character.combatActive === true && character.heroicInspiration !== true;
     setCharacter((current) => ({
       ...current,
-      paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,archVeil:false,
+      paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false,
         paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
       hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,
       fighterEldritchStrikeTargets: (current.fighterEldritchStrikeTargets ?? []).map(mark => ({ ...mark, turnStartsRemaining: mark.turnStartsRemaining - 1 })).filter(mark => mark.turnStartsRemaining > 0),
@@ -2332,7 +2338,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     {setPactHit(null);setSmiteHit(null);}
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
-    setCharacter((current) => ({ ...current,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
+    setCharacter((current) => ({ ...current,portentUsed:false,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
       ...(current.concentrationSpell?.thrallHit?{concentrationSpell:{...current.concentrationSpell,thrallHit:false}}:{}),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
@@ -3295,7 +3301,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setRollError("Dühöngés közben nem varázsolhatsz, és nem tarthatsz fenn összpontosítást.");
       return;
     }
-    const isWildHeartRitualSpell = !scroll && ritualOnly(spell);
+    const isWildHeartRitualSpell = !scroll && !freeWizard && ritualOnly(spell);
     if (isWildHeartRitualSpell && !asRitual) {
       setRollError("Ezt a varázslatot jelenleg csak rituáléként mondhatod el.");
       return;
@@ -3304,7 +3310,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setRollError("Ezt a varázslatot nem lehet rituáléként elmondani.");
       return;
     }
-    if (!invocation && !scroll && !viaDivineIntervention && !classSpellIds.has(spell.id) && !isWildHeartRitualSpell && isEldritchKnight && wizardLevel === 0 && isWizardSpell(spell)) {
+    if (!freeWizard && !invocation && !scroll && !viaDivineIntervention && !classSpellIds.has(spell.id) && !isWildHeartRitualSpell && isEldritchKnight && wizardLevel === 0 && isWizardSpell(spell)) {
       const selectedForEldritchKnight = spell.level === 0
         ? selectedEldritchKnightCantrips(character, contentSpells).includes(spell.id)
         : manuallyPreparedEldritchKnightSpells(character, contentSpells).includes(spell.id);
@@ -3313,7 +3319,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         return;
       }
     }
-    if (!invocation && !scroll && !viaDivineIntervention && !classSpellIds.has(spell.id) && !isWildHeartRitualSpell && bardLevel > 0 && canChooseBardSpell(spell, bardLevel, character.subclasses?.bard, bardLoreDiscoveryIds)) {
+    if (!freeWizard && !invocation && !scroll && !viaDivineIntervention && !classSpellIds.has(spell.id) && !isWildHeartRitualSpell && bardLevel > 0 && canChooseBardSpell(spell, bardLevel, character.subclasses?.bard, bardLoreDiscoveryIds)) {
       const selectedForBard = spell.level === 0
         ? selectedBardCantrips(character, bardSpellList).includes(spell.id) || preparedBardSpells(character, bardSpellList).includes(spell.id)
         : preparedBardSpells(character, bardSpellList).includes(spell.id);
@@ -3323,7 +3329,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       }
     }
     const preparedAsBardSpell = bardLevel > 0 && canChooseBardSpell(spell, bardLevel, character.subclasses?.bard, bardLoreDiscoveryIds) && preparedBardSpells(character, bardSpellList).includes(spell.id);
-    if (!invocation && !scroll && !viaDivineIntervention && !classSpellIds.has(spell.id) && !isWildHeartRitualSpell && clericLevel > 0 && isClericSpell(spell) && !preparedAsBardSpell && !canCastClericSpell(character, spell, clericAutomaticSpellIds)) {
+    if (!freeWizard && !invocation && !scroll && !viaDivineIntervention && !classSpellIds.has(spell.id) && !isWildHeartRitualSpell && clericLevel > 0 && isClericSpell(spell) && !preparedAsBardSpell && !canCastClericSpell(character, spell, clericAutomaticSpellIds)) {
       setRollError("Ezt a papi varázslatot előbb ki kell választanod vagy elő kell készítened.");
       return;
     }
@@ -3345,7 +3351,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       : undefined;
     const starMapResource = starMapEntry ? featureResource(starMapEntry) : undefined;
     const useFreeGuidingBolt = !scroll && spell.id === "guiding-bolt" && !!starMapResource && starMapResource.current > 0;
-    if (!invocation && !scroll && !viaDivineIntervention && !classSpellIds.has(spell.id) && !isWildHeartRitualSpell && druidLevel > 0 && isDruidSpell(spell) && !preparedAsDruidSpell && !preparedAsBardSpell && !preparedAsClericSpell) {
+    if (!freeWizard && !invocation && !scroll && !viaDivineIntervention && !classSpellIds.has(spell.id) && !isWildHeartRitualSpell && druidLevel > 0 && isDruidSpell(spell) && !preparedAsDruidSpell && !preparedAsBardSpell && !preparedAsClericSpell) {
       setRollError("Ezt a druida varázslatot előbb ki kell választanod vagy elő kell készítened.");
       return;
     }
@@ -3405,7 +3411,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if(element)spell={...spell,damageType:metaElement};
     if(abjurer(character)>=10&&spell.id==="dispel-magic"&&!asRitual&&!scroll&&!character.turnActionUsage?.bonusAction&&
       window.confirm("Varázstörő · Bónuszakcióként mondod el? A Mégse a normál akciót választja."))spell={...spell,castingTime:"1 bónuszakció"};
-    const standardPrayer=(wizardIds.has(spell.id)||pactCast||mageCast||quick||scroll||tricks.has(spell.id)||rangerIds.has(spell.id)||paladinIds.has(spell.id)||blessedIds.has(spell.id)||elderAction)&&
+    const standardPrayer=(freeWizard||wizardIds.has(spell.id)||pactCast||mageCast||quick||scroll||tricks.has(spell.id)||rangerIds.has(spell.id)||paladinIds.has(spell.id)||blessedIds.has(spell.id)||elderAction)&&
       !viaDivineIntervention&&!viaMantleOfMajesty&&!viaNaturalRecovery&&!warMagicAttackSource&&!normalEldritchKnightActionSpell;
     const wildBonus=!!wildLevel(character)&&!!character.wildQuick&&isOneActionCastingTime(spell.castingTime);
     const cost=archMode==="woven"?null:archMode==="escape"||archMode==="paidEscape"?"reaction":(standardPrayer||wildBonus)?prayerCost(character,spell.castingTime,asRitual,swift||quickHand||quick||wildBonus):null;
@@ -3547,6 +3553,15 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if (useFreeGuidingBolt && starMapResource) spendFeatureResource(starMapResource);
     if (slot) {
       spendSpellSlot(slot);
+      if(diviner(character)>=6){
+        const choices=derived.spellSlots.filter(s=>regain(character,spell,slot.level,s)!==character);
+        if(choices.length){
+          const index=choices.length===1?0:Number(window.prompt("Mesteri jóslás · Melyik varázshelyet nyered vissza?\n"+choices.map((s,i)=>(i+1)+" · "+s.level+". szint"+(s.casterType==="pact"?" · paktum":"")).join("\n"),"1"))-1;
+          const restored=choices[index]??choices[0];
+          setCharacter(prev=>regain(prev,spell,slot.level,restored));
+          setSpellCastNotice("Mesteri jóslás · Visszanyertél egy "+restored.level+". szintű varázshelyet.");
+        }
+      }
       if(abjurer(character)>=10&&breakers.includes(spell.id))setCharacter(prev=>({...prev,breakerSlot:slot.id}));
       if(abjurer(character)>=3&&abjuration(spell)&&(character.arcaneWard!==undefined||window.confirm("Létrehozod az Arkán védőburkot?"))){
         setCharacter(prev=>wardCast(prev,slot.level,derived.abilities.int.modifier));
@@ -3688,7 +3703,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             .find((item) => item.id === entry.classId),
         )
         .find((rule) => rule?.spellcasting?.casterType !== "none");
-      const ability = pactCast||mageCast?"cha":scroll||tricks.has(spell.id)||wizardIds.has(spell.id)||wizardChoices.rituals.includes(spell.id)?"int":rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
+      const ability = freeWizard?"int":pactCast||mageCast?"cha":scroll||tricks.has(spell.id)||wizardIds.has(spell.id)||wizardChoices.rituals.includes(spell.id)?"int":rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
       const abilityModifier =
         ability && ABILITY_IDS.includes(ability as AbilityId)
           ? derived.abilities[ability as AbilityId].modifier
@@ -4267,7 +4282,15 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setRollError(`${label}: a jelenlegi állapotod miatt ezt a mentődobást automatikusan elbukod.`);
       return null;
     }
+    const index=character.portentIndex;
+    const dice=parseFormula(rollFormula)?.dice.filter(d=>d.sides===20);
+    const prediction=index!==undefined&&kind!=="damage"&&kind!=="heal"&&dice?.length===1&&dice[0].qty===1?portent(character,index):undefined;
+    const chosen=prediction&&window.confirm(label+" · Felhasználod a kijelölt jóslatot ("+prediction+") a d20 helyett?")?prediction:undefined;
     if (maneuverApplied && !reserveResource("battle-master-ambush")) return null;
+    if(chosen&&!reserveResource("portent")){
+      if(maneuverApplied)releaseResource("battle-master-ambush");
+      return null;
+    }
     setHeroicRerollDraft(null);
     setHeroicRerollMessage(null);
     setSelectedHeroicRerollDie(null);
@@ -4300,12 +4323,15 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       let mode = kind === "damage" || kind === "heal" ? "normal" : resolveRollMode(modeAdjustments, target, modeOverride ?? rollMode);
       const orderLevel = clockLevel(character);
       const orderCha = derived.abilities.cha.modifier;
-      const balance = orderLevel && mode !== "normal" && /d20\b/i.test(rollFormula)
+      const balance = !chosen && orderLevel && mode !== "normal" && /d20\b/i.test(rollFormula)
         && !hasIncapacitatingCondition(character.conditions)
         && clockMove(character,"balance",orderCha)!==character
         && window.confirm(label+" · Egyensúly helyreállítása? Reakcióval semlegesítheted az előnyt vagy hátrányt.");
       if (balance) mode="normal";
-      let rolledResult = await roll(rollFormula, maneuverApplied ? label + " · " + maneuverLabel : label, { kind, mode, critical, greatWeapon:greatWeaponRoll });
+      if(chosen)mode="normal";
+      const rollLabel=(maneuverApplied?label+" · "+maneuverLabel:label)+(chosen?" · Jóslat "+chosen:"");
+      let rolledResult = await roll(rollFormula,rollLabel,{kind,mode,critical,greatWeapon:greatWeaponRoll,portent:chosen});
+      if(chosen&&index!==undefined)setCharacter(prev=>usePortent(prev,index));
       if(foresight)rolledResult.label+=" · Harc előrelátással";
       if(tides){
         setCharacter(prev=>({...prev,tidesReady:false,tidesSpent:true}));
@@ -4578,6 +4604,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setRollError(error instanceof Error ? error.message : "A dobás nem sikerült.");
       return null;
     } finally {
+      if(chosen)releaseResource("portent");
       if (maneuverApplied) releaseResource("battle-master-ambush");
       setPendingRolls((count) => Math.max(0, count - 1));
     }
@@ -11328,6 +11355,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   const spell=contentSpells.find(s=>s.id==="misty-step");
                   if(spell)void castSpell(spell,false,false,undefined,false,false,undefined,undefined,false,false,false,false,false,"",undefined,mode);
                 }}/>}
+              {diviner(character)>=3&&<DivinerPanel c={character} change={setCharacter} busy={pendingRolls>0||!rollReady}
+                log={(name,value)=>logWild({label:"Jóslat · "+name,formula:"1d20",dice:[{qty:1,sides:20,values:[value]}],modifier:0,total:value,kind:"check",mode:"normal",critical:false,time:Date.now()})}
+                see={()=>{const s=contentSpells.find(row=>eyeSpell(character,row.id));if(s)void castSpell(s,false,false,"wizard-free");}}/>}
               {abjurer(character)>=3&&<AbjurerPanel c={character} d={derived} change={setCharacter}
                 check={()=>void performRoll("1d20"+signed(derived.abilities.int.modifier+derived.proficiencyBonus),"Varázstörő · Mágia eloszlatása","check")}/>}
               {wizardLevel>0&&<WizardBook c={character} d={derived} spells={contentSpells} change={setCharacter}/>}
@@ -11617,7 +11647,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         barbarianZealotFanaticalFocusUsedThisRage: false,
                       } : {}),
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
-                      ...(hasWarMagic||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,archVeil:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),
+                      ...(hasWarMagic||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),
                     paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,

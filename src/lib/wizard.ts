@@ -1,3 +1,4 @@
+import {diviner,divination,eyeSpell} from "./diviner";
 import {abjurer,abjuration,breakers} from "./abjurer";
 import {isOneActionCastingTime} from "./actionCastingTime";
 import type {Character} from "./character";
@@ -18,14 +19,15 @@ export function wizardBook(c:Character,spells:SpellRule[]){
  const unique=(ids:string[]=[])=>[...new Set(ids)];
  const tricks=unique(c.wizardTricks).filter(id=>byId.get(id)?.level===0).slice(0,limits.tricks);
  const learned=unique(c.wizardLearned).filter(id=>!!byId.get(id)?.level).slice(0,limits.book);
- const n=abjurer(c),bonusLimit=n>=3?limits.rank:0;
- const bonus=unique(c.abjurerSpells).filter(id=>{
+ const n=abjurer(c),seer=diviner(c),bonusLimit=Math.max(n,seer)>=3?limits.rank:0;
+ const school=seer?divination:abjuration;
+ const bonus=unique(seer?c.divinerSpells:c.abjurerSpells).filter(id=>{
    const s=byId.get(id);
-   return s&&s.level>0&&abjuration(s);
+   return s&&s.level>0&&school(s);
  }).slice(0,bonusLimit);
  const book=unique([...bonus,...learned,...(c.wizardCopied??[])]).filter(id=>!!byId.get(id)?.level);
  function canStudy(s:SpellRule){
-   if(!s.level||!abjuration(s)||book.includes(s.id)||bonus.length>=bonusLimit)return false;
+   if(!s.level||!school(s)||book.includes(s.id)||bonus.length>=bonusLimit)return false;
    const ranks=[...bonus.map(id=>byId.get(id)!.level),s.level].sort((a,b)=>b-a);
    return ranks.every((rank,i)=>rank<=Math.max(2,bonusLimit-i));
  }
@@ -81,6 +83,7 @@ export function selectWizardSpecial(c:Character,spells:SpellRule[],id:string):Ch
 }
 
 export function wizardFreeCast(c:Character,w:ReturnType<typeof wizardBook>,id:string){
+ if(eyeSpell(c,id))return "Harmadik szem";
  if(w.mastery.includes(id))return "Varázslat-mesterség";
  if(w.signatures.includes(id)&&!c.wizardSignatureSpent?.includes(id))return "Védjegyvarázslat";
 }

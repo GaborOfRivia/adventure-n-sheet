@@ -363,6 +363,11 @@ export interface Character {
   archSpent?:number;
   archVeil?:boolean;
   archWardSpent?:boolean;
+  divinerSpells?:string[];
+  portents?:number[];
+  portentUsed?:boolean;
+  portentIndex?:number;
+  thirdEye?:"dark"|"read"|"invisible";
   arcaneWard?:number;
   abjurerSpells?:string[];
   breakerSlot?:string;
@@ -1583,6 +1588,11 @@ export function normalizeCharacter(
     archSpent:normalizeResourceMap({n:r.archSpent}).n??0,
     archVeil:r.archVeil===true,
     archWardSpent:r.archWardSpent===true,
+    divinerSpells:picks(r.divinerSpells,9),
+    portents:Array.isArray(r.portents)?r.portents.filter((v):v is number=>typeof v==="number"&&Number.isInteger(v)&&v>=1&&v<=20).slice(0,3):[],
+    portentUsed:r.portentUsed===true,
+    portentIndex:typeof r.portentIndex==="number"&&Number.isInteger(r.portentIndex)&&r.portentIndex>=0&&r.portentIndex<3?r.portentIndex:undefined,
+    thirdEye:r.thirdEye==="dark"||r.thirdEye==="read"||r.thirdEye==="invisible"?r.thirdEye:undefined,
     arcaneWard:typeof r.arcaneWard==="number"&&Number.isSafeInteger(r.arcaneWard)?Math.max(0,Math.min(50,r.arcaneWard)):undefined,
     abjurerSpells:picks(r.abjurerSpells,9),
     breakerSlot:typeof r.breakerSlot==="string"&&/^(pact-slot|spell-slot-[3-9])$/.test(r.breakerSlot)?r.breakerSlot:undefined,

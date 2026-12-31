@@ -1,0 +1,53 @@
+import {it,expect} from "vitest";
+import {defaultCharacter,normalizeCharacter,type Character} from "./character";
+import {applyRest,deriveSheet,type DerivedSpellSlot} from "./engine";
+import {BUILTIN_CONTENT} from "./content";
+import {divination,openEye,portent,portentCount,regain,usePortent} from "./diviner";
+import {wizardBook,wizardFreeCast} from "./wizard";
+const make=(level:number):Character=>({...defaultCharacter(),classId:"wizard",level,classLevels:[{classId:"wizard",level}],subclasses:{wizard:"diviner"}});
+const spells=BUILTIN_CONTENT.spells;
+const detect=spells.find(s=>s.id==="detect-magic")!;
+it("grants divination spells independently of normal level-up picks",()=>{
+ const w=wizardBook(make(3),spells);
+ expect(w.bonusLimit).toBe(2);
+ expect(w.canStudy(detect)).toBe(true);
+ expect(w.canStudy(spells.find(s=>s.id==="shield")!)).toBe(false);
+ const saved=normalizeCharacter({...make(5),divinerSpells:[detect.id]})!;
+ const later=wizardBook(saved,spells);
+ expect(later.bonusLimit).toBe(3);
+ expect(later.bonus).toEqual([detect.id]);
+ expect(later.learned).toHaveLength(0);
+ expect(later.rituals).toContain(detect.id);
+});
+it("keeps duplicate predictions, consumes one per turn and replaces the pool after a long rest",()=>{
+ expect([2,3,13,14,20].map(n=>portentCount(make(n)))).toEqual([0,2,2,3,3]);
+ const c=make(14),d=deriveSheet(c,[BUILTIN_CONTENT]);
+ const saved=normalizeCharacter(applyRest(c,d,"long",[1,1,20]))!;
+ expect(saved.portents).toEqual([1,1,20]);
+ const used=usePortent(saved,1);
+ expect(used.portents).toEqual([1,20]);
+ expect(usePortent(used,0)).toBe(used);
+ expect(portent({...used,portentUsed:false},1)).toBe(20);
+ expect(applyRest(used,d,"short").portents).toEqual([1,20]);
+ expect(applyRest(used,d,"long",[2,3,4]).portents).toEqual([2,3,4]);
+});
+it("restores only a lower expended slot of rank five or less",()=>{
+ const slot:DerivedSpellSlot={id:"spell-slot-5",casterType:"spell",level:5,current:0,max:2,recharge:"long"};
+ const c={...make(12),resources:{...make(12).resources,spellSlots:{"spell-slot-5":0}}};
+ expect(divination(detect)).toBe(true);
+ expect(regain(c,detect,5,slot)).toBe(c);
+ expect(regain(c,detect,7,{...slot,level:6})).toBe(c);
+ expect(regain(c,spells.find(s=>s.id==="shield")!,6,slot)).toBe(c);
+ expect(regain(c,detect,6,slot).resources?.spellSlots?.[slot.id]).toBe(1);
+ const low=make(5);
+ expect(regain(low,detect,3,{...slot,level:1})).toBe(low);
+});
+it("gates the Third Eye by bonus action, level and rest",()=>{
+ const low=make(9);
+ expect(openEye(low,"dark")).toBe(low);
+ const c=openEye(make(10),"invisible");
+ expect(c.turnActionUsage?.bonusAction).toBe(true);
+ expect(openEye(c,"read")).toBe(c);
+ expect(wizardFreeCast(c,wizardBook(c,spells),"see-invisibility")).toBe("Harmadik szem");
+ for(const rest of ["short","long"] as const)expect(applyRest(c,deriveSheet(c,[BUILTIN_CONTENT]),rest).thirdEye).toBeUndefined();
+});
