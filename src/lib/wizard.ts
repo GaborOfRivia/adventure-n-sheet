@@ -1,3 +1,4 @@
+import {isOneActionCastingTime} from "./actionCastingTime";
 import type {Character} from "./character";
 import type {DerivedSpellSlot} from "./engine";
 import type {SpellRule} from "@/types/rules";
@@ -17,15 +18,28 @@ export function wizardBook(c:Character,spells:SpellRule[]){
  const tricks=unique(c.wizardTricks).filter(id=>byId.get(id)?.level===0).slice(0,limits.tricks);
  const learned=unique(c.wizardLearned).filter(id=>!!byId.get(id)?.level).slice(0,limits.book);
  const book=unique([...learned,...(c.wizardCopied??[])]).filter(id=>!!byId.get(id)?.level);
- const prepared=unique(c.wizardPrepared).filter(id=>book.includes(id)).slice(0,limits.prepared);
- const rituals=book.filter(id=>byId.get(id)?.ritual&&!prepared.includes(id));
+ const eligible=(s:SpellRule)=>book.includes(s.id)&&(
+   s.level===3?limits.n>=20:limits.n>=18&&(s.level===1||s.level===2)&&isOneActionCastingTime(s.castingTime)
+ );
+ const mastery:string[]=[];
+ for(const rank of [1,2]){
+   const match=c.wizardMastery?.find(id=>{
+     const s=byId.get(id);
+     return s?.level===rank&&eligible(s);
+   });
+   if(match)mastery.push(match);
+ }
+ const signatures=unique(c.wizardSignatures).filter(id=>byId.get(id)?.level===3&&book.includes(id)&&limits.n>=20).slice(0,2);
+ const always=[...mastery,...signatures];
+ const prepared=unique(c.wizardPrepared).filter(id=>book.includes(id)&&!always.includes(id)).slice(0,limits.prepared);
+ const rituals=book.filter(id=>byId.get(id)?.ritual&&!prepared.includes(id)&&!always.includes(id));
  // Each pair of level-up picks must fit the rank available at that level.
  function canLearn(s:SpellRule){
    if(!s.level||!byId.has(s.id)||book.includes(s.id)||learned.length>=limits.book)return false;
    const levels=[...learned.map(id=>byId.get(id)!.level),s.level].sort((a,b)=>a-b);
    return levels.every((rank,i)=>(rank===1||levels.length-i<=2*(limits.n-2*rank+2)));
  }
- return {limits,pool,tricks,learned,book,prepared,rituals,canLearn};
+ return {limits,pool,tricks,learned,book,prepared,rituals,canLearn,eligible,always,mastery,signatures};
 }
 export function recoverWizard(c:Character,slots:DerivedSpellSlot[],plan:number[]):Character{
  const limits=wizardLimits(c);
@@ -39,4 +53,28 @@ export function recoverWizard(c:Character,slots:DerivedSpellSlot[],plan:number[]
    spellSlots[slot.id]=left+1;
  }
  return {...c,wizardRecovered:true,wizardRecoverOpen:false,resources:{...c.resources,spellSlots}};
+}
+
+export function selectWizardSpecial(c:Character,spells:SpellRule[],id:string):Character {
+ const w=wizardBook(c,spells),s=w.pool.find(row=>row.id===id);
+ if(!s||!w.eligible(s)||w.always.includes(id))return c;
+ const wizardPrepared=w.prepared.filter(key=>key!==id);
+ if(s.level===3){
+   if(w.signatures.length>=2)return c;
+   return {...c,wizardPrepared,wizardSignatures:[...w.signatures,id]};
+ }
+ const old=w.mastery.find(key=>w.pool.some(row=>row.id===key&&row.level===s.level));
+ if(old&&!c.wizardMasterySwap)return c;
+ return {...c,wizardPrepared,wizardMastery:[...w.mastery.filter(key=>key!==old),id],
+   ...(old?{wizardMasterySwap:false}:{})};
+}
+
+export function wizardFreeCast(c:Character,w:ReturnType<typeof wizardBook>,id:string){
+ if(w.mastery.includes(id))return "Varázslat-mesterség";
+ if(w.signatures.includes(id)&&!c.wizardSignatureSpent?.includes(id))return "Védjegyvarázslat";
+}
+export function spendSignature(c:Character,spells:SpellRule[],id:string):Character{
+ const w=wizardBook(c,spells);
+ if(!w.signatures.includes(id)||!wizardFreeCast(c,w,id))return c;
+ return {...c,wizardSignatureSpent:[...(c.wizardSignatureSpent??[]),id]};
 }

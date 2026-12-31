@@ -363,6 +363,10 @@ export interface Character {
   archSpent?:number;
   archVeil?:boolean;
   archWardSpent?:boolean;
+  wizardMastery?:string[];
+  wizardSignatures?:string[];
+  wizardSignatureSpent?:string[];
+  wizardMasterySwap?:boolean;
   wizardTricks?:string[];
   wizardLearned?:string[];
   wizardCopied?:string[];
@@ -1576,6 +1580,8 @@ export function normalizeCharacter(
     archSpent:normalizeResourceMap({n:r.archSpent}).n??0,
     archVeil:r.archVeil===true,
     archWardSpent:r.archWardSpent===true,
+    wizardMastery:picks(r.wizardMastery,2),wizardSignatures:picks(r.wizardSignatures,2),
+    wizardSignatureSpent:picks(r.wizardSignatureSpent,2),wizardMasterySwap:r.wizardMasterySwap===true,
     wizardTricks:picks(r.wizardTricks,5),wizardLearned:picks(r.wizardLearned,44),
     wizardCopied:picks(r.wizardCopied,500),wizardPrepared:picks(r.wizardPrepared,25),
     wizardStudy:typeof r.wizardStudy==="string"?r.wizardStudy.slice(0,24):undefined,

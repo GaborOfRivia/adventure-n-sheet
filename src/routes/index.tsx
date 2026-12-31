@@ -1,5 +1,5 @@
 import {WizardBook} from "@/components/WizardBook";
-import {wizardBook} from "@/lib/wizard";
+import {wizardBook,wizardFreeCast,spendSignature} from "@/lib/wizard";
 import {endGazeTurn,pactRange} from "@/lib/pactLinks";
 import {hexAbilities,hexHours,thrallHp,markThrallHit,thrallReady} from "@/lib/oldOne";
 import {HexTarget,OldOnePanel} from "@/components/OldOnePanel";
@@ -3049,7 +3049,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const mageIds=new Set([...dragonIds(character),...clockIds(character),...psionicIds(character),...mageBook(character,"cantrip").chosen,...mageBook(character,"prepared").chosen]);
   const pactIds=new Set([...oldSpells(character),...fiendSpells(character),...skySpells(character),...archSpells(character),...(character.pactPrepared??[]),...(warlockLevel(character)>=9?[contactId]:[]),...(character.pactTricks??[]),...(character.tomeTricks??[]),...(character.tomeRituals??[])]);
   const wizardChoices=wizardBook(character,contentSpells);
-  const wizardIds=new Set([...wizardChoices.tricks,...wizardChoices.prepared]);
+  const wizardIds=new Set([...wizardChoices.tricks,...wizardChoices.prepared,...wizardChoices.always]);
   const classSpellIds = new Set<string>([...wizardIds,...rangerIds,...tricks,...mageIds,...pactIds]);
   if(warlockLevel(character)>=9)classSpellIds.add(contactId);
   const prayerBook=paladinBook(character);
@@ -3216,13 +3216,15 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number, viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false,quickHand=false,scroll=false,psionic=false,freeDragon=false,invocation="",familiar?:Familiar,archMode?:StepMode) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number|"wizard-free", viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false,quickHand=false,scroll=false,psionic=false,freeDragon=false,invocation="",familiar?:Familiar,archMode?:StepMode) {
     if(archMode){
       if(spell.id!=="misty-step"||!stepAllowed(character,derived.abilities.cha.modifier,archMode)||!rollReady||pendingRolls>0||
         hasIncapacitatingCondition(character.conditions)||archMode==="woven"&&archPending!=="woven")return;
       if(archMode==="escape"||archMode==="paidEscape")spell={...spell,castingTime:"1 reakció"};
     }
     const archFree=!!archMode&&archMode!=="paidEscape";
+    const freeWizard=preferredSlotLevel==="wizard-free";
+    if(freeWizard&&(!wizardFreeCast(character,wizardChoices,spell.id)||asRitual||pendingRolls>0||character.barbarianRageActive))return;
     const arcanum=invocation==="arcanum";
     if(arcanum){
       if(useArcanum(character,spell.id)===character||pendingRolls>0||!rollReady||hasIncapacitatingCondition(character.conditions))return;
@@ -3360,8 +3362,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const smiting=paladinIds.has(spell.id)&&spell.id.endsWith("-smite");
     const elderAction=!scroll&&ancientOath(character,20)&&!!character.elderRounds&&!asRitual&&!viaDivineIntervention&&isOneActionCastingTime(spell.castingTime);
     const swift=elderAction&&!character.turnActionUsage?.bonusAction&&window.confirm("Az ősök bajnoka · Bónuszakcióval mondod el? A Mégse a normál akciót választja.");
-    const pactCast=!!invocation||!scroll&&pactIds.has(spell.id);
-      const mageCast=!scroll&&mageIds.has(spell.id);
+    const pactCast=!freeWizard&&(!!invocation||!scroll&&pactIds.has(spell.id));
+      const mageCast=!freeWizard&&!scroll&&mageIds.has(spell.id);
     const dragonCast=mageCast&&companion(character,spell.id,freeDragon,false);
     if(freeDragon&&(!dragonCast||character.barbarianRageActive||pendingRolls>0))return;
     if(dragonCast){
@@ -3434,12 +3436,12 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setRollError("A Fenség köpenye használata már elfogyott. Hosszú pihenővel vagy legalább 5. szintű varázshely elköltésével töltheted vissza.");
       return;
     }
-    const slot = archFree || invocation || freeDragon || psionic || scroll || freeFey || viaDivineIntervention || asRitual || viaMantleOfMajesty || useFreeGuidingBolt || viaNaturalRecovery ? undefined : availableSpellSlot(spell, preferredSlotLevel);
+    const slot = freeWizard || archFree || invocation || freeDragon || psionic || scroll || freeFey || viaDivineIntervention || asRitual || viaMantleOfMajesty || useFreeGuidingBolt || viaNaturalRecovery ? undefined : availableSpellSlot(spell, preferredSlotLevel);
     if(spell.id==="lightning-arrow"&&!window.confirm("Most dobtál távolsági fegyveres támadást? A Villámnyíl a támadás eredeti sebzését és egyéb hatásait helyettesíti. Ne alkalmazd azokat külön."))return;
     const cordonMax=2*(slot?.level??spell.level);
     const arrowsLeft=spell.id==="cordon-of-arrows"?Number(window.prompt("Hány vesszőt állítasz őrségbe? (1–"+cordonMax+")",String(cordonMax))):undefined;
     if(arrowsLeft!==undefined&&(!Number.isInteger(arrowsLeft)||arrowsLeft<1||arrowsLeft>cordonMax))return;
-    if (!archFree && !invocation && !freeDragon && !psionic && !scroll && !viaDivineIntervention && !asRitual && !viaMantleOfMajesty && !freeFey && !useFreeGuidingBolt && !viaNaturalRecovery && spell.level > 0 && !slot) {
+    if (!freeWizard && !archFree && !invocation && !freeDragon && !psionic && !scroll && !viaDivineIntervention && !asRitual && !viaMantleOfMajesty && !freeFey && !useFreeGuidingBolt && !viaNaturalRecovery && spell.level > 0 && !slot) {
       setRollError("Nincs elérhető varázslathely ehhez a varázslathoz.");
       return;
     }
@@ -3450,7 +3452,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         const check=await performRoll("1d20"+signed(derived.skills.arcana?.bonus??derived.abilities.int.modifier),spellDisplayName(spell)+" · Tekercs · NF "+dc,"skill",false,"skill.arcana");
         if(!check)return;
         if(check.total<dc){
-          if(wizardLevel>0)setCharacter(prev=>({...prev,wizardPrepareOpen:false,wizardSwap:false,wizardTrickSwap:false,wizardRecoverOpen:false}));
+          if(wizardLevel>0)setCharacter(prev=>({...prev,wizardPrepareOpen:false,wizardMasterySwap:false,wizardSwap:false,wizardTrickSwap:false,wizardRecoverOpen:false}));
           if(prayer)setCharacter(prev=>spendPrayer(prev,prayer));
           noteThief("Sikertelen próba · A tekercs hatás nélkül elporlad.");
           return;
@@ -3491,6 +3493,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
     if (warMagicAttackSource) setCharacter(current => warMagicMode === "improved" ? consumeEldritchKnightImprovedWarMagic(current, warMagicAttackSource, spell) : consumeEldritchKnightAttack(current, warMagicAttackSource, spell));
     else if (normalEldritchKnightActionSpell) setCharacter(current => ({ ...current, turnActionUsage: { action: true, bonusAction: current.turnActionUsage?.bonusAction ?? false, reaction: current.turnActionUsage?.reaction ?? false } }));
+    if(freeWizard&&spell.level===3)setCharacter(prev=>spendSignature(prev,contentSpells,spell.id));
     if(arcanum)setCharacter(prev=>useArcanum(prev,spell.id));
     if(invocation==="chain"&&familiar)setCharacter(prev=>({...prev,familiar}));
     if(invocation==="depths")setCharacter(prev=>({...prev,depthsSpent:true}));
@@ -3504,6 +3507,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
     const targetCount = mageTargets(spell.id,spell.level,effectiveLevel,spellTargetCountForSlot(spell,effectiveLevel));
     setSpellCastNotice(
+      freeWizard ? wizardFreeCast(character,wizardChoices,spell.id)+" · "+spell.name+" · varázshely nélkül" :
       archFree ? "Főtündér · Ködlépés varázshely nélkül" :
       arcanum ? "Misztikus arkánum · "+spell.name+" · varázshely nélkül" :
       invocation ? invocationRule(invocation)?.name+" · "+spell.name+" · varázshely nélkül" :
@@ -3556,7 +3560,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if(spell.id==="divine-smite"&&glory(character,3))setCharacter(prev=>({...prev,inspiringReady:true}));
     if(spell.id==="divine-smite"&&devoted(character,15))setCharacter(prev=>({...prev,devotionCover:true}));
     if(character.soulVeil&&spell.saveOrAttack?.type==="save")setCharacter(prev=>({...prev,soulVeil:false}));
-    if(wizardLevel>0)setCharacter(prev=>({...prev,wizardPrepareOpen:false,wizardSwap:false,wizardTrickSwap:false,wizardRecoverOpen:false}));
+    if(wizardLevel>0)setCharacter(prev=>({...prev,wizardPrepareOpen:false,wizardMasterySwap:false,wizardSwap:false,wizardTrickSwap:false,wizardRecoverOpen:false}));
     if(prayer)setCharacter(prev=>spendPrayer(prev,prayer));
     if(archLevel(character)>=3){
       if(character.archVeil||archMode==="free"||archMode==="escape")setCharacter(prev=>({...prev,archVeil:false,
@@ -10343,6 +10347,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       available: mode !== "unavailable" && !monkShadowMapBusy };
                   })()
                   : undefined}
+                wizardCast={spell=>{
+                  const label=wizardFreeCast(character,wizardChoices,spell.id);
+                  return label?{label,cast:()=>void castSpell(spell,false,false,"wizard-free")}:undefined;
+                }}
                 ritualOnly={ritualOnly}
                 cast={(spell, ritual, level) => void castSpell(spell, false, ritual, level)}
               />}
