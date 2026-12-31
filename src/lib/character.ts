@@ -1,4 +1,4 @@
-import {cleanStudies,loadCompanion,type Companion} from "./alchemistStudies";
+import {cleanStudies,loadCompanion,type HomunculusState} from "./alchemistStudies";
 import {cleanDiscoveries} from "./discoveries";
 import {known as knownBombs} from "./bombRolls";
 import {loadPotions} from "./brewing";
@@ -334,7 +334,7 @@ export interface Character {
   discoverySwap?:boolean;
   brewingBonus?:number;
   bombFormulas?:string[];
-  homunculus?:Companion;
+  homunculus?:HomunculusState;
   studyIds?:string[];
   studySpent?:number[];
   studySwap?:boolean;

@@ -5,8 +5,8 @@ import {activeDiscoveries} from "./discoveries";
 import {workshop,alchemistLevel} from "./brewing";
 
 export const elements=["sav","hideg","tűz","villám","mennydörgés"];
-export type Companion={hp:number;energy?:string;seconds:number;reaction?:boolean};
-export function loadCompanion(raw:Companion|undefined,n:number):Companion|undefined{
+export type HomunculusState={hp:number;energy?:string;seconds:number;reaction?:boolean};
+export function loadCompanion(raw:HomunculusState|undefined,n:number):HomunculusState|undefined{
  if(!raw||n<5||!Number.isInteger(raw.hp)||raw.hp<0)return;
  const seconds=Number.isInteger(raw.seconds)&&elements.includes(raw.energy??"")?Math.min(3600,Math.max(0,raw.seconds)):0;
  return {hp:Math.min(raw.hp,5*n),seconds,energy:seconds?raw.energy:undefined,reaction:raw.reaction===true};
