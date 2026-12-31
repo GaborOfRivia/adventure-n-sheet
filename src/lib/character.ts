@@ -1,3 +1,4 @@
+import {loadPotions} from "./brewing";
 import {reconcilePrayers} from "./invocations";
 import {reconcileMage} from "./sorcerer";
 import {isElement} from "./dragonMagic";
@@ -326,6 +327,7 @@ export interface Character {
   soulSpent?:number;
   soulWhispered?:boolean;
   soulLink?:string;
+  alchemistPotions?:string[];
   soulVeil?:boolean;
   soulVeilUsed?:boolean;
   soulRendUsed?:boolean;
@@ -1542,6 +1544,7 @@ export function normalizeCharacter(
     soulSpent:typeof r.soulSpent==="number"&&Number.isInteger(r.soulSpent)?Math.min(12,Math.max(0,r.soulSpent)):0,
     soulWhispered:r.soulWhispered===true,
     soulLink:typeof r.soulLink==="string"?r.soulLink.slice(0,320):undefined,
+    alchemistPotions:loadPotions(r.alchemistPotions,classLevels.find(x=>x.classId==="alchemist")?.level??0,subclasses.alchemist),
     soulVeil:subclasses.rogue==="soulknife"&&rogueLevel>=13&&r.soulVeil===true,
     soulVeilUsed:r.soulVeilUsed===true,
     soulRendUsed:r.soulRendUsed===true,

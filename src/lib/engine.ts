@@ -1485,6 +1485,7 @@ export function applyRest(
 
   return {
     ...character,
+    alchemistPotions:rest==="long"?[]:character.alchemistPotions,
     ...beastRest(character,rest==="long"),
     gloomStarted:false,gloomOrigin:undefined,gloomFear:[],gloomOpening:false,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,
     feyHits:[],feyEffects:[],
