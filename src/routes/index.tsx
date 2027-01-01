@@ -1,3 +1,5 @@
+import {TowerPanel} from "@/components/TowerPanel";
+import {tower,tickWall,siege,cover as towerCover} from "@/lib/towerBanner";
 import {LionPanel} from "@/components/LionPanel";
 import {lion,lionHit} from "@/lib/lionBanner";
 import {eligible as lionWeapon} from "@/lib/dragonBanner";
@@ -454,7 +456,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const alchemyLevel=alchemistLevel(character);
   const alchemyBlocked=character.hp.current<=0||hasIncapacitatingCondition(character.conditions);
   function incomingDamage(){
-    const saved=daggerTier(character)>=10&&alchemyDefense!=="own"
+    const saved=tower(character)>=10&&alchemyDefense.startsWith("con-")?evade(hpAmount,alchemyDefense.slice(4),alchemyBlocked):daggerTier(character)>=10&&alchemyDefense!=="own"
       ?evade(hpAmount,alchemyDefense,alchemyBlocked)
       :alchemistDamage(alchemyLevel,hpAmount,alchemyDefense,alchemyBlocked);
     return incoming(character,hunterType,saved);
@@ -614,6 +616,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [sacredChoice,chooseSacred]=useState("");
   const [pactHit,setPactHit]=useState<{id:string;critical:boolean;time:number}|null>(null);
   const [smiteHit,setSmiteHit]=useState<{id:string;great:boolean;critical:boolean;time:number}|null>(null);
+  const [battlement,setBattlement]=useState(false);
+  const [siegeChoice,pickSiege]=useState<Record<string,string>>({});
+  const coverSpell=()=>tower(character)>=3&&window.confirm("Távolsági varázstámadás fél- vagy háromnegyedes fedezékből?")?2:0;
   const [throwMode,setThrowMode]=useState<Record<string,boolean>>({});
   const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { opening?:boolean;rogueMode?:RollMode;rogueMiss?:boolean; thrown?:number;great?:boolean;strike?:Character["attacks"][number]; actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; appliedManeuver?: { id: OpeningManeuver | "sweeping-attack"; dieSides: number } }>>({});
   const [warMagicSourceChoice, setWarMagicSourceChoice] = useState<EldritchKnightAttackChoice>("normal");
@@ -674,9 +679,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [monkMercyHealSelf, setMonkMercyHealSelf] = useState(false);
   const [monkMercyCure, setMonkMercyCure] = useState("");
   useEffect(()=>{
-    if((character.dragonBanner||character.auraRounds)&&(character.hp.current<=0||hasIncapacitatingCondition(character.conditions)))
-      setCharacter(prev=>prev.hp.current<=0||hasIncapacitatingCondition(prev.conditions)?{...prev,dragonBanner:undefined,auraRounds:0,auraChoice:false}:prev);
-  },[character.dragonBanner,character.auraRounds,character.hp.current,character.conditions]);
+    if((character.dragonBanner||character.wallRounds||character.auraRounds)&&(character.hp.current<=0||hasIncapacitatingCondition(character.conditions)))
+      setCharacter(prev=>prev.hp.current<=0||hasIncapacitatingCondition(prev.conditions)?{...prev,dragonBanner:undefined,wallRounds:0,auraRounds:0,auraChoice:false}:prev);
+  },[character.dragonBanner,character.wallRounds,character.auraRounds,character.hp.current,character.conditions]);
   const [monkMercyPoison, setMonkMercyPoison] = useState(false);
   useEffect(()=>{
     if((character.monkShadowStrikePending||character.monkCloakRounds||character.monkElementRounds||character.monkSuperiorDefenseRounds)&&hasIncapacitatingCondition(character.conditions)){
@@ -2366,7 +2371,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     );
     const gainsInspiration = isChampion && fighterLevel >= 10 && character.combatActive === true && character.heroicInspiration !== true;
     setCharacter((current) => ({
-      ...tickMutation(current),...startDagger(current),...holyStart(current),...pirateTurn(current,true),lionTarget:undefined,lionHit:undefined,lionGuard:undefined,lionRefund:false,dragonBanner:tickDragon(current),miracleSerum:false,bombTurn:undefined,timedBombs:startTimers(current),eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
+      ...tickMutation(current),...startDagger(current),...holyStart(current),...pirateTurn(current,true),wallRounds:tickWall(current),lionTarget:undefined,lionHit:undefined,lionGuard:undefined,lionRefund:false,dragonBanner:tickDragon(current),miracleSerum:false,bombTurn:undefined,timedBombs:startTimers(current),eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
       realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false,
         paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
       hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,
@@ -3917,7 +3922,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         const push=character.prayers?.includes("repel:"+spell.id)?" · Nagy vagy kisebb célpontot 10 lábbal eltolhatsz.":"";
         for(let i=1;i<=count;i++){
           const label="Túlvilági csapás · "+i+"/"+count+" · "+range+" láb";
-          const hit=await performRoll("1d20"+signed(derived.proficiencyBonus+abilityModifier),label,"attack");
+          const hit=await performRoll("1d20"+signed(derived.proficiencyBonus+abilityModifier+coverSpell()),label,"attack");
           if(!hit)break;
           if(hit.natural!==1&&(hit.natural===20||window.confirm(label+" · "+hit.total+" · Talált?")))
             await performRoll("1d10"+agony,label+" · erő"+push,"damage",hit.natural===20);
@@ -3938,7 +3943,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         });
       } else if (formula && spell.damageType && !isHealingSpell) {
         const attackResult = spell.saveOrAttack?.type === "attack"
-          ? await performRoll(`1d20${signed(derived.proficiencyBonus + abilityModifier)}`, `${spellDisplayName(spell)} · Támadás`, "attack", false, {
+          ? await performRoll(`1d20${signed(derived.proficiencyBonus + abilityModifier + coverSpell())}`, `${spellDisplayName(spell)} · Támadás`, "attack", false, {
               target: innate ? "attack.innate" : "attack",
               after: async original => {
                 const price = metaQuote({...character,
@@ -4854,6 +4859,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setRollError("Az eskühöz válassz 30 lábon belüli célpontot és ellenőrizd a közvetítési keretet, vagy töröld a kijelölést.");return;
     }
     const blessWeapon=!sudden&&sacredChoice===attack.id&&attackActionType==="action"&&!extraLight&&!psiBonusAttack&&!shadowFollowUp;
+    const coverBonus=towerCover(character,attack,!!throwMode[attack.id],battlement);
+    const replacement=siege(character,attack)?siegeChoice[attack.id]:"";
     const attacker=blessWeapon?sanctify(character,attack):character;
     if(blessWeapon&&attacker===character){setRollError("A Szent fegyver most nem aktiválható.");return;}
     const countMonk=!sudden&&!extraLight&&trackMonk&&attackActionType==="action";
@@ -4905,8 +4912,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if (warMagicAttackLock && !reserveResource(warMagicAttackLock)) { if (opening) releaseResource("battle-master-ambush"); return; }
     try {
     const result = await performRoll(
-      `1d20${signed(attackBonus(attacker, attack))}`,
-      `${attack.name} támadása${breaking?" · Hordatörő → "+(targets.find(t=>t.id===huntKey)?.name??huntKey.slice(7)):""}${sudden&&!breaking?" · Hirtelen csapás → "+(targets.find(t=>t.id===extraVictim)?.name??"kézi célpont"):""}${follow?" · Könnyű fegyver extra támadása":""}${opening ? " · " + (opening.id === "feinting-attack" ? "Cseles támadás" : "Visszavágás") + " · " + opening.target.trim() : ""}${usesBrutalStrike ? " · Brutális csapás (előny nélkül)" : ""}`,
+      `1d20${signed(attackBonus(attacker, attack)+coverBonus)}`,
+      `${attack.name} támadása${coverBonus?" · Fedezék +2":""}${replacement?" · "+replacement:""}${breaking?" · Hordatörő → "+(targets.find(t=>t.id===huntKey)?.name??huntKey.slice(7)):""}${sudden&&!breaking?" · Hirtelen csapás → "+(targets.find(t=>t.id===extraVictim)?.name??"kézi célpont"):""}${follow?" · Könnyű fegyver extra támadása":""}${opening ? " · " + (opening.id === "feinting-attack" ? "Cseles támadás" : "Visszavágás") + " · " + opening.target.trim() : ""}${usesBrutalStrike ? " · Brutális csapás (előny nélkül)" : ""}`,
       "attack",
       false,
       target,
@@ -4922,6 +4929,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         {high:window.confirm("Magaslati előny · legalább 15 lábbal a célpont fölött vagy?"),far:false}:undefined,
     );
     if (result) {
+      if(replacement)pickSiege(old=>({...old,[attack.id]:""}));
       if(lion(character)>=3)setCharacter(prev=>({...prev,lionHit:lionHit(attack,result.natural,criticalThreshold??20)}));
       if(pirate(character)>=3)setCharacter(prev=>recordAttack(prev,attack,!!throwMode[attack.id],result.natural));
       if(mark){setCharacter(prev=>vow(prev,mark));clearVowChoice();}
@@ -5782,11 +5790,17 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               <label><input type="checkbox" disabled={!hunterType||character.turnActionUsage?.reaction||character.hp.current<=0||hasIncapacitatingCondition(character.conditions)}
                 checked={hunterReact} onChange={e=>setHunterReact(e.target.checked)}/>Fejlett védelem · Reakció · Teljes sebzést adj meg</label>)}
           </>}
-          {(alchemyLevel>=7||daggerTier(character)>=10)&&<label>Elkerülés · teljes sebzést adj meg
+          {(tower(character)>=10||alchemyLevel>=7||daggerTier(character)>=10)&&<label>Mentődobás · teljes sebzést adj meg
             <select value={alchemyDefense} onChange={e=>{setAlchemyDefense(e.target.value);setRogueDefense("")}}>
               <option value="">Normál sebzés</option>
+              {tower(character)>=10&&<>
+               <option disabled={alchemyBlocked} value="con-success">Szívósság · sikeres felező Állóképesség-mentő (0)</option>
+               <option disabled={alchemyBlocked} value="con-fail">Szívósság · elbukott felező Állóképesség-mentő (fél)</option>
+              </>}
+              {(alchemyLevel>=7||daggerTier(character)>=10)&&<>
               <option disabled={alchemyBlocked} value="success">Elkerülés · sikeres felező Ügyesség-mentő (0)</option>
               <option disabled={alchemyBlocked} value="fail">Elkerülés · elbukott felező Ügyesség-mentő (fél)</option>
+              </>}
               {alchemyLevel>=11&&<option value="own">Saját bomba · automatikus siker, nincs sebzés</option>}
             </select></label>}
           {!alchemyDefense&&rogueLevel>=5&&character.hp.current>0&&!hasIncapacitatingCondition(character.conditions)&&<label>Zsivány · teljes sebzést adj meg
@@ -11804,7 +11818,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       : (current.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0);
                     const rageOfTheGodsExpired = current.barbarianZealotRageOfTheGodsActive === true && rageOfTheGodsRoundsElapsed >= 10;
                     return {
-                      ...tickMutation(current),...startDagger(current),...holyStart(current),...pirateTurn(current,true),lionTarget:undefined,lionHit:undefined,lionGuard:undefined,lionRefund:false,dragonBanner:tickDragon(current),bombTurn:undefined,timedBombs:startTimers(current),eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
+                      ...tickMutation(current),...startDagger(current),...holyStart(current),...pirateTurn(current,true),wallRounds:tickWall(current),lionTarget:undefined,lionHit:undefined,lionGuard:undefined,lionRefund:false,dragonBanner:tickDragon(current),bombTurn:undefined,timedBombs:startTimers(current),eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
                       barbarianZealotRageOfTheGodsRoundsElapsed: rageOfTheGodsRoundsElapsed,
                       ...(rageOfTheGodsExpired ? { barbarianZealotRageOfTheGodsActive: false } : {}),
                       barbarianRageActive: rageTurn.active,
@@ -12426,6 +12440,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               key={character.concentrationSpell.hexTokenId??character.concentrationSpell.targetNames?.[0]??""}
               c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
+            {tower(character)>=3&&<TowerPanel key={character.name} c={character} change={setCharacter} busy={!rollReady||pendingRolls>0} ac={derived.armorClass}
+              roll={(formula,label,damage)=>damage?performRoll(formula,label,"damage"):performRoll(formula,label,"check",false,"check","normal")}/>}
             {lion(character)>=3&&<LionPanel key={character.name} c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               targets={targets.map(t=>t.name)} weapons={strikes.filter(lionWeapon)}
               damage={(formula,label,critical)=>performRoll(formula,label,"damage",critical)}
@@ -12533,7 +12549,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                           onChange={e=>chooseSacred(e.target.checked?attack.id:"")}/> Szent fegyver a következő Támadás akcióval (1 közvetítés)</label>
                       </>}
                       {greatWeapon(character,attack)&&<small>Nagyfegyveres harc · minimum 3 kockánként</small>}
-                      {pirate(character)>=3&&!paladinStyleActive(character,"thrown-weapon-fighting")&&attack.attackType==="melee"&&attack.weaponProperties?.includes("thrown")&&
+                      {(pirate(character)>=3||tower(character)>=3)&&!paladinStyleActive(character,"thrown-weapon-fighting")&&attack.attackType==="melee"&&attack.weaponProperties?.includes("thrown")&&
                         <label><input type="checkbox" checked={!!throwMode[attack.id]} onChange={e=>{
                           const checked=e.currentTarget.checked;
                           setThrowMode(old=>({...old,[attack.id]:checked}));
@@ -12593,6 +12609,12 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                             {flurryAvailable?"Sorozatütés · "+character.monkFlurryRemaining:"Pusztakezes bónusztámadás"}
                           </button>}
                         </div>}
+                      {tower(character)>=3&&(attack.attackType==="ranged"||throwMode[attack.id])&&<label>
+                        <input type="checkbox" checked={battlement} onChange={e=>setBattlement(e.target.checked)}/> Fél- vagy háromnegyedes fedezék · +2 távolsági támadásra
+                      </label>}
+                      {siege(character,attack)&&<label>Ostromvédelem <select value={siegeChoice[attack.id]??""} onChange={e=>{
+                        const choice=e.target.value;pickSiege(old=>({...old,[attack.id]:choice}));
+                      }}><option value="">Eredeti mesterség</option><option>Lökés</option><option>Lassítás</option></select> · következő támadás</label>}
                       {(attack.weaponProperties?.length || attack.mastery) ? (
                         <small>
                           {attack.weaponProperties?.map((property) => ({

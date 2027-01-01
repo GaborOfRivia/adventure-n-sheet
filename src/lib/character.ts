@@ -339,6 +339,7 @@ export interface Character {
   holyWard?:DamageType;
   radiantUsed?:boolean;
   eagleEyeUsed?:boolean;
+  wallRounds?:number;
   lionHit?:"critical"|"normal";
   lionRefund?:boolean;
   lionTarget?:string;
@@ -1769,6 +1770,7 @@ export function normalizeCharacter(
     holyWard:cap>=10&&subclasses.captain==="holy-icon"&&r.holyWard&&DAMAGE_TYPES.slice(3).includes(r.holyWard)?r.holyWard:undefined,
     radiantUsed:r.radiantUsed===true,
     eagleEyeUsed:cap>=3&&subclasses.captain==="eagle-banner"&&r.eagleEyeUsed===true,
+    wallRounds:cap>=3&&subclasses.captain==="tower-banner"&&Number.isInteger(r.wallRounds)?Math.min(10,Math.max(0,r.wallRounds??0)):0,
     lionHit:cap>=3&&subclasses.captain==="lion-banner"&&(r.lionHit==="critical"||r.lionHit==="normal")?r.lionHit:undefined,
     lionRefund:cap>=3&&subclasses.captain==="lion-banner"&&r.lionRefund===true,
     lionTarget:cap>=3&&subclasses.captain==="lion-banner"&&typeof r.lionTarget==="string"?r.lionTarget.trim().slice(0,80):undefined,

@@ -1,3 +1,4 @@
+import {tower} from "@/lib/towerBanner";
 import {daggerTier,evade,flank} from "@/lib/daggermark";
 import {useState,type Dispatch,type SetStateAction} from "react";
 import type {Character} from "@/lib/character";
@@ -20,7 +21,7 @@ export function CohortPanel({c,ally,n,cha,pb,change,busy,roll}:Props){
  function adjust(sign:number){
   const value=Number(amount);
   if(!Number.isSafeInteger(value)||value<=0)return;
-  const delta=sign>0&&daggerTier(c)>=10?evade(value,defense,!hp):sign*value;
+  const delta=sign>0&&(daggerTier(c)>=10||tower(c)>=10)?evade(value,defense,!hp):sign*value;
   change(prev=>prev.cohort?.kind===k?{...prev,cohort:adjustCohort(prev.cohort,n,delta)}:prev);
   setDefense("");
   setAmount("");
@@ -50,11 +51,11 @@ export function CohortPanel({c,ally,n,cha,pb,change,busy,roll}:Props){
   <p>AC {row[1]+(k===0?cha:0)} · Mentő NF {stats.dc} · {n}d8 ÉP-kocka · 30 láb{k===3?" · mászás 30 láb":""}{c.subclasses?.captain==="jolly-roger"&&n>=3?" · úszás 30 láb":""}</p>
   {[2,4,6].includes(k)&&<small>Varázstámadás {stats.spell>=0?"+":""}{stats.spell}</small>}
   <small>Közvetlenül előtted vagy utánad cselekszik. Az alapadatlap jártasságot használó mentőihez és próbáihoz adj +{pb-2} módosítót.</small>
-  {daggerTier(c)>=10&&hp>0&&<label>Elkerülés · teljes sebzés
+  {(daggerTier(c)>=10||tower(c)>=10)&&hp>0&&<label>{tower(c)>=10?"Szívósság":"Elkerülés"} · teljes sebzés
    <select value={defense} onChange={e=>setDefense(e.target.value)}>
     <option value="">Normál vagy cselekvőképtelen</option>
-    <option value="success">Felező Ügyesség-mentő · siker (0)</option>
-    <option value="fail">Felező Ügyesség-mentő · kudarc (fél)</option>
+    <option value="success">Felező {tower(c)>=10?"Állóképesség":"Ügyesség"}-mentő · siker (0)</option>
+    <option value="fail">Felező {tower(c)>=10?"Állóképesség":"Ügyesség"}-mentő · kudarc (fél)</option>
    </select>
   </label>}
   <div className="flex flex-wrap items-center gap-2">
