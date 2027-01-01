@@ -1,3 +1,5 @@
+import {DragonBannerPanel} from "@/components/DragonBannerPanel";
+import {dragonLevel as bannerTier,threshold as dragonThreshold,trigger as triggerDragon,tickDragon,endDragon} from "@/lib/dragonBanner";
 import {DaggerPanel} from "@/components/DaggerPanel";
 import {daggerTier,startDagger,endDagger,evade} from "@/lib/daggermark";
 import {CaptainPanel} from "@/components/CaptainPanel";
@@ -661,6 +663,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [monkMercyDeathConfirmed, setMonkMercyDeathConfirmed] = useState(false);
   const [monkMercyHealSelf, setMonkMercyHealSelf] = useState(false);
   const [monkMercyCure, setMonkMercyCure] = useState("");
+  useEffect(()=>{
+    if(character.dragonBanner&&(character.hp.current<=0||hasIncapacitatingCondition(character.conditions)))
+      setCharacter(prev=>prev.hp.current<=0||hasIncapacitatingCondition(prev.conditions)?{...prev,dragonBanner:undefined}:prev);
+  },[character.dragonBanner,character.hp.current,character.conditions]);
   const [monkMercyPoison, setMonkMercyPoison] = useState(false);
   useEffect(()=>{
     if((character.monkShadowStrikePending||character.monkCloakRounds||character.monkElementRounds||character.monkSuperiorDefenseRounds)&&hasIncapacitatingCondition(character.conditions)){
@@ -938,7 +944,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           total: shared.total,
           kind: shared.sheetKind && ["attack","damage","initiative","check","skill","save","heal"].includes(shared.sheetKind) ? shared.sheetKind : shared.kind,
           characterName: typeof shared.characterName === "string" ? shared.characterName : undefined,
-          criticalThreshold: shared.criticalThreshold === 18 || shared.criticalThreshold === 19 ? shared.criticalThreshold : 20,
+          criticalThreshold: shared.criticalThreshold === 16 || shared.criticalThreshold === 17 || shared.criticalThreshold === 18 || shared.criticalThreshold === 19 ? shared.criticalThreshold : 20,
           mode: shared.mode === "adv" ? "advantage" : shared.mode === "dis" ? "disadvantage" : "normal",
           critical: shared.crit,
           ...(shared.natural === undefined ? {} : { natural: shared.natural }),
@@ -1212,7 +1218,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setCharacter(prev=>({...prev,paladinSenseRounds:0}));
     }
   },[paladinLevel,character.paladinSenseRounds,character.hp.current,character.conditions]);
-  if(paladinLevel && !monkLevel && !character.activeWildShapeFormId){
+  if((paladinLevel||bannerTier(character)>=3) && !monkLevel && !character.activeWildShapeFormId){
     strikes.push({id:fistId,name:"Pusztakezes csapás",ability:"str",attackType:"melee",proficient:true,bonus:0,damage:paladinStyleActive(character,"unarmed-fighting")?(character.usingShield||character.equipment?.some(e=>e.equipped&&(e.kind==="weapon"||e.slot==="shield"))?"1d6":"1d8"):"1",damageType:"zúzó"});
   }
   const shadowFist = strikes.find(attack => attack.id === fistId);
@@ -2350,7 +2356,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     );
     const gainsInspiration = isChampion && fighterLevel >= 10 && character.combatActive === true && character.heroicInspiration !== true;
     setCharacter((current) => ({
-      ...tickMutation(current),...startDagger(current),miracleSerum:false,bombTurn:undefined,timedBombs:startTimers(current),captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
+      ...tickMutation(current),...startDagger(current),dragonBanner:tickDragon(current),miracleSerum:false,bombTurn:undefined,timedBombs:startTimers(current),captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
       realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false,
         paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
       hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,
@@ -2392,7 +2398,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if (character.fighterChampionTurnStarted !== true) return;
     setPendingSpellDamage(p=>p?.maximized?{...p,maximized:false}:p);
     setSteelWindStrike(p=>p?.maximized?{...p,maximized:false}:p);
-    setCharacter((current) => ({ ...current,...endDagger(current),portentUsed:false,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
+    setCharacter((current) => ({ ...current,...endDagger(current),dragonBanner:endDragon(current),portentUsed:false,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
       ...(current.concentrationSpell?.thrallHit?{concentrationSpell:{...current.concentrationSpell,thrallHit:false}}:{}),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
@@ -4851,11 +4857,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const usesBrutalStrike = brutalStrikeAttackId === attack.id && isOnOwnTurn && !opening;
     const target = `attack.${attack.ability}`;
     const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
-    const criticalThreshold = championCriticalThreshold(
+    const criticalThreshold = Math.min(dragonThreshold(character,attack),championCriticalThreshold(
       fighterLevel,
       character.subclasses?.fighter,
       isChampionCriticalEligibleAttack(attack),
-    );
+    )??20);
     if (usesBrutalStrike) {
       if (brutalStrikeUsedThisTurn) {
         setRollError("Ebben a körben már kiválasztottad a Brutális csapást.");
@@ -4919,6 +4925,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setPrecisionRolls(previous => ({ ...previous, [attack.id]: { total: result.total, natural: result.natural ?? 0 } }));
       const scoredCriticalHit = result.natural !== undefined &&
         result.natural >= (criticalThreshold ?? 20);
+      if(scoredCriticalHit&&bannerTier(character)>=3)
+        setCharacter(prev=>triggerDragon(prev,attack.attackType==="melee"&&isOnOwnTurn));
       const legendHit=isOnOwnTurn&&!!attack.weaponId&&result.natural!==undefined&&!scoredCriticalHit&&gloryPower(character,"hit")!==character&&
         window.confirm(attack.name+" · "+result.total+"\nElvétetted? Az Élő legenda ebben a körben egyszer találattá teheti.");
       if(legendHit){
@@ -11777,7 +11785,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       : (current.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0);
                     const rageOfTheGodsExpired = current.barbarianZealotRageOfTheGodsActive === true && rageOfTheGodsRoundsElapsed >= 10;
                     return {
-                      ...tickMutation(current),...startDagger(current),bombTurn:undefined,timedBombs:startTimers(current),captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
+                      ...tickMutation(current),...startDagger(current),dragonBanner:tickDragon(current),bombTurn:undefined,timedBombs:startTimers(current),captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
                       barbarianZealotRageOfTheGodsRoundsElapsed: rageOfTheGodsRoundsElapsed,
                       ...(rageOfTheGodsExpired ? { barbarianZealotRageOfTheGodsActive: false } : {}),
                       barbarianRageActive: rageTurn.active,
@@ -12399,6 +12407,15 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               key={character.concentrationSpell.hexTokenId??character.concentrationSpell.targetNames?.[0]??""}
               c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
+            {bannerTier(character)>=3&&<DragonBannerPanel key={character.name} c={character} d={derived} change={setCharacter}
+              busy={!rollReady||pendingRolls>0} weapons={strikes.filter(w=>w.attackType==="melee")}
+              damage={(formula,label,critical)=>performRoll(formula,label,"damage",critical)}
+              attack={async w=>{
+                const limit=Math.min(dragonThreshold(character,w),championCriticalThreshold(fighterLevel,character.subclasses?.fighter,isChampionCriticalEligibleAttack(w))??20);
+                const result=await performRoll("1d20"+signed(attackBonus(character,w)),"Tombolás · "+w.name,"attack",false,"attack."+w.ability,undefined,false,true,false,limit);
+                if(result)setPendingCritical(prev=>({...prev,[w.id]:(result.natural??0)>=limit}));
+                return result;
+              }}/>}
             {daggerTier(character)>=3&&<DaggerPanel key={character.name} c={character} d={derived} change={setCharacter}
               busy={!rollReady||pendingRolls>0} names={targets.map(x=>x.name)}
               weapons={strikes.filter(w=>!!w.weaponId&&w.id!==fistId&&w.weaponId!=="psychic-blade")}

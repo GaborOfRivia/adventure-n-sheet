@@ -1,3 +1,4 @@
+import {cleanDragon,type DragonState} from "./dragonBanner";
 import {cleanMarks,type Mark as FlankMark,loadCompanion as loadCaptain,type Companion as CaptainCompanion} from "./captain";
 import {cleanXeno,type Xeno} from "./xeno";
 import {loadRing,loadReprisals,type Reprisal} from "./venomsmith";
@@ -320,6 +321,7 @@ export interface Character {
   captainStyle?:string;
   captainWeapons?:string[];
   flanking?:FlankMark[];
+  dragonBanner?:DragonState;
   daggerDodge?:boolean;
   daggerDisengage?:boolean;
   captainLocks?:boolean[];
@@ -1731,6 +1733,7 @@ export function normalizeCharacter(
     captainStyle,
     captainWeapons:picks(r.captainWeapons,cap?2:0).map(id=>WEAPON_CATALOG.some(w=>w.id===id)?id:""),
     flanking:cleanMarks(r.flanking,subclasses.captain==="daggermark"?cap:0),
+    dragonBanner:cleanDragon(r.dragonBanner,subclasses.captain==="dragon-banner"?cap:0),
     daggerDodge:cap>=3&&subclasses.captain==="daggermark"&&r.daggerDodge===true,
     daggerDisengage:cap>=3&&subclasses.captain==="daggermark"&&r.daggerDisengage===true,
     captainLocks:Array.isArray(r.captainLocks)&&cap?r.captainLocks.slice(0,2).map(x=>x===true):[],
