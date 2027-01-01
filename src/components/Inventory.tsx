@@ -30,7 +30,7 @@ export function Inventory({character,setCharacter,strength,ac}:{character:Charac
   const weight = Number(inventoryWeight(character).toFixed(4));
   const limit = strength * (character.carryFactor ?? 15);
   const slots=character.subclasses?.rogue==="thief"&&character.classLevels.some(x=>x.classId==="rogue"&&x.level>=13)?4:3;
-  const used = items.filter(i=>i.attuned).length;
+  const used = items.filter(i=>i.attuned&&i.id!==character.opus?.id).length;
   const visible = items.map((item,index)=>({item,index})).filter(({item})=>
     (!filter || filter===category(item) || (filter==="magic" && item.magic) || (filter==="equipped" && item.equipped)) &&
     fold([item.name,item.description,names[category(item)]].join(" ")).includes(fold(query.trim())))
@@ -109,6 +109,7 @@ export function Inventory({character,setCharacter,strength,ac}:{character:Charac
       <p>{item.armorClass && "Alap AC " + item.armorClass}{item.slot==="shield" && "Pajzs +" + (item.shieldBonus ?? 2)} {item.attackId && "Támadás · " + (character.attacks.find(a=>a.id===item.attackId)?.name ?? "hiányzik")}</p>
       <div className="pack-buttons">
       <button type="button" aria-pressed={item.equipped} onClick={()=>save(equip(items,index,!item.equipped))}>{item.equipped?"Levétel":"Felszerelés"}</button>
+      {item.id===character.opus?.id?<small>Főmű · nem foglal ráhangolódási helyet</small>:<>
       {item.magic && <button type="button" disabled={!item.attuned && used>=slots} aria-pressed={!!item.attuned} onClick={()=>edit(index,{attuned:!item.attuned})}>{item.attuned?"Ráhangolás megszüntetése":"Ráhangolódás"}</button>}
       <button type="button" disabled={item.quantity===1 && item.kind!=="consumable"} onClick={()=>{
         if(item.quantity>1) edit(index,{quantity:item.quantity-1});
@@ -116,6 +117,7 @@ export function Inventory({character,setCharacter,strength,ac}:{character:Charac
       }}>{item.kind==="consumable"?"Felhasználás":"−1"}</button>
       <button type="button" disabled={item.quantity>=999} onClick={()=>edit(index,{quantity:item.quantity+1})}>+1</button>
       <button type="button" onClick={()=>{if(window.confirm(item.name+" eltávolítása?"))save(items.filter((_,i)=>i!==index));}}>Eltávolítás</button>
+      </>}
       </div>
     </details>)}
   </section>;
