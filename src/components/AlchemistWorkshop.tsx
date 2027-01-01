@@ -1,3 +1,4 @@
+import {hasStone,stoneAction} from "@/lib/alchemistDefense";
 import {useState} from "react";
 import {Apothecary,type PharmacyProps} from "./Apothecary";
 import {apothecary,dose} from "@/lib/apothecary";
@@ -26,7 +27,11 @@ export function AlchemistWorkshop(props:PharmacyProps){
    <button type="button" className="rounded border px-3 py-2 disabled:opacity-50" disabled={!!reason} onClick={()=>change(prev=>craft(prev,int,{type:"brew",id:recipe.id}))}>Főzés · 10 perc</button>
   </div>
   {reason&&<p role="status">{reason}</p>}
-  {level>=20&&<p>A bölcsek kövével egy használat akció is elég.</p>}
+  {hasStone(c)&&<button type="button" className="rounded border p-2 disabled:opacity-50" disabled={!!reason||c.turnActionUsage?.action}
+    onClick={()=>change(prev=>stoneAction(prev,{type:"brew",id:recipe.id,int}))}>Bölcsek köve · gyorsfőzés (Használat akció)</button>}
+  {level>=20&&c.stoneDestroyed&&<button type="button" onClick={()=>{
+    if(window.confirm("Elkészült az új kő alkimistafelszereléssel, 7 napi munkával és legalább 1000 arany értékű anyagból? Az anyagköltséget kézzel vezesd át."))change(prev=>({...prev,stoneDestroyed:false}));
+  }}>Megsemmisült kő · pótlás rögzítése</button>}
   <Apothecary {...props}/>
   <AlchemistVials {...props} busy={blocked||props.busy}/>
   {items.map((id,index)=>{

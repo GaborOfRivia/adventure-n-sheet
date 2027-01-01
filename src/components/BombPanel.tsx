@@ -1,3 +1,4 @@
+import {hasStone,stoneAction} from "@/lib/alchemistDefense";
 import {charges,useXeno} from "@/lib/xeno";
 import {bomber,clearTimer,delay,powder,resultText,shield,shields,uses} from "@/lib/madBomber";
 import type {DamageType} from "@/lib/character";
@@ -105,6 +106,21 @@ export function BombPanel({c,d,busy,change,roll}:Props){
  return <details className="rounded-lg border border-amber-700/40 p-3 text-sm">
   <summary className="cursor-pointer font-semibold">Feltöltött bombák · {stock} reagens {timers.some(x=>!x.rounds)&&" · Esedékes robbanás"}</summary>
   <fieldset disabled={pending||busy} className="mt-3 grid min-w-0 gap-2 [&_select]:max-w-full [&_select]:rounded [&_select]:border [&_select]:bg-background [&_select]:p-2 [&_button]:rounded [&_button]:border [&_button]:p-2">
+   {hasStone(c)&&!due&&<details>
+    <summary>Nukleáris bomba · 1 mérföld sugarú gömb</summary>
+    <p>10d10 + 100 erősebzés. Ügyesség mentő NF {dc} felez. A középponttól 60 lábon belül az Elkerülés és hasonló képességek nem működnek.</p>
+    <button type="button" disabled={blocked||c.turnActionUsage?.action} onClick={async()=>{
+     if(!window.confirm("Felrobbantod a nukleáris bombát? A bölcsek köve megsemmisül."))return;
+     lock(true);
+     try{
+      const hit=await roll("10d10+100","Nukleáris bomba · erő · Ügyesség NF "+dc,"damage",false);
+      if(hit){
+       change(prev=>stoneAction(prev,{type:"bomb"}));
+       report("Nukleáris bomba · "+hit.total+" erősebzés, sikeres mentővel "+Math.floor(hit.total/2)+". A bölcsek köve megsemmisült.");
+      }
+     }finally{lock(false)}
+    }}>Robbantás · akció</button>
+   </details>}
    {mad>=10&&<label>Robbanáspajzs <select disabled={!c.shieldReady} value={c.blastShield??""} onChange={e=>{
     const value=e.target.value as DamageType;change(prev=>shield(prev,value));
    }}><option value="" disabled>Pihenő után választható</option>{shields.map((x,i)=><option key={x} value={x}>{["Sav","Hideg","Tűz","Villám","Mennydörgés"][i]}</option>)}</select></label>}

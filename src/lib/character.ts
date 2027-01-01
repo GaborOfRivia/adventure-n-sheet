@@ -346,6 +346,7 @@ export interface Character {
   studySwap?:boolean;
   dynamo?:DynamoState;
   reprisals?:Reprisal[];
+  stoneDestroyed?:boolean;
   xeno?:Xeno;
   ranch?:Ranch;
   mutation?:MutationState;
@@ -1585,6 +1586,7 @@ export function normalizeCharacter(
     studySpent:[1,2].filter(l=>Array.isArray(r.studySpent)&&r.studySpent.includes(l)),
     studySwap:r.studySwap===true,
     dynamo:subclasses.alchemist==="dynamo-engineer"?loadDynamo(classLevels.find(x=>x.classId==="alchemist")?.level??0,r.dynamo,r.resources?.featureUses?.[dynamoKey],contentPacks.flatMap(p=>p.spells)):undefined,
+    stoneDestroyed:r.stoneDestroyed===true||undefined,
     xeno:subclasses.alchemist==="xenoalchemist"?cleanXeno(r.xeno,classLevels.find(x=>x.classId==="alchemist")?.level??0):undefined,
     ranch:subclasses.alchemist==="ooze-rancher"?cleanRanch(r.ranch,classLevels.find(x=>x.classId==="alchemist")?.level??0):undefined,
     mutation:subclasses.alchemist==="mutagenist"?cleanMutation(r.mutation,classLevels.find(x=>x.classId==="alchemist")?.level??0):undefined,

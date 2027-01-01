@@ -1,3 +1,5 @@
+import {alchemistLevel} from "@/lib/brewing";
+import {alchemistDamage,regenerateReagents} from "@/lib/alchemistDefense";
 import {XenoPanel} from "@/components/XenoPanel";
 import {advanceXeno,xeno,preventZero} from "@/lib/xeno";
 import {VenomPanel} from "@/components/VenomPanel";
@@ -435,12 +437,19 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [quickScroll,setQuickScroll]=useState(false);
   const [thiefNote,noteThief]=useState("");
   const [rendReady,setRendReady]=useState(false);
+  const [alchemyDefense,setAlchemyDefense]=useState("");
+  const alchemyLevel=alchemistLevel(character);
+  const alchemyBlocked=character.hp.current<=0||hasIncapacitatingCondition(character.conditions);
+  function incomingDamage(){
+    const saved=alchemistDamage(alchemyLevel,hpAmount,alchemyDefense,alchemyBlocked);
+    return incoming(character,hunterType,saved);
+  }
   const [rogueDefense,setRogueDefense]=useState("");
   const [sneakPlan,setSneakPlan]=useState(blankSneak);
   const hunterTier=hunterLevel(character);
   const validHpAmount = Number.isSafeInteger(hpAmount) && hpAmount > 0;
   function showHpControls() {
-    setRogueDefense("");setHunterType(character.hunterWard);setHunterReact(false);
+    setAlchemyDefense("");setRogueDefense("");setHunterType(character.hunterWard);setHunterReact(false);
     setShieldSource(true);setShieldNotice("");
     setHpAdjustmentAmount("");
     hpDialog.current?.showModal();
@@ -448,7 +457,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   }
   function applyHpChange(type: "damage" | "healing") {
     if (!validHpAmount || !hpDialog.current?.open) return;
-    const adjusted=type==="damage"?incoming(character,hunterType,hpAmount):hpAmount;
+    const adjusted=type==="damage"?incomingDamage():hpAmount;
     const amount=adjusted===hpAmount&&type==="damage"&&character.dynamo?.counter&&window.confirm("Az Ellenkisüléssel kivédett varázslat sebzése? Csak akkor felezd, ha még nem alkalmaztál ellenállást.")?Math.floor(hpAmount/2):adjusted;
     const applyChange=(current:Character)=>type==="damage"&&rogueLevel>=5&&rogueDefense?rogueDamage(current,maxHp,amount,rogueDefense):type==="damage"&&hunterTier>=15?hunterDamage(current,maxHp,amount,hunterType,hunterReact):adjustHitPoints(current, maxHp, type, amount);
     const preview=applyChange(character);
@@ -4500,6 +4509,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       }
       if (kind === "initiative") {
         
+        if(alchemyLevel>=20)setCharacter(regenerateReagents);
         if(gloomTier>=3)setCharacter(initiativeGloom);
         const monkMetabolism = derived.resources.find((resource) => resource.id === "monk.uncanny-metabolism");
         const offered = monkCanOfferUncannyMetabolism(monkLevel, monkMetabolism?.current ?? 0, true);
@@ -5739,7 +5749,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               <label><input type="checkbox" disabled={!hunterType||character.turnActionUsage?.reaction||character.hp.current<=0||hasIncapacitatingCondition(character.conditions)}
                 checked={hunterReact} onChange={e=>setHunterReact(e.target.checked)}/>Fejlett védelem · Reakció · Teljes sebzést adj meg</label>)}
           </>}
-          {rogueLevel>=5&&character.hp.current>0&&!hasIncapacitatingCondition(character.conditions)&&<label>Zsivány · teljes sebzést adj meg
+          {alchemyLevel>=7&&<label>Alkimista · teljes sebzést adj meg
+            <select value={alchemyDefense} onChange={e=>{setAlchemyDefense(e.target.value);setRogueDefense("")}}>
+              <option value="">Normál sebzés</option>
+              <option disabled={alchemyBlocked} value="success">Elkerülés · sikeres felező Ügyesség-mentő (0)</option>
+              <option disabled={alchemyBlocked} value="fail">Elkerülés · elbukott felező Ügyesség-mentő (fél)</option>
+              {alchemyLevel>=11&&<option value="own">Saját bomba · automatikus siker, nincs sebzés</option>}
+            </select></label>}
+          {!alchemyDefense&&rogueLevel>=5&&character.hp.current>0&&!hasIncapacitatingCondition(character.conditions)&&<label>Zsivány · teljes sebzést adj meg
             <select value={rogueDefense} onChange={e=>setRogueDefense(e.target.value)}>
               <option value="">Normál</option>
               <option value="dodge" disabled={character.turnActionUsage?.reaction}>Látható támadó találata · Ösztönös kitérés (reakció)</option>
@@ -5775,7 +5792,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           }}>Varázslat sebzése · ellenállással {validHpAmount?Math.floor(hpAmount/2):"–"} ÉP</button>}
           <div className="combat-hp-buttons">
             {(["damage", "healing"] as const).map(type => {
-              const preview=type==="damage"?incoming(character,hunterType,hpAmount):hpAmount;
+              const preview=type==="damage"?incomingDamage():hpAmount;
               const next = type==="damage"&&rogueLevel>=5&&rogueDefense?rogueDamage(character,maxHp,preview,rogueDefense):type==="damage"&&hunterTier>=15?hunterDamage(character,maxHp,preview,hunterType,hunterReact):adjustHitPoints(character, maxHp, type, preview);
               return <button type="button" key={type} disabled={!validHpAmount} onClick={() => applyHpChange(type)}>
                 {type === "damage" ? "− Sebzés" : "+ Gyógyítás"}

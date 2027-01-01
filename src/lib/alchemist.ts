@@ -29,7 +29,7 @@ export const alchemist:ClassRule={
  feature(15,"mixologist","Italmester","Két bájitalt összekeverve egyetlen bónuszakcióval ihatsz meg. Mindkét hatást megkapod mellékhatások nélkül.","bonus"),
  feature(18,"experimentalist","Kísérletező","Hosszú pihenő után tetszőleges számú formulát és egy felfedezést cserélhetsz le."),
  feature(19,"epic-boon","Epikus áldás","Válassz epikus áldást vagy más elérhető adottságot."),
- feature(20,"stone","A bölcsek köve","A kővel kezdeményezéskor ötig visszatöltöd a reagenseidet, használat akcióval főzhetsz, és tizedsebességgel öregszel. Az elvesztett kő pótlása 7 nap és legalább 1000 arany, egyszerre egy köved lehet."),
+ feature(20,"stone","A bölcsek köve","A kővel kezdeményezéskor hatra növeled a reagenseid számát, ha legfeljebb öt maradt, használat akcióval főzhetsz, és tizedsebességgel öregszel. A megsemmisült kő pótlása alkimistafelszereléssel 7 nap és legalább 1000 arany, egyszerre egy köved lehet."),
  feature(20,"nuclear","Nukleáris bomba","A bölcsek köve megsemmisül. A robbanás sugara 1 mérföld, sebzése 10d10 + 100 erősebzés. A középponttól 60 lábon belül az Elkerülés és hasonló képességek hatástalanok.","action"),
  ].sort((a,b)=>a.level-b.level),
 };
