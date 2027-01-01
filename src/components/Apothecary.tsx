@@ -1,3 +1,4 @@
+import {primeLimit} from "@/lib/bombRolls";
 import {useState} from "react";
 import type {WorkshopProps} from "./AlchemistVials";
 import type {RollResult} from "@/lib/roller";
@@ -12,7 +13,7 @@ export function Apothecary({c,int,pb,change,busy,heal,maxHp}:PharmacyProps){
  const level=apothecary(c);
  if(!level&&!c.resurrectionPotions)return null;
  const {stock,items}=workshop(c,int);
- const cap=Math.min(pb,stock),cost=Math.min(cap,amount),uses=painUses(c,int);
+ const cap=Math.min(c.bombTurn?.prime?0:primeLimit(level),stock),cost=Math.min(cap,amount),uses=painUses(c,int);
  const toss=activeDiscoveries(c).includes("toss");
  async function bomb(){
   if(pending||busy||painBomb(c,int,pb,cost,cost,self)===c)return;

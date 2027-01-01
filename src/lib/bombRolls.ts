@@ -31,7 +31,7 @@ export function capacity(n:number){
  return n<2?0:n>=19?8:3+Math.floor(n/4);
 }
 export function known(raw:unknown,n:number,sub?:string){
- return Array.isArray(raw)?[...new Set(raw.filter((id):id is string=>formulas.some(f=>f.id===id)&&!(id==="laugh"&&sub==="venomsmith"&&n>=3)))].slice(0,capacity(n)):[];
+ return Array.isArray(raw)?[...new Set(raw.filter((id):id is string=>formulas.some(f=>f.id===id)&&!(n>=3&&(id==="laugh"&&sub==="venomsmith"||id==="acid"&&sub==="ooze-rancher"))))].slice(0,capacity(n)):[];
 }
 export function choose(c:Character,id:string,replace?:string):Character{
  const n=alchemistLevel(c),old=known(c.bombFormulas,n,c.subclasses?.alchemist);
@@ -46,7 +46,10 @@ export function options(c:Character){
  const ids=known(c.bombFormulas,n,sub);
  const list=formulas.filter(f=>ids.includes(f.id));
  if(n>=3&&sub==="xenoalchemist")list.push(entry("sleep","Altatóbomba",0,"",wis,"Találat vagy sikertelen mentő után a célpont a következő köre végéig cselekvőképtelen. Akkor újra ment, kudarcra egy percre eszméletlen. Sebzés vagy 5 lábon belüli felrázás akcióval megszünteti. Aki nem alszik vagy kimerülésre immunis, automatikusan ment. Siker után 24 óráig védett."));
- if(n>=3&&sub==="ooze-rancher")list.push(entry("slime","Nyálkabomba",0,"","","A célpont vagy a területen lévő összes lény egy percig nem használhat bónuszakciót, rohanást, visszavonulást vagy kitérést. Használat akcióval eltávolítható."));
+ if(n>=3&&sub==="ooze-rancher"){
+  const acid=formulas.find(f=>f.id==="acid")!;
+  list.push({...acid,name:"Nyálkabomba · sav",note:acid.note+" A célpont sebessége feleződik, és nem rohanhat, vonulhat vissza vagy térhet ki a következő köröd kezdetéig."});
+ }
  if(n>=3&&sub==="mad-bomber")list.push(entry("powder","Feketelőporos bomba",12,"tűz",dex,"A tűzellenállást figyelmen kívül hagyja. A tűzimmunitás ellenállássá válik."));
  if(n>=6&&sub==="dynamo-engineer")list.push(entry("arcano","Arkán bomba",12,"erő",dex,"Egy töltött dinamót igényel. A sebzés egy további d12-t tartalmaz."));
  if(n>=3&&sub==="amorist")list.push(entry("pheromone","Feromon",0,"",wis,"Találat vagy sikertelen mentő esetén elbájol a következő köröd kezdetéig vagy sebződésig."));
@@ -58,20 +61,33 @@ export function prism(random=Math.random){
  return {type:["sav","hideg","tűz","villám","méreg","sugárzó"][a],save:[dex,con,wis][Math.floor(b/2)],rolls:[a+1,b+1]};
 }
 const signed=(x:number)=>x<0?String(x):x?"+"+x:"";
-export function plan(c:Character,id:string,int:number,ability:number,pb:number,area:boolean,cost:number,holy=false,overload=2){
+export const primeLimit=(level:number)=>level<2?0:1+[5,9,13,17].filter(n=>level>=n).length;
+export function bombTurn(c:Character,id:string,attack=false,area=false,cost=0,improved=false):Character{
+ const old=c.bombTurn;
+ return {...c,bombTurn:{
+  formula:old?.formula||id!=="base",
+  pending:attack&&id!=="base"?id:undefined,
+  prime:old?.prime||cost>0,
+  improved:old?.improved||improved,
+  area:old?.area||area
+ }};
+}
+export function plan(c:Character,id:string,int:number,ability:number,pb:number,area:boolean,cost:number,holy=false,overload=2,improve=true){
  const f=options(c).find(x=>x.id===id);
  const {level,stock}=workshop(c,int);
- if(!level||!f||!Number.isInteger(cost)||cost<0||cost>Math.min(stock,pb)||(!f.die&&cost))return null;
- const extra=level>=14&&c.subclasses?.alchemist==="mad-bomber"&&cost===pb&&[1,2].includes(overload)?overload:0;
- const dice=1+Number(id==="arcano")+Number(level>=5)+Number(level>=11)+Number(level>=17)+cost+extra;
+ if(!level||!f||!Number.isInteger(cost)||cost<0||cost>Math.min(stock,c.bombTurn?.prime?0:primeLimit(level))||(!f.die&&cost))return null;
+ const extra=level>=14&&c.subclasses?.alchemist==="mad-bomber"&&cost===primeLimit(level)&&[1,2].includes(overload)?overload:0;
+ const improved=!!f.die&&level>=5&&improve&&!c.bombTurn?.improved;
+ const dice=1+Number(id==="arcano")+(improved?1+Number(level>=11)+Number(level>=17):0);
+ const prime=cost+extra;
  const die=id==="holy"&&holy?12:f.die;
  const research=activeDiscoveries(c),guided=research.includes("guided"),precision=research.includes("precision")?(level>=11?2:1):0;
- return {f,guided,precision,attack:"1d20"+signed(ability+pb+Number(guided)),dc:8+pb+Math.max(int+precision,ability),
- damage:die?dice+"d"+die+signed(int+(area?Math.min(0,ability):ability)):"",
+ return {f,guided,precision,improved,attack:"1d20"+signed(ability+pb+(guided?level>=11?2:1:0)),dc:8+pb+Math.max(int+precision,ability),
+ damage:die?(die===10?(dice+prime)+"d10":dice+"d"+die+(prime?"+"+prime+"d10":""))+signed(area?Math.max(1,int)+Math.min(0,ability):ability):"",
  radius:id==="smoke"?10:5*(1+cost+extra)};
 }
 export function spend(c:Character,cost:number){
  const {level,stock}=workshop(c,0);
- if(!level||!Number.isInteger(cost)||cost<=0||cost>stock||cost>2+Math.floor((c.level-1)/4))return c;
- return {...c,resources:{...c.resources,featureUses:{...c.resources?.featureUses,"alchemist.reagents":stock-cost}}};
+ if(!level||!Number.isInteger(cost)||cost<=0||cost>stock||c.bombTurn?.prime||cost>primeLimit(level))return c;
+ return {...c,bombTurn:{...c.bombTurn,prime:true},resources:{...c.resources,featureUses:{...c.resources?.featureUses,"alchemist.reagents":stock-cost}}};
 }

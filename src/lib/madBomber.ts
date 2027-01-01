@@ -33,14 +33,14 @@ export function loadTimers(raw:unknown,n:number):Timed[]{
   .map(x=>({formula:x.formula,rounds:x.rounds,fresh:x.fresh===true,label:x.label.slice(0,40)}));
 }
 export function delay(c:Character,id:string,int:number,rounds:number,label:string):Character{
- if(bomber(c)<6||c.turnActionUsage?.action||!Number.isInteger(rounds)||rounds<1||rounds>100||!options(c).some(x=>x.id===id))return c;
+ if(bomber(c)<6||id!=="base"&&c.bombTurn?.formula||c.turnActionUsage?.action||!Number.isInteger(rounds)||rounds<1||rounds>100||!options(c).some(x=>x.id===id))return c;
  const next=id==="powder"?powder(c,int):c;
  if(id==="powder"&&next===c)return c;
  return {...next,turnActionUsage:{bonusAction:false,reaction:false,...c.turnActionUsage,action:true},
- timedBombs:[...c.timedBombs??[],{formula:id,rounds,fresh:!!c.fighterChampionTurnStarted,label:label.trim().slice(0,40)}]};
+ bombTurn:{...c.bombTurn,formula:c.bombTurn?.formula||id!=="base"},timedBombs:[...c.timedBombs??[],{formula:id,rounds,fresh:false,label:label.trim().slice(0,40)}]};
 }
-export function endTimers(c:Character){
- return c.timedBombs?.map(x=>({...x,rounds:Math.max(0,x.rounds-Number(!x.fresh)),fresh:false}));
+export function startTimers(c:Character){
+ return c.timedBombs?.map(x=>({...x,rounds:Math.max(0,x.rounds-1),fresh:false}));
 }
 export function clearTimer(c:Character,i:number):Character{
  if(c.timedBombs?.[i]?.rounds!==0)return c;

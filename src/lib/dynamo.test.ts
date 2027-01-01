@@ -59,5 +59,5 @@ it("captures a non-Wizard spell at its original rank in a spent cell first",()=>
 });
 it("uses d12s and an extra die starting at sixth level",()=>{
  expect(plan(hero(5),"arcano",3,2,3,true,1)).toBeNull();
- expect(plan(hero(6),"arcano",3,2,3,true,1)?.damage).toBe("4d12+3");
+ expect(plan(hero(6),"arcano",3,2,3,true,1)?.damage).toBe("3d12+1d10+3");
 });
