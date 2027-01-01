@@ -62,6 +62,7 @@ export function CohortPanel({c,ally,n,cha,pb,change,busy,roll}:Props){
     {c.flanking.map(m=><option key={m.name} value={m.name}>{m.name} · előny</option>)}
    </select>
   </label>}
+  {n>=3&&c.subclasses?.captain==="eagle-banner"&&<small>Közeli lövés · távolsági fegyvernél az 5 lábon belüli ellenség nem okoz hátrányt.</small>}
   <label>Támadódobás <select value={mode} onChange={e=>setMode(e.target.value as RollMode|"auto")}>
    <option value="auto">Automatikus · {innate||targeted?"előny":"normál"}</option>
    <option value="normal">Normál</option><option value="advantage">Előny</option><option value="disadvantage">Hátrány</option>

@@ -1,3 +1,5 @@
+import {EaglePanel} from "@/components/EaglePanel";
+import {eagleLevel,rangedWeapon as eagleWeapon} from "@/lib/eagleBanner";
 import {DragonBannerPanel} from "@/components/DragonBannerPanel";
 import {dragonLevel as bannerTier,threshold as dragonThreshold,trigger as triggerDragon,tickDragon,endDragon} from "@/lib/dragonBanner";
 import {DaggerPanel} from "@/components/DaggerPanel";
@@ -2356,7 +2358,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     );
     const gainsInspiration = isChampion && fighterLevel >= 10 && character.combatActive === true && character.heroicInspiration !== true;
     setCharacter((current) => ({
-      ...tickMutation(current),...startDagger(current),dragonBanner:tickDragon(current),miracleSerum:false,bombTurn:undefined,timedBombs:startTimers(current),captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
+      ...tickMutation(current),...startDagger(current),dragonBanner:tickDragon(current),miracleSerum:false,bombTurn:undefined,timedBombs:startTimers(current),eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
       realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false,
         paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
       hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,
@@ -4360,6 +4362,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     shadowStepAdvantage = false,
     greatWeaponRoll = false,
     vowAttack = false,
+    eagleShot?:{high:boolean;far:boolean},
   ): Promise<RollResult | null> {
     const target = typeof requestTarget === "string" ? requestTarget : requestTarget.target;
     if (!rollReady) return null;
@@ -4448,7 +4451,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       const tides=wildLevel(character)&&character.tidesReady&&!character.tidesSpent&&kind!=="damage"&&kind!=="heal"&&/d20\b/i.test(rollFormula);
       const modeAdjustments=battleMasterAdvantage||tides?
         [...attackAdjustments,{type:"advantage" as const,on:target,source:tides?"A káosz árja":"Cseles támadás"}]:attackAdjustments;
-      let mode = kind === "damage" || kind === "heal" ? "normal" : resolveRollMode(modeAdjustments, target, modeOverride ?? rollMode);
+      const shotAdjustments=[...modeAdjustments];
+      if(eagleShot?.high)shotAdjustments.push({type:"advantage",on:target,source:"Magaslati előny"});
+      if(eagleShot?.far)shotAdjustments.push({type:"disadvantage",on:target,source:"Nagy távolság"});
+      let mode = kind === "damage" || kind === "heal" ? "normal" : resolveRollMode(shotAdjustments, target, modeOverride ?? rollMode);
       const orderLevel = clockLevel(character);
       const orderCha = derived.abilities.cha.modifier;
       const balance = !chosen && orderLevel && mode !== "normal" && /d20\b/i.test(rollFormula)
@@ -4903,6 +4909,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       opening?.id === "feinting-attack" && !usesBrutalStrike,
       usesShadowStepAdvantage && !usesBrutalStrike,
       false,vengeanceReaction||!!mark,
+      eagleLevel(character)>=6&&attack.attackType==="ranged"&&!usesBrutalStrike?
+        {high:window.confirm("Magaslati előny · legalább 15 lábbal a célpont fölött vagy?"),far:false}:undefined,
     );
     if (result) {
       if(mark){setCharacter(prev=>vow(prev,mark));clearVowChoice();}
@@ -11785,7 +11793,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       : (current.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0);
                     const rageOfTheGodsExpired = current.barbarianZealotRageOfTheGodsActive === true && rageOfTheGodsRoundsElapsed >= 10;
                     return {
-                      ...tickMutation(current),...startDagger(current),dragonBanner:tickDragon(current),bombTurn:undefined,timedBombs:startTimers(current),captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
+                      ...tickMutation(current),...startDagger(current),dragonBanner:tickDragon(current),bombTurn:undefined,timedBombs:startTimers(current),eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
                       barbarianZealotRageOfTheGodsRoundsElapsed: rageOfTheGodsRoundsElapsed,
                       ...(rageOfTheGodsExpired ? { barbarianZealotRageOfTheGodsActive: false } : {}),
                       barbarianRageActive: rageTurn.active,
@@ -12407,6 +12415,12 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               key={character.concentrationSpell.hexTokenId??character.concentrationSpell.targetNames?.[0]??""}
               c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
+            {eagleLevel(character)>=3&&<EaglePanel key={character.name} c={character} change={setCharacter}
+              climb={derived.climbSpeed??0} busy={!rollReady||pendingRolls>0} weapons={strikes.filter(eagleWeapon)}
+              roll={(formula,label)=>performRoll(formula,label,"check",false,"check","normal")}
+              damage={(w,label,crit)=>performRoll(damageFormula(character,w),"Sortűz · "+w.name+" · "+label+" · "+w.damageType,"damage",crit)}
+              attack={(w,label,high,far)=>performRoll("1d20"+signed(attackBonus(character,w)),label+" · "+w.name,"attack",false,"attack."+w.ability,
+                undefined,false,true,false,championCriticalThreshold(fighterLevel,character.subclasses?.fighter,true)??20,false,false,false,false,{high,far})}/>}
             {bannerTier(character)>=3&&<DragonBannerPanel key={character.name} c={character} d={derived} change={setCharacter}
               busy={!rollReady||pendingRolls>0} weapons={strikes.filter(w=>w.attackType==="melee")}
               damage={(formula,label,critical)=>performRoll(formula,label,"damage",critical)}

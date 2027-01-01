@@ -325,6 +325,7 @@ export interface Character {
   daggerDodge?:boolean;
   daggerDisengage?:boolean;
   captainLocks?:boolean[];
+  eagleEyeUsed?:boolean;
   captainLeader?:boolean;
   captainBlitz?:boolean;
   captainStrike?:boolean;
@@ -1737,6 +1738,7 @@ export function normalizeCharacter(
     daggerDodge:cap>=3&&subclasses.captain==="daggermark"&&r.daggerDodge===true,
     daggerDisengage:cap>=3&&subclasses.captain==="daggermark"&&r.daggerDisengage===true,
     captainLocks:Array.isArray(r.captainLocks)&&cap?r.captainLocks.slice(0,2).map(x=>x===true):[],
+    eagleEyeUsed:cap>=3&&subclasses.captain==="eagle-banner"&&r.eagleEyeUsed===true,
     captainLeader:!!cap&&r.captainLeader===true,
     captainBlitz:cap>=5&&r.captainBlitz===true,
     captainStrike:cap>=11&&r.captainStrike===true,
