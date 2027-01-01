@@ -1326,6 +1326,9 @@ export function deriveSheet(
     : Math.max(isCircleOfTheSea && seaDruidLevel >= 10 && wrathOfSeaActive ? speed : 0, starryDragonFlySpeed);
   const angel=character.subclasses?.paladin==="oath-of-vengeance" && (classLevelMap.paladin??0)>=20 && !!character.angelRounds;
   const canHover = starryDragonFlySpeed > 0 || angel;
+  if(bannerLevel("daggermark")>=3&&character.daggerDodge&&speed>0&&character.hp.current>0&&!hasIncapacitatingCondition(character.conditions)){
+    rollAdjustments.push({type:"advantage",on:"save.dex",source:"Könnyed kitérés"});
+  }
   const stride=attuned&&monkLevel>=11?speed:0;
   const swimSpeed=Math.max(bannerLevel("jolly-roger")>=3?speed:0,implants.includes("swim")?speed:0,character.prayers?.includes("depths")?speed:0,mutations.includes("water")?2*speed:0,stride,swimSpeedValue,rangerLevel>=6?speed:0)||undefined;
   const psiFlySpeed = fighterLevel >= 7 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorLeapActive === true ? speed * 2 : 0;
@@ -1549,6 +1552,7 @@ export function applyRest(
     ringPoison:rest==="long"?undefined:character.ringPoison,
     reprisals:[],
     cohort:rest==="long"&&character.cohort?{...character.cohort,used:undefined,temp:undefined}:character.cohort,
+    flanking:[],daggerDodge:false,daggerDisengage:false,
     captainLocks:rest==="long"?[]:character.captainLocks,captainLeader:false,captainBlitz:false,captainStrike:false,
     xeno:advanceXeno(character,true),
     ranch:advanceRanch(character,rest==="long"?28800:3600,rest==="long"),

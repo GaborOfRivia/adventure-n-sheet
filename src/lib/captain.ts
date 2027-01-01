@@ -114,3 +114,14 @@ export function tactic(c:Character,id:string,cha:number){
  if(move[2])usage[move[2]]=true;
  return {formula,next:{...next,turnActionUsage:usage,captainLeader:id==="leader"||c.captainLeader}};
 }
+
+export type Mark={name:string;expires:boolean};
+export function cleanMarks(raw:unknown,n:number):Mark[]{
+ if(n<6||!Array.isArray(raw))return [];
+ const marks=new Map<string,Mark>();
+ for(const x of raw){
+  const name=typeof x?.name==="string"?x.name.trim().slice(0,80):"";
+  if(name)marks.set(name,{name,expires:x.expires===true});
+ }
+ return [...marks.values()];
+}
