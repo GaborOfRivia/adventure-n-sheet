@@ -1,3 +1,4 @@
+import {custom,runes,wards,validKey} from "./forge";
 import {cleanProjects,slots as craftSlots,weaponBonus,type Project} from "./craftsman";
 import {cleanDragon,type DragonState} from "./dragonBanner";
 import {cleanMarks,type Mark as FlankMark,loadCompanion as loadCaptain,type Companion as CaptainCompanion} from "./captain";
@@ -96,6 +97,8 @@ export interface Attack {
   masterwork?:boolean;
   masterworkActive?:boolean;
   extraMasteries?:string[];
+  rune?:keyof typeof runes;
+  honed?:boolean;
   id: string;
   name: string;
   ability: AbilityId;
@@ -143,6 +146,10 @@ export type EquipmentSlot = "armor" | "shield" | "head" | "cloak" | "hands" | "f
 export const currencies = ["cp","sp","ep","gp","pp"] as const;
 export interface EquipmentEntry {
   temporaryCraft?:boolean;
+  customization?:keyof typeof custom;
+  ward?:keyof typeof wards;
+  integratedId?:string;
+  reinforced?:boolean;
   masterwork?:boolean;
   armorEnchantBonus?:number;
   kind?: "weapon" | "consumable" | "gear";
@@ -325,6 +332,8 @@ export interface Character {
   enmity?: {id:string;name:string;rounds:number};
   angelRounds?: number;
   angelSpent?: boolean;
+  integratedUsed?:boolean;
+  craftFlight?:boolean;
   craftStyle?:string;
   craftStyleLevel?:number;
   craftWeapons?:string[];
@@ -1386,6 +1395,10 @@ export function normalizeCharacter(
             ...(typeof candidate.itemId === "string" && candidate.itemId.trim() ? { itemId: candidate.itemId.trim().slice(0, 100) } : {}),
             name: candidate.name.trim().slice(0, 120),
             kind: candidate.kind === "weapon" || candidate.kind === "consumable" ? candidate.kind : "gear",
+            customization:validKey(custom,candidate.customization),
+            ward:validKey(wards,candidate.ward),
+            reinforced:candidate.slot==="armor"&&candidate.reinforced===true,
+            integratedId:typeof candidate.integratedId==="string"?candidate.integratedId.slice(0,100):undefined,
             temporaryCraft:candidate.temporaryCraft===true,
             masterwork:candidate.slot==="armor"&&candidate.masterwork===true,
             armorEnchantBonus:[1,2,3].includes(candidate.armorEnchantBonus??0)?candidate.armorEnchantBonus:0,
@@ -1766,6 +1779,7 @@ export function normalizeCharacter(
     rogueUsed:rogueLevel>0&&r.rogueUsed===true,
     rogueBonus:rogueLevel>=2&&typeof r.rogueBonus==="string"?r.rogueBonus.slice(0,30):undefined,
     rogueAim:rogueLevel>=3&&r.rogueBonus==="Biztos célzás"&&r.rogueAim===true,
+    craftFlight:craftLevel>=13&&r.craftFlight===true,integratedUsed:craftLevel>=6&&r.integratedUsed===true,
     craftStyle,craftStyleLevel:craftStyle&&Number.isInteger(r.craftStyleLevel)?r.craftStyleLevel:undefined,
     craftWeapons:picks(r.craftWeapons,craftSlots(craftLevel)).filter(id=>WEAPON_CATALOG.some(w=>w.id===id)),
     craftSwap:!!craftLevel&&r.craftSwap===true,projects:cleanProjects(r.projects),
@@ -1876,6 +1890,7 @@ export function normalizeCharacter(
       ? r.attacks.filter((attack: unknown) => attack && typeof attack === "object").map((attack: any, index: number) => ({
           ...attack,
           masterwork:attack.masterwork===true,masterworkActive:attack.masterworkActive!==false,
+          rune:validKey(runes,attack.rune),honed:attack.honed===true,
           extraMasteries:picks(attack.extraMasteries,2),
           id: typeof attack.id === "string" && attack.id.trim() ? attack.id : `attack-${index + 1}`,
           name: typeof attack.name === "string" ? attack.name : "Támadás",
