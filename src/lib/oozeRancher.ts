@@ -1,11 +1,11 @@
 import type {Character} from "./character";
-import {alchemistLevel,workshop} from "./brewing";
+import {occupied,alchemistLevel,workshop} from "./brewing";
 
 export const species={
  gray:{name:"Szürke nyálka",level:6,cost:2,hp:22,ac:9,speed:10,reach:5,damage:"2d8+1",resist:["sav","hideg","tűz"],immune:[]},
- ochre:{name:"Okkerzselé",level:9,cost:4,hp:52,ac:8,speed:20,reach:5,damage:"3d6+2",resist:["sav"],immune:["villám","vágó"]},
- cube:{name:"Zselatinkocka",level:9,cost:4,hp:63,ac:5,speed:15,reach:5,damage:"3d6+2",resist:[],immune:["sav"]},
- black:{name:"Fekete puding",level:13,cost:6,hp:68,ac:7,speed:20,reach:10,damage:"4d6+3",resist:[],immune:["sav","hideg","villám","vágó"]},
+ ochre:{name:"Okkerzselé",level:8,cost:4,hp:52,ac:8,speed:20,reach:5,damage:"3d6+2",resist:["sav"],immune:["villám","vágó"]},
+ cube:{name:"Zselatinkocka",level:8,cost:4,hp:63,ac:5,speed:15,reach:5,damage:"3d6+2",resist:[],immune:["sav"]},
+ black:{name:"Fekete puding",level:12,cost:6,hp:68,ac:7,speed:20,reach:10,damage:"4d6+3",resist:[],immune:["sav","hideg","villám","vágó"]},
 };
 export type OozeKind=keyof typeof species;
 export const kinds=Object.keys(species) as OozeKind[];
@@ -43,8 +43,9 @@ export function empathy(c:Character,name:string):Character{
  if(!rancher(c)||!id||r.immune.some(x=>x.name===id))return c;
  return {...c,ranch:{...r,immune:[...r.immune,{name:id,seconds:86400}]}};
 }
-export function bottleOoze(c:Character,kind:OozeKind,energy?:string):Character{
- const n=rancher(c),{stock}=workshop(c,0);
+export function bottleOoze(c:Character,kind:OozeKind,energy?:string,int=Math.floor((c.abilities.int-10)/2)):Character{
+ const n=rancher(c),{stock,limit}=workshop(c,int);
+ if(occupied(c)>=limit)return c;
  if(!kinds.includes(kind)||n<species[kind].level||stock<species[kind].cost||n>=14&&(!energy||!energies.includes(energy)))return c;
  const r=state(c);
  return {...c,ranch:{...r,bottles:[...r.bottles,{kind,energy:n>=14?energy:undefined}]},
@@ -74,4 +75,10 @@ export function intercept(c:Character,int:number):Character{
  if(left<=0||c.turnActionUsage?.reaction)return c;
  return {...c,turnActionUsage:{action:false,bonusAction:false,...c.turnActionUsage,reaction:true},
  resources:{...c.resources,featureUses:{...c.resources?.featureUses,[key]:left-1}}};
+}
+
+export function restoreIntercept(c:Character,int:number):Character{
+ const left=remaining(c,int),{stock}=workshop(c,int);
+ if(rancher(c)<10||stock<2||left>=Math.max(1,int))return c;
+ return {...c,resources:{...c.resources,featureUses:{...c.resources?.featureUses,[key]:left+1,"alchemist.reagents":stock-2}}};
 }

@@ -2,8 +2,7 @@ import {useState,type Dispatch,type SetStateAction} from "react";
 import type {Character} from "@/lib/character";
 import {hasIncapacitatingCondition,type DerivedSheet} from "@/lib/engine";
 import {activeDiscoveries} from "@/lib/discoveries";
-import {workshop} from "@/lib/brewing";
-import {advanceRanch,bottleOoze,empathy,energies,harmOoze,intercept,kinds,rancher,releaseOoze,remaining,species,type OozeKind} from "@/lib/oozeRancher";
+import {restoreIntercept,advanceRanch,bottleOoze,empathy,energies,harmOoze,intercept,kinds,rancher,releaseOoze,remaining,species,type OozeKind} from "@/lib/oozeRancher";
 
 type Props={c:Character;d:DerivedSheet;change:Dispatch<SetStateAction<Character>>;busy:boolean;
  roll:(formula:string,label:string,kind:"attack"|"damage",crit?:boolean)=>Promise<unknown>};
@@ -32,7 +31,7 @@ export function OozePanel({c,d,change,busy,roll}:Props){
       {kinds.filter(id=>species[id].level<=n).map(id=><option key={id} value={id}>{species[id].name}</option>)}
      </select>
      {n>=14&&<select aria-label="Elemi immunitás" value={energy} onChange={e=>select(e.target.value)}>{energies.map(x=><option key={x}>{x}</option>)}</select>}
-     <button type="button" disabled={blocked||workshop(c,int).stock<cost} onClick={()=>change(prev=>bottleOoze(prev,kind,energy))}>Palackozás · {cost} reagens</button>
+     <button type="button" disabled={blocked||bottleOoze(c,kind,energy,int)===c} onClick={()=>change(prev=>bottleOoze(prev,kind,energy,int))}>Palackozás · {cost} reagens</button>
     </div>
     {r?.bottles.map((item,i)=><button type="button" key={i} disabled={blocked||c.turnActionUsage?.bonusAction} onClick={()=>{
      if(!a||window.confirm("Az új nyálka felváltja a jelenlegit. Kiengeded?"))change(prev=>releaseOoze(prev,i));
@@ -55,6 +54,7 @@ export function OozePanel({c,d,change,busy,roll}:Props){
      <button type="button" disabled={!Number.isSafeInteger(amount)||amount<=0} onClick={()=>{change(prev=>harmOoze(prev,amount,type));setAmount(0)}}>Sebzés {result!==undefined&&"→ "+result+" ÉP"}</button>
     </div>
    </div>}
+   {n>=10&&remaining(c,int)<Math.max(1,int)&&<button type="button" disabled={restoreIntercept(c,int)===c} onClick={()=>change(prev=>restoreIntercept(prev,int))}>Önfeláldozó nyálka · +1 használat 2 reagensért</button>}
    {n>=10&&<button type="button" disabled={blocked||intercept(c,int)===c} onClick={()=>{
     if(window.confirm("Téged céloz a támadás és van 5 lábon belül szövetséges nyálka?")){
      change(prev=>intercept(prev,int));report("A támadás célpontja a kiválasztott nyálka. A találatot ellene ellenőrizd.");

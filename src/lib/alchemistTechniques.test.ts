@@ -27,12 +27,12 @@ it("keeps a mixed batch in one slot, charges once and expires on rest",()=>{
 it("allows only healing as a reaction when reduced to zero",()=>{
  const c={...hero(),hp:{current:0,max:40,temp:0},alchemistPotions:["heal","grow"]};
  expect(deliver(c,3,1,"grow","reaction")).toBe(c);
- expect(deliver(c,3,0,"heal","action")).toBe(c);
+ expect(deliver(c,3,0,"heal","bonusAction")).toBe(c);
  const next=deliver(c,3,0,"heal","reaction");
  expect(next.alchemistPotions).toEqual(["grow"]);
  expect(next.turnActionUsage?.reaction).toBe(true);
- const tossed=deliver({...hero(),alchemistPotions:["grow"]},3,0,"grow","action");
- expect(tossed.turnActionUsage?.action).toBe(true);
+ const tossed=deliver({...hero(),alchemistPotions:["grow"]},3,0,"grow","bonusAction");
+ expect(tossed.turnActionUsage?.bonusAction).toBe(true);
  expect(tossed.alchemistPotions).toEqual([]);
 });
 it("shares the bonus action and gates specialty options",()=>{

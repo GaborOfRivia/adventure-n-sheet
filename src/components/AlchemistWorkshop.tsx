@@ -5,12 +5,12 @@ import {apothecary,dose} from "@/lib/apothecary";
 import {AlchemistVials} from "./AlchemistVials";
 import {deliver} from "@/lib/alchemistTechniques";
 import {activeDiscoveries} from "@/lib/discoveries";
-import {craft,workshop,refund as recovery} from "@/lib/brewing";
+import {occupied,craft,workshop,refund as recovery} from "@/lib/brewing";
 import {hasIncapacitatingCondition} from "@/lib/engine";
 
 export function AlchemistWorkshop(props:PharmacyProps){
  const {c,int,change}=props;
- const used=(c.alchemistPotions?.length??0)+(c.vialGroups?.length??0);
+ const used=occupied(c);
  const toss=activeDiscoveries(c).includes("toss");
  const [selected,select]=useState("heal");
  const {level,max,bonus,items,limit,stock,options}=workshop(c,int);
@@ -42,9 +42,9 @@ export function AlchemistWorkshop(props:PharmacyProps){
     <strong className="mr-auto">{r.name}{state==="double"?" · 2 adag":state==="partial"?" · 1 adag":""}</strong>
     {apothecary(c)&&dose(id)?<span>Használat a Patikusnál · {index+1}. ital</span>:<>
     <button type="button" disabled={blocked} onClick={()=>change(prev=>craft(prev,int,{type:"use",index,id}))}>Felhasználás</button>
-    {toss&&(["action","reaction"] as const).map(mode=><button type="button" key={mode} className="disabled:opacity-40" disabled={deliver(c,int,index,id,mode)===c} onClick={()=>{
-     if(window.confirm(mode==="action"?"A szövetséges 30 lábon belül van?":"Most sebzett meg egy látható lény?"))change(prev=>deliver(prev,int,index,id,mode));
-    }}>{mode==="action"?"Átdobás":"Reakcióból ivás"}</button>)}
+    {toss&&(["bonusAction","reaction"] as const).map(mode=><button type="button" key={mode} className="disabled:opacity-40" disabled={deliver(c,int,index,id,mode)===c} onClick={()=>{
+     if(window.confirm(mode==="bonusAction"?"A szövetséges 30 lábon belül van?":"Most sebzett meg egy látható lény?"))change(prev=>deliver(prev,int,index,id,mode));
+    }}>{mode==="bonusAction"?"Átdobás · bónuszakció":"Reakcióból ivás"}</button>)}
     </>}
     <button type="button" disabled={blocked||!refund} onClick={()=>change(prev=>craft(prev,int,{type:"distill",index,id}))}>Visszabontás (+{refund})</button>
    </div>;

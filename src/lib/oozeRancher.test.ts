@@ -4,8 +4,8 @@ import {deriveSheet,applyRest} from "./engine";
 import {BUILTIN_CONTENT as rules} from "./content";
 import {options} from "./bombRolls";
 import {incoming} from "./madBomber";
-import {workshop} from "./brewing";
-import {advanceRanch,bottleOoze,empathy,harmOoze,intercept,kinds,releaseOoze,remaining,species} from "./oozeRancher";
+import {craft,workshop} from "./brewing";
+import {restoreIntercept,advanceRanch,bottleOoze,empathy,harmOoze,intercept,kinds,releaseOoze,remaining,species} from "./oozeRancher";
 function hero(n=14):Character{
  const c=defaultCharacter();
  return {...c,classId:"alchemist",level:n,classLevels:[{classId:"alchemist",level:n}],subclasses:{alchemist:"ooze-rancher"},
@@ -60,4 +60,19 @@ it("spends a reaction and restores the daily counter only after long rest",()=>{
  expect(intercept(used,int)).toBe(used);
  expect(remaining(rest(used),int)).toBe(int-1);
  expect(remaining(rest(used,true),int)).toBe(int);
+});
+it("shares slots between potions and bottles in either crafting order",()=>{
+ const brew=(c:Character)=>craft(c,1,{type:"brew",id:"heal"});
+ const full=brew(hero(8));
+ expect(bottleOoze(full,"cube",undefined,1)).toBe(full);
+ const bottled=bottleOoze(hero(8),"cube",undefined,1);
+ expect(brew(bottled)).toBe(bottled);
+ expect(brew(releaseOoze(bottled,0)).alchemistPotions).toEqual(["heal"]);
+});
+it("restores one interception for two reagents without resetting reaction",()=>{
+ const c=intercept(hero(10),3),next=restoreIntercept(c,3);
+ expect(remaining(next,3)).toBe(3);
+ expect(workshop(next,3).stock).toBe(18);
+ expect(next.turnActionUsage?.reaction).toBe(true);
+ expect(restoreIntercept(next,3)).toBe(next);
 });

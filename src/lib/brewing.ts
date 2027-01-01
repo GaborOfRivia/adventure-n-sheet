@@ -5,21 +5,21 @@ type Recipe={id:string;name:string;level:number;cost:number};
 const rows:[string,string,number,number][]=[
  ["climb","Mászás",1,1],["shrink","Zsugorodás",1,1],["grow","Növekedés",1,2],
  ["heal","Gyógyital",1,1],["resist","Ellenállás",1,1],["water","Víz alatti légzés",1,1],
- ["greater","Erősebb gyógyital",5,2],["invisible","Láthatatlanság",5,2],
- ["glue","Örök ragasztó",5,1],["solvent","Univerzális oldószer",5,1],
- ["hero","Hősiesség",9,3],["hill","Dombóriás ereje",9,3],["superior","Kiváló gyógyital",9,3],
- ["fly","Repülés",13,5],["frost","Jégóriás ereje",13,4],["stone","Kőóriás ereje",13,4],
- ["invulnerable","Sebezhetetlenség",13,6],["fire","Tűzóriás ereje",17,7],["speed","Gyorsaság",17,9],
+ ["greater","Erősebb gyógyital",4,2],["invisible","Láthatatlanság",4,2],
+ ["glue","Örök ragasztó",4,1],["solvent","Univerzális oldószer",4,1],
+ ["hero","Hősiesség",8,3],["hill","Dombóriás ereje",8,3],["superior","Kiváló gyógyital",8,3],
+ ["fly","Repülés",12,5],["frost","Jégóriás ereje",12,4],["stone","Kőóriás ereje",12,4],
+ ["invulnerable","Sebezhetetlenség",12,6],["fire","Tűzóriás ereje",16,7],["speed","Gyorsaság",16,9],
  ["love","Szerelmi bájital",3,1],
 ];
 export const recipes:Recipe[]=rows.map(([id,name,level,cost])=>({id,name,level,cost}));
 export const alchemistLevel=(c:Character)=>c.classLevels.find(x=>x.classId==="alchemist")?.level??0;
 const extra:[string,string,string,number,number][]=[
  ["alter","gas","Gáznemű alak",5,2],["alter","mind","Gondolatolvasás",5,1],["alter","animal","Állatbarátság",5,1],
- ["alter","ether","Éterolaj",9,3],["alter","slip","Síkosság olaja",13,5],
- ["restore","health","Egészségelixír",5,2],["restore","long","Hosszú élet",9,4],["restore","vital","Életerő itala",13,4],["restore","supreme","Legfelsőbb gyógyital",13,6],
+ ["alter","ether","Éterolaj",8,3],["alter","slip","Síkosság olaja",12,5],
+ ["restore","health","Egészségelixír",5,2],["restore","long","Hosszú élet",8,4],["restore","vital","Életerő itala",12,4],["restore","supreme","Legfelsőbb gyógyital",12,6],
  ["poison","crawler","Dögmászó nyálkája",5,2],["poison","lolth","Lolth fullánkja",5,2],["poison","snake","Kígyóméreg",5,2],
- ["poison","malice","Rosszindulat",9,3],["poison","othur","Othur lángjai",9,3],["poison","taggit","Taggit olaja",9,3],["poison","wyvern","Sárkánygyíkméreg",13,4],
+ ["poison","malice","Rosszindulat",8,3],["poison","othur","Othur lángjai",8,3],["poison","taggit","Taggit olaja",8,3],["poison","wyvern","Sárkánygyíkméreg",12,4],
 ];
 const expanded=extra.map(([group,id,name,level,cost])=>({group,id,name,level,cost}));
 export function availableRecipes(level:number,sub?:string,ids:string[]=[]){
@@ -42,6 +42,9 @@ export function loadPotions(raw:unknown,level:number,sub?:string){
  }).slice(0,16);
 }
 const key="alchemist.reagents";
+export function occupied(c:Character){
+ return (c.alchemistPotions?.length??0)+(c.vialGroups?.length??0)+(c.ranch?.bottles?.length??0);
+}
 export function workshop(c:Character,int:number){
  const level=alchemistLevel(c),max=level*2,ids=activeDiscoveries(c);
  const stock=Math.max(0,Math.min(max,c.resources?.featureUses?.[key]??max));
@@ -63,7 +66,7 @@ export function craft(c:Character,int:number,order:Order):Character{
  const potions=[...items];
  if(order.type==="brew"){
   const recipe=options.find(r=>r.id===order.id);
-  if(!recipe||items.length+(c.vialGroups?.length??0)>=limit||stock+bonus<recipe.cost)return c;
+  if(!recipe||occupied(c)>=limit||stock+bonus<recipe.cost)return c;
   const paid=Math.min(bonus,recipe.cost);
   reserve-=paid;
   next-=recipe.cost-paid;
