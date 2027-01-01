@@ -325,6 +325,11 @@ export interface Character {
   daggerDodge?:boolean;
   daggerDisengage?:boolean;
   captainLocks?:boolean[];
+  holyCantrips?:string[];
+  auraRounds?:number;
+  auraChoice?:boolean;
+  holyWard?:DamageType;
+  radiantUsed?:boolean;
   eagleEyeUsed?:boolean;
   captainLeader?:boolean;
   captainBlitz?:boolean;
@@ -1738,6 +1743,11 @@ export function normalizeCharacter(
     daggerDodge:cap>=3&&subclasses.captain==="daggermark"&&r.daggerDodge===true,
     daggerDisengage:cap>=3&&subclasses.captain==="daggermark"&&r.daggerDisengage===true,
     captainLocks:Array.isArray(r.captainLocks)&&cap?r.captainLocks.slice(0,2).map(x=>x===true):[],
+    holyCantrips:cap>=3&&subclasses.captain==="holy-icon"&&Array.isArray(r.holyCantrips)?[...new Set(r.holyCantrips.filter(id=>typeof id==="string"))].slice(0,2):[],
+    auraRounds:cap>=10&&subclasses.captain==="holy-icon"&&Number.isInteger(r.auraRounds)?Math.min(10,Math.max(0,r.auraRounds??0)):0,
+    auraChoice:cap>=10&&subclasses.captain==="holy-icon"&&r.auraChoice===true,
+    holyWard:cap>=10&&subclasses.captain==="holy-icon"&&r.holyWard&&DAMAGE_TYPES.slice(3).includes(r.holyWard)?r.holyWard:undefined,
+    radiantUsed:r.radiantUsed===true,
     eagleEyeUsed:cap>=3&&subclasses.captain==="eagle-banner"&&r.eagleEyeUsed===true,
     captainLeader:!!cap&&r.captainLeader===true,
     captainBlitz:cap>=5&&r.captainBlitz===true,
