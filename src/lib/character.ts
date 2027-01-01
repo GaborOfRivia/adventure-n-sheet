@@ -320,6 +320,14 @@ export interface Character {
   angelSpent?: boolean;
   captainStyle?:string;
   captainWeapons?:string[];
+  raidFrom?:"melee"|"ranged";
+  raidNext?:"melee"|"ranged";
+  pirateHit?:boolean;
+  dirtyUsed?:boolean;
+  footUsed?:boolean;
+  deckActive?:boolean;
+  pirateFlanks?:FlankMark[];
+  sandMarks?:FlankMark[];
   flanking?:FlankMark[];
   dragonBanner?:DragonState;
   daggerDodge?:boolean;
@@ -1738,6 +1746,14 @@ export function normalizeCharacter(
     rogueAim:rogueLevel>=3&&r.rogueBonus==="Biztos célzás"&&r.rogueAim===true,
     captainStyle,
     captainWeapons:picks(r.captainWeapons,cap?2:0).map(id=>WEAPON_CATALOG.some(w=>w.id===id)?id:""),
+    raidFrom:subclasses.captain==="jolly-roger"&&cap>=3&&(r.raidFrom==="melee"||r.raidFrom==="ranged")?r.raidFrom:undefined,
+    raidNext:subclasses.captain==="jolly-roger"&&cap>=3&&(r.raidNext==="melee"||r.raidNext==="ranged")?r.raidNext:undefined,
+    pirateHit:subclasses.captain==="jolly-roger"&&cap>=6&&r.pirateHit===true,
+    dirtyUsed:subclasses.captain==="jolly-roger"&&cap>=10&&r.dirtyUsed===true,
+    footUsed:subclasses.captain==="jolly-roger"&&cap>=6&&r.footUsed===true,
+    deckActive:subclasses.captain==="jolly-roger"&&cap>=14&&r.deckActive===true,
+    pirateFlanks:cleanMarks(r.pirateFlanks,subclasses.captain==="jolly-roger"&&cap>=10?cap:0),
+    sandMarks:cleanMarks(r.sandMarks,subclasses.captain==="jolly-roger"&&cap>=10?cap:0),
     flanking:cleanMarks(r.flanking,subclasses.captain==="daggermark"?cap:0),
     dragonBanner:cleanDragon(r.dragonBanner,subclasses.captain==="dragon-banner"?cap:0),
     daggerDodge:cap>=3&&subclasses.captain==="daggermark"&&r.daggerDodge===true,

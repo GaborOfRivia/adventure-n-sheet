@@ -14,6 +14,7 @@ export function CohortPanel({c,ally,n,cha,pb,change,busy,roll}:Props){
  const stats=cohortStats(n,k,cha,pb),moves=cohortMoves(n,k,cha,pb);
  const innate=k===0&&hp<=max/2||k===8&&n>=17;
  const targeted=daggerTier(c)>=6&&!!mark&&c.flanking?.some(m=>m.name===mark);
+ const surrounded=!!mark&&c.pirateFlanks?.some(m=>m.name===mark);
  const actual=mode==="auto"?innate||targeted?"advantage":"normal":mode;
  const blocked=busy||pending||hp<=0;
  function adjust(sign:number){
@@ -32,8 +33,14 @@ export function CohortPanel({c,ally,n,cha,pb,change,busy,roll}:Props){
   try{
    const kind=attack?"attack":m.heal?"heal":"damage";
    const label=(ally.name||row[0])+" · "+m.name+" · "+(attack?"támadás":m.heal?"gyógyítás":crit?"kritikus sebzés":"sebzés");
-   const result=await roll(formula,label,kind,attack?actual:"normal",crit);
+   const flanked=attack&&surrounded&&m.note.startsWith("5 ")&&window.confirm(mark+" ellen közelharcban támadsz, és a Kapitány 5 lábon belül áll?");
+   const resolved=flanked?(actual==="disadvantage"?"normal":"advantage"):actual;
+   const result=await roll(formula,label,kind,attack?resolved:"normal",crit);
    if(!result)return;
+   if(flanked){
+    change(p=>({...p,pirateFlanks:p.pirateFlanks?.filter(x=>x.name!==mark)}));
+    setMark("");
+   }
    if(attack&&targeted){change(prev=>flank(prev,mark,true));setMark("")}
    if(m.limit)change(prev=>useMove(prev,k,m.name));
    report(label+" · "+(attack?result.total:Math.max(0,result.total))+(attack&&result.natural===20?" · Kritikus találat!":""));
@@ -63,6 +70,9 @@ export function CohortPanel({c,ally,n,cha,pb,change,busy,roll}:Props){
    </select>
   </label>}
   {n>=3&&c.subclasses?.captain==="eagle-banner"&&<small>Közeli lövés · távolsági fegyvernél az 5 lábon belüli ellenség nem okoz hátrányt.</small>}
+  {!!c.pirateFlanks?.length&&<label>Közrefogás <select value={surrounded?mark:""} onChange={e=>setMark(e.target.value)}>
+   <option value="">Más célpont</option>{c.pirateFlanks.map(m=><option key={m.name}>{m.name}</option>)}
+  </select></label>}
   <label>Támadódobás <select value={mode} onChange={e=>setMode(e.target.value as RollMode|"auto")}>
    <option value="auto">Automatikus · {innate||targeted?"előny":"normál"}</option>
    <option value="normal">Normál</option><option value="advantage">Előny</option><option value="disadvantage">Hátrány</option>

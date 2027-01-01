@@ -1555,6 +1555,7 @@ export function applyRest(
     cohort:rest==="long"&&character.cohort?{...character.cohort,used:undefined,temp:undefined}:character.cohort,
     dragonBanner:undefined,flanking:[],daggerDodge:false,daggerDisengage:false,
     auraRounds:0,auraChoice:false,holyWard:undefined,radiantUsed:false,
+    raidFrom:undefined,raidNext:undefined,pirateHit:false,dirtyUsed:false,footUsed:false,deckActive:false,pirateFlanks:[],sandMarks:[],
     captainLocks:rest==="long"?[]:character.captainLocks,eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,
     xeno:advanceXeno(character,true),
     ranch:advanceRanch(character,rest==="long"?28800:3600,rest==="long"),

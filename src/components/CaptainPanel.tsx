@@ -1,3 +1,4 @@
+import {PiratePanel} from "./PiratePanel";
 import {CohortPanel,type CohortRoll} from "./CohortPanel";
 import {useState,type Dispatch,type SetStateAction} from "react";
 import {WEAPON_CATALOG} from "@/lib/weapons";
@@ -27,6 +28,7 @@ export function CaptainPanel({c,d,change,busy,roll,cohortRoll}:Props){
  return <details className="rounded-lg border border-amber-700/40 p-3 text-sm">
   <summary className="cursor-pointer font-semibold">Kapitány · {remaining(c)}/{count(n)} harci kocka · d{die(n)}</summary>
   <div className="mt-3 grid gap-2 [&_select]:max-w-full [&_select]:rounded [&_select]:border [&_select]:bg-background [&_select]:p-2 [&_button]:rounded [&_button]:border [&_button]:p-2 [&_button:disabled]:opacity-50">
+   {banner==="jolly-roger"&&n>=3&&<PiratePanel c={c} change={change} busy={blocked} cha={cha}/>}
    <label>Manőver · NF {dc} <select value={id} onChange={e=>pick(e.target.value)}>
     {moves.map(([key,name])=><option key={key} value={key}>{name}</option>)}
    </select></label>
