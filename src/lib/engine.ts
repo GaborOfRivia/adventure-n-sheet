@@ -1096,7 +1096,7 @@ export function deriveSheet(
   if((classLevelMap.alchemist??0)>=3&&character.subclasses?.alchemist==="apothecary"){
     if(!skillProficiencies.medicine)skillProficiencies.medicine=1;
     modifiers["skill.medicine"]=(modifiers["skill.medicine"]??0)+Math.max(1,abilities.int.modifier);
-    if(classLevelMap.alchemist>=10&&character.medicationEnds)rollAdjustments.push({type:"advantage",on:"save",source:"Öngyógyítás"});
+    if(classLevelMap.alchemist>=14&&character.miracleSerum)for(const on of ["attack","save","ability-check","skill","check","initiative"])rollAdjustments.push({type:"advantage",on,source:"Csodaszérum"});
   }
   if((classLevelMap.alchemist??0)>=3&&character.subclasses?.alchemist==="amorist"){
     for(const id of ["persuasion","deception"])if(!skillProficiencies[id])skillProficiencies[id]=1;
@@ -1540,7 +1540,7 @@ export function applyRest(
     mutation:mutagenist(character)>=14&&rest==="long"?{...character.mutation,reselect:true}:character.mutation,
     shieldReady:bomber(character)>=10,
     bombTurn:undefined,timedBombs:[],
-    medicationEnds:0,
+    miracleSerum:false,
     reprisals:[],
     cohort:rest==="long"&&character.cohort?{...character.cohort,used:undefined,temp:undefined}:character.cohort,
     captainLocks:rest==="long"?[]:character.captainLocks,captainLeader:false,captainBlitz:false,captainStrike:false,

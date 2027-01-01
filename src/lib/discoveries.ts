@@ -12,7 +12,7 @@ export const discoveries=[
  ["necro","Nekrobiológia","Bónuszakcióval két elköltött életerőkockánként egy reagenst nyerhetsz vissza. Mágia akcióval 5 lábon belül egy percen belül elhunyt lényt 1 életerővel és kétszeres alkimistaszintnyi ideiglenes életerővel éleszthetsz fel. Szív és létfontosságú szervek szükségesek, öregedés ellen nem hat. Hosszú pihenő vagy 5 reagens tölti vissza."],
  ["precision","Precíz robbantás","+1 az alkimista mentő NF-hez, a 11. szinttől +2. Az Intelligencia módosítódnak megfelelő számú, legalább egy lény automatikusan ment és nem sebződik a robbanástól."],
  ["unusual","Rendhagyó bombák","Feltöltéskor bónuszakcióval számszeríjjal lőhetsz a fegyver hatótávján, területi robbanás nélkül. Ehelyett bónuszakcióval 15 lábas kúpban is alkalmazhatod a hatást. A kúp reagensekkel növelhető. Mindkét módhoz használhatsz formulát."],
- ["toss","Rendhagyó bájitalok","Használat akcióval 30 lábon belüli szövetségesnek dobhatsz italt, amely azonnal hat. Ha egy látható lény megsebez, reakcióból ihatsz. Gyógyító italt akkor is, ha a sebzés 0 életerőre csökkent."],
+ ["toss","Rendhagyó bájitalok","Bónuszakcióval 30 lábon belüli szövetségesnek dobhatsz italt, amely azonnal hat. Ha egy látható lény megsebez, reakcióból ihatsz. Gyógyító italt akkor is, ha a sebzés 0 életerőre csökkent."],
 ] as const;
 export const discoveryLimit=(n:number)=>[5,9,13,17].filter(x=>n>=x).length;
 export function cleanDiscoveries(raw:unknown,n:number,sub?:string):string[]{

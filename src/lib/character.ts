@@ -361,7 +361,7 @@ export interface Character {
   blastShield?:DamageType;
   shieldReady?:boolean;
   timedBombs?:Timed[];
-  medicationEnds?:number;
+  miracleSerum?:boolean;
   resurrectionPotions?:number;
   vialGroups?:string[];
   lazarusUsed?:boolean;
@@ -1604,7 +1604,7 @@ export function normalizeCharacter(
     blastShield:subclasses.alchemist==="mad-bomber"&&r.blastShield&&shields.includes(r.blastShield)?r.blastShield:undefined,
     shieldReady:r.shieldReady===true,
     timedBombs:subclasses.alchemist==="mad-bomber"?loadTimers(r.timedBombs,classLevels.find(x=>x.classId==="alchemist")?.level??0):[],
-    medicationEnds:r.medicationEnds===2?2:r.medicationEnds===1?1:0,
+    miracleSerum:r.miracleSerum===true,
     resurrectionPotions:Number.isSafeInteger(r.resurrectionPotions)?Math.max(0,r.resurrectionPotions??0):0,
     vialGroups:cleanVials(r.vialGroups),
     lazarusUsed:r.lazarusUsed===true,

@@ -34,3 +34,11 @@ it("persists duplicate potions and expires them on long rest",()=>{
  expect(applyRest(c,d,"short").alchemistPotions).toEqual(["heal","heal"]);
  expect(workshop(applyRest(c,d,"long"),3)).toMatchObject({items:[],stock:10});
 });
+it("unlocks Valda 1.3 recipes on their boundaries and persists them",()=>{
+ for(const [id,n,group] of [["greater",4,""],["superior",8,""],["fly",12,""],["speed",16,""],["health",5,"restore"],["long",8,"restore"],["supreme",12,"restore"],["ether",8,"alter"],["slip",12,"alter"],["malice",8,"poison"],["wyvern",12,"poison"]] as const){
+  const has=(level:number)=>availableRecipes(level,undefined,[group]).some(r=>r.id===id);
+  expect(has(n-1)).toBe(false);
+  expect(has(n)).toBe(true);
+  expect(loadPotions([id],n)).toEqual([id]);
+ }
+});
