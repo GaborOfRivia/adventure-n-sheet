@@ -1,3 +1,4 @@
+import {mutagenist,scoreAfter,tickMutation} from "./mutagenist";
 import {bomber} from "./madBomber";
 import {restBank,bank,dynamoKey} from "./dynamo";
 import {tickPet} from "./alchemistStudies";
@@ -812,6 +813,13 @@ export function deriveSheet(
   const species = findRule(rules.species, character.speciesId, "faj");
   const background = findRule(rules.backgrounds, character.backgroundId, "háttér");
   const baseAbilities = deriveAbilities(character, background.abilityOptions);
+  const mutLevel=mutagenist(character);
+  const blood=mutLevel>=14?character.mutation?.blood:undefined;
+  const activeMutagen=mutLevel?character.mutation?.self:undefined;
+  if(blood){
+    const score=Math.min(22,baseAbilities[blood].score+2);
+    baseAbilities[blood]={score,modifier:Math.floor((score-10)/2)};
+  }
   const baseDarkvision = species.features.reduce((range, feature) => {
     const description = `${feature.name} ${feature.description ?? ""}`;
     if (!/darkvision|sötétlátás|árnylátás/i.test(description)) return range;
@@ -831,6 +839,10 @@ export function deriveSheet(
   for (const ability of ["str", "dex", "con"] as const) {
     const score = activeWildShapeForm?.abilityScores?.[ability];
     if (score !== undefined) abilities[ability] = { score, modifier: Math.floor((score - 10) / 2) };
+  }
+  if(activeMutagen){
+    const id=activeMutagen.ability;
+    abilities[id]=scoreAfter(abilities[id].score,id===blood);
   }
   const context: FormulaContext = {
     abilities: Object.fromEntries(ABILITY_IDS.map((id) => [id, abilities[id].score])) as Record<
@@ -1063,6 +1075,8 @@ export function deriveSheet(
     modifiers["skill.nature"] = (modifiers["skill.nature"] ?? 0) + wisdomBonus;
   }
 
+  const trained=mutLevel?character.mutation?.skill:undefined;
+  if(trained&&!skillProficiencies[trained])skillProficiencies[trained]=1;
   const research=activeDiscoveries(character);
   if((classLevelMap.alchemist??0)>=3&&character.subclasses?.alchemist==="apothecary"){
     if(!skillProficiencies.medicine)skillProficiencies.medicine=1;
@@ -1278,7 +1292,7 @@ export function deriveSheet(
   const walkSpeed = activeWildShapeForm
     ? setValues["speed"] === 0 ? 0 : activeWildShapeForm.speeds.walk ?? species.speed
     : setValues["speed"] ?? species.speed + (modifiers["speed"] ?? 0) + fastMovementBonus + monkMovementBonus;
-  const baseSpeed=walkSpeed>0?walkSpeed+(gloom>=3&&character.gloomLeap?10:0)+(gloryLevel>=7?10:0)+(rangerLevel>=6&&!wearingHeavyArmor?10:0):walkSpeed;
+  const baseSpeed=walkSpeed>0?walkSpeed+(activeMutagen?.ability==="dex"?10:0)+(gloom>=3&&character.gloomLeap?10:0)+(gloryLevel>=7?10:0)+(rangerLevel>=6&&!wearingHeavyArmor?10:0):walkSpeed;
   const movement = baseSpeed > 0 && attuned && monkLevel >= 17 && character.monkStrideTargets !== undefined
     ? baseSpeed + 20 : baseSpeed;
   const speed=rogueLevel>=3&&character.rogueBonus==="Biztos célzás"&&!(rogueLevel>=9&&character.subclasses?.rogue==="assassin")?0:Math.max(0,movement-5*(character.exhaustion??0));
@@ -1389,7 +1403,7 @@ export function deriveSheet(
     speed,
     paladinBlindsight:(paladinStyle==="blind-fighting"||rangerStyle==="blind-fighting")?10:0,
     darkvisionFeet,
-    climbSpeed:rangerLevel>=6||(rogueLevel>=3&&character.subclasses?.rogue==="thief")?speed:undefined,
+    climbSpeed:activeMutagen?.extra==="climb"||rangerLevel>=6||(rogueLevel>=3&&character.subclasses?.rogue==="thief")?speed:undefined,
     feyGlamour,
     ironMindChoice,
     rangerBlindsight:rangerLevel>=18?30:0,
@@ -1450,6 +1464,7 @@ export function applyRest(
   rest: "short" | "long",
   predictions:number[]=[],
 ): Character {
+  character=tickMutation(character,10);
   const featureUses = { ...(character.resources?.featureUses ?? {}) };
   const clericLevel = character.classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;
   const interventionCooldown =
@@ -1506,6 +1521,7 @@ export function applyRest(
     homunculus:tickPet(character,3600,true),
     studySpent:rest==="long"?[]:character.studySpent,
     dynamo:restBank(character,rest==="long"),
+    mutation:mutagenist(character)>=14&&rest==="long"?{...character.mutation,reselect:true}:character.mutation,
     shieldReady:bomber(character)>=10,
     timedBombs:[],
     medicationEnds:0,

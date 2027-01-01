@@ -1,3 +1,5 @@
+import {mutagenist,tickMutation} from "@/lib/mutagenist";
+import {MutagenPanel} from "@/components/MutagenPanel";
 import {bomber,endTimers,incoming} from "@/lib/madBomber";
 import {DynamoPanel} from "@/components/DynamoPanel";
 import {bank,castRank,castDynamo,engineer} from "@/lib/dynamo";
@@ -2325,7 +2327,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     );
     const gainsInspiration = isChampion && fighterLevel >= 10 && character.combatActive === true && character.heroicInspiration !== true;
     setCharacter((current) => ({
-      ...current,
+      ...tickMutation(current),
       realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false,
         paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
       hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,
@@ -11739,7 +11741,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       : (current.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0);
                     const rageOfTheGodsExpired = current.barbarianZealotRageOfTheGodsActive === true && rageOfTheGodsRoundsElapsed >= 10;
                     return {
-                      ...current,
+                      ...tickMutation(current),
                       barbarianZealotRageOfTheGodsRoundsElapsed: rageOfTheGodsRoundsElapsed,
                       ...(rageOfTheGodsExpired ? { barbarianZealotRageOfTheGodsActive: false } : {}),
                       barbarianRageActive: rageTurn.active,
@@ -12363,6 +12365,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
             {character.classLevels.some(x=>x.classId==="alchemist")&&<BombPanel key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0} roll={(formula,label,kind,crit,target)=>performRoll(formula,label,kind,crit,target??kind,kind==="check"?"normal":undefined)}/>}
             {character.classLevels.some(x=>x.classId==="alchemist")&&<Discoveries key={character.name} c={character} change={setCharacter} int={derived.abilities.int.modifier} pb={derived.proficiencyBonus}/>}
+            {mutagenist(character)>0&&<MutagenPanel key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0}
+              derive={next=>deriveSheet(next,loadedContent)}
+              roll={(formula,label,kind,crit,target,advantage)=>performRoll(formula,label,kind,crit,target??kind,advantage?"advantage":undefined)}/>}
             {engineer(character)>0&&<DynamoPanel c={character} change={setCharacter} spells={contentSpells} busy={!rollReady||pendingRolls>0} cast={(spell,i)=>void castSpell(spell,false,false,{dynamo:i})}/>}
             {character.classLevels.some(x=>x.classId==="alchemist")&&<AlchemistStudies key={character.name} c={character} d={derived} spells={contentSpells} change={setCharacter} busy={!rollReady||pendingRolls>0}
               cast={(s,slot)=>void castSpell(s,false,false,slot?"study-slot":"study")}

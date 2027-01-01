@@ -1,3 +1,4 @@
+import {cleanMutation,type MutationState} from "./mutagenist";
 import {loadTimers,shields,type Timed} from "./madBomber";
 import {loadDynamo,dynamoKey,type DynamoState} from "./dynamo";
 import {cleanStudies,loadCompanion,type HomunculusState} from "./alchemistStudies";
@@ -341,6 +342,7 @@ export interface Character {
   studySpent?:number[];
   studySwap?:boolean;
   dynamo?:DynamoState;
+  mutation?:MutationState;
   blastShield?:DamageType;
   shieldReady?:boolean;
   timedBombs?:Timed[];
@@ -1575,6 +1577,7 @@ export function normalizeCharacter(
     studySpent:[1,2].filter(l=>Array.isArray(r.studySpent)&&r.studySpent.includes(l)),
     studySwap:r.studySwap===true,
     dynamo:subclasses.alchemist==="dynamo-engineer"?loadDynamo(classLevels.find(x=>x.classId==="alchemist")?.level??0,r.dynamo,r.resources?.featureUses?.[dynamoKey],contentPacks.flatMap(p=>p.spells)):undefined,
+    mutation:subclasses.alchemist==="mutagenist"?cleanMutation(r.mutation,classLevels.find(x=>x.classId==="alchemist")?.level??0):undefined,
     blastShield:subclasses.alchemist==="mad-bomber"&&r.blastShield&&shields.includes(r.blastShield)?r.blastShield:undefined,
     shieldReady:r.shieldReady===true,
     timedBombs:subclasses.alchemist==="mad-bomber"?loadTimers(r.timedBombs,classLevels.find(x=>x.classId==="alchemist")?.level??0):[],

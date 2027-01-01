@@ -21,6 +21,11 @@ export function adjustHitPoints(current: Character, maxHp: number, type: "damage
   if(!amount)return current;
   const absorbedByTempHp = Math.min(current.hp.temp, amount);
   const remainingDamage = amount - absorbedByTempHp;
+  const self=current.mutation?.self;
+  if(self?.temp&&absorbedByTempHp){
+    const temp=self.temp===current.hp.temp?self.temp-absorbedByTempHp:0;
+    current={...current,mutation:{...current.mutation,self:{...self,temp:temp||undefined}}};
+  }
   const instantDeath =
     current.hp.current > 0 &&
     remainingDamage >= current.hp.current + maxHp;
