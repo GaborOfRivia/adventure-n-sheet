@@ -90,18 +90,21 @@ export function cohortMoves(n:number,k:number,cha:number,pb:number){
   spells(13,1,"Száműzés","Halál elleni védelem");
   spells(17,1,"Lángcsapás","Tömeges sebek gyógyítása");
   break;
- case 7:case 8:
+ case 7:
   weapon("Rövidkard","5 láb · szúró",6);
   weapon("Rövidíj","80/320 láb · szúró",6);
-  if(k===8){
-   add(2,"Forráseltérés","A könyv 42. oldalán a felszerelés kétkezes kard és hajítódárda, de az akciók a Csibészét ismétlik. A dobások az akcióblokkot követik.");
-   add(9,"Fejlett sújtás","A könyv csak a megnövelt sugárzó sebzést adja meg. Az alapfeltételt a mesélővel egyeztesd.",0,n>=17?"4d8":"3d8",true);
-   add(13,"Buzgóság","Minden mentőhöz hozzáadja a Kapitány Karizma módosítóját.");
-   add(17,"Áldott penge","Előny a támadódobásokra.");
-  }else add(17,"Orgyilkosság","Az első fordulóban egy találatot kritikussá változtathatsz.",1);
+  add(17,"Orgyilkosság","Az első fordulóban egy találatot kritikussá változtathatsz.",1);
   add(2,"Ravasz akció","Bónuszakció · rohanás, visszavonulás vagy rejtőzés."+(n>=5?" Kitérés vagy segítség is választható.":""));
   add(9,"Mérgezett csapás","Bónuszakció · találat után méregsebzés.",0,"2d6",true);
   add(13,"Ösztönös kitérés","Reakció · támadás ismert találatának sebzését lefelé kerekítve felezd.");
+  break;
+ case 8:
+  rows.push({level:2,name:"Kétkezes kard",note:"5 láb · vágó",limit:0,attack:"1d20"+signed(stats.weapon),dice:"2d6"+signed(stats.damage),crit:true});
+  weapon("Hajítódárda","30/120 láb · szúró",6);
+  add(2,"Sújtás","Bónuszakció · találat után további sugárzó sebzés.",2+[5,9,13,17].filter(x=>n>=x).length,n>=17?"4d8":n>=9?"3d8":"2d8",true);
+  add(5,"Hárítás","Reakció · ha fegyvert tartasz és közelharci támadás talál el, az AC-d erre a támadásra "+pb+" ponttal nő. Így a támadás elvéthet.");
+  add(13,"Buzgóság","Minden mentőhöz hozzáadja a Kapitány Karizma módosítóját.");
+  add(17,"Áldott penge","Előny a támadódobásokra.");
  }
  return rows.sort((a,b)=>a.level-b.level);
 }

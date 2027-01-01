@@ -71,7 +71,7 @@ export function useXeno(c:Character,id:"sleep"|"organs",int=1):Character{
 export function preventZero(before:Character,after:Character,max:number):Character{
  if(!charges(before,"organs")||before.hp.current<=0||after.hp.current!==0||after.resources?.deathSaves?.instantDeath)return after;
  const kept=useXeno(after,"organs");
- return {...kept,hp:{...after.hp,current:Math.min(max,xeno(before))}};
+ return {...kept,hp:{...after.hp,current:Math.min(max,2*xeno(before))}};
 }
 export function build(c:Character):Character{
  if(xeno(c)<14)return c;

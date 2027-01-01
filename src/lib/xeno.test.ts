@@ -33,7 +33,7 @@ it("restores both daily resources only after long rest",()=>{
 });
 it("prevents zero only for nonfatal damage",()=>{
  const c=hero(),hit=(n:number)=>preventZero(c,adjustHitPoints(c,40,"damage",n),40);
- expect(hit(10).hp.current).toBe(14);
+ expect(hit(10).hp.current).toBe(28);
  expect(charges(hit(10),"organs")).toBe(0);
  expect(hit(50).hp.current).toBe(0);
 });

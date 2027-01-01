@@ -463,7 +463,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const amount=adjusted===hpAmount&&type==="damage"&&character.dynamo?.counter&&window.confirm("Az Ellenkisüléssel kivédett varázslat sebzése? Csak akkor felezd, ha még nem alkalmaztál ellenállást.")?Math.floor(hpAmount/2):adjusted;
     const applyChange=(current:Character)=>type==="damage"&&rogueLevel>=5&&rogueDefense?rogueDamage(current,maxHp,amount,rogueDefense):type==="damage"&&hunterTier>=15?hunterDamage(current,maxHp,amount,hunterType,hunterReact):adjustHitPoints(current, maxHp, type, amount);
     const preview=applyChange(character);
-    const protect=type==="damage"&&preventZero(character,preview,maxHp)!==preview&&window.confirm("Nekromantikus szervek · 0 helyett "+Math.min(maxHp,xeno(character))+" ÉP-re kerülsz. Felhasználod?");
+    const protect=type==="damage"&&preventZero(character,preview,maxHp)!==preview&&window.confirm("Nekromantikus szervek · 0 helyett "+Math.min(maxHp,2*xeno(character))+" ÉP-re kerülsz. Felhasználod?");
     setCharacter(current=>protect?preventZero(current,applyChange(current),maxHp):applyChange(current));
     hpDialog.current.close();
   }
