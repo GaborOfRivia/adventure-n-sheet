@@ -338,6 +338,8 @@ export interface Character {
   studyIds?:string[];
   studySpent?:number[];
   studySwap?:boolean;
+  medicationEnds?:number;
+  resurrectionPotions?:number;
   vialGroups?:string[];
   lazarusUsed?:boolean;
   bombSwap?:boolean;
@@ -1566,6 +1568,8 @@ export function normalizeCharacter(
     studyIds:cleanStudies(r.studyIds,contentPacks.flatMap(pack=>pack.spells)),
     studySpent:[1,2].filter(l=>Array.isArray(r.studySpent)&&r.studySpent.includes(l)),
     studySwap:r.studySwap===true,
+    medicationEnds:r.medicationEnds===2?2:r.medicationEnds===1?1:0,
+    resurrectionPotions:Number.isSafeInteger(r.resurrectionPotions)?Math.max(0,r.resurrectionPotions??0):0,
     vialGroups:cleanVials(r.vialGroups),
     lazarusUsed:r.lazarusUsed===true,
     bombSwap:r.bombSwap===true,
