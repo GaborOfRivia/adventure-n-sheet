@@ -1,3 +1,4 @@
+import {worn} from "./forge";
 import {overnight,bonus as craftBonus} from "./craftsman";
 import {xeno,advanceXeno,training as xenoTraining} from "./xeno";
 import {venomLevel} from "./venomsmith";
@@ -1297,7 +1298,11 @@ export function deriveSheet(
       ? equipmentState.shieldBonus
       : character.usingShield === true ? 2 : 0;
   const psiBulwarkSelf = fighterLevel >= 15 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorBulwarkSelf === true && (character.psiWarriorBulwarkRounds ?? 0) > 0 && !isIncapacitated && character.hp.current > 0;
-  const suit=character.equipment?.find(e=>e.equipped&&e.slot==="armor");
+  const {suit,mod:customArmor,ward:armorWard,resistance:craftResistance,reinforced}=worn(character);
+  if(!activeWildShapeForm&&craftLevel>=6&&suit?.stealthDisadvantage&&customArmor!=="sleek")
+   rollAdjustments.push({type:"disadvantage",on:"skill.stealth",source:"Páncél"});
+  if(!activeWildShapeForm&&craftResistance)damageResistances.push(craftResistance);
+  if(!activeWildShapeForm&&reinforced)damageResistances.push("piercing","slashing","bludgeoning");
   const crafted=craftLevel>=2&&!activeWildShapeForm&&suit?.masterwork&&Number.isFinite(suit.armorClass);
   const suitBonus=crafted?Math.max(0,Math.ceil(craftBonus(craftLevel)/2)-(suit?.armorEnchantBonus??0)):0;
   const armorClass = Math.max(
@@ -1338,9 +1343,9 @@ export function deriveSheet(
     rollAdjustments.push({type:"advantage",on:"save.dex",source:"Könnyed kitérés"});
   }
   const stride=attuned&&monkLevel>=11?speed:0;
-  const swimSpeed=Math.max(bannerLevel("jolly-roger")>=3?speed:0,implants.includes("swim")?speed:0,character.prayers?.includes("depths")?speed:0,mutations.includes("water")?2*speed:0,stride,swimSpeedValue,rangerLevel>=6?speed:0)||undefined;
+  const swimSpeed=Math.max(!activeWildShapeForm&&customArmor==="dive"?speed:0,bannerLevel("jolly-roger")>=3?speed:0,implants.includes("swim")?speed:0,character.prayers?.includes("depths")?speed:0,mutations.includes("water")?2*speed:0,stride,swimSpeedValue,rangerLevel>=6?speed:0)||undefined;
   const psiFlySpeed = fighterLevel >= 7 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorLeapActive === true ? speed * 2 : 0;
-  const flySpeed = Math.max(dragon>=14&&character.wingRounds?60:0,mutations.includes("flight")?speed:0,flySpeedValue, psiFlySpeed,stride,angel?60:0) || undefined;
+  const flySpeed = Math.max(!activeWildShapeForm&&armorWard==="wing"&&character.craftFlight?speed:0,dragon>=14&&character.wingRounds?60:0,mutations.includes("flight")?speed:0,flySpeedValue, psiFlySpeed,stride,angel?60:0) || undefined;
   const hitPointsMax =
     setValues["hp.max"] ??
     calculateHitPoints(classRules, baseAbilities.con.modifier, character.hitPointGains) + dragon + (modifiers["hp.max"] ?? 0);
@@ -1435,7 +1440,7 @@ export function deriveSheet(
     speed,
     paladinBlindsight:(craftStyle==="blind-fighting"||captainStyle==="blind-fighting"||paladinStyle==="blind-fighting"||rangerStyle==="blind-fighting")?10:0,
     darkvisionFeet,
-    climbSpeed:bannerLevel("eagle-banner")>=6||implants.includes("climb")||activeMutagen?.extra==="climb"||rangerLevel>=6||(rogueLevel>=3&&character.subclasses?.rogue==="thief")?speed:undefined,
+    climbSpeed:!activeWildShapeForm&&customArmor==="climb"||bannerLevel("eagle-banner")>=6||implants.includes("climb")||activeMutagen?.extra==="climb"||rangerLevel>=6||(rogueLevel>=3&&character.subclasses?.rogue==="thief")?speed:undefined,
     feyGlamour,
     ironMindChoice,
     rangerBlindsight:rangerLevel>=18?30:0,
@@ -1564,7 +1569,7 @@ export function applyRest(
     dragonBanner:undefined,flanking:[],daggerDodge:false,daggerDisengage:false,
     auraRounds:0,auraChoice:false,holyWard:undefined,radiantUsed:false,
     raidFrom:undefined,raidNext:undefined,pirateHit:false,dirtyUsed:false,footUsed:false,deckActive:false,pirateFlanks:[],sandMarks:[],
-    wallRounds:0,lionHit:undefined,lionRefund:false,lionTarget:undefined,lionGuard:undefined,
+    craftFlight:false,integratedUsed:false,wallRounds:0,lionHit:undefined,lionRefund:false,lionTarget:undefined,lionGuard:undefined,
     captainLocks:rest==="long"?[]:character.captainLocks,eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,
     xeno:advanceXeno(character,true),
     ranch:advanceRanch(character,rest==="long"?28800:3600,rest==="long"),

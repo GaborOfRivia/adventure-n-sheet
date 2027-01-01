@@ -1,3 +1,4 @@
+import {Forge} from "./Forge";
 import {useState,type Dispatch,type SetStateAction} from "react";
 import type {Attack,Character} from "@/lib/character";
 import {level,bonus,slots,instantLeft,craft,selectWeapon,options} from "@/lib/craftsman";
@@ -5,7 +6,7 @@ import {hasIncapacitatingCondition} from "@/lib/engine";
 import {WEAPON_CATALOG} from "@/lib/weapons";
 import {FEATS} from "@/lib/rules";
 
-export function Workshop({c,change}:{c:Character;change:Dispatch<SetStateAction<Character>>}){
+export function Workshop({c,change,hide,busy}:{hide:()=>Promise<unknown>;busy:boolean;c:Character;change:Dispatch<SetStateAction<Character>>}){
  const n=level(c),b=bonus(n),list=c.craftWeapons??[];
  const [name,rename]=useState(""),[cost,price]=useState(""),[key,pick]=useState("");
  const weapons=c.attacks.filter(a=>a.weaponId&&a.attackType);
@@ -71,6 +72,7 @@ export function Workshop({c,change}:{c:Character;change:Dispatch<SetStateAction<
     </>}
     </div>
    </details>
+   {n>=6&&<Forge c={c} change={change} busy={busy} hide={hide}/>}
   </div>
  </details>;
 }
