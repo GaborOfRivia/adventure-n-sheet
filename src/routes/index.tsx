@@ -1,3 +1,5 @@
+import {VenomPanel} from "@/components/VenomPanel";
+import {venomLevel,purgePoison} from "@/lib/venomsmith";
 import {OozePanel} from "@/components/OozePanel";
 import {advanceRanch,rancher} from "@/lib/oozeRancher";
 import {mutagenist,tickMutation} from "@/lib/mutagenist";
@@ -1394,7 +1396,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       hitPointGains,
       resources: { ...character.resources, hitDice },
     };
-    const candidate=reconcilePrayers(reconcileMage(reconcileRanger(levelDraft)));
+    const candidate=reconcilePrayers(reconcileMage(reconcileRanger(purgePoison(levelDraft))));
     const leveledSheet=deriveSheet(candidate,loadedContent);
     const updated=pactCapacity(rangerCapacity(character,candidate,derived,leveledSheet),derived,leveledSheet);
     const newMax = leveledSheet.hitPoints.max;
@@ -1478,7 +1480,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     event.preventDefault();
     if (!draft) return;
     {setPactHit(null);setSmiteHit(null);}
-    const candidate=reconcilePrayers(reconcileMage(reconcileRanger(reconcileMonkState(draft, character))));
+    const candidate=reconcilePrayers(reconcileMage(reconcileRanger(purgePoison(reconcileMonkState(draft, character)))));
     const editedSheet=deriveSheet(candidate,loadedContent);
     const updated=pactCapacity(rangerCapacity(character,candidate,derived,editedSheet),derived,editedSheet);
     if(character.subclasses?.ranger!==updated.subclasses?.ranger||character.classId!==updated.classId){
@@ -2250,7 +2252,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setCharacter((current) => {
       if(((condition==="charmed"&&charmWard)||(condition==="frightened" && derived.paladinAura.courage)) && !current.conditions.includes(condition))return current;
       const druidLevel = current.classLevels.find((item) => item.classId === "druid")?.level ?? 0;
-      if (condition === "poisoned" && druidNatureWardPoisonedImmunity(druidLevel, current.subclasses?.druid)) return current;
+      if (condition === "poisoned" && (venomLevel(current)>=10||druidNatureWardPoisonedImmunity(druidLevel, current.subclasses?.druid))) return purgePoison(current);
       const barbarianLevel = current.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0;
       if (isMindlessRageImmuneCondition(
         barbarianLevel,
@@ -5649,6 +5651,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const shieldHit=thoughtShield(character,hpAmount,shieldSource);
   const defenseGroups = (Object.keys(DEFENSE_KIND_LABELS) as DefenseKind[]).map(kind => {
     const types = new Set<string>(kind === "resistance" ? derived.damageResistances : []);
+    if(kind==="immunity"&&venomLevel(character)>=10)types.add("poison");
     for (const defense of character.activeDefenses ?? []) {
       if (defense.active && defense.kind === kind) types.add(defense.damageType);
     }
@@ -5720,10 +5723,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             <input ref={hpInput} type="number" step="1" min="1" inputMode="numeric" placeholder="0"
               value={hpAdjustmentAmount} onChange={event => setHpAdjustmentAmount(event.target.value)} />
           </label>
-          {(hunterTier>=15||rancher(character)>0||bomber(character)>=10&&character.blastShield)&&<>
+          {(hunterTier>=15||venomLevel(character)>=10||rancher(character)>0||bomber(character)>=10&&character.blastShield)&&<>
             <select aria-label="Beérkező sebzés típusa" value={hunterType??""} onChange={e=>{setHunterType((e.target.value||undefined) as DamageType|undefined);setHunterReact(false);}}>
               <option value="">Sebzéstípus nélkül</option>{DAMAGE_TYPES.map(t=><option key={t} value={t}>{DAMAGE_TYPE_LABELS[t]}</option>)}
             </select>
+            {venomLevel(character)>=10&&<small>Méregsebzésre immunis</small>}
             {rancher(character)>0&&<small>Savellenállás · teljes savsebzést adj meg</small>}
             {bomber(character)>=10&&character.blastShield&&<small>Robbanáspajzs · {DAMAGE_TYPE_LABELS[character.blastShield]} · teljes sebzést adj meg</small>}
             {hunterTier>=15&&(character.hunterWard?<small>Ellenállás a kör végéig · {DAMAGE_TYPE_LABELS[character.hunterWard]}</small>:
@@ -7451,6 +7455,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               </div>
               <div id="sheet-defense-editor" className="ddb-resistances ddb-active-defenses">
                 <small>AKTÍV VÉDELEM</small>
+                {venomLevel(character)>=10&&<span>Immunitás · méregsebzés és mérgezett állapot</span>}
                 {derived.damageResistances.length > 0 && (
                   <div className="ddb-defense-group">
                     <b>Állandó képességek</b>
@@ -7494,7 +7499,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       </button>
                     </div>
                   ))}
-                  {derived.damageResistances.length === 0 && (character.activeDefenses ?? []).length === 0 && (
+                  {venomLevel(character)<10 && derived.damageResistances.length === 0 && (character.activeDefenses ?? []).length === 0 && (
                     <p className="ddb-defense-empty">Még nincs felvett védelem.</p>
                   )}
                 </div>
@@ -7729,7 +7734,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   disabled={
                     (condition==="charmed"&&charmWard&&!character.conditions.includes(condition)) || (condition==="frightened" && derived.paladinAura.courage && !character.conditions.includes(condition)) ||
                     (character.barbarianRageActive === true && character.subclasses?.barbarian === "path-of-the-berserker" && (character.classLevels.find((item) => item.classId === "barbarian")?.level ?? 0) >= 6 && (condition === "charmed" || condition === "frightened") && !character.conditions.includes(condition)) ||
-                    (condition === "poisoned" && druidNatureWardPoisonedImmunity(druidLevel, character.subclasses?.druid) && !character.conditions.includes(condition))
+                    (condition === "poisoned" && (venomLevel(character)>=10||druidNatureWardPoisonedImmunity(druidLevel, character.subclasses?.druid)) && !character.conditions.includes(condition))
                   }
                   onClick={() => toggleCondition(condition)}
                 >
@@ -12368,6 +12373,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
             {character.classLevels.some(x=>x.classId==="alchemist")&&<BombPanel key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0} roll={(formula,label,kind,crit,target)=>performRoll(formula,label,kind,crit,target??kind,kind==="check"?"normal":undefined)}/>}
             {character.classLevels.some(x=>x.classId==="alchemist")&&<Discoveries key={character.name} c={character} change={setCharacter} int={derived.abilities.int.modifier} pb={derived.proficiencyBonus}/>}
+            {venomLevel(character)>0&&<VenomPanel key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0}
+              roll={(formula,label,kind,target)=>performRoll(formula,label,kind,false,target??kind,kind==="skill"?"advantage":undefined)}/>}
             {rancher(character)>0&&<OozePanel key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={(formula,label,kind,crit)=>performRoll(formula,label,kind,crit,"ooze",undefined,false,false)}/>}
             {mutagenist(character)>0&&<MutagenPanel key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0}

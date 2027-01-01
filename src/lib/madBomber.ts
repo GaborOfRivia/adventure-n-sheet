@@ -1,3 +1,4 @@
+import {venomLevel} from "./venomsmith";
 import type {Character,DamageType} from "./character";
 import {alchemistLevel} from "./brewing";
 import {options} from "./bombRolls";
@@ -12,6 +13,7 @@ export function shield(c:Character,type:DamageType):Character{
  return {...c,blastShield:type,shieldReady:false};
 }
 export function incoming(c:Character,type:DamageType|undefined,amount:number){
+ if(type==="poison"&&venomLevel(c)>=10)return 0;
  return (bomber(c)>=10&&type&&c.blastShield===type||c.subclasses?.alchemist==="ooze-rancher"&&alchemistLevel(c)>=3&&type==="acid")?Math.floor(amount/2):amount;
 }
 const key="mad-bomber.powder";

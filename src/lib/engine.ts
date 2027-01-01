@@ -1,3 +1,4 @@
+import {venomLevel} from "./venomsmith";
 import {advanceRanch,rancher} from "./oozeRancher";
 import {mutagenist,scoreAfter,tickMutation} from "./mutagenist";
 import {bomber} from "./madBomber";
@@ -1206,6 +1207,7 @@ export function deriveSheet(
     }
   }
   const conditions=new Set(character.conditions??[]);
+  if(venomLevel(character)>=10)conditions.delete("poisoned");
   if(rogueLevel>=13 && character.subclasses?.rogue==="soulknife" && character.soulVeil)conditions.add("invisible");
   if(rangerLevel>=14 && character.rangerVeil)conditions.add("invisible");
   if (paladinAura.active && character.subclasses?.paladin === "oath-of-the-ancients" && (classLevelMap.paladin ?? 0) >= 7) {
@@ -1527,6 +1529,7 @@ export function applyRest(
     shieldReady:bomber(character)>=10,
     timedBombs:[],
     medicationEnds:0,
+    reprisals:[],
     ranch:advanceRanch(character,rest==="long"?28800:3600,rest==="long"),
     vialGroups:rest==="long"?[]:character.vialGroups,
     lazarusUsed:rest==="long"?false:character.lazarusUsed,
