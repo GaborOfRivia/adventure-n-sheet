@@ -52,3 +52,15 @@ it("absorbs hits with temporary hp before wounds and clamps healing",()=>{
  expect(adjustCohort(a,9,-40)).toMatchObject({temp:4,damage:0});
  expect(adjustCohort(a,9,200).damage).toBe(70);
 });
+it("uses the Valda 1.3 Templar block independently of the Scoundrel",()=>{
+ for(const [n,limit,dice] of [[2,2,"2d8"],[5,3,"2d8"],[9,4,"3d8"],[13,5,"3d8"],[17,6,"4d8"]] as const){
+  const list=cohortMoves(n,8,3,4);
+  expect(list.find(m=>m.name==="Sújtás")).toMatchObject({limit,dice,crit:true});
+  expect(list.some(m=>m.name==="Hárítás")).toBe(n>=5);
+  expect(list.some(m=>m.name==="Mérgezett csapás")).toBe(false);
+ }
+ expect(cohortMoves(13,8,3,5).slice(0,2).map(m=>m.dice)).toEqual(["2d6+6","1d6+6"]);
+ expect(cohortMoves(13,7,3,5).some(m=>m.name==="Mérgezett csapás")).toBe(true);
+ const c=hero(8,5);
+ expect(useMove(c,8,"Sújtás").cohort?.used?.["Sújtás"]).toBe(1);
+});

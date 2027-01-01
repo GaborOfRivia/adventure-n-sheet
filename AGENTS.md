@@ -31,3 +31,7 @@ use the editor.
 ## Adventure'n'Sheet backend ownership
 
 The owner has approved independent Supabase database management. Keep schema changes versioned in GitHub, reviewed and tested before production deployment. Do not let Lovable apply schema changes to this backend. Keep automatic production migrations disabled until a verified deployment workflow exists. Use separate development/test environments where possible. Enable RLS and deny access by default; never commit database passwords or privileged keys. Preserve existing frontend integration and local play.
+
+## Valda rules source
+
+Use the owner's **Valda's Class Update 1.3 [12-14-2026].pdf** (14 December 2026) for Valda classes, subclasses, companions, spells and appendices. It supersedes the January 2026 PDF. The existing "Valda 2024" content identifier refers to the rules family, not the revision. Verify legacy mechanics against 1.3 before extending them. Do not commit the source PDF.

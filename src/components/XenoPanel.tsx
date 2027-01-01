@@ -22,7 +22,7 @@ export function XenoPanel({c,d,change,busy,roll}:Props){
   if(pending||busy||blocked||examine(c,name)===c)return;
   lock(true);
   try{
-   const result=await roll("1d20"+signed(d.skills[skill].bonus),"Sebészi pontosság · "+name,"skill",false,"skill."+skill,true);
+   const result=await roll("1d20"+signed(d.skills[skill].bonus),"Példány vizsgálata · "+name,"skill",false,"skill."+skill,true);
    if(result){
     change(prev=>examine(prev,name));setName("");
     report(name+" · "+result.total+" · "+(result.total>=15?"Válassz egy adatot a mesélőtől (AC, immunitások, ellenállások vagy fél életerőn van-e).":"Csak a lénytípus derül ki."));
@@ -65,7 +65,7 @@ export function XenoPanel({c,d,change,busy,roll}:Props){
    <details><summary className="cursor-pointer">Szörnykutatás · előny</summary>
     {Object.keys(labels).map(id=><button key={id} type="button" disabled={blocked} onClick={()=>void roll("1d20"+signed(d.skills[id].bonus),"Xenobiológia · "+labels[id],"skill",false,"skill."+id,true)}>{labels[id]}</button>)}
    </details>
-   {n>=6&&<details><summary className="cursor-pointer">Sebészi pontosság · NF 15</summary>
+   {n>=6&&<details><summary className="cursor-pointer">Példány vizsgálata · NF 15</summary>
     <input className="max-w-full rounded border bg-background p-2" placeholder="Lényfaj, például egyszarvú" value={name} maxLength={60} onChange={e=>setName(e.target.value)}/>
     <select value={skill} aria-label="Vizsgálat" onChange={e=>choose(e.target.value as keyof typeof research)}>{Object.entries(research).map(([id,text])=><option key={id} value={id}>{labels[id]} · {text}</option>)}</select>
     <button type="button" disabled={blocked||examine(c,name)===c} onClick={()=>void study()}>Vizsgálat · bónuszakció</button>
