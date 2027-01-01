@@ -12396,7 +12396,17 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               key={character.concentrationSpell.hexTokenId??character.concentrationSpell.targetNames?.[0]??""}
               c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
-            {captainTier(character)>0&&<CaptainPanel key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0} roll={(formula,label)=>performRoll(formula,label,"check",false,"check","normal")}/>}
+            {captainTier(character)>0&&<CaptainPanel cohortRoll={async(formula,label,kind,mode,critical)=>{
+              if(!rollReady||pendingRolls>0||!reserveResource("cohort-roll"))return null;
+              setPendingRolls(n=>n+1);
+              try{
+                const result=await roll(formula,label,{kind,mode,critical});
+                const entry={...result,characterName:character.cohort?.name||"Hadsegéd",localRollId:globalThis.crypto.randomUUID()};
+                setRollLog(old=>[entry,...old].slice(0,20));
+                return entry;
+              }catch{setRollError("A hadsegéd dobása sikertelen.");return null;}
+              finally{releaseResource("cohort-roll");setPendingRolls(n=>Math.max(0,n-1));}
+            }} key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0} roll={(formula,label)=>performRoll(formula,label,"check",false,"check","normal")}/>}
             {character.classLevels.some(x=>x.classId==="alchemist")&&<BombPanel key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0} roll={(formula,label,kind,crit,target)=>performRoll(formula,label,kind,crit,target??kind,kind==="check"?"normal":undefined)}/>}
             {character.classLevels.some(x=>x.classId==="alchemist")&&<Discoveries key={character.name} c={character} change={setCharacter} int={derived.abilities.int.modifier} pb={derived.proficiencyBonus}/>}
             {xeno(character)>0&&<XenoPanel key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0}
