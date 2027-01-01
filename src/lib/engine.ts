@@ -1187,6 +1187,7 @@ export function deriveSheet(
   }
   const cloak=monkLevel>=17&&character.subclasses?.monk==="warrior-of-shadow"&&(character.monkCloakRounds??0)>0&&!isIncapacitated;
   const attuned=monkLevel>=3&&character.subclasses?.monk==="warrior-of-elements"&&(character.monkElementRounds??0)>0&&!isIncapacitated;
+  if(bannerLevel("holy-icon")>=10&&character.holyWard)damageResistances.push(character.holyWard);
   if(attuned&&monkLevel>=17)damageResistances.push(character.monkElement??"fire");
   const paladinAura=paladinAuraState(classLevelMap.paladin??0, abilities.cha.modifier, isIncapacitated || character.hp.current<=0);
   const rangerLevel=classLevelMap.ranger??0;
@@ -1553,6 +1554,7 @@ export function applyRest(
     reprisals:[],
     cohort:rest==="long"&&character.cohort?{...character.cohort,used:undefined,temp:undefined}:character.cohort,
     dragonBanner:undefined,flanking:[],daggerDodge:false,daggerDisengage:false,
+    auraRounds:0,auraChoice:false,holyWard:undefined,radiantUsed:false,
     captainLocks:rest==="long"?[]:character.captainLocks,eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,
     xeno:advanceXeno(character,true),
     ranch:advanceRanch(character,rest==="long"?28800:3600,rest==="long"),

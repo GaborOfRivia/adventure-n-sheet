@@ -1,3 +1,5 @@
+import {HolyPanel} from "@/components/HolyPanel";
+import {holyStart,holyTier} from "@/lib/holyIcon";
 import {EaglePanel} from "@/components/EaglePanel";
 import {eagleLevel,rangedWeapon as eagleWeapon} from "@/lib/eagleBanner";
 import {DragonBannerPanel} from "@/components/DragonBannerPanel";
@@ -666,9 +668,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [monkMercyHealSelf, setMonkMercyHealSelf] = useState(false);
   const [monkMercyCure, setMonkMercyCure] = useState("");
   useEffect(()=>{
-    if(character.dragonBanner&&(character.hp.current<=0||hasIncapacitatingCondition(character.conditions)))
-      setCharacter(prev=>prev.hp.current<=0||hasIncapacitatingCondition(prev.conditions)?{...prev,dragonBanner:undefined}:prev);
-  },[character.dragonBanner,character.hp.current,character.conditions]);
+    if((character.dragonBanner||character.auraRounds)&&(character.hp.current<=0||hasIncapacitatingCondition(character.conditions)))
+      setCharacter(prev=>prev.hp.current<=0||hasIncapacitatingCondition(prev.conditions)?{...prev,dragonBanner:undefined,auraRounds:0,auraChoice:false}:prev);
+  },[character.dragonBanner,character.auraRounds,character.hp.current,character.conditions]);
   const [monkMercyPoison, setMonkMercyPoison] = useState(false);
   useEffect(()=>{
     if((character.monkShadowStrikePending||character.monkCloakRounds||character.monkElementRounds||character.monkSuperiorDefenseRounds)&&hasIncapacitatingCondition(character.conditions)){
@@ -2358,7 +2360,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     );
     const gainsInspiration = isChampion && fighterLevel >= 10 && character.combatActive === true && character.heroicInspiration !== true;
     setCharacter((current) => ({
-      ...tickMutation(current),...startDagger(current),dragonBanner:tickDragon(current),miracleSerum:false,bombTurn:undefined,timedBombs:startTimers(current),eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
+      ...tickMutation(current),...startDagger(current),...holyStart(current),dragonBanner:tickDragon(current),miracleSerum:false,bombTurn:undefined,timedBombs:startTimers(current),eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
       realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false,
         paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
       hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,
@@ -3286,7 +3288,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number|{dynamo:number}|"wizard-free"|"phantasm"|"study"|"study-slot", viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false,quickHand=false,scroll=false,psionic=false,freeDragon=false,invocation="",familiar?:Familiar,archMode?:StepMode) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number|{dynamo:number}|"wizard-free"|"phantasm"|"study"|"study-slot", viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false,quickHand=false,scroll=false,psionic=false,freeDragon=false,invocation="",familiar?:Familiar,archMode?:StepMode,holy=false) {
+    if(holy&&(holyTier(character)<3||!character.holyCantrips?.includes(spell.id)||spell.level!==0||!isClericSpell(spell)))return;
     if(archMode){
       if(spell.id!=="misty-step"||!stepAllowed(character,derived.abilities.cha.modifier,archMode)||!rollReady||pendingRolls>0||
         hasIncapacitatingCondition(character.conditions)||archMode==="woven"&&archPending!=="woven")return;
@@ -3441,8 +3444,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const smiting=paladinIds.has(spell.id)&&spell.id.endsWith("-smite");
     const elderAction=!scroll&&ancientOath(character,20)&&!!character.elderRounds&&!asRitual&&!viaDivineIntervention&&isOneActionCastingTime(spell.castingTime);
     const swift=elderAction&&!character.turnActionUsage?.bonusAction&&window.confirm("Az ősök bajnoka · Bónuszakcióval mondod el? A Mégse a normál akciót választja.");
-    const pactCast=!freeWizard&&(!!invocation||!scroll&&pactIds.has(spell.id));
-      const mageCast=!freeWizard&&!scroll&&mageIds.has(spell.id);
+    const pactCast=!holy&&!freeWizard&&(!!invocation||!scroll&&pactIds.has(spell.id));
+      const mageCast=!holy&&!freeWizard&&!scroll&&mageIds.has(spell.id);
     const dragonCast=mageCast&&companion(character,spell.id,freeDragon,false);
     if(freeDragon&&(!dragonCast||character.barbarianRageActive||pendingRolls>0))return;
     if(dragonCast){
@@ -3487,7 +3490,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       window.confirm("Kisebb illúzió · Bónuszakcióként mondod el? A Mégse a normál akciót választja."))spell={...spell,castingTime:"1 bónuszakció"};
     if(abjurer(character)>=10&&spell.id==="dispel-magic"&&!asRitual&&!scroll&&!character.turnActionUsage?.bonusAction&&
       window.confirm("Varázstörő · Bónuszakcióként mondod el? A Mégse a normál akciót választja."))spell={...spell,castingTime:"1 bónuszakció"};
-    const standardPrayer=(freeWizard||wizardIds.has(spell.id)||pactCast||mageCast||quick||scroll||tricks.has(spell.id)||rangerIds.has(spell.id)||paladinIds.has(spell.id)||blessedIds.has(spell.id)||elderAction)&&
+    const standardPrayer=(holy||freeWizard||wizardIds.has(spell.id)||pactCast||mageCast||quick||scroll||tricks.has(spell.id)||rangerIds.has(spell.id)||paladinIds.has(spell.id)||blessedIds.has(spell.id)||elderAction)&&
       !viaDivineIntervention&&!viaMantleOfMajesty&&!viaNaturalRecovery&&!warMagicAttackSource&&!normalEldritchKnightActionSpell;
     const wildBonus=!!wildLevel(character)&&!!character.wildQuick&&isOneActionCastingTime(spell.castingTime);
     const cost=archMode==="woven"?null:archMode==="escape"||archMode==="paidEscape"?"reaction":(standardPrayer||wildBonus)?prayerCost(character,spell.castingTime,asRitual,swift||quickHand||quick||wildBonus):null;
@@ -3791,7 +3794,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             .find((item) => item.id === entry.classId),
         )
         .find((rule) => rule?.spellcasting?.casterType !== "none");
-      const ability = freeWizard?"int":pactCast||mageCast?"cha":scroll||tricks.has(spell.id)||wizardIds.has(spell.id)||wizardChoices.rituals.includes(spell.id)?"int":rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
+      const ability = holy?"cha":freeWizard?"int":pactCast||mageCast?"cha":scroll||tricks.has(spell.id)||wizardIds.has(spell.id)||wizardChoices.rituals.includes(spell.id)?"int":rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
       const abilityModifier =
         ability && ABILITY_IDS.includes(ability as AbilityId)
           ? derived.abilities[ability as AbilityId].modifier
@@ -11793,7 +11796,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       : (current.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0);
                     const rageOfTheGodsExpired = current.barbarianZealotRageOfTheGodsActive === true && rageOfTheGodsRoundsElapsed >= 10;
                     return {
-                      ...tickMutation(current),...startDagger(current),dragonBanner:tickDragon(current),bombTurn:undefined,timedBombs:startTimers(current),eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
+                      ...tickMutation(current),...startDagger(current),...holyStart(current),dragonBanner:tickDragon(current),bombTurn:undefined,timedBombs:startTimers(current),eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
                       barbarianZealotRageOfTheGodsRoundsElapsed: rageOfTheGodsRoundsElapsed,
                       ...(rageOfTheGodsExpired ? { barbarianZealotRageOfTheGodsActive: false } : {}),
                       barbarianRageActive: rageTurn.active,
@@ -12435,6 +12438,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               weapons={strikes.filter(w=>!!w.weaponId&&w.id!==fistId&&w.weaponId!=="psychic-blade")}
               roll={w=>w?performRoll("1d20"+signed(attackBonus(character,w)),"Megelőző csapás · "+w.name,"attack",false,"attack."+w.ability,undefined,true,false,false,championCriticalThreshold(fighterLevel,character.subclasses?.fighter,isChampionCriticalEligibleAttack(w))??20)
                 :performRoll("1d20"+signed(derived.skills.stealth.bonus),"Rejtőzés · Tőrjel","skill",false,"skill.stealth")}/>}
+            {holyTier(character)>=3&&<HolyPanel c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
+              labels={DAMAGE_TYPE_LABELS} spells={clericSpellList.filter(s=>s.level===0)} cha={derived.abilities.cha.modifier} pb={derived.proficiencyBonus}
+              cast={s=>void castSpell(s,false,false,undefined,false,false,undefined,undefined,false,false,false,false,false,"",undefined,undefined,true)}
+              roll={(formula,label)=>performRoll(formula,label,"check",false,"check","normal")}/>}
             {captainTier(character)>0&&<CaptainPanel cohortRoll={async(formula,label,kind,mode,critical)=>{
               if(!rollReady||pendingRolls>0||!reserveResource("cohort-roll"))return null;
               setPendingRolls(n=>n+1);
