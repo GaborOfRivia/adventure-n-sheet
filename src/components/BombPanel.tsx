@@ -50,7 +50,7 @@ export function BombPanel({c,d,busy,change,roll}:Props){
  const empty=!cells[cell]||cells[cell].spent;
  const noBonus=!!c.turnActionUsage?.bonusAction;
  async function applyCharm(){
-  if(blocked||enhanceCharm(c,choices)===c||cone&&noBonus)return;
+  if(blocked||lockDamage||enhanceCharm(c,choices)===c||cone&&noBonus)return;
   lock(true);
   try{
    let result="";
@@ -59,7 +59,7 @@ export function BombPanel({c,d,busy,change,roll}:Props){
     if(!hit)return;
     result=" · "+hit.total+" méreg"+(area?" (mentővel "+Math.floor(Math.max(0,hit.total)/2)+")":"");
    }
-   change(prev=>enhanceCharm(cone?specialBonus(prev,"cone"):prev,choices));
+   change(prev=>bombTurn(enhanceCharm(cone?specialBonus(prev,"cone"):prev,choices),f.id,false,area));
    report(choices.join(" · ")+result);
    setChoices([]);
   }finally{lock(false)}
@@ -184,7 +184,7 @@ export function BombPanel({c,d,busy,change,roll}:Props){
    </div>
    {f.id==="pheromone"&&charm>=14&&<div className="grid gap-1">
     {romance.map(x=><label key={x}><input type="checkbox" checked={choices.includes(x)} onChange={e=>setChoices(e.target.checked?[...choices,x]:choices.filter(y=>y!==x))}/> {x}</label>)}
-    <button type="button" disabled={blocked||cone&&noBonus||enhanceCharm(c,choices)===c} onClick={()=>void applyCharm()}>Alkímiai románc · {choices.length} reagens</button>
+    <button type="button" disabled={blocked||lockDamage||cone&&noBonus||enhanceCharm(c,choices)===c} onClick={()=>void applyCharm()}>Alkímiai románc · {choices.length} reagens</button>
    </div>}
    {area&&!due&&!sleeping&&!damage&&<button type="button" disabled={blocked||lockDamage||cone&&noBonus} onClick={()=>change(prev=>bombTurn(cone?specialBonus(prev,"cone"):prev,f.id,false,true))}>Területi hatás alkalmazása</button>}
    <output>{last}</output>

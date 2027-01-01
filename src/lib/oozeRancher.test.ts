@@ -16,7 +16,8 @@ it("tracks acid resistance, the free formula and per-attacker empathy",()=>{
  const c=hero(3);
  expect(deriveSheet(c,rules).damageResistances).toContain("acid");
  expect(incoming(c,"acid",9)).toBe(4);
- expect(options(c).find(x=>x.id==="slime")?.die).toBe(0);
+ expect(options(c).find(x=>x.id==="acid")).toMatchObject({die:8,type:"sav"});
+ expect(options({...c,bombFormulas:["acid"]}).filter(x=>x.id==="acid")).toHaveLength(1);
  const saved=normalizeCharacter(empathy(c,"A"),[rules])!;
  expect(empathy(saved,"A")).toBe(saved);
  expect(advanceRanch(saved,86400)?.immune).toEqual([]);

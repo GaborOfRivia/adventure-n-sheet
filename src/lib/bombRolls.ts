@@ -31,7 +31,7 @@ export function capacity(n:number){
  return n<2?0:n>=19?8:3+Math.floor(n/4);
 }
 export function known(raw:unknown,n:number,sub?:string){
- return Array.isArray(raw)?[...new Set(raw.filter((id):id is string=>formulas.some(f=>f.id===id)&&!(id==="laugh"&&sub==="venomsmith"&&n>=3)))].slice(0,capacity(n)):[];
+ return Array.isArray(raw)?[...new Set(raw.filter((id):id is string=>formulas.some(f=>f.id===id)&&!(n>=3&&(id==="laugh"&&sub==="venomsmith"||id==="acid"&&sub==="ooze-rancher"))))].slice(0,capacity(n)):[];
 }
 export function choose(c:Character,id:string,replace?:string):Character{
  const n=alchemistLevel(c),old=known(c.bombFormulas,n,c.subclasses?.alchemist);
@@ -46,7 +46,10 @@ export function options(c:Character){
  const ids=known(c.bombFormulas,n,sub);
  const list=formulas.filter(f=>ids.includes(f.id));
  if(n>=3&&sub==="xenoalchemist")list.push(entry("sleep","Altatóbomba",0,"",wis,"Találat vagy sikertelen mentő után a célpont a következő köre végéig cselekvőképtelen. Akkor újra ment, kudarcra egy percre eszméletlen. Sebzés vagy 5 lábon belüli felrázás akcióval megszünteti. Aki nem alszik vagy kimerülésre immunis, automatikusan ment. Siker után 24 óráig védett."));
- if(n>=3&&sub==="ooze-rancher")list.push(entry("slime","Nyálkabomba",0,"","","A célpont vagy a területen lévő összes lény egy percig nem használhat bónuszakciót, rohanást, visszavonulást vagy kitérést. Használat akcióval eltávolítható."));
+ if(n>=3&&sub==="ooze-rancher"){
+  const acid=formulas.find(f=>f.id==="acid")!;
+  list.push({...acid,name:"Nyálkabomba · sav",note:acid.note+" A célpont sebessége feleződik, és nem rohanhat, vonulhat vissza vagy térhet ki a következő köröd kezdetéig."});
+ }
  if(n>=3&&sub==="mad-bomber")list.push(entry("powder","Feketelőporos bomba",12,"tűz",dex,"A tűzellenállást figyelmen kívül hagyja. A tűzimmunitás ellenállássá válik."));
  if(n>=6&&sub==="dynamo-engineer")list.push(entry("arcano","Arkán bomba",12,"erő",dex,"Egy töltött dinamót igényel. A sebzés egy további d12-t tartalmaz."));
  if(n>=3&&sub==="amorist")list.push(entry("pheromone","Feromon",0,"",wis,"Találat vagy sikertelen mentő esetén elbájol a következő köröd kezdetéig vagy sebződésig."));

@@ -70,7 +70,7 @@ export const alchemistSubclasses=[
  feature(10,"advanced","Fejlett mutáció","Saját mutagéned mellé válassz rugalmasságot (+5 láb elérés, előny szabaduláshoz), falmászást vagy két további kart. A karok nem adnak extra akciót."),
  feature(14,"blood","Mutáns vér","Erő, Ügyesség vagy Állóképesség +2, maximuma 22, mutagénnel 25. Hosszú pihenő után másik tulajdonságot választhatsz.")),
  sub("ooze-rancher","Nyálkatenyésztő",
- feature(3,"slime","Nyálkabomba","Sebzés helyett egy percig tiltja a bónuszakciót, a rohanást, a visszavonulást és a kitérést. Használat akcióval eltávolítható."),
+ feature(3,"slime","Nyálkabomba","A Sav formulát a kereteden felül ismered. Ha már ismerted, válassz helyette másikat. Találatra vagy elrontott mentőre a savbomba a sebességet is felezi, és tiltja a rohanást, visszavonulást és kitérést a következő köröd kezdetéig."),
  feature(3,"resilience","Nyálkák barátja","Savellenállást kapsz. A téged támadó nyálka sikertelen Bölcsesség mentőnél elvét, sikernél 24 órára immunis e hatásra."),
  feature(6,"bottled","Palackozott nyálkák","Két reagensből szürke nyálkát palackozhatsz a következő hosszú pihenőig. Támadása az Intelligencia módosítódat és jártassági bónuszodat, mentői az alkimista NF-edet használják."),
  feature(10,"sacrifice","Önfeláldozó nyálka","Az ellened irányuló támadást egy 5 lábon belüli szövetséges nyálkára irányíthatod.","reaction",intellect),
