@@ -1,3 +1,5 @@
+import {DynamoPanel} from "@/components/DynamoPanel";
+import {bank,castRank,castDynamo,engineer} from "@/lib/dynamo";
 import {endMedication} from "@/lib/apothecary";
 import {AlchemistStudies} from "@/components/AlchemistStudies";
 import {canStudyCast,useStudy,tickPet} from "@/lib/alchemistStudies";
@@ -437,7 +439,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   }
   function applyHpChange(type: "damage" | "healing") {
     if (!validHpAmount || !hpDialog.current?.open) return;
-    setCharacter(current => type==="damage"&&rogueLevel>=5&&rogueDefense?rogueDamage(current,maxHp,hpAmount,rogueDefense):type==="damage"&&hunterTier>=15?hunterDamage(current,maxHp,hpAmount,hunterType,hunterReact):adjustHitPoints(current, maxHp, type, hpAmount));
+    const amount=type==="damage"&&character.dynamo?.counter&&window.confirm("Az Ellenkisüléssel kivédett varázslat sebzése? Csak akkor felezd, ha még nem alkalmaztál ellenállást.")?Math.floor(hpAmount/2):hpAmount;
+    setCharacter(current => type==="damage"&&rogueLevel>=5&&rogueDefense?rogueDamage(current,maxHp,amount,rogueDefense):type==="damage"&&hunterTier>=15?hunterDamage(current,maxHp,amount,hunterType,hunterReact):adjustHitPoints(current, maxHp, type, amount));
     hpDialog.current.close();
   }
   const [obr, setObr] = useState<OBR | null>(null);
@@ -1378,6 +1381,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       featIds,
       classId: nextClassLevels[0]!.classId,
       classLevels: nextClassLevels,
+      dynamo:nextClassLevels.some(x=>x.classId==="alchemist"&&x.level>engineer(character))&&engineer(character)?{...bank(character)!,swap:true}:character.dynamo,
       studySwap:!!character.studyIds?.length&&character.discoveries?.includes("arcane"),
       discoverySwap:nextClassLevels.some(x=>x.classId==="alchemist"&&x.level>(character.classLevels.find(y=>y.classId==="alchemist")?.level??0)&&x.level>5)&&!!character.discoveries?.length||character.discoverySwap,
       level: nextClassLevels.reduce((sum, item) => sum + item.level, 0),
@@ -3247,7 +3251,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number|"wizard-free"|"phantasm"|"study"|"study-slot", viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false,quickHand=false,scroll=false,psionic=false,freeDragon=false,invocation="",familiar?:Familiar,archMode?:StepMode) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number|{dynamo:number}|"wizard-free"|"phantasm"|"study"|"study-slot", viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false,quickHand=false,scroll=false,psionic=false,freeDragon=false,invocation="",familiar?:Familiar,archMode?:StepMode) {
     if(archMode){
       if(spell.id!=="misty-step"||!stepAllowed(character,derived.abilities.cha.modifier,archMode)||!rollReady||pendingRolls>0||
         hasIncapacitatingCondition(character.conditions)||archMode==="woven"&&archPending!=="woven")return;
@@ -3255,12 +3259,16 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
     const archFree=!!archMode&&archMode!=="paidEscape";
     const freePhantasm=preferredSlotLevel==="phantasm";
+    const device=typeof preferredSlotLevel==="object"?preferredSlotLevel.dynamo:undefined;
+    const deviceRank=device===undefined?undefined:castRank(character,device,spell.id);
+    if(device!==undefined&&(deviceRank===undefined||character.hp.current<=0||hasIncapacitatingCondition(character.conditions)))return;
+    if(device===-1)spell={...spell,components:{verbal:false,somatic:false,material:false,materialDescription:""}};
     const study=preferredSlotLevel==="study"||preferredSlotLevel==="study-slot";
     const studySlot=preferredSlotLevel==="study-slot";
     if(study&&(!canStudyCast(character,spell,studySlot)||character.hp.current<=0||hasIncapacitatingCondition(character.conditions)))return;
-    const freeWizard=preferredSlotLevel==="wizard-free"||freePhantasm||study;
+    const freeWizard=preferredSlotLevel==="wizard-free"||freePhantasm||study||device!==undefined;
     if(freePhantasm&&!canSummon(character,spell.id))return;
-    if(freeWizard&&(!study&&!freePhantasm&&!wizardFreeCast(character,wizardChoices,spell.id)||asRitual||pendingRolls>0||character.barbarianRageActive))return;
+    if(freeWizard&&(device===undefined&&!study&&!freePhantasm&&!wizardFreeCast(character,wizardChoices,spell.id)||asRitual||pendingRolls>0||character.barbarianRageActive))return;
     const arcanum=invocation==="arcanum";
     if(arcanum){
       if(useArcanum(character,spell.id)===character||pendingRolls>0||!rollReady||hasIncapacitatingCondition(character.conditions))return;
@@ -3272,7 +3280,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
     if(scroll&&(thief<13||pendingRolls>0))return;
     if (!rollReady) return;
-    const poolId=scroll||study||freePhantasm?undefined:feyPool(character,spell.id);
+    const poolId=scroll||device!==undefined||study||freePhantasm?undefined:feyPool(character,spell.id);
     const travelling=poolId&&spell.id==="misty-step"?feyGuest:"";
     const guestName=travelling==="manual:guest"?"Kézzel kijelölt társ":passenger(character,targets,travelling)?.name;
     if(travelling&&!guestName){
@@ -3284,7 +3292,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     setRollError("");
     // Shadow Arts supplies a class-feature casting path; it consumes Focus, not spell slots.
     // Reuse the same map point picker and area marker as the combat-panel button.
-    if (!study && spell.id === "darkness" && monkLevel >= 3 &&
+    if (device===undefined && !study && spell.id === "darkness" && monkLevel >= 3 &&
         character.subclasses?.monk === "warrior-of-shadow" &&
         !viaDivineIntervention && !asRitual && !viaMantleOfMajesty &&
         !viaNaturalRecovery && !warMagicAttackSource) {
@@ -3482,7 +3490,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const slot = (freeWizard && !studySlot) || archFree || invocation || freeDragon || psionic || scroll || freeFey || viaDivineIntervention || asRitual || viaMantleOfMajesty || useFreeGuidingBolt || viaNaturalRecovery ? undefined : availableSpellSlot(spell, typeof preferredSlotLevel==="number"?preferredSlotLevel:undefined);
     if(studySlot&&!slot)return;
     if(spell.id==="lightning-arrow"&&!window.confirm("Most dobtál távolsági fegyveres támadást? A Villámnyíl a támadás eredeti sebzését és egyéb hatásait helyettesíti. Ne alkalmazd azokat külön."))return;
-    const cordonMax=2*(slot?.level??spell.level);
+    const cordonMax=2*(deviceRank??slot?.level??spell.level);
     const arrowsLeft=spell.id==="cordon-of-arrows"?Number(window.prompt("Hány vesszőt állítasz őrségbe? (1–"+cordonMax+")",String(cordonMax))):undefined;
     if(arrowsLeft!==undefined&&(!Number.isInteger(arrowsLeft)||arrowsLeft<1||arrowsLeft>cordonMax))return;
     if (!freeWizard && !archFree && !invocation && !freeDragon && !psionic && !scroll && !viaDivineIntervention && !asRitual && !viaMantleOfMajesty && !freeFey && !useFreeGuidingBolt && !viaNaturalRecovery && spell.level > 0 && !slot) {
@@ -3517,7 +3525,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       const choice=window.prompt("Rontás · Add meg a tulajdonság számát!\n"+hexAbilities.map((a,i)=>(i+1)+" · "+a).join("\n"));
       if(!choice||! /^[1-6]$/.test(choice.trim()))return;
       hexAbility=hexAbilities[Number(choice)-1];
-      spell={...spell,concentration:true,duration:hexHours(slot?.level??1)+" óra"};
+      spell={...spell,concentration:true,duration:hexHours(deviceRank??slot?.level??1)+" óra"};
     }
     spell=silentPact(character,spell,oldPact);
     const converted=psychicCast(character,spell,oldPact);
@@ -3540,13 +3548,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
     if (warMagicAttackSource) setCharacter(current => warMagicMode === "improved" ? consumeEldritchKnightImprovedWarMagic(current, warMagicAttackSource, spell) : consumeEldritchKnightAttack(current, warMagicAttackSource, spell));
     else if (normalEldritchKnightActionSpell) setCharacter(current => ({ ...current, turnActionUsage: { action: true, bonusAction: current.turnActionUsage?.bonusAction ?? false, reaction: current.turnActionUsage?.reaction ?? false } }));
+    if(device!==undefined)setCharacter(prev=>castDynamo(prev,device,spell.id));
     if(study&&!studySlot)setCharacter(prev=>useStudy(prev,spell));
     if(freePhantasm)setCharacter(prev=>({...prev,phantasmSpent:[...new Set([...(prev.phantasmSpent??[]),spell.id])]}));
-    if(freeWizard&&!freePhantasm&&spell.level===3)setCharacter(prev=>spendSignature(prev,contentSpells,spell.id));
+    if(device===undefined&&freeWizard&&!freePhantasm&&spell.level===3)setCharacter(prev=>spendSignature(prev,contentSpells,spell.id));
     if(arcanum)setCharacter(prev=>useArcanum(prev,spell.id));
     if(invocation==="chain"&&familiar)setCharacter(prev=>({...prev,familiar}));
     if(invocation==="depths")setCharacter(prev=>({...prev,depthsSpent:true}));
-      const effectiveLevel=(slot?.level??spell.level)+Number(twin);
+      const effectiveLevel=(deviceRank??slot?.level??spell.level)+Number(twin);
     if(mageTier){
       setCharacter(prev=>({...prev,...(freeDragon?{dragonSummonSpent:true}:{}),sorcerySpent:(prev.sorcerySpent??0)+pricing.cost+mindCost,
         sorceryFree:prev.sorceryFree||pricing.free,sorceryQuick:prev.sorceryQuick||quick,
@@ -3559,6 +3568,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const targetCount = mageTargets(spell.id,spell.level,effectiveLevel,spellTargetCountForSlot(spell,effectiveLevel));
     setSpellCastNotice(
       spectral ? spell.name+" · Illúzió · "+spell.range+" · "+spectralHp+" ÉP"+(freePhantasm?" · varázshely nélkül":"") :
+      device!==undefined ? (device===-1?"Spektrumelemző":"Varázsdinamó · "+deviceRank+". szint")+" · "+spellDisplayName(spell) :
       study ? "Arkán tanulmányok · "+spell.name+(slot?" · "+slot.level+". szintű hely":" · varázshely nélkül") :
       freeWizard ? wizardFreeCast(character,wizardChoices,spell.id)+" · "+spell.name+" · varázshely nélkül" :
       archFree ? "Főtündér · Ködlépés varázshely nélkül" :
@@ -3648,7 +3658,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         else setRollError("A megosztáshoz élő társ és 0–30 láb közötti távolság szükséges. A varázslatot csak magadra alkalmazd.");
       }
     }
-    const hours=spell.id==="animal-messenger"?messengerHours(slot?.level??2):undefined;
+    const hours=spell.id==="animal-messenger"?messengerHours(deviceRank??slot?.level??2):undefined;
     const timedDurationSeconds = spell.concentration ? undefined : thrall?60:hours?hours*3600:seconds;
     if (spell.concentration || timedDurationSeconds) {
       setCharacter((current) => {
@@ -3691,10 +3701,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               ...(thrall?{thrallTemp:temp,slotLevel:effectiveLevel,name:"Szolga teremtése"}:{}),
               ...(shareTimed?{sharedWithBeast:true,targetIsSelf:true}:{}),
               ...(hours?{duration:hours+" óra"}:{}),
-              ...(arrowsLeft?{arrowsLeft,slotLevel:slot?.level??2}:{}),
+              ...(arrowsLeft?{arrowsLeft,slotLevel:deviceRank??slot?.level??2}:{}),
               remainingSeconds: timedDurationSeconds ?? 315360000,
-              ...(tracksGlyph ? { permanent: true, slotLevel: slot?.level ?? spell.level, glyphMode: "explosive" as const, glyphTrigger: "", glyphTriggered: false } : {}),
-              ...(spell.id === "aid" ? { slotLevel: slot?.level ?? spell.level, hpBonus: aidHitPointBonus(effectiveLevel) } : {}),
+              ...(tracksGlyph ? { permanent: true, slotLevel: deviceRank ?? slot?.level ?? spell.level, glyphMode: "explosive" as const, glyphTrigger: "", glyphTriggered: false } : {}),
+              ...(spell.id === "aid" ? { slotLevel: deviceRank ?? slot?.level ?? spell.level, hpBonus: aidHitPointBonus(effectiveLevel) } : {}),
               ...(spell.id === "fire-shield" ? { targetIsSelf: true } : {}),
               ...(spell.id === "forbiddance" ? { damageType: "radiant" as DamageType, creatureTypes: [] as Array<"aberration" | "celestial" | "elemental" | "fey" | "fiend" | "undead"> } : {}),
               ...(spell.id === "guardian-of-faith" ? { damageDealt: 0 } : {}),
@@ -4387,7 +4397,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       const openingEdge=kind==="initiative"&&opening.initiative||kind==="attack"&&opening.advantage;
       const psychicSave=kind==="save"&&!isConcentrationSave&&mindWard&&aberrantLevel(character)>=6;
       const spellGuard=abjurer(character)>=14&&kind==="save"&&!isConcentrationSave&&target.startsWith("save.")&&window.confirm("Varázslat ellen teszel mentődobást? Ilyenkor előnyöd van.");
-      const mageEdge=spellGuard||isConcentrationSave&&character.prayers?.includes("mind")||psychicSave||target==="attack.innate"||isConcentrationSave&&character.concentrationSpell?.extended;
+      const counterSave=character.dynamo?.counter&&kind==="save"&&!isConcentrationSave&&window.confirm("Az Ellenkisüléssel kivédett varázslat ellen mentesz?");
+      const mageEdge=counterSave||spellGuard||isConcentrationSave&&character.prayers?.includes("mind")||psychicSave||target==="attack.innate"||isConcentrationSave&&character.concentrationSpell?.extended;
       const rollAdjustments = mageEdge?[...derived.rollAdjustments,{type:"advantage" as const,on:target,source:"Mágus"}]:openingEdge?[...derived.rollAdjustments,{type:"advantage" as const,on:target,source:"Orgyilkosság"}]:aimed?[...derived.rollAdjustments,{type:"advantage" as const,on:target,source:"Biztos célzás"}]:holyWard?[...derived.rollAdjustments,{type:"advantage" as const,on:target,source:"Szent ragyogás"}]:kind === "attack" && character.druidMoonlightStepAdvantageUntilTurnEnd === true
         ? [...derived.rollAdjustments, { type: "advantage" as const, on: "attack", source: "Holdfénylépés" }]
         : derived.rollAdjustments;
@@ -12347,6 +12358,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
             {character.classLevels.some(x=>x.classId==="alchemist")&&<BombPanel key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0} roll={(formula,label,kind,crit,target)=>performRoll(formula,label,kind,crit,target??kind,kind==="check"?"normal":undefined)}/>}
             {character.classLevels.some(x=>x.classId==="alchemist")&&<Discoveries key={character.name} c={character} change={setCharacter} int={derived.abilities.int.modifier} pb={derived.proficiencyBonus}/>}
+            {engineer(character)>0&&<DynamoPanel c={character} change={setCharacter} spells={contentSpells} busy={!rollReady||pendingRolls>0} cast={(spell,i)=>void castSpell(spell,false,false,{dynamo:i})}/>}
             {character.classLevels.some(x=>x.classId==="alchemist")&&<AlchemistStudies key={character.name} c={character} d={derived} spells={contentSpells} change={setCharacter} busy={!rollReady||pendingRolls>0}
               cast={(s,slot)=>void castSpell(s,false,false,slot?"study-slot":"study")}
               roll={(formula,label,kind,crit)=>performRoll(formula,label,kind,crit,"homunculus",undefined,false,false)}/>}

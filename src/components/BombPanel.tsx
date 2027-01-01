@@ -1,3 +1,4 @@
+import {bank,expend} from "@/lib/dynamo";
 import {amorist,enhanceCharm,romance,specialBonus} from "@/lib/alchemistTechniques";
 import {activeDiscoveries} from "@/lib/discoveries";
 import {payForRoll} from "@/lib/discoveryActions";
@@ -18,6 +19,7 @@ export function BombPanel({c,d,busy,change,roll}:Props){
  const unusual=activeDiscoveries(c).includes("unusual");
  const cone=unusual&&mode==="cone",bow=unusual&&mode==="bow",area=mode==="area"||cone;
  const charm=amorist(c);
+ const [cell,selectCell]=useState(-1),[armed,arm]=useState(false);
  const [pending,lock]=useState(false);
  const {int,dex,str}=d.abilities,pb=d.proficiencyBonus;
  const {level,stock}=workshop(c,int.modifier);
@@ -28,6 +30,9 @@ export function BombPanel({c,d,busy,change,roll}:Props){
  if(!p)return null;
  const {f,dc,attack,damage,radius}=p;
  const blocked=busy||pending||c.hp.current<=0||hasIncapacitatingCondition(c.conditions);
+ const cells=bank(c)?.cells??[];
+ const arc=f.id==="arcano";
+ const empty=!cells[cell]||cells[cell].spent;
  const noBonus=!!c.turnActionUsage?.bonusAction;
  async function applyCharm(){
   if(blocked||enhanceCharm(c,choices)===c||cone&&noBonus)return;
@@ -57,13 +62,14 @@ export function BombPanel({c,d,busy,change,roll}:Props){
   }finally{lock(false)}
  }
  async function execute(kind:"attack"|"damage",crit=false){
-  if(blocked)return;
+  if(blocked||arc&&(kind==="attack"||area?empty:!armed))return;
   lock(true);
   try{
    const name=f.name+" · "+(cone?"kúp":bow?"számszeríj":area?"robbanás":"dobás");
    if(kind==="attack"){
     const hit=await roll(attack,name,"attack");
     if(hit){
+     if(arc){change(prev=>expend(prev,cell));arm(true)}
      if(bow)change(prev=>specialBonus(prev,"bow"));
      report(name+" · támadás "+hit.total);
      setMiss(p?.guided&&hit.natural!==1&&hit.natural!==20?{id:f.id,total:hit.total}:null);
@@ -75,6 +81,7 @@ export function BombPanel({c,d,busy,change,roll}:Props){
    const result=await roll(damage,label,"damage",crit);
    if(result){
     setMiss(null);
+    if(arc){if(area)change(prev=>expend(prev,cell));arm(false)}
     if(cost||cone)change(prev=>spend(cone?specialBonus(prev,"cone"):prev,cost));
     report(label+" · "+result.total+(area?" (sikeres mentővel "+Math.floor(Math.max(0,result.total)/2)+")":""));
     setAmount(0);
@@ -96,8 +103,12 @@ export function BombPanel({c,d,busy,change,roll}:Props){
     </select>}
    </details>}
    <div className="flex flex-wrap gap-2">
-    <select aria-label="Bomba" value={f.id} onChange={e=>{setMiss(null);pick(e.target.value);setAmount(0);setHoly(false)}}>{list.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>
-    <select aria-label="Támadás módja" value={mode} onChange={e=>{setMiss(null);toggle(e.target.value)}}><option value="direct">Dobás · {p.guided?"60/180":"30/90"} láb</option><option value="area">Robbanás · {p.guided?60:30} láb</option>{unusual&&<><option value="cone">Kúp · bónuszakció</option><option value="bow">Számszeríj · fegyver hatótávja · bónuszakció</option></>}</select>
+    <select aria-label="Bomba" value={f.id} onChange={e=>{setMiss(null);arm(false);pick(e.target.value);setAmount(0);setHoly(false)}}>{list.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>
+    <select aria-label="Támadás módja" value={mode} onChange={e=>{setMiss(null);arm(false);toggle(e.target.value)}}><option value="direct">Dobás · {p.guided?"60/180":"30/90"} láb</option><option value="area">Robbanás · {p.guided?60:30} láb</option>{unusual&&<><option value="cone">Kúp · bónuszakció</option><option value="bow">Számszeríj · fegyver hatótávja · bónuszakció</option></>}</select>
+    {arc&&<select aria-label="Felhasznált dinamó" value={cell} onChange={e=>selectCell(Number(e.target.value))}>
+     <option value={-1}>Válassz dinamót…</option>
+     {cells.map((x,i)=><option key={i} value={i} disabled={x.spent}>{i+1}. dinamó · {x.spent?"elhasználva":x.id||"szabad"}</option>)}
+    </select>}
     {!!f.die&&<select aria-label="Reagensek" value={cost} onChange={e=>setAmount(Number(e.target.value))}>{Array.from({length:max+1},(_,i)=><option key={i} value={i}>{i} reagens</option>)}</select>}
    </div>
    {f.id==="holy"&&<label><input type="checkbox" checked={holy} onChange={e=>setHoly(e.target.checked)}/> Élőholt vagy pokolfajzat</label>}
@@ -105,10 +116,10 @@ export function BombPanel({c,d,busy,change,roll}:Props){
    {area&&!!p.precision&&<p>Védhető célpontok száma · {Math.max(1,int.modifier)}</p>}
    {f.note&&<p>{f.note}</p>}
    <div className="flex flex-wrap gap-2">
-    {!area&&<button type="button" disabled={blocked||bow&&noBonus} onClick={()=>void execute("attack")}>Támadás</button>}
+    {!area&&<button type="button" disabled={blocked||bow&&noBonus||arc&&empty} onClick={()=>void execute("attack")}>Támadás</button>}
     {!area&&p.guided&&miss?.id===f.id&&<button type="button" disabled={blocked||!stock} onClick={()=>void correctMiss()}>Hibázás · +1d8 (1 reagens)</button>}
-    {damage&&<button type="button" disabled={blocked||cone&&noBonus} onClick={()=>void execute("damage")}>{area?"Területi sebzés":"Találat sebzése"}</button>}
-    {damage&&!area&&<button type="button" disabled={blocked} onClick={()=>void execute("damage",true)}>Kritikus sebzés</button>}
+    {damage&&<button type="button" disabled={blocked||cone&&noBonus||arc&&(area?empty:!armed)} onClick={()=>void execute("damage")}>{area?"Területi sebzés":"Találat sebzése"}</button>}
+    {damage&&!area&&<button type="button" disabled={blocked||arc&&!armed} onClick={()=>void execute("damage",true)}>Kritikus sebzés</button>}
    </div>
    {f.id==="pheromone"&&charm>=14&&<div className="grid gap-1">
     {romance.map(x=><label key={x}><input type="checkbox" checked={choices.includes(x)} onChange={e=>setChoices(e.target.checked?[...choices,x]:choices.filter(y=>y!==x))}/> {x}</label>)}

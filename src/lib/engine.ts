@@ -1,3 +1,4 @@
+import {restBank,bank,dynamoKey} from "./dynamo";
 import {tickPet} from "./alchemistStudies";
 import {activeDiscoveries} from "./discoveries";
 import {classTraining} from "./phbTraining";
@@ -1370,7 +1371,7 @@ export function deriveSheet(
   }));
   const spellSlots = deriveSpellSlots(classRules, character);
   const featureUses = [
-    ...featureResources,
+    ...featureResources.map(r=>r.id===dynamoKey?{...r,current:bank(character)?.cells.filter(x=>!x.spent).length??r.current}:r),
     ...grantedResources.map((resource) => ({
       ...resource,
       current: clampResource(character.resources?.featureUses?.[resource.id], resource.max),
@@ -1502,6 +1503,7 @@ export function applyRest(
     discoverySwap:rest==="long"&&character.classLevels.some(x=>x.classId==="alchemist"&&x.level>=18)?true:character.discoverySwap,
     homunculus:tickPet(character,3600,true),
     studySpent:rest==="long"?[]:character.studySpent,
+    dynamo:restBank(character,rest==="long"),
     medicationEnds:0,
     vialGroups:rest==="long"?[]:character.vialGroups,
     lazarusUsed:rest==="long"?false:character.lazarusUsed,
@@ -1567,7 +1569,7 @@ export function applyRest(
       ? {concentrationSpell:undefined} : {}),
     monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false,monkElementRounds:0,monkCloakRounds:0,monkSuperiorDefenseRounds:0,
     monkShadowStrikePending:false,monkShadowStepMeleeAdvantage:false,monkShadowDarknessMoveAvailable:false,
-    ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="monk"||x.classId==="paladin"||x.classId==="ranger"||x.classId==="rogue"||x.classId==="warlock"||x.classId==="sorcerer")?{
+    ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="alchemist"||x.classId==="monk"||x.classId==="paladin"||x.classId==="ranger"||x.classId==="rogue"||x.classId==="warlock"||x.classId==="sorcerer")?{
       monkAttacksUsed:0,monkOtherAction:false,fighterChampionTurnStarted:false,monkStunningStrikeUsedThisTurn:false,
       turnActionUsage:{action:false,bonusAction:false,reaction:false}
     }:{}),
