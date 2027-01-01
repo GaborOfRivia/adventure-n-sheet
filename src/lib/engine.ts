@@ -1,3 +1,4 @@
+import {bomber} from "./madBomber";
 import {restBank,bank,dynamoKey} from "./dynamo";
 import {tickPet} from "./alchemistStudies";
 import {activeDiscoveries} from "./discoveries";
@@ -971,6 +972,7 @@ export function deriveSheet(
   const starryFormActive = isCircleOfTheStars && starsDruidLevel >= 3 && character.druidStarryFormActive === true;
   const starryConstellation = character.druidStarryFormConstellation ?? "archer";
   const damageResistances: string[] = [];
+  if(bomber(character)>=10&&character.blastShield)damageResistances.push(character.blastShield);
   const wild=character.subclasses?.sorcerer==="wild-magic-sorcery"&&(classLevelMap.sorcerer??0)>=3;
   if(wild&&character.wildResist)damageResistances.push(...DAMAGE_TYPES);
   const dragon=dragonLevel(character);
@@ -1504,6 +1506,8 @@ export function applyRest(
     homunculus:tickPet(character,3600,true),
     studySpent:rest==="long"?[]:character.studySpent,
     dynamo:restBank(character,rest==="long"),
+    shieldReady:bomber(character)>=10,
+    timedBombs:[],
     medicationEnds:0,
     vialGroups:rest==="long"?[]:character.vialGroups,
     lazarusUsed:rest==="long"?false:character.lazarusUsed,
