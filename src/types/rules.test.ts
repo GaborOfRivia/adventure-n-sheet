@@ -19,6 +19,9 @@ describe("rules content schema", () => {
     const result = validateContentPack(SRD_CONTENT);
 
     expect(result.success).toBe(true);
+    for(const id of ["alchemist","captain"]){
+      expect(SRD_CONTENT.classes.find(c=>c.id===id)?.source).toBe("Valda 2024");
+    }
     expect(SRD_CONTENT.classes.find(c=>c.id==="paladin")?.source).toBe("2024 PHB");
     expect(SRD_CONTENT.classes.find(c=>c.id==="rogue")?.source).toBe("2024 PHB");
     expect(SRD_CONTENT.classes.find(c=>c.id==="ranger")?.source).toBe("2024 PHB");
@@ -29,7 +32,7 @@ describe("rules content schema", () => {
     expect(
       [...SRD_CONTENT.classes, ...SRD_CONTENT.species, ...SRD_CONTENT.backgrounds].every(
         (entity) =>
-          ((entity.id === "alchemist" && entity.source === "Valda 2024") || entity.source === "SRD5.2" || ((entity.id === "fighter" && entity.source === "PHB2024") || (["monk","paladin","ranger","rogue","warlock","wizard"].includes(entity.id) && entity.source === "2024 PHB"))) &&
+          ((["alchemist","captain"].includes(entity.id) && entity.source === "Valda 2024") || entity.source === "SRD5.2" || ((entity.id === "fighter" && entity.source === "PHB2024") || (["monk","paladin","ranger","rogue","warlock","wizard"].includes(entity.id) && entity.source === "2024 PHB"))) &&
           Array.isArray(entity.features),
       ),
     ).toBe(true);
