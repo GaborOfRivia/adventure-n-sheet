@@ -1,3 +1,4 @@
+import {loadReprisals,type Reprisal} from "./venomsmith";
 import {cleanRanch,type Ranch} from "./oozeRancher";
 import {cleanMutation,type MutationState} from "./mutagenist";
 import {loadTimers,shields,type Timed} from "./madBomber";
@@ -343,6 +344,7 @@ export interface Character {
   studySpent?:number[];
   studySwap?:boolean;
   dynamo?:DynamoState;
+  reprisals?:Reprisal[];
   ranch?:Ranch;
   mutation?:MutationState;
   blastShield?:DamageType;
@@ -1062,6 +1064,7 @@ export function normalizeCharacter(
           }),
         )
       : {};
+  const venomTier=subclasses.alchemist==="venomsmith"?classLevels.find(x=>x.classId==="alchemist")?.level??0:0;
   const clericLevel = classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;
   const bardClassLevel = classLevels.find((entry) => entry.classId === "bard")?.level ?? 0;
   const bardPreparedSpellIds = Array.isArray(r.preparedSpellIds) ? r.preparedSpellIds.filter((id): id is string => typeof id === "string") : [];
@@ -1404,10 +1407,11 @@ export function normalizeCharacter(
     preparedSpellIds: Array.isArray(r.preparedSpellIds)
       ? [...new Set(r.preparedSpellIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0).map((id) => id.trim()))]
       : [],
+    reprisals:loadReprisals(r.reprisals,venomTier),
     conditions: Array.isArray(r.conditions)
       ? r.conditions.filter(
           (condition): condition is ConditionId =>
-            typeof condition === "string" && CONDITION_IDS.includes(condition as ConditionId),
+            typeof condition === "string" && !(venomTier>=10&&condition==="poisoned") && CONDITION_IDS.includes(condition as ConditionId),
         )
       : [],
     resources: {
