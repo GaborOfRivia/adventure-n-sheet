@@ -1,3 +1,4 @@
+import {cleanProjects,slots as craftSlots,weaponBonus,type Project} from "./craftsman";
 import {cleanDragon,type DragonState} from "./dragonBanner";
 import {cleanMarks,type Mark as FlankMark,loadCompanion as loadCaptain,type Companion as CaptainCompanion} from "./captain";
 import {cleanXeno,type Xeno} from "./xeno";
@@ -92,6 +93,9 @@ export function fighterWeaponMasteryCount(level: number): number {
 }
 
 export interface Attack {
+  masterwork?:boolean;
+  masterworkActive?:boolean;
+  extraMasteries?:string[];
   id: string;
   name: string;
   ability: AbilityId;
@@ -138,6 +142,9 @@ export interface CharacterResourceState {
 export type EquipmentSlot = "armor" | "shield" | "head" | "cloak" | "hands" | "feet" | "ring" | "neck" | "belt" | "other";
 export const currencies = ["cp","sp","ep","gp","pp"] as const;
 export interface EquipmentEntry {
+  temporaryCraft?:boolean;
+  masterwork?:boolean;
+  armorEnchantBonus?:number;
   kind?: "weapon" | "consumable" | "gear";
   magic?: boolean;
   attuned?: boolean;
@@ -318,6 +325,11 @@ export interface Character {
   enmity?: {id:string;name:string;rounds:number};
   angelRounds?: number;
   angelSpent?: boolean;
+  craftStyle?:string;
+  craftStyleLevel?:number;
+  craftWeapons?:string[];
+  craftSwap?:boolean;
+  projects?:Project[];
   captainStyle?:string;
   captainWeapons?:string[];
   raidFrom?:"melee"|"ranged";
@@ -912,7 +924,7 @@ export function grantsAbilityScoreImprovement(classId: string, classLevel: numbe
 
 /** The 2024 PHB grants an Epic Boon at class level 19 for all twelve core classes. */
 const CORE_2024_CLASS_IDS = [
-  "alchemist","captain",
+  "alchemist","captain","craftsman",
   "barbarian", "bard", "cleric", "druid", "fighter", "monk",
   "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard",
 ] as const;
@@ -1001,7 +1013,7 @@ export function attackBonus(c: Character, atk: Attack) {
   return (
     abilityMod(effectiveAbilities(c)[atk.ability]) +
     (atk.proficient ? proficiencyBonus(c.level) : 0) +
-    (sacred(c,atk)?Math.max(1,abilityMod(effectiveAbilities(c).cha)):0) + atk.bonus + (paladinStyleActive(c,"archery") && atk.attackType==="ranged" ? 2 : 0)
+    (sacred(c,atk)?Math.max(1,abilityMod(effectiveAbilities(c).cha)):0) + (weaponBonus(c,atk)||atk.bonus) + (paladinStyleActive(c,"archery") && atk.attackType==="ranged" ? 2 : 0)
   );
 }
 /** Damage formula with the ability modifier added (2024 rules). */
@@ -1009,7 +1021,7 @@ export function damageFormula(c: Character, atk: Attack) {
   const duel = paladinStyleActive(c,"dueling") && atk.attackType==="melee" && !!atk.weaponId &&
     !atk.usingTwoHands && !atk.weaponProperties?.includes("two-handed") &&
     !(c.equipment??[]).some(e=>e.equipped && e.kind==="weapon" && (e.attackId ? e.attackId!==atk.id : e.itemId!==atk.weaponId));
-  const mod = abilityMod(effectiveAbilities(c)[atk.ability]) + (duel?2:0);
+  const mod = abilityMod(effectiveAbilities(c)[atk.ability]) + (duel?2:0) + weaponBonus(c,atk);
   const versatileInUse = atk.weaponProperties?.includes("versatile") && atk.usingTwoHands === true;
   const base = (versatileInUse && atk.versatileDamage?.trim() ? atk.versatileDamage.trim() : atk.damage.trim()) || "0";
   return mod === 0 ? base : `${base}${mod > 0 ? "+" : ""}${mod}`;
@@ -1195,6 +1207,8 @@ export function normalizeCharacter(
   for (const skill of classSkills) skills[skill] = Math.max(skills[skill] ?? 0, 1) as ProfLevel;
   const rogueLevel=classLevels.find(x=>x.classId==="rogue")?.level??0;
   const rangerLevel=classLevels.find(x=>x.classId==="ranger")?.level??0;
+  const craftLevel=classLevels.find(x=>x.classId==="craftsman")?.level??0;
+  const craftStyle=craftLevel>=2&&contentPacks.some(p=>p.feats.some(f=>f.id===r.craftStyle&&f.category==="fighting-style"))?r.craftStyle:undefined;
   const cap=classLevels.find(x=>x.classId==="captain")?.level??0;
   const captainStyle=cap>=2&&contentPacks.some(p=>p.feats.some(f=>f.id===r.captainStyle&&f.category==="fighting-style"))?r.captainStyle:undefined;
   const rangerStyle=rangerLevel>=2&&(r.rangerStyle==="druidic-warrior"||contentPacks.some(p=>p.feats.some(f=>f.id===r.rangerStyle&&f.category==="fighting-style")))?r.rangerStyle:undefined;
@@ -1372,6 +1386,9 @@ export function normalizeCharacter(
             ...(typeof candidate.itemId === "string" && candidate.itemId.trim() ? { itemId: candidate.itemId.trim().slice(0, 100) } : {}),
             name: candidate.name.trim().slice(0, 120),
             kind: candidate.kind === "weapon" || candidate.kind === "consumable" ? candidate.kind : "gear",
+            temporaryCraft:candidate.temporaryCraft===true,
+            masterwork:candidate.slot==="armor"&&candidate.masterwork===true,
+            armorEnchantBonus:[1,2,3].includes(candidate.armorEnchantBonus??0)?candidate.armorEnchantBonus:0,
             magic: candidate.magic === true,
             attuned: candidate.magic === true && candidate.attuned === true && attunedCount++ < (rogueLevel>=13&&subclasses.rogue==="thief"?4:3),
             attackId: candidate.kind === "weapon" && typeof candidate.attackId === "string" ? candidate.attackId : undefined,
@@ -1594,7 +1611,7 @@ export function normalizeCharacter(
       return result;
     })(),
     paladinStyle,
-    paladinLightSources: (captainStyle==="two-weapon-fighting"||paladinStyle==="two-weapon-fighting"||rangerStyle==="two-weapon-fighting") && Array.isArray(r.paladinLightSources)
+    paladinLightSources: (craftStyle==="two-weapon-fighting"||captainStyle==="two-weapon-fighting"||paladinStyle==="two-weapon-fighting"||rangerStyle==="two-weapon-fighting") && Array.isArray(r.paladinLightSources)
       ? r.paladinLightSources.filter(id=>typeof id==="string").slice(0,8):[],
     paladinLightUsed:r.paladinLightUsed===true,
     sacredWeapon:subclasses.paladin==="oath-of-devotion" && typeof r.sacredWeapon?.id==="string" && typeof r.sacredWeapon.weapon==="string" && Number.isInteger(r.sacredWeapon.rounds) && r.sacredWeapon.rounds>0 ? {...r.sacredWeapon,rounds:Math.min(100,r.sacredWeapon.rounds)}:undefined,
@@ -1749,6 +1766,9 @@ export function normalizeCharacter(
     rogueUsed:rogueLevel>0&&r.rogueUsed===true,
     rogueBonus:rogueLevel>=2&&typeof r.rogueBonus==="string"?r.rogueBonus.slice(0,30):undefined,
     rogueAim:rogueLevel>=3&&r.rogueBonus==="Biztos célzás"&&r.rogueAim===true,
+    craftStyle,craftStyleLevel:craftStyle&&Number.isInteger(r.craftStyleLevel)?r.craftStyleLevel:undefined,
+    craftWeapons:picks(r.craftWeapons,craftSlots(craftLevel)).filter(id=>WEAPON_CATALOG.some(w=>w.id===id)),
+    craftSwap:!!craftLevel&&r.craftSwap===true,projects:cleanProjects(r.projects),
     captainStyle,
     captainWeapons:picks(r.captainWeapons,cap?2:0).map(id=>WEAPON_CATALOG.some(w=>w.id===id)?id:""),
     raidFrom:subclasses.captain==="jolly-roger"&&cap>=3&&(r.raidFrom==="melee"||r.raidFrom==="ranged")?r.raidFrom:undefined,
@@ -1831,7 +1851,7 @@ export function normalizeCharacter(
     elderSpent:r.elderSpent===true,
     elderRounds:subclasses.paladin==="oath-of-the-ancients" && palLevel>=20 && Number.isInteger(r.elderRounds)?Math.min(10,Math.max(0,r.elderRounds??0)):0,
     nimbusSpent:r.nimbusSpent===true,
-    paladinGuard:(captainStyle==="protection"||paladinStyle==="protection"||rangerStyle==="protection") && typeof r.paladinGuard?.name==="string" && typeof r.paladinGuard.id==="string" ? r.paladinGuard:undefined,
+    paladinGuard:(craftStyle==="protection"||captainStyle==="protection"||paladinStyle==="protection"||rangerStyle==="protection") && typeof r.paladinGuard?.name==="string" && typeof r.paladinGuard.id==="string" ? r.paladinGuard:undefined,
     paladinWeapons:palLevel && Array.isArray(r.paladinWeapons)?r.paladinWeapons.slice(0,2).map((id,i,all)=>
       WEAPON_CATALOG.some(w=>w.id===id) && all.indexOf(id)===i ? id : ""):[],
     paladinPrepared:Array.isArray(r.paladinPrepared)?r.paladinPrepared.filter(id=>typeof id==="string"):[],
@@ -1855,6 +1875,8 @@ export function normalizeCharacter(
     attacks: Array.isArray(r.attacks)
       ? r.attacks.filter((attack: unknown) => attack && typeof attack === "object").map((attack: any, index: number) => ({
           ...attack,
+          masterwork:attack.masterwork===true,masterworkActive:attack.masterworkActive!==false,
+          extraMasteries:picks(attack.extraMasteries,2),
           id: typeof attack.id === "string" && attack.id.trim() ? attack.id : `attack-${index + 1}`,
           name: typeof attack.name === "string" ? attack.name : "Támadás",
           ability: ABILITY_IDS.includes(attack.ability) ? attack.ability : "str",
@@ -1933,7 +1955,7 @@ export function reconcileMonkState(c: Character, previous?: Character): Characte
 }
 
 export function paladinStyleActive(c:Character,id:string){
-  return c.classLevels.some(x=>x.level>=2&&((x.classId==="captain"&&c.captainStyle===id)||(x.classId==="paladin"&&c.paladinStyle===id)||(x.classId==="ranger"&&c.rangerStyle===id)));
+  return c.classLevels.some(x=>x.level>=2&&((x.classId==="craftsman"&&c.craftStyle===id)||(x.classId==="captain"&&c.captainStyle===id)||(x.classId==="paladin"&&c.paladinStyle===id)||(x.classId==="ranger"&&c.rangerStyle===id)));
 }
 
 export function choosePaladinWeapon(c:Character,index:number,id:string):Character {
@@ -1958,7 +1980,7 @@ export function thrownBonus(c:Character,a:Attack,thrown:boolean){
 export function lightFollowUp(c:Character,a:Attack):"nick"|"bonus"|undefined{
   if(!paladinStyleActive(c,"two-weapon-fighting") || c.paladinLightUsed ||
     !a.weaponProperties?.includes("light") || !c.paladinLightSources?.some(id=>id!==a.id))return;
-  if(a.mastery==="nick" && a.weaponId && (c.captainWeapons?.includes(a.weaponId)||c.paladinWeapons?.includes(a.weaponId) || c.rangerWeapons?.includes(a.weaponId) ||
+  if(a.mastery==="nick" && a.weaponId && (c.craftWeapons?.includes(a.weaponId)||c.captainWeapons?.includes(a.weaponId)||c.paladinWeapons?.includes(a.weaponId) || c.rangerWeapons?.includes(a.weaponId) ||
     c.fighterWeaponMasteryChoices?.includes(a.weaponId) || c.barbarianWeaponMasteryChoices?.includes(a.weaponType??"")))return "nick";
   if(!c.turnActionUsage?.bonusAction)return "bonus";
 }

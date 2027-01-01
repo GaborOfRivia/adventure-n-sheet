@@ -1,3 +1,4 @@
+import {craftsman} from "./craftsman";
 import {captain,banners} from "./captain";
 import {alchemist,alchemistSubclasses} from "./alchemist";
 import {wizardFeatures} from "./wizardFeatures";
@@ -91,7 +92,7 @@ const FIGHTER_PHB_CONTENT: ContentPack = contentPackSchema.parse(fighterPhbConte
 const MONK_PHB_CONTENT: ContentPack = contentPackSchema.parse(monkPhbContentData);
 export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
   ...BASE_SRD_CONTENT,
-  classes: [...BASE_SRD_CONTENT.classes,alchemist,captain].map((rule) =>
+  classes: [...BASE_SRD_CONTENT.classes,alchemist,captain,craftsman].map((rule) =>
     rule.id==="wizard"?{...rule,source:"2024 PHB",features:wizardFeatures}:
     rule.id === "rogue" ? rogue : rule.id === "ranger" ? ranger : rule.id === "paladin" ? paladin : rule.id === "fighter" ? FIGHTER_PHB_CONTENT.classes[0] ?? rule : rule.id === "monk" ? MONK_PHB_CONTENT.classes[0] ?? rule : rule,
   ).map(rule=>({...rule,features:rule.features.map(f=>{
