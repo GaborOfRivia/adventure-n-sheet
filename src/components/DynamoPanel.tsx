@@ -34,7 +34,7 @@ export function DynamoPanel({c,change,spells,cast,busy}:{c:Character;change:Disp
      {sorted.filter(s=>s.level>0&&s.level<=l.rank&&isWizardSpell(s)&&!b.prepared.includes(s.id)).map(option)}
     </select>}
    </details>
-   <small>Pihenő után a még töltött dinamókat átállíthatod. A kiválasztás a következő pihenőig érvényes.</small>
+   <small>Rövid pihenő után a még töltött dinamókat állíthatod át. Hosszú pihenő után mindegyik újratöltődik és átállítható.</small>
    {b.cells.map((cell,i)=>{
     const spell=find(cell.id);
     return <div key={i} className="flex flex-wrap items-center gap-2 border-t pt-2">

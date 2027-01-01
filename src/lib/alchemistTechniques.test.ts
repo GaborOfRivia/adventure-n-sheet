@@ -51,3 +51,13 @@ it("shares the bonus action and gates specialty options",()=>{
  expect(specialBonus(low,"influence")).toBe(low);
  expect(specialBonus(low,"bow")).toBe(low);
 });
+it("adds Intelligence to Charisma checks with a minimum bonus of one",()=>{
+ for(const int of [8,16]){
+  const c=hero(3);
+  const d=deriveSheet({...c,abilities:{...c.abilities,int,cha:14}},rules);
+  for(const key of ["persuasion","deception"]){
+   const skill=d.skills[key];
+   expect(skill.bonus).toBe(d.abilities.cha.modifier+skill.proficiency*d.proficiencyBonus+Math.max(1,d.abilities.int.modifier));
+  }
+ }
+});

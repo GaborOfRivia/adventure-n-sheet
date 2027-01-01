@@ -61,3 +61,11 @@ it("uses d12s and an extra die starting at sixth level",()=>{
  expect(plan(hero(5),"arcano",3,2,3,true,1)).toBeNull();
  expect(plan(hero(6),"arcano",3,2,3,true,1)?.damage).toBe("3d12+1d10+3");
 });
+it("keeps the short rest configuration window for every unspent device after reload",()=>{
+ const c=prepareDynamo(prepareDynamo(hero(4),first),second);
+ const loaded=[0,1,2].reduce((a,i)=>configure(a,i,first.id),c);
+ const saved=normalizeCharacter(rest(expend(loaded,1)),[rules])!;
+ const changed=configure(configure(saved,0,second.id),2,second.id);
+ expect(configure(changed,1,second.id)).toBe(changed);
+ expect(bank(changed)?.cells.map(x=>[x.id,x.spent])).toEqual([[second.id,false],[first.id,true],[second.id,false]]);
+});

@@ -5,7 +5,7 @@ import {BUILTIN_CONTENT as rules} from "./content";
 import {incoming} from "./madBomber";
 import {activeDiscoveries} from "./discoveries";
 import {options,known,plan} from "./bombRolls";
-import {advanceReprisal,retaliate,ringStrike,purgePoison} from "./venomsmith";
+import {advanceReprisal,retaliate,coatRing,ringStrike,purgePoison} from "./venomsmith";
 function hero(n=14):Character{
  return {...defaultCharacter(),classId:"alchemist",level:n,classLevels:[{classId:"alchemist",level:n}],
   subclasses:{alchemist:"venomsmith"},hp:{current:30,max:30,temp:0},conditions:[],alchemistPotions:["snake","heal","crawler"]};
@@ -17,16 +17,29 @@ it("keeps the fixed discovery and improved formula outside both quotas",()=>{
  expect(options(c).filter(x=>x.id==="laugh")).toHaveLength(1);
  expect(plan(c,"laugh",3,2,2,true,1)?.damage).toBe("2d10+3");
 });
-it("spends the bonus action and removes only selected doses atomically",()=>{
- const doses=[{index:0,token:"snake"},{index:2,token:"crawler"}];
+it("loads one eligible dose and requires another turn before striking",()=>{
  const low=hero(5),c=hero(6);
- expect(ringStrike(low,doses)).toBe(low);
- expect(ringStrike(c,[...doses,{index:1,token:"heal"}])).toBe(c);
- expect(ringStrike(c,[...doses,doses[0]])).toBe(c);
- const used=ringStrike(c,doses);
- expect(used.alchemistPotions).toEqual(["heal"]);
- expect(used.turnActionUsage?.bonusAction).toBe(true);
- expect(ringStrike(used,[])).toBe(used);
+ expect(coatRing(low,0,"snake")).toBe(low);
+ expect(coatRing(c,1,"heal")).toBe(c);
+ expect(coatRing(c,2,"snake")).toBe(c);
+ expect(ringStrike(c)).toBe(c);
+ const coated=coatRing(c,0,"snake");
+ expect(coated.alchemistPotions).toEqual(["heal","crawler"]);
+ expect(coated.turnActionUsage?.bonusAction).toBe(true);
+ expect(ringStrike(coated)).toBe(coated);
+ const next=normalizeCharacter({...coated,turnActionUsage:undefined},[rules])!;
+ expect(next.ringPoison).toBe("snake");
+ expect(coatRing(next,1,"crawler")).toBe(next);
+ const hit=ringStrike(next);
+ expect(hit.ringPoison).toBeUndefined();
+ expect(hit.turnActionUsage?.bonusAction).toBe(true);
+ expect(hit.alchemistPotions).toEqual(next.alchemistPotions);
+});
+it("expires brewed ring poison at long rest and rejects invalid saves",()=>{
+ const c=coatRing(hero(6),2,"crawler"),d=deriveSheet(c,rules);
+ expect(applyRest(c,d,"short").ringPoison).toBe("crawler");
+ expect(applyRest(c,d,"long").ringPoison).toBeUndefined();
+ expect(normalizeCharacter({...c,ringPoison:"heal"},[rules])?.ringPoison).toBeUndefined();
 });
 it("blocks poison damage and removes only poisoned from level ten",()=>{
  const c:Character={...hero(10),conditions:["poisoned","prone"]};

@@ -1,6 +1,6 @@
 import {loadCompanion as loadCaptain,type Companion as CaptainCompanion} from "./captain";
 import {cleanXeno,type Xeno} from "./xeno";
-import {loadReprisals,type Reprisal} from "./venomsmith";
+import {loadRing,loadReprisals,type Reprisal} from "./venomsmith";
 import {cleanRanch,type Ranch} from "./oozeRancher";
 import {cleanMutation,type MutationState} from "./mutagenist";
 import {loadTimers,shields,type Timed} from "./madBomber";
@@ -353,6 +353,7 @@ export interface Character {
   studySpent?:number[];
   studySwap?:boolean;
   dynamo?:DynamoState;
+  ringPoison?:string;
   reprisals?:Reprisal[];
   stoneDestroyed?:boolean;
   xeno?:Xeno;
@@ -1421,6 +1422,7 @@ export function normalizeCharacter(
     preparedSpellIds: Array.isArray(r.preparedSpellIds)
       ? [...new Set(r.preparedSpellIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0).map((id) => id.trim()))]
       : [],
+    ringPoison:loadRing(r.ringPoison,venomTier),
     reprisals:loadReprisals(r.reprisals,venomTier),
     conditions: Array.isArray(r.conditions)
       ? r.conditions.filter(
