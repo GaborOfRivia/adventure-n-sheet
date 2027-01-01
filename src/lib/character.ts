@@ -1,3 +1,4 @@
+import {loadTimers,shields,type Timed} from "./madBomber";
 import {loadDynamo,dynamoKey,type DynamoState} from "./dynamo";
 import {cleanStudies,loadCompanion,type HomunculusState} from "./alchemistStudies";
 import {cleanDiscoveries} from "./discoveries";
@@ -340,6 +341,9 @@ export interface Character {
   studySpent?:number[];
   studySwap?:boolean;
   dynamo?:DynamoState;
+  blastShield?:DamageType;
+  shieldReady?:boolean;
+  timedBombs?:Timed[];
   medicationEnds?:number;
   resurrectionPotions?:number;
   vialGroups?:string[];
@@ -1571,6 +1575,9 @@ export function normalizeCharacter(
     studySpent:[1,2].filter(l=>Array.isArray(r.studySpent)&&r.studySpent.includes(l)),
     studySwap:r.studySwap===true,
     dynamo:subclasses.alchemist==="dynamo-engineer"?loadDynamo(classLevels.find(x=>x.classId==="alchemist")?.level??0,r.dynamo,r.resources?.featureUses?.[dynamoKey],contentPacks.flatMap(p=>p.spells)):undefined,
+    blastShield:subclasses.alchemist==="mad-bomber"&&r.blastShield&&shields.includes(r.blastShield)?r.blastShield:undefined,
+    shieldReady:r.shieldReady===true,
+    timedBombs:subclasses.alchemist==="mad-bomber"?loadTimers(r.timedBombs,classLevels.find(x=>x.classId==="alchemist")?.level??0):[],
     medicationEnds:r.medicationEnds===2?2:r.medicationEnds===1?1:0,
     resurrectionPotions:Number.isSafeInteger(r.resurrectionPotions)?Math.max(0,r.resurrectionPotions??0):0,
     vialGroups:cleanVials(r.vialGroups),

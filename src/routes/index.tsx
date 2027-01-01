@@ -1,3 +1,4 @@
+import {bomber,endTimers,incoming} from "@/lib/madBomber";
 import {DynamoPanel} from "@/components/DynamoPanel";
 import {bank,castRank,castDynamo,engineer} from "@/lib/dynamo";
 import {endMedication} from "@/lib/apothecary";
@@ -439,7 +440,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   }
   function applyHpChange(type: "damage" | "healing") {
     if (!validHpAmount || !hpDialog.current?.open) return;
-    const amount=type==="damage"&&character.dynamo?.counter&&window.confirm("Az Ellenkisüléssel kivédett varázslat sebzése? Csak akkor felezd, ha még nem alkalmaztál ellenállást.")?Math.floor(hpAmount/2):hpAmount;
+    const adjusted=type==="damage"?incoming(character,hunterType,hpAmount):hpAmount;
+    const amount=adjusted===hpAmount&&type==="damage"&&character.dynamo?.counter&&window.confirm("Az Ellenkisüléssel kivédett varázslat sebzése? Csak akkor felezd, ha még nem alkalmaztál ellenállást.")?Math.floor(hpAmount/2):adjusted;
     setCharacter(current => type==="damage"&&rogueLevel>=5&&rogueDefense?rogueDamage(current,maxHp,amount,rogueDefense):type==="damage"&&hunterTier>=15?hunterDamage(current,maxHp,amount,hunterType,hunterReact):adjustHitPoints(current, maxHp, type, amount));
     hpDialog.current.close();
   }
@@ -2365,7 +2367,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if (character.fighterChampionTurnStarted !== true) return;
     setPendingSpellDamage(p=>p?.maximized?{...p,maximized:false}:p);
     setSteelWindStrike(p=>p?.maximized?{...p,maximized:false}:p);
-    setCharacter((current) => ({ ...current,medicationEnds:endMedication(current),portentUsed:false,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
+    setCharacter((current) => ({ ...current,timedBombs:endTimers(current),medicationEnds:endMedication(current),portentUsed:false,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
       ...(current.concentrationSpell?.thrallHit?{concentrationSpell:{...current.concentrationSpell,thrallHit:false}}:{}),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
@@ -5714,13 +5716,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             <input ref={hpInput} type="number" step="1" min="1" inputMode="numeric" placeholder="0"
               value={hpAdjustmentAmount} onChange={event => setHpAdjustmentAmount(event.target.value)} />
           </label>
-          {hunterTier>=15&&<>
+          {(hunterTier>=15||bomber(character)>=10&&character.blastShield)&&<>
             <select aria-label="Beérkező sebzés típusa" value={hunterType??""} onChange={e=>{setHunterType((e.target.value||undefined) as DamageType|undefined);setHunterReact(false);}}>
               <option value="">Sebzéstípus nélkül</option>{DAMAGE_TYPES.map(t=><option key={t} value={t}>{DAMAGE_TYPE_LABELS[t]}</option>)}
             </select>
-            {character.hunterWard?<small>Ellenállás a kör végéig · {DAMAGE_TYPE_LABELS[character.hunterWard]}</small>:
+            {bomber(character)>=10&&character.blastShield&&<small>Robbanáspajzs · {DAMAGE_TYPE_LABELS[character.blastShield]} · teljes sebzést adj meg</small>}
+            {hunterTier>=15&&(character.hunterWard?<small>Ellenállás a kör végéig · {DAMAGE_TYPE_LABELS[character.hunterWard]}</small>:
               <label><input type="checkbox" disabled={!hunterType||character.turnActionUsage?.reaction||character.hp.current<=0||hasIncapacitatingCondition(character.conditions)}
-                checked={hunterReact} onChange={e=>setHunterReact(e.target.checked)}/>Fejlett védelem · Reakció · Teljes sebzést adj meg</label>}
+                checked={hunterReact} onChange={e=>setHunterReact(e.target.checked)}/>Fejlett védelem · Reakció · Teljes sebzést adj meg</label>)}
           </>}
           {rogueLevel>=5&&character.hp.current>0&&!hasIncapacitatingCondition(character.conditions)&&<label>Zsivány · teljes sebzést adj meg
             <select value={rogueDefense} onChange={e=>setRogueDefense(e.target.value)}>
@@ -5758,7 +5761,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           }}>Varázslat sebzése · ellenállással {validHpAmount?Math.floor(hpAmount/2):"–"} ÉP</button>}
           <div className="combat-hp-buttons">
             {(["damage", "healing"] as const).map(type => {
-              const next = type==="damage"&&rogueLevel>=5&&rogueDefense?rogueDamage(character,maxHp,hpAmount,rogueDefense):type==="damage"&&hunterTier>=15?hunterDamage(character,maxHp,hpAmount,hunterType,hunterReact):adjustHitPoints(character, maxHp, type, hpAmount);
+              const preview=type==="damage"?incoming(character,hunterType,hpAmount):hpAmount;
+              const next = type==="damage"&&rogueLevel>=5&&rogueDefense?rogueDamage(character,maxHp,preview,rogueDefense):type==="damage"&&hunterTier>=15?hunterDamage(character,maxHp,preview,hunterType,hunterReact):adjustHitPoints(character, maxHp, type, preview);
               return <button type="button" key={type} disabled={!validHpAmount} onClick={() => applyHpChange(type)}>
                 {type === "damage" ? "− Sebzés" : "+ Gyógyítás"}
                 {validHpAmount && <small>{next.hp.current} ÉP · {next.hp.temp} ideiglenes</small>}
@@ -11747,6 +11751,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         barbarianWorldTreeVitalitySurgeAvailable: false,
                         barbarianZealotFanaticalFocusUsedThisRage: false,
                       } : {}),
+                      timedBombs:current.fighterChampionTurnStarted?endTimers(current):current.timedBombs,
                       medicationEnds:current.fighterChampionTurnStarted?endMedication(current):current.medicationEnds,
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       ...(hasWarMagic||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),

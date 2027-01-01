@@ -45,6 +45,7 @@ export function options(c:Character){
  const n=alchemistLevel(c),sub=c.subclasses?.alchemist;
  const ids=known(c.bombFormulas,n,sub);
  const list=formulas.filter(f=>ids.includes(f.id));
+ if(n>=3&&sub==="mad-bomber")list.push(entry("powder","Feketelőporos bomba",12,"tűz",dex,"A tűzellenállást figyelmen kívül hagyja. A tűzimmunitás ellenállássá válik."));
  if(n>=6&&sub==="dynamo-engineer")list.push(entry("arcano","Arkán bomba",12,"erő",dex,"Egy töltött dinamót igényel. A sebzés egy további d12-t tartalmaz."));
  if(n>=3&&sub==="amorist")list.push(entry("pheromone","Feromon",0,"",wis,"Találat vagy sikertelen mentő esetén elbájol a következő köröd kezdetéig vagy sebződésig."));
  if(n>=3&&sub==="venomsmith")list.push(entry("laugh","Kacagógáz",10,"méreg",con,formulas[8].note+" Természetes 1-es mentőnél elesik és sebessége 0 a következő köröd kezdetéig."));
@@ -55,11 +56,11 @@ export function prism(random=Math.random){
  return {type:["sav","hideg","tűz","villám","méreg","sugárzó"][a],save:[dex,con,wis][Math.floor(b/2)],rolls:[a+1,b+1]};
 }
 const signed=(x:number)=>x<0?String(x):x?"+"+x:"";
-export function plan(c:Character,id:string,int:number,ability:number,pb:number,area:boolean,cost:number,holy=false){
+export function plan(c:Character,id:string,int:number,ability:number,pb:number,area:boolean,cost:number,holy=false,overload=2){
  const f=options(c).find(x=>x.id===id);
  const {level,stock}=workshop(c,int);
  if(!level||!f||!Number.isInteger(cost)||cost<0||cost>Math.min(stock,pb)||(!f.die&&cost))return null;
- const extra=level>=14&&c.subclasses?.alchemist==="mad-bomber"&&cost===pb?2:0;
+ const extra=level>=14&&c.subclasses?.alchemist==="mad-bomber"&&cost===pb&&[1,2].includes(overload)?overload:0;
  const dice=1+Number(id==="arcano")+Number(level>=5)+Number(level>=11)+Number(level>=17)+cost+extra;
  const die=id==="holy"&&holy?12:f.die;
  const research=activeDiscoveries(c),guided=research.includes("guided"),precision=research.includes("precision")?(level>=11?2:1):0;
