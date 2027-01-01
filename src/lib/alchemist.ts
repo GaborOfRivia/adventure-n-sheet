@@ -44,7 +44,7 @@ export const alchemistSubclasses=[
  feature(10,"perfume","Bűvölő parfüm","Az 5 lábon belüli ellenség sikertelen Bölcsesség mentőnél más célpontot választ vagy elveszíti a támadást. Akit megsebzel, egy órára immunis."),
  feature(14,"romance","Alkímiai románc","1–4 reagensért ugyanennyi erősítést választhatsz a feromonbombához. Mindenkit bűvölőnek látó célpont, egyperces bűvölés, immunitás megkerülése vagy 4d8 + Intelligencia módosító méregsebzés, amelyet a sikeres mentő felez és amely nem töri meg a bűvölést.")),
  sub("apothecary","Patikus",
- feature(3,"physician","Orvosi tanulmányok","Jártasságot kapsz Gyógyításban, próbáihoz az Intelligencia módosítódat is hozzáadod (legalább +1)."),
+ feature(3,"physician","Orvosi tanulmányok","Jártasságot kapsz Orvoslásban, próbáihoz az Intelligencia módosítódat is hozzáadod (legalább +1)."),
  feature(3,"painkiller","Fájdalomcsillapító bomba","Sebzés helyett az érintetteknek alkimistaszinteddel egyező ideiglenes életerőt ad, reagensenként további 1d10-et.","free",intellect),
  feature(6,"concentrated","Tömény gyógyital","Italaid gyógyítókockáinak legfeljebb felét az ivó maximális értékűre állíthatja."),
  feature(10,"self-medication","Öngyógyítás","Gyógyital elfogyasztása után a következő köröd végéig előnnyel dobsz mentőket, teljes életerőn is."),

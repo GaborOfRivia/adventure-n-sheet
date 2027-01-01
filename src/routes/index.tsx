@@ -1,3 +1,4 @@
+import {endMedication} from "@/lib/apothecary";
 import {AlchemistStudies} from "@/components/AlchemistStudies";
 import {canStudyCast,useStudy,tickPet} from "@/lib/alchemistStudies";
 import {DiscoveryActions} from "@/components/DiscoveryActions";
@@ -2274,7 +2275,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   }
 
   function startCharacterTurn() {
-    if ((hasWarMagic||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0) return;
+    if ((hasWarMagic||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0) return;
     {setPactHit(null);setSmiteHit(null);}
 
 
@@ -2354,13 +2355,13 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
   function endCharacterTurn() {
     setArchPending(null);
-    if ((hasWarMagic||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0) return;
+    if ((hasWarMagic||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0) return;
     {setPactHit(null);setSmiteHit(null);}
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
     setPendingSpellDamage(p=>p?.maximized?{...p,maximized:false}:p);
     setSteelWindStrike(p=>p?.maximized?{...p,maximized:false}:p);
-    setCharacter((current) => ({ ...current,portentUsed:false,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
+    setCharacter((current) => ({ ...current,medicationEnds:endMedication(current),portentUsed:false,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
       ...(current.concentrationSpell?.thrallHit?{concentrationSpell:{...current.concentrationSpell,thrallHit:false}}:{}),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
@@ -11701,7 +11702,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 <span className="ddb-eyebrow">DOBÁSOK</span>
                 <h3>Támadások</h3>
               </div>
-              <button type="button" className="ddb-secondary-button" disabled={(hasWarMagic||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0} onClick={() => {
+              <button type="button" className="ddb-secondary-button" disabled={(hasWarMagic||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0} onClick={() => {
                   if(monkLevel>0){
                   sourceStrike(null);setMonkStunningHitConfirmed(false);setMonkStunningPendingSave(false);
                   setMonkDeflectCanRedirect(false);setMonkDeflectRemainingDamage(null);setMonkDeflectRedirectRoll(null);
@@ -11735,8 +11736,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         barbarianWorldTreeVitalitySurgeAvailable: false,
                         barbarianZealotFanaticalFocusUsedThisRage: false,
                       } : {}),
+                      medicationEnds:current.fighterChampionTurnStarted?endMedication(current):current.medicationEnds,
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
-                      ...(hasWarMagic||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),
+                      ...(hasWarMagic||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),
                     paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,
@@ -12349,7 +12351,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               cast={(s,slot)=>void castSpell(s,false,false,slot?"study-slot":"study")}
               roll={(formula,label,kind,crit)=>performRoll(formula,label,kind,crit,"homunculus",undefined,false,false)}/>}
             {character.classLevels.some(x=>x.classId==="alchemist")&&<DiscoveryActions key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0} roll={(formula,label,kind,crit)=>performRoll(formula,label,kind,crit)}/>}
-            {character.classLevels.some(x=>x.classId==="alchemist")&&<AlchemistWorkshop pb={derived.proficiencyBonus} busy={!rollReady||pendingRolls>0} roll={(f,label)=>performRoll(f,label,"damage")} c={character} int={derived.abilities.int.modifier} change={setCharacter}/>}
+            {character.classLevels.some(x=>x.classId==="alchemist")&&<AlchemistWorkshop maxHp={derived.hitPoints.max} heal={(f,label)=>performRoll(f,label,"heal")} pb={derived.proficiencyBonus} busy={!rollReady||pendingRolls>0} roll={(f,label)=>performRoll(f,label,"damage")} c={character} int={derived.abilities.int.modifier} change={setCharacter}/>}
             {oldLevel(character)>=3&&<OldOnePanel hit={async()=>{
               if(!rollReady||!thrallReady(character)||!window.confirm("A szolga ebben a körben először találta el ezt a célpontot? "+(character.concentrationSpell?.targetNames?.[0]??"Hex célpontja")))return;
               const hit=await performRoll("1d6","Szolga teremtése · pszichikai sebzés","damage");

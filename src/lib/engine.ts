@@ -1061,6 +1061,11 @@ export function deriveSheet(
   }
 
   const research=activeDiscoveries(character);
+  if((classLevelMap.alchemist??0)>=3&&character.subclasses?.alchemist==="apothecary"){
+    if(!skillProficiencies.medicine)skillProficiencies.medicine=1;
+    modifiers["skill.medicine"]=(modifiers["skill.medicine"]??0)+Math.max(1,abilities.int.modifier);
+    if(classLevelMap.alchemist>=10&&character.medicationEnds)rollAdjustments.push({type:"advantage",on:"save",source:"Öngyógyítás"});
+  }
   if((classLevelMap.alchemist??0)>=3&&character.subclasses?.alchemist==="amorist"){
     for(const id of ["persuasion","deception"])if(!skillProficiencies[id])skillProficiencies[id]=1;
   }
@@ -1497,6 +1502,7 @@ export function applyRest(
     discoverySwap:rest==="long"&&character.classLevels.some(x=>x.classId==="alchemist"&&x.level>=18)?true:character.discoverySwap,
     homunculus:tickPet(character,3600,true),
     studySpent:rest==="long"?[]:character.studySpent,
+    medicationEnds:0,
     vialGroups:rest==="long"?[]:character.vialGroups,
     lazarusUsed:rest==="long"?false:character.lazarusUsed,
     bombSwap:rest==="long"?character.classLevels.some(x=>x.classId==="alchemist"&&x.level>=2):character.bombSwap,

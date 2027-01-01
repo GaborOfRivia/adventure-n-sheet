@@ -1,11 +1,13 @@
 import {useState} from "react";
-import {AlchemistVials,type WorkshopProps} from "./AlchemistVials";
+import {Apothecary,type PharmacyProps} from "./Apothecary";
+import {apothecary,dose} from "@/lib/apothecary";
+import {AlchemistVials} from "./AlchemistVials";
 import {deliver} from "@/lib/alchemistTechniques";
 import {activeDiscoveries} from "@/lib/discoveries";
 import {craft,workshop,refund as recovery} from "@/lib/brewing";
 import {hasIncapacitatingCondition} from "@/lib/engine";
 
-export function AlchemistWorkshop(props:WorkshopProps){
+export function AlchemistWorkshop(props:PharmacyProps){
  const {c,int,change}=props;
  const used=(c.alchemistPotions?.length??0)+(c.vialGroups?.length??0);
  const toss=activeDiscoveries(c).includes("toss");
@@ -25,6 +27,7 @@ export function AlchemistWorkshop(props:WorkshopProps){
   </div>
   {reason&&<p role="status">{reason}</p>}
   {level>=20&&<p>A bölcsek kövével egy használat akció is elég.</p>}
+  <Apothecary {...props}/>
   <AlchemistVials {...props} busy={blocked||props.busy}/>
   {items.map((id,index)=>{
    const {recipe:r,normal,special,state}=recovery(id,stock,max,c.brewingBonus??4);
@@ -32,13 +35,15 @@ export function AlchemistWorkshop(props:WorkshopProps){
    const refund=normal+special;
    return <div key={index} className="mt-2 flex flex-wrap items-center gap-3 border-t pt-2">
     <strong className="mr-auto">{r.name}{state==="double"?" · 2 adag":state==="partial"?" · 1 adag":""}</strong>
+    {apothecary(c)&&dose(id)?<span>Használat a Patikusnál · {index+1}. ital</span>:<>
     <button type="button" disabled={blocked} onClick={()=>change(prev=>craft(prev,int,{type:"use",index,id}))}>Felhasználás</button>
     {toss&&(["action","reaction"] as const).map(mode=><button type="button" key={mode} className="disabled:opacity-40" disabled={deliver(c,int,index,id,mode)===c} onClick={()=>{
      if(window.confirm(mode==="action"?"A szövetséges 30 lábon belül van?":"Most sebzett meg egy látható lény?"))change(prev=>deliver(prev,int,index,id,mode));
     }}>{mode==="action"?"Átdobás":"Reakcióból ivás"}</button>)}
+    </>}
     <button type="button" disabled={blocked||!refund} onClick={()=>change(prev=>craft(prev,int,{type:"distill",index,id}))}>Visszabontás (+{refund})</button>
    </div>;
   })}
-  <p className="mt-2 text-xs opacity-80">Főzés közben visszabonthatod az italokat. Hosszú pihenő végén lejárnak. A felhasználás levonja az italt, a hatást kézzel alkalmazd.</p>
+  <p className="mt-2 text-xs opacity-80">Főzés közben visszabonthatod az italokat. Hosszú pihenő végén lejárnak. A Patikus saját gyógyításán kívül az italhatásokat kézzel alkalmazd.</p>
  </details>;
 }
