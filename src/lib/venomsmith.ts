@@ -12,16 +12,20 @@ export function purgePoison(c:Character):Character{
 export function ringItem(token:string){
  return ["crawler","lolth","snake","wyvern"].includes(batch(token).id);
 }
-export function ringStrike(c:Character,items:{index:number;token:string}[]):Character{
- if(venomLevel(c)<6||c.turnActionUsage?.bonusAction||c.hp.current<=0||new Set(items.map(x=>x.index)).size!==items.length)return c;
- let next=c;
- for(const {index,token} of [...items].sort((a,b)=>b.index-a.index)){
-  if(!ringItem(token))return c;
-  const paid=craft(next,0,{type:"use",index,id:token});
-  if(paid===next)return c;
-  next=paid;
- }
- return {...next,turnActionUsage:{action:false,reaction:false,...next.turnActionUsage,bonusAction:true}};
+export function loadRing(raw:unknown,n:number){
+ return n>=6&&typeof raw==="string"&&ringItem(raw)&&!raw.includes(":")?raw:undefined;
+}
+function useBonus(c:Character,ringPoison?:string):Character{
+ return {...c,ringPoison,turnActionUsage:{action:false,reaction:false,...c.turnActionUsage,bonusAction:true}};
+}
+export function coatRing(c:Character,index:number,token:string):Character{
+ if(venomLevel(c)<6||c.ringPoison||c.turnActionUsage?.bonusAction||c.hp.current<=0||!ringItem(token))return c;
+ const next=craft(c,0,{type:"use",index,id:token});
+ return next===c?c:useBonus(next,batch(token).id);
+}
+export function ringStrike(c:Character):Character{
+ if(!loadRing(c.ringPoison,venomLevel(c))||c.turnActionUsage?.bonusAction||c.hp.current<=0)return c;
+ return useBonus(c);
 }
 
 export type Reprisal={name:string;rounds:number;phase:"initial"|"start"|"end"};

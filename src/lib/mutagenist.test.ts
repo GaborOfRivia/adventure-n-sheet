@@ -69,3 +69,10 @@ it("caps normal and enhanced mutagens and permits blood changes after long rest 
  expect(sheet(con).abilities.con.score).toBe(17);
  expect(sheet(con).hitPoints.max).toBe(sheet(c).hitPoints.max+14);
 });
+it("grants both physical skills even for a legacy single selection",()=>{
+ for(const skill of [undefined,"acrobatics","athletics"] as const){
+  const d=sheet({...hero(3),mutation:{skill}});
+  expect(d.skills.athletics.proficiency).toBeGreaterThan(0);
+  expect(d.skills.acrobatics.proficiency).toBeGreaterThan(0);
+ }
+});

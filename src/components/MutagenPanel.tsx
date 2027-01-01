@@ -9,7 +9,7 @@ const extras={elastic:"Rugalmasság",climb:"Tapadó bőr",arms:"Két további ka
 const signed=(n:number)=>n<0?String(n):"+"+n;
 type Props={c:Character;d:DerivedSheet;derive:(c:Character)=>DerivedSheet;
  change:Dispatch<SetStateAction<Character>>;busy:boolean;
- roll:(formula:string,label:string,kind:"attack"|"damage"|"skill",crit?:boolean,target?:string,advantage?:boolean)=>Promise<unknown>};
+ roll:(formula:string,label:string,kind:"attack"|"damage"|"skill"|"save",crit?:boolean,target?:string,advantage?:boolean)=>Promise<unknown>};
 export function MutagenPanel({c,d,derive,change,busy,roll}:Props){
  const n=mutagenist(c),m=c.mutation,self=m?.self,shared=m?.shared;
  const [choice,select]=useState<Physical>("str"),[extra,setExtra]=useState<Adaptation|"">("");
@@ -30,10 +30,7 @@ export function MutagenPanel({c,d,derive,change,busy,roll}:Props){
  return <details className="rounded-lg border border-amber-700/40 p-3 text-sm">
   <summary className="cursor-pointer font-semibold">Mutagénmester {self&&"· "+names[self.ability]+" · "+self.rounds+" kör"} {shared&&"· "+shared.name+" · "+shared.rounds+" kör"}</summary>
   <fieldset disabled={busy} className="mt-2 grid min-w-0 gap-2 [&_button]:rounded [&_button]:border [&_button]:p-2 [&_button:disabled]:opacity-40 [&_select]:rounded [&_select]:border [&_select]:bg-background [&_select]:p-2">
-   <label>Testedzés <select disabled={!!m?.skill} value={m?.skill??""} onChange={e=>{
-    const skill=e.target.value==="athletics"?"athletics":"acrobatics";
-    change(prev=>({...prev,mutation:{...prev.mutation,skill}}));
-   }}><option disabled value="">Válassz jártasságot</option>{training.map(([id,title])=><option key={id} value={id}>{title}</option>)}</select></label>
+   <small>Testedzés · Akrobatika és Atlétika jártasság</small>
    {n>=14&&<label>Mutáns vér · +2 <select disabled={!!self||!!m?.blood&&!m.reselect} value={m?.blood??""} onChange={e=>blood(e.target.value as Physical)}><option disabled value="">Tulajdonság</option>{physicalOptions}</select></label>}
    <div className="flex flex-wrap gap-2">
     <select aria-label="Mutagén" value={choice} onChange={e=>select(e.target.value as Physical)}>{physicalOptions}</select>
@@ -50,7 +47,8 @@ export function MutagenPanel({c,d,derive,change,busy,roll}:Props){
      <button type="button" disabled={blocked} onClick={()=>void roll("1d20"+signed(mod+d.proficiencyBonus),"Természetes fegyver","attack")}>Támadás</button>
      {[false,true].map(crit=><button type="button" key={String(crit)} disabled={blocked} onClick={()=>void roll("1d8"+signed(mod),"Természetes fegyver · "+type,"damage",crit)}>{crit?"Kritikus":"Sebzés"} {crit?"2":"1"}d8{signed(mod)}</button>)}
     </div>}
-    {self.extra==="elastic"&&<div>Elérés +5 láb · szabadulás fogásból vagy nem mágikus kötelékből
+    {self.extra==="elastic"&&<div>Elérés +5 láb · előny megragadás vagy helyhez kötöttség elkerülésére és megszüntetésére
+     {physical.map(id=><button type="button" key={id} disabled={blocked} onClick={()=>void roll("1d20"+signed(d.savingThrows[id].bonus),"Rugalmasság · "+names[id],"save",false,"save."+id,true)}>{names[id]} mentő előnnyel</button>)}
      {training.map(([id,title])=><button type="button" key={id} disabled={blocked} onClick={()=>void roll("1d20"+signed(d.skills[id].bonus),"Szabadulás · "+title,"skill",false,"skill."+id,true)}>{title} előnnyel</button>)}
     </div>}
     {self.extra==="climb"&&<span>Falon és mennyezeten, szabad kézzel · {d.climbSpeed} láb</span>}

@@ -820,7 +820,7 @@ export function deriveSheet(
   const blood=mutLevel>=14?character.mutation?.blood:undefined;
   const activeMutagen=mutLevel?character.mutation?.self:undefined;
   if(blood){
-    const score=Math.min(22,baseAbilities[blood].score+2);
+    const score=Math.max(baseAbilities[blood].score,Math.min(22,baseAbilities[blood].score+2));
     baseAbilities[blood]={score,modifier:Math.floor((score-10)/2)};
   }
   const baseDarkvision = species.features.reduce((range, feature) => {
@@ -1090,8 +1090,10 @@ export function deriveSheet(
   if(bannerLevel("holy-icon")>=3)skillProficiencies.religion ||= 1;
   const trainedXeno=character.xeno?.skill;
   if(xeno(character)&&trainedXeno&&xenoTraining.includes(trainedXeno)&&!skillProficiencies[trainedXeno])skillProficiencies[trainedXeno]=1;
-  const trained=mutLevel?character.mutation?.skill:undefined;
-  if(trained&&!skillProficiencies[trained])skillProficiencies[trained]=1;
+  if(mutLevel>=3){
+    skillProficiencies.athletics ||= 1;
+    skillProficiencies.acrobatics ||= 1;
+  }
   const research=activeDiscoveries(character);
   if((classLevelMap.alchemist??0)>=3&&character.subclasses?.alchemist==="apothecary"){
     if(!skillProficiencies.medicine)skillProficiencies.medicine=1;
@@ -1099,7 +1101,10 @@ export function deriveSheet(
     if(classLevelMap.alchemist>=14&&character.miracleSerum)for(const on of ["attack","save","ability-check","skill","check","initiative"])rollAdjustments.push({type:"advantage",on,source:"Csodaszérum"});
   }
   if((classLevelMap.alchemist??0)>=3&&character.subclasses?.alchemist==="amorist"){
-    for(const id of ["persuasion","deception"])if(!skillProficiencies[id])skillProficiencies[id]=1;
+    for(const id of ["persuasion","deception"]){
+      skillProficiencies[id] ||= 1;
+      modifiers["skill."+id]=(modifiers["skill."+id]??0)+Math.max(1,abilities.int.modifier);
+    }
   }
   if(research.includes("combat"))for(const key of ["Martial weapons","Medium armor","Shields"])otherProficiencies[key]=1;
   if(research.includes("poison"))otherProficiencies["Méregkeverő készlet"]=1;
@@ -1541,6 +1546,7 @@ export function applyRest(
     shieldReady:bomber(character)>=10,
     bombTurn:undefined,timedBombs:[],
     miracleSerum:false,
+    ringPoison:rest==="long"?undefined:character.ringPoison,
     reprisals:[],
     cohort:rest==="long"&&character.cohort?{...character.cohort,used:undefined,temp:undefined}:character.cohort,
     captainLocks:rest==="long"?[]:character.captainLocks,captainLeader:false,captainBlitz:false,captainStrike:false,

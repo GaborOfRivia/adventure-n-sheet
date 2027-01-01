@@ -190,10 +190,11 @@ export function BombPanel({c,d,busy,change,roll}:Props){
    <output>{last}</output>
    {charm>=3&&<details><summary className="cursor-pointer">Szerelembűvölő · Szívtipró</summary>
     {["deception","persuasion"].map((key,i)=>{
-     const bonus=(d.skills[key]?.bonus??0)-d.abilities.cha.modifier+int.modifier;
+     const bonus=d.skills[key].bonus;
      const name=i?"Meggyőzés":"Megtévesztés";
-     return <button key={key} type="button" disabled={blocked} onClick={()=>void roll("1d20"+(bonus>=0?"+":"")+bonus,name+" · Intelligencia","skill",false,"skill."+key)}>{name} · INT</button>;
+     return <button key={key} type="button" disabled={blocked} onClick={()=>void roll("1d20"+(bonus>=0?"+":"")+bonus,name+" · Szívtipró","skill",false,"skill."+key)}>{name} · {bonus>=0?"+":""}{bonus}</button>;
     })}
+    {charm>=6&&<small>Befolyásoláskor az ellenséges lényt közömbösként, a közömböset barátságosként kezelheted.</small>}
     {charm>=6&&<button type="button" disabled={blocked||noBonus} onClick={()=>change(prev=>specialBonus(prev,"influence"))}>Befolyásolás · bónuszakció</button>}
     {charm>=10&&<p>Bűvölő parfüm · 5 lábon belüli támadó Bölcsesség mentője NF {8+pb+int.modifier+p.precision}. Kudarc esetén másik célpontot választ vagy elveszíti a támadást. Akit megsebzel, egy órára immunis.</p>}
    </details>}
