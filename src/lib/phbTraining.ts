@@ -3,11 +3,11 @@ const armored=[martial,light,medium,shield];
 const additional:Record<string,string[]>={
  alchemist:[light,"Alkimistafelszerelés","Alkimista bombák"],
  barbarian:[martial,shield],bard:[light],cleric:[light,medium,shield],druid:[light,shield],
- fighter:armored,monk:[],paladin:armored,ranger:armored,rogue:[light,"Thieves' Tools"],
+ captain:armored,fighter:armored,monk:[],paladin:armored,ranger:armored,rogue:[light,"Thieves' Tools"],
  sorcerer:[],warlock:[light],wizard:[],
 };
 const initial:Record<string,string[]>={
- barbarian:[light,medium],fighter:[heavy],paladin:[heavy],
+ barbarian:[light,medium],captain:[heavy],fighter:[heavy],paladin:[heavy],
  monk:["Könnyű hadi fegyverek"],rogue:["Könnyű vagy finom hadi fegyverek"],
 };
 export function classTraining(id:string,first:boolean){

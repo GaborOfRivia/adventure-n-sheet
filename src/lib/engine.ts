@@ -897,6 +897,8 @@ export function deriveSheet(
   }
   addFeatures("species", species.id, species.features, level);
   addFeatures("background", background.id, background.features, level);
+  const captainStyle=(classLevelMap.captain??0)>=2?character.captainStyle:undefined;
+  const bannerLevel=(id:string)=>character.subclasses?.captain===id?(classLevelMap.captain??0):0;
   const rangerStyle=(classLevelMap.ranger??0)>=2?character.rangerStyle:undefined;
   const paladinStyle=(classLevelMap.paladin??0)>=2 ? character.paladinStyle : undefined;
   for (const featId of new Set([
@@ -904,6 +906,7 @@ export function deriveSheet(
     ...(character.featIds ?? []),
     ...(character.prayers??[]).filter(k=>k.startsWith("lessons:")).map(k=>k.slice(8)).filter(id=>rules.feats.some(f=>f.id===id)),
     ...(character.fighterFightingStyleFeatIds ?? []),
+    ...(captainStyle && rules.feats.some(f=>f.id===captainStyle && f.category==="fighting-style") ? [captainStyle] : []),
     ...(rangerStyle && rules.feats.some(f=>f.id===rangerStyle && f.category==="fighting-style") ? [rangerStyle] : []),
     ...(paladinStyle && rules.feats.some(f=>f.id===paladinStyle && f.category==="fighting-style") ? [paladinStyle] : []),
   ])) {
@@ -1080,6 +1083,11 @@ export function deriveSheet(
     modifiers["skill.nature"] = (modifiers["skill.nature"] ?? 0) + wisdomBonus;
   }
 
+  if(bannerLevel("daggermark")>=3){
+    skillProficiencies.stealth ||= 1;
+    skillProficiencies["sleight-of-hand"] ||= 1;
+  }
+  if(bannerLevel("holy-icon")>=3)skillProficiencies.religion ||= 1;
   const trainedXeno=character.xeno?.skill;
   if(xeno(character)&&trainedXeno&&xenoTraining.includes(trainedXeno)&&!skillProficiencies[trainedXeno])skillProficiencies[trainedXeno]=1;
   const trained=mutLevel?character.mutation?.skill:undefined;
@@ -1280,12 +1288,12 @@ export function deriveSheet(
       : character.usingShield === true ? 2 : 0;
   const psiBulwarkSelf = fighterLevel >= 15 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorBulwarkSelf === true && (character.psiWarriorBulwarkRounds ?? 0) > 0 && !isIncapacitated && character.hp.current > 0;
   const armorClass = Math.max(
-    baseArmorClass + (wild&&character.wildShield?2:0) + ((paladinStyle==="defense"||rangerStyle==="defense") && wearingArmor && !activeWildShapeForm ? 1 : 0) + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
+    baseArmorClass + (wild&&character.wildShield?2:0) + ((captainStyle==="defense"||paladinStyle==="defense"||rangerStyle==="defense") && wearingArmor && !activeWildShapeForm ? 1 : 0) + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
     barkskinOnSelf ? 17 : 0,
   ) + (psiBulwarkSelf || halfCover ? 2 : 0);
   const initiative =
     (setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0))+
-    (gloom>=3&&!character.gloomSkipWis?abilities.wis.modifier:0);
+    (bannerLevel("daggermark")>=3?Math.max(1,abilities.cha.modifier):0)+(gloom>=3&&!character.gloomSkipWis?abilities.wis.modifier:0);
   const fastMovementBonus = barbarianLevel >= 5 && !wearingHeavyArmor ? 10 : 0;
   const monkMovementBonus = monkUnarmoredMovementBonus(monkLevel, wearingArmor, usingShield);
   const gloryLevel=character.subclasses?.paladin==="oath-of-glory"?(classLevelMap.paladin??0):0;
@@ -1314,7 +1322,7 @@ export function deriveSheet(
   const angel=character.subclasses?.paladin==="oath-of-vengeance" && (classLevelMap.paladin??0)>=20 && !!character.angelRounds;
   const canHover = starryDragonFlySpeed > 0 || angel;
   const stride=attuned&&monkLevel>=11?speed:0;
-  const swimSpeed=Math.max(implants.includes("swim")?speed:0,character.prayers?.includes("depths")?speed:0,mutations.includes("water")?2*speed:0,stride,swimSpeedValue,rangerLevel>=6?speed:0)||undefined;
+  const swimSpeed=Math.max(bannerLevel("jolly-roger")>=3?speed:0,implants.includes("swim")?speed:0,character.prayers?.includes("depths")?speed:0,mutations.includes("water")?2*speed:0,stride,swimSpeedValue,rangerLevel>=6?speed:0)||undefined;
   const psiFlySpeed = fighterLevel >= 7 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorLeapActive === true ? speed * 2 : 0;
   const flySpeed = Math.max(dragon>=14&&character.wingRounds?60:0,mutations.includes("flight")?speed:0,flySpeedValue, psiFlySpeed,stride,angel?60:0) || undefined;
   const hitPointsMax =
@@ -1369,7 +1377,7 @@ export function deriveSheet(
       abilities[ability].modifier + proficiency * proficiencyBonus +
       jackOfAllTradesBonus(bardLevel, proficiencyBonus, proficiency) + (modifiers[`skill.${skillId}`] ?? 0);
     const beastBonus = activeWildShapeForm?.skillBonuses?.[skillId];
-    return { proficiency, bonus: (ability==="cha"?feyGlamour:0)+(beastBonus === undefined ? characterBonus : Math.max(characterBonus, beastBonus)) };
+    return { proficiency, bonus: (skillId==="religion"&&ability==="int"&&bannerLevel("holy-icon")>=3?Math.max(1,abilities.cha.modifier):0)+(ability==="cha"?feyGlamour:0)+(beastBonus === undefined ? characterBonus : Math.max(characterBonus, beastBonus)) };
   }
 
   // Passive Perception always uses Wisdom, even when Rage offers a Strength check.
@@ -1409,9 +1417,9 @@ export function deriveSheet(
     armorClass,
     initiative,
     speed,
-    paladinBlindsight:(paladinStyle==="blind-fighting"||rangerStyle==="blind-fighting")?10:0,
+    paladinBlindsight:(captainStyle==="blind-fighting"||paladinStyle==="blind-fighting"||rangerStyle==="blind-fighting")?10:0,
     darkvisionFeet,
-    climbSpeed:implants.includes("climb")||activeMutagen?.extra==="climb"||rangerLevel>=6||(rogueLevel>=3&&character.subclasses?.rogue==="thief")?speed:undefined,
+    climbSpeed:bannerLevel("eagle-banner")>=6||implants.includes("climb")||activeMutagen?.extra==="climb"||rangerLevel>=6||(rogueLevel>=3&&character.subclasses?.rogue==="thief")?speed:undefined,
     feyGlamour,
     ironMindChoice,
     rangerBlindsight:rangerLevel>=18?30:0,
@@ -1534,6 +1542,7 @@ export function applyRest(
     timedBombs:[],
     medicationEnds:0,
     reprisals:[],
+    captainLocks:rest==="long"?[]:character.captainLocks,captainLeader:false,captainBlitz:false,captainStrike:false,
     xeno:advanceXeno(character,true),
     ranch:advanceRanch(character,rest==="long"?28800:3600,rest==="long"),
     vialGroups:rest==="long"?[]:character.vialGroups,
@@ -1600,7 +1609,7 @@ export function applyRest(
       ? {concentrationSpell:undefined} : {}),
     monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false,monkElementRounds:0,monkCloakRounds:0,monkSuperiorDefenseRounds:0,
     monkShadowStrikePending:false,monkShadowStepMeleeAdvantage:false,monkShadowDarknessMoveAvailable:false,
-    ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="alchemist"||x.classId==="monk"||x.classId==="paladin"||x.classId==="ranger"||x.classId==="rogue"||x.classId==="warlock"||x.classId==="sorcerer")?{
+    ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="captain"||x.classId==="alchemist"||x.classId==="monk"||x.classId==="paladin"||x.classId==="ranger"||x.classId==="rogue"||x.classId==="warlock"||x.classId==="sorcerer")?{
       monkAttacksUsed:0,monkOtherAction:false,fighterChampionTurnStarted:false,monkStunningStrikeUsedThisTurn:false,
       turnActionUsage:{action:false,bonusAction:false,reaction:false}
     }:{}),

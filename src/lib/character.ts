@@ -1,3 +1,4 @@
+import {loadCompanion as loadCaptain,type Companion as CaptainCompanion} from "./captain";
 import {cleanXeno,type Xeno} from "./xeno";
 import {loadReprisals,type Reprisal} from "./venomsmith";
 import {cleanRanch,type Ranch} from "./oozeRancher";
@@ -316,6 +317,13 @@ export interface Character {
   enmity?: {id:string;name:string;rounds:number};
   angelRounds?: number;
   angelSpent?: boolean;
+  captainStyle?:string;
+  captainWeapons?:string[];
+  captainLocks?:boolean[];
+  captainLeader?:boolean;
+  captainBlitz?:boolean;
+  captainStrike?:boolean;
+  cohort?:CaptainCompanion;
   rangerStyle?: string;
   rangerTraining?: string;
   rogueExpertise?:string[];
@@ -878,7 +886,7 @@ export function grantsAbilityScoreImprovement(classId: string, classLevel: numbe
 
 /** The 2024 PHB grants an Epic Boon at class level 19 for all twelve core classes. */
 const CORE_2024_CLASS_IDS = [
-  "alchemist",
+  "alchemist","captain",
   "barbarian", "bard", "cleric", "druid", "fighter", "monk",
   "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard",
 ] as const;
@@ -1161,6 +1169,8 @@ export function normalizeCharacter(
   for (const skill of classSkills) skills[skill] = Math.max(skills[skill] ?? 0, 1) as ProfLevel;
   const rogueLevel=classLevels.find(x=>x.classId==="rogue")?.level??0;
   const rangerLevel=classLevels.find(x=>x.classId==="ranger")?.level??0;
+  const cap=classLevels.find(x=>x.classId==="captain")?.level??0;
+  const captainStyle=cap>=2&&contentPacks.some(p=>p.feats.some(f=>f.id===r.captainStyle&&f.category==="fighting-style"))?r.captainStyle:undefined;
   const rangerStyle=rangerLevel>=2&&(r.rangerStyle==="druidic-warrior"||contentPacks.some(p=>p.feats.some(f=>f.id===r.rangerStyle&&f.category==="fighting-style")))?r.rangerStyle:undefined;
   const picks=(values:unknown,n:number):string[]=>Array.isArray(values)?values.slice(0,n).map((id,i,all)=>typeof id==="string"&&all.indexOf(id)===i?id.slice(0,100):""):[];
   const palLevel=classLevels.find(x=>x.classId==="paladin")?.level??0;
@@ -1557,7 +1567,7 @@ export function normalizeCharacter(
       return result;
     })(),
     paladinStyle,
-    paladinLightSources: (paladinStyle==="two-weapon-fighting"||rangerStyle==="two-weapon-fighting") && Array.isArray(r.paladinLightSources)
+    paladinLightSources: (captainStyle==="two-weapon-fighting"||paladinStyle==="two-weapon-fighting"||rangerStyle==="two-weapon-fighting") && Array.isArray(r.paladinLightSources)
       ? r.paladinLightSources.filter(id=>typeof id==="string").slice(0,8):[],
     paladinLightUsed:r.paladinLightUsed===true,
     sacredWeapon:subclasses.paladin==="oath-of-devotion" && typeof r.sacredWeapon?.id==="string" && typeof r.sacredWeapon.weapon==="string" && Number.isInteger(r.sacredWeapon.rounds) && r.sacredWeapon.rounds>0 ? {...r.sacredWeapon,rounds:Math.min(100,r.sacredWeapon.rounds)}:undefined,
@@ -1708,6 +1718,13 @@ export function normalizeCharacter(
     rogueUsed:rogueLevel>0&&r.rogueUsed===true,
     rogueBonus:rogueLevel>=2&&typeof r.rogueBonus==="string"?r.rogueBonus.slice(0,30):undefined,
     rogueAim:rogueLevel>=3&&r.rogueBonus==="Biztos célzás"&&r.rogueAim===true,
+    captainStyle,
+    captainWeapons:picks(r.captainWeapons,cap?2:0).map(id=>WEAPON_CATALOG.some(w=>w.id===id)?id:""),
+    captainLocks:Array.isArray(r.captainLocks)&&cap?r.captainLocks.slice(0,2).map(x=>x===true):[],
+    captainLeader:!!cap&&r.captainLeader===true,
+    captainBlitz:cap>=5&&r.captainBlitz===true,
+    captainStrike:cap>=11&&r.captainStrike===true,
+    cohort:loadCaptain(r.cohort,cap),
     rangerStyle,
     rangerTraining:rangerLevel>0&&classLevels[0]?.classId!=="ranger"&&r.rangerTraining&&rangerTraits.skillOptions.includes(r.rangerTraining)?r.rangerTraining:undefined,
     rangerKit:r.rangerKit==="A"||r.rangerKit==="B"?r.rangerKit:undefined,
@@ -1760,7 +1777,7 @@ export function normalizeCharacter(
     elderSpent:r.elderSpent===true,
     elderRounds:subclasses.paladin==="oath-of-the-ancients" && palLevel>=20 && Number.isInteger(r.elderRounds)?Math.min(10,Math.max(0,r.elderRounds??0)):0,
     nimbusSpent:r.nimbusSpent===true,
-    paladinGuard:(paladinStyle==="protection"||rangerStyle==="protection") && typeof r.paladinGuard?.name==="string" && typeof r.paladinGuard.id==="string" ? r.paladinGuard:undefined,
+    paladinGuard:(captainStyle==="protection"||paladinStyle==="protection"||rangerStyle==="protection") && typeof r.paladinGuard?.name==="string" && typeof r.paladinGuard.id==="string" ? r.paladinGuard:undefined,
     paladinWeapons:palLevel && Array.isArray(r.paladinWeapons)?r.paladinWeapons.slice(0,2).map((id,i,all)=>
       WEAPON_CATALOG.some(w=>w.id===id) && all.indexOf(id)===i ? id : ""):[],
     paladinPrepared:Array.isArray(r.paladinPrepared)?r.paladinPrepared.filter(id=>typeof id==="string"):[],
@@ -1862,7 +1879,7 @@ export function reconcileMonkState(c: Character, previous?: Character): Characte
 }
 
 export function paladinStyleActive(c:Character,id:string){
-  return c.classLevels.some(x=>x.level>=2&&((x.classId==="paladin"&&c.paladinStyle===id)||(x.classId==="ranger"&&c.rangerStyle===id)));
+  return c.classLevels.some(x=>x.level>=2&&((x.classId==="captain"&&c.captainStyle===id)||(x.classId==="paladin"&&c.paladinStyle===id)||(x.classId==="ranger"&&c.rangerStyle===id)));
 }
 
 export function choosePaladinWeapon(c:Character,index:number,id:string):Character {
@@ -1887,7 +1904,7 @@ export function thrownBonus(c:Character,a:Attack,thrown:boolean){
 export function lightFollowUp(c:Character,a:Attack):"nick"|"bonus"|undefined{
   if(!paladinStyleActive(c,"two-weapon-fighting") || c.paladinLightUsed ||
     !a.weaponProperties?.includes("light") || !c.paladinLightSources?.some(id=>id!==a.id))return;
-  if(a.mastery==="nick" && a.weaponId && (c.paladinWeapons?.includes(a.weaponId) || c.rangerWeapons?.includes(a.weaponId) ||
+  if(a.mastery==="nick" && a.weaponId && (c.captainWeapons?.includes(a.weaponId)||c.paladinWeapons?.includes(a.weaponId) || c.rangerWeapons?.includes(a.weaponId) ||
     c.fighterWeaponMasteryChoices?.includes(a.weaponId) || c.barbarianWeaponMasteryChoices?.includes(a.weaponType??"")))return "nick";
   if(!c.turnActionUsage?.bonusAction)return "bonus";
 }
