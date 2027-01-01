@@ -1,3 +1,4 @@
+import {normalizeUses,cohorts,type Companion} from "./cohort";
 import type {ClassRule} from "@/types/rules";
 import type {Character} from "./character";
 
@@ -77,14 +78,10 @@ export const banners=[
  f(14,"retaliate","Vasválasz","Ha 5 lábon belül elhibáznak, a nálad lévő pajzzsal akció nélkül 3d6 zúzósebzést okozhatsz.","free")),
 ];
 
-export const cohorts=[
- ["Berserker",11,7],["Bajnok",18,6],["Kultista",14,6],["Vadász",15,6],["Mágus",15,5],
- ["Énekmondó",14,6],["Pap",15,6],["Csibész",15,6],["Templomos",16,6],
-] as const;
-export type Companion={kind:number;name:string;damage:number};
+export {cohorts,type Companion} from "./cohort";
 export function loadCompanion(raw:Companion|undefined,n:number){
  if(n<2||!raw||!Number.isInteger(raw.kind)||!cohorts[raw.kind])return;
- return {kind:raw.kind,name:typeof raw.name==="string"?raw.name.slice(0,60):"",damage:Number.isSafeInteger(raw.damage)?Math.max(0,Math.min(raw.damage,cohorts[raw.kind][2]*(n+1))):0};
+ return {kind:raw.kind,used:normalizeUses(raw.used,n,raw.kind),temp:Number.isSafeInteger(raw.temp)&&(raw.temp??0)>0?raw.temp:undefined,name:typeof raw.name==="string"?raw.name.slice(0,60):"",damage:Number.isSafeInteger(raw.damage)?Math.max(0,Math.min(raw.damage,cohorts[raw.kind][2]*(n+1))):0};
 }
 const key="captain.battle";
 export function remaining(c:Character){

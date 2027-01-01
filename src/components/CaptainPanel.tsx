@@ -1,3 +1,4 @@
+import {CohortPanel,type CohortRoll} from "./CohortPanel";
 import {useState,type Dispatch,type SetStateAction} from "react";
 import {WEAPON_CATALOG} from "@/lib/weapons";
 import {FEATS} from "@/lib/rules";
@@ -5,8 +6,8 @@ import type {Character} from "@/lib/character";
 import {hasIncapacitatingCondition,type DerivedSheet} from "@/lib/engine";
 import {tier,die,count,remaining,tactic,moves,recover,cohorts} from "@/lib/captain";
 
-type Props={c:Character;d:DerivedSheet;change:Dispatch<SetStateAction<Character>>;busy:boolean;roll:(formula:string,label:string)=>Promise<{total:number}|null>};
-export function CaptainPanel({c,d,change,busy,roll}:Props){
+type Props={cohortRoll:CohortRoll;c:Character;d:DerivedSheet;change:Dispatch<SetStateAction<Character>>;busy:boolean;roll:(formula:string,label:string)=>Promise<{total:number}|null>};
+export function CaptainPanel({c,d,change,busy,roll,cohortRoll}:Props){
  const [id,pick]=useState("bolster"),[pending,lock]=useState(false),[last,report]=useState("");
  const n=tier(c),cha=d.abilities.cha.modifier,pb=d.proficiencyBonus,banner=c.subclasses?.captain;
  const selected=moves.find(m=>m[0]===id)??moves[0],plan=tactic(c,id,cha);
@@ -74,11 +75,7 @@ export function CaptainPanel({c,d,change,busy,roll}:Props){
       <input aria-label="Hadsegéd neve" placeholder="Név" maxLength={60} value={ally.name} onChange={e=>{
        const name=e.target.value;change(prev=>({...prev,cohort:{...ally,name}}));
       }}/>
-      <p>AC {row[1]+(ally.kind===0?cha:0)} · Támadás {pb+cha>=0?"+":""}{pb+cha} · Mentő NF {8+pb+cha} · {n}d8 ÉP-kocka</p>
-      <label>Jelenlegi ÉP <input type="number" min={0} max={max} value={max-ally.damage} onChange={e=>{
-       const hp=Number(e.target.value);if(Number.isInteger(hp)&&hp>=0&&hp<=max)change(prev=>({...prev,cohort:{...ally,damage:max-hp}}));
-      }}/> / {max}</label>
-      <small>A hadsegéd közvetlenül előtted vagy utánad cselekszik. Az alapadatlap jártasságot használó mentőihez és próbáihoz adj +{pb-2} módosítót.</small>
+      <CohortPanel key={ally.kind} c={c} ally={ally} n={n} cha={cha} pb={pb} busy={busy} change={change} roll={cohortRoll}/>
      </>}
     </div>
    </details>}
