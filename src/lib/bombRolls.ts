@@ -45,6 +45,7 @@ export function options(c:Character){
  const n=alchemistLevel(c),sub=c.subclasses?.alchemist;
  const ids=known(c.bombFormulas,n,sub);
  const list=formulas.filter(f=>ids.includes(f.id));
+ if(n>=3&&sub==="ooze-rancher")list.push(entry("slime","Nyálkabomba",0,"","","A célpont vagy a területen lévő összes lény egy percig nem használhat bónuszakciót, rohanást, visszavonulást vagy kitérést. Használat akcióval eltávolítható."));
  if(n>=3&&sub==="mad-bomber")list.push(entry("powder","Feketelőporos bomba",12,"tűz",dex,"A tűzellenállást figyelmen kívül hagyja. A tűzimmunitás ellenállássá válik."));
  if(n>=6&&sub==="dynamo-engineer")list.push(entry("arcano","Arkán bomba",12,"erő",dex,"Egy töltött dinamót igényel. A sebzés egy további d12-t tartalmaz."));
  if(n>=3&&sub==="amorist")list.push(entry("pheromone","Feromon",0,"",wis,"Találat vagy sikertelen mentő esetén elbájol a következő köröd kezdetéig vagy sebződésig."));

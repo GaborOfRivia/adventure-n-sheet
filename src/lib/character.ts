@@ -1,3 +1,4 @@
+import {cleanRanch,type Ranch} from "./oozeRancher";
 import {cleanMutation,type MutationState} from "./mutagenist";
 import {loadTimers,shields,type Timed} from "./madBomber";
 import {loadDynamo,dynamoKey,type DynamoState} from "./dynamo";
@@ -342,6 +343,7 @@ export interface Character {
   studySpent?:number[];
   studySwap?:boolean;
   dynamo?:DynamoState;
+  ranch?:Ranch;
   mutation?:MutationState;
   blastShield?:DamageType;
   shieldReady?:boolean;
@@ -1577,6 +1579,7 @@ export function normalizeCharacter(
     studySpent:[1,2].filter(l=>Array.isArray(r.studySpent)&&r.studySpent.includes(l)),
     studySwap:r.studySwap===true,
     dynamo:subclasses.alchemist==="dynamo-engineer"?loadDynamo(classLevels.find(x=>x.classId==="alchemist")?.level??0,r.dynamo,r.resources?.featureUses?.[dynamoKey],contentPacks.flatMap(p=>p.spells)):undefined,
+    ranch:subclasses.alchemist==="ooze-rancher"?cleanRanch(r.ranch,classLevels.find(x=>x.classId==="alchemist")?.level??0):undefined,
     mutation:subclasses.alchemist==="mutagenist"?cleanMutation(r.mutation,classLevels.find(x=>x.classId==="alchemist")?.level??0):undefined,
     blastShield:subclasses.alchemist==="mad-bomber"&&r.blastShield&&shields.includes(r.blastShield)?r.blastShield:undefined,
     shieldReady:r.shieldReady===true,

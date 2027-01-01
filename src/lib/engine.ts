@@ -1,3 +1,4 @@
+import {advanceRanch,rancher} from "./oozeRancher";
 import {mutagenist,scoreAfter,tickMutation} from "./mutagenist";
 import {bomber} from "./madBomber";
 import {restBank,bank,dynamoKey} from "./dynamo";
@@ -984,6 +985,7 @@ export function deriveSheet(
   const starryFormActive = isCircleOfTheStars && starsDruidLevel >= 3 && character.druidStarryFormActive === true;
   const starryConstellation = character.druidStarryFormConstellation ?? "archer";
   const damageResistances: string[] = [];
+  if(rancher(character))damageResistances.push("acid");
   if(bomber(character)>=10&&character.blastShield)damageResistances.push(character.blastShield);
   const wild=character.subclasses?.sorcerer==="wild-magic-sorcery"&&(classLevelMap.sorcerer??0)>=3;
   if(wild&&character.wildResist)damageResistances.push(...DAMAGE_TYPES);
@@ -1525,6 +1527,7 @@ export function applyRest(
     shieldReady:bomber(character)>=10,
     timedBombs:[],
     medicationEnds:0,
+    ranch:advanceRanch(character,rest==="long"?28800:3600,rest==="long"),
     vialGroups:rest==="long"?[]:character.vialGroups,
     lazarusUsed:rest==="long"?false:character.lazarusUsed,
     bombSwap:rest==="long"?character.classLevels.some(x=>x.classId==="alchemist"&&x.level>=2):character.bombSwap,
