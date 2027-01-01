@@ -1553,7 +1553,7 @@ export function applyRest(
     reprisals:[],
     cohort:rest==="long"&&character.cohort?{...character.cohort,used:undefined,temp:undefined}:character.cohort,
     dragonBanner:undefined,flanking:[],daggerDodge:false,daggerDisengage:false,
-    captainLocks:rest==="long"?[]:character.captainLocks,captainLeader:false,captainBlitz:false,captainStrike:false,
+    captainLocks:rest==="long"?[]:character.captainLocks,eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,
     xeno:advanceXeno(character,true),
     ranch:advanceRanch(character,rest==="long"?28800:3600,rest==="long"),
     vialGroups:rest==="long"?[]:character.vialGroups,

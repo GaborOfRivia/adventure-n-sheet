@@ -1,4 +1,4 @@
-import {tokenDistance} from "./battlemapElevation";
+import {tokenDistance,tokenElevation} from "./battlemapElevation";
 import type {MapToken} from "./battlemapTokens";
 import {activeHero} from "@/lib/accountHeroes";
 
@@ -30,4 +30,16 @@ export function targetSeparation(source:string|undefined,a:string,b:string){
 export function encounterFor(source:string|undefined,id:string|undefined){
   if(!id||!recentTargets(source).some(t=>t.id===id))return;
   return last?.tokens.find(t=>t.id===id)?.encounter;
+}
+
+export function eagleTargets(source?:string){
+ const visible=recentTargets(source),map=last;
+ const origin=map?.tokens.find(t=>t.id===source);
+ if(!origin||!map)return [];
+ return visible.flatMap(row=>{
+  const t=map.tokens.find(x=>x.id===row.id);
+  if(!t)return [];
+  const feet=5/Math.max(1,map.grid);
+  return [{...row,x:(t.x-origin.x)*feet,y:(t.y-origin.y)*feet,z:tokenElevation(t)-tokenElevation(origin)}];
+ });
 }
