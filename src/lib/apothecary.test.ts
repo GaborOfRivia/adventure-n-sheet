@@ -12,9 +12,9 @@ it("adds physician training, grants temp HP and restores uses on long rest",()=>
  const c=hero(3),d=deriveSheet(c,rules),int=d.abilities.int.modifier;
  expect(d.skills.medicine.proficiency).toBe(1);
  expect(d.skills.medicine.bonus).toBe(d.abilities.wis.modifier+d.proficiencyBonus+Math.max(1,int));
- const next=painBomb(c,int,2,2,12,true);
- expect(next.hp.temp).toBe(15);
- expect(next.resources?.featureUses?.["alchemist.reagents"]).toBe(4);
+ const next=painBomb(c,int,2,1,7,true);
+ expect(next.hp.temp).toBe(10);
+ expect(next.resources?.featureUses?.["alchemist.reagents"]).toBe(5);
  expect(painBomb(next,int,2,1,7,true)).toBe(next);
  const sheet=deriveSheet(next,rules);
  expect(applyRest(next,sheet,"short").resources?.featureUses?.[painKey]).toBe(int-1);

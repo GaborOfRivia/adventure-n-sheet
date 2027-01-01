@@ -10,7 +10,7 @@ import {OozePanel} from "@/components/OozePanel";
 import {advanceRanch,rancher} from "@/lib/oozeRancher";
 import {mutagenist,tickMutation} from "@/lib/mutagenist";
 import {MutagenPanel} from "@/components/MutagenPanel";
-import {bomber,endTimers,incoming} from "@/lib/madBomber";
+import {bomber,startTimers,incoming} from "@/lib/madBomber";
 import {DynamoPanel} from "@/components/DynamoPanel";
 import {bank,castRank,castDynamo,engineer} from "@/lib/dynamo";
 import {endMedication} from "@/lib/apothecary";
@@ -2347,7 +2347,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     );
     const gainsInspiration = isChampion && fighterLevel >= 10 && character.combatActive === true && character.heroicInspiration !== true;
     setCharacter((current) => ({
-      ...tickMutation(current),captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
+      ...tickMutation(current),bombTurn:undefined,timedBombs:startTimers(current),captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
       realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false,
         paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
       hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,
@@ -2389,7 +2389,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if (character.fighterChampionTurnStarted !== true) return;
     setPendingSpellDamage(p=>p?.maximized?{...p,maximized:false}:p);
     setSteelWindStrike(p=>p?.maximized?{...p,maximized:false}:p);
-    setCharacter((current) => ({ ...current,timedBombs:endTimers(current),medicationEnds:endMedication(current),portentUsed:false,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
+    setCharacter((current) => ({ ...current,medicationEnds:endMedication(current),portentUsed:false,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
       ...(current.concentrationSpell?.thrallHit?{concentrationSpell:{...current.concentrationSpell,thrallHit:false}}:{}),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
@@ -11774,7 +11774,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       : (current.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0);
                     const rageOfTheGodsExpired = current.barbarianZealotRageOfTheGodsActive === true && rageOfTheGodsRoundsElapsed >= 10;
                     return {
-                      ...tickMutation(current),captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
+                      ...tickMutation(current),bombTurn:undefined,timedBombs:startTimers(current),captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
                       barbarianZealotRageOfTheGodsRoundsElapsed: rageOfTheGodsRoundsElapsed,
                       ...(rageOfTheGodsExpired ? { barbarianZealotRageOfTheGodsActive: false } : {}),
                       barbarianRageActive: rageTurn.active,
@@ -11786,7 +11786,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         barbarianWorldTreeVitalitySurgeAvailable: false,
                         barbarianZealotFanaticalFocusUsedThisRage: false,
                       } : {}),
-                      timedBombs:current.fighterChampionTurnStarted?endTimers(current):current.timedBombs,
+
                       medicationEnds:current.fighterChampionTurnStarted?endMedication(current):current.medicationEnds,
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       ...(hasWarMagic||captainTier(character)>0||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),

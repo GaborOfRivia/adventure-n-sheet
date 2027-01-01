@@ -38,7 +38,7 @@ it("separates brewing ingredients, persists double doses and prevents refund aft
 it("applies guided attacks, precision DC and late rest swaps",()=>{
  for(const level of [9,11,18]){
   const c=discover(discover(hero(level),"guided"),"precision");
-  expect(plan(c,"base",4,3,4,false,0)).toMatchObject({attack:"1d20+8",dc:level>=11?18:17,guided:true});
+  expect(plan(c,"base",4,3,4,false,0)).toMatchObject({attack:level>=11?"1d20+9":"1d20+8",dc:level>=11?18:17,guided:true});
   expect(!!applyRest(c,deriveSheet(c,rules),"long").discoverySwap).toBe(level>=18);
  }
 });

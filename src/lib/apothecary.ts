@@ -1,3 +1,4 @@
+import {primeLimit} from "./bombRolls";
 import type {Character} from "./character";
 import {alchemistLevel,batch,craft,workshop} from "./brewing";
 import {deliver,useTurn} from "./alchemistTechniques";
@@ -51,9 +52,9 @@ export function painUses(c:Character,int:number){
 }
 export function painBomb(c:Character,int:number,pb:number,cost:number,roll:number,self:boolean):Character{
  const level=apothecary(c),left=painUses(c,int),{stock}=workshop(c,int);
- if(!level||!available(c)||left<1||c.turnActionUsage?.action||!Number.isInteger(cost)||cost<0||cost>Math.min(pb,stock)||
+ if(!level||!available(c)||left<1||c.turnActionUsage?.action||!Number.isInteger(cost)||cost<0||c.bombTurn?.formula||cost>Math.min(c.bombTurn?.prime?0:primeLimit(level),stock)||
  !Number.isInteger(roll)||roll<cost||roll>10*cost)return c;
- return {...useTurn(c,"action"),hp:self?{...c.hp,temp:Math.max(c.hp.temp,level+roll)}:c.hp,
+ return {...useTurn(c,"action"),bombTurn:{...c.bombTurn,formula:true,prime:c.bombTurn?.prime||cost>0},hp:self?{...c.hp,temp:Math.max(c.hp.temp,level+roll)}:c.hp,
  resources:{...c.resources,featureUses:{...c.resources?.featureUses,[painKey]:left-1,"alchemist.reagents":stock-cost}}};
 }
 export function transmute(c:Character,index:number,token:string):Character{

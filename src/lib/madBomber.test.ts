@@ -3,7 +3,7 @@ import {defaultCharacter,normalizeCharacter,type Character} from "./character";
 import {deriveSheet,applyRest} from "./engine";
 import {BUILTIN_CONTENT as rules} from "./content";
 import {options,plan,spend} from "./bombRolls";
-import {clearTimer,delay,endTimers,incoming,powder,resultText,shield,uses} from "./madBomber";
+import {clearTimer,delay,startTimers,incoming,powder,resultText,shield,uses} from "./madBomber";
 
 function hero(n=14):Character{
  const c=defaultCharacter();
@@ -14,7 +14,7 @@ const rest=(c:Character,long=false)=>applyRest(c,deriveSheet(c,rules),long?"long
 it("keeps the specialty formula outside the known count and tracks long-rest uses",()=>{
  const c=hero(3);
  expect(options(c).map(x=>x.id)).toEqual(["base","powder"]);
- expect(plan(c,"powder",3,2,2,false,1)?.damage).toBe("2d12+5");
+ expect(plan(c,"powder",3,2,2,false,1)?.damage).toBe("1d12+1d10+2");
  expect(uses(c,-2)).toBe(1);
  const spent=powder(powder(powder(c,3),3),3);
  expect(powder(spent,3)).toBe(spent);
@@ -23,16 +23,16 @@ it("keeps the specialty formula outside the known count and tracks long-rest use
  expect(resultText(13,true,true)).toContain("tárgy/építmény 26");
  expect(resultText(13,true,true)).toContain("tűzimmunitással 6 (mentővel 3)");
 });
-it("persists timed effects, skips the priming turn and charges the formula once",()=>{
+it("persists timed effects, ticks on the next turn start and charges the formula once",()=>{
  const c=hero(6);
  for(const rounds of [0,1.5,101])expect(delay(c,"base",3,rounds,"")).toBe(c);
  const delayed=delay(c,"powder",3,1,"Híd");
  expect(uses(delayed,3)).toBe(2);
  expect(delay(delayed,"base",3,1,"")).toBe(delayed);
- const saved=normalizeCharacter({...delayed,timedBombs:endTimers(delayed)},[rules])!;
+ const saved=normalizeCharacter(delayed,[rules])!;
  expect(saved.timedBombs?.[0]).toMatchObject({formula:"powder",rounds:1,label:"Híd"});
  expect(clearTimer(saved,0)).toBe(saved);
- const due={...saved,timedBombs:endTimers(saved)};
+ const due={...saved,timedBombs:startTimers(saved)};
  expect(due.timedBombs?.[0].rounds).toBe(0);
  expect(clearTimer(due,0).timedBombs).toEqual([]);
  expect(uses(clearTimer(due,0),3)).toBe(2);
@@ -52,9 +52,9 @@ it("locks resistance until the next rest and halves only matching damage",()=>{
 });
 it("allows up to two free dice only at full cost",()=>{
  const c=hero();
- expect(plan(c,"powder",3,2,5,true,5,false,0)?.damage).toBe("8d12+3");
- expect(plan(c,"powder",3,2,5,true,5,false,1)?.damage).toBe("9d12+3");
- expect(plan(c,"powder",3,2,5,true,5,false,2)?.damage).toBe("10d12+3");
- expect(plan(c,"powder",3,2,5,true,4)?.damage).toBe("7d12+3");
- expect(spend(c,5).resources?.featureUses?.["alchemist.reagents"]).toBe(23);
+ expect(plan(c,"powder",3,2,5,true,4,false,0)?.damage).toBe("3d12+4d10+3");
+ expect(plan(c,"powder",3,2,5,true,4,false,1)?.damage).toBe("3d12+5d10+3");
+ expect(plan(c,"powder",3,2,5,true,4,false,2)?.damage).toBe("3d12+6d10+3");
+ expect(plan(c,"powder",3,2,5,true,3)?.damage).toBe("3d12+3d10+3");
+ expect(spend(c,4).resources?.featureUses?.["alchemist.reagents"]).toBe(24);
 });

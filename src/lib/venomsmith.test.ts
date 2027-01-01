@@ -15,7 +15,7 @@ it("keeps the fixed discovery and improved formula outside both quotas",()=>{
  expect(activeDiscoveries(c)).toEqual(["poison"]);
  expect(known(["laugh","acid","holy","seek"],3,"venomsmith")).toEqual(["acid","holy","seek"]);
  expect(options(c).filter(x=>x.id==="laugh")).toHaveLength(1);
- expect(plan(c,"laugh",3,2,2,true,2)?.damage).toBe("3d10+3");
+ expect(plan(c,"laugh",3,2,2,true,1)?.damage).toBe("2d10+3");
 });
 it("spends the bonus action and removes only selected doses atomically",()=>{
  const doses=[{index:0,token:"snake"},{index:2,token:"crawler"}];

@@ -1,5 +1,5 @@
 import {expect,it} from "vitest";
-import {capacity,choose,formulas,known,options,plan,prism,spend} from "./bombRolls";
+import {bombTurn,primeLimit,capacity,choose,formulas,known,options,plan,prism,spend} from "./bombRolls";
 import {defaultCharacter,normalizeCharacter,type Character} from "./character";
 import {applyRest,deriveSheet} from "./engine";
 import {BUILTIN_CONTENT as rules} from "./content";
@@ -31,13 +31,33 @@ it("supports all 18 formulae without inventing damage for utility effects",()=>{
 });
 it("uses class scaling, ability modifiers, reagent limits and overload",()=>{
  for(const [level,dice] of [[1,1],[5,2],[11,3],[17,4]]){
-  expect(plan(hero(level),"base",3,2,2,false,0)?.damage).toBe(dice+"d10+5");
+  expect(plan(hero(level),"base",3,2,2,false,0)?.damage).toBe(dice+"d10+2");
  }
  const c=choose(hero(14,"mad-bomber"),"holy");
- expect(plan(c,"holy",4,-1,5,true,5,true)).toMatchObject({damage:"10d12+3",radius:40,dc:17});
- expect(plan(c,"holy",4,2,5,true,6)).toBeNull();
- expect(spend(c,5).resources?.featureUses?.["alchemist.reagents"]).toBe(23);
+ expect(plan(c,"holy",4,-1,5,true,4,true)).toMatchObject({damage:"3d12+6d10+3",radius:35,dc:17});
+ expect(plan(c,"holy",4,2,5,true,5)).toBeNull();
+ expect(spend(c,4).resources?.featureUses?.["alchemist.reagents"]).toBe(24);
  const empty=spend(hero(1),2);
  expect(spend(empty,1)).toBe(empty);
  expect(plan(empty,"base",2,3,2,false,1)).toBeNull();
+});
+it("uses the 1.3 prime column even for multiclass characters",()=>{
+ expect(Array.from({length:20},(_,i)=>primeLimit(i+1))).toEqual([0,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5]);
+ const c={...hero(3),level:20,classLevels:[{classId:"alchemist",level:3},{classId:"fighter",level:17}]};
+ expect(spend(c,2)).toBe(c);
+ expect(plan(c,"base",-1,3,6,true,1)?.damage).toBe("2d10+1");
+ expect(plan(c,"base",4,3,6,false,1)?.damage).toBe("2d10+3");
+});
+it("separates formula dice, extra d10s and once-per-turn benefits",()=>{
+ const c=choose(hero(5),"acid");
+ expect(plan(c,"acid",3,2,3,true,2)?.damage).toBe("2d8+2d10+3");
+ const hit=bombTurn(c,"acid",true);
+ expect(hit.bombTurn?.pending).toBe("acid");
+ const done=bombTurn(spend(hit,2),"acid",false,false,2,true);
+ expect(done.bombTurn?.pending).toBeUndefined();
+ expect(spend(done,1)).toBe(done);
+ expect(plan(done,"base",3,2,3,false,0)?.damage).toBe("1d10+2");
+ const saved=normalizeCharacter(done,[rules])!;
+ expect(saved.bombTurn?.improved).toBe(true);
+ expect(applyRest(saved,deriveSheet(saved,rules),"short").bombTurn).toBeUndefined();
 });

@@ -365,6 +365,7 @@ export interface Character {
   resurrectionPotions?:number;
   vialGroups?:string[];
   lazarusUsed?:boolean;
+  bombTurn?:{formula?:boolean;pending?:string;prime?:boolean;improved?:boolean;area?:boolean};
   bombSwap?:boolean;
   alchemistPotions?:string[];
   soulVeil?:boolean;
@@ -1607,6 +1608,10 @@ export function normalizeCharacter(
     resurrectionPotions:Number.isSafeInteger(r.resurrectionPotions)?Math.max(0,r.resurrectionPotions??0):0,
     vialGroups:cleanVials(r.vialGroups),
     lazarusUsed:r.lazarusUsed===true,
+    bombTurn:r.bombTurn&&classLevels.some(x=>x.classId==="alchemist")?{
+      formula:r.bombTurn.formula===true,prime:r.bombTurn.prime===true,improved:r.bombTurn.improved===true,
+      area:r.bombTurn.area===true,pending:r.bombTurn.formula===true&&typeof r.bombTurn.pending==="string"?r.bombTurn.pending:undefined
+    }:undefined,
     bombSwap:r.bombSwap===true,
     alchemistPotions:loadPotions(r.alchemistPotions,classLevels.find(x=>x.classId==="alchemist")?.level??0,subclasses.alchemist),
     soulVeil:subclasses.rogue==="soulknife"&&rogueLevel>=13&&r.soulVeil===true,

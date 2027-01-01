@@ -1539,7 +1539,7 @@ export function applyRest(
     dynamo:restBank(character,rest==="long"),
     mutation:mutagenist(character)>=14&&rest==="long"?{...character.mutation,reselect:true}:character.mutation,
     shieldReady:bomber(character)>=10,
-    timedBombs:[],
+    bombTurn:undefined,timedBombs:[],
     medicationEnds:0,
     reprisals:[],
     cohort:rest==="long"&&character.cohort?{...character.cohort,used:undefined,temp:undefined}:character.cohort,

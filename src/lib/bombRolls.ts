@@ -58,20 +58,33 @@ export function prism(random=Math.random){
  return {type:["sav","hideg","tűz","villám","méreg","sugárzó"][a],save:[dex,con,wis][Math.floor(b/2)],rolls:[a+1,b+1]};
 }
 const signed=(x:number)=>x<0?String(x):x?"+"+x:"";
-export function plan(c:Character,id:string,int:number,ability:number,pb:number,area:boolean,cost:number,holy=false,overload=2){
+export const primeLimit=(level:number)=>level<2?0:1+[5,9,13,17].filter(n=>level>=n).length;
+export function bombTurn(c:Character,id:string,attack=false,area=false,cost=0,improved=false):Character{
+ const old=c.bombTurn;
+ return {...c,bombTurn:{
+  formula:old?.formula||id!=="base",
+  pending:attack&&id!=="base"?id:undefined,
+  prime:old?.prime||cost>0,
+  improved:old?.improved||improved,
+  area:old?.area||area
+ }};
+}
+export function plan(c:Character,id:string,int:number,ability:number,pb:number,area:boolean,cost:number,holy=false,overload=2,improve=true){
  const f=options(c).find(x=>x.id===id);
  const {level,stock}=workshop(c,int);
- if(!level||!f||!Number.isInteger(cost)||cost<0||cost>Math.min(stock,pb)||(!f.die&&cost))return null;
- const extra=level>=14&&c.subclasses?.alchemist==="mad-bomber"&&cost===pb&&[1,2].includes(overload)?overload:0;
- const dice=1+Number(id==="arcano")+Number(level>=5)+Number(level>=11)+Number(level>=17)+cost+extra;
+ if(!level||!f||!Number.isInteger(cost)||cost<0||cost>Math.min(stock,c.bombTurn?.prime?0:primeLimit(level))||(!f.die&&cost))return null;
+ const extra=level>=14&&c.subclasses?.alchemist==="mad-bomber"&&cost===primeLimit(level)&&[1,2].includes(overload)?overload:0;
+ const improved=!!f.die&&level>=5&&improve&&!c.bombTurn?.improved;
+ const dice=1+Number(id==="arcano")+(improved?1+Number(level>=11)+Number(level>=17):0);
+ const prime=cost+extra;
  const die=id==="holy"&&holy?12:f.die;
  const research=activeDiscoveries(c),guided=research.includes("guided"),precision=research.includes("precision")?(level>=11?2:1):0;
- return {f,guided,precision,attack:"1d20"+signed(ability+pb+Number(guided)),dc:8+pb+Math.max(int+precision,ability),
- damage:die?dice+"d"+die+signed(int+(area?Math.min(0,ability):ability)):"",
+ return {f,guided,precision,improved,attack:"1d20"+signed(ability+pb+(guided?level>=11?2:1:0)),dc:8+pb+Math.max(int+precision,ability),
+ damage:die?(die===10?(dice+prime)+"d10":dice+"d"+die+(prime?"+"+prime+"d10":""))+signed(area?Math.max(1,int)+Math.min(0,ability):ability):"",
  radius:id==="smoke"?10:5*(1+cost+extra)};
 }
 export function spend(c:Character,cost:number){
  const {level,stock}=workshop(c,0);
- if(!level||!Number.isInteger(cost)||cost<=0||cost>stock||cost>2+Math.floor((c.level-1)/4))return c;
- return {...c,resources:{...c.resources,featureUses:{...c.resources?.featureUses,"alchemist.reagents":stock-cost}}};
+ if(!level||!Number.isInteger(cost)||cost<=0||cost>stock||c.bombTurn?.prime||cost>primeLimit(level))return c;
+ return {...c,bombTurn:{...c.bombTurn,prime:true},resources:{...c.resources,featureUses:{...c.resources?.featureUses,"alchemist.reagents":stock-cost}}};
 }
