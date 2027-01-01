@@ -1,3 +1,4 @@
+import {groupSaves,presence} from "@/lib/lionBanner";
 import {PiratePanel} from "./PiratePanel";
 import {CohortPanel,type CohortRoll} from "./CohortPanel";
 import {useState,type Dispatch,type SetStateAction} from "react";
@@ -12,17 +13,22 @@ export function CaptainPanel({c,d,change,busy,roll,cohortRoll}:Props){
  const [id,pick]=useState("bolster"),[pending,lock]=useState(false),[last,report]=useState("");
  const n=tier(c),cha=d.abilities.cha.modifier,pb=d.proficiencyBonus,banner=c.subclasses?.captain;
  const selected=moves.find(m=>m[0]===id)??moves[0],plan=tactic(c,id,cha);
+ const [multiple,group]=useState(false),[raw,enter]=useState("");
+ const mass=banner==="lion-banner"&&n>=6&&id==="morale"&&multiple;
+ const saves=mass?groupSaves(raw):[];
+ const heroic=banner==="lion-banner"&&n>=14&&["rally","bolster"].includes(id);
  const blocked=busy||pending||c.hp.current<=0||hasIncapacitatingCondition(c.conditions);
  const ally=c.cohort,row=ally&&cohorts[ally.kind],max=row?row[2]*(n+1):0;
  const dc=8+pb+Math.max(d.abilities.str.modifier,d.abilities.dex.modifier);
  async function useMove(){
-  if(!plan||blocked)return;
+  if(!plan||blocked||mass&&!saves.length)return;
   lock(true);
   try{
-   const hit=await roll(plan.formula,selected[1]);
+   const hit=await roll(plan.formula,mass?"Magas harci szellem · "+saves.map(s=>s.name).join(", "):selected[1]);
    if(!hit)return;
    change(prev=>tactic(prev,id,cha)?.next??prev);
-   report(selected[1]+" · "+(id==="rally"?Math.max(0,hit.total)+" ÉP":hit.total));
+   report(mass?saves.map(s=>s.name+" · "+s.total+" + "+hit.total+" = "+(s.total+hit.total)).join(" / "):
+    selected[1]+" · "+(id==="rally"?Math.max(0,hit.total)+" ÉP":hit.total)+(heroic?" · A célpont jelölje a hősi ihletet, ha még nincs neki.":""));
   }finally{lock(false)}
  }
  return <details className="rounded-lg border border-amber-700/40 p-3 text-sm">
@@ -34,8 +40,20 @@ export function CaptainPanel({c,d,change,busy,roll,cohortRoll}:Props){
    </select></label>
    <p>{selected[3]} {id==="rally"&&(banner==="holy-icon"?"0 ÉP-n is használható.":"0 ÉP-n nem használható.")}</p>
    {n>=18&&["rally","bolster","morale"].includes(id)&&<small>Második szövetségest is választhatsz.</small>}
-   {banner==="lion-banner"&&n>=14&&["rally","bolster"].includes(id)&&<small>A célpont hősi ihletet is kap.</small>}
-   <button type="button" disabled={blocked||!plan} onClick={()=>void useMove()}>{selected[2]==="reaction"?"Reakció":selected[2]?"Bónuszakció":"Próba javítása"} · {plan?.formula??"Nem elérhető"}</button>
+   {heroic&&<small>Hősies vezetés · A hősi ihlet nem halmozható.</small>}
+   {c.lionRefund&&<div className="grid gap-1">
+    <strong>Parancsoló fellépés · Sikerült a javított próba?</strong>
+    <button type="button" disabled={pending} onClick={()=>change(p=>presence(p,false))}>Igen</button>
+    <button type="button" disabled={pending} onClick={()=>change(p=>presence(p,true))}>Nem · harci kocka vissza</button>
+   </div>}
+   {banner==="lion-banner"&&n>=6&&id==="morale"&&<>
+    <label><input type="checkbox" checked={multiple} onChange={e=>group(e.target.checked)}/> Magas harci szellem · közös mentő</label>
+    {mass&&<>
+     <small>Legalább két lény egyszerre rontotta el a mentőt ugyanazon hatás ellen. Magadat is megadhatod. Soronként név és dobott összeg.</small>
+     <textarea aria-label="Elrontott mentők" placeholder={"Kapitány 11\nMira 9"} value={raw} onChange={e=>enter(e.target.value)}/>
+    </>}
+   </>}
+   <button type="button" disabled={blocked||!plan||mass&&!saves.length} onClick={()=>void useMove()}>{selected[2]==="reaction"?"Reakció":selected[2]?"Bónuszakció":"Próba javítása"} · {plan?.formula??"Nem elérhető"}</button>
    {n>=5&&<button type="button" disabled={blocked||c.captainBlitz} onClick={()=>{
     change(prev=>({...prev,captainBlitz:true}));
     report("Villámparancs · 60 lábon belül a társ reakcióból mozoghat vagy egyszer támadhat."+(banner==="holy-icon"&&n>=6?" Találatra +1d6 sugárzó sebzés, félelem vagy elbájolás ellen új mentő.":""));
