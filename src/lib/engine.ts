@@ -1,3 +1,4 @@
+import {overnight,bonus as craftBonus} from "./craftsman";
 import {xeno,advanceXeno,training as xenoTraining} from "./xeno";
 import {venomLevel} from "./venomsmith";
 import {advanceRanch,rancher} from "./oozeRancher";
@@ -897,6 +898,8 @@ export function deriveSheet(
   }
   addFeatures("species", species.id, species.features, level);
   addFeatures("background", background.id, background.features, level);
+  const craftLevel=classLevelMap.craftsman??0;
+  const craftStyle=craftLevel>=2?character.craftStyle:undefined;
   const captainStyle=(classLevelMap.captain??0)>=2?character.captainStyle:undefined;
   const bannerLevel=(id:string)=>character.subclasses?.captain===id?(classLevelMap.captain??0):0;
   const rangerStyle=(classLevelMap.ranger??0)>=2?character.rangerStyle:undefined;
@@ -906,6 +909,7 @@ export function deriveSheet(
     ...(character.featIds ?? []),
     ...(character.prayers??[]).filter(k=>k.startsWith("lessons:")).map(k=>k.slice(8)).filter(id=>rules.feats.some(f=>f.id===id)),
     ...(character.fighterFightingStyleFeatIds ?? []),
+    ...(craftStyle && rules.feats.some(f=>f.id===craftStyle && f.category==="fighting-style") ? [craftStyle] : []),
     ...(captainStyle && rules.feats.some(f=>f.id===captainStyle && f.category==="fighting-style") ? [captainStyle] : []),
     ...(rangerStyle && rules.feats.some(f=>f.id===rangerStyle && f.category==="fighting-style") ? [rangerStyle] : []),
     ...(paladinStyle && rules.feats.some(f=>f.id===paladinStyle && f.category==="fighting-style") ? [paladinStyle] : []),
@@ -1293,8 +1297,11 @@ export function deriveSheet(
       ? equipmentState.shieldBonus
       : character.usingShield === true ? 2 : 0;
   const psiBulwarkSelf = fighterLevel >= 15 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorBulwarkSelf === true && (character.psiWarriorBulwarkRounds ?? 0) > 0 && !isIncapacitated && character.hp.current > 0;
+  const suit=character.equipment?.find(e=>e.equipped&&e.slot==="armor");
+  const crafted=craftLevel>=2&&!activeWildShapeForm&&suit?.masterwork&&Number.isFinite(suit.armorClass);
+  const suitBonus=crafted?Math.max(0,Math.ceil(craftBonus(craftLevel)/2)-(suit?.armorEnchantBonus??0)):0;
   const armorClass = Math.max(
-    baseArmorClass + (wild&&character.wildShield?2:0) + ((captainStyle==="defense"||paladinStyle==="defense"||rangerStyle==="defense") && wearingArmor && !activeWildShapeForm ? 1 : 0) + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
+    baseArmorClass + suitBonus + (wild&&character.wildShield?2:0) + ((craftStyle==="defense"||captainStyle==="defense"||paladinStyle==="defense"||rangerStyle==="defense") && wearingArmor && !activeWildShapeForm ? 1 : 0) + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
     barkskinOnSelf ? 17 : 0,
   ) + (psiBulwarkSelf || halfCover ? 2 : 0);
   const initiative =
@@ -1358,7 +1365,7 @@ export function deriveSheet(
           : 0;
       const characterBonus = (setValues[`save.${ability}`] ??
         abilities[ability].modifier + proficiency * proficiencyBonus + (modifiers[`save.${ability}`] ?? 0)) +
-        moonCircleConstitutionBonus;
+        moonCircleConstitutionBonus+(crafted&&craftLevel>=18?craftBonus(craftLevel):0);
       const beastBonus = activeWildShapeForm?.savingThrowBonuses?.[ability];
       return [
         ability,
@@ -1426,7 +1433,7 @@ export function deriveSheet(
     armorClass,
     initiative,
     speed,
-    paladinBlindsight:(captainStyle==="blind-fighting"||paladinStyle==="blind-fighting"||rangerStyle==="blind-fighting")?10:0,
+    paladinBlindsight:(craftStyle==="blind-fighting"||captainStyle==="blind-fighting"||paladinStyle==="blind-fighting"||rangerStyle==="blind-fighting")?10:0,
     darkvisionFeet,
     climbSpeed:bannerLevel("eagle-banner")>=6||implants.includes("climb")||activeMutagen?.extra==="climb"||rangerLevel>=6||(rogueLevel>=3&&character.subclasses?.rogue==="thief")?speed:undefined,
     feyGlamour,
@@ -1489,6 +1496,7 @@ export function applyRest(
   rest: "short" | "long",
   predictions:number[]=[],
 ): Character {
+  if(rest==="long"&&(character.projects?.length||character.craftSwap||character.equipment?.some(e=>e.temporaryCraft)))character=overnight(character);
   character=tickMutation(character,10);
   const featureUses = { ...(character.resources?.featureUses ?? {}) };
   const clericLevel = character.classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;
@@ -1624,7 +1632,7 @@ export function applyRest(
       ? {concentrationSpell:undefined} : {}),
     monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false,monkElementRounds:0,monkCloakRounds:0,monkSuperiorDefenseRounds:0,
     monkShadowStrikePending:false,monkShadowStepMeleeAdvantage:false,monkShadowDarknessMoveAvailable:false,
-    ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="captain"||x.classId==="alchemist"||x.classId==="monk"||x.classId==="paladin"||x.classId==="ranger"||x.classId==="rogue"||x.classId==="warlock"||x.classId==="sorcerer")?{
+    ...(character.classId==="monk"||character.classLevels.some(x=>x.classId==="craftsman"||x.classId==="captain"||x.classId==="alchemist"||x.classId==="monk"||x.classId==="paladin"||x.classId==="ranger"||x.classId==="rogue"||x.classId==="warlock"||x.classId==="sorcerer")?{
       monkAttacksUsed:0,monkOtherAction:false,fighterChampionTurnStarted:false,monkStunningStrikeUsedThisTurn:false,
       turnActionUsage:{action:false,bonusAction:false,reaction:false}
     }:{}),

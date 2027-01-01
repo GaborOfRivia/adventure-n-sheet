@@ -1,3 +1,5 @@
+import {Workshop} from "@/components/Workshop";
+import {level as craftTier,options as craftOptions} from "@/lib/craftsman";
 import {TowerPanel} from "@/components/TowerPanel";
 import {tower,tickWall,siege,cover as towerCover} from "@/lib/towerBanner";
 import {LionPanel} from "@/components/LionPanel";
@@ -2327,7 +2329,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   }
 
   function startCharacterTurn() {
-    if ((hasWarMagic||captainTier(character)>0||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0) return;
+    if ((hasWarMagic||craftTier(character)>0||captainTier(character)>0||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0) return;
     {setPactHit(null);setSmiteHit(null);}
 
 
@@ -2407,7 +2409,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
   function endCharacterTurn() {
     setArchPending(null);
-    if ((hasWarMagic||captainTier(character)>0||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0) return;
+    if ((hasWarMagic||craftTier(character)>0||captainTier(character)>0||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0) return;
     {setPactHit(null);setSmiteHit(null);}
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
@@ -11796,7 +11798,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                 <span className="ddb-eyebrow">DOBÁSOK</span>
                 <h3>Támadások</h3>
               </div>
-              <button type="button" className="ddb-secondary-button" disabled={(hasWarMagic||captainTier(character)>0||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0} onClick={() => {
+              <button type="button" className="ddb-secondary-button" disabled={(hasWarMagic||craftTier(character)>0||captainTier(character)>0||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0) && pendingRolls > 0} onClick={() => {
                   if(monkLevel>0){
                   sourceStrike(null);setMonkStunningHitConfirmed(false);setMonkStunningPendingSave(false);
                   setMonkDeflectCanRedirect(false);setMonkDeflectRemainingDamage(null);setMonkDeflectRedirectRoll(null);
@@ -11833,7 +11835,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
                       miracleSerum:false,
                       turnActionUsage: { action: false, bonusAction: false, reaction: false },
-                      ...(hasWarMagic||captainTier(character)>0||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),
+                      ...(hasWarMagic||craftTier(character)>0||captainTier(character)>0||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),
                     paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
                       druidWildResurgenceUsedThisTurn: false,
@@ -12440,6 +12442,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               key={character.concentrationSpell.hexTokenId??character.concentrationSpell.targetNames?.[0]??""}
               c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
+            {craftTier(character)>0&&<Workshop key={character.name} c={character} change={setCharacter}/>}
             {tower(character)>=3&&<TowerPanel key={character.name} c={character} change={setCharacter} busy={!rollReady||pendingRolls>0} ac={derived.armorClass}
               roll={(formula,label,damage)=>damage?performRoll(formula,label,"damage"):performRoll(formula,label,"check",false,"check","normal")}/>}
             {lion(character)>=3&&<LionPanel key={character.name} c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
@@ -12621,7 +12624,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                             heavy: "Nehéz", versatile: "Sokoldalú", reach: "Elérő", finesse: "Finom", light: "Könnyű",
                             thrown: "Dobható", "two-handed": "Kétkezes", "two-handed-unless-mounted": "Kétkezes (hátason kívül)", loading: "Újratöltés", ammunition: "Lőszer",
                           }[property])).join(" · ")}{attack.weaponId === "lance" && attack.usingMount ? " · Hátason" : ""}
-                          {attack.mastery && ((paladinLevel||rangerLevel||rogueLevel||captainTier(character)) && attack.weaponId && !character.captainWeapons?.includes(attack.weaponId) && !(rogueLevel&&character.rogueMastery?.includes(attack.weaponId)) && !character.rangerWeapons?.includes(attack.weaponId) && !character.paladinWeapons?.includes(attack.weaponId) &&
+                          {attack.masterwork&&attack.weaponId&&character.craftWeapons?.includes(attack.weaponId)&&craftOptions(attack,craftTier(character)).filter(([id])=>attack.extraMasteries?.slice(0,craftTier(character)>=17?2:1).includes(id)).map(([id,label])=><span key={id}> · {label} </span>)}
+                          {attack.mastery && ((paladinLevel||rangerLevel||rogueLevel||craftTier(character)||captainTier(character)) && attack.weaponId && !character.craftWeapons?.includes(attack.weaponId) && !character.captainWeapons?.includes(attack.weaponId) && !(rogueLevel&&character.rogueMastery?.includes(attack.weaponId)) && !character.rangerWeapons?.includes(attack.weaponId) && !character.paladinWeapons?.includes(attack.weaponId) &&
                             !character.fighterWeaponMasteryChoices?.includes(attack.weaponId) &&
                             !character.barbarianWeaponMasteryChoices?.includes(attack.weaponType??"")
                             ? <span> · {attack.mastery.toUpperCase()} (nincs kiválasztva)</span>

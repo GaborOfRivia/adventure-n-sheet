@@ -1,0 +1,76 @@
+import {useState,type Dispatch,type SetStateAction} from "react";
+import type {Attack,Character} from "@/lib/character";
+import {level,bonus,slots,instantLeft,craft,selectWeapon,options} from "@/lib/craftsman";
+import {hasIncapacitatingCondition} from "@/lib/engine";
+import {WEAPON_CATALOG} from "@/lib/weapons";
+import {FEATS} from "@/lib/rules";
+
+export function Workshop({c,change}:{c:Character;change:Dispatch<SetStateAction<Character>>}){
+ const n=level(c),b=bonus(n),list=c.craftWeapons??[];
+ const [name,rename]=useState(""),[cost,price]=useState(""),[key,pick]=useState("");
+ const weapons=c.attacks.filter(a=>a.weaponId&&a.attackType);
+ const w=weapons.find(a=>a.id===key)??weapons[0];
+ function patch(data:Partial<Attack>){
+  if(!w)return;
+  change(p=>({...p,attacks:p.attacks.map(a=>a.id===w.id?{...a,...data}:a)}));
+ }
+ function add(instant:boolean){
+  if(!window.confirm(instant?"Nem mágikus felszerelés, és nem fegyver, páncél, pajzs vagy főzet?":"Nem mágikus tárgy, rendelkezésre állnak a szerszámok és alapanyagok?"))return;
+  const id=crypto.randomUUID();
+  change(p=>craft(p,name,Number(cost),id,instant));rename("");price("");
+ }
+ const valid=name.trim()&&Number(cost)>0&&Number.isFinite(Number(cost));
+ const confirmRest=()=>window.confirm("Hosszú pihenő végén jársz? Új mestermunkához legalább 50 aranynyi anyagot használj fel a készletedből.");
+ return <details className="rounded-lg border border-amber-700/40 p-3 text-sm">
+  <summary className="cursor-pointer font-semibold">Mesterember · mestermunka +{b} · azonnali készítés {instantLeft(c)}/2</summary>
+  <div className="mt-2 grid gap-2 [&_select]:max-w-full [&_select]:bg-background [&_button]:rounded [&_button]:border [&_button]:p-2 [&_button:disabled]:opacity-50">
+   <details><summary>Kiképzés és fegyvermesterségek</summary>
+    <p>Egyszerű és harci fegyverek, minden kézművesszerszám, könnyű és közepes páncél, pajzs. Kezdő kasztként nehéz páncél is. Univerzális szerszámkészlet · 75 arany.</p>
+    <div className="grid gap-2">
+    {Array.from({length:slots(n)},(_,i)=><select key={i} aria-label={"Fegyver "+(i+1)} disabled={i>list.length||!!list[i]&&c.craftSwap} value={list[i]??""} onChange={e=>{
+     const id=e.target.value;change(p=>selectWeapon(p,i,id));
+    }}><option value="">Fegyvertípus {i+1}</option>{WEAPON_CATALOG.map(a=><option key={a.id} value={a.id} disabled={list.includes(a.id)}>{a.name} · {a.mastery}</option>)}</select>)}
+    <small>Hosszú pihenőnként egy csere.</small>
+    {n>=2&&<select aria-label="Harci stílus" value={c.craftStyle??""} disabled={!!c.craftStyle&&n<=(c.craftStyleLevel??0)} onChange={e=>{
+     const id=e.target.value;if(id)change(p=>({...p,craftStyle:id,craftStyleLevel:n}));
+    }}><option value="">Harci stílus</option>{FEATS.filter(f=>f.category==="fighting-style").map(f=><option key={f.id} value={f.id} disabled={c.featIds?.includes(f.id)||c.fighterFightingStyleFeatIds?.includes(f.id)||[c.captainStyle,c.paladinStyle,c.rangerStyle].includes(f.id)}>{f.name}</option>)}</select>}
+    </div>
+   </details>
+   <details><summary>Műhely · {n*10} arany / hosszú pihenő</summary>
+    <div className="grid gap-2">
+     <input placeholder="Tárgy neve" maxLength={100} value={name} onChange={e=>rename(e.target.value)}/>
+     <input type="number" min="0.01" step="0.01" placeholder="Érték aranyban" value={cost} onChange={e=>price(e.target.value)}/>
+     <button type="button" disabled={!valid||Number(cost)>50||!instantLeft(c)||c.turnActionUsage?.action||c.hp.current<=0||hasIncapacitatingCondition(c.conditions)||(c.equipment?.length??0)>=200} onClick={()=>add(true)}>Azonnali készítés · akció · legfeljebb 50 arany</button>
+     <button type="button" disabled={!valid||(c.projects?.length??0)>=100} onClick={()=>add(false)}>Éjszakai munkákhoz adás</button>
+     <small>A kész tárgy a felszerelésbe kerül. Súlyát és az anyagköltséget kézzel vezesd. Az azonnali tárgyak hosszú pihenő végén eltűnnek.</small>
+     {c.equipment?.filter(e=>e.temporaryCraft).map(e=><small key={e.id}>{e.name} · ideiglenes</small>)}
+     {c.projects?.map(j=><button type="button" key={j.id} onClick={()=>change(p=>({...p,projects:p.projects?.map(x=>x.id===j.id?{...x,paused:!x.paused}:x)}))}>{j.name} · még {j.left/100} arany · {j.paused?"Folytatás":"Szüneteltetés"}</button>)}
+    </div>
+   </details>
+   <details><summary>Mestermunkák · fegyver +{b}{n>=2&&" · páncél +"+Math.ceil(b/2)}</summary>
+    <div className="grid gap-2">
+    {!w?<small>Először adj hozzá egy fegyvert a támadásaidhoz.</small>:<>
+     <select aria-label="Mestermunka fegyver" value={w.id} onChange={e=>pick(e.target.value)}>{weapons.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select>
+     {!w.masterwork?<button type="button" onClick={()=>{if(confirmRest())patch({masterwork:true,masterworkActive:true})}}>Fegyver fejlesztése · 50+ arany</button>:<>
+      <label><input type="checkbox" checked={w.masterworkActive!==false} onChange={e=>patch({masterworkActive:e.target.checked})}/> +{b} támadásra és sebzésre az eredeti bónusz helyett</label>
+      {n>=5&&<select aria-label="Hajtogatott acél" value={w.damageType} onChange={e=>patch({damageType:e.target.value})}>
+       {[...new Set([w.damageType,"zúzó","hideg","tűz","villám","szúró","vágó"])].map(t=><option key={t} disabled={w.extraMasteries?.some(id=>id&&!options({...w,damageType:t},n).some(([x])=>x===id))}>{t}</option>)}
+      </select>}
+      {Array.from({length:n>=17?2:1},(_,i)=><select key={i} aria-label={"Mesterség "+(i+2)} value={w.extraMasteries?.[i]??""} disabled={i===1&&!w.extraMasteries?.[0]} onChange={e=>{
+       const id=e.target.value;if(!id||!confirmRest())return;
+       const next=[...w.extraMasteries??[]];next[i]=id;patch({extraMasteries:next});
+      }}><option value="">Mesterség {i+2}</option>{options(w,n).map(([id,label])=><option key={id} value={id} disabled={w.extraMasteries?.includes(id)}>{label}</option>)}</select>)}
+      <small>A mesterségek hatásait kézzel alkalmazd. A sebzésképletbe írt mágikus bónuszt külön távolítsd el.</small>
+     </>}
+    </>}
+    {n>=2&&<>
+     {!c.equipment?.some(e=>e.slot==="armor")&&<small>A felszerelésben adj hozzá egy páncélt.</small>}
+     {c.equipment?.filter(e=>e.slot==="armor").map(e=>e.masterwork?<label key={e.id}>{e.name} · AC-ben már szereplő mágikus bónusz <select value={e.armorEnchantBonus??0} onChange={ev=>{
+      const value=Number(ev.target.value);change(p=>({...p,equipment:p.equipment?.map(x=>x.id===e.id?{...x,armorEnchantBonus:value}:x)}));
+     }}>{[0,1,2,3].map(x=><option key={x}>{x}</option>)}</select></label>:<button key={e.id} type="button" disabled={!e.armorClass} onClick={()=>{if(confirmRest())change(p=>({...p,equipment:p.equipment?.map(x=>x.id===e.id?{...x,masterwork:true}:x)}))}}>{e.name} fejlesztése · 50+ arany</button>)}
+    </>}
+    </div>
+   </details>
+  </div>
+ </details>;
+}
