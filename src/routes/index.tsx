@@ -1,3 +1,5 @@
+import {DaggerPanel} from "@/components/DaggerPanel";
+import {daggerTier,startDagger,endDagger,evade} from "@/lib/daggermark";
 import {CaptainPanel} from "@/components/CaptainPanel";
 import {recover as recoverCaptain,tier as captainTier} from "@/lib/captain";
 import {alchemistLevel} from "@/lib/brewing";
@@ -442,7 +444,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const alchemyLevel=alchemistLevel(character);
   const alchemyBlocked=character.hp.current<=0||hasIncapacitatingCondition(character.conditions);
   function incomingDamage(){
-    const saved=alchemistDamage(alchemyLevel,hpAmount,alchemyDefense,alchemyBlocked);
+    const saved=daggerTier(character)>=10&&alchemyDefense!=="own"
+      ?evade(hpAmount,alchemyDefense,alchemyBlocked)
+      :alchemistDamage(alchemyLevel,hpAmount,alchemyDefense,alchemyBlocked);
     return incoming(character,hunterType,saved);
   }
   const [rogueDefense,setRogueDefense]=useState("");
@@ -2346,7 +2350,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     );
     const gainsInspiration = isChampion && fighterLevel >= 10 && character.combatActive === true && character.heroicInspiration !== true;
     setCharacter((current) => ({
-      ...tickMutation(current),miracleSerum:false,bombTurn:undefined,timedBombs:startTimers(current),captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
+      ...tickMutation(current),...startDagger(current),miracleSerum:false,bombTurn:undefined,timedBombs:startTimers(current),captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
       realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false,
         paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
       hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,
@@ -2388,7 +2392,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if (character.fighterChampionTurnStarted !== true) return;
     setPendingSpellDamage(p=>p?.maximized?{...p,maximized:false}:p);
     setSteelWindStrike(p=>p?.maximized?{...p,maximized:false}:p);
-    setCharacter((current) => ({ ...current,portentUsed:false,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
+    setCharacter((current) => ({ ...current,...endDagger(current),portentUsed:false,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
       ...(current.concentrationSpell?.thrallHit?{concentrationSpell:{...current.concentrationSpell,thrallHit:false}}:{}),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
@@ -5751,7 +5755,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               <label><input type="checkbox" disabled={!hunterType||character.turnActionUsage?.reaction||character.hp.current<=0||hasIncapacitatingCondition(character.conditions)}
                 checked={hunterReact} onChange={e=>setHunterReact(e.target.checked)}/>Fejlett védelem · Reakció · Teljes sebzést adj meg</label>)}
           </>}
-          {alchemyLevel>=7&&<label>Alkimista · teljes sebzést adj meg
+          {(alchemyLevel>=7||daggerTier(character)>=10)&&<label>Elkerülés · teljes sebzést adj meg
             <select value={alchemyDefense} onChange={e=>{setAlchemyDefense(e.target.value);setRogueDefense("")}}>
               <option value="">Normál sebzés</option>
               <option disabled={alchemyBlocked} value="success">Elkerülés · sikeres felező Ügyesség-mentő (0)</option>
@@ -11773,7 +11777,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       : (current.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0);
                     const rageOfTheGodsExpired = current.barbarianZealotRageOfTheGodsActive === true && rageOfTheGodsRoundsElapsed >= 10;
                     return {
-                      ...tickMutation(current),bombTurn:undefined,timedBombs:startTimers(current),captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
+                      ...tickMutation(current),...startDagger(current),bombTurn:undefined,timedBombs:startTimers(current),captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
                       barbarianZealotRageOfTheGodsRoundsElapsed: rageOfTheGodsRoundsElapsed,
                       ...(rageOfTheGodsExpired ? { barbarianZealotRageOfTheGodsActive: false } : {}),
                       barbarianRageActive: rageTurn.active,
@@ -12395,6 +12399,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               key={character.concentrationSpell.hexTokenId??character.concentrationSpell.targetNames?.[0]??""}
               c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
+            {daggerTier(character)>=3&&<DaggerPanel key={character.name} c={character} d={derived} change={setCharacter}
+              busy={!rollReady||pendingRolls>0} names={targets.map(x=>x.name)}
+              weapons={strikes.filter(w=>!!w.weaponId&&w.id!==fistId&&w.weaponId!=="psychic-blade")}
+              roll={w=>w?performRoll("1d20"+signed(attackBonus(character,w)),"Megelőző csapás · "+w.name,"attack",false,"attack."+w.ability,undefined,true,false,false,championCriticalThreshold(fighterLevel,character.subclasses?.fighter,isChampionCriticalEligibleAttack(w))??20)
+                :performRoll("1d20"+signed(derived.skills.stealth.bonus),"Rejtőzés · Tőrjel","skill",false,"skill.stealth")}/>}
             {captainTier(character)>0&&<CaptainPanel cohortRoll={async(formula,label,kind,mode,critical)=>{
               if(!rollReady||pendingRolls>0||!reserveResource("cohort-roll"))return null;
               setPendingRolls(n=>n+1);
