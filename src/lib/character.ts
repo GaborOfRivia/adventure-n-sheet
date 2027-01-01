@@ -339,6 +339,10 @@ export interface Character {
   holyWard?:DamageType;
   radiantUsed?:boolean;
   eagleEyeUsed?:boolean;
+  lionHit?:"critical"|"normal";
+  lionRefund?:boolean;
+  lionTarget?:string;
+  lionGuard?:string;
   captainLeader?:boolean;
   captainBlitz?:boolean;
   captainStrike?:boolean;
@@ -1765,6 +1769,10 @@ export function normalizeCharacter(
     holyWard:cap>=10&&subclasses.captain==="holy-icon"&&r.holyWard&&DAMAGE_TYPES.slice(3).includes(r.holyWard)?r.holyWard:undefined,
     radiantUsed:r.radiantUsed===true,
     eagleEyeUsed:cap>=3&&subclasses.captain==="eagle-banner"&&r.eagleEyeUsed===true,
+    lionHit:cap>=3&&subclasses.captain==="lion-banner"&&(r.lionHit==="critical"||r.lionHit==="normal")?r.lionHit:undefined,
+    lionRefund:cap>=3&&subclasses.captain==="lion-banner"&&r.lionRefund===true,
+    lionTarget:cap>=3&&subclasses.captain==="lion-banner"&&typeof r.lionTarget==="string"?r.lionTarget.trim().slice(0,80):undefined,
+    lionGuard:cap>=10&&subclasses.captain==="lion-banner"&&typeof r.lionGuard==="string"?r.lionGuard.trim().slice(0,80):undefined,
     captainLeader:!!cap&&r.captainLeader===true,
     captainBlitz:cap>=5&&r.captainBlitz===true,
     captainStrike:cap>=11&&r.captainStrike===true,

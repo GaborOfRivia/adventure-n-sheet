@@ -69,7 +69,7 @@ export const banners=[
  f(3,"challenge","Kihívás","Közelharci fegyveres vagy pusztakezes találathoz adj egy harci kocka sebzést. A következő köröd kezdetéig, amíg 5 lábon belül vagy, a célpont hátránnyal támad másokat.","bonus"),
  f(6,"morale","Magas harci szellem","Ha többen ugyanazt a mentőt rontjátok el, a Lelkesítés egy kockával minden érintettnek segíthet, téged is beleértve."),
  f(10,"gambit","Bosszúálló csel","A kihívott ellenfél találatakor ellenállást kapsz a támadás sebzésére és visszatámadhatsz fegyverrel vagy puszta kézzel.","reaction"),
- f(14,"hero","Hősies vezetés","A Megerősítés és a Buzdítás hősi ihletet is ad.")),
+ f(14,"hero","Hősies vezetés","A Megerősítés és a Buzdítás célpontja hősi ihletet kap, ha még nincs neki.")),
  sub("tower-banner","Toronylobogó",
  f(3,"wall","Vasfal","Nehéz páncélban egy kockáért a következő egy percen belüli első találat ellen a dobott értékkel növeld az AC-det. Cselekvőképtelenül véget ér.","bonus"),
  f(3,"defense","Ostromvédelem","Közelharci fegyvermesterségedet Lökésre vagy Lassításra cserélheted. Fél- vagy háromnegyedes fedezékből +2 távolsági támadásra."),
@@ -112,7 +112,7 @@ export function tactic(c:Character,id:string,cha:number){
  const next=setDice(c,remaining(c)-1);
  const usage={action:false,bonusAction:false,reaction:false,...c.turnActionUsage};
  if(move[2])usage[move[2]]=true;
- return {formula,next:{...next,turnActionUsage:usage,captainLeader:id==="leader"||c.captainLeader}};
+ return {formula,next:{...next,turnActionUsage:usage,lionRefund:id==="leader"&&n>=3&&c.subclasses?.captain==="lion-banner"||c.lionRefund,captainLeader:id==="leader"||c.captainLeader}};
 }
 
 export type Mark={name:string;expires:boolean};

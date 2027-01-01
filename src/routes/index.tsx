@@ -1,3 +1,6 @@
+import {LionPanel} from "@/components/LionPanel";
+import {lion,lionHit} from "@/lib/lionBanner";
+import {eligible as lionWeapon} from "@/lib/dragonBanner";
 import {pirate,pirateTurn,recordAttack} from "@/lib/jollyRoger";
 import {HolyPanel} from "@/components/HolyPanel";
 import {holyStart,holyTier} from "@/lib/holyIcon";
@@ -470,11 +473,13 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   function applyHpChange(type: "damage" | "healing") {
     if (!validHpAmount || !hpDialog.current?.open) return;
     const adjusted=type==="damage"?incomingDamage():hpAmount;
-    const amount=adjusted===hpAmount&&type==="damage"&&character.dynamo?.counter&&window.confirm("Az Ellenkisüléssel kivédett varázslat sebzése? Csak akkor felezd, ha még nem alkalmaztál ellenállást.")?Math.floor(hpAmount/2):adjusted;
+    const guard=type==="damage"&&character.lionGuard&&window.confirm(character.lionGuard+" kihívott ellenfél találata? A Bosszúálló csel ellenállása csak erre a támadásra érvényes.");
+    const amount=guard&&adjusted===hpAmount?Math.floor(hpAmount/2):adjusted===hpAmount&&type==="damage"&&character.dynamo?.counter&&window.confirm("Az Ellenkisüléssel kivédett varázslat sebzése? Csak akkor felezd, ha még nem alkalmaztál ellenállást.")?Math.floor(hpAmount/2):adjusted;
     const applyChange=(current:Character)=>type==="damage"&&rogueLevel>=5&&rogueDefense?rogueDamage(current,maxHp,amount,rogueDefense):type==="damage"&&hunterTier>=15?hunterDamage(current,maxHp,amount,hunterType,hunterReact):adjustHitPoints(current, maxHp, type, amount);
     const preview=applyChange(character);
     const protect=type==="damage"&&preventZero(character,preview,maxHp)!==preview&&window.confirm("Nekromantikus szervek · 0 helyett "+Math.min(maxHp,2*xeno(character))+" ÉP-re kerülsz. Felhasználod?");
     setCharacter(current=>protect?preventZero(current,applyChange(current),maxHp):applyChange(current));
+    if(guard)setCharacter(prev=>({...prev,lionGuard:undefined}));
     hpDialog.current.close();
   }
   const [obr, setObr] = useState<OBR | null>(null);
@@ -2361,7 +2366,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     );
     const gainsInspiration = isChampion && fighterLevel >= 10 && character.combatActive === true && character.heroicInspiration !== true;
     setCharacter((current) => ({
-      ...tickMutation(current),...startDagger(current),...holyStart(current),...pirateTurn(current,true),dragonBanner:tickDragon(current),miracleSerum:false,bombTurn:undefined,timedBombs:startTimers(current),eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
+      ...tickMutation(current),...startDagger(current),...holyStart(current),...pirateTurn(current,true),lionTarget:undefined,lionHit:undefined,lionGuard:undefined,lionRefund:false,dragonBanner:tickDragon(current),miracleSerum:false,bombTurn:undefined,timedBombs:startTimers(current),eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
       realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false,
         paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
       hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,
@@ -2403,7 +2408,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if (character.fighterChampionTurnStarted !== true) return;
     setPendingSpellDamage(p=>p?.maximized?{...p,maximized:false}:p);
     setSteelWindStrike(p=>p?.maximized?{...p,maximized:false}:p);
-    setCharacter((current) => ({ ...current,...endDagger(current),...pirateTurn(current,false),dragonBanner:endDragon(current),portentUsed:false,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
+    setCharacter((current) => ({ ...current,...endDagger(current),...pirateTurn(current,false),lionHit:undefined,dragonBanner:endDragon(current),portentUsed:false,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
       ...(current.concentrationSpell?.thrallHit?{concentrationSpell:{...current.concentrationSpell,thrallHit:false}}:{}),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
@@ -4917,6 +4922,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         {high:window.confirm("Magaslati előny · legalább 15 lábbal a célpont fölött vagy?"),far:false}:undefined,
     );
     if (result) {
+      if(lion(character)>=3)setCharacter(prev=>({...prev,lionHit:lionHit(attack,result.natural,criticalThreshold??20)}));
       if(pirate(character)>=3)setCharacter(prev=>recordAttack(prev,attack,!!throwMode[attack.id],result.natural));
       if(mark){setCharacter(prev=>vow(prev,mark));clearVowChoice();}
       if(!vengeanceReaction&&isReactionAttack&&attack.attackType==="melee"&&vengeance(character,7)&&result.natural!==1&&window.confirm("Találó alkalmi támadás volt? A Könyörtelen bosszúálló hatását alkalmazod?")){
@@ -11798,7 +11804,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       : (current.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0);
                     const rageOfTheGodsExpired = current.barbarianZealotRageOfTheGodsActive === true && rageOfTheGodsRoundsElapsed >= 10;
                     return {
-                      ...tickMutation(current),...startDagger(current),...holyStart(current),...pirateTurn(current,true),dragonBanner:tickDragon(current),bombTurn:undefined,timedBombs:startTimers(current),eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
+                      ...tickMutation(current),...startDagger(current),...holyStart(current),...pirateTurn(current,true),lionTarget:undefined,lionHit:undefined,lionGuard:undefined,lionRefund:false,dragonBanner:tickDragon(current),bombTurn:undefined,timedBombs:startTimers(current),eagleEyeUsed:false,captainLeader:false,captainBlitz:false,captainStrike:false,xeno:advanceXeno(current),ranch:advanceRanch(current,6),
                       barbarianZealotRageOfTheGodsRoundsElapsed: rageOfTheGodsRoundsElapsed,
                       ...(rageOfTheGodsExpired ? { barbarianZealotRageOfTheGodsActive: false } : {}),
                       barbarianRageActive: rageTurn.active,
@@ -12420,6 +12426,15 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               key={character.concentrationSpell.hexTokenId??character.concentrationSpell.targetNames?.[0]??""}
               c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
+            {lion(character)>=3&&<LionPanel key={character.name} c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
+              targets={targets.map(t=>t.name)} weapons={strikes.filter(lionWeapon)}
+              damage={(formula,label,critical)=>performRoll(formula,label,"damage",critical)}
+              attack={async(w,label)=>{
+                const limit=championCriticalThreshold(fighterLevel,character.subclasses?.fighter,isChampionCriticalEligibleAttack(w))??20;
+                const result=await performRoll("1d20"+signed(attackBonus(character,w)),label,"attack",false,"attack."+w.ability,undefined,true,false,false,limit);
+                if(result)setPendingCritical(prev=>({...prev,[w.id]:(result.natural??0)>=limit}));
+                return result;
+              }}/>}
             {eagleLevel(character)>=3&&<EaglePanel key={character.name} c={character} change={setCharacter}
               climb={derived.climbSpeed??0} busy={!rollReady||pendingRolls>0} weapons={strikes.filter(eagleWeapon)}
               roll={(formula,label)=>performRoll(formula,label,"check",false,"check","normal")}
