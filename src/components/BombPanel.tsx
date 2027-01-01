@@ -1,3 +1,4 @@
+import {charges,useXeno} from "@/lib/xeno";
 import {bomber,clearTimer,delay,powder,resultText,shield,shields,uses} from "@/lib/madBomber";
 import type {DamageType} from "@/lib/character";
 import {bank,expend} from "@/lib/dynamo";
@@ -37,7 +38,8 @@ export function BombPanel({c,d,busy,change,roll}:Props){
  const {f,dc,attack,damage,radius}=p;
  const black=f.id==="powder",left=uses(c,int.modifier);
  const blocked=busy||pending||!due&&(c.hp.current<=0||hasIncapacitatingCondition(c.conditions));
- const needsUse=black&&!due&&!left;
+ const sleeping=f.id==="sleep",sleepLeft=charges(c,"sleep",int.modifier);
+ const needsUse=black&&!due&&!left||sleeping&&!sleepLeft;
  const cells=bank(c)?.cells??[];
  const arc=f.id==="arcano";
  const empty=!cells[cell]||cells[cell].spent;
@@ -77,6 +79,7 @@ export function BombPanel({c,d,busy,change,roll}:Props){
    if(kind==="attack"){
     const hit=await roll(attack,name,"attack");
     if(hit){
+     if(sleeping)change(prev=>useXeno(prev,"sleep",int.modifier));
      if(black){change(prev=>powder(prev,int.modifier));arm(true)}
      if(arc){change(prev=>expend(prev,cell));arm(true)}
      if(bow)change(prev=>specialBonus(prev,"bow"));
@@ -131,6 +134,11 @@ export function BombPanel({c,d,busy,change,roll}:Props){
     </select>}
     {!!f.die&&<select aria-label="Reagensek" value={cost} onChange={e=>setAmount(Number(e.target.value))}>{Array.from({length:max+1},(_,i)=><option key={i} value={i}>{i} reagens</option>)}</select>}
    </div>
+   {sleeping&&<div>Altatóbomba · {sleepLeft}/{Math.max(1,int.modifier)}
+    {area&&<button type="button" disabled={blocked||needsUse||cone&&noBonus} onClick={()=>{
+     change(prev=>useXeno(cone?specialBonus(prev,"cone"):prev,"sleep",int.modifier));report("Altatóbomba · Bölcsesség NF "+dc);
+    }}>Területi használat</button>}
+   </div>}
    {black&&<small>Feketelőporos bomba · {left}/{Math.max(1,int.modifier)} használat</small>}
    {mad>=14&&cost===pb&&<label>Túltöltés <select value={extra} onChange={e=>setExtra(Number(e.target.value))}>{[0,1,2].map(x=><option key={x} value={x}>+{x} ingyenes kocka</option>)}</select></label>}
    {mad>=6&&!due&&mode==="area"&&<details><summary className="cursor-pointer">Időzítés · 1–100 kör</summary>
@@ -155,7 +163,7 @@ export function BombPanel({c,d,busy,change,roll}:Props){
     {romance.map(x=><label key={x}><input type="checkbox" checked={choices.includes(x)} onChange={e=>setChoices(e.target.checked?[...choices,x]:choices.filter(y=>y!==x))}/> {x}</label>)}
     <button type="button" disabled={blocked||cone&&noBonus||enhanceCharm(c,choices)===c} onClick={()=>void applyCharm()}>Alkímiai románc · {choices.length} reagens</button>
    </div>}
-   {cone&&!damage&&<button type="button" disabled={blocked||noBonus} onClick={()=>change(prev=>specialBonus(prev,"cone"))}>Kúp használata erősítés nélkül</button>}
+   {cone&&!sleeping&&!damage&&<button type="button" disabled={blocked||noBonus} onClick={()=>change(prev=>specialBonus(prev,"cone"))}>Kúp használata erősítés nélkül</button>}
    <output>{last}</output>
    {charm>=3&&<details><summary className="cursor-pointer">Szerelembűvölő · Szívtipró</summary>
     {["deception","persuasion"].map((key,i)=>{

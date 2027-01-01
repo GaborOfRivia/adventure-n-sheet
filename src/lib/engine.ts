@@ -1,3 +1,4 @@
+import {xeno,advanceXeno,training as xenoTraining} from "./xeno";
 import {venomLevel} from "./venomsmith";
 import {advanceRanch,rancher} from "./oozeRancher";
 import {mutagenist,scoreAfter,tickMutation} from "./mutagenist";
@@ -833,7 +834,8 @@ export function deriveSheet(
     : null;
   const gloom=character.subclasses?.ranger==="gloom-stalker"?(classLevelMap.ranger??0):0;
   const timedSelf=(id:string)=>character.activeSpellEffects?.some(e=>e.spellId===id&&e.targetIsSelf&&e.remainingSeconds>0);
-  const darkvisionFeet = Math.max((shadowDarkvision ?? baseDarkvision)+(gloom>=3?60:0),timedSelf("darkvision")?150:0);
+  const implants=xeno(character)?character.xeno?.grafts??[]:[];
+  const darkvisionFeet = Math.max(implants.includes("eyes")?60:0,(shadowDarkvision ?? baseDarkvision)+(gloom>=3?60:0),timedSelf("darkvision")?150:0);
   const activeWildShapeForm = character.activeWildShapeFormId
     ? character.wildShapeForms?.find((form) => form.id === character.activeWildShapeFormId)
     : undefined;
@@ -1078,6 +1080,8 @@ export function deriveSheet(
     modifiers["skill.nature"] = (modifiers["skill.nature"] ?? 0) + wisdomBonus;
   }
 
+  const trainedXeno=character.xeno?.skill;
+  if(xeno(character)&&trainedXeno&&xenoTraining.includes(trainedXeno)&&!skillProficiencies[trainedXeno])skillProficiencies[trainedXeno]=1;
   const trained=mutLevel?character.mutation?.skill:undefined;
   if(trained&&!skillProficiencies[trained])skillProficiencies[trained]=1;
   const research=activeDiscoveries(character);
@@ -1264,7 +1268,7 @@ export function deriveSheet(
     ? Math.max(activeWildShapeForm.armorClass, moonCircleArmorClass)
     : undefined;
   const baseArmorClass = character.acOverride ??
-    (wildShapeArmorClass ?? setValues["ac"] ?? calculatedBaseArmorClass);
+    (wildShapeArmorClass ?? setValues["ac"] ?? (implants.includes("hide")?Math.max(calculatedBaseArmorClass,13+abilities.dex.modifier+(modifiers["ac"]??0)):calculatedBaseArmorClass));
   const shieldOfFaithOnSelf =
     (character.concentrationSpell?.spellId === "shield-of-faith" && character.concentrationSpell.targetIsSelf === true) ||
     character.warGodsBlessing?.shieldOfFaith?.targetIsSelf === true;
@@ -1310,7 +1314,7 @@ export function deriveSheet(
   const angel=character.subclasses?.paladin==="oath-of-vengeance" && (classLevelMap.paladin??0)>=20 && !!character.angelRounds;
   const canHover = starryDragonFlySpeed > 0 || angel;
   const stride=attuned&&monkLevel>=11?speed:0;
-  const swimSpeed=Math.max(character.prayers?.includes("depths")?speed:0,mutations.includes("water")?2*speed:0,stride,swimSpeedValue,rangerLevel>=6?speed:0)||undefined;
+  const swimSpeed=Math.max(implants.includes("swim")?speed:0,character.prayers?.includes("depths")?speed:0,mutations.includes("water")?2*speed:0,stride,swimSpeedValue,rangerLevel>=6?speed:0)||undefined;
   const psiFlySpeed = fighterLevel >= 7 && character.subclasses?.fighter === "psi-warrior" && character.psiWarriorLeapActive === true ? speed * 2 : 0;
   const flySpeed = Math.max(dragon>=14&&character.wingRounds?60:0,mutations.includes("flight")?speed:0,flySpeedValue, psiFlySpeed,stride,angel?60:0) || undefined;
   const hitPointsMax =
@@ -1407,7 +1411,7 @@ export function deriveSheet(
     speed,
     paladinBlindsight:(paladinStyle==="blind-fighting"||rangerStyle==="blind-fighting")?10:0,
     darkvisionFeet,
-    climbSpeed:activeMutagen?.extra==="climb"||rangerLevel>=6||(rogueLevel>=3&&character.subclasses?.rogue==="thief")?speed:undefined,
+    climbSpeed:implants.includes("climb")||activeMutagen?.extra==="climb"||rangerLevel>=6||(rogueLevel>=3&&character.subclasses?.rogue==="thief")?speed:undefined,
     feyGlamour,
     ironMindChoice,
     rangerBlindsight:rangerLevel>=18?30:0,
@@ -1530,6 +1534,7 @@ export function applyRest(
     timedBombs:[],
     medicationEnds:0,
     reprisals:[],
+    xeno:advanceXeno(character,true),
     ranch:advanceRanch(character,rest==="long"?28800:3600,rest==="long"),
     vialGroups:rest==="long"?[]:character.vialGroups,
     lazarusUsed:rest==="long"?false:character.lazarusUsed,

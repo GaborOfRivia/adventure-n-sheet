@@ -1,3 +1,5 @@
+import {XenoPanel} from "@/components/XenoPanel";
+import {advanceXeno,xeno,preventZero} from "@/lib/xeno";
 import {VenomPanel} from "@/components/VenomPanel";
 import {venomLevel,purgePoison} from "@/lib/venomsmith";
 import {OozePanel} from "@/components/OozePanel";
@@ -448,7 +450,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if (!validHpAmount || !hpDialog.current?.open) return;
     const adjusted=type==="damage"?incoming(character,hunterType,hpAmount):hpAmount;
     const amount=adjusted===hpAmount&&type==="damage"&&character.dynamo?.counter&&window.confirm("Az Ellenkisüléssel kivédett varázslat sebzése? Csak akkor felezd, ha még nem alkalmaztál ellenállást.")?Math.floor(hpAmount/2):adjusted;
-    setCharacter(current => type==="damage"&&rogueLevel>=5&&rogueDefense?rogueDamage(current,maxHp,amount,rogueDefense):type==="damage"&&hunterTier>=15?hunterDamage(current,maxHp,amount,hunterType,hunterReact):adjustHitPoints(current, maxHp, type, amount));
+    const applyChange=(current:Character)=>type==="damage"&&rogueLevel>=5&&rogueDefense?rogueDamage(current,maxHp,amount,rogueDefense):type==="damage"&&hunterTier>=15?hunterDamage(current,maxHp,amount,hunterType,hunterReact):adjustHitPoints(current, maxHp, type, amount);
+    const preview=applyChange(character);
+    const protect=type==="damage"&&preventZero(character,preview,maxHp)!==preview&&window.confirm("Nekromantikus szervek · 0 helyett "+Math.min(maxHp,xeno(character))+" ÉP-re kerülsz. Felhasználod?");
+    setCharacter(current=>protect?preventZero(current,applyChange(current),maxHp):applyChange(current));
     hpDialog.current.close();
   }
   const [obr, setObr] = useState<OBR | null>(null);
@@ -2331,7 +2336,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     );
     const gainsInspiration = isChampion && fighterLevel >= 10 && character.combatActive === true && character.heroicInspiration !== true;
     setCharacter((current) => ({
-      ...tickMutation(current),ranch:advanceRanch(current,6),
+      ...tickMutation(current),xeno:advanceXeno(current),ranch:advanceRanch(current,6),
       realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false,
         paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
       hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,
@@ -11749,7 +11754,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       : (current.barbarianZealotRageOfTheGodsRoundsElapsed ?? 0);
                     const rageOfTheGodsExpired = current.barbarianZealotRageOfTheGodsActive === true && rageOfTheGodsRoundsElapsed >= 10;
                     return {
-                      ...tickMutation(current),ranch:advanceRanch(current,6),
+                      ...tickMutation(current),xeno:advanceXeno(current),ranch:advanceRanch(current,6),
                       barbarianZealotRageOfTheGodsRoundsElapsed: rageOfTheGodsRoundsElapsed,
                       ...(rageOfTheGodsExpired ? { barbarianZealotRageOfTheGodsActive: false } : {}),
                       barbarianRageActive: rageTurn.active,
@@ -12373,6 +12378,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
             {character.classLevels.some(x=>x.classId==="alchemist")&&<BombPanel key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0} roll={(formula,label,kind,crit,target)=>performRoll(formula,label,kind,crit,target??kind,kind==="check"?"normal":undefined)}/>}
             {character.classLevels.some(x=>x.classId==="alchemist")&&<Discoveries key={character.name} c={character} change={setCharacter} int={derived.abilities.int.modifier} pb={derived.proficiencyBonus}/>}
+            {xeno(character)>0&&<XenoPanel key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0}
+             roll={(formula,label,kind,crit,target,advantage)=>performRoll(formula,label,kind,crit,target??kind,advantage?"advantage":undefined,false,target!=="golem")}/>}
             {venomLevel(character)>0&&<VenomPanel key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={(formula,label,kind,target)=>performRoll(formula,label,kind,false,target??kind,kind==="skill"?"advantage":undefined)}/>}
             {rancher(character)>0&&<OozePanel key={character.name} c={character} d={derived} change={setCharacter} busy={!rollReady||pendingRolls>0}

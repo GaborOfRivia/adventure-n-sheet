@@ -45,6 +45,7 @@ export function options(c:Character){
  const n=alchemistLevel(c),sub=c.subclasses?.alchemist;
  const ids=known(c.bombFormulas,n,sub);
  const list=formulas.filter(f=>ids.includes(f.id));
+ if(n>=3&&sub==="xenoalchemist")list.push(entry("sleep","Altatóbomba",0,"",wis,"Találat vagy sikertelen mentő után a célpont a következő köre végéig cselekvőképtelen. Akkor újra ment, kudarcra egy percre eszméletlen. Sebzés vagy 5 lábon belüli felrázás akcióval megszünteti. Aki nem alszik vagy kimerülésre immunis, automatikusan ment. Siker után 24 óráig védett."));
  if(n>=3&&sub==="ooze-rancher")list.push(entry("slime","Nyálkabomba",0,"","","A célpont vagy a területen lévő összes lény egy percig nem használhat bónuszakciót, rohanást, visszavonulást vagy kitérést. Használat akcióval eltávolítható."));
  if(n>=3&&sub==="mad-bomber")list.push(entry("powder","Feketelőporos bomba",12,"tűz",dex,"A tűzellenállást figyelmen kívül hagyja. A tűzimmunitás ellenállássá válik."));
  if(n>=6&&sub==="dynamo-engineer")list.push(entry("arcano","Arkán bomba",12,"erő",dex,"Egy töltött dinamót igényel. A sebzés egy további d12-t tartalmaz."));

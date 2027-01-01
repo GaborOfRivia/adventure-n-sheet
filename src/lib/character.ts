@@ -1,3 +1,4 @@
+import {cleanXeno,type Xeno} from "./xeno";
 import {loadReprisals,type Reprisal} from "./venomsmith";
 import {cleanRanch,type Ranch} from "./oozeRancher";
 import {cleanMutation,type MutationState} from "./mutagenist";
@@ -345,6 +346,7 @@ export interface Character {
   studySwap?:boolean;
   dynamo?:DynamoState;
   reprisals?:Reprisal[];
+  xeno?:Xeno;
   ranch?:Ranch;
   mutation?:MutationState;
   blastShield?:DamageType;
@@ -1583,6 +1585,7 @@ export function normalizeCharacter(
     studySpent:[1,2].filter(l=>Array.isArray(r.studySpent)&&r.studySpent.includes(l)),
     studySwap:r.studySwap===true,
     dynamo:subclasses.alchemist==="dynamo-engineer"?loadDynamo(classLevels.find(x=>x.classId==="alchemist")?.level??0,r.dynamo,r.resources?.featureUses?.[dynamoKey],contentPacks.flatMap(p=>p.spells)):undefined,
+    xeno:subclasses.alchemist==="xenoalchemist"?cleanXeno(r.xeno,classLevels.find(x=>x.classId==="alchemist")?.level??0):undefined,
     ranch:subclasses.alchemist==="ooze-rancher"?cleanRanch(r.ranch,classLevels.find(x=>x.classId==="alchemist")?.level??0):undefined,
     mutation:subclasses.alchemist==="mutagenist"?cleanMutation(r.mutation,classLevels.find(x=>x.classId==="alchemist")?.level??0):undefined,
     blastShield:subclasses.alchemist==="mad-bomber"&&r.blastShield&&shields.includes(r.blastShield)?r.blastShield:undefined,
