@@ -1,4 +1,5 @@
 import {worn} from "./forge";
+import {guildSpells,isMaester,recharge} from "./guild";
 import {overnight,bonus as craftBonus} from "./craftsman";
 import {xeno,advanceXeno,training as xenoTraining} from "./xeno";
 import {venomLevel} from "./venomsmith";
@@ -941,6 +942,7 @@ export function deriveSheet(
     const extraCantrip = rules.spells.find((spell) => spell.id === character.divineOrderCantripId && spell.level === 0);
     if (extraCantrip) addSpell(extraCantrip);
   }
+  for(const spell of guildSpells(character,rules.spells))addSpell(spell);
   if(paladinStyle==="blessed-warrior"){
     for(const id of (character.blessedCantrips??[]).slice(0,2)){
       const cantrip=rules.spells.find(sp=>sp.id===id && isClericCantrip(sp));
@@ -1308,7 +1310,8 @@ export function deriveSheet(
   const armorClass = Math.max(
     baseArmorClass + suitBonus + (wild&&character.wildShield?2:0) + ((craftStyle==="defense"||captainStyle==="defense"||paladinStyle==="defense"||rangerStyle==="defense") && wearingArmor && !activeWildShapeForm ? 1 : 0) + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
     barkskinOnSelf ? 17 : 0,
-  ) + (psiBulwarkSelf || halfCover ? 2 : 0);
+  ) + (psiBulwarkSelf || halfCover ? 2 : 0)
+    + (isMaester(character)&&craftLevel>=10&&character.severedSlots&&character.turnActionUsage?.reaction&&character.guildShield?abilities.int.modifier:0);
   const initiative =
     (setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0))+
     (bannerLevel("daggermark")>=3?Math.max(1,abilities.cha.modifier):0)+(gloom>=3&&!character.gloomSkipWis?abilities.wis.modifier:0);
@@ -1501,6 +1504,8 @@ export function applyRest(
   rest: "short" | "long",
   predictions:number[]=[],
 ): Character {
+  character=recharge(character,rest,derived.abilities.int.modifier);
+  if(character.severedSlots||character.guildStrike)character={...character,severedSlots:0,guildShield:false,guildStrike:undefined};
   if(rest==="long"&&(character.projects?.length||character.craftSwap||character.equipment?.some(e=>e.temporaryCraft)))character=overnight(character);
   character=tickMutation(character,10);
   const featureUses = { ...(character.resources?.featureUses ?? {}) };

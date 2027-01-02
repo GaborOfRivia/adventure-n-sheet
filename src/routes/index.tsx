@@ -1,6 +1,7 @@
 import {artisanSpell,recordWork} from "@/lib/opus";
 import {enchant,worn as forgeArmor,mitigate as forgeMitigate,runes as forgeRunes} from "@/lib/forge";
 import {Workshop} from "@/components/Workshop";
+import {canStrike,guildSpells} from "@/lib/guild";
 import {level as craftTier,options as craftOptions} from "@/lib/craftsman";
 import {TowerPanel} from "@/components/TowerPanel";
 import {tower,tickWall,siege,cover as towerCover} from "@/lib/towerBanner";
@@ -2263,7 +2264,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       barbarianWorldTreeTravel150UsedThisRage: false,
       barbarianRecklessAttackActive: false,
       barbarianFirstAttackRollMadeThisTurn: false,
-      turnActionUsage: { action: false, bonusAction: false, reaction: false },
+      guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
       // A rest ends combat-time Rage effects and clears per-turn/reaction trackers.
       barbarianFrenzyUsedThisTurn: false,
       barbarianDivineFuryUsedThisTurn: false,
@@ -2401,7 +2402,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       psiWarriorBulwarkRounds: Math.max(0, (current.psiWarriorBulwarkRounds ?? 0) - 1),
       ...(current.subclasses?.fighter === "psi-warrior" && current.concentrationSpell?.spellId === "telekinesis" ? { concentrationSpell: (current.concentrationSpell.remainingSeconds ?? 600) > 6 ? { ...current.concentrationSpell, remainingSeconds: (current.concentrationSpell.remainingSeconds ?? 600) - 6 } : undefined } : {}),
       homunculus:tickPet(current,6,true),
-      turnActionUsage: { action: false, bonusAction: false, reaction: false },
+      guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
       fighterBattleMasterRelentlessUsedThisTurn: false,
       ...(rallyHealing>0?{hp:{...current.hp,current:Math.min(derived.hitPoints.max,current.hp.current+rallyHealing)}}:{}),
@@ -3146,8 +3147,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const prayerBook=paladinBook(character);
   const paladinIds=new Set([...prayerBook.manual,...prayerBook.automatic]);
   for(const id of paladinIds)classSpellIds.add(id);
+  const guildIds=new Set(guildSpells(character,derived.spells).map(s=>s.id));
   const blessedIds=new Set(paladinStyleActive(character,"blessed-warrior")?
     derived.spells.filter(sp=>isClericCantrip(sp) && character.blessedCantrips?.includes(sp.id)).map(sp=>sp.id):[]);
+  for(const id of guildIds)classSpellIds.add(id);
   for(const id of blessedIds)classSpellIds.add(id);
   if (clericLevel > 0) {
     for (const spell of clericSpellList) {
@@ -3307,7 +3310,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number|{artisan:true;name:string;detail:string;store:boolean}|{dynamo:number}|"wizard-free"|"phantasm"|"study"|"study-slot", viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false,quickHand=false,scroll=false,psionic=false,freeDragon=false,invocation="",familiar?:Familiar,archMode?:StepMode,holy=false) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number|{artisan:true;name:string;detail:string;store:boolean}|{dynamo:number}|"wizard-free"|"phantasm"|"study"|"study-slot", viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false,quickHand=false,scroll=false,psionic=false,freeDragon=false,invocation="",familiar?:Familiar,archMode?:StepMode,holy=false,guildStrike=false) {
+    if(guildStrike&&(!canStrike(character)||!isOneActionCastingTime(spell.castingTime)||spell.level!==0||!(guildIds.has(spell.id)||wizardIds.has(spell.id)||tricks.has(spell.id))))return;
     if(holy&&(holyTier(character)<3||!character.holyCantrips?.includes(spell.id)||spell.level!==0||!isClericSpell(spell)))return;
     if(archMode){
       if(spell.id!=="misty-step"||!stepAllowed(character,derived.abilities.cha.modifier,archMode)||!rollReady||pendingRolls>0||
@@ -3515,10 +3519,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       window.confirm("Kisebb illúzió · Bónuszakcióként mondod el? A Mégse a normál akciót választja."))spell={...spell,castingTime:"1 bónuszakció"};
     if(abjurer(character)>=10&&spell.id==="dispel-magic"&&!asRitual&&!scroll&&!character.turnActionUsage?.bonusAction&&
       window.confirm("Varázstörő · Bónuszakcióként mondod el? A Mégse a normál akciót választja."))spell={...spell,castingTime:"1 bónuszakció"};
-    const standardPrayer=(holy||freeWizard||wizardIds.has(spell.id)||pactCast||mageCast||quick||scroll||tricks.has(spell.id)||rangerIds.has(spell.id)||paladinIds.has(spell.id)||blessedIds.has(spell.id)||elderAction)&&
+    const standardPrayer=(guildStrike||guildIds.has(spell.id)||holy||freeWizard||wizardIds.has(spell.id)||pactCast||mageCast||quick||scroll||tricks.has(spell.id)||rangerIds.has(spell.id)||paladinIds.has(spell.id)||blessedIds.has(spell.id)||elderAction)&&
       !viaDivineIntervention&&!viaMantleOfMajesty&&!viaNaturalRecovery&&!warMagicAttackSource&&!normalEldritchKnightActionSpell;
     const wildBonus=!!wildLevel(character)&&!!character.wildQuick&&isOneActionCastingTime(spell.castingTime);
-    const cost=archMode==="woven"?null:archMode==="escape"||archMode==="paidEscape"?"reaction":(standardPrayer||wildBonus)?prayerCost(character,spell.castingTime,asRitual,swift||quickHand||quick||wildBonus):null;
+    const cost=guildStrike?"action":archMode==="woven"?null:archMode==="escape"||archMode==="paidEscape"?"reaction":(standardPrayer||wildBonus)?prayerCost(character,spell.castingTime,asRitual,swift||quickHand||quick||wildBonus):null;
     if(cost==="blocked"){
       setRollError("0 HP-val vagy cselekvésképtelenül nem varázsolhatsz.");
       return;
@@ -3571,7 +3575,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         if(!check)return;
         if(check.total<dc){
           if(wizardLevel>0)setCharacter(prev=>({...prev,wizardPrepareOpen:false,wizardMasterySwap:false,wizardSwap:false,wizardTrickSwap:false,wizardRecoverOpen:false}));
-          if(prayer)setCharacter(prev=>spendPrayer(prev,prayer));
+          if(prayer)setCharacter(prev=>guildStrike?{...spendPrayer(prev,prayer),guildStrike:spell.name}:spendPrayer(prev,prayer));
           noteThief("Sikertelen próba · A tekercs hatás nélkül elporlad.");
           return;
         }
@@ -3701,7 +3705,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if(spell.id==="divine-smite"&&devoted(character,15))setCharacter(prev=>({...prev,devotionCover:true}));
     if(character.soulVeil&&spell.saveOrAttack?.type==="save")setCharacter(prev=>({...prev,soulVeil:false}));
     if(wizardLevel>0)setCharacter(prev=>({...prev,wizardPrepareOpen:false,wizardMasterySwap:false,wizardSwap:false,wizardTrickSwap:false,wizardRecoverOpen:false}));
-    if(prayer)setCharacter(prev=>spendPrayer(prev,prayer));
+    if(prayer)setCharacter(prev=>guildStrike?{...spendPrayer(prev,prayer),guildStrike:spell.name}:spendPrayer(prev,prayer));
     if(archLevel(character)>=3){
       if(character.archVeil||archMode==="free"||archMode==="escape")setCharacter(prev=>({...prev,archVeil:false,
         archSpent:(prev.archSpent??0)+Number(archMode==="free"||archMode==="escape")}));
@@ -3820,7 +3824,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             .find((item) => item.id === entry.classId),
         )
         .find((rule) => rule?.spellcasting?.casterType !== "none");
-      const ability = holy?"cha":freeWizard?"int":pactCast||mageCast?"cha":scroll||tricks.has(spell.id)||wizardIds.has(spell.id)||wizardChoices.rituals.includes(spell.id)?"int":rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
+      const ability = guildIds.has(spell.id)?"int":holy?"cha":freeWizard?"int":pactCast||mageCast?"cha":scroll||tricks.has(spell.id)||wizardIds.has(spell.id)||wizardChoices.rituals.includes(spell.id)?"int":rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
       const abilityModifier =
         ability && ABILITY_IDS.includes(ability as AbilityId)
           ? derived.abilities[ability as AbilityId].modifier
@@ -4228,7 +4232,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           .map((classId) => spellcastingAbilityByClass[classId])
           .filter((ability): ability is keyof typeof derived.abilities => Boolean(ability)),
       )];
-      const spellcastingAbility = pactIds.has(spell.id)||mageIds.has(spell.id)?"cha":tricks.has(spell.id)?"int":rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : spellcastingAbilities.length === 1 ? spellcastingAbilities[0] : undefined;
+      const spellcastingAbility = guildIds.has(spell.id)?"int":pactIds.has(spell.id)||mageIds.has(spell.id)?"cha":tricks.has(spell.id)?"int":rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : spellcastingAbilities.length === 1 ? spellcastingAbilities[0] : undefined;
       const saveDC = spellcastingAbility
         ? 8 + derived.proficiencyBonus + derived.abilities[spellcastingAbility].modifier+Number(mageIds.has(spell.id)&&!!character.innateRounds)
         : undefined;
@@ -11871,7 +11875,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       } : {}),
 
                       miracleSerum:false,
-                      turnActionUsage: { action: false, bonusAction: false, reaction: false },
+                      guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       ...(hasWarMagic||craftTier(character)>0||captainTier(character)>0||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),
                     paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
@@ -12479,7 +12483,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               key={character.concentrationSpell.hexTokenId??character.concentrationSpell.targetNames?.[0]??""}
               c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
-            {craftTier(character)>0&&<Workshop cast={(spell,name,detail,store)=>void castSpell(spell,false,false,{artisan:true,name,detail,store})} key={character.name} c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
+            {craftTier(character)>0&&<Workshop strikeSpells={derived.spells.filter(s=>s.level===0&&isOneActionCastingTime(s.castingTime)&&(guildIds.has(s.id)||wizardIds.has(s.id)||tricks.has(s.id)))}
+              strike={s=>void castSpell(s,false,false,undefined,false,false,undefined,undefined,false,false,false,false,false,"",undefined,undefined,false,true)}
+              intMod={derived.abilities.int.modifier} cast={(spell,name,detail,store)=>void castSpell(spell,false,false,{artisan:true,name,detail,store})} key={character.name} c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               hide={()=>performRoll("1d20"+signed(derived.skills.stealth.bonus),"Rejtőző páncél","skill",false,"skill.stealth",undefined,false,false,false,20,false,false,false,false,undefined,character.combatActive?"Rejtőző páncél":undefined)}/>}
             {tower(character)>=3&&<TowerPanel key={character.name} c={character} change={setCharacter} busy={!rollReady||pendingRolls>0} ac={derived.armorClass}
               roll={(formula,label,damage)=>damage?performRoll(formula,label,"damage"):performRoll(formula,label,"check",false,"check","normal")}/>}

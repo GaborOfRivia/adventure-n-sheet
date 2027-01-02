@@ -29,7 +29,7 @@ export function Inventory({character,setCharacter,strength,ac}:{character:Charac
   const edit = (index:number,patch:Partial<EquipmentEntry>) => save(items.map((item,i)=>index===i?{...item,...patch}:item));
   const weight = Number(inventoryWeight(character).toFixed(4));
   const limit = strength * (character.carryFactor ?? 15);
-  const slots=character.subclasses?.rogue==="thief"&&character.classLevels.some(x=>x.classId==="rogue"&&x.level>=13)?4:3;
+  const slots=Math.max(0,(character.subclasses?.rogue==="thief"&&character.classLevels.some(x=>x.classId==="rogue"&&x.level>=13)?4:3)-(character.severedSlots??0));
   const used = items.filter(i=>i.attuned&&i.id!==character.opus?.id).length;
   const visible = items.map((item,index)=>({item,index})).filter(({item})=>
     (!filter || filter===category(item) || (filter==="magic" && item.magic) || (filter==="equipped" && item.equipped)) &&
@@ -110,6 +110,22 @@ export function Inventory({character,setCharacter,strength,ac}:{character:Charac
       <div className="pack-buttons">
       <button type="button" aria-pressed={item.equipped} onClick={()=>save(equip(items,index,!item.equipped))}>{item.equipped?"Levétel":"Felszerelés"}</button>
       {item.id===character.opus?.id?<small>Főmű · nem foglal ráhangolódási helyet</small>:<>
+      {item.magic&&<details>
+       <summary>Hajnali újratöltés {item.dawn&&item.dawn.left+"/"+item.dawn.max}</summary>
+       {!item.dawn?<button type="button" onClick={()=>edit(index,{dawn:{max:1,left:1,gain:1,selected:false}})}>Töltetek követése</button>:<>
+        <p>Egyszer használható tulajdonságnál a maximum 1. Változó visszatöltésnél írd be a dobás eredményét.</p>
+        {(["max","left","gain"] as const).map(field=><label key={field}>
+         {{max:"Maximum",left:"Maradt",gain:"Hajnalban visszatér"}[field]}
+         <input type="number" min={field==="left"?0:1} max={field==="max"?999:item.dawn!.max} value={item.dawn![field]} onChange={event=>{
+           const d={...item.dawn!};
+           d[field]=Math.min(field==="max"?999:d.max,Math.max(field==="left"?0:1,Math.trunc(Number(event.target.value)||0)));
+           d.left=Math.min(d.left,d.max);d.gain=Math.min(d.gain,d.max);
+           edit(index,{dawn:d});
+         }}/>
+        </label>)}
+        <button type="button" onClick={()=>edit(index,{dawn:undefined})}>Követés kikapcsolása</button>
+       </>}
+      </details>}
       {item.magic && <button type="button" disabled={!item.attuned && used>=slots} aria-pressed={!!item.attuned} onClick={()=>edit(index,{attuned:!item.attuned})}>{item.attuned?"Ráhangolás megszüntetése":"Ráhangolódás"}</button>}
       <button type="button" disabled={item.quantity===1 && item.kind!=="consumable"} onClick={()=>{
         if(item.quantity>1) edit(index,{quantity:item.quantity-1});
