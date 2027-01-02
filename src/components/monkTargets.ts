@@ -1,3 +1,4 @@
+import {publishEffects} from "@/lib/liveMastery";
 import {pushMini,tickMarks,type Field} from "./masteryMotion";
 import {tokenDistance,tokenElevation} from "./battlemapElevation";
 import {tickStoredTokens,editStoredTarget,type MapToken} from "./battlemapTokens";
@@ -66,6 +67,7 @@ export async function applyOnMap(source:string|undefined,key:string,id:string,ed
   map.tokens=map.tokens.map(t=>t.id===id?result:t);
   if(action==="push")map.rows=mapTargets(map.tokens,map.source,map.grid);
  }
+ if(result&&action&&action!=="graze"&&!await publishEffects(key,[result],action==="push"?map.field?.size:undefined))throw Error("live-sync");
  return result;
 }
 
@@ -74,5 +76,11 @@ export async function masteryTurn(source:string|undefined,phase:"start"|"end"){
  const map=last,hero=activeHero();
  if(!map?.key||!source||source!==map.source||hero?.id!==map.hero||hero.owner_id!==map.owner)return;
  const by=actor(map);
- await tickStoredTokens(map.key,t=>tickMarks(t,by,phase));
+ const changed:MapToken[]=[];
+ await tickStoredTokens(map.key,t=>{
+  const next=tickMarks(t,by,phase);
+  if(next!==t)changed.push(next);
+  return next;
+ });
+ if(changed.length&&!await publishEffects(map.key,changed))throw Error("live-sync");
 }

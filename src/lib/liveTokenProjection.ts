@@ -1,3 +1,9 @@
+import {labels} from "@/components/masteryMarks";
+export function publicLabel(t:MapToken){
+ const marks=Object.keys(labels).filter(id=>t.masteryMarks?.includes(id)).map(id=>labels[id]);
+ const suffix=marks.length?" ⟡ "+marks.join(" · "):"";
+ return (t.name.trim()||"Token").slice(0,80-suffix.length)+suffix;
+}
 import type { MapToken } from "@/components/battlemapTokens";
 import type { Dimensions } from "@/components/battlemapMath";
 export const MAX_LIVE_TOKENS=150;
@@ -17,7 +23,7 @@ export function projectLiveTokens(tokens:readonly MapToken[],chosen:ReadonlySet<
     if(result.length>=MAX_LIVE_TOKENS)break;
     if(!chosen.has(t.id)||!canShareToken(t)||!t.id||t.id.length>128||seen.has(t.id)||!finite(t.x)||!finite(t.y)||!finite(t.scale))continue;
     seen.add(t.id);
-    result.push({id:t.id,label:t.name.trim().slice(0,80)||"Token",x:bounded(t.x/size.width,0,1),y:bounded(t.y/size.height,0,1),diameter:bounded(gridSize*t.scale/size.width,.0001,1)});
+    result.push({id:t.id,label:publicLabel(t),x:bounded(t.x/size.width,0,1),y:bounded(t.y/size.height,0,1),diameter:bounded(gridSize*t.scale/size.width,.0001,1)});
   }
   return result.sort((a,b)=>a.id.localeCompare(b.id));
 }

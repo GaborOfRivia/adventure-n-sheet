@@ -17,3 +17,23 @@ describe("public token projection",()=>{
     expect(()=>parseLiveTokens([good,good])).toThrow();
   });
 });
+
+import {mergeEffects} from "./liveMastery";
+it("publishes only known effects within the live label limit",()=>{
+ const marked={...token,name:"H".repeat(90),masteryMarks:["slow","slow","topple","secret"],encounter:{current:17}};
+ const projected=projectLiveTokens([marked],new Set(["hero"]),{width:1000,height:500},70);
+ expect(projected[0].label).toHaveLength(80);
+ expect(projected[0].label.endsWith(" ⟡ −10 láb · Földön")).toBe(true);
+ expect(parseLiveTokens(projected)).toEqual(projected);
+ expect(projected[0]).not.toHaveProperty("encounter");
+});
+it("only updates already published, selected minis and keeps remote positions on expiry",()=>{
+ const snapshot=[{id:"hero",label:"Hős",x:.1,y:.3,diameter:.1}];
+ const selected=new Set(["hero"]);
+ const changes=[{...token,masteryMarks:["slow"]},{...token,id:"other"}];
+ const pushed=mergeEffects(snapshot,changes,selected,{width:1000,height:500});
+ expect(pushed).toEqual([{...snapshot[0],x:.5,y:.2,label:"Hős ⟡ −10 láb"}]);
+ expect(mergeEffects(snapshot,changes,new Set())).toEqual(snapshot);
+ expect(mergeEffects(snapshot,[{...token,invisible:true}],selected,{width:1000,height:500})).toEqual(snapshot);
+ expect(mergeEffects(pushed,[{...token,x:7}],selected)).toEqual([{...pushed[0],label:"Hős"}]);
+});

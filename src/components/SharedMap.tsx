@@ -1,3 +1,4 @@
+import {trackLiveBoard} from "@/lib/liveMastery";
 import {PortraitStudio} from "./PortraitStudio";
 import { useEffect,useMemo,useRef,useState,type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowLeft,CloudUpload,EyeOff,X,RefreshCw,Map,Pause,RotateCcw } from "lucide-react";
@@ -87,7 +88,7 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
       if(latestFog.current.floor!==floor){setNotice("A térkép megváltozott.");return;}
       const fogSession=await fog.begin(campaign);
       if(!fogSession.ok){setNotice(fogSession.message);return;}
-      setSession(null);setChosen(new Set());setPublished([]);
+      trackLiveBoard(campaign);setSession(null);setChosen(new Set());setPublished([]);
       setFollowing(list=>list.filter(b=>b.session===fogSession.data&&b.player!==player));
       const saved=await fog.publish(campaign,fogSession.data,player,snapshot.frame);
       if(saved.ok){
@@ -118,7 +119,7 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
       try{
         const result=await api.syncTokens(campaign,session!.path,snapshot);
         if(!alive)return;
-        if(result.ok){last=serialized;setPublished(snapshot);setNotice("Tokenek szinkronizálva.");const nextArt=new Set(snapshot.flatMap(t=>t.art?[t.art.path]:[]));for(const old of previousArt)if(!nextArt.has(old))void art.cleanup(old);previousArt=nextArt;}
+        if(result.ok){trackLiveBoard(campaign,session!.floor,session!.path,snapshot);last=serialized;setPublished(snapshot);setNotice("Tokenek szinkronizálva.");const nextArt=new Set(snapshot.flatMap(t=>t.art?[t.art.path]:[]));for(const old of previousArt)if(!nextArt.has(old))void art.cleanup(old);previousArt=nextArt;}
         else{retryAt=Date.now()+2000;setNotice(result.message);}
       }finally{running=false;}
     }
@@ -131,11 +132,11 @@ export function LiveMapControls({campaign,asset,floor,size,gridSize,tokens,ready
     try{
       if(publish&&asset&&floor){
         const result=await api.publish(campaign,asset);
-        if(result.ok){setFollowing([]);setChosen(new Set());setPublished([]);setSession({path:result.data.path,floor});setNotice("A térkép megosztva.");}
+        if(result.ok){trackLiveBoard(campaign);setFollowing([]);setChosen(new Set());setPublished([]);setSession({path:result.data.path,floor});setNotice("A térkép megosztva.");}
         else setNotice(result.message);
       }else{
         const result=await api.hide(campaign);
-        if(result.ok){setFollowing([]);setSession(null);setChosen(new Set());setPublished([]);setNotice("A térkép elrejtve.");}
+        if(result.ok){trackLiveBoard(campaign);setFollowing([]);setSession(null);setChosen(new Set());setPublished([]);setNotice("A térkép elrejtve.");}
         else setNotice(result.message);
       }
     }finally{lock.current=false;setBusy(false);}
@@ -248,6 +249,10 @@ export function SharedMap({campaign,onBack}:{campaign:{id:string;name:string};on
           return owned?<button type="button" key={t.id} aria-label={t.label+" mozgatása"} title={t.label} className="ans-shared-token ans-shared-token-owned" data-art-style={t.art?.style} aria-disabled={pending} style={style} onPointerDown={e=>down(e,t)} onPointerMove={move} onPointerUp={e=>end(e,true)} onPointerCancel={e=>end(e,false)} onLostPointerCapture={e=>end(e,false)} onKeyDown={e=>{const step=t.diameter,vertical=natural?step*natural.width/natural.height:step;const delta:Record<string,[number,number]>={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-vertical],ArrowDown:[0,vertical]};if(delta[e.key]){e.preventDefault();if(!pending)void controls.request(t.id,clamp(t.x+delta[e.key][0]),clamp(t.y+delta[e.key][1]));}}}>{personal&&personal.id===t.id&&personal.path===media.path?
             <img draggable={false} src={personal.url} alt="" style={{width:"100%",height:"100%",pointerEvents:"none",objectFit:"contain",transform:"rotate("+(t.art?.rotation??0)+"deg)"}}/>:
             <SharedTokenGraphic token={t}/>}</button>:<div key={t.id} role="img" aria-label={t.label} title={t.label} className="ans-shared-token" data-art-style={t.art?.style} style={style}><SharedTokenGraphic token={t}/></div>;
+        })}
+        {media.tokens.map(t=>{
+          const mark=t.label.split(" ⟡ ")[1];
+          return mark?<span key={"effect-"+t.id} style={{position:"absolute",left:t.x*100+"%",top:t.y*100+"%",transform:"translate(-50%, 10px)",pointerEvents:"none",background:"#211823ed",color:"#ffdc91",padding:"2px 5px",borderRadius:5,fontSize:11,whiteSpace:"nowrap",zIndex:2}}>{mark}</span>:null;
         })}{ghost&&<div aria-hidden="true" className="ans-shared-token ans-shared-token-ghost" style={{left:ghost.x*100+"%",top:ghost.y*100+"%",width:(media.tokens.find(t=>t.id===ghost.id)?.diameter??.05)*100+"%"}}/>}</div>}
       </div>:<div className="ans-map-empty"><Map size={40} aria-hidden="true"/><p role="status">{status}</p></div>}
     </div>
