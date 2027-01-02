@@ -1,4 +1,4 @@
-import type {ClassRule} from "@/types/rules";
+import type {ClassRule,SubclassRule} from "@/types/rules";
 import type {Character,Attack,EquipmentEntry} from "./character";
 type Feature=ClassRule["features"][number];
 const f=(level:number,id:string,name:string,description:string):Feature=>({level,id,name,description,activation:"passive",effects:[]});
@@ -48,13 +48,16 @@ export function craft(c:Character,name:string,gold:number,id:string,instant:bool
 }
 export function overnight(c:Character):Character{
  const equipment=(c.equipment??[]).filter(e=>!e.temporaryCraft);
- let budget=level(c)*1000;
+ let time=level(c)*5000;
  const projects:Project[]=[];
  for(const p of c.projects??[]){
   if(equipment.length>=200||p.paused){projects.push(p);continue}
-  const spent=Math.min(budget,p.left);
-  budget-=spent;
-  if(spent===p.left)equipment.push(gear(p.id,p.name));
+  const tier=guildTier(p.id);
+  if(tier&&!isMaester(c)){projects.push(p);continue}
+  const rate=tier?2:5;
+  const spent=Math.min(Math.floor(time/rate),p.left);
+  time-=spent*rate;
+  if(spent===p.left)equipment.push({...gear(p.id,p.name),magic:!!tier});
   else projects.push({...p,left:p.left-spent});
  }
  return {...c,equipment,projects,craftSwap:false};
@@ -84,4 +87,31 @@ export function options(a:Attack,n:number){
  ["puncture","Átszúrás",n>=11&&type==="szúró"],["rake","Gereblyézés",n>=11&&type==="vágó"]
  ];
  return rows.filter(([id,,allowed])=>allowed&&id!==a.mastery);
+}
+
+export const maester:SubclassRule={
+ id:"arcane-maester",classId:"craftsman",selectionLevel:3,name:"Arkán mesterek céhe",source:"Valda 2024",
+ features:[
+ f(3,"apprentice","Arkán tanoncság","Megtanulod a True Strike varázstrükköt és két további varázslói trükköt. Intelligenciával varázsolsz. Mesterember-szintlépéskor az egyik választott trükköt lecserélheted."),
+ f(3,"magic-craft","Varázstárgykészítés","Éjszakánként Mesterember-szintenként 25 arany értékű varázstárgyat készíthetsz. Tárgy használatakor a saját mentő NF-edet is választhatod (8 + Intelligencia-módosító + jártassági bónusz)."),
+ f(6,"arcane-strike","Arkán csapás","Saját körödben a Támadás akció egyik támadása helyett elmondhatsz egy akciót igénylő varázslói trükköt vagy használhatsz Mágia akciót igénylő varázstárgyat."),
+ {...f(10,"sever","Kapcsolat megszakítása","Találatkor megszüntetheted egy tárgy ráhangolását. A következő köröd kezdetéig hozzáadod az Intelligencia-módosítódat a VÉ-dhez, már e találat ellen is. Pihenőig eggyel kevesebb tárgyra hangolódhatsz."),activation:"reaction" as const},
+ f(14,"recharge","Varázstárgyak újratöltése","Hosszú pihenőnként egyszer, rövid pihenő végén legfeljebb az Intelligencia-módosítóddal egyező számú tárgy hajnali tölteteit vagy képességeit visszaállíthatod.")
+ ]
+};
+export const recipes=[
+ {tier:3,cost:100,max:Infinity,names:["Mindent elnyelő zsák","Végtelen víz kancsója","Aprólátás szemüvege","Éjjellátó szemüveg","Nyelvek értésének sisakja","Mozdíthatatlan rúd","Felfedés lámpása","Mászókötél","Üzenőkövek","Mágia észlelésének pálcája","Harci mágus pálcája +1"]},
+ {tier:6,cost:250,max:5,names:["Tünde csizma","Robbantás fejpántja","Hatékony tegez","Füstölgő palack","Elbűvölés szemüvege","Álca kalapja","Telepátia sisakja","Rémület sípjai","Ugrás gyűrűje","Vízen járás gyűrűje","Varázslövedékek pálcája","Széllegyező"]},
+ {tier:10,cost:500,max:3,names:["Lépés és ugrás csizmája","Sasszem szemüveg","Méreg elleni amulett","Sebzáró amulett","Hordozható lyuk","Tollhullás gyűrűje","Pókmászó papucs","Szárnyas csizma"]},
+ {tier:14,cost:2500,max:3,names:["Törpök öve","Sebesség csizmája","Szemfényvesztő köpenye","Denevérköpeny","Összecsukható csónak","Látás drágaköve","Robbantás kürtje","Azonnali erőd","Kitérés gyűrűje","Szabad mozgás gyűrűje","Ellenállás gyűrűje","Röntgenlátás gyűrűje","Félelem pálcája"]}
+];
+export const isMaester=(c:Character)=>level(c)>=3&&c.subclasses?.craftsman===maester.id;
+const guildTier=(id:string)=>Number(/^guild-(3|6|10|14)-/.exec(id)?.[1])||0;
+export function guildCount(c:Character,tier:number){
+ return [...c.projects??[],...(c.equipment??[]).filter(e=>e.magic)].filter(e=>guildTier(e.id)===tier).length;
+}
+export function commission(c:Character,name:string,id:string):Character{
+ const r=recipes.find(x=>x.names.includes(name));
+ if(!r||!id||!isMaester(c)||level(c)<r.tier||guildCount(c,r.tier)>=r.max)return c;
+ return craft(c,name,r.cost,"guild-"+r.tier+"-"+id,false);
 }
