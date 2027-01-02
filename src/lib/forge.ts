@@ -59,3 +59,23 @@ export function suitAction(c:Character,id:"cast"|"wing"|"cloak"|"integrated"):Ch
  if(ward!==id||usage.bonusAction)return c;
  return {...c,turnActionUsage:{...usage,bonusAction:true},craftFlight:id==="wing"};
 }
+
+export function finishForge(c:Character):Character{
+ const n=level(c);
+ const attacks=c.attacks.map(a=>{
+  if(!a.plannedRune)return a;
+  const rune=n>=11&&a.masterwork&&a.weaponId?validKey(runes,a.plannedRune):undefined;
+  return {...a,plannedRune:undefined,rune:rune??a.rune};
+ });
+ const equipment=c.equipment?.map(e=>{
+  if(!e.plannedCustomization&&!e.plannedWard&&!e.plannedIntegration)return e;
+  const next={...e,plannedCustomization:undefined,plannedWard:undefined,plannedIntegration:undefined};
+  if(n<6||e.slot!=="armor"||!e.masterwork)return next;
+  if(n>=13)next.ward=validKey(wards,e.plannedWard)??e.ward;
+  const mod=validKey(custom,e.plannedCustomization);
+  if(!mod)return next;
+  if(mod==="integrated"&&!c.equipment?.some(x=>x.id===e.plannedIntegration&&x.id!==e.id&&(x.kind==="weapon"||x.slot==="shield")))return next;
+  return {...next,customization:mod,integratedId:mod==="integrated"?e.plannedIntegration:undefined};
+ });
+ return {...c,attacks,equipment};
+}

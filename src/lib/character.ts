@@ -108,6 +108,7 @@ export interface Attack {
   plannedType?:string;
   plannedMasteries?:string[];
   extraMasteries?:string[];
+  plannedRune?:keyof typeof runes;
   rune?:keyof typeof runes;
   electric?:boolean;
   explosive?:boolean;
@@ -161,6 +162,9 @@ export type EquipmentSlot = "armor" | "shield" | "head" | "cloak" | "hands" | "f
 export const currencies = ["cp","sp","ep","gp","pp"] as const;
 export interface EquipmentEntry {
   temporaryCraft?:boolean;
+  plannedCustomization?:keyof typeof custom;
+  plannedWard?:keyof typeof wards;
+  plannedIntegration?:string;
   customization?:keyof typeof custom;
   ward?:keyof typeof wards;
   integratedId?:string;
@@ -1441,6 +1445,9 @@ export function normalizeCharacter(
             ...(typeof candidate.itemId === "string" && candidate.itemId.trim() ? { itemId: candidate.itemId.trim().slice(0, 100) } : {}),
             name: candidate.name.trim().slice(0, 120),
             kind: candidate.kind === "weapon" || candidate.kind === "consumable" ? candidate.kind : "gear",
+            plannedCustomization:validKey(custom,candidate.plannedCustomization),
+            plannedWard:validKey(wards,candidate.plannedWard),
+            plannedIntegration:typeof candidate.plannedIntegration==="string"?candidate.plannedIntegration.slice(0,100):undefined,
             customization:validKey(custom,candidate.customization),
             ward:validKey(wards,candidate.ward),
             reinforced:candidate.slot==="armor"&&candidate.reinforced===true,
@@ -1966,6 +1973,7 @@ export function normalizeCharacter(
           explosive:attack.explosive===true&&attack.masterwork===true,
           magazine:attack.magazine===true&&attack.masterwork===true,
           bane:attack.masterwork===true&&attack.bane&&Object.hasOwn(foes,attack.bane)?attack.bane:undefined,
+          plannedRune:validKey(runes,attack.plannedRune),
           rune:validKey(runes,attack.rune),honed:attack.honed===true,
           extraMasteries:picks(attack.extraMasteries,2),
           id: typeof attack.id === "string" && attack.id.trim() ? attack.id : `attack-${index + 1}`,
