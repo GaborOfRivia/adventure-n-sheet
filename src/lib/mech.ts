@@ -31,7 +31,7 @@ export function cleanMech(m:Partial<Mech>|undefined,n:number):Mech{
  cockpit:pick("cockpit",3),frame:pick("frame",6),tech:pick("tech",14),ward:pick("ward",13),
  lamp:m?.lamp===true&&pick("cockpit",3)==="Fényszóró",passenger:!!hp&&m?.passenger===true&&pick("cockpit",3)==="Utasülés",
  rocket:m?.rocket===true&&pick("tech",14)==="Rakétahajtómű",wing:m?.wing===true&&pick("ward",13)==="Szárnyas",
- left:arm(m?.left),right:arm(m?.right)};
+ left:arm(m?.left),right:m?.right?.startsWith?.('own:')&&m.right===m.left?'':arm(m?.right)};
 }
 export const machine=(c:Character)=>cleanMech(c.mech,tier(c));
 export const update=(c:Character,patch:Partial<Mech>):Character=>({...c,mech:cleanMech({...machine(c),...patch},tier(c))});
@@ -47,7 +47,9 @@ export function arm(c:Character,id:string){
  ranged:(a?.attackType??w?.attackType)==="ranged",type:a?.damageType??w?.damageType??"zúzó",plus:a?bonus(tier(c)):0};
 }
 export function install(c:Character,side:"left"|"right",id:string){
- if(arm(c,id).ranged&&arm(c,machine(c)[side==="left"?"right":"left"]).ranged)return c;
+ const other=machine(c)[side==="left"?"right":"left"];
+ if(id.startsWith("own:")&&(id===other||!c.attacks.some(x=>"own:"+x.id===id&&x.masterwork&&x.weaponId)))return c;
+ if(arm(c,id).ranged&&arm(c,other).ranged)return c;
  return update(c,{[side]:id});
 }
 export function impact(m:Mech,raw:number,type:string){

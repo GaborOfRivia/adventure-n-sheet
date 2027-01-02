@@ -1,3 +1,4 @@
+import {canReplaceAttack,spendAttack} from "./attackBudget";
 import type {Character} from "./character";
 import type {SubclassRule} from "@/types/rules";
 import {level,bonus} from "./craftsman";
@@ -37,8 +38,8 @@ export function usePlate(c:Character,mod?:number):Character{
   if(n<10||!Number.isInteger(mod)||usage.bonusAction||p.blocks>=bonus(n))return c;
   return {...c,plate:{...p,blocks:p.blocks+1,guard:Math.max(1,mod)},turnActionUsage:{...usage,bonusAction:true}};
  }
- if(p.spent>=2||p.slam||usage.action)return c;
- return {...c,plate:{...p,spent:p.spent+1,slam:true},turnActionUsage:{...usage,action:true}};
+ if(p.spent>=2||p.slam||!canReplaceAttack(c))return c;
+ return {...spendAttack(c),plate:{...p,spent:p.spent+1,slam:true}};
 }
 export function slamDamage(ac:number,force:number,saved:boolean){
  return {blunt:saved?Math.floor(ac/2):ac,force,prone:!saved&&force>0};

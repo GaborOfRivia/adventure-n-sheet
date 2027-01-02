@@ -115,3 +115,11 @@ export function commission(c:Character,name:string,id:string):Character{
  if(!r||!id||!isMaester(c)||level(c)<r.tier||guildCount(c,r.tier)>=r.max)return c;
  return craft(c,name,r.cost,"guild-"+r.tier+"-"+id,false);
 }
+
+export function activeMasteries(c:Character,a:Attack){
+ const n=level(c);
+ if(!n||!a.masterwork||!a.weaponId||!c.craftWeapons?.includes(a.weaponId))return [];
+ const selected=a.extraMasteries?.slice(0,n>=17?2:1);
+ return options(a,n).filter(([id])=>selected?.includes(id)).map(([id])=>id);
+}
+export const craftCritical=(c:Character,a:Attack)=>activeMasteries(c,a).includes("puncture")?18:20;
