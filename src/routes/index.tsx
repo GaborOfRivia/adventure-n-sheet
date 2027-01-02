@@ -88,7 +88,7 @@ import {PactPanel} from "@/components/PactPanel";
 import {contactId,pactCapacity,warlockLevel} from "@/lib/warlock";
 import {HunterPanel} from "@/components/HunterPanel";
 import {wounded,hunterReach,hunterLevel,hunterAttack,hunterDamage,horde,clearHunter} from "@/lib/hunter";
-import {encounterFor,targetSeparation} from "@/components/monkTargets";
+import {masteryTurn,encounterFor,targetSeparation} from "@/components/monkTargets";
 import {initiativeGloom,suddenTarget,fearGroup,gloomLevel,ambushId,beginGloom,gloomStrike,shadowDodge} from "@/lib/gloom";
 import {FeyPanel} from "@/components/FeyWanderer";
 import {feyLevel,feyPool,feySpell,dread,passenger,recordDread} from "@/lib/feyActions";
@@ -2364,6 +2364,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setSpellCastNotice("Ezt a körkezdetet már rögzítetted. Előbb zárd le az előző körödet.");
       return;
     }
+    if(craftTier(character)>0)void masteryTurn(character.linkedMiniId,"start").catch(()=>setSpellCastNotice("A térképi jelölők frissítése nem sikerült."));
     setArchPending(null);
     if(wildLevel(character)){
       setCharacter(prev=>({...prev,...tickWild(prev,derived.hitPoints.max)}));
@@ -2439,6 +2440,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     {setPactHit(null);setSmiteHit(null);}
     setWarMagicSourceChoice("normal");
     if (character.fighterChampionTurnStarted !== true) return;
+    if(craftTier(character)>0)void masteryTurn(character.linkedMiniId,"end").catch(()=>setSpellCastNotice("A térképi jelölők frissítése nem sikerült."));
     setPendingSpellDamage(p=>p?.maximized?{...p,maximized:false}:p);
     setSteelWindStrike(p=>p?.maximized?{...p,maximized:false}:p);
     setCharacter((current) => ({ ...current,craftMounted:undefined,...stormTurn(current,false),...endDagger(current),craftFlight:false,...pirateTurn(current,false),lionHit:undefined,dragonBanner:endDragon(current),portentUsed:false,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),

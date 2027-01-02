@@ -149,7 +149,7 @@ export function TokenPanel({campaign,control,size,grid,barriers=[],beginPlacemen
     </details>}
     {!control.ready&&<span role="status">Tokenek betöltése…</span>}
     {!gallery&&t&&<div className="ans-token-fields">
-      {t.masteryMarks?.map(id=><button type="button" className="ans-map-button" key={id} onClick={()=>control.patch(t.id,{masteryMarks:t.masteryMarks?.filter(x=>x!==id)})}>{markLabels[id]} ×</button>)}
+      {t.masteryMarks?.map(id=><button type="button" className="ans-map-button" key={id} onClick={()=>control.patch(t.id,{masteryMarks:t.masteryMarks?.filter(x=>x!==id),masteryTimers:t.masteryTimers?.filter(m=>m.id!==id)})}>{markLabels[id]} ×</button>)}
       <label>Név <input value={t.name} maxLength={70} onChange={e=>control.patch(t.id,{name:e.target.value})}/></label>
       <details>
         <summary>Ellenfél · HP és védelmek</summary>
