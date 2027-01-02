@@ -1,6 +1,8 @@
 import {artisanSpell,recordWork} from "@/lib/opus";
 import {enchant,worn as forgeArmor,mitigate as forgeMitigate,runes as forgeRunes} from "@/lib/forge";
 import {Workshop} from "@/components/Workshop";
+import {Trapper} from "@/components/Trapper";
+import {tier as trapTier} from "@/lib/trapper";
 import {Thunderlord} from "@/components/Thunderlord";
 import {rank as stormRank,powered as poweredCell,stormTurn,storm as cellState,modify as changeCell,jolts} from "@/lib/thunderlord";
 import {MechPanel} from "@/components/Mech";
@@ -12561,6 +12563,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               key={character.concentrationSpell.hexTokenId??character.concentrationSpell.targetNames?.[0]??""}
               c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
+            {trapTier(character)>=3&&<Trapper key={character.name} c={character} change={setCharacter} int={derived.abilities.int.modifier} pb={derived.proficiencyBonus} speed={derived.speed}
+             busy={!rollReady||pendingRolls>0} inactive={hasIncapacitatingCondition(character.conditions)}
+             roll={(f,label,k,crit)=>performRoll(f,label,k,crit,"trap","normal")}/>}
             {stormRank(character)>=3&&<Thunderlord c={character} change={setCharacter} int={derived.abilities.int.modifier} pb={derived.proficiencyBonus}
             busy={!rollReady||pendingRolls>0}
             roll={async(f,label)=>(await performRoll(f,label,"damage"))?.total}/>}

@@ -1,3 +1,4 @@
+import {cleanKit,type Kit} from "./trapper";
 import {cleanStorm,type Storm} from "./thunderlord";
 import {cleanMech,type Mech} from "./mech";
 import type {Furnace} from "./forgeknight";
@@ -354,6 +355,7 @@ export interface Character {
   guildChoices?:string[];
   guildChoiceLevel?:number;
   severedSlots?:number;
+  trapKit?:Kit;
   storm?:Storm;
   mech?:Mech;
   furnace?:Furnace;
@@ -1827,6 +1829,7 @@ export function normalizeCharacter(
     craftWeapons:picks(r.craftWeapons,craftSlots(craftLevel)).filter(id=>WEAPON_CATALOG.some(w=>w.id===id)),
     guildRechargeUsed:guild&&craftLevel>=14&&r.guildRechargeUsed===true,
     guildStrike:guild&&craftLevel>=6&&r.turnActionUsage?.action&&typeof r.guildStrike==="string"?r.guildStrike.slice(0,120):undefined,
+    trapKit:subclasses.craftsman==="trapper"&&craftLevel>=3?cleanKit(r.trapKit,craftLevel):undefined,
     storm:subclasses.craftsman==="thunderlord"&&craftLevel>=3?cleanStorm(r.storm,craftLevel):undefined,
     mech:subclasses.craftsman==="mechanaut"&&craftLevel>=3?cleanMech(r.mech,craftLevel):undefined,
     furnace:r.furnace==="held"||r.furnace==="away"||r.furnace==="broken"?r.furnace:"carried",

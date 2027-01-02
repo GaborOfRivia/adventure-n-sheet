@@ -1,3 +1,4 @@
+import {restKit,tier as trapTier} from "./trapper";
 import {stormRest,powered as poweredCell} from "./thunderlord";
 import {mechRest} from "./mech";
 import {heatRest,forgeTricks,carries} from "./forgeknight";
@@ -1066,7 +1067,7 @@ export function deriveSheet(
   }
 
   const isIncapacitated = hasIncapacitatingCondition(character.conditions ?? []);
-  if (barbarianLevel >= 2 && !isIncapacitated) {
+  if ((barbarianLevel >= 2 || trapTier(character)>=3) && !isIncapacitated) {
     rollAdjustments.push({ type: "advantage", on: "save.dex", source: "Veszélyérzék" });
   }
 
@@ -1515,6 +1516,7 @@ export function applyRest(
   rest: "short" | "long",
   predictions:number[]=[],
 ): Character {
+  character=restKit(character,rest==="long");
   character=stormRest(character,rest==="long");
   character=mechRest(character,rest==="long");
   character=heatRest(character,rest);
