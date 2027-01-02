@@ -1,3 +1,4 @@
+import {loadOpus,type Opus} from "./opus";
 import {custom,runes,wards,validKey} from "./forge";
 import {cleanProjects,slots as craftSlots,weaponBonus,type Project} from "./craftsman";
 import {cleanDragon,type DragonState} from "./dragonBanner";
@@ -333,6 +334,8 @@ export interface Character {
   angelRounds?: number;
   angelSpent?: boolean;
   integratedUsed?:boolean;
+  opus?:Opus;
+  craftNotes?:string[];
   craftFlight?:boolean;
   craftStyle?:string;
   craftStyleLevel?:number;
@@ -1076,6 +1079,7 @@ export function normalizeCharacter(
 ): Character | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Partial<Character>;
+  const opus=loadOpus(r.opus);
   let attunedCount = 0;
   const d = defaultCharacter();
   const classes = contentPacks.flatMap((pack) => pack.classes);
@@ -1402,8 +1406,8 @@ export function normalizeCharacter(
             temporaryCraft:candidate.temporaryCraft===true,
             masterwork:candidate.slot==="armor"&&candidate.masterwork===true,
             armorEnchantBonus:[1,2,3].includes(candidate.armorEnchantBonus??0)?candidate.armorEnchantBonus:0,
-            magic: candidate.magic === true,
-            attuned: candidate.magic === true && candidate.attuned === true && attunedCount++ < (rogueLevel>=13&&subclasses.rogue==="thief"?4:3),
+            magic: !!opus&&opus.id===candidate.id||candidate.magic === true,
+            attuned: opus&&opus.id===candidate.id?opus.requires:candidate.magic === true && candidate.attuned === true && attunedCount++ < (rogueLevel>=13&&subclasses.rogue==="thief"?4:3),
             attackId: candidate.kind === "weapon" && typeof candidate.attackId === "string" ? candidate.attackId : undefined,
             quantity: Number.isFinite(candidate.quantity) ? Math.min(999, Math.max(1, Math.floor(candidate.quantity))) : 1,
             weight: Number.isFinite(candidate.weight) ? Math.min(10000, Math.max(0, candidate.weight)) : 0,
@@ -1779,6 +1783,7 @@ export function normalizeCharacter(
     rogueUsed:rogueLevel>0&&r.rogueUsed===true,
     rogueBonus:rogueLevel>=2&&typeof r.rogueBonus==="string"?r.rogueBonus.slice(0,30):undefined,
     rogueAim:rogueLevel>=3&&r.rogueBonus==="Biztos célzás"&&r.rogueAim===true,
+    opus,craftNotes:Array.isArray(r.craftNotes)?r.craftNotes.filter(x=>typeof x==="string").slice(0,20).map(x=>x.slice(0,320)):[],
     craftFlight:craftLevel>=13&&r.craftFlight===true,integratedUsed:craftLevel>=6&&r.integratedUsed===true,
     craftStyle,craftStyleLevel:craftStyle&&Number.isInteger(r.craftStyleLevel)?r.craftStyleLevel:undefined,
     craftWeapons:picks(r.craftWeapons,craftSlots(craftLevel)).filter(id=>WEAPON_CATALOG.some(w=>w.id===id)),

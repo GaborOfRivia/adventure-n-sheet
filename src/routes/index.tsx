@@ -1,3 +1,4 @@
+import {artisanSpell,recordWork} from "@/lib/opus";
 import {enchant,worn as forgeArmor,mitigate as forgeMitigate,runes as forgeRunes} from "@/lib/forge";
 import {Workshop} from "@/components/Workshop";
 import {level as craftTier,options as craftOptions} from "@/lib/craftsman";
@@ -3306,7 +3307,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
   }
 
-  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number|{dynamo:number}|"wizard-free"|"phantasm"|"study"|"study-slot", viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false,quickHand=false,scroll=false,psionic=false,freeDragon=false,invocation="",familiar?:Familiar,archMode?:StepMode,holy=false) {
+  async function castSpell(spell: SpellRule, viaDivineIntervention = false, asRitual = false, preferredSlotLevel?: number|{artisan:true;name:string;detail:string;store:boolean}|{dynamo:number}|"wizard-free"|"phantasm"|"study"|"study-slot", viaMantleOfMajesty = false, viaNaturalRecovery = false, warMagicAttackSource?: EldritchKnightAttackSource, warMagicMode?: "cantrip" | "improved",freeFey=false,quickHand=false,scroll=false,psionic=false,freeDragon=false,invocation="",familiar?:Familiar,archMode?:StepMode,holy=false) {
     if(holy&&(holyTier(character)<3||!character.holyCantrips?.includes(spell.id)||spell.level!==0||!isClericSpell(spell)))return;
     if(archMode){
       if(spell.id!=="misty-step"||!stepAllowed(character,derived.abilities.cha.modifier,archMode)||!rollReady||pendingRolls>0||
@@ -3315,16 +3316,22 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
     const archFree=!!archMode&&archMode!=="paidEscape";
     const freePhantasm=preferredSlotLevel==="phantasm";
-    const device=typeof preferredSlotLevel==="object"?preferredSlotLevel.dynamo:undefined;
+    const artisan=typeof preferredSlotLevel==="object"&&"artisan" in preferredSlotLevel?preferredSlotLevel:undefined;
+    if(artisan){
+      const known=artisanSpell(character,spell.id);
+      if(!known||!artisan.name.trim()||character.hp.current<=0||hasIncapacitatingCondition(character.conditions))return;
+      spell=known;
+    }
+    const device=typeof preferredSlotLevel==="object"&&"dynamo" in preferredSlotLevel?preferredSlotLevel.dynamo:undefined;
     const deviceRank=device===undefined?undefined:castRank(character,device,spell.id);
     if(device!==undefined&&(deviceRank===undefined||character.hp.current<=0||hasIncapacitatingCondition(character.conditions)))return;
     if(device===-1)spell={...spell,components:{verbal:false,somatic:false,material:false,materialDescription:""}};
     const study=preferredSlotLevel==="study"||preferredSlotLevel==="study-slot";
     const studySlot=preferredSlotLevel==="study-slot";
     if(study&&(!canStudyCast(character,spell,studySlot)||character.hp.current<=0||hasIncapacitatingCondition(character.conditions)))return;
-    const freeWizard=preferredSlotLevel==="wizard-free"||freePhantasm||study||device!==undefined;
+    const freeWizard=!!artisan||preferredSlotLevel==="wizard-free"||freePhantasm||study||device!==undefined;
     if(freePhantasm&&!canSummon(character,spell.id))return;
-    if(freeWizard&&(device===undefined&&!study&&!freePhantasm&&!wizardFreeCast(character,wizardChoices,spell.id)||asRitual||pendingRolls>0||character.barbarianRageActive))return;
+    if(freeWizard&&(!artisan&&device===undefined&&!study&&!freePhantasm&&!wizardFreeCast(character,wizardChoices,spell.id)||asRitual||pendingRolls>0||character.barbarianRageActive))return;
     const arcanum=invocation==="arcanum";
     if(arcanum){
       if(useArcanum(character,spell.id)===character||pendingRolls>0||!rollReady||hasIncapacitatingCondition(character.conditions))return;
@@ -3336,7 +3343,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     }
     if(scroll&&(thief<13||pendingRolls>0))return;
     if (!rollReady) return;
-    const poolId=scroll||device!==undefined||study||freePhantasm?undefined:feyPool(character,spell.id);
+    const poolId=artisan||scroll||device!==undefined||study||freePhantasm?undefined:feyPool(character,spell.id);
     const travelling=poolId&&spell.id==="misty-step"?feyGuest:"";
     const guestName=travelling==="manual:guest"?"Kézzel kijelölt társ":passenger(character,targets,travelling)?.name;
     if(travelling&&!guestName){
@@ -3626,6 +3633,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       spectral ? spell.name+" · Illúzió · "+spell.range+" · "+spectralHp+" ÉP"+(freePhantasm?" · varázshely nélkül":"") :
       device!==undefined ? (device===-1?"Spektrumelemző":"Varázsdinamó · "+deviceRank+". szint")+" · "+spellDisplayName(spell) :
       study ? "Arkán tanulmányok · "+spell.name+(slot?" · "+slot.level+". szintű hely":" · varázshely nélkül") :
+      artisan ? spell.name+" · "+artisan.name+" · varázshely és komponensek nélkül" :
       freeWizard ? wizardFreeCast(character,wizardChoices,spell.id)+" · "+spell.name+" · varázshely nélkül" :
       archFree ? "Főtündér · Ködlépés varázshely nélkül" :
       arcanum ? "Misztikus arkánum · "+spell.name+" · varázshely nélkül" :
@@ -4026,6 +4034,14 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         if (damage && slot && !viaDivineIntervention && isLifeDomain && clericLevel >= 6 && isHealingSpell) {
           setPendingBlessedHealer({ spellName: spellDisplayName(spell), bonus: blessedHealerBonus(spell.level) });
         }
+      }
+      if(artisan){
+        const id=crypto.randomUUID();
+        setCharacter(p=>{
+          const next=recordWork(p,spell.id,artisan.name,artisan.detail);
+          if(spell.id!=="fabricate"||!artisan.store||(p.equipment?.length??0)>=200)return next;
+          return {...next,equipment:[...p.equipment??[],{id,name:artisan.name,description:artisan.detail,slot:"other",kind:"gear",quantity:1,weight:0,equipped:false}]};
+        });
       }
       if (spell.healingMode === "full") {
         setSpellCastNotice(`${spellDisplayName(spell)}: a célpont teljes ÉP-re gyógyul. A Megbénult, Megsüketült és Megvakult állapot megszűnik; a Fekvő célpont felállhat.`);
@@ -12463,7 +12479,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               key={character.concentrationSpell.hexTokenId??character.concentrationSpell.targetNames?.[0]??""}
               c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
-            {craftTier(character)>0&&<Workshop key={character.name} c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
+            {craftTier(character)>0&&<Workshop cast={(spell,name,detail,store)=>void castSpell(spell,false,false,{artisan:true,name,detail,store})} key={character.name} c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               hide={()=>performRoll("1d20"+signed(derived.skills.stealth.bonus),"Rejtőző páncél","skill",false,"skill.stealth",undefined,false,false,false,20,false,false,false,false,undefined,character.combatActive?"Rejtőző páncél":undefined)}/>}
             {tower(character)>=3&&<TowerPanel key={character.name} c={character} change={setCharacter} busy={!rollReady||pendingRolls>0} ac={derived.armorClass}
               roll={(formula,label,damage)=>damage?performRoll(formula,label,"damage"):performRoll(formula,label,"check",false,"check","normal")}/>}
