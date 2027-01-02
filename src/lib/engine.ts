@@ -1,3 +1,4 @@
+import {stormRest,powered as poweredCell} from "./thunderlord";
 import {mechRest} from "./mech";
 import {heatRest,forgeTricks,carries} from "./forgeknight";
 import {gunRest} from "./calibaron";
@@ -1007,6 +1008,7 @@ export function deriveSheet(
   if(rancher(character))damageResistances.push("acid");
   if(bomber(character)>=10&&character.blastShield)damageResistances.push(character.blastShield);
   const wild=character.subclasses?.sorcerer==="wild-magic-sorcery"&&(classLevelMap.sorcerer??0)>=3;
+  if(poweredCell(character))damageResistances.push("lightning");
   if(carries(character))damageResistances.push("fire");
   if(wild&&character.wildResist)damageResistances.push(...DAMAGE_TYPES);
   const dragon=dragonLevel(character);
@@ -1513,6 +1515,7 @@ export function applyRest(
   rest: "short" | "long",
   predictions:number[]=[],
 ): Character {
+  character=stormRest(character,rest==="long");
   character=mechRest(character,rest==="long");
   character=heatRest(character,rest);
   character=renewBlades(gunRest(restPlate(character,rest),rest),rest==="long");

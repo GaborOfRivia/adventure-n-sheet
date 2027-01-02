@@ -1,3 +1,4 @@
+import {cleanStorm,type Storm} from "./thunderlord";
 import {cleanMech,type Mech} from "./mech";
 import type {Furnace} from "./forgeknight";
 import {cleanStock,type Stock} from "./calibaron";
@@ -104,6 +105,7 @@ export interface Attack {
   masterworkActive?:boolean;
   extraMasteries?:string[];
   rune?:keyof typeof runes;
+  electric?:boolean;
   explosive?:boolean;
   magazine?:boolean;
   honed?:boolean;
@@ -352,6 +354,7 @@ export interface Character {
   guildChoices?:string[];
   guildChoiceLevel?:number;
   severedSlots?:number;
+  storm?:Storm;
   mech?:Mech;
   furnace?:Furnace;
   repairForge?:boolean;
@@ -1824,6 +1827,7 @@ export function normalizeCharacter(
     craftWeapons:picks(r.craftWeapons,craftSlots(craftLevel)).filter(id=>WEAPON_CATALOG.some(w=>w.id===id)),
     guildRechargeUsed:guild&&craftLevel>=14&&r.guildRechargeUsed===true,
     guildStrike:guild&&craftLevel>=6&&r.turnActionUsage?.action&&typeof r.guildStrike==="string"?r.guildStrike.slice(0,120):undefined,
+    storm:subclasses.craftsman==="thunderlord"&&craftLevel>=3?cleanStorm(r.storm,craftLevel):undefined,
     mech:subclasses.craftsman==="mechanaut"&&craftLevel>=3?cleanMech(r.mech,craftLevel):undefined,
     furnace:r.furnace==="held"||r.furnace==="away"||r.furnace==="broken"?r.furnace:"carried",
     repairForge:r.repairForge===true&&r.furnace==="broken",exploded:r.exploded===true,
@@ -1942,6 +1946,7 @@ export function normalizeCharacter(
       ? r.attacks.filter((attack: unknown) => attack && typeof attack === "object").map((attack: any, index: number) => ({
           ...attack,
           masterwork:attack.masterwork===true,masterworkActive:attack.masterworkActive!==false,
+          electric:attack.electric===true&&attack.masterwork===true,
           explosive:attack.explosive===true&&attack.masterwork===true,
           magazine:attack.magazine===true&&attack.masterwork===true,
           bane:attack.masterwork===true&&attack.bane&&Object.hasOwn(foes,attack.bane)?attack.bane:undefined,
