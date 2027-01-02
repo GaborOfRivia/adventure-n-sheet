@@ -1,6 +1,6 @@
 import type {Attack,Character,EquipmentEntry} from "./character";
 import {WEAPON_CATALOG} from "./weapons";
-import {level,options} from "./craftsman";
+import {level,options,steelTypes} from "./craftsman";
 
 export const packages={
  A:"Láncing, pajzs, harci pöröly, 6 könnyű pöröly, felfedezőcsomag és 18 arany",
@@ -44,7 +44,7 @@ export function startCraft(c:Character,key:Package|"tools",prefix:string):Charac
  return {...c,craftStart:key,equipment:items,attacks,coins:{...c.coins,gp}};
 }
 
-export const steelTypes=["zúzó","hideg","tűz","villám","szúró","vágó"];
+export {steelTypes};
 export function canFold(c:Character,a:Attack,type:string){
  const n=level(c);
  if(n<5||!a.masterwork||!a.weaponId||c.combatActive||!steelTypes.includes(type))return false;

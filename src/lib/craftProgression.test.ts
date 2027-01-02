@@ -4,7 +4,7 @@ import {BUILTIN_CONTENT as rules} from "./content";
 import {craftsman,craft,selectWeapon,bonus} from "./craftsman";
 import {startCraft,canFold} from "./craftStart";
 import {suitAction,fortify} from "./forge";
-import {deriveSheet} from "./engine";
+import {applyRest,deriveSheet} from "./engine";
 import {artisanSpell} from "./opus";
 function hero(n:number){
  return normalizeCharacter({...defaultCharacter(),classId:"craftsman",classLevels:[{classId:"craftsman",level:n}],level:n,attacks:[],equipment:[],coins:{gp:7,sp:5},combatActive:false,hp:{current:10,temp:0,max:10}},[rules])!;
@@ -62,4 +62,27 @@ it("draws the integrated weapon without consuming the shield toggle",()=>{
  const d=suitAction(c,"integrated");
  expect(d.equipment?.find(x=>x.id===id)?.equipped).toBe(true);
  expect(d.integratedUsed).toBeFalsy();
+});
+
+it("keeps weapon and armor plans inactive through saves and short rests, then applies them once",()=>{
+ const c=startCraft(hero(5),"A","plan");
+ const a=c.attacks.find(x=>x.weaponId==="warhammer")!;
+ const plan=save({...c,attacks:[{...a,pendingMasterwork:true,plannedType:"hideg",plannedMasteries:["numb"]}],equipment:c.equipment!.map(x=>({...x,pendingMasterwork:x.slot==="armor"}))});
+ const short=save(applyRest(plan,deriveSheet(plan,rules),"short"));
+ expect(short.attacks[0].masterwork).toBeFalsy();
+ expect(short.attacks[0].damageType).toBe(a.damageType);
+ expect(short.equipment?.some(x=>x.masterwork)).toBe(false);
+ const done=save(applyRest(short,deriveSheet(short,rules),"long"));
+ expect(done.attacks[0]).toMatchObject({masterwork:true,damageType:"hideg",extraMasteries:["numb"]});
+ expect(done.attacks[0].plannedMasteries).toBeUndefined();
+ expect(done.equipment?.filter(x=>x.masterwork).map(x=>x.slot)).toEqual(["armor"]);
+});
+it("rechecks level and mastery prerequisites at the end of a long rest",()=>{
+ for(const n of [4,5]){
+  const c=startCraft(hero(n),"A","plan");
+  const a={...c.attacks[0],masterwork:true,plannedType:"tűz",plannedMasteries:n===4?["slow"]:["numb"]};
+  const out=applyRest({...c,attacks:[a]},deriveSheet(c,rules),"long").attacks[0];
+  expect(out.damageType).toBe(a.damageType);
+  expect(out.plannedType).toBeUndefined();
+ }
 });

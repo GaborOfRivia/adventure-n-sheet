@@ -103,7 +103,10 @@ export function fighterWeaponMasteryCount(level: number): number {
 
 export interface Attack {
   masterwork?:boolean;
+  pendingMasterwork?:boolean;
   masterworkActive?:boolean;
+  plannedType?:string;
+  plannedMasteries?:string[];
   extraMasteries?:string[];
   rune?:keyof typeof runes;
   electric?:boolean;
@@ -163,6 +166,7 @@ export interface EquipmentEntry {
   integratedId?:string;
   reinforced?:boolean;
   masterwork?:boolean;
+  pendingMasterwork?:boolean;
   armorEnchantBonus?:number;
   kind?: "weapon" | "consumable" | "gear";
   magic?: boolean;
@@ -1447,6 +1451,7 @@ export function normalizeCharacter(
               selected:guild&&craftLevel>=14&&candidate.dawn.selected===true
             }:undefined,
             temporaryCraft:candidate.temporaryCraft===true,
+            pendingMasterwork:candidate.slot==="armor"&&candidate.pendingMasterwork===true||undefined,
             masterwork:candidate.slot==="armor"&&candidate.masterwork===true,
             armorEnchantBonus:[1,2,3].includes(candidate.armorEnchantBonus??0)?candidate.armorEnchantBonus:0,
             magic: !!opus&&opus.id===candidate.id||candidate.magic === true,
@@ -1953,6 +1958,9 @@ export function normalizeCharacter(
     attacks: Array.isArray(r.attacks)
       ? r.attacks.filter((attack: unknown) => attack && typeof attack === "object").map((attack: any, index: number) => ({
           ...attack,
+          pendingMasterwork:attack.pendingMasterwork===true||undefined,
+          plannedType:typeof attack.plannedType==="string"?attack.plannedType.slice(0,30):undefined,
+          plannedMasteries:Array.isArray(attack.plannedMasteries)?picks(attack.plannedMasteries,2):undefined,
           masterwork:attack.masterwork===true,masterworkActive:attack.masterworkActive!==false,
           electric:attack.electric===true&&attack.masterwork===true,
           explosive:attack.explosive===true&&attack.masterwork===true,
