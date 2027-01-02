@@ -7,7 +7,7 @@ import {foes,type Foe} from "./blades";
 import {plate,type Plate} from "./armiger";
 import {loadOpus,type Opus} from "./opus";
 import {custom,runes,wards,validKey} from "./forge";
-import {cleanProjects,slots as craftSlots,weaponBonus,type Project} from "./craftsman";
+import {activeMasteries,cleanProjects,slots as craftSlots,weaponBonus,type Project} from "./craftsman";
 import {cleanDragon,type DragonState} from "./dragonBanner";
 import {cleanMarks,type Mark as FlankMark,loadCompanion as loadCaptain,type Companion as CaptainCompanion} from "./captain";
 import {cleanXeno,type Xeno} from "./xeno";
@@ -355,6 +355,8 @@ export interface Character {
   guildChoices?:string[];
   guildChoiceLevel?:number;
   severedSlots?:number;
+  craftUsed?:string[];
+  craftMounted?:string;
   trapKit?:Kit;
   storm?:Storm;
   mech?:Mech;
@@ -1668,7 +1670,7 @@ export function normalizeCharacter(
       return result;
     })(),
     paladinStyle,
-    paladinLightSources: (craftStyle==="two-weapon-fighting"||captainStyle==="two-weapon-fighting"||paladinStyle==="two-weapon-fighting"||rangerStyle==="two-weapon-fighting") && Array.isArray(r.paladinLightSources)
+    paladinLightSources: (craftLevel>0||craftStyle==="two-weapon-fighting"||captainStyle==="two-weapon-fighting"||paladinStyle==="two-weapon-fighting"||rangerStyle==="two-weapon-fighting") && Array.isArray(r.paladinLightSources)
       ? r.paladinLightSources.filter(id=>typeof id==="string").slice(0,8):[],
     paladinLightUsed:r.paladinLightUsed===true,
     sacredWeapon:subclasses.paladin==="oath-of-devotion" && typeof r.sacredWeapon?.id==="string" && typeof r.sacredWeapon.weapon==="string" && Number.isInteger(r.sacredWeapon.rounds) && r.sacredWeapon.rounds>0 ? {...r.sacredWeapon,rounds:Math.min(100,r.sacredWeapon.rounds)}:undefined,
@@ -1829,6 +1831,7 @@ export function normalizeCharacter(
     craftWeapons:picks(r.craftWeapons,craftSlots(craftLevel)).filter(id=>WEAPON_CATALOG.some(w=>w.id===id)),
     guildRechargeUsed:guild&&craftLevel>=14&&r.guildRechargeUsed===true,
     guildStrike:guild&&craftLevel>=6&&r.turnActionUsage?.action&&typeof r.guildStrike==="string"?r.guildStrike.slice(0,120):undefined,
+    craftUsed:craftLevel?picks(r.craftUsed,10):[],craftMounted:craftLevel&&typeof r.craftMounted==="string"?r.craftMounted.slice(0,100):undefined,
     trapKit:subclasses.craftsman==="trapper"&&craftLevel>=3?cleanKit(r.trapKit,craftLevel):undefined,
     storm:subclasses.craftsman==="thunderlord"&&craftLevel>=3?cleanStorm(r.storm,craftLevel):undefined,
     mech:subclasses.craftsman==="mechanaut"&&craftLevel>=3?cleanMech(r.mech,craftLevel):undefined,
@@ -2056,14 +2059,15 @@ export function thrownBonus(c:Character,a:Attack,thrown:boolean){
 }
 
 export function lightFollowUp(c:Character,a:Attack):"nick"|"bonus"|undefined{
-  if(!paladinStyleActive(c,"two-weapon-fighting") || c.paladinLightUsed ||
+  if((!c.classLevels.some(x=>x.classId==="craftsman"&&x.level>0)&&!paladinStyleActive(c,"two-weapon-fighting")) || c.paladinLightUsed ||
     !a.weaponProperties?.includes("light") || !c.paladinLightSources?.some(id=>id!==a.id))return;
+  if(activeMasteries(c,a).includes("nick"))return "nick";
   if(a.mastery==="nick" && a.weaponId && (c.craftWeapons?.includes(a.weaponId)||c.captainWeapons?.includes(a.weaponId)||c.paladinWeapons?.includes(a.weaponId) || c.rangerWeapons?.includes(a.weaponId) ||
     c.fighterWeaponMasteryChoices?.includes(a.weaponId) || c.barbarianWeaponMasteryChoices?.includes(a.weaponType??"")))return "nick";
   if(!c.turnActionUsage?.bonusAction)return "bonus";
 }
 
 export function afterLightAttack(c:Character,a:Attack,extra:boolean):Partial<Character>{
-  if(!paladinStyleActive(c,"two-weapon-fighting") || !a.weaponProperties?.includes("light"))return {};
+  if((!c.classLevels.some(x=>x.classId==="craftsman"&&x.level>0)&&!paladinStyleActive(c,"two-weapon-fighting")) || !a.weaponProperties?.includes("light"))return {};
   return extra ? {paladinLightUsed:true} : {paladinLightSources:[...new Set([...(c.paladinLightSources??[]),a.id])]};
 }

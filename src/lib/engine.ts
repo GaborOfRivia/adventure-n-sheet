@@ -1323,7 +1323,7 @@ export function deriveSheet(
     baseArmorClass + Number(shieldBonus>0&&armigerTier(character)>=3) + suitBonus + (wild&&character.wildShield?2:0) + ((craftStyle==="defense"||captainStyle==="defense"||paladinStyle==="defense"||rangerStyle==="defense") && wearingArmor && !activeWildShapeForm ? 1 : 0) + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
     barkskinOnSelf ? 17 : 0,
   ) + (psiBulwarkSelf || halfCover ? 2 : 0)
-    + guard + (isMaester(character)&&craftLevel>=10&&character.severedSlots&&character.turnActionUsage?.reaction&&character.guildShield?abilities.int.modifier:0);
+    + (craftLevel&&character.craftUsed?.includes('parry')?2:0) + guard + (isMaester(character)&&craftLevel>=10&&character.severedSlots&&character.turnActionUsage?.reaction&&character.guildShield?abilities.int.modifier:0);
   const initiative =
     (setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0))+
     (bannerLevel("daggermark")>=3?Math.max(1,abilities.cha.modifier):0)+(gloom>=3&&!character.gloomSkipWis?abilities.wis.modifier:0);
@@ -1516,6 +1516,7 @@ export function applyRest(
   rest: "short" | "long",
   predictions:number[]=[],
 ): Character {
+  if(character.craftMounted||character.craftUsed?.length)character={...character,craftMounted:undefined,craftUsed:[]};
   character=restKit(character,rest==="long");
   character=stormRest(character,rest==="long");
   character=mechRest(character,rest==="long");

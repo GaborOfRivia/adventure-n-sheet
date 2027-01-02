@@ -1,4 +1,6 @@
 import {spendAttack} from "@/lib/attackBudget";
+import {MasteryActions} from "@/components/MasteryActions";
+import {masteries as weaponArts,step as stepDie,sightedRoll} from "@/lib/craftMastery";
 import {craftCritical} from "@/lib/craftsman";
 import {artisanSpell,recordWork} from "@/lib/opus";
 import {enchant,worn as forgeArmor,mitigate as forgeMitigate,runes as forgeRunes} from "@/lib/forge";
@@ -646,7 +648,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const coverSpell=()=>tower(character)>=3&&window.confirm("Távolsági varázstámadás fél- vagy háromnegyedes fedezékből?")?2:0;
   const [throwMode,setThrowMode]=useState<Record<string,boolean>>({});
   const [ammoChoice,chooseAmmo]=useState<Record<string,Round|undefined>>({});
-  const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { round?:Round;opening?:boolean;rogueMode?:RollMode;rogueMiss?:boolean; thrown?:number;great?:boolean;strike?:Character["attacks"][number]; actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; appliedManeuver?: { id: OpeningManeuver | "sweeping-attack"; dieSides: number } }>>({});
+  const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { lightExtra?:boolean;round?:Round;opening?:boolean;rogueMode?:RollMode;rogueMiss?:boolean; thrown?:number;great?:boolean;strike?:Character["attacks"][number]; actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; appliedManeuver?: { id: OpeningManeuver | "sweeping-attack"; dieSides: number } }>>({});
   const [warMagicSourceChoice, setWarMagicSourceChoice] = useState<EldritchKnightAttackChoice>("normal");
   const [umbral,setUmbral]=useState(false);
   const [dodgePending,setDodgePending]=useState(false);
@@ -1248,7 +1250,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [strideId,setStrideId]=useState("");
   const [elementHit,setElementHit]=useState<{type:string;critical:boolean;own:boolean;confirmed:boolean}|null>(null);
   const strikeBlock=artsBlock(character);
-  const strikes=pactAttacks(character,[...monkStrikes(character,activeAttacks(character),monkLevel,derived.abilities.str.modifier,derived.abilities.dex.modifier,{ability:strikeAbility,dice:strikeDice,type:strikeType})]);
+  const strikes=pactAttacks(character,[...monkStrikes(character,activeAttacks(character),monkLevel,derived.abilities.str.modifier,derived.abilities.dex.modifier,{ability:strikeAbility,dice:strikeDice,type:strikeType})]).map(a=>character.craftMounted===a.id&&weaponArts(character,a).includes("mounted")?{...a,damage:stepDie(a.damage)}:a);
   const charmWard=archLevel(character)>=10||devoted(character,7)&&derived.paladinAura.active;
   const nimbus=devoted(character,20)&&derived.paladinAura.active&&!!character.nimbusRounds;
   const fifthSlot=derived.spellSlots.find(s=>s.level===5);
@@ -2419,7 +2421,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       psiWarriorBulwarkRounds: Math.max(0, (current.psiWarriorBulwarkRounds ?? 0) - 1),
       ...(current.subclasses?.fighter === "psi-warrior" && current.concentrationSpell?.spellId === "telekinesis" ? { concentrationSpell: (current.concentrationSpell.remainingSeconds ?? 600) > 6 ? { ...current.concentrationSpell, remainingSeconds: (current.concentrationSpell.remainingSeconds ?? 600) - 6 } : undefined } : {}),
       homunculus:tickPet(current,6,true),
-      ...stormTurn(current,true),mech:current.mech?{...current.mech,hits:0,wing:false,rocket:false}:undefined,exploded:false,suppressed:false,bladeUsed:false,plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
+      craftUsed:[],craftMounted:undefined,...stormTurn(current,true),mech:current.mech?{...current.mech,hits:0,wing:false,rocket:false}:undefined,exploded:false,suppressed:false,bladeUsed:false,plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
       fighterBattleMasterRelentlessUsedThisTurn: false,
       ...(rallyHealing>0?{hp:{...current.hp,current:Math.min(derived.hitPoints.max,current.hp.current+rallyHealing)}}:{}),
@@ -2439,7 +2441,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if (character.fighterChampionTurnStarted !== true) return;
     setPendingSpellDamage(p=>p?.maximized?{...p,maximized:false}:p);
     setSteelWindStrike(p=>p?.maximized?{...p,maximized:false}:p);
-    setCharacter((current) => ({ ...current,...stormTurn(current,false),...endDagger(current),craftFlight:false,...pirateTurn(current,false),lionHit:undefined,dragonBanner:endDragon(current),portentUsed:false,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
+    setCharacter((current) => ({ ...current,craftMounted:undefined,...stormTurn(current,false),...endDagger(current),craftFlight:false,...pirateTurn(current,false),lionHit:undefined,dragonBanner:endDragon(current),portentUsed:false,...thiefEnd(current),...tickBond(current),...endGazeTurn(current),
       ...(current.concentrationSpell?.thrallHit?{concentrationSpell:{...current.concentrationSpell,thrallHit:false}}:{}),...tickAberrant(current,1),wildChecked:false,wildExtra:false,wingRounds:Math.max(0,(current.wingRounds??0)-1),orderRounds:Math.max(0,(current.orderRounds??0)-1),innateRounds:Math.max(0,(current.innateRounds??0)-1),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...clearHunter,gloomOrigin:undefined,gloomLeap:false,gloomUsed:false,gloomExtra:undefined,feyHits:[],rangerVeil:current.rangerVeil===1?0:current.rangerVeil,paladinLightSources:[], monkFleetClosed:false,monkStrideTargets:undefined,monkEpitomeUsed:false, monkShadowStrikePending:false, monkShadowDarknessMoveAvailable:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false,monkStunningStrikeUsedThisTurn:false, monkShadowStepMeleeAdvantage: false, fighterChampionTurnStarted: false, psiWarriorLeapActive: false, psiWarriorGuardedMindAvailable: false, monkMercyFlurryHealingAvailable: false, monkFlurryRemaining: 0, monkMercyFlurryHealingRemaining: 0, monkMercyFlurryHarmWindowActive: false }));
     sourceStrike(null);setMonkStunningHitConfirmed(false);
     setElementHit(null);setStrideName("");setStrideId("");
@@ -4425,6 +4427,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     viciousChoice?:{weapon:Character["attacks"][number];used:boolean},
     stopDice=false,
     fireDamage=false,
+    sightedDice=0,
   ): Promise<RollResult | null> {
     const target = typeof requestTarget === "string" ? requestTarget : requestTarget.target;
     if (!rollReady) return null;
@@ -4529,8 +4532,12 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       if(viciousChoice&&viciousStrike(character,viciousChoice.weapon,mode)&&window.confirm("Kíméletlen csapás · előny helyett hátránnyal dobsz, de találat esetén kritikust érsz el. Használod?")){
         mode="disadvantage";viciousChoice.used=true;
       }
+      if(target==="craft-mastery"&&kind==="attack"&&modeOverride==="disadvantage")mode="disadvantage";
       const rollLabel=(viciousChoice?.used?"Kíméletlen csapás · ":"")+(maneuverApplied?label+" · "+maneuverLabel:label)+(chosen?" · Jóslat "+chosen:"");
       let rolledResult = await roll(rollFormula,rollLabel,{kind,mode,critical,greatWeapon:greatWeaponRoll,portent:chosen});
+      if(kind==="damage"&&sightedDice&&window.confirm("Irányzék · nagy távolságra találtál és újradobnál sebzéskockát?")){
+        rolledResult=sightedRoll(rolledResult,sightedDice,(v,d)=>window.confirm("d"+d+" · "+v+" helyett új dobás? Az új eredmény kötelező."),d=>secureRandomValues([{qty:1,sides:d}])[0][0]);
+      }
       if(kind==="damage"&&carriesForge(character)&&fireDamage&&rolledResult.dice.some(d=>d.values.includes(d.sides))&&window.confirm("Fellobbanás · hozzáadod az újabb tűzsebzéskockákat?")){
         rolledResult=await forgeFlare(rolledResult,derived.abilities.int.modifier,async sides=>secureRandomValues([{qty:1,sides}])[0][0]);
       }
@@ -5079,7 +5086,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setPendingAttackContexts((previous) => ({
         ...previous,
         [attack.id]: {
-          round,opening:sneakPlan.first,rogueMode:result.mode,rogueMiss:result.natural===1,actionType: attackActionType,
+          lightExtra:extraLight,round,opening:sneakPlan.first,rogueMode:result.mode,rogueMiss:result.natural===1,actionType: attackActionType,
           thrown,great,...(monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0?{strike:attack}:{}),
           isOnOwnTurn,
           usesBrutalStrike,
@@ -5374,7 +5381,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
 
     try {
       if(sacred(character,attack)&&window.confirm("A Szent fegyver sebzése sugárzó legyen az eredeti helyett?"))attack={...attack,damageType:"sugárzó"};
-      const damageParts = [damageFormula(character, attack)];
+      const baseFormula=damageFormula(character, attack);
+      const lightPenalty=attackContext.lightExtra&&!paladinStyleActive(character,"two-weapon-fighting")?Math.max(0,derived.abilities[attack.ability].modifier):0;
+      const damageParts = [baseFormula+(lightPenalty?"-"+lightPenalty:"")];
       const trySneak=rogueLevel>0&&sneakPlan.enabled&&!character.rogueUsed;
       const extraSneak=trySneak&&!attackContext.rogueMiss?sneak(character,attack,attackContext.rogueMode,sneakPlan.ally,sneakPlan.effects,sneakPlan.kit):undefined;
       if(trySneak&&!extraSneak){setRollError("Az Orvtámadás feltételei nem teljesülnek. Ellenőrizd a fegyvert, a dobást és a választott hatásokat, vagy kapcsold ki az Orvtámadást.");return;}
@@ -5427,6 +5436,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         "damage",
         critical,
         "damage", undefined, false, true, false, 20, false, false, !!attackContext.great,false,undefined,undefined,undefined,gunLevel(character)>=14&&!!aimed(character,attack),burning,
+        weaponArts(character,attack).includes('sighted')?(Number.parseInt(attack.damage,10)||1)*(critical?2:1):0,
       );
       if(result&&!attackContext.rogueMiss&&outcome!=="miss"&&bonded(character,attack.id))setPactHit({id:attack.id,critical,time:result.time});
       if(result&&soul(character).n>=17)setRendReady(attack.weaponId==="psychic-blade"&&!!extraSneak?.dice&&result.total>0);
@@ -11957,7 +11967,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       } : {}),
 
                       miracleSerum:false,
-                      ...stormTurn(current,true),mech:current.mech?{...current.mech,hits:0,wing:false,rocket:false}:undefined,exploded:false,suppressed:false,bladeUsed:false,plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
+                      craftUsed:[],craftMounted:undefined,...stormTurn(current,true),mech:current.mech?{...current.mech,hits:0,wing:false,rocket:false}:undefined,exploded:false,suppressed:false,bladeUsed:false,plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       ...(hasWarMagic||craftTier(character)>0||captainTier(character)>0||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),
                     paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
@@ -12710,7 +12720,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       {lightFollowUp(character,attack)&&<button type="button" className="ddb-secondary-button"
                         disabled={!rollReady||pendingRolls>0||hasIncapacitatingCondition(character.conditions)}
                         onClick={()=>void performAttackRoll(attack,undefined,false,false,false,true)}>
-                        Második fegyver · {lightFollowUp(character,attack)==="nick"?"Nick":"bónuszakció"} · módosítóval
+                        Második fegyver · {lightFollowUp(character,attack)==="nick"?"Nick":"bónuszakció"}{paladinStyleActive(character,"two-weapon-fighting")?" · módosítóval":" · pozitív módosító nélkül"}
                       </button>}
                       {paladinLevel>=11&&attack.attackType==="melee"&&!character.activeWildShapeFormId&&<small> +1d8 sugárzó</small>}
                       {paladinLevel>=2 && smiteHit?.id===attack.id && !character.turnActionUsage?.bonusAction &&
@@ -12761,6 +12771,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       </label>}
                       {gunLevel(character)>=3&&<Shot c={character} a={attack} value={ammoChoice[attack.id]} pick={x=>chooseAmmo(p=>({...p,[attack.id]:x}))}/>}
                     {jolts(character,attack)&&<small>Áramütés · találatkor nincs alkalmi támadás</small>}
+                    {craftTier(character)>0&&<MasteryActions c={character} a={attack} change={setCharacter} mod={id=>derived.abilities[id].modifier} pb={derived.proficiencyBonus}
+                     busy={!rollReady||pendingRolls>0||hasIncapacitatingCondition(character.conditions)}
+                     roll={(formula,label,kind,critical,mode,threshold)=>performRoll(formula,label,kind,critical,"craft-mastery",mode,false,true,false,threshold)}/>}
                     {flexGrip(character,attack)&&<small>Rugalmas fogás · saját körödben +5 láb elérés</small>}
                     {bladeLevel(character)>=3&&attack.masterwork&&attack.bane&&<small>Vesztőrúna · {bladeFoes[attack.bane]} · +1d6 erősebzés</small>}
                     {attack.honed&&craftTier(character)>=7&&<small>Élezett · előny az első sebzésig</small>}

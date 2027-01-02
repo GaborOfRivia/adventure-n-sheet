@@ -6,6 +6,7 @@ await mkdir("room-theme-screenshots",{recursive:true});
 const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:["--enable-unsafe-swiftshader"]});
 const url="http://127.0.0.1:4178/tests/room-theme-browser/index.html";
 try{
+  await checkCraftsman(browser);
   for(const [width,height] of [[390,844],[320,568],[1440,900]]){
     const context=await browser.newContext({viewport:{width,height},isMobile:width<500,hasTouch:width<500,deviceScaleFactor:1,reducedMotion:"reduce"});
     const page=await context.newPage();
@@ -326,4 +327,55 @@ async function checkCarving(page,width){
       await view.screenshot({path:"room-theme-screenshots/carved-"+mode+"-detail.png"});
     }
   }
+}
+
+async function checkCraftsman(browser){
+ for(const width of [390,1440]){
+  const page=await browser.newPage({viewport:{width,height:900}});
+  page.setDefaultTimeout(10000);
+  page.on("pageerror",error=>console.error(error));
+  page.on("dialog",dialog=>dialog.accept());
+  await page.goto(new URL("craftsman.html",url).href);
+  const guild=id=>page.getByLabel("Céh",{exact:true}).selectOption(id);
+  const click=name=>page.getByRole("button",{name,exact:true}).click();
+  const open=name=>page.locator("summary").filter({hasText:name}).first().click();
+  const state=async i=>JSON.parse(await page.locator("#state").textContent())[i];
+  for(const id of ["armiger","forgeknight"]){
+   await guild(id);
+   await click("Próbatámadás");
+   assert.equal(await page.locator("#remaining").textContent(),"1");
+   await open(id==="armiger"?"Páncélroham":"Robbanó fegyvertár");
+   await click(id==="armiger"?"Sikertelen mentő":"Robbanás · Tőr");
+   await page.waitForFunction(()=>document.querySelector("#remaining")?.textContent==="0");
+  }
+  await guild("bladeworker");
+  await open("Vesztőrúna");
+  await click("Bevésés · +1d6 erősebzés");
+  assert.equal(await state(1),true);
+  await open("Mesterségek ·");
+  await click("Hárítás használata");
+  assert.deepEqual(await state(0),["parry"]);
+  await guild("calibaron");
+  await open("Fegyverműves");
+  await page.getByRole("button",{name:/^Hozzáadás/}).click();
+  await click("Készlet elkészítése");
+  assert.equal(await state(2),true);
+  await guild("mechanaut");
+  await page.getByLabel("Gépezet irányítása").selectOption("pilot");
+  assert.equal(await state(3),"pilot");
+  await guild("thunderlord");
+  await page.getByRole("button",{name:/^Gömbvillám/}).click();
+  assert.equal(await state(4),3);
+  await guild("trapper");
+  await open("Csapdamester");
+  await click("Elkészült");
+  assert.equal(await state(5),1);
+  await guild("arcane-maester");
+  await open("Mesterember ·");
+  await open("Arkán tanoncság");
+  await page.getByLabel("Varázslói trükk 1").selectOption({index:1});
+  assert.ok((await state(6))[0]);
+  console.log("Craftsman: eight guild panels passed at "+width+"px");
+  await page.close();
+ }
 }
