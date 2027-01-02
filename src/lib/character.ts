@@ -156,6 +156,7 @@ export interface EquipmentEntry {
   kind?: "weapon" | "consumable" | "gear";
   magic?: boolean;
   attuned?: boolean;
+  dawn?:{max:number;left:number;gain:number;selected:boolean};
   attackId?: string;
   id: string;
   itemId?: string;
@@ -344,6 +345,8 @@ export interface Character {
   guildChoiceLevel?:number;
   severedSlots?:number;
   guildShield?:boolean;
+  guildStrike?:string;
+  guildRechargeUsed?:boolean;
   craftSwap?:boolean;
   projects?:Project[];
   captainStyle?:string;
@@ -1409,6 +1412,11 @@ export function normalizeCharacter(
             ward:validKey(wards,candidate.ward),
             reinforced:candidate.slot==="armor"&&candidate.reinforced===true,
             integratedId:typeof candidate.integratedId==="string"?candidate.integratedId.slice(0,100):undefined,
+            dawn: candidate.magic===true&&candidate.dawn&&Number.isSafeInteger(candidate.dawn.max)&&candidate.dawn.max>0&&candidate.dawn.max<=999&&Number.isSafeInteger(candidate.dawn.left)&&Number.isSafeInteger(candidate.dawn.gain)?{
+              max:candidate.dawn.max,left:Math.min(candidate.dawn.max,Math.max(0,candidate.dawn.left)),
+              gain:Math.max(1,Math.min(candidate.dawn.max,candidate.dawn.gain)),
+              selected:guild&&craftLevel>=14&&candidate.dawn.selected===true
+            }:undefined,
             temporaryCraft:candidate.temporaryCraft===true,
             masterwork:candidate.slot==="armor"&&candidate.masterwork===true,
             armorEnchantBonus:[1,2,3].includes(candidate.armorEnchantBonus??0)?candidate.armorEnchantBonus:0,
@@ -1793,6 +1801,8 @@ export function normalizeCharacter(
     craftFlight:craftLevel>=13&&r.craftFlight===true,integratedUsed:craftLevel>=6&&r.integratedUsed===true,
     craftStyle,craftStyleLevel:craftStyle&&Number.isInteger(r.craftStyleLevel)?r.craftStyleLevel:undefined,
     craftWeapons:picks(r.craftWeapons,craftSlots(craftLevel)).filter(id=>WEAPON_CATALOG.some(w=>w.id===id)),
+    guildRechargeUsed:guild&&craftLevel>=14&&r.guildRechargeUsed===true,
+    guildStrike:guild&&craftLevel>=6&&r.turnActionUsage?.action&&typeof r.guildStrike==="string"?r.guildStrike.slice(0,120):undefined,
     severedSlots,guildShield:severedSlots>0&&r.guildShield===true&&r.turnActionUsage?.reaction===true,
     guildChoices:guild?picks(r.guildChoices,2):[],
     guildChoiceLevel:guild&&Number.isInteger(r.guildChoiceLevel)?Math.max(3,Math.min(craftLevel,Number(r.guildChoiceLevel))):craftLevel,

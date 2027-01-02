@@ -24,3 +24,25 @@ export function sever(c:Character,id:string):Character{
   turnActionUsage:{action:false,bonusAction:false,...c.turnActionUsage,reaction:true},
   equipment:c.equipment?.map(x=>x===e?{...x,attuned:false}:x)};
 }
+
+export function recharge(c:Character,rest:"short"|"long",intelligence:number):Character{
+ if(!isMaester(c)||level(c)<14)return c;
+ let remaining=rest==="short"&&!c.guildRechargeUsed?Math.max(0,intelligence):0;
+ let used=false;
+ const equipment=c.equipment?.map(item=>{
+  const d=item.dawn;
+  if(!d?.selected)return item;
+  const gain=item.magic&&remaining>0?Math.min(d.gain,d.max-d.left):0;
+  if(gain>0){remaining--;used=true}
+  return {...item,dawn:{...d,selected:false,left:d.left+gain}};
+ });
+ return {...c,equipment,guildRechargeUsed:rest==="short"&&(used||!!c.guildRechargeUsed)};
+}
+
+export const canStrike=(c:Character)=>isMaester(c)&&level(c)>=6&&c.hp.current>0&&!c.turnActionUsage?.action;
+export function strikeItem(c:Character,id:string,cost:number):Character{
+ const item=c.equipment?.find(x=>x.id===id);
+ if(!canStrike(c)||!item?.magic||!Number.isSafeInteger(cost)||cost<0||cost>(item.dawn?.left??0))return c;
+ return {...c,guildStrike:item.name,turnActionUsage:{bonusAction:false,reaction:false,...c.turnActionUsage,action:true},
+ equipment:c.equipment?.map(x=>x===item&&x.dawn?{...x,dawn:{...x.dawn,left:x.dawn.left-cost}}:x)};
+}

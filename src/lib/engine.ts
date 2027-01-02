@@ -1,5 +1,5 @@
 import {worn} from "./forge";
-import {guildSpells,isMaester} from "./guild";
+import {guildSpells,isMaester,recharge} from "./guild";
 import {overnight,bonus as craftBonus} from "./craftsman";
 import {xeno,advanceXeno,training as xenoTraining} from "./xeno";
 import {venomLevel} from "./venomsmith";
@@ -1504,7 +1504,8 @@ export function applyRest(
   rest: "short" | "long",
   predictions:number[]=[],
 ): Character {
-  if(character.severedSlots)character={...character,severedSlots:0,guildShield:false};
+  character=recharge(character,rest,derived.abilities.int.modifier);
+  if(character.severedSlots||character.guildStrike)character={...character,severedSlots:0,guildShield:false,guildStrike:undefined};
   if(rest==="long"&&(character.projects?.length||character.craftSwap||character.equipment?.some(e=>e.temporaryCraft)))character=overnight(character);
   character=tickMutation(character,10);
   const featureUses = { ...(character.resources?.featureUses ?? {}) };

@@ -6,10 +6,10 @@ import type {Attack,Character} from "@/lib/character";
 import {commission,guildCount,recipes,isMaester,level,bonus,slots,instantLeft,craft,selectWeapon,options} from "@/lib/craftsman";
 import {hasIncapacitatingCondition} from "@/lib/engine";
 import {WEAPON_CATALOG} from "@/lib/weapons";
-import {eligible,learn,sever} from "@/lib/guild";
+import {canStrike,strikeItem,eligible,learn,sever} from "@/lib/guild";
 import {SPELLS,spellDisplayName,FEATS} from "@/lib/rules";
 
-export function Workshop({c,change,hide,busy,cast}:{cast:(s:SpellRule,name:string,detail:string,store:boolean)=>void;hide:()=>Promise<unknown>;busy:boolean;c:Character;change:Dispatch<SetStateAction<Character>>}){
+export function Workshop({strikeSpells,strike,intMod,c,change,hide,busy,cast}:{strikeSpells:SpellRule[];strike:(s:SpellRule)=>void;intMod:number;cast:(s:SpellRule,name:string,detail:string,store:boolean)=>void;hide:()=>Promise<unknown>;busy:boolean;c:Character;change:Dispatch<SetStateAction<Character>>}){
  const n=level(c),b=bonus(n),list=c.craftWeapons??[];
  const [name,rename]=useState(""),[cost,price]=useState(""),[key,pick]=useState("");
  const weapons=c.attacks.filter(a=>a.weaponId&&a.attackType);
@@ -51,6 +51,30 @@ export function Workshop({c,change,hide,busy,cast}:{cast:(s:SpellRule,name:strin
      <option value="" disabled>Válassz varázstrükköt</option>
      {SPELLS.filter(eligible).map(s=><option key={s.id} value={s.id} disabled={c.guildChoices?.[1-i]===s.id}>{spellDisplayName(s)}</option>)}
     </select>)}
+   </details>}
+   {isMaester(c)&&n>=6&&<details><summary>Arkán csapás · {c.guildStrike||"Támadás"}</summary>
+    <p>A saját körödben egy támadást helyettesít. A másik támadást a fegyverednél dobd.</p>
+    <fieldset disabled={busy||!canStrike(c)||hasIncapacitatingCondition(c.conditions??[])}>
+     {strikeSpells.map(s=><button type="button" key={s.id} onClick={()=>strike(s)}>{spellDisplayName(s)}</button>)}
+     {c.equipment?.filter(x=>x.magic).map(x=><button type="button" key={x.id} onClick={()=>{
+      if(!window.confirm(x.name+" · Használhatod a tárgyat, és Mágia akciót igényel? A hatást kézzel alkalmazd."))return;
+      const value=x.dawn?window.prompt("Elköltött töltetek (maradt "+x.dawn.left+")","1"):"0";
+      if(value===null)return;
+      const cost=Number(value);
+      if(!value.trim()||!Number.isSafeInteger(cost)||cost<0||cost>(x.dawn?.left??0)){window.alert("Érvénytelen töltetszám.");return}
+      change(p=>strikeItem(p,x.id,cost));
+     }}>{x.name}</button>)}
+    </fieldset>
+   </details>}
+   {isMaester(c)&&n>=14&&<details><summary>Varázstárgyak újratöltése · {c.guildRechargeUsed?"elhasználva":"rövid pihenő"}</summary>
+     <p>A felszerelésben állítsd be a hajnali tölteteket. A következő rövid pihenő végén legfeljebb {Math.max(0,intMod)} kijelölt tárgy töltődik újra. Hosszú pihenőnként egyszer használható.</p>
+     {c.equipment?.map((x,i)=>x.magic&&x.dawn&&x.dawn.left<x.dawn.max&&<label key={x.id} className="block">
+      <input type="checkbox" checked={x.dawn.selected} disabled={c.guildRechargeUsed||!x.dawn.selected&&(c.equipment?.filter(y=>y.dawn?.selected).length??0)>=intMod}
+       onChange={e=>{
+        const selected=e.target.checked;
+        change(p=>({...p,equipment:p.equipment?.map((y,j)=>j===i&&y.id===x.id&&y.dawn?{...y,dawn:{...y.dawn,selected}}:y)}));
+       }}/> {x.name} · {x.dawn.left}/{x.dawn.max} (+{Math.min(x.dawn.gain,x.dawn.max-x.dawn.left)})
+     </label>)}
    </details>}
    {isMaester(c)&&n>=10&&<details><summary>Kapcsolat megszakítása · reakció</summary>
     <p>Pihenőig zárolt helyek száma: {c.severedSlots??0}</p>
