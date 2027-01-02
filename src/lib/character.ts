@@ -340,6 +340,10 @@ export interface Character {
   craftStyle?:string;
   craftStyleLevel?:number;
   craftWeapons?:string[];
+  guildChoices?:string[];
+  guildChoiceLevel?:number;
+  severedSlots?:number;
+  guildShield?:boolean;
   craftSwap?:boolean;
   projects?:Project[];
   captainStyle?:string;
@@ -1221,6 +1225,8 @@ export function normalizeCharacter(
   const rogueLevel=classLevels.find(x=>x.classId==="rogue")?.level??0;
   const rangerLevel=classLevels.find(x=>x.classId==="ranger")?.level??0;
   const craftLevel=classLevels.find(x=>x.classId==="craftsman")?.level??0;
+  const guild=craftLevel>=3&&subclasses.craftsman==="arcane-maester";
+  const severedSlots=guild&&craftLevel>=10&&Number.isInteger(r.severedSlots)?Math.max(0,Math.min(4,Number(r.severedSlots))):0;
   const craftStyle=craftLevel>=2&&contentPacks.some(p=>p.feats.some(f=>f.id===r.craftStyle&&f.category==="fighting-style"))?r.craftStyle:undefined;
   const cap=classLevels.find(x=>x.classId==="captain")?.level??0;
   const captainStyle=cap>=2&&contentPacks.some(p=>p.feats.some(f=>f.id===r.captainStyle&&f.category==="fighting-style"))?r.captainStyle:undefined;
@@ -1407,7 +1413,7 @@ export function normalizeCharacter(
             masterwork:candidate.slot==="armor"&&candidate.masterwork===true,
             armorEnchantBonus:[1,2,3].includes(candidate.armorEnchantBonus??0)?candidate.armorEnchantBonus:0,
             magic: !!opus&&opus.id===candidate.id||candidate.magic === true,
-            attuned: opus&&opus.id===candidate.id?opus.requires:candidate.magic === true && candidate.attuned === true && attunedCount++ < (rogueLevel>=13&&subclasses.rogue==="thief"?4:3),
+            attuned: opus&&opus.id===candidate.id?opus.requires:candidate.magic === true && candidate.attuned === true && attunedCount++ < (rogueLevel>=13&&subclasses.rogue==="thief"?4:3)-severedSlots,
             attackId: candidate.kind === "weapon" && typeof candidate.attackId === "string" ? candidate.attackId : undefined,
             quantity: Number.isFinite(candidate.quantity) ? Math.min(999, Math.max(1, Math.floor(candidate.quantity))) : 1,
             weight: Number.isFinite(candidate.weight) ? Math.min(10000, Math.max(0, candidate.weight)) : 0,
@@ -1787,6 +1793,9 @@ export function normalizeCharacter(
     craftFlight:craftLevel>=13&&r.craftFlight===true,integratedUsed:craftLevel>=6&&r.integratedUsed===true,
     craftStyle,craftStyleLevel:craftStyle&&Number.isInteger(r.craftStyleLevel)?r.craftStyleLevel:undefined,
     craftWeapons:picks(r.craftWeapons,craftSlots(craftLevel)).filter(id=>WEAPON_CATALOG.some(w=>w.id===id)),
+    severedSlots,guildShield:severedSlots>0&&r.guildShield===true&&r.turnActionUsage?.reaction===true,
+    guildChoices:guild?picks(r.guildChoices,2):[],
+    guildChoiceLevel:guild&&Number.isInteger(r.guildChoiceLevel)?Math.max(3,Math.min(craftLevel,Number(r.guildChoiceLevel))):craftLevel,
     craftSwap:!!craftLevel&&r.craftSwap===true,projects:cleanProjects(r.projects),
     captainStyle,
     captainWeapons:picks(r.captainWeapons,cap?2:0).map(id=>WEAPON_CATALOG.some(w=>w.id===id)?id:""),

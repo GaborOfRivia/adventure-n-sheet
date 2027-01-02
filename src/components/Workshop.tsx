@@ -6,7 +6,8 @@ import type {Attack,Character} from "@/lib/character";
 import {commission,guildCount,recipes,isMaester,level,bonus,slots,instantLeft,craft,selectWeapon,options} from "@/lib/craftsman";
 import {hasIncapacitatingCondition} from "@/lib/engine";
 import {WEAPON_CATALOG} from "@/lib/weapons";
-import {FEATS} from "@/lib/rules";
+import {eligible,learn,sever} from "@/lib/guild";
+import {SPELLS,spellDisplayName,FEATS} from "@/lib/rules";
 
 export function Workshop({c,change,hide,busy,cast}:{cast:(s:SpellRule,name:string,detail:string,store:boolean)=>void;hide:()=>Promise<unknown>;busy:boolean;c:Character;change:Dispatch<SetStateAction<Character>>}){
  const n=level(c),b=bonus(n),list=c.craftWeapons??[];
@@ -39,6 +40,26 @@ export function Workshop({c,change,hide,busy,cast}:{cast:(s:SpellRule,name:strin
     }}><option value="">Harci stílus</option>{FEATS.filter(f=>f.category==="fighting-style").map(f=><option key={f.id} value={f.id} disabled={c.featIds?.includes(f.id)||c.fighterFightingStyleFeatIds?.includes(f.id)||[c.captainStyle,c.paladinStyle,c.rangerStyle].includes(f.id)}>{f.name}</option>)}</select>}
     </div>
    </details>
+   {isMaester(c)&&<details><summary>Arkán tanoncság · Intelligencia</summary>
+    <p>{SPELLS.filter(s=>s.id==="true-strike").map(s=>spellDisplayName(s)).join("")} · állandó</p>
+    {[0,1].map(i=><select key={i} aria-label={"Varázslói trükk "+(i+1)} value={c.guildChoices?.[i]??""}
+      disabled={i>(c.guildChoices?.length??0)||!!c.guildChoices?.[i]&&n<=(c.guildChoiceLevel??n)}
+      onChange={e=>{
+       const s=SPELLS.find(x=>x.id===e.target.value);
+       if(s&&window.confirm(spellDisplayName(s)+" megtanulása? A választást szintlépéskor módosíthatod."))change(p=>learn(p,i,s));
+      }}>
+     <option value="" disabled>Válassz varázstrükköt</option>
+     {SPELLS.filter(eligible).map(s=><option key={s.id} value={s.id} disabled={c.guildChoices?.[1-i]===s.id}>{spellDisplayName(s)}</option>)}
+    </select>)}
+   </details>}
+   {isMaester(c)&&n>=10&&<details><summary>Kapcsolat megszakítása · reakció</summary>
+    <p>Pihenőig zárolt helyek száma: {c.severedSlots??0}</p>
+    {c.guildShield&&c.turnActionUsage?.reaction&&<strong>Aktív pajzs a következő köröd kezdetéig</strong>}
+    {!c.equipment?.some(x=>x.magic&&x.attuned&&x.id!==c.opus?.id)&&<small>Nincs leválasztható tárgy.</small>}
+    {c.equipment?.filter(x=>x.magic&&x.attuned&&x.id!==c.opus?.id).map(x=>
+     <button type="button" key={x.id} disabled={busy||!!c.turnActionUsage?.reaction||c.hp.current<=0||hasIncapacitatingCondition(c.conditions??[])}
+      onClick={()=>{if(window.confirm("Támadás talált el? Megszünteted a ráhangolást erre a tárgyra? "+x.name))change(p=>sever(p,x.id))}}>{x.name}</button>)}
+   </details>}
    {isMaester(c)&&<details><summary>Varázstárgyak · {n*25} arany / éj</summary>
     <p>A közönséges és mágikus munkák ugyanazt az éjszakát használják. Az alapanyagokat kézzel vond le.</p>
     {recipes.filter(r=>n>=r.tier).map(r=>{

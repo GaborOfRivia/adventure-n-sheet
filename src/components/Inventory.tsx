@@ -29,7 +29,7 @@ export function Inventory({character,setCharacter,strength,ac}:{character:Charac
   const edit = (index:number,patch:Partial<EquipmentEntry>) => save(items.map((item,i)=>index===i?{...item,...patch}:item));
   const weight = Number(inventoryWeight(character).toFixed(4));
   const limit = strength * (character.carryFactor ?? 15);
-  const slots=character.subclasses?.rogue==="thief"&&character.classLevels.some(x=>x.classId==="rogue"&&x.level>=13)?4:3;
+  const slots=Math.max(0,(character.subclasses?.rogue==="thief"&&character.classLevels.some(x=>x.classId==="rogue"&&x.level>=13)?4:3)-(character.severedSlots??0));
   const used = items.filter(i=>i.attuned&&i.id!==character.opus?.id).length;
   const visible = items.map((item,index)=>({item,index})).filter(({item})=>
     (!filter || filter===category(item) || (filter==="magic" && item.magic) || (filter==="equipped" && item.equipped)) &&

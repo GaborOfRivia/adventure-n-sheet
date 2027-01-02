@@ -1,6 +1,7 @@
 import {artisanSpell,recordWork} from "@/lib/opus";
 import {enchant,worn as forgeArmor,mitigate as forgeMitigate,runes as forgeRunes} from "@/lib/forge";
 import {Workshop} from "@/components/Workshop";
+import {guildSpells} from "@/lib/guild";
 import {level as craftTier,options as craftOptions} from "@/lib/craftsman";
 import {TowerPanel} from "@/components/TowerPanel";
 import {tower,tickWall,siege,cover as towerCover} from "@/lib/towerBanner";
@@ -2263,7 +2264,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       barbarianWorldTreeTravel150UsedThisRage: false,
       barbarianRecklessAttackActive: false,
       barbarianFirstAttackRollMadeThisTurn: false,
-      turnActionUsage: { action: false, bonusAction: false, reaction: false },
+      guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
       // A rest ends combat-time Rage effects and clears per-turn/reaction trackers.
       barbarianFrenzyUsedThisTurn: false,
       barbarianDivineFuryUsedThisTurn: false,
@@ -2401,7 +2402,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       psiWarriorBulwarkRounds: Math.max(0, (current.psiWarriorBulwarkRounds ?? 0) - 1),
       ...(current.subclasses?.fighter === "psi-warrior" && current.concentrationSpell?.spellId === "telekinesis" ? { concentrationSpell: (current.concentrationSpell.remainingSeconds ?? 600) > 6 ? { ...current.concentrationSpell, remainingSeconds: (current.concentrationSpell.remainingSeconds ?? 600) - 6 } : undefined } : {}),
       homunculus:tickPet(current,6,true),
-      turnActionUsage: { action: false, bonusAction: false, reaction: false },
+      guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
       fighterBattleMasterRelentlessUsedThisTurn: false,
       ...(rallyHealing>0?{hp:{...current.hp,current:Math.min(derived.hitPoints.max,current.hp.current+rallyHealing)}}:{}),
@@ -3146,8 +3147,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const prayerBook=paladinBook(character);
   const paladinIds=new Set([...prayerBook.manual,...prayerBook.automatic]);
   for(const id of paladinIds)classSpellIds.add(id);
+  const guildIds=new Set(guildSpells(character,derived.spells).map(s=>s.id));
   const blessedIds=new Set(paladinStyleActive(character,"blessed-warrior")?
     derived.spells.filter(sp=>isClericCantrip(sp) && character.blessedCantrips?.includes(sp.id)).map(sp=>sp.id):[]);
+  for(const id of guildIds)classSpellIds.add(id);
   for(const id of blessedIds)classSpellIds.add(id);
   if (clericLevel > 0) {
     for (const spell of clericSpellList) {
@@ -3515,7 +3518,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       window.confirm("Kisebb illúzió · Bónuszakcióként mondod el? A Mégse a normál akciót választja."))spell={...spell,castingTime:"1 bónuszakció"};
     if(abjurer(character)>=10&&spell.id==="dispel-magic"&&!asRitual&&!scroll&&!character.turnActionUsage?.bonusAction&&
       window.confirm("Varázstörő · Bónuszakcióként mondod el? A Mégse a normál akciót választja."))spell={...spell,castingTime:"1 bónuszakció"};
-    const standardPrayer=(holy||freeWizard||wizardIds.has(spell.id)||pactCast||mageCast||quick||scroll||tricks.has(spell.id)||rangerIds.has(spell.id)||paladinIds.has(spell.id)||blessedIds.has(spell.id)||elderAction)&&
+    const standardPrayer=(guildIds.has(spell.id)||holy||freeWizard||wizardIds.has(spell.id)||pactCast||mageCast||quick||scroll||tricks.has(spell.id)||rangerIds.has(spell.id)||paladinIds.has(spell.id)||blessedIds.has(spell.id)||elderAction)&&
       !viaDivineIntervention&&!viaMantleOfMajesty&&!viaNaturalRecovery&&!warMagicAttackSource&&!normalEldritchKnightActionSpell;
     const wildBonus=!!wildLevel(character)&&!!character.wildQuick&&isOneActionCastingTime(spell.castingTime);
     const cost=archMode==="woven"?null:archMode==="escape"||archMode==="paidEscape"?"reaction":(standardPrayer||wildBonus)?prayerCost(character,spell.castingTime,asRitual,swift||quickHand||quick||wildBonus):null;
@@ -3820,7 +3823,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
             .find((item) => item.id === entry.classId),
         )
         .find((rule) => rule?.spellcasting?.casterType !== "none");
-      const ability = holy?"cha":freeWizard?"int":pactCast||mageCast?"cha":scroll||tricks.has(spell.id)||wizardIds.has(spell.id)||wizardChoices.rituals.includes(spell.id)?"int":rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
+      const ability = guildIds.has(spell.id)?"int":holy?"cha":freeWizard?"int":pactCast||mageCast?"cha":scroll||tricks.has(spell.id)||wizardIds.has(spell.id)||wizardChoices.rituals.includes(spell.id)?"int":rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : isWildHeartRitualSpell ? "wis" : isEldritchKnight && isWizardSpell(spell) ? "int" : casterClass?.spellcasting?.ability;
       const abilityModifier =
         ability && ABILITY_IDS.includes(ability as AbilityId)
           ? derived.abilities[ability as AbilityId].modifier
@@ -4228,7 +4231,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           .map((classId) => spellcastingAbilityByClass[classId])
           .filter((ability): ability is keyof typeof derived.abilities => Boolean(ability)),
       )];
-      const spellcastingAbility = pactIds.has(spell.id)||mageIds.has(spell.id)?"cha":tricks.has(spell.id)?"int":rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : spellcastingAbilities.length === 1 ? spellcastingAbilities[0] : undefined;
+      const spellcastingAbility = guildIds.has(spell.id)?"int":pactIds.has(spell.id)||mageIds.has(spell.id)?"cha":tricks.has(spell.id)?"int":rangerIds.has(spell.id)?"wis":(blessedIds.has(spell.id)||paladinIds.has(spell.id)) ? "cha" : spellcastingAbilities.length === 1 ? spellcastingAbilities[0] : undefined;
       const saveDC = spellcastingAbility
         ? 8 + derived.proficiencyBonus + derived.abilities[spellcastingAbility].modifier+Number(mageIds.has(spell.id)&&!!character.innateRounds)
         : undefined;
@@ -11871,7 +11874,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       } : {}),
 
                       miracleSerum:false,
-                      turnActionUsage: { action: false, bonusAction: false, reaction: false },
+                      guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       ...(hasWarMagic||craftTier(character)>0||captainTier(character)>0||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),
                     paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
