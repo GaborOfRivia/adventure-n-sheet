@@ -1,3 +1,4 @@
+import {mechRest} from "./mech";
 import {heatRest,forgeTricks,carries} from "./forgeknight";
 import {gunRest} from "./calibaron";
 import {renew as renewBlades} from "./blades";
@@ -1512,6 +1513,7 @@ export function applyRest(
   rest: "short" | "long",
   predictions:number[]=[],
 ): Character {
+  character=mechRest(character,rest==="long");
   character=heatRest(character,rest);
   character=renewBlades(gunRest(restPlate(character,rest),rest),rest==="long");
   character=recharge(character,rest,derived.abilities.int.modifier);
