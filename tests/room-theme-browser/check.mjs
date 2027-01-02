@@ -375,6 +375,10 @@ async function checkCraftsman(browser){
   await open("Arkán tanoncság");
   await page.getByLabel("Varázslói trükk 1").selectOption({index:1});
   assert.ok((await state(6))[0]);
+  await open("Kezdőfelszerelés és szerszámok");
+  await page.getByRole("button",{name:/^B · Szegecselt/}).click();
+  assert.equal(await state(7),"B");
+  assert.equal(await state(8),2);
   console.log("Craftsman: eight guild panels passed at "+width+"px");
   await page.close();
  }
