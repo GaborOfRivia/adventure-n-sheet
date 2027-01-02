@@ -2028,7 +2028,7 @@ export function reconcileMonkState(c: Character, previous?: Character): Characte
   if (level<18) next.monkSuperiorDefenseRounds=0;
   if (level<10) next.monkSelfRestorationUsedThisTurn=false;
   if (level<5) next.monkStunningStrikeUsedThisTurn=false;
-  if (!level && !c.classLevels.some(x=>x.classId==="paladin"||x.classId==="warlock")) {next.monkAttacksUsed=0;next.monkOtherAction=false;}
+  if (!level && !c.classLevels.some(x=>x.classId==="paladin"||x.classId==="warlock"||x.classId==="craftsman")) {next.monkAttacksUsed=0;next.monkOtherAction=false;}
   return next;
 }
 

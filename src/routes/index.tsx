@@ -1,3 +1,5 @@
+import {spendAttack} from "@/lib/attackBudget";
+import {craftCritical} from "@/lib/craftsman";
 import {artisanSpell,recordWork} from "@/lib/opus";
 import {enchant,worn as forgeArmor,mitigate as forgeMitigate,runes as forgeRunes} from "@/lib/forge";
 import {Workshop} from "@/components/Workshop";
@@ -1268,7 +1270,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const hasWarMagic = hasEldritchKnightWarMagic(character);
   const warMagicSource = warMagicSourceChoice === "surge" && !character.fighterActionSurgeUsedThisTurn ? "normal" : warMagicSourceChoice;
   const warMagicOwnTurn = hasWarMagic && character.fighterChampionTurnStarted === true;
-  const trackMonk= (warlockLevel(character)>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0)&&!hasWarMagic&&character.fighterChampionTurnStarted===true;
+  const trackMonk= (craftTier(character)>0||warlockLevel(character)>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0)&&!hasWarMagic&&character.fighterChampionTurnStarted===true;
   const budget=attackBudget(character,strikes.some(a=>bonded(character,a.id)));
   useEffect(()=>{
     if(character.concentrationSpell?.spellId==="hunters-mark"&&(character.hp.current<=0||hasIncapacitatingCondition(character.conditions)))
@@ -3543,7 +3545,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       return;
     }
     const prayer=cost;
-    if(prayer&&character.turnActionUsage?.[prayer]){
+    if(prayer&&!guildStrike&&character.turnActionUsage?.[prayer]){
       setRollError(prayer==="action"?"Az akciódat már felhasználtad.":prayer==="reaction"?"A reakciódat már felhasználtad.":"A bónuszakciódat már felhasználtad.");
       return;
     }
@@ -3590,7 +3592,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         if(!check)return;
         if(check.total<dc){
           if(wizardLevel>0)setCharacter(prev=>({...prev,wizardPrepareOpen:false,wizardMasterySwap:false,wizardSwap:false,wizardTrickSwap:false,wizardRecoverOpen:false}));
-          if(prayer)setCharacter(prev=>guildStrike?{...spendPrayer(prev,prayer),guildStrike:spell.name}:spendPrayer(prev,prayer));
+          if(prayer)setCharacter(prev=>guildStrike?{...spendAttack(prev),guildStrike:spell.name}:spendPrayer(prev,prayer));
           noteThief("Sikertelen próba · A tekercs hatás nélkül elporlad.");
           return;
         }
@@ -3720,7 +3722,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     if(spell.id==="divine-smite"&&devoted(character,15))setCharacter(prev=>({...prev,devotionCover:true}));
     if(character.soulVeil&&spell.saveOrAttack?.type==="save")setCharacter(prev=>({...prev,soulVeil:false}));
     if(wizardLevel>0)setCharacter(prev=>({...prev,wizardPrepareOpen:false,wizardMasterySwap:false,wizardSwap:false,wizardTrickSwap:false,wizardRecoverOpen:false}));
-    if(prayer)setCharacter(prev=>guildStrike?{...spendPrayer(prev,prayer),guildStrike:spell.name}:spendPrayer(prev,prayer));
+    if(prayer)setCharacter(prev=>guildStrike?{...spendAttack(prev),guildStrike:spell.name}:spendPrayer(prev,prayer));
     if(archLevel(character)>=3){
       if(character.archVeil||archMode==="free"||archMode==="escape")setCharacter(prev=>({...prev,archVeil:false,
         archSpent:(prev.archSpent??0)+Number(archMode==="free"||archMode==="escape")}));
@@ -4935,7 +4937,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const usesBrutalStrike = brutalStrikeAttackId === attack.id && isOnOwnTurn && !opening;
     const target = `attack.${attack.ability}`;
     const fighterLevel = character.classLevels.find((item) => item.classId === "fighter")?.level ?? 0;
-    const criticalThreshold = Math.min(dragonThreshold(character,attack),championCriticalThreshold(
+    const criticalThreshold = Math.min(craftCritical(character,attack),dragonThreshold(character,attack),championCriticalThreshold(
       fighterLevel,
       character.subclasses?.fighter,
       isChampionCriticalEligibleAttack(attack),
@@ -4986,7 +4988,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
        setPendingAttackContexts(prev=>{const next={...prev};delete next[attack.id];return next});
        setPendingCritical(prev=>({...prev,[attack.id]:false}));
        consumeRound();
-       setCharacter(p=>({...p,turnActionUsage:{action:false,bonusAction:false,reaction:false,...p.turnActionUsage,[attackActionType]:true}}));
+       setCharacter(p=>countMonk?spendAttack(p):({...p,turnActionUsage:{action:false,bonusAction:false,reaction:false,...p.turnActionUsage,[attackActionType]:true}}));
       }
       return;
     }
@@ -12005,7 +12007,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                   setReactionAttacksOnOwnTurn({});
                 }}>Új kör · körönkénti képességek visszaállítása</button>
             </div>
-              {(monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0)&&<small>{trackMonk?"Támadás akció · "+budget.remaining+"/"+budget.total+" támadás maradt":"A számláláshoz indítsd el a saját körödet."}</small>}
+              {(craftTier(character)>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0)&&<small>{trackMonk?"Támadás akció · "+budget.remaining+"/"+budget.total+" támadás maradt":"A számláláshoz indítsd el a saját körödet."}</small>}
               {(paladinStyleActive(character,"interception")||paladinStyleActive(character,"protection"))&&
                 <PaladinGuard key={character.paladinStyle} c={character} change={setCharacter} rows={targets}
                   pb={derived.proficiencyBonus} ready={pendingRolls===0&&(rollReady||paladinStyleActive(character,"protection"))}

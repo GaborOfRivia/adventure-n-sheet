@@ -86,11 +86,11 @@ export function MechPanel({c,change,int,pb,busy,damage,roll}:Props){
    </select></label>)}
    {(["left","right"] as const).map(side=><label key={side} className="block">{side==="left"?"Bal kar":"Jobb kar"} <select value={m[side]} onChange={e=>{
     const id=e.target.value;
-    if(install(c,side,id)===c){show("Csak egy távolsági fegyvert szerelhetsz fel.");return}
+    if(install(c,side,id)===c){show("Egy mestermunka csak egy karra kerülhet, és csak egy távolsági fegyvert szerelhetsz fel.");return}
     if(changeAtRest())change(p=>install(p,side,id));
    }}>
     <option value="">Zúzóököl · 2d6</option>
-    {c.attacks.filter(x=>x.masterwork&&x.weaponId).map(x=><option key={x.id} value={"own:"+x.id}>★ {x.name}</option>)}
+    {c.attacks.filter(x=>x.masterwork&&x.weaponId).map(x=><option key={x.id} disabled={m[side==="left"?"right":"left"]==="own:"+x.id} value={"own:"+x.id}>★ {x.name}</option>)}
     {WEAPON_CATALOG.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
    </select></label>)}
   </details>

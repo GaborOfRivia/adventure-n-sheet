@@ -30,7 +30,7 @@ export function Armiger({c,change,ac,str,dex,prof,busy,roll}:Props){
   <details><summary>Páncélroham · {2-p.spent}/2 · {ac} zúzó{n>=14?" + 2d10 erő":""}</summary>
    <p>Saját körödben egy támadás helyett · 5 láb · Erő NF {dc}. Jelöld a célpont mentőjének eredményét.</p>
    {!ready(c)&&<small>Viselt páncél és pozitív HP szükséges.</small>}
-   <fieldset disabled={blocked||p.slam||p.spent>=2||c.turnActionUsage?.action}>
+   <fieldset disabled={blocked||usePlate(c)===c}>
     <button type="button" onClick={()=>void slam(false)}>Sikertelen mentő</button>
     <button type="button" onClick={()=>void slam(true)}>Sikeres mentő</button>
    </fieldset>

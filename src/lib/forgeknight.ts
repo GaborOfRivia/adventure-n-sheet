@@ -1,3 +1,4 @@
+import {canReplaceAttack,spendAttack} from "./attackBudget";
 import type {Attack,Character} from "./character";
 import type {SubclassRule,SpellRule} from "@/types/rules";
 import type {RollResult} from "./roller";
@@ -36,14 +37,14 @@ export function useHeat(c:Character,kind:"burst"|"scorch"|"blast",id?:string):Ch
   if(n<10||u.reaction||!c.equipment?.some(x=>x.equipped&&x.slot==="armor"&&x.masterwork))return c;
   return {...c,turnActionUsage:{...u,reaction:true}};
  }
- if(u.action)return c;
+ if(kind==="burst"?u.action:!canReplaceAttack(c))return c;
  if(kind==="burst"){
   if(n<14||c.furnace!=="held"||(c.burstSpent??0)>=bonus(n))return c;
   return {...c,burstSpent:(c.burstSpent??0)+1,turnActionUsage:{...u,action:true}};
  }
  const a=c.attacks.find(x=>x.id===id);
  if(!a||!canModify(c,a)||!(a.explosive||a.extraMasteries?.includes("explode"))||c.exploded)return c;
- return {...c,exploded:true,turnActionUsage:{...u,action:true}};
+ return {...spendAttack(c),exploded:true};
 }
 export async function flare(r:RollResult,intelligence:number,draw:(sides:number)=>Promise<number>):Promise<RollResult>{
  if(r.kind!=="damage")return r;
