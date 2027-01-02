@@ -22,6 +22,7 @@ it("fits a magazine once and keeps the conversion across rests",()=>{
  expect(canFit(hero(5),bow)).toBeFalsy();
  const c=fit(hero(6),bow.id);
  expect(c.attacks[0].weaponProperties).not.toContain("loading");
+ expect(normalizeCharacter(c,[rules])!.attacks[0].weaponProperties).toContain("reload");
  expect(capacity(bow)).toBe(2);
  expect(canFit(c,bow)).toBeFalsy();
  const a=applyRest(c,deriveSheet(c,rules),"long");

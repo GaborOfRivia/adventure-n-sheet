@@ -4971,6 +4971,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         return saved?{...d,total:Math.floor(d.total/2),label:d.label+" · felezve"}:d;
       }});
       if(hit){
+       setPendingAttackContexts(prev=>{const next={...prev};delete next[attack.id];return next});
+       setPendingCritical(prev=>({...prev,[attack.id]:false}));
        consumeRound();
        setCharacter(p=>({...p,turnActionUsage:{action:false,bonusAction:false,reaction:false,...p.turnActionUsage,[attackActionType]:true}}));
       }
@@ -12725,7 +12727,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         <small>
                           {attack.weaponProperties?.map((property) => ({
                             heavy: "Nehéz", versatile: "Sokoldalú", reach: "Elérő", finesse: "Finom", light: "Könnyű",
-                            thrown: "Dobható", "two-handed": "Kétkezes", "two-handed-unless-mounted": "Kétkezes (hátason kívül)", loading: "Újratöltés", ammunition: "Lőszer",
+                            thrown: "Dobható", "two-handed": "Kétkezes", "two-handed-unless-mounted": "Kétkezes (hátason kívül)", reload: "Táras újratöltés", loading: "Újratöltés", ammunition: "Lőszer",
                           }[property])).join(" · ")}{attack.weaponId === "lance" && attack.usingMount ? " · Hátason" : ""}
                           {attack.masterwork&&attack.weaponId&&character.craftWeapons?.includes(attack.weaponId)&&craftOptions(attack,craftTier(character)).filter(([id])=>attack.extraMasteries?.slice(0,craftTier(character)>=17?2:1).includes(id)).map(([id,label])=><span key={id}> · {label} </span>)}
                           {attack.mastery && ((paladinLevel||rangerLevel||rogueLevel||craftTier(character)||captainTier(character)) && attack.weaponId && !character.craftWeapons?.includes(attack.weaponId) && !character.captainWeapons?.includes(attack.weaponId) && !(rogueLevel&&character.rogueMastery?.includes(attack.weaponId)) && !character.rangerWeapons?.includes(attack.weaponId) && !character.paladinWeapons?.includes(attack.weaponId) &&
@@ -12948,7 +12950,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                                 {{
                                   heavy: "Nehéz (Heavy)", versatile: "Sokoldalú (Versatile)", reach: "Elérő (Reach)",
                                   finesse: "Finom (Finesse)", light: "Könnyű (Light)", thrown: "Dobható (Thrown)",
-                                  "two-handed": "Kétkezes (Two-Handed)", "two-handed-unless-mounted": "Kétkezes, ha nem vagy hátason (Two-Handed unless mounted)", loading: "Újratöltés (Loading)",
+                                  "two-handed": "Kétkezes (Two-Handed)", "two-handed-unless-mounted": "Kétkezes, ha nem vagy hátason (Two-Handed unless mounted)", reload: "Táras újratöltés", loading: "Újratöltés (Loading)",
                                   ammunition: "Lőszer (Ammunition)",
                                 }[property]}
                               </label>

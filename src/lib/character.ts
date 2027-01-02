@@ -63,7 +63,7 @@ export interface ActiveDefense {
   remainingSeconds?: number;
 }
 
-export const WEAPON_PROPERTIES = ["ammunition", "finesse", "heavy", "light", "loading", "reach", "thrown", "two-handed", "two-handed-unless-mounted", "versatile"] as const;
+export const WEAPON_PROPERTIES = ["ammunition", "finesse", "heavy", "light", "loading", "reload", "reach", "thrown", "two-handed", "two-handed-unless-mounted", "versatile"] as const;
 export type WeaponProperty = (typeof WEAPON_PROPERTIES)[number];
 export const WEAPON_MASTERIES = ["cleave", "graze", "nick", "push", "sap", "slow", "topple", "vex"] as const;
 export type WeaponMastery = (typeof WEAPON_MASTERIES)[number];

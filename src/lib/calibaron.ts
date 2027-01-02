@@ -32,15 +32,15 @@ export function cleanStock(raw:unknown,n:number):Stock[]{
  return out;
 }
 const definition=(a:Attack)=>WEAPON_CATALOG.find(x=>x.id===a.weaponId);
-export const ammoType=(a:Attack)=>a.ammunitionType||definition(a)?.ammunitionType||(a.attackType==="ranged"?"arkán telep":undefined);
+export const ammoType=(a:Attack)=>a.ammunitionType||definition(a)?.ammunitionType||(a.attackType==="ranged"&&!a.weaponId?"arkán telep":undefined);
 export const aimed=(c:Character,a:Attack)=>gunLevel(c)>=3&&a.masterwork&&a.attackType==="ranged";
 export const capacity=(a:Attack)=>({4:8,6:6,8:4,10:2,12:1} as Record<number,number>)[Number(/d(\d+)/i.exec(a.damage)?.[1])];
 export const canFit=(c:Character,a:Attack)=>gunLevel(c)>=6&&aimed(c,a)&&!a.magazine&&!c.fitted&&
- (a.weaponProperties??definition(a)?.properties)?.some(p=>p==="loading"||String(p)==="reload");
+ (a.weaponProperties??definition(a)?.properties)?.some(p=>p==="loading"||p==="reload");
 export function fit(c:Character,id:string):Character{
  const a=c.attacks.find(x=>x.id===id);
  if(!a||!canFit(c,a))return c;
- return {...c,fitted:true,attacks:c.attacks.map(x=>x===a?{...x,magazine:true,weaponProperties:(x.weaponProperties??definition(x)?.properties)?.filter(p=>p!=="loading")}:x)};
+ return {...c,fitted:true,attacks:c.attacks.map(x=>x===a?{...x,magazine:true,weaponProperties:[...new Set((x.weaponProperties??definition(x)?.properties??[]).map(p=>p==="loading"?"reload" as const:p))]}:x)};
 }
 export function supply(c:Character,batch:Stock[]):Character{
  const stock=cleanStock(batch,gunLevel(c));
