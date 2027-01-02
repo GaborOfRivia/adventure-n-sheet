@@ -1,3 +1,4 @@
+import {cleanMech,type Mech} from "./mech";
 import type {Furnace} from "./forgeknight";
 import {cleanStock,type Stock} from "./calibaron";
 import {foes,type Foe} from "./blades";
@@ -351,6 +352,7 @@ export interface Character {
   guildChoices?:string[];
   guildChoiceLevel?:number;
   severedSlots?:number;
+  mech?:Mech;
   furnace?:Furnace;
   repairForge?:boolean;
   burstSpent?:number;
@@ -1822,6 +1824,7 @@ export function normalizeCharacter(
     craftWeapons:picks(r.craftWeapons,craftSlots(craftLevel)).filter(id=>WEAPON_CATALOG.some(w=>w.id===id)),
     guildRechargeUsed:guild&&craftLevel>=14&&r.guildRechargeUsed===true,
     guildStrike:guild&&craftLevel>=6&&r.turnActionUsage?.action&&typeof r.guildStrike==="string"?r.guildStrike.slice(0,120):undefined,
+    mech:subclasses.craftsman==="mechanaut"&&craftLevel>=3?cleanMech(r.mech,craftLevel):undefined,
     furnace:r.furnace==="held"||r.furnace==="away"||r.furnace==="broken"?r.furnace:"carried",
     repairForge:r.repairForge===true&&r.furnace==="broken",exploded:r.exploded===true,
     burstSpent:Number.isInteger(r.burstSpent)?Math.min(4,Math.max(0,Number(r.burstSpent))):0,
