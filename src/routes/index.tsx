@@ -1,6 +1,8 @@
 import {artisanSpell,recordWork} from "@/lib/opus";
 import {enchant,worn as forgeArmor,mitigate as forgeMitigate,runes as forgeRunes} from "@/lib/forge";
 import {Workshop} from "@/components/Workshop";
+import {Calibaron,Shot} from "@/components/Calibaron";
+import {gunLevel,fire as fireRound,aimed,rounds as specialRounds,stopping,type Round} from "@/lib/calibaron";
 import {Blades} from "@/components/Blades";
 import {bladeLevel,available as bladeAvailable,spend as spendBlade,renew as resetBlades,flex as flexGrip,foes as bladeFoes,vicious as viciousStrike} from "@/lib/blades";
 import {Armiger} from "@/components/Armiger";
@@ -633,7 +635,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const [siegeChoice,pickSiege]=useState<Record<string,string>>({});
   const coverSpell=()=>tower(character)>=3&&window.confirm("Távolsági varázstámadás fél- vagy háromnegyedes fedezékből?")?2:0;
   const [throwMode,setThrowMode]=useState<Record<string,boolean>>({});
-  const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { opening?:boolean;rogueMode?:RollMode;rogueMiss?:boolean; thrown?:number;great?:boolean;strike?:Character["attacks"][number]; actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; appliedManeuver?: { id: OpeningManeuver | "sweeping-attack"; dieSides: number } }>>({});
+  const [ammoChoice,chooseAmmo]=useState<Record<string,Round|undefined>>({});
+  const [pendingAttackContexts, setPendingAttackContexts] = useState<Record<string, { round?:Round;opening?:boolean;rogueMode?:RollMode;rogueMiss?:boolean; thrown?:number;great?:boolean;strike?:Character["attacks"][number]; actionType: "action" | "bonusAction" | "reaction"; isOnOwnTurn: boolean; usesBrutalStrike: boolean; brutalStrikeEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; brutalStrikeSecondEffect: "forceful-blow" | "hamstring-blow" | "staggering-blow" | "sundering-blow"; appliedManeuver?: { id: OpeningManeuver | "sweeping-attack"; dieSides: number } }>>({});
   const [warMagicSourceChoice, setWarMagicSourceChoice] = useState<EldritchKnightAttackChoice>("normal");
   const [umbral,setUmbral]=useState(false);
   const [dodgePending,setDodgePending]=useState(false);
@@ -2406,7 +2409,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       psiWarriorBulwarkRounds: Math.max(0, (current.psiWarriorBulwarkRounds ?? 0) - 1),
       ...(current.subclasses?.fighter === "psi-warrior" && current.concentrationSpell?.spellId === "telekinesis" ? { concentrationSpell: (current.concentrationSpell.remainingSeconds ?? 600) > 6 ? { ...current.concentrationSpell, remainingSeconds: (current.concentrationSpell.remainingSeconds ?? 600) - 6 } : undefined } : {}),
       homunculus:tickPet(current,6,true),
-      bladeUsed:false,plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
+      suppressed:false,bladeUsed:false,plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
       fighterBattleMasterRelentlessUsedThisTurn: false,
       ...(rallyHealing>0?{hp:{...current.hp,current:Math.min(derived.hitPoints.max,current.hp.current+rallyHealing)}}:{}),
@@ -4410,6 +4413,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     eagleShot?:{high:boolean;far:boolean},
     craftAdvantage?:string,
     viciousChoice?:{weapon:Character["attacks"][number];used:boolean},
+    stopDice=false,
   ): Promise<RollResult | null> {
     const target = typeof requestTarget === "string" ? requestTarget : requestTarget.target;
     if (!rollReady) return null;
@@ -4516,6 +4520,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       }
       const rollLabel=(viciousChoice?.used?"Kíméletlen csapás · ":"")+(maneuverApplied?label+" · "+maneuverLabel:label)+(chosen?" · Jóslat "+chosen:"");
       let rolledResult = await roll(rollFormula,rollLabel,{kind,mode,critical,greatWeapon:greatWeaponRoll,portent:chosen});
+      if(stopDice&&kind==="damage")rolledResult=stopping(rolledResult);
       if(chosen&&index!==undefined)setCharacter(prev=>usePortent(prev,index));
       if(foresight)rolledResult.label+=" · Harc előrelátással";
       if(tides){
@@ -4950,11 +4955,35 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const warMagicAttackLock = countedWarMagicSource ? `eldritch-knight-attack-${countedWarMagicSource}` : undefined;
     if (warMagicAttackLock && !reserveResource(warMagicAttackLock)) { if (opening) releaseResource("battle-master-ambush"); return; }
     try {
+    const round=gunLevel(character)>=3?ammoChoice[attack.id]:undefined;
+    const ranged=attack.attackType==="ranged"||!!throwMode[attack.id];
+    const sight=gunLevel(character)>=3&&ranged&&attack.masterwork;
+    if(round&&fireRound(character,attack,round)===character){
+      chooseAmmo(p=>({...p,[attack.id]:undefined}));setRollError("A kiválasztott lőszer elfogyott. Válassz újra.");return;
+    }
+    const consumeRound=()=>{if(round){setCharacter(p=>fireRound(p,attack,round));chooseAmmo(p=>({...p,[attack.id]:undefined}))}};
+    if(round==="dart"){
+      const dc=8+derived.proficiencyBonus+derived.abilities[attack.ability].modifier;
+      if(!window.confirm("Nyílzápor · a célpont hatótávon belül van? Ügyesség NF "+dc+" a támadásdobás helyett."))return;
+      const saved=window.confirm("Sikeres az Ügyesség mentő? OK: fél sebzés, Mégse: teljes sebzés.");
+      const hit=await performRoll(damageFormula(character,attack),attack.name+" · Nyílzápor","damage",false,{target:"damage",after:async r=>{
+        const d=gunLevel(character)>=14&&aimed(character,attack)?stopping(r):r;
+        return saved?{...d,total:Math.floor(d.total/2),label:d.label+" · felezve"}:d;
+      }});
+      if(hit){
+       setPendingAttackContexts(prev=>{const next={...prev};delete next[attack.id];return next});
+       setPendingCritical(prev=>({...prev,[attack.id]:false}));
+       consumeRound();
+       setCharacter(p=>({...p,turnActionUsage:{action:false,bonusAction:false,reaction:false,...p.turnActionUsage,[attackActionType]:true}}));
+      }
+      return;
+    }
+    const piercing=round==="pierce"&&window.confirm("A célpont VÉ-je legalább 17?");
     const bladeEdge=isOnOwnTurn&&!usesBrutalStrike&&bladeAvailable(character,attack)&&window.confirm(attack.name+" · Felhasználod erre a fegyvertípusra a Sokoldalú fegyverforgató előnyét?");
     const bladeChoice={weapon:attack,used:false};
     const result = await performRoll(
       `1d20${signed(attackBonus(attacker, attack)+coverBonus)}`,
-      `${attack.name} támadása${coverBonus?" · Fedezék +2":""}${replacement?" · "+replacement:""}${breaking?" · Hordatörő → "+(targets.find(t=>t.id===huntKey)?.name??huntKey.slice(7)):""}${sudden&&!breaking?" · Hirtelen csapás → "+(targets.find(t=>t.id===extraVictim)?.name??"kézi célpont"):""}${follow?" · Könnyű fegyver extra támadása":""}${opening ? " · " + (opening.id === "feinting-attack" ? "Cseles támadás" : "Visszavágás") + " · " + opening.target.trim() : ""}${usesBrutalStrike ? " · Brutális csapás (előny nélkül)" : ""}`,
+      `${attack.name} támadása${round?" · "+specialRounds[round]:""}${sight?" · fedezék nélkül":""}${coverBonus?" · Fedezék +2":""}${replacement?" · "+replacement:""}${breaking?" · Hordatörő → "+(targets.find(t=>t.id===huntKey)?.name??huntKey.slice(7)):""}${sudden&&!breaking?" · Hirtelen csapás → "+(targets.find(t=>t.id===extraVictim)?.name??"kézi célpont"):""}${follow?" · Könnyű fegyver extra támadása":""}${opening ? " · " + (opening.id === "feinting-attack" ? "Cseles támadás" : "Visszavágás") + " · " + opening.target.trim() : ""}${usesBrutalStrike ? " · Brutális csapás (előny nélkül)" : ""}`,
       "attack",
       false,
       target,
@@ -4968,10 +4997,12 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       false,vengeanceReaction||!!mark,
       eagleLevel(character)>=6&&attack.attackType==="ranged"&&!usesBrutalStrike?
         {high:window.confirm("Magaslati előny · legalább 15 lábbal a célpont fölött vagy?"),far:false}:undefined,
-      bladeEdge?"Sokoldalú fegyverforgató":attack.honed&&craftTier(character)>=7&&!usesBrutalStrike?"Élezés":undefined,
+      piercing?"Páncéltörő":bladeEdge?"Sokoldalú fegyverforgató":attack.honed&&craftTier(character)>=7&&!usesBrutalStrike?"Élezés":undefined,
       bladeChoice,
     );
     if (result) {
+      consumeRound();
+      if(ranged&&gunLevel(character)>=10&&!character.suppressed&&window.confirm("Leszorító tűz? A célpont következő támadására hátrány jár a következő köröd kezdetéig."))setCharacter(p=>({...p,suppressed:true}));
       if(bladeEdge)setCharacter(prev=>spendBlade(prev,attack));
       if(replacement)pickSiege(old=>({...old,[attack.id]:""}));
       if(lion(character)>=3)setCharacter(prev=>({...prev,lionHit:lionHit(attack,result.natural,criticalThreshold??20)}));
@@ -5034,7 +5065,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setPendingAttackContexts((previous) => ({
         ...previous,
         [attack.id]: {
-          opening:sneakPlan.first,rogueMode:result.mode,rogueMiss:result.natural===1,actionType: attackActionType,
+          round,opening:sneakPlan.first,rogueMode:result.mode,rogueMiss:result.natural===1,actionType: attackActionType,
           thrown,great,...(monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0?{strike:attack}:{}),
           isOnOwnTurn,
           usesBrutalStrike,
@@ -5269,6 +5300,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   async function performDamageRoll(attack: Character["attacks"][number], confirmLunging = false, hitManeuver?: { id: HitManeuver; payment: "die" | "relentless" }) {
     const attackContext = pendingAttackContexts[attack.id];
     if(attackContext?.strike)attack={...attackContext.strike,damageType:attack.damageType};
+    if(attackContext?.round==="flame")attack={...attack,damageType:"tűz"};
     if (!attackContext) {
       setRollError("Előbb dobd el a támadást, utána következhet a sebzés.");
       return;
@@ -5371,10 +5403,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         : rageDamage;
       const result = await performRoll(
         formula,
-        `${attack.name} sebzése${ambushHit.sneakBonus?" · Orgyilkosság +"+ambushHit.sneakBonus+" "+attack.damageType:""}${extraSneak?" · Orvtámadás "+extraSneak.dice+"d6 "+extraSneak.effects.map(o=>o.name).join(", "):""}${slayer?" · Óriásölő +1d8 "+preyName:""}${stalker?" · Rettegett rajtaütő +"+stalker.die+" pszichikai":""}${psychic?" · Rémítő csapások +"+psychic+" pszichikai":""}${attackContext.great?" · Nagyfegyveres harc (minimum 3)":""}${attackContext.thrown?" · Dobófegyver +2":""}${radiantStrike?" · Sugárzó csapások +1d8":""}${attack.id===fistId||sacred(character,attack)?" · "+attack.damageType:""}${attackContext.appliedManeuver?.id === "feinting-attack" ? " · Cseles támadás" : attackContext.appliedManeuver?.id === "riposte" ? " · Visszavágás" : ""}${hitManeuver ? " · " + hitManeuverName(hitManeuver.id) : ""}${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
+        `${attack.name} sebzése${attackContext.round==="flame"?" · tűz · lény vagy gyúlékony tárgy lángra kap":""}${ambushHit.sneakBonus?" · Orgyilkosság +"+ambushHit.sneakBonus+" "+attack.damageType:""}${extraSneak?" · Orvtámadás "+extraSneak.dice+"d6 "+extraSneak.effects.map(o=>o.name).join(", "):""}${slayer?" · Óriásölő +1d8 "+preyName:""}${stalker?" · Rettegett rajtaütő +"+stalker.die+" pszichikai":""}${psychic?" · Rémítő csapások +"+psychic+" pszichikai":""}${attackContext.great?" · Nagyfegyveres harc (minimum 3)":""}${attackContext.thrown?" · Dobófegyver +2":""}${radiantStrike?" · Sugárzó csapások +1d8":""}${attack.id===fistId||sacred(character,attack)?" · "+attack.damageType:""}${attackContext.appliedManeuver?.id === "feinting-attack" ? " · Cseles támadás" : attackContext.appliedManeuver?.id === "riposte" ? " · Visszavágás" : ""}${hitManeuver ? " · " + hitManeuverName(hitManeuver.id) : ""}${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
         "damage",
         critical,
-        "damage", undefined, false, true, false, 20, false, false, !!attackContext.great,
+        "damage", undefined, false, true, false, 20, false, false, !!attackContext.great,false,undefined,undefined,undefined,gunLevel(character)>=14&&!!aimed(character,attack),
       );
       if(result&&!attackContext.rogueMiss&&outcome!=="miss"&&bonded(character,attack.id))setPactHit({id:attack.id,critical,time:result.time});
       if(result&&soul(character).n>=17)setRendReady(attack.weaponId==="psychic-blade"&&!!extraSneak?.dice&&result.total>0);
@@ -5424,6 +5456,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         setBrutalStrikeAttackId(null);
       }
       if (result) {
+        if(attackContext.round==="drill"&&!attackContext.rogueMiss&&outcome!=="miss"&&window.confirm("Nagy vagy kisebb lényt találtál el, és mögötte a 15 × 5 lábas sávban áll másik lény?"))
+          window.alert("Az első ilyen lény sebzése: "+Math.max(0,derived.abilities[attack.ability].modifier)+" "+attack.damageType);
         if(!attackContext.rogueMiss&&outcome!=="miss"&&bladeLevel(character)>=3&&attack.bane&&attack.masterwork&&attack.masterworkActive!==false&&
           window.confirm("Vesztőrúna · "+bladeFoes[attack.bane]+" típusú lény sérült ettől a fegyvertől?"))
           await performRoll("1d6",attack.name+" · Vesztőrúna · erősebzés","damage",critical);
@@ -11892,7 +11926,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       } : {}),
 
                       miracleSerum:false,
-                      bladeUsed:false,plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
+                      suppressed:false,bladeUsed:false,plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       ...(hasWarMagic||craftTier(character)>0||captainTier(character)>0||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),
                     paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
@@ -12500,6 +12534,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               key={character.concentrationSpell.hexTokenId??character.concentrationSpell.targetNames?.[0]??""}
               c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
+            {gunLevel(character)>=3&&<Calibaron c={character} change={setCharacter}/>}
             {bladeLevel(character)>=3&&<Blades c={character} change={setCharacter} str={derived.abilities.str.modifier} dex={derived.abilities.dex.modifier} prof={derived.proficiencyBonus} busy={!rollReady||pendingRolls>0||hasIncapacitatingCondition(character.conditions)}/>}
             {armigerTier(character)>=3&&<Armiger c={character} change={setCharacter} ac={derived.armorClass} str={derived.abilities.str.modifier} dex={derived.abilities.dex.modifier} prof={derived.proficiencyBonus}
              busy={!rollReady||pendingRolls>0||hasIncapacitatingCondition(character.conditions)||!!character.activeWildShapeFormId}
@@ -12680,7 +12715,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       {tower(character)>=3&&(attack.attackType==="ranged"||throwMode[attack.id])&&<label>
                         <input type="checkbox" checked={battlement} onChange={e=>setBattlement(e.target.checked)}/> Fél- vagy háromnegyedes fedezék · +2 távolsági támadásra
                       </label>}
-                      {flexGrip(character,attack)&&<small>Rugalmas fogás · saját körödben +5 láb elérés</small>}
+                      {gunLevel(character)>=3&&<Shot c={character} a={attack} value={ammoChoice[attack.id]} pick={x=>chooseAmmo(p=>({...p,[attack.id]:x}))}/>}
+                    {flexGrip(character,attack)&&<small>Rugalmas fogás · saját körödben +5 láb elérés</small>}
                     {bladeLevel(character)>=3&&attack.masterwork&&attack.bane&&<small>Vesztőrúna · {bladeFoes[attack.bane]} · +1d6 erősebzés</small>}
                     {attack.honed&&craftTier(character)>=7&&<small>Élezett · előny az első sebzésig</small>}
                       {attack.masterwork&&attack.rune&&craftTier(character)>=11&&<small>Bűvölés · {forgeRunes[attack.rune]}</small>}
@@ -12691,7 +12727,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                         <small>
                           {attack.weaponProperties?.map((property) => ({
                             heavy: "Nehéz", versatile: "Sokoldalú", reach: "Elérő", finesse: "Finom", light: "Könnyű",
-                            thrown: "Dobható", "two-handed": "Kétkezes", "two-handed-unless-mounted": "Kétkezes (hátason kívül)", loading: "Újratöltés", ammunition: "Lőszer",
+                            thrown: "Dobható", "two-handed": "Kétkezes", "two-handed-unless-mounted": "Kétkezes (hátason kívül)", reload: "Táras újratöltés", loading: "Újratöltés", ammunition: "Lőszer",
                           }[property])).join(" · ")}{attack.weaponId === "lance" && attack.usingMount ? " · Hátason" : ""}
                           {attack.masterwork&&attack.weaponId&&character.craftWeapons?.includes(attack.weaponId)&&craftOptions(attack,craftTier(character)).filter(([id])=>attack.extraMasteries?.slice(0,craftTier(character)>=17?2:1).includes(id)).map(([id,label])=><span key={id}> · {label} </span>)}
                           {attack.mastery && ((paladinLevel||rangerLevel||rogueLevel||craftTier(character)||captainTier(character)) && attack.weaponId && !character.craftWeapons?.includes(attack.weaponId) && !character.captainWeapons?.includes(attack.weaponId) && !(rogueLevel&&character.rogueMastery?.includes(attack.weaponId)) && !character.rangerWeapons?.includes(attack.weaponId) && !character.paladinWeapons?.includes(attack.weaponId) &&
@@ -12914,7 +12950,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                                 {{
                                   heavy: "Nehéz (Heavy)", versatile: "Sokoldalú (Versatile)", reach: "Elérő (Reach)",
                                   finesse: "Finom (Finesse)", light: "Könnyű (Light)", thrown: "Dobható (Thrown)",
-                                  "two-handed": "Kétkezes (Two-Handed)", "two-handed-unless-mounted": "Kétkezes, ha nem vagy hátason (Two-Handed unless mounted)", loading: "Újratöltés (Loading)",
+                                  "two-handed": "Kétkezes (Two-Handed)", "two-handed-unless-mounted": "Kétkezes, ha nem vagy hátason (Two-Handed unless mounted)", reload: "Táras újratöltés", loading: "Újratöltés (Loading)",
                                   ammunition: "Lőszer (Ammunition)",
                                 }[property]}
                               </label>

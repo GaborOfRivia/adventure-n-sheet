@@ -1,3 +1,4 @@
+import {gunRest} from "./calibaron";
 import {renew as renewBlades} from "./blades";
 import {tier as armigerTier,restPlate} from "./armiger";
 import {worn} from "./forge";
@@ -1508,7 +1509,7 @@ export function applyRest(
   rest: "short" | "long",
   predictions:number[]=[],
 ): Character {
-  character=renewBlades(restPlate(character,rest),rest==="long");
+  character=renewBlades(gunRest(restPlate(character,rest),rest),rest==="long");
   character=recharge(character,rest,derived.abilities.int.modifier);
   if(character.severedSlots||character.guildStrike)character={...character,severedSlots:0,guildShield:false,guildStrike:undefined};
   if(rest==="long"&&(character.projects?.length||character.craftSwap||character.equipment?.some(e=>e.temporaryCraft)))character=overnight(character);
