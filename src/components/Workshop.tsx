@@ -1,3 +1,4 @@
+import {plannedWeapon} from "@/lib/craftsman";
 import {packages,startCraft,canFold,steelTypes,type Package} from "@/lib/craftStart";
 import {Artisan} from "./Artisan";
 import type {SpellRule} from "@/types/rules";
@@ -14,7 +15,8 @@ export function Workshop({strikeSpells,strike,intMod,c,change,hide,busy,cast}:{s
  const n=level(c),b=bonus(n),list=c.craftWeapons??[];
  const [name,rename]=useState(""),[cost,price]=useState(""),[key,pick]=useState("");
  const weapons=c.attacks.filter(a=>a.weaponId&&a.attackType);
- const w=weapons.find(a=>a.id===key)??weapons[0];
+ const current=weapons.find(a=>a.id===key)??weapons[0];
+ const w=current&&plannedWeapon(current);
  function patch(data:Partial<Attack>){
   if(!w)return;
   change(p=>({...p,attacks:p.attacks.map(a=>a.id===w.id?{...a,...data}:a)}));
@@ -25,7 +27,7 @@ export function Workshop({strikeSpells,strike,intMod,c,change,hide,busy,cast}:{s
   change(p=>craft(p,name,Number(cost),id,instant));rename("");price("");
  }
  const valid=name.trim()&&Number(cost)>0&&Number.isFinite(Number(cost));
- const confirmRest=()=>!c.combatActive&&window.confirm("Hosszú pihenő végén jársz? Új mestermunkához legalább 50 aranynyi anyagot használj fel a készletedből.");
+ const confirmRest=()=>!c.combatActive&&window.confirm("Előkészíted a következő hosszú pihenőre? A szerszámokról és legalább 50 aranynyi anyagról te gondoskodsz. Az anyagköltséget kézzel vezesd.");
  return <details className="rounded-lg border border-amber-700/40 p-3 text-sm">
   <summary className="cursor-pointer font-semibold">Mesterember · mestermunka +{b} · azonnali készítés {instantLeft(c)}/2</summary>
   <div className="mt-2 grid gap-2 [&_select]:max-w-full [&_select]:bg-background [&_button]:rounded [&_button]:border [&_button]:p-2 [&_button:disabled]:opacity-50">
@@ -133,17 +135,19 @@ export function Workshop({strikeSpells,strike,intMod,c,change,hide,busy,cast}:{s
     <div className="grid gap-2">
     {!w?<small>Először adj hozzá egy fegyvert a támadásaidhoz.</small>:<>
      <select aria-label="Mestermunka fegyver" value={w.id} onChange={e=>pick(e.target.value)}>{weapons.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select>
-     {!w.masterwork?<button type="button" disabled={!!c.combatActive} onClick={()=>{if(confirmRest())patch({masterwork:true,masterworkActive:true})}}>Fegyver fejlesztése · 50+ arany</button>:<>
-      <label><input type="checkbox" checked={w.masterworkActive!==false} onChange={e=>patch({masterworkActive:e.target.checked})}/> +{b} támadásra és sebzésre az eredeti bónusz helyett</label>
+     <small>A fejlesztés, a sebzéstípus és a mesterségek a következő hosszú pihenő végén lépnek életbe.</small>
+     {(w.pendingMasterwork||w.plannedType||w.plannedMasteries)&&<button type="button" disabled={!!c.combatActive} onClick={()=>patch({pendingMasterwork:undefined,plannedType:undefined,plannedMasteries:undefined})}>Fegyverterv visszavonása</button>}
+     {!w.masterwork?<button type="button" disabled={!!c.combatActive} onClick={()=>{if(confirmRest())patch({pendingMasterwork:true})}}>Fegyver fejlesztése · 50+ arany</button>:<>
+      <label><input type="checkbox" disabled={w.pendingMasterwork} checked={w.pendingMasterwork||w.masterworkActive!==false} onChange={e=>patch({masterworkActive:e.target.checked})}/> +{b} támadásra és sebzésre az eredeti bónusz helyett</label>
       {n>=5&&<select aria-label="Hajtogatott acél" value={w.damageType} disabled={!!c.combatActive} onChange={e=>{
        const type=e.target.value;
-       if(canFold(c,w,type)&&window.confirm("Hosszú pihenő végén módosítod a fegyvert?"))patch({damageType:type});
+       if(canFold(c,w,type))patch({plannedType:type===current.damageType?undefined:type});
       }}>
        {[...new Set([w.damageType,...steelTypes])].map(t=><option key={t} disabled={t!==w.damageType&&!canFold(c,w,t)}>{t}</option>)}
       </select>}
       {Array.from({length:n>=17?2:1},(_,i)=><select key={i} aria-label={"Mesterség "+(i+2)} value={w.extraMasteries?.[i]??""} disabled={!!c.combatActive||i===1&&!w.extraMasteries?.[0]} onChange={e=>{
-       const id=e.target.value;if(!id||!confirmRest())return;
-       const next=[...w.extraMasteries??[]];next[i]=id;patch({extraMasteries:next});
+       const id=e.target.value;if(!id||c.combatActive)return;
+       const next=[...w.extraMasteries??[]];next[i]=id;patch({plannedMasteries:next});
       }}><option value="">Mesterség {i+2}</option>{options(w,n).map(([id,label])=><option key={id} value={id} disabled={w.extraMasteries?.includes(id)}>{label}</option>)}</select>)}
       <small>A mesterségek a támadásnál nyithatók meg. A sebzésképletbe írt mágikus bónuszt külön távolítsd el.</small>
      </>}
@@ -152,7 +156,7 @@ export function Workshop({strikeSpells,strike,intMod,c,change,hide,busy,cast}:{s
      {!c.equipment?.some(e=>e.slot==="armor")&&<small>A felszerelésben adj hozzá egy páncélt.</small>}
      {c.equipment?.filter(e=>e.slot==="armor").map(e=>e.masterwork?<label key={e.id}>{e.name} · AC-ben már szereplő mágikus bónusz <select value={e.armorEnchantBonus??0} onChange={ev=>{
       const value=Number(ev.target.value);change(p=>({...p,equipment:p.equipment?.map(x=>x.id===e.id?{...x,armorEnchantBonus:value}:x)}));
-     }}>{[0,1,2,3].map(x=><option key={x}>{x}</option>)}</select></label>:<button key={e.id} type="button" disabled={!!c.combatActive||!e.armorClass} onClick={()=>{if(confirmRest())change(p=>({...p,equipment:p.equipment?.map(x=>x.id===e.id?{...x,masterwork:true}:x)}))}}>{e.name} fejlesztése · 50+ arany</button>)}
+     }}>{[0,1,2,3].map(x=><option key={x}>{x}</option>)}</select></label>:<button key={e.id} type="button" disabled={!!c.combatActive||!e.armorClass} onClick={()=>{if(e.pendingMasterwork||confirmRest())change(p=>({...p,equipment:p.equipment?.map(x=>x.id===e.id?{...x,pendingMasterwork:!x.pendingMasterwork}:x)}))}}>{e.name} · {e.pendingMasterwork?"Fejlesztés visszavonása":"Fejlesztés hosszú pihenőkor · 50+ arany"}</button>)}
     </>}
     </div>
    </details>

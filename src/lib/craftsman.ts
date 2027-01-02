@@ -48,8 +48,26 @@ export function craft(c:Character,name:string,gold:number,id:string,instant:bool
  turnActionUsage:{bonusAction:false,reaction:false,...c.turnActionUsage,action:true},
  resources:{...c.resources,featureUses:{...c.resources?.featureUses,"craftsman.instant":instantLeft(c)-1}}};
 }
+export const steelTypes=["zúzó","hideg","tűz","villám","szúró","vágó"];
+export function plannedWeapon(a:Attack):Attack{
+ return {...a,masterwork:a.masterwork||a.pendingMasterwork,damageType:a.plannedType??a.damageType,extraMasteries:a.plannedMasteries??a.extraMasteries};
+}
+function finishWeapon(a:Attack,n:number):Attack{
+ if(!a.pendingMasterwork&&!a.plannedType&&!a.plannedMasteries)return a;
+ const original={...a,pendingMasterwork:undefined,plannedType:undefined,plannedMasteries:undefined};
+ const next=plannedWeapon(a);
+ if(!n||!next.masterwork||!a.weaponId||!a.attackType)return original;
+ if(a.plannedType&&(n<5||!steelTypes.includes(a.plannedType)))return original;
+ const ids=next.extraMasteries?.filter(Boolean)??[];
+ const available=options(next,n);
+ if((a.plannedMasteries||a.plannedType)&&(ids.length>(n>=17?2:1)||new Set(ids).size!==ids.length||ids.some(id=>!available.some(([key])=>key===id))))return original;
+ return {...original,masterwork:true,masterworkActive:a.pendingMasterwork?true:a.masterworkActive,damageType:next.damageType,extraMasteries:next.extraMasteries};
+}
 export function overnight(c:Character):Character{
- const equipment=(c.equipment??[]).filter(e=>!e.temporaryCraft);
+ const n=level(c);
+ const attacks=c.attacks.map(a=>finishWeapon(a,n));
+ const equipment=(c.equipment??[]).filter(e=>!e.temporaryCraft).map(e=>e.pendingMasterwork?
+  {...e,pendingMasterwork:undefined,masterwork:n>=2&&e.slot==="armor"&&!!e.armorClass||e.masterwork}:e);
  let time=level(c)*5000;
  const projects:Project[]=[];
  for(const p of c.projects??[]){
@@ -62,7 +80,7 @@ export function overnight(c:Character):Character{
   if(spent===p.left)equipment.push({...gear(p.id,p.name),magic:!!tier});
   else projects.push({...p,left:p.left-spent});
  }
- return {...c,equipment,projects,craftSwap:false};
+ return {...c,attacks,equipment,projects,craftSwap:false};
 }
 export function selectWeapon(c:Character,index:number,id:string):Character{
  const list=[...c.craftWeapons??[]];

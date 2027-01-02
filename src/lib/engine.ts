@@ -1524,7 +1524,7 @@ export function applyRest(
   character=renewBlades(gunRest(restPlate(character,rest),rest),rest==="long");
   character=recharge(character,rest,derived.abilities.int.modifier);
   if(character.severedSlots||character.guildStrike)character={...character,severedSlots:0,guildShield:false,guildStrike:undefined};
-  if(rest==="long"&&(character.projects?.length||character.craftSwap||character.equipment?.some(e=>e.temporaryCraft)))character=overnight(character);
+  if(rest==="long"&&(character.projects?.length||character.craftSwap||character.attacks.some(a=>a.pendingMasterwork||a.plannedType||a.plannedMasteries)||character.equipment?.some(e=>e.temporaryCraft||e.pendingMasterwork)))character=overnight(character);
   character=tickMutation(character,10);
   const featureUses = { ...(character.resources?.featureUses ?? {}) };
   const clericLevel = character.classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;
