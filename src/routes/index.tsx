@@ -1,6 +1,8 @@
 import {artisanSpell,recordWork} from "@/lib/opus";
 import {enchant,worn as forgeArmor,mitigate as forgeMitigate,runes as forgeRunes} from "@/lib/forge";
 import {Workshop} from "@/components/Workshop";
+import {Forgeknight} from "@/components/Forgeknight";
+import {forgeTricks,carries as carriesForge,rank as forgeRank,flare as forgeFlare} from "@/lib/forgeknight";
 import {Calibaron,Shot} from "@/components/Calibaron";
 import {gunLevel,fire as fireRound,aimed,rounds as specialRounds,stopping,type Round} from "@/lib/calibaron";
 import {Blades} from "@/components/Blades";
@@ -2409,7 +2411,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       psiWarriorBulwarkRounds: Math.max(0, (current.psiWarriorBulwarkRounds ?? 0) - 1),
       ...(current.subclasses?.fighter === "psi-warrior" && current.concentrationSpell?.spellId === "telekinesis" ? { concentrationSpell: (current.concentrationSpell.remainingSeconds ?? 600) > 6 ? { ...current.concentrationSpell, remainingSeconds: (current.concentrationSpell.remainingSeconds ?? 600) - 6 } : undefined } : {}),
       homunculus:tickPet(current,6,true),
-      suppressed:false,bladeUsed:false,plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
+      exploded:false,suppressed:false,bladeUsed:false,plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
       fighterBattleMasterRelentlessUsedThisTurn: false,
       ...(rallyHealing>0?{hp:{...current.hp,current:Math.min(derived.hitPoints.max,current.hp.current+rallyHealing)}}:{}),
@@ -3154,7 +3156,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
   const prayerBook=paladinBook(character);
   const paladinIds=new Set([...prayerBook.manual,...prayerBook.automatic]);
   for(const id of paladinIds)classSpellIds.add(id);
-  const guildIds=new Set(guildSpells(character,derived.spells).map(s=>s.id));
+  const guildIds=new Set([...guildSpells(character,derived.spells),...forgeTricks(character,derived.spells)].map(s=>s.id));
   const blessedIds=new Set(paladinStyleActive(character,"blessed-warrior")?
     derived.spells.filter(sp=>isClericCantrip(sp) && character.blessedCantrips?.includes(sp.id)).map(sp=>sp.id):[]);
   for(const id of guildIds)classSpellIds.add(id);
@@ -4039,7 +4041,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           `${spellDisplayName(spell)}${saveLabel}${spell.damageType ? ` · ${spell.damageType}` : ""}${spell.id === "toll-the-dead" ? tollTheDeadTargetWasMissingHp ? " · a célpontnak hiányzik ÉP-je (d12)" : " · a célpont teljes ÉP-n van (d8)" : ""}`,
           spell.damageType ? "damage" : "check",
           false,
-          saveLabel ? "save" : "ability-check",
+          saveLabel ? "save" : "ability-check",undefined,false,true,false,20,false,false,false,false,undefined,undefined,undefined,false,spell.damageType==="tűz"||spell.damageType==="fire",
         );
         if (damage && spell.damageType && canGrantBlessedTempHp) setPendingBlessedTempHp(blessedTempHp);
         if (damage && slot && !viaDivineIntervention && isLifeDomain && clericLevel >= 6 && isHealingSpell) {
@@ -4166,7 +4168,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
           }
           return updated;
         }
-      },
+      },undefined,false,true,false,20,false,false,false,false,undefined,undefined,undefined,false,damageType==="tűz"||damageType==="fire",
     );
     if (!result) return;
     if(soulBonus)setCharacter(prev=>({...prev,radiantUsed:true}));
@@ -4414,6 +4416,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     craftAdvantage?:string,
     viciousChoice?:{weapon:Character["attacks"][number];used:boolean},
     stopDice=false,
+    fireDamage=false,
   ): Promise<RollResult | null> {
     const target = typeof requestTarget === "string" ? requestTarget : requestTarget.target;
     if (!rollReady) return null;
@@ -4520,6 +4523,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       }
       const rollLabel=(viciousChoice?.used?"Kíméletlen csapás · ":"")+(maneuverApplied?label+" · "+maneuverLabel:label)+(chosen?" · Jóslat "+chosen:"");
       let rolledResult = await roll(rollFormula,rollLabel,{kind,mode,critical,greatWeapon:greatWeaponRoll,portent:chosen});
+      if(kind==="damage"&&carriesForge(character)&&fireDamage&&rolledResult.dice.some(d=>d.values.includes(d.sides))&&window.confirm("Fellobbanás · hozzáadod az újabb tűzsebzéskockákat?")){
+        rolledResult=await forgeFlare(rolledResult,derived.abilities.int.modifier,async sides=>secureRandomValues([{qty:1,sides}])[0][0]);
+      }
       if(stopDice&&kind==="damage")rolledResult=stopping(rolledResult);
       if(chosen&&index!==undefined)setCharacter(prev=>usePortent(prev,index));
       if(foresight)rolledResult.label+=" · Harc előrelátással";
@@ -5401,12 +5407,15 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       const formula = usesDivineStrike
         ? divineStrikeDamageFormula(rageDamage, character.divineStrikeDamageType ?? "radiant", clericLevel)
         : rageDamage;
+      const burning=carriesForge(character)&&!!(attack.weaponId||attack.attackType)&&
+        (attack.damageType==="tűz"||attack.damageType==="fire"||window.confirm(attack.name+" · Tűzsebzést okozol a normál sebzéstípus helyett?"));
+      if(burning)attack={...attack,damageType:"tűz"};
       const result = await performRoll(
         formula,
-        `${attack.name} sebzése${attackContext.round==="flame"?" · tűz · lény vagy gyúlékony tárgy lángra kap":""}${ambushHit.sneakBonus?" · Orgyilkosság +"+ambushHit.sneakBonus+" "+attack.damageType:""}${extraSneak?" · Orvtámadás "+extraSneak.dice+"d6 "+extraSneak.effects.map(o=>o.name).join(", "):""}${slayer?" · Óriásölő +1d8 "+preyName:""}${stalker?" · Rettegett rajtaütő +"+stalker.die+" pszichikai":""}${psychic?" · Rémítő csapások +"+psychic+" pszichikai":""}${attackContext.great?" · Nagyfegyveres harc (minimum 3)":""}${attackContext.thrown?" · Dobófegyver +2":""}${radiantStrike?" · Sugárzó csapások +1d8":""}${attack.id===fistId||sacred(character,attack)?" · "+attack.damageType:""}${attackContext.appliedManeuver?.id === "feinting-attack" ? " · Cseles támadás" : attackContext.appliedManeuver?.id === "riposte" ? " · Visszavágás" : ""}${hitManeuver ? " · " + hitManeuverName(hitManeuver.id) : ""}${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
+        `${attack.name} sebzése${burning?" · tűz":""}${attackContext.round==="flame"?" · tűz · lény vagy gyúlékony tárgy lángra kap":""}${ambushHit.sneakBonus?" · Orgyilkosság +"+ambushHit.sneakBonus+" "+attack.damageType:""}${extraSneak?" · Orvtámadás "+extraSneak.dice+"d6 "+extraSneak.effects.map(o=>o.name).join(", "):""}${slayer?" · Óriásölő +1d8 "+preyName:""}${stalker?" · Rettegett rajtaütő +"+stalker.die+" pszichikai":""}${psychic?" · Rémítő csapások +"+psychic+" pszichikai":""}${attackContext.great?" · Nagyfegyveres harc (minimum 3)":""}${attackContext.thrown?" · Dobófegyver +2":""}${radiantStrike?" · Sugárzó csapások +1d8":""}${attack.id===fistId||sacred(character,attack)?" · "+attack.damageType:""}${attackContext.appliedManeuver?.id === "feinting-attack" ? " · Cseles támadás" : attackContext.appliedManeuver?.id === "riposte" ? " · Visszavágás" : ""}${hitManeuver ? " · " + hitManeuverName(hitManeuver.id) : ""}${usesDivineStrike ? ` · Áldott csapás (${character.divineStrikeDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesFrenzy ? " · Őrjöngés" : ""}${usesDivineFury ? ` · Isteni düh (${character.barbarianDivineFuryDamageType === "necrotic" ? "nekrotikus" : "sugárzó"})` : ""}${usesBrutalStrike ? ` · Brutális csapás (${rageLevel >= 17 ? "2d10" : "1d10"}; ${attackContext.brutalStrikeEffect === "forceful-blow" ? "Erőteljes ütés" : attackContext.brutalStrikeEffect === "hamstring-blow" ? "Térdgyengítő ütés" : attackContext.brutalStrikeEffect === "staggering-blow" ? "Megtántorító csapás" : "Páncéltörő csapás"})` : ""}`,
         "damage",
         critical,
-        "damage", undefined, false, true, false, 20, false, false, !!attackContext.great,false,undefined,undefined,undefined,gunLevel(character)>=14&&!!aimed(character,attack),
+        "damage", undefined, false, true, false, 20, false, false, !!attackContext.great,false,undefined,undefined,undefined,gunLevel(character)>=14&&!!aimed(character,attack),burning,
       );
       if(result&&!attackContext.rogueMiss&&outcome!=="miss"&&bonded(character,attack.id))setPactHit({id:attack.id,critical,time:result.time});
       if(result&&soul(character).n>=17)setRendReady(attack.weaponId==="psychic-blade"&&!!extraSneak?.dice&&result.total>0);
@@ -11926,7 +11935,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       } : {}),
 
                       miracleSerum:false,
-                      suppressed:false,bladeUsed:false,plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
+                      exploded:false,suppressed:false,bladeUsed:false,plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       ...(hasWarMagic||craftTier(character)>0||captainTier(character)>0||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),
                     paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
@@ -12534,6 +12543,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               key={character.concentrationSpell.hexTokenId??character.concentrationSpell.targetNames?.[0]??""}
               c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
+            {forgeRank(character)>=3&&<Forgeknight c={character} change={setCharacter} mod={id=>derived.abilities[id].modifier} prof={derived.proficiencyBonus}
+             busy={!rollReady||pendingRolls>0||hasIncapacitatingCondition(character.conditions)||!!character.activeWildShapeFormId}
+             roll={async(formula,label)=>(await performRoll(formula,label,"damage",false,"damage",undefined,false,true,false,20,false,false,false,false,undefined,undefined,undefined,false,true))?.total}/>}
             {gunLevel(character)>=3&&<Calibaron c={character} change={setCharacter}/>}
             {bladeLevel(character)>=3&&<Blades c={character} change={setCharacter} str={derived.abilities.str.modifier} dex={derived.abilities.dex.modifier} prof={derived.proficiencyBonus} busy={!rollReady||pendingRolls>0||hasIncapacitatingCondition(character.conditions)}/>}
             {armigerTier(character)>=3&&<Armiger c={character} change={setCharacter} ac={derived.armorClass} str={derived.abilities.str.modifier} dex={derived.abilities.dex.modifier} prof={derived.proficiencyBonus}

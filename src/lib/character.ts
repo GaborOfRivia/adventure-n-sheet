@@ -1,3 +1,4 @@
+import type {Furnace} from "./forgeknight";
 import {cleanStock,type Stock} from "./calibaron";
 import {foes,type Foe} from "./blades";
 import {plate,type Plate} from "./armiger";
@@ -102,6 +103,7 @@ export interface Attack {
   masterworkActive?:boolean;
   extraMasteries?:string[];
   rune?:keyof typeof runes;
+  explosive?:boolean;
   magazine?:boolean;
   honed?:boolean;
   bane?:Foe;
@@ -349,6 +351,10 @@ export interface Character {
   guildChoices?:string[];
   guildChoiceLevel?:number;
   severedSlots?:number;
+  furnace?:Furnace;
+  repairForge?:boolean;
+  burstSpent?:number;
+  exploded?:boolean;
   stock?:Stock[];
   fitted?:boolean;
   supplied?:boolean;
@@ -1816,6 +1822,9 @@ export function normalizeCharacter(
     craftWeapons:picks(r.craftWeapons,craftSlots(craftLevel)).filter(id=>WEAPON_CATALOG.some(w=>w.id===id)),
     guildRechargeUsed:guild&&craftLevel>=14&&r.guildRechargeUsed===true,
     guildStrike:guild&&craftLevel>=6&&r.turnActionUsage?.action&&typeof r.guildStrike==="string"?r.guildStrike.slice(0,120):undefined,
+    furnace:r.furnace==="held"||r.furnace==="away"||r.furnace==="broken"?r.furnace:"carried",
+    repairForge:r.repairForge===true&&r.furnace==="broken",exploded:r.exploded===true,
+    burstSpent:Number.isInteger(r.burstSpent)?Math.min(4,Math.max(0,Number(r.burstSpent))):0,
     stock:cleanStock(r.stock,subclasses.craftsman==="calibaron"?craftLevel:0),supplied:r.supplied===true||!!r.stock?.length,fitted:r.fitted===true,suppressed:r.suppressed===true,
     bladeKinds:picks(r.bladeKinds,100).filter(Boolean),bladeUsed:r.bladeUsed===true,etched:r.etched===true,
     plate:craftLevel>=3&&subclasses.craftsman==="armiger"?plate(r.plate):undefined,
@@ -1930,6 +1939,7 @@ export function normalizeCharacter(
       ? r.attacks.filter((attack: unknown) => attack && typeof attack === "object").map((attack: any, index: number) => ({
           ...attack,
           masterwork:attack.masterwork===true,masterworkActive:attack.masterworkActive!==false,
+          explosive:attack.explosive===true&&attack.masterwork===true,
           magazine:attack.magazine===true&&attack.masterwork===true,
           bane:attack.masterwork===true&&attack.bane&&Object.hasOwn(foes,attack.bane)?attack.bane:undefined,
           rune:validKey(runes,attack.rune),honed:attack.honed===true,
