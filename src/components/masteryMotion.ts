@@ -18,7 +18,7 @@ export function pushMini(tokens:MapToken[],source:string,t:MapToken,feet:number,
  for(const other of tokens){
   if(other.id===t.id||other.id===source||other.illusion||elevationPixels(other,grid)!==z)continue;
   const u=Math.max(0,Math.min(k,((other.x-t.x)*dx+(other.y-t.y)*dy)/(len*len)));
-  if(Math.hypot(t.x+dx*u-other.x,t.y+dy*u)<grid*(other.scale+t.scale)/2-1e-6)return;
+  if(Math.hypot(t.x+dx*u-other.x,t.y+dy*u-other.y)<grid*(other.scale+t.scale)/2-1e-6)return;
  }
  return {...t,x,y};
 }

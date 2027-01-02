@@ -11,6 +11,8 @@ it("moves directly away, respecting maximum distance and bounds",()=>{
  expect(pushMini([a,t],"a",{...t,y:150},5,50,field)?.x).toBeCloseTo(135.355);
 });
 it("does not slide around a wall or cross another miniature",()=>{
+ expect(pushMini([a,t,{...t,x:150,y:150,id:"b"}],"a",t,10,50,field)?.x).toBe(200);
+ expect(pushMini([a,t,{...t,x:100,y:150,id:"b"}],"a",{...t,x:50,y:150},5,50,field)?.y).toBe(200);
  const wall={id:"w",a:{x:150,y:0},b:{x:150,y:200},radius:2,opaque:true};
  expect(pushMini([a,t],"a",t,10,50,{...field,barriers:[wall]})).toBeUndefined();
  expect(pushMini([a,t,{...t,x:150,id:"b"}],"a",t,10,50,field)).toBeUndefined();
