@@ -1,3 +1,4 @@
+import {labels as markLabels} from "./masteryMarks";
 import {moveMini} from "./miniGrid";
 import {RotateCcw,RotateCw,Settings2,X} from "lucide-react";
 import type {Finish} from "./carvedMini";
@@ -148,6 +149,7 @@ export function TokenPanel({campaign,control,size,grid,barriers=[],beginPlacemen
     </details>}
     {!control.ready&&<span role="status">Tokenek betöltése…</span>}
     {!gallery&&t&&<div className="ans-token-fields">
+      {t.masteryMarks?.map(id=><button type="button" className="ans-map-button" key={id} onClick={()=>control.patch(t.id,{masteryMarks:t.masteryMarks?.filter(x=>x!==id)})}>{markLabels[id]} ×</button>)}
       <label>Név <input value={t.name} maxLength={70} onChange={e=>control.patch(t.id,{name:e.target.value})}/></label>
       <details>
         <summary>Ellenfél · HP és védelmek</summary>
@@ -294,6 +296,7 @@ export function TokenLayer({quick=true,finish,control,size,grid,camera,view,view
         {tilted&&(token.hero||token.model)?<TableFigure finish={finish} source={original(token)} fallback={displayedMedia(token,camera)} name={token.name} model={token.model} hero={token.hero} camera={camera} rotation={token.rotation} width={width}/>:
           <TokenPicture media={displayedMedia(token,camera)} name={token.name}/>} 
       </button>
+      {!!token.masteryMarks?.length&&<span style={{position:"absolute",left,top:top+width*(tilted?.15:.52),transform:"translateX(-50%)",background:"#211823ed",color:"#ffdc91",padding:"2px 5px",borderRadius:5,fontSize:11,pointerEvents:"none",whiteSpace:"nowrap"}}>{token.masteryMarks.map(id=>markLabels[id]).join(" · ")}</span>}
       {quick&&!locked&&menu===token.id&&control.selection===token.id&&
         <div className="ans-mini-quick" role="group" aria-label={token.name+" gyorsmenü"}
           style={{left:"clamp(min(50%,128px),"+left+"px,max(50%,100% - 128px))",

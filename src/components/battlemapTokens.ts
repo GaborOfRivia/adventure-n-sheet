@@ -5,7 +5,7 @@ import {elevationPixels,type ElevationMode} from "./battlemapElevation";
 import type {Senses} from "./battlemapVision";
 
 export type TokenMedia = { blob: Blob; name: string; kind: MapMediaKind };
-export type MapToken = Point & { snapToGrid?:boolean; glb?:import("./builtInMinis").Source; encounter?:import("../lib/hunter").EncounterFacts; model?:import("./portraitSculpt").Triangle[];ring?:string;category?:"Hős"|"NPC"|"Szörny";hero?:import("./tabletopHeroes").Hero; id: string; name: string; style: "portrait" | "topdown"; scale: number; rotation: number; top?: TokenMedia; standee?: TokenMedia; senses?:Senses; invisible?:boolean; illusion?:boolean; grounded?:boolean; elevation?:number; movementMode?:ElevationMode };
+export type MapToken = Point & { masteryMarks?:string[]; snapToGrid?:boolean; glb?:import("./builtInMinis").Source; encounter?:import("../lib/hunter").EncounterFacts; model?:import("./portraitSculpt").Triangle[];ring?:string;category?:"Hős"|"NPC"|"Szörny";hero?:import("./tabletopHeroes").Hero; id: string; name: string; style: "portrait" | "topdown"; scale: number; rotation: number; top?: TokenMedia; standee?: TokenMedia; senses?:Senses; invisible?:boolean; illusion?:boolean; grounded?:boolean; elevation?:number; movementMode?:ElevationMode };
 export const MAX_TOKEN_BYTES = 20 * 1024 * 1024;
 export const TOKEN_ACCEPT = "image/png,image/jpeg,image/webp,image/gif,video/webm,video/mp4,.png,.jpg,.jpeg,.webp,.gif,.webm,.mp4";
 
@@ -82,4 +82,21 @@ export async function transferStoredToken(source:string,destination:string,sourc
     tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
     req.onerror=()=>reject(req.error);
   });}finally{db.close();}
+}
+
+export async function editStoredTarget(key:string,edit:(tokens:MapToken[])=>MapToken|undefined){
+ const db=await openTokens();
+ try{return await new Promise<MapToken|undefined>((resolve,reject)=>{
+  const tx=db.transaction("tokens","readwrite"),store=tx.objectStore("tokens"),req=store.get(key);
+  let result:MapToken|undefined;
+  req.onsuccess=()=>{
+   const tokens:MapToken[]=Array.isArray(req.result)?req.result:[];
+   const next=edit(tokens);
+   if(!next)return;
+   result=next;
+   store.put(tokens.map(t=>t.id===next.id?next:t),key);
+  };
+  tx.oncomplete=()=>resolve(result);
+  tx.onabort=()=>reject(tx.error);
+ });}finally{db.close()}
 }

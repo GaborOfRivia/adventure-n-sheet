@@ -131,8 +131,8 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const tokenControl=useMapTokens(asset ? floorKey(mapIdentity(asset)) : null);
   const targetSource=tokenControl.binding?.sheet?.c.linkedMiniId;
   useEffect(()=>{
-    rememberTargets(tokenControl.ready?tokenControl.tokens:[],grid.size);
-  },[tokenControl.ready,tokenControl.tokens,grid.size,targetSource]);
+    rememberTargets(tokenControl.ready?tokenControl.tokens:[],grid.size,asset?floorKey(mapIdentity(asset)):undefined,tokenControl.selection);
+  },[tokenControl.ready,tokenControl.tokens,grid.size,targetSource,tokenControl.selection,asset,scope]);
   const [vfxOpen,setVfxOpen]=useState(initialTool==="effects");
   const vfx=useBattlemapVfx(asset ? floorKey(mapIdentity(asset)) : null,grid.size);
   const [terrainOpen,setTerrainOpen]=useState(false);
