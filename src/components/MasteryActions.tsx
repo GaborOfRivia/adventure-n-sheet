@@ -39,7 +39,7 @@ export function MasteryActions({c,a,change,mod,pb,busy,roll}:Props){
    const result=await applyOnMap(source,map.key,target.id,t=>markTarget(t,id,amount,hp),id,amount);
    if(id==="push"){show(result?target.name+" · Lökés "+amount+" láb":"A lökés nem lehetséges. Ellenőrizd az útvonalat, a magasságot és a célpontot.");return}
    show(!result?"A jelölő már aktív, vagy a célpont megváltozott. Ellenőrizd a térképet.":target.name+" · "+(id==="graze"?result.encounter?.current+" HP":labels[id]+" · A jelölőt a mini adatlapján törölheted."));
-  }catch{show("A helyi térkép mentése sikertelen.")}finally{lock(false)}
+  }catch(error){show(error instanceof Error&&error.message==="live-sync"?"Helyben mentve. A közös térkép frissítése nem sikerült, ellenőrizd a megosztást.":"A helyi térkép mentése sikertelen.")}finally{lock(false)}
  }
  async function use(id:string){
   if(rolling||busy||useMastery(c,a,id)===c||!window.confirm(name(id)+" · "+rules[id]+" Használod?"))return;

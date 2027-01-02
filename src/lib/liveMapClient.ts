@@ -46,6 +46,19 @@ export function createLiveMapClient(client:SupabaseClient|null){
   async function cleanup(path:string){try{await client?.storage.from(LIVE_MAP_BUCKET).remove([path]);}catch{/* Unpublished files cannot be read by players. */}}
   return {
     read,readSnapshot,
+    async patchPublished(campaign:string,path:string,patch:(snapshot:LiveToken[])=>LiveToken[]){
+      if(!client||!uuid.test(campaign)||!path.startsWith(campaign+"/"))return false;
+      try{
+        const table=()=>client.from("campaign_live_map");
+        const {data,error}=await table().select("tokens,updated_at").eq("campaign_id",campaign).eq("object_path",path).maybeSingle();
+        if(error||!data?.updated_at)return false;
+        const before=parseLiveTokens(data.tokens,path);
+        const tokens=parseLiveTokens(patch(before),path);
+        if(JSON.stringify(tokens)===JSON.stringify(before))return true;
+        const saved=await table().update({tokens,updated_at:new Date().toISOString()}).eq("campaign_id",campaign).eq("object_path",path).eq("updated_at",data.updated_at).select("campaign_id").maybeSingle();
+        return !saved.error&&!!saved.data;
+      }catch{return false}
+    },
     async syncTokens(campaign:string,path:string,tokens:LiveToken[]):Promise<Result<null>>{
       if(!client||!uuid.test(campaign)||!path.startsWith(campaign+"/")||!uuid.test(path.slice(campaign.length+1)))return fail();
       try{
