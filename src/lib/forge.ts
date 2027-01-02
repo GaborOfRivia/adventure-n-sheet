@@ -23,7 +23,7 @@ export function mitigate(c:Character,type:DamageType|undefined,amount:number){
  return {damage,consume:physical&&damage>0};
 }
 export function fortify(c:Character,kind:"armor"|"weapon",ids:string[]):Character{
- if(level(c)<7||!ids.length||ids.length>5||new Set(ids).size!==ids.length)return c;
+ if(c.combatActive||level(c)<7||!ids.length||ids.length>5||new Set(ids).size!==ids.length)return c;
  if(kind==="weapon"){
   if(!ids.every(id=>c.attacks.some(w=>w.id===id&&w.weaponId)))return c;
   return {...c,attacks:c.attacks.map(w=>ids.includes(w.id)?{...w,honed:true}:w)};
@@ -44,7 +44,12 @@ export function suitAction(c:Character,id:"cast"|"wing"|"cloak"|"integrated"):Ch
  const usage={action:false,bonusAction:false,reaction:false,...c.turnActionUsage};
  if(id==="integrated"){
   const item=c.equipment?.find(e=>e.id===suit.integratedId);
-  if(mod!==id||!item||item.slot!=="shield"||c.integratedUsed)return c;
+  if(mod!==id||!item)return c;
+  if(item.kind==="weapon"){
+   if(item.equipped)return c;
+   return {...c,equipment:c.equipment?.map(e=>e.id===item.id?{...e,equipped:true}:e)};
+  }
+  if(item.slot!=="shield"||c.integratedUsed)return c;
   return {...c,integratedUsed:true,equipment:c.equipment?.map(e=>e.slot==="shield"?{...e,equipped:e.id===item.id&&!item.equipped}:e)};
  }
  if(id==="cast"){

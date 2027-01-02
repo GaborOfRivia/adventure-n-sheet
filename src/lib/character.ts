@@ -350,6 +350,7 @@ export interface Character {
   craftNotes?:string[];
   craftFlight?:boolean;
   craftStyle?:string;
+  craftStart?:"A"|"B"|"C"|"tools"|"manual";
   craftStyleLevel?:number;
   craftWeapons?:string[];
   guildChoices?:string[];
@@ -1827,6 +1828,7 @@ export function normalizeCharacter(
     rogueAim:rogueLevel>=3&&r.rogueBonus==="Biztos célzás"&&r.rogueAim===true,
     opus,craftNotes:Array.isArray(r.craftNotes)?r.craftNotes.filter(x=>typeof x==="string").slice(0,20).map(x=>x.slice(0,320)):[],
     craftFlight:craftLevel>=13&&r.craftFlight===true,integratedUsed:craftLevel>=6&&r.integratedUsed===true,
+    craftStart:r.craftStart==="A"||r.craftStart==="B"||r.craftStart==="C"||r.craftStart==="tools"||r.craftStart==="manual"?r.craftStart:undefined,
     craftStyle,craftStyleLevel:craftStyle&&Number.isInteger(r.craftStyleLevel)?r.craftStyleLevel:undefined,
     craftWeapons:picks(r.craftWeapons,craftSlots(craftLevel)).filter(id=>WEAPON_CATALOG.some(w=>w.id===id)),
     guildRechargeUsed:guild&&craftLevel>=14&&r.guildRechargeUsed===true,

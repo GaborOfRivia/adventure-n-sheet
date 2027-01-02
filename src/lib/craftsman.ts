@@ -38,9 +38,11 @@ export function cleanProjects(raw:unknown):Project[]{
 const gear=(id:string,name:string):EquipmentEntry=>({id,name,quantity:1,weight:0,equipped:false,slot:"other",kind:"gear"});
 export function craft(c:Character,name:string,gold:number,id:string,instant:boolean):Character{
  const left=Math.round(gold*100);
+ if(c.equipment?.some(x=>x.id===id)||c.projects?.some(x=>x.id===id))return c;
  if(!level(c)||!name.trim()||!Number.isSafeInteger(left)||left<=0||!id)return c;
  name=name.trim().slice(0,100);
  if(!instant)return (c.projects?.length??0)>=100?c:{...c,projects:[...c.projects??[],{name,left,id}]};
+ if(c.hp.current<=0||c.combatActive&&!c.fighterChampionTurnStarted||c.conditions.some(x=>["incapacitated","paralyzed","stunned","petrified","unconscious"].includes(x)))return c;
  if(gold>50||!instantLeft(c)||c.turnActionUsage?.action||(c.equipment?.length??0)>=200)return c;
  return {...c,equipment:[...c.equipment??[],{...gear(id,name),temporaryCraft:true}],
  turnActionUsage:{bonusAction:false,reaction:false,...c.turnActionUsage,action:true},
@@ -64,7 +66,7 @@ export function overnight(c:Character):Character{
 }
 export function selectWeapon(c:Character,index:number,id:string):Character{
  const list=[...c.craftWeapons??[]];
- if(!id||list.includes(id)||index<0||index>=slots(level(c))||index>list.length||list[index]&&c.craftSwap)return c;
+ if(c.combatActive||!id||list.includes(id)||index<0||index>=slots(level(c))||index>list.length||list[index]&&c.craftSwap)return c;
  const swap=!!list[index];list[index]=id;
  return {...c,craftWeapons:list,craftSwap:swap||c.craftSwap};
 }
