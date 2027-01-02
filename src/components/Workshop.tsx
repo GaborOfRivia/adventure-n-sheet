@@ -3,7 +3,7 @@ import type {SpellRule} from "@/types/rules";
 import {Forge} from "./Forge";
 import {useState,type Dispatch,type SetStateAction} from "react";
 import type {Attack,Character} from "@/lib/character";
-import {level,bonus,slots,instantLeft,craft,selectWeapon,options} from "@/lib/craftsman";
+import {commission,guildCount,recipes,isMaester,level,bonus,slots,instantLeft,craft,selectWeapon,options} from "@/lib/craftsman";
 import {hasIncapacitatingCondition} from "@/lib/engine";
 import {WEAPON_CATALOG} from "@/lib/weapons";
 import {FEATS} from "@/lib/rules";
@@ -39,6 +39,24 @@ export function Workshop({c,change,hide,busy,cast}:{cast:(s:SpellRule,name:strin
     }}><option value="">Harci stílus</option>{FEATS.filter(f=>f.category==="fighting-style").map(f=><option key={f.id} value={f.id} disabled={c.featIds?.includes(f.id)||c.fighterFightingStyleFeatIds?.includes(f.id)||[c.captainStyle,c.paladinStyle,c.rangerStyle].includes(f.id)}>{f.name}</option>)}</select>}
     </div>
    </details>
+   {isMaester(c)&&<details><summary>Varázstárgyak · {n*25} arany / éj</summary>
+    <p>A közönséges és mágikus munkák ugyanazt az éjszakát használják. Az alapanyagokat kézzel vond le.</p>
+    {recipes.filter(r=>n>=r.tier).map(r=>{
+     const count=guildCount(c,r.tier);
+     return <label key={r.tier} className="grid gap-1 my-2">
+      {r.tier}. szint · {r.cost} arany · {count}/{r.max===Infinity?"∞":r.max}
+      <select value="" disabled={count>=r.max||(c.projects?.length??0)>=100} onChange={e=>{
+       const item=e.target.value;
+       if(!item||!window.confirm(item+" · "+r.cost+" arany értékű alapanyag rendelkezésre áll?"))return;
+       const id=crypto.randomUUID();
+       change(p=>commission(p,item,id));
+      }}>
+       <option value="">Éjszakai munkához adás…</option>
+       {r.names.map(name=><option key={name}>{name}</option>)}
+      </select>
+     </label>
+    })}
+   </details>}
    <details><summary>Műhely · {n*10} arany / hosszú pihenő</summary>
     <div className="grid gap-2">
      <input placeholder="Tárgy neve" maxLength={100} value={name} onChange={e=>rename(e.target.value)}/>
