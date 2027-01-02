@@ -12487,7 +12487,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
             {armigerTier(character)>=3&&<Armiger c={character} change={setCharacter} ac={derived.armorClass} str={derived.abilities.str.modifier} dex={derived.abilities.dex.modifier} prof={derived.proficiencyBonus}
-             busy={!rollReady||pendingRolls>0||incapacitated||!!character.activeWildShapeFormId}
+             busy={!rollReady||pendingRolls>0||hasIncapacitatingCondition(character.conditions)||!!character.activeWildShapeFormId}
              roll={async()=> (await performRoll("2d10","Hatalmas roham · erősebzés","damage"))?.total}/>}
             {craftTier(character)>0&&<Workshop strikeSpells={derived.spells.filter(s=>s.level===0&&isOneActionCastingTime(s.castingTime)&&(guildIds.has(s.id)||wizardIds.has(s.id)||tricks.has(s.id)))}
               strike={s=>void castSpell(s,false,false,undefined,false,false,undefined,undefined,false,false,false,false,false,"",undefined,undefined,false,true)}
