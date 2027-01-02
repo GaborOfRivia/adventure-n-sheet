@@ -1,3 +1,4 @@
+import {armiger} from "./armiger";
 import {craftsman,maester} from "./craftsman";
 import {captain,banners} from "./captain";
 import {alchemist,alchemistSubclasses} from "./alchemist";
@@ -101,7 +102,7 @@ export const SRD_CONTENT: ContentPack = contentPackSchema.parse({
     return name?{...f,name}:f;
   })})),
   subclasses: [
-    ...alchemistSubclasses,...banners,maester,
+    ...alchemistSubclasses,...banners,maester,armiger,
     ...BASE_SRD_CONTENT.subclasses.map(s=>s.id==="illusionist"?{...s,name:"Illuzionista",features:illusionistFeatures}:s.id==="evoker"?{...s,name:"Evokátor",features:evokerFeatures}:s.id==="diviner"?{...s,name:"Jós",features:divinerFeatures}:s.id==="abjurer"?{...s,name:"Védelmező",features:abjurerFeatures}:s).filter((rule) => rule.id !== "hunter" && rule.id !== "gloom-stalker" && rule.id !== "fey-wanderer" && rule.id !== "beast-master" && rule.id !== "oath-of-vengeance" && rule.id !== "oath-of-glory" && rule.id !== "oath-of-devotion" && rule.id !== "oath-of-the-ancients" && rule.classId !== "fighter" && rule.classId !== "monk"),
     ...FIGHTER_PHB_CONTENT.subclasses,
     ...MONK_PHB_CONTENT.subclasses,

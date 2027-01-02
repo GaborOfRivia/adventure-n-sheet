@@ -1,3 +1,4 @@
+import {tier as armigerTier,restPlate} from "./armiger";
 import {worn} from "./forge";
 import {guildSpells,isMaester,recharge} from "./guild";
 import {overnight,bonus as craftBonus} from "./craftsman";
@@ -1294,6 +1295,8 @@ export function deriveSheet(
     (character.concentrationSpell?.spellId === "shield-of-faith" && character.concentrationSpell.targetIsSelf === true) ||
     character.warGodsBlessing?.shieldOfFaith?.targetIsSelf === true;
   const barkskinOnSelf = timedSelf("barkskin") || character.concentrationSpell?.spellId === "barkskin" && character.concentrationSpell.targetIsSelf === true;
+  const guard=!activeWildShapeForm&&armigerTier(character)>=10?(character.plate?.guard??0):0;
+  if(guard>0)damageResistances.push(...DAMAGE_TYPES);
   const shieldBonus = activeWildShapeForm
     ? 0
     : equipmentState.usingShield
@@ -1308,10 +1311,10 @@ export function deriveSheet(
   const crafted=craftLevel>=2&&!activeWildShapeForm&&suit?.masterwork&&Number.isFinite(suit.armorClass);
   const suitBonus=crafted?Math.max(0,Math.ceil(craftBonus(craftLevel)/2)-(suit?.armorEnchantBonus??0)):0;
   const armorClass = Math.max(
-    baseArmorClass + suitBonus + (wild&&character.wildShield?2:0) + ((craftStyle==="defense"||captainStyle==="defense"||paladinStyle==="defense"||rangerStyle==="defense") && wearingArmor && !activeWildShapeForm ? 1 : 0) + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
+    baseArmorClass + Number(shieldBonus>0&&armigerTier(character)>=3) + suitBonus + (wild&&character.wildShield?2:0) + ((craftStyle==="defense"||captainStyle==="defense"||paladinStyle==="defense"||rangerStyle==="defense") && wearingArmor && !activeWildShapeForm ? 1 : 0) + shieldBonus + (shieldOfFaithOnSelf ? 2 : 0),
     barkskinOnSelf ? 17 : 0,
   ) + (psiBulwarkSelf || halfCover ? 2 : 0)
-    + (isMaester(character)&&craftLevel>=10&&character.severedSlots&&character.turnActionUsage?.reaction&&character.guildShield?abilities.int.modifier:0);
+    + guard + (isMaester(character)&&craftLevel>=10&&character.severedSlots&&character.turnActionUsage?.reaction&&character.guildShield?abilities.int.modifier:0);
   const initiative =
     (setValues["initiative"] ?? abilities.dex.modifier + (modifiers["initiative"] ?? 0))+
     (bannerLevel("daggermark")>=3?Math.max(1,abilities.cha.modifier):0)+(gloom>=3&&!character.gloomSkipWis?abilities.wis.modifier:0);
@@ -1504,6 +1507,7 @@ export function applyRest(
   rest: "short" | "long",
   predictions:number[]=[],
 ): Character {
+  character=restPlate(character,rest);
   character=recharge(character,rest,derived.abilities.int.modifier);
   if(character.severedSlots||character.guildStrike)character={...character,severedSlots:0,guildShield:false,guildStrike:undefined};
   if(rest==="long"&&(character.projects?.length||character.craftSwap||character.equipment?.some(e=>e.temporaryCraft)))character=overnight(character);
