@@ -130,9 +130,6 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   useEffect(()=>{setPlacing(null);},[asset?.id]);
   const tokenControl=useMapTokens(asset ? floorKey(mapIdentity(asset)) : null);
   const targetSource=tokenControl.binding?.sheet?.c.linkedMiniId;
-  useEffect(()=>{
-    rememberTargets(tokenControl.ready?tokenControl.tokens:[],grid.size,asset?floorKey(mapIdentity(asset)):undefined,tokenControl.selection);
-  },[tokenControl.ready,tokenControl.tokens,grid.size,targetSource,tokenControl.selection,asset,scope]);
   const [vfxOpen,setVfxOpen]=useState(initialTool==="effects");
   const vfx=useBattlemapVfx(asset ? floorKey(mapIdentity(asset)) : null,grid.size);
   const [terrainOpen,setTerrainOpen]=useState(false);
@@ -141,6 +138,9 @@ function BattlemapSession({onBack,initialTool,roomAppearance,campaign}:Workspace
   const landscape=useMemo(()=>terrain.objects.filter(o=>o.kind==="landscape"),[terrain.objects]);
   const [collisionEnabled,setCollisionEnabled]=useState(true);
   const barriers=useMemo(()=>collisionEnabled?terrainBarriers(terrain.objects):[],[collisionEnabled,terrain.objects]);
+  useEffect(()=>{
+    rememberTargets(tokenControl.ready?tokenControl.tokens:[],grid.size,asset?floorKey(mapIdentity(asset)):undefined,tokenControl.selection,size?{size,barriers}:undefined);
+  },[tokenControl.ready,tokenControl.tokens,grid.size,targetSource,tokenControl.selection,asset,scope,size,barriers]);
   const [carved,setCarved]=useState(()=>{try{return localStorage.getItem("ans.mini.carved")!=="0";}catch{return true;}});
   const [low,setLow]=useState(()=>{try{return localStorage.getItem("ans.mini.low")==="1";}catch{return false;}});
   useEffect(()=>{

@@ -1,9 +1,10 @@
+import {pushMini,tickMarks,type Field} from "./masteryMotion";
 import {tokenDistance,tokenElevation} from "./battlemapElevation";
-import {editStoredTarget,type MapToken} from "./battlemapTokens";
+import {tickStoredTokens,editStoredTarget,type MapToken} from "./battlemapTokens";
 import {activeHero} from "@/lib/accountHeroes";
 
 type Row={id:string;name:string;distance:number};
-let last:{key?:string;selection?:string;owner:string;hero:string;source:string;tokens:MapToken[];grid:number;rows:Row[]}|undefined;
+let last:{field?:Field;key?:string;selection?:string;owner:string;hero:string;source:string;tokens:MapToken[];grid:number;rows:Row[]}|undefined;
 export function mapTargets(tokens:MapToken[],source:string,grid:number):Row[]{
   const origin=tokens.find(t=>t.id===source);
   if(!origin)return [];
@@ -11,9 +12,9 @@ export function mapTargets(tokens:MapToken[],source:string,grid:number):Row[]{
     id:t.id,name:t.name||"Névtelen",distance:tokenDistance(origin,t,grid).spatial
   })).sort((a,b)=>a.distance-b.distance);
 }
-export function rememberTargets(tokens:MapToken[],grid:number,key?:string,selection?:string){
+export function rememberTargets(tokens:MapToken[],grid:number,key?:string,selection?:string,field?:Field){
   const hero=activeHero(),source=hero?.sheet.linkedMiniId;
-  last=hero&&source?{key,selection,owner:hero.owner_id,hero:hero.id,source,grid,tokens:tokens.filter(t=>!t.invisible&&!t.illusion),rows:mapTargets(tokens,source,grid)}:undefined;
+  last=hero&&source?{key,selection,field,owner:hero.owner_id,hero:hero.id,source,grid,tokens:tokens.filter(t=>!t.invisible&&!t.illusion),rows:mapTargets(tokens,source,grid)}:undefined;
 }
 export function recentTargets(source?:string){
   const hero=activeHero();
@@ -48,7 +49,7 @@ export function masteryMap(source?:string){
  const rows=recentTargets(source);
  return last?.key&&rows.length?{key:last.key,rows,selection:rows.find(r=>r.id===last?.selection)?.id}:undefined;
 }
-export async function applyOnMap(source:string|undefined,key:string,id:string,edit:(t:MapToken)=>MapToken|undefined){
+export async function applyOnMap(source:string|undefined,key:string,id:string,edit:(t:MapToken)=>MapToken|undefined,action?:string,feet?:number){
  const map=last;
  const row=masteryMap(source)?.rows.find(r=>r.id===id);
  if(!row||!map||map.key!==key)return;
@@ -56,8 +57,22 @@ export async function applyOnMap(source:string|undefined,key:string,id:string,ed
   if(last!==map||!recentTargets(source).some(t=>t.id===id)||!tokens.some(t=>t.id===source))return;
   const target=tokens.find(t=>t.id===id);
   if(!target||target.invisible||target.illusion||(target.name||"Névtelen")!==row.name)return;
-  return edit(target);
+  if(action==="push")return pushMini(tokens,map.source,target,feet??0,map.grid,map.field);
+  const next=edit(target);
+  if(!next||!action||!["vex","slow","numb","sap"].includes(action))return next;
+  return {...next,masteryTimers:[...next.masteryTimers??[],{id:action,by:actor(map),phase:"start" as const}]};
  });
- if(result&&last===map)map.tokens=map.tokens.map(t=>t.id===id?result:t);
+ if(result&&last===map){
+  map.tokens=map.tokens.map(t=>t.id===id?result:t);
+  if(action==="push")map.rows=mapTargets(map.tokens,map.source,map.grid);
+ }
  return result;
+}
+
+const actor=(m:{owner:string;hero:string;source:string})=>JSON.stringify([m.owner,m.hero,m.source]);
+export async function masteryTurn(source:string|undefined,phase:"start"|"end"){
+ const map=last,hero=activeHero();
+ if(!map?.key||!source||source!==map.source||hero?.id!==map.hero||hero.owner_id!==map.owner)return;
+ const by=actor(map);
+ await tickStoredTokens(map.key,t=>tickMarks(t,by,phase));
 }

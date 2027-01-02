@@ -14,7 +14,7 @@ export function MasteryActions({c,a,change,mod,pb,busy,roll}:Props){
  const source=c.linkedMiniId,map=masteryMap(source);
  const [picked,pickTarget]=useState<{key:string;id:string}>();
  const target=map?.rows.find(r=>r.id===(picked?.key===map?.key?picked?.id:map?.selection));
- const targeted=(id:string)=>id==="graze"||Object.hasOwn(labels,id);
+ const targeted=(id:string)=>id==="push"||id==="graze"||Object.hasOwn(labels,id);
  if(!ids.length)return null;
  const chosen=ability??(mod("dex")>mod("str")?"dex":"str");
  const name=(key:string)=>names[key]??options(a,level(c)).find(x=>x[0]===key)?.[1]??key;
@@ -22,7 +22,12 @@ export function MasteryActions({c,a,change,mod,pb,busy,roll}:Props){
   if(!map||!target||busy||rolling)return;
   const hp=encounterFor(source,target.id)?.current;
   let amount=0;
-  if(id==="graze"){
+  if(id==="push"){
+   const input=window.prompt(target.name+" · Találat után Nagy vagy kisebb célpontot egyenesen ellökhetsz. Hány lábbal? (1–10)","5");
+   if(!input)return;
+   amount=Number(input);
+   if(!Number.isInteger(amount)||amount<1||amount>10){show("1 és 10 közötti egész számot adj meg.");return}
+  }else if(id==="graze"){
    if(!hp){show("Adj meg pozitív aktuális HP-t a mini adatlapján.");return}
    const input=window.prompt(target.name+" · Tévesztés után levonandó "+a.damageType+" sebzés az ellenállások után (helyi mini, "+hp+" HP)",String(Math.max(0,mod(a.ability))));
    if(!input)return;
@@ -31,7 +36,8 @@ export function MasteryActions({c,a,change,mod,pb,busy,roll}:Props){
   }else if(!window.confirm(target.name+" · "+rules[id]+" Teljesültek a feltételek?"))return;
   lock(true);
   try{
-   const result=await applyOnMap(source,map.key,target.id,t=>markTarget(t,id,amount,hp));
+   const result=await applyOnMap(source,map.key,target.id,t=>markTarget(t,id,amount,hp),id,amount);
+   if(id==="push"){show(result?target.name+" · Lökés "+amount+" láb":"A lökés nem lehetséges. Ellenőrizd az útvonalat, a magasságot és a célpontot.");return}
    show(!result?"A jelölő már aktív, vagy a célpont megváltozott. Ellenőrizd a térképet.":target.name+" · "+(id==="graze"?result.encounter?.current+" HP":labels[id]+" · A jelölőt a mini adatlapján törölheted."));
   }catch{show("A helyi térkép mentése sikertelen.")}finally{lock(false)}
  }
@@ -82,7 +88,7 @@ export function MasteryActions({c,a,change,mod,pb,busy,roll}:Props){
     if(id==="tension")change(p=>({...p,attacks:p.attacks.map(x=>x.id===a.id?{...x,ability:v}:x)}));else pick(v);
    }}><option value="str">Erő</option><option value="dex">Ügyesség</option></select>}
    {id==="bludgeon"&&<label><input type="checkbox" checked={two} onChange={e=>both(e.target.checked)}/>Két kéz</label>}
-   {target&&targeted(id)&&<button type="button" disabled={busy||rolling||id==="graze"&&mod(a.ability)<=0} onClick={()=>void apply(id)}>{id==="graze"?"HP levonása":"Jelölés"} · {target.name}</button>}
+   {target&&targeted(id)&&<button type="button" disabled={busy||rolling||id==="graze"&&mod(a.ability)<=0} onClick={()=>void apply(id)}>{id==="graze"?"HP levonása":id==="push"?"Lökés":"Jelölés"} · {target.name}</button>}
    {actions.includes(id)&&<button type="button" disabled={busy||rolling||useMastery(c,a,id)===c} onClick={()=>void use(id)}>{name(id)} használata</button>}
   </div>)}
   <output>{note}</output>
