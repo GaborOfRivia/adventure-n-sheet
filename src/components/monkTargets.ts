@@ -1,9 +1,9 @@
 import {tokenDistance,tokenElevation} from "./battlemapElevation";
-import type {MapToken} from "./battlemapTokens";
+import {editStoredTarget,type MapToken} from "./battlemapTokens";
 import {activeHero} from "@/lib/accountHeroes";
 
 type Row={id:string;name:string;distance:number};
-let last:{owner:string;hero:string;source:string;tokens:MapToken[];grid:number;rows:Row[]}|undefined;
+let last:{key?:string;selection?:string;owner:string;hero:string;source:string;tokens:MapToken[];grid:number;rows:Row[]}|undefined;
 export function mapTargets(tokens:MapToken[],source:string,grid:number):Row[]{
   const origin=tokens.find(t=>t.id===source);
   if(!origin)return [];
@@ -11,9 +11,9 @@ export function mapTargets(tokens:MapToken[],source:string,grid:number):Row[]{
     id:t.id,name:t.name||"Névtelen",distance:tokenDistance(origin,t,grid).spatial
   })).sort((a,b)=>a.distance-b.distance);
 }
-export function rememberTargets(tokens:MapToken[],grid:number){
+export function rememberTargets(tokens:MapToken[],grid:number,key?:string,selection?:string){
   const hero=activeHero(),source=hero?.sheet.linkedMiniId;
-  last=hero&&source?{owner:hero.owner_id,hero:hero.id,source,grid,tokens:tokens.filter(t=>!t.invisible&&!t.illusion),rows:mapTargets(tokens,source,grid)}:undefined;
+  last=hero&&source?{key,selection,owner:hero.owner_id,hero:hero.id,source,grid,tokens:tokens.filter(t=>!t.invisible&&!t.illusion),rows:mapTargets(tokens,source,grid)}:undefined;
 }
 export function recentTargets(source?:string){
   const hero=activeHero();
@@ -42,4 +42,22 @@ export function eagleTargets(source?:string){
   const feet=5/Math.max(1,map.grid);
   return [{...row,x:(t.x-origin.x)*feet,y:(t.y-origin.y)*feet,z:tokenElevation(t)-tokenElevation(origin)}];
  });
+}
+
+export function masteryMap(source?:string){
+ const rows=recentTargets(source);
+ return last?.key&&rows.length?{key:last.key,rows,selection:rows.find(r=>r.id===last?.selection)?.id}:undefined;
+}
+export async function applyOnMap(source:string|undefined,key:string,id:string,edit:(t:MapToken)=>MapToken|undefined){
+ const map=last;
+ const row=masteryMap(source)?.rows.find(r=>r.id===id);
+ if(!row||!map||map.key!==key)return;
+ const result=await editStoredTarget(key,tokens=>{
+  if(last!==map||!recentTargets(source).some(t=>t.id===id)||!tokens.some(t=>t.id===source))return;
+  const target=tokens.find(t=>t.id===id);
+  if(!target||target.invisible||target.illusion||(target.name||"Névtelen")!==row.name)return;
+  return edit(target);
+ });
+ if(result&&last===map)map.tokens=map.tokens.map(t=>t.id===id?result:t);
+ return result;
 }

@@ -1,3 +1,5 @@
+import {masteryMap,applyOnMap,encounterFor} from "./monkTargets";
+import {labels,markTarget} from "./masteryMarks";
 import {useState,type Dispatch,type SetStateAction} from "react";
 import {attackBonus,damageFormula,signed,type Attack,type Character} from "@/lib/character";
 import {craftCritical,options,level} from "@/lib/craftsman";
@@ -9,9 +11,30 @@ const actions=["cleave","twinshot","flurry","bludgeon","explode","parry","mounte
 export function MasteryActions({c,a,change,mod,pb,busy,roll}:Props){
  const ids=masteries(c,a);
  const [rolling,lock]=useState(false),[note,show]=useState(""),[two,both]=useState(false),[ability,pick]=useState<"str"|"dex"|null>(null);
+ const source=c.linkedMiniId,map=masteryMap(source);
+ const [picked,pickTarget]=useState<{key:string;id:string}>();
+ const target=map?.rows.find(r=>r.id===(picked?.key===map?.key?picked?.id:map?.selection));
+ const targeted=(id:string)=>id==="graze"||Object.hasOwn(labels,id);
  if(!ids.length)return null;
  const chosen=ability??(mod("dex")>mod("str")?"dex":"str");
  const name=(key:string)=>names[key]??options(a,level(c)).find(x=>x[0]===key)?.[1]??key;
+ async function apply(id:string){
+  if(!map||!target||busy||rolling)return;
+  const hp=encounterFor(source,target.id)?.current;
+  let amount=0;
+  if(id==="graze"){
+   if(!hp){show("Adj meg pozitív aktuális HP-t a mini adatlapján.");return}
+   const input=window.prompt(target.name+" · Tévesztés után levonandó "+a.damageType+" sebzés az ellenállások után (helyi mini, "+hp+" HP)",String(Math.max(0,mod(a.ability))));
+   if(!input)return;
+   amount=Number(input);
+   if(!Number.isSafeInteger(amount)||amount<=0){show("Pozitív egész sebzést adj meg.");return}
+  }else if(!window.confirm(target.name+" · "+rules[id]+" Teljesültek a feltételek?"))return;
+  lock(true);
+  try{
+   const result=await applyOnMap(source,map.key,target.id,t=>markTarget(t,id,amount,hp));
+   show(!result?"A jelölő már aktív, vagy a célpont megváltozott. Ellenőrizd a térképet.":target.name+" · "+(id==="graze"?result.encounter?.current+" HP":labels[id]+" · A jelölőt a mini adatlapján törölheted."));
+  }catch{show("A helyi térkép mentése sikertelen.")}finally{lock(false)}
+ }
  async function use(id:string){
   if(rolling||busy||useMastery(c,a,id)===c||!window.confirm(name(id)+" · "+rules[id]+" Használod?"))return;
   const spend=()=>change(p=>useMastery(p,a,id));
@@ -44,6 +67,12 @@ export function MasteryActions({c,a,change,mod,pb,busy,roll}:Props){
  }
  return <details className="text-sm [&_button]:border [&_button]:p-1 [&_select]:bg-background">
   <summary>Mesterségek · {ids.map(name).join(" / ")}</summary>
+  {map&&ids.some(targeted)&&<label>Célpont · utolsó térkép
+   <select aria-label="Mesterség célpontja" value={target?.id??""} disabled={rolling||busy} onChange={e=>{pickTarget({key:map.key,id:e.target.value});show("")}}>
+    <option value="">Válassz minit</option>
+    {map.rows.map((r,i)=><option key={r.id} value={r.id}>{i+1}. {r.name} · {Math.round(r.distance)} láb</option>)}
+   </select>
+  </label>}
   {ids.map(id=><div key={id} className="my-2">
    <strong>{name(id)} </strong>{rules[id]}
    {id==="topple"&&<b> NF {8+pb+mod(a.ability)}</b>}
@@ -53,6 +82,7 @@ export function MasteryActions({c,a,change,mod,pb,busy,roll}:Props){
     if(id==="tension")change(p=>({...p,attacks:p.attacks.map(x=>x.id===a.id?{...x,ability:v}:x)}));else pick(v);
    }}><option value="str">Erő</option><option value="dex">Ügyesség</option></select>}
    {id==="bludgeon"&&<label><input type="checkbox" checked={two} onChange={e=>both(e.target.checked)}/>Két kéz</label>}
+   {target&&targeted(id)&&<button type="button" disabled={busy||rolling||id==="graze"&&mod(a.ability)<=0} onClick={()=>void apply(id)}>{id==="graze"?"HP levonása":"Jelölés"} · {target.name}</button>}
    {actions.includes(id)&&<button type="button" disabled={busy||rolling||useMastery(c,a,id)===c} onClick={()=>void use(id)}>{name(id)} használata</button>}
   </div>)}
   <output>{note}</output>
