@@ -11,26 +11,28 @@ export function Forge({c,change,hide,busy}:Props){
  const items=kind==="weapon"?weapons:suits;
  const integrated=c.equipment?.find(e=>e.id===suit?.integratedId);
  function update(id:string,patch:Partial<EquipmentEntry>){
-  if(!c.combatActive&&window.confirm("Befejezted a hosszú pihenőt, és nálad vannak a szerszámaid?"))
-   change(p=>({...p,equipment:p.equipment?.map(e=>e.id===id?{...e,...patch}:e)}));
+  if(!c.combatActive)change(p=>p.combatActive?p:({...p,equipment:p.equipment?.map(e=>e.id===id?{...e,...patch}:e)}));
  }
  const choices=(rows:Record<string,string>)=>Object.entries(rows).map(([id,name])=><option key={id} value={id}>{name}</option>);
  return <>
+  <small>A testreszabás és a bűvölés a következő hosszú pihenő végén készül el. Testreszabáshoz készítsd elő a szerszámaidat.</small>
   <details><summary>Páncél testreszabása{n>=13&&" és bűvölése"}</summary>
    {!suits.some(e=>e.masterwork)&&<small>Először készíts mestermunka páncélt.</small>}
    {suits.filter(e=>e.masterwork).map(e=><div key={e.id} className="grid gap-2 py-2">
     <strong>{e.name}{e.equipped&&" · viselve"}</strong>
-    <select disabled={!!c.combatActive} aria-label={e.name+" testreszabása"} value={e.customization??""} onChange={ev=>{
+    <select disabled={!!c.combatActive} aria-label={e.name+" testreszabása"} value={e.plannedCustomization??e.customization??""} onChange={ev=>{
      const customization=validKey(custom,ev.target.value);
-     if(customization)update(e.id,{customization,integratedId:undefined});
+     update(e.id,{plannedCustomization:customization,plannedIntegration:undefined});
     }}><option value="">Testreszabás</option>{choices(custom)}</select>
-    {e.customization==="integrated"&&<select disabled={!!c.combatActive} aria-label="Beépített tárgy" value={e.integratedId??""} onChange={ev=>update(e.id,{integratedId:ev.target.value})}>
+    {(e.plannedCustomization??e.customization)==="integrated"&&<select disabled={!!c.combatActive} aria-label="Beépített tárgy" value={e.plannedCustomization?e.plannedIntegration??"":e.integratedId??""} onChange={ev=>update(e.id,{plannedCustomization:"integrated",plannedIntegration:ev.target.value})}>
      <option value="">Fegyver vagy pajzs</option>{c.equipment?.filter(x=>x.kind==="weapon"||x.slot==="shield").map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
     </select>}
-    {n>=13&&<select disabled={!!c.combatActive} aria-label={e.name+" bűvölése"} value={e.ward??""} onChange={ev=>{
+    {n>=13&&<select disabled={!!c.combatActive} aria-label={e.name+" bűvölése"} value={e.plannedWard??e.ward??""} onChange={ev=>{
      const ward=validKey(wards,ev.target.value);
-     if(ward)update(e.id,{ward});
+     update(e.id,{plannedWard:ward});
     }}><option value="">Bűvölés</option>{choices(wards)}</select>}
+    {e.plannedCustomization==="integrated"&&!e.plannedIntegration&&<small>Válassz tárgyat, különben a testreszabás változatlan marad.</small>}
+    {(e.plannedCustomization||e.plannedWard)&&<button type="button" disabled={!!c.combatActive} onClick={()=>update(e.id,{plannedWard:undefined,plannedCustomization:undefined,plannedIntegration:undefined})}>Páncélterv visszavonása</button>}
    </div>)}
   </details>
   {mod==="dive"&&<small>Merülés · víz alatt is lélegezhetsz.</small>}
@@ -55,11 +57,11 @@ export function Forge({c,change,hide,busy}:Props){
   </details>}
   {n>=11&&<details><summary>Fegyverbűvölés</summary>
    {!weapons.some(w=>w.masterwork)&&<small>Először fejlessz egy fegyvert.</small>}
-   {weapons.filter(w=>w.masterwork).map(w=><label key={w.id} className="grid gap-1">{w.name}
-    <select disabled={!!c.combatActive} value={w.rune??""} onChange={e=>{
+   {weapons.filter(w=>w.masterwork).map(w=><label key={w.id} className="grid gap-1">{w.name}{w.plannedRune&&" · tervezve"}
+    <select disabled={!!c.combatActive} value={w.plannedRune??w.rune??""} onChange={e=>{
      const rune=validKey(runes,e.target.value);
-     if(!c.combatActive&&rune&&window.confirm("Befejezted a hosszú pihenőt?"))change(p=>({...p,attacks:p.attacks.map(a=>a.id===w.id?{...a,rune}:a)}));
-    }}><option value="">Bűvölés</option>{choices(runes)}</select>
+     change(p=>p.combatActive?p:({...p,attacks:p.attacks.map(a=>a.id===w.id?{...a,plannedRune:rune}:a)}));
+    }}><option value="">{w.plannedRune?"Bűvölés visszavonása":"Bűvölés"}</option>{choices(runes)}</select>
    </label>)}
   </details>}
  </>;

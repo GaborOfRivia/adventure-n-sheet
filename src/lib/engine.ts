@@ -5,7 +5,7 @@ import {heatRest,forgeTricks,carries} from "./forgeknight";
 import {gunRest} from "./calibaron";
 import {renew as renewBlades} from "./blades";
 import {tier as armigerTier,restPlate} from "./armiger";
-import {worn} from "./forge";
+import {worn,finishForge} from "./forge";
 import {guildSpells,isMaester,recharge} from "./guild";
 import {overnight,bonus as craftBonus} from "./craftsman";
 import {xeno,advanceXeno,training as xenoTraining} from "./xeno";
@@ -1525,6 +1525,7 @@ export function applyRest(
   character=recharge(character,rest,derived.abilities.int.modifier);
   if(character.severedSlots||character.guildStrike)character={...character,severedSlots:0,guildShield:false,guildStrike:undefined};
   if(rest==="long"&&(character.projects?.length||character.craftSwap||character.attacks.some(a=>a.pendingMasterwork||a.plannedType||a.plannedMasteries)||character.equipment?.some(e=>e.temporaryCraft||e.pendingMasterwork)))character=overnight(character);
+  if(rest==="long"&&(character.attacks.some(a=>a.plannedRune)||character.equipment?.some(e=>e.plannedWard||e.plannedCustomization||e.plannedIntegration)))character=finishForge(character);
   character=tickMutation(character,10);
   const featureUses = { ...(character.resources?.featureUses ?? {}) };
   const clericLevel = character.classLevels.find((entry) => entry.classId === "cleric")?.level ?? 0;

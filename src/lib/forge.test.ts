@@ -65,3 +65,29 @@ it("páncél mentése és hibás bűvölés kiszűrése",()=>{
  expect(worn(a).resistance).toBe("poison");
  expect(worn(normalizeCharacter({...a,equipment:[{...suit,ward:"invalid"}]},[rules])!).ward).toBeUndefined();
 });
+
+it("keeps the active effects until a long rest, then replaces them",()=>{
+ const c=normalizeCharacter({...dressed({customization:"climb",plannedCustomization:"dive",ward:"fire",plannedWard:"cold"}),
+  attacks:[{...blade,masterwork:true,rune:"fire",plannedRune:"venom"}]},[rules])!;
+ const short=normalizeCharacter(applyRest(c,deriveSheet(c,rules),"short"),[rules])!;
+ expect(worn(short)).toMatchObject({mod:"climb",resistance:"fire"});
+ expect(short.attacks[0].rune).toBe("fire");
+ const done=applyRest(short,deriveSheet(short,rules),"long");
+ expect(worn(done)).toMatchObject({mod:"dive",resistance:"cold"});
+ expect(done.attacks[0].rune).toBe("venom");
+ expect(done.attacks[0].plannedRune).toBeUndefined();
+ expect(worn(done).suit?.plannedWard).toBeUndefined();
+ expect(deriveSheet(done,rules).swimSpeed).toBe(deriveSheet(done,rules).speed);
+});
+it("retains the old customization when the selected shield disappeared",()=>{
+ const c=dressed({customization:"sleek",plannedCustomization:"integrated",plannedIntegration:"missing",plannedWard:"wing"});
+ expect(worn(applyRest(c,deriveSheet(c,rules),"long"))).toMatchObject({mod:"sleek",ward:"wing"});
+});
+it("rechecks class level separately for integrations, wards and runes",()=>{
+ const c=dressed({plannedCustomization:"integrated",plannedIntegration:"shield",plannedWard:"wing"},6);
+ const x={...c,equipment:[...c.equipment,{...suit,id:"shield",slot:"shield" as const,equipped:false}],attacks:[{...blade,masterwork:true,plannedRune:"cold" as const}]};
+ const done=applyRest(x,deriveSheet(x,rules),"long");
+ expect(done.equipment?.[0].integratedId).toBe("shield");
+ expect(done.equipment?.[0].ward).toBeUndefined();
+ expect(done.attacks[0].rune).toBeUndefined();
+});
