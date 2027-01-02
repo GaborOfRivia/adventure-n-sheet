@@ -1,6 +1,8 @@
 import {artisanSpell,recordWork} from "@/lib/opus";
 import {enchant,worn as forgeArmor,mitigate as forgeMitigate,runes as forgeRunes} from "@/lib/forge";
 import {Workshop} from "@/components/Workshop";
+import {Blades} from "@/components/Blades";
+import {bladeLevel,available as bladeAvailable,spend as spendBlade,renew as resetBlades,flex as flexGrip,foes as bladeFoes,vicious as viciousStrike} from "@/lib/blades";
 import {Armiger} from "@/components/Armiger";
 import {opening as armigerOpening,tier as armigerTier} from "@/lib/armiger";
 import {canStrike,guildSpells} from "@/lib/guild";
@@ -2404,7 +2406,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       psiWarriorBulwarkRounds: Math.max(0, (current.psiWarriorBulwarkRounds ?? 0) - 1),
       ...(current.subclasses?.fighter === "psi-warrior" && current.concentrationSpell?.spellId === "telekinesis" ? { concentrationSpell: (current.concentrationSpell.remainingSeconds ?? 600) > 6 ? { ...current.concentrationSpell, remainingSeconds: (current.concentrationSpell.remainingSeconds ?? 600) - 6 } : undefined } : {}),
       homunculus:tickPet(current,6,true),
-      plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
+      bladeUsed:false,plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
       fighterBattleMasterRelentlessUsedThisTurn: false,
       ...(rallyHealing>0?{hp:{...current.hp,current:Math.min(derived.hitPoints.max,current.hp.current+rallyHealing)}}:{}),
@@ -4407,6 +4409,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     vowAttack = false,
     eagleShot?:{high:boolean;far:boolean},
     craftAdvantage?:string,
+    viciousChoice?:{weapon:Character["attacks"][number];used:boolean},
   ): Promise<RollResult | null> {
     const target = typeof requestTarget === "string" ? requestTarget : requestTarget.target;
     if (!rollReady) return null;
@@ -4508,7 +4511,10 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         && window.confirm(label+" · Egyensúly helyreállítása? Reakcióval semlegesítheted az előnyt vagy hátrányt.");
       if (balance) mode="normal";
       if(chosen)mode="normal";
-      const rollLabel=(maneuverApplied?label+" · "+maneuverLabel:label)+(chosen?" · Jóslat "+chosen:"");
+      if(viciousChoice&&viciousStrike(character,viciousChoice.weapon,mode)&&window.confirm("Kíméletlen csapás · előny helyett hátránnyal dobsz, de találat esetén kritikust érsz el. Használod?")){
+        mode="disadvantage";viciousChoice.used=true;
+      }
+      const rollLabel=(viciousChoice?.used?"Kíméletlen csapás · ":"")+(maneuverApplied?label+" · "+maneuverLabel:label)+(chosen?" · Jóslat "+chosen:"");
       let rolledResult = await roll(rollFormula,rollLabel,{kind,mode,critical,greatWeapon:greatWeaponRoll,portent:chosen});
       if(chosen&&index!==undefined)setCharacter(prev=>usePortent(prev,index));
       if(foresight)rolledResult.label+=" · Harc előrelátással";
@@ -4570,6 +4576,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         }));
       }
       if (kind === "initiative") {
+        if(bladeLevel(character)>=3)setCharacter(prev=>resetBlades(prev));
         if(armigerTier(character)>=6)setCharacter(armigerOpening);
         
         if(captainTier(character))setCharacter(prev=>recoverCaptain(prev,true));
@@ -4943,6 +4950,8 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
     const warMagicAttackLock = countedWarMagicSource ? `eldritch-knight-attack-${countedWarMagicSource}` : undefined;
     if (warMagicAttackLock && !reserveResource(warMagicAttackLock)) { if (opening) releaseResource("battle-master-ambush"); return; }
     try {
+    const bladeEdge=isOnOwnTurn&&!usesBrutalStrike&&bladeAvailable(character,attack)&&window.confirm(attack.name+" · Felhasználod erre a fegyvertípusra a Sokoldalú fegyverforgató előnyét?");
+    const bladeChoice={weapon:attack,used:false};
     const result = await performRoll(
       `1d20${signed(attackBonus(attacker, attack)+coverBonus)}`,
       `${attack.name} támadása${coverBonus?" · Fedezék +2":""}${replacement?" · "+replacement:""}${breaking?" · Hordatörő → "+(targets.find(t=>t.id===huntKey)?.name??huntKey.slice(7)):""}${sudden&&!breaking?" · Hirtelen csapás → "+(targets.find(t=>t.id===extraVictim)?.name??"kézi célpont"):""}${follow?" · Könnyű fegyver extra támadása":""}${opening ? " · " + (opening.id === "feinting-attack" ? "Cseles támadás" : "Visszavágás") + " · " + opening.target.trim() : ""}${usesBrutalStrike ? " · Brutális csapás (előny nélkül)" : ""}`,
@@ -4959,9 +4968,11 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       false,vengeanceReaction||!!mark,
       eagleLevel(character)>=6&&attack.attackType==="ranged"&&!usesBrutalStrike?
         {high:window.confirm("Magaslati előny · legalább 15 lábbal a célpont fölött vagy?"),far:false}:undefined,
-      attack.honed&&craftTier(character)>=7&&!usesBrutalStrike?"Élezés":undefined,
+      bladeEdge?"Sokoldalú fegyverforgató":attack.honed&&craftTier(character)>=7&&!usesBrutalStrike?"Élezés":undefined,
+      bladeChoice,
     );
     if (result) {
+      if(bladeEdge)setCharacter(prev=>spendBlade(prev,attack));
       if(replacement)pickSiege(old=>({...old,[attack.id]:""}));
       if(lion(character)>=3)setCharacter(prev=>({...prev,lionHit:lionHit(attack,result.natural,criticalThreshold??20)}));
       if(pirate(character)>=3)setCharacter(prev=>recordAttack(prev,attack,!!throwMode[attack.id],result.natural));
@@ -4984,7 +4995,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       setBattleMasterAttackOutcome(previous => ({ ...previous, [attack.id]: character.subclasses?.fighter === "battle-master" ? result.natural === 1 ? "miss" : result.natural === 20 ? "hit" : undefined : undefined }));
       setPrecisionRolls(previous => ({ ...previous, [attack.id]: { total: result.total, natural: result.natural ?? 0 } }));
       const scoredCriticalHit = result.natural !== undefined &&
-        result.natural >= (criticalThreshold ?? 20);
+        (result.natural >= (criticalThreshold ?? 20)||bladeChoice.used&&result.natural!==1&&window.confirm("Kíméletlen csapás · "+result.total+" · eltaláltad a célpontot? Találat esetén kritikus sebzést dobsz."));
       if(scoredCriticalHit&&bannerTier(character)>=3)
         setCharacter(prev=>triggerDragon(prev,attack.attackType==="melee"&&isOnOwnTurn));
       const legendHit=isOnOwnTurn&&!!attack.weaponId&&result.natural!==undefined&&!scoredCriticalHit&&gloryPower(character,"hit")!==character&&
@@ -5413,6 +5424,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         setBrutalStrikeAttackId(null);
       }
       if (result) {
+        if(!attackContext.rogueMiss&&outcome!=="miss"&&bladeLevel(character)>=3&&attack.bane&&attack.masterwork&&attack.masterworkActive!==false&&
+          window.confirm("Vesztőrúna · "+bladeFoes[attack.bane]+" típusú lény sérült ettől a fegyvertől?"))
+          await performRoll("1d6",attack.name+" · Vesztőrúna · erősebzés","damage",critical);
         if(!attackContext.rogueMiss&&outcome!=="miss"&&craftTier(character)>=7){
           const extra=enchant(character,attack,attack.rune==="blessed"&&window.confirm("A célpont élőholt vagy fiend (alsóbb síkok lénye)?"));
           const rolled=extra?await performRoll(extra.formula,attack.name+" · "+extra.type+" bűvölés","damage",critical):null;
@@ -11878,7 +11892,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       } : {}),
 
                       miracleSerum:false,
-                      plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
+                      bladeUsed:false,plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       ...(hasWarMagic||craftTier(character)>0||captainTier(character)>0||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),
                     paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
@@ -12486,6 +12500,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               key={character.concentrationSpell.hexTokenId??character.concentrationSpell.targetNames?.[0]??""}
               c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
+            {bladeLevel(character)>=3&&<Blades c={character} change={setCharacter} str={derived.abilities.str.modifier} dex={derived.abilities.dex.modifier} prof={derived.proficiencyBonus} busy={!rollReady||pendingRolls>0||hasIncapacitatingCondition(character.conditions)}/>}
             {armigerTier(character)>=3&&<Armiger c={character} change={setCharacter} ac={derived.armorClass} str={derived.abilities.str.modifier} dex={derived.abilities.dex.modifier} prof={derived.proficiencyBonus}
              busy={!rollReady||pendingRolls>0||hasIncapacitatingCondition(character.conditions)||!!character.activeWildShapeFormId}
              roll={async()=> (await performRoll("2d10","Hatalmas roham · erősebzés","damage"))?.total}/>}
@@ -12665,7 +12680,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       {tower(character)>=3&&(attack.attackType==="ranged"||throwMode[attack.id])&&<label>
                         <input type="checkbox" checked={battlement} onChange={e=>setBattlement(e.target.checked)}/> Fél- vagy háromnegyedes fedezék · +2 távolsági támadásra
                       </label>}
-                      {attack.honed&&craftTier(character)>=7&&<small>Élezett · előny az első sebzésig</small>}
+                      {flexGrip(character,attack)&&<small>Rugalmas fogás · saját körödben +5 láb elérés</small>}
+                    {bladeLevel(character)>=3&&attack.masterwork&&attack.bane&&<small>Vesztőrúna · {bladeFoes[attack.bane]} · +1d6 erősebzés</small>}
+                    {attack.honed&&craftTier(character)>=7&&<small>Élezett · előny az első sebzésig</small>}
                       {attack.masterwork&&attack.rune&&craftTier(character)>=11&&<small>Bűvölés · {forgeRunes[attack.rune]}</small>}
                       {siege(character,attack)&&<label>Ostromvédelem <select value={siegeChoice[attack.id]??""} onChange={e=>{
                         const choice=e.target.value;pickSiege(old=>({...old,[attack.id]:choice}));
