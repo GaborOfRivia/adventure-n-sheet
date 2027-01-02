@@ -1,3 +1,4 @@
+import {renew as renewBlades} from "./blades";
 import {tier as armigerTier,restPlate} from "./armiger";
 import {worn} from "./forge";
 import {guildSpells,isMaester,recharge} from "./guild";
@@ -1507,7 +1508,7 @@ export function applyRest(
   rest: "short" | "long",
   predictions:number[]=[],
 ): Character {
-  character=restPlate(character,rest);
+  character=renewBlades(restPlate(character,rest),rest==="long");
   character=recharge(character,rest,derived.abilities.int.modifier);
   if(character.severedSlots||character.guildStrike)character={...character,severedSlots:0,guildShield:false,guildStrike:undefined};
   if(rest==="long"&&(character.projects?.length||character.craftSwap||character.equipment?.some(e=>e.temporaryCraft)))character=overnight(character);

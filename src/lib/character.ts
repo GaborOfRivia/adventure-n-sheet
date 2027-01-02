@@ -1,3 +1,4 @@
+import {foes,type Foe} from "./blades";
 import {plate,type Plate} from "./armiger";
 import {loadOpus,type Opus} from "./opus";
 import {custom,runes,wards,validKey} from "./forge";
@@ -101,6 +102,7 @@ export interface Attack {
   extraMasteries?:string[];
   rune?:keyof typeof runes;
   honed?:boolean;
+  bane?:Foe;
   id: string;
   name: string;
   ability: AbilityId;
@@ -345,6 +347,9 @@ export interface Character {
   guildChoices?:string[];
   guildChoiceLevel?:number;
   severedSlots?:number;
+  bladeKinds?:string[];
+  bladeUsed?:boolean;
+  etched?:boolean;
   plate?:Plate;
   guildShield?:boolean;
   guildStrike?:string;
@@ -1805,6 +1810,7 @@ export function normalizeCharacter(
     craftWeapons:picks(r.craftWeapons,craftSlots(craftLevel)).filter(id=>WEAPON_CATALOG.some(w=>w.id===id)),
     guildRechargeUsed:guild&&craftLevel>=14&&r.guildRechargeUsed===true,
     guildStrike:guild&&craftLevel>=6&&r.turnActionUsage?.action&&typeof r.guildStrike==="string"?r.guildStrike.slice(0,120):undefined,
+    bladeKinds:picks(r.bladeKinds,100).filter(Boolean),bladeUsed:r.bladeUsed===true,etched:r.etched===true,
     plate:craftLevel>=3&&subclasses.craftsman==="armiger"?plate(r.plate):undefined,
     severedSlots,guildShield:severedSlots>0&&r.guildShield===true&&r.turnActionUsage?.reaction===true,
     guildChoices:guild?picks(r.guildChoices,2):[],
@@ -1917,6 +1923,7 @@ export function normalizeCharacter(
       ? r.attacks.filter((attack: unknown) => attack && typeof attack === "object").map((attack: any, index: number) => ({
           ...attack,
           masterwork:attack.masterwork===true,masterworkActive:attack.masterworkActive!==false,
+          bane:attack.masterwork===true&&attack.bane&&Object.hasOwn(foes,attack.bane)?attack.bane:undefined,
           rune:validKey(runes,attack.rune),honed:attack.honed===true,
           extraMasteries:picks(attack.extraMasteries,2),
           id: typeof attack.id === "string" && attack.id.trim() ? attack.id : `attack-${index + 1}`,
