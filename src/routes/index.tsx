@@ -1,6 +1,8 @@
 import {artisanSpell,recordWork} from "@/lib/opus";
 import {enchant,worn as forgeArmor,mitigate as forgeMitigate,runes as forgeRunes} from "@/lib/forge";
 import {Workshop} from "@/components/Workshop";
+import {Armiger} from "@/components/Armiger";
+import {opening as armigerOpening,tier as armigerTier} from "@/lib/armiger";
 import {canStrike,guildSpells} from "@/lib/guild";
 import {level as craftTier,options as craftOptions} from "@/lib/craftsman";
 import {TowerPanel} from "@/components/TowerPanel";
@@ -2402,7 +2404,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
       psiWarriorBulwarkRounds: Math.max(0, (current.psiWarriorBulwarkRounds ?? 0) - 1),
       ...(current.subclasses?.fighter === "psi-warrior" && current.concentrationSpell?.spellId === "telekinesis" ? { concentrationSpell: (current.concentrationSpell.remainingSeconds ?? 600) > 6 ? { ...current.concentrationSpell, remainingSeconds: (current.concentrationSpell.remainingSeconds ?? 600) - 6 } : undefined } : {}),
       homunculus:tickPet(current,6,true),
-      guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
+      plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
       fighterBattleMasterRelentlessUsedThisTurn: false,
       ...(rallyHealing>0?{hp:{...current.hp,current:Math.min(derived.hitPoints.max,current.hp.current+rallyHealing)}}:{}),
@@ -4568,6 +4570,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
         }));
       }
       if (kind === "initiative") {
+        if(armigerTier(character)>=6)setCharacter(armigerOpening);
         
         if(captainTier(character))setCharacter(prev=>recoverCaptain(prev,true));
         if(alchemyLevel>=20)setCharacter(regenerateReagents);
@@ -11875,7 +11878,7 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
                       } : {}),
 
                       miracleSerum:false,
-                      guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
+                      plate:current.plate?{...current.plate,guard:0,slam:false,challenge:false}:undefined,guildStrike:undefined,guildShield:false,turnActionUsage: { action: false, bonusAction: false, reaction: false },
                       ...(hasWarMagic||craftTier(character)>0||captainTier(character)>0||character.classLevels.some(x=>x.classId==="alchemist")||wizardLevel>0||warlockLevel(character)>0||mageTier>0||monkLevel>0||paladinLevel>0||rangerLevel>0||rogueLevel>0 ? { realObjects:tickReality(current),paladinGuard:undefined,paladinLightSources:[],paladinLightUsed:false,fighterChampionTurnStarted: true,portentUsed:false,archVeil:false, hurlTurn:false,radiantUsed:false,pactUsed:[],ordinaryWeaponUsed:false,monkAttacksUsed:0,monkOtherAction:false } : {}),
                     paladinSenseRounds:tickDivineSense(current),...tickDevotion(current),...tickGlory(current),...tickVengeance(current),...resetRogue,...mageTurn,soulSecond:false,...resetShots(current),...beastTick(current),...beginGloom(current),...clearHunter,feyHits:[],rangerVeil:Math.max(0,(current.rangerVeil??0)-1),...tickElder(current,derived.hitPoints.max),
                       fighterActionSurgeUsedThisTurn: false, fighterEldritchKnightArcaneChargeUsedThisTurn: false, fighterEldritchKnightAttackActions: {},
@@ -12483,6 +12486,9 @@ function CharacterSheet({ initialPage, onReturn }: { initialPage: AdventureDesti
               key={character.concentrationSpell.hexTokenId??character.concentrationSpell.targetNames?.[0]??""}
               c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}
               roll={crit=>void performRoll(crit?"2d6":"1d6","Rontás · nekrotikus sebzés · "+character.concentrationSpell?.targetNames?.[0],"damage")}/>}
+            {armigerTier(character)>=3&&<Armiger c={character} change={setCharacter} ac={derived.armorClass} str={derived.abilities.str.modifier} dex={derived.abilities.dex.modifier} prof={derived.proficiencyBonus}
+             busy={!rollReady||pendingRolls>0||hasIncapacitatingCondition(character.conditions)||!!character.activeWildShapeFormId}
+             roll={async()=> (await performRoll("2d10","Hatalmas roham · erősebzés","damage"))?.total}/>}
             {craftTier(character)>0&&<Workshop strikeSpells={derived.spells.filter(s=>s.level===0&&isOneActionCastingTime(s.castingTime)&&(guildIds.has(s.id)||wizardIds.has(s.id)||tricks.has(s.id)))}
               strike={s=>void castSpell(s,false,false,undefined,false,false,undefined,undefined,false,false,false,false,false,"",undefined,undefined,false,true)}
               intMod={derived.abilities.int.modifier} cast={(spell,name,detail,store)=>void castSpell(spell,false,false,{artisan:true,name,detail,store})} key={character.name} c={character} change={setCharacter} busy={!rollReady||pendingRolls>0}

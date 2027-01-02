@@ -1,3 +1,4 @@
+import {plate,type Plate} from "./armiger";
 import {loadOpus,type Opus} from "./opus";
 import {custom,runes,wards,validKey} from "./forge";
 import {cleanProjects,slots as craftSlots,weaponBonus,type Project} from "./craftsman";
@@ -344,6 +345,7 @@ export interface Character {
   guildChoices?:string[];
   guildChoiceLevel?:number;
   severedSlots?:number;
+  plate?:Plate;
   guildShield?:boolean;
   guildStrike?:string;
   guildRechargeUsed?:boolean;
@@ -1803,6 +1805,7 @@ export function normalizeCharacter(
     craftWeapons:picks(r.craftWeapons,craftSlots(craftLevel)).filter(id=>WEAPON_CATALOG.some(w=>w.id===id)),
     guildRechargeUsed:guild&&craftLevel>=14&&r.guildRechargeUsed===true,
     guildStrike:guild&&craftLevel>=6&&r.turnActionUsage?.action&&typeof r.guildStrike==="string"?r.guildStrike.slice(0,120):undefined,
+    plate:craftLevel>=3&&subclasses.craftsman==="armiger"?plate(r.plate):undefined,
     severedSlots,guildShield:severedSlots>0&&r.guildShield===true&&r.turnActionUsage?.reaction===true,
     guildChoices:guild?picks(r.guildChoices,2):[],
     guildChoiceLevel:guild&&Number.isInteger(r.guildChoiceLevel)?Math.max(3,Math.min(craftLevel,Number(r.guildChoiceLevel))):craftLevel,
