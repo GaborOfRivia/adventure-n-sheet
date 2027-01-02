@@ -1,3 +1,4 @@
+import {heatRest,forgeTricks,carries} from "./forgeknight";
 import {gunRest} from "./calibaron";
 import {renew as renewBlades} from "./blades";
 import {tier as armigerTier,restPlate} from "./armiger";
@@ -945,6 +946,7 @@ export function deriveSheet(
     const extraCantrip = rules.spells.find((spell) => spell.id === character.divineOrderCantripId && spell.level === 0);
     if (extraCantrip) addSpell(extraCantrip);
   }
+  for(const spell of forgeTricks(character,rules.spells))addSpell(spell);
   for(const spell of guildSpells(character,rules.spells))addSpell(spell);
   if(paladinStyle==="blessed-warrior"){
     for(const id of (character.blessedCantrips??[]).slice(0,2)){
@@ -1004,6 +1006,7 @@ export function deriveSheet(
   if(rancher(character))damageResistances.push("acid");
   if(bomber(character)>=10&&character.blastShield)damageResistances.push(character.blastShield);
   const wild=character.subclasses?.sorcerer==="wild-magic-sorcery"&&(classLevelMap.sorcerer??0)>=3;
+  if(carries(character))damageResistances.push("fire");
   if(wild&&character.wildResist)damageResistances.push(...DAMAGE_TYPES);
   const dragon=dragonLevel(character);
   if(dragon>=6 && isElement(character.dragonElement))damageResistances.push(character.dragonElement);
@@ -1509,6 +1512,7 @@ export function applyRest(
   rest: "short" | "long",
   predictions:number[]=[],
 ): Character {
+  character=heatRest(character,rest);
   character=renewBlades(gunRest(restPlate(character,rest),rest),rest==="long");
   character=recharge(character,rest,derived.abilities.int.modifier);
   if(character.severedSlots||character.guildStrike)character={...character,severedSlots:0,guildShield:false,guildStrike:undefined};
